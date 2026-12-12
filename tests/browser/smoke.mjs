@@ -1,0 +1,151 @@
+/**
+ * Browser-Rauchtest: startet einen kleinen lokalen Server, öffnet das Spiel in
+ * Chromium und spielt die wichtigsten Abläufe an. Schlägt fehl bei JS-Fehlern,
+ * CSP-Verstößen oder fehlenden Dateien.
+ *
+ * Aufruf: npm run test:browser
+ * Chromium-Pfad optional über CHROMIUM_PATH.
+ */
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.woff2': 'font/woff2',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
+};
+
+const server = createServer(async (req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  const file = join(ROOT, path.endsWith('/') ? path + 'index.html' : path);
+  if (!file.startsWith(ROOT)) return res.writeHead(403).end();
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+const executablePath =
+  process.env.CHROMIUM_PATH ||
+  (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
+const browser = await chromium.launch({ executablePath });
+const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+
+const problems = [];
+page.on('pageerror', (e) => problems.push('JS-Fehler: ' + e.message));
+page.on('console', (m) => m.type() === 'error' && problems.push('Konsole: ' + m.text()));
+page.on('response', (r) => r.status() >= 400 && problems.push(`HTTP ${r.status()}: ${r.url()}`));
+
+let failed = 0;
+async function step(name, fn) {
+  try {
+    await fn();
+    console.log('ok   ' + name);
+  } catch (e) {
+    failed++;
+    console.log('FAIL ' + name + '\n     ' + e.message);
+  }
+}
+const expect = (cond, msg) => {
+  if (!cond) throw new Error(msg);
+};
+
+try {
+  await step('Titel lädt mit lokalen Schriften', async () => {
+    await page.goto(base + '?debug');
+    await page.waitForSelector('#ng');
+    await page.evaluate(() => document.fonts.ready);
+    expect(await page.evaluate(() => document.fonts.check('16px Nunito')), 'Nunito fehlt');
+    const text = await page.evaluate(() => document.getElementById('screen').innerText);
+    expect(!/false|undefined|null/.test(text), 'Platzhalter-Text im Titel: ' + text);
+  });
+
+  await step('Prolog und Spielstart', async () => {
+    await page.click('#ng');
+    for (let i = 0; i < 5; i++) await page.click('#nx');
+    await page.waitForTimeout(1200);
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(250);
+    }
+    expect(await page.evaluate(() => !!window.__dbg.P), 'kein Held');
+  });
+
+  await step('Laufen und Angreifen', async () => {
+    await page.evaluate(() => (window.__dbg.S.items.sword = true));
+    const x0 = await page.evaluate(() => window.__dbg.P.x);
+    await page.keyboard.down('ArrowRight');
+    await page.waitForTimeout(400);
+    await page.keyboard.up('ArrowRight');
+    const x1 = await page.evaluate(() => window.__dbg.P.x);
+    expect(x1 > x0, `Held bewegt sich nicht (${x0} → ${x1})`);
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(60);
+    }
+  });
+
+  await step('Alle Dungeons betretbar', async () => {
+    for (const id of ['moss', 'dune', 'tide', 'ash']) {
+      await page.evaluate((d) => window.__dbg.enterDun(d), id);
+      await page.waitForTimeout(500);
+      const wid = await page.evaluate(() => window.__dbg.world.id);
+      expect(wid === id, `Dungeon ${id} nicht betreten (${wid})`);
+    }
+  });
+
+  await step('Dungeon verlassen speichert den Spielstand', async () => {
+    await page.evaluate(() => window.__dbg.enterDun('moss'));
+    await page.waitForTimeout(500);
+    // Held direkt auf den Ausgang (eine Kachel unter dem Startpunkt) stellen
+    await page.evaluate(() => {
+      const { P, world } = window.__dbg;
+      P.x = world.start.x * 16;
+      P.y = (world.start.y + 1) * 16;
+    });
+    await page.waitForTimeout(1500);
+    expect((await page.evaluate(() => window.__dbg.world.id)) === 'over', 'nicht in der Oberwelt');
+  });
+
+  await step('Spielstand wird gespeichert und geprüft geladen', async () => {
+    const ok = await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('lumera-v1'));
+      return raw && raw.v === 1 && raw.items.sword === true;
+    });
+    expect(ok, 'Spielstand fehlt oder ist unvollständig');
+  });
+
+  await step('Kaputter Spielstand bricht den Titel nicht', async () => {
+    await page.evaluate(() => localStorage.setItem('lumera-v1', '{"items":1,"__proto__":{}}'));
+    await page.reload();
+    await page.waitForSelector('#ng');
+    expect(!(await page.$('#ct')), 'ungültiger Spielstand wurde angeboten');
+  });
+
+  await step('Ohne ?debug gibt es keinen Debug-Zugang', async () => {
+    await page.goto(base);
+    await page.waitForSelector('#ng');
+    expect(await page.evaluate(() => window.__dbg === undefined), '__dbg sichtbar');
+  });
+
+  await step('Keine Fehler, CSP-Verstöße oder fehlenden Dateien', async () => {
+    expect(problems.length === 0, problems.join('\n     '));
+  });
+} finally {
+  await browser.close();
+  server.close();
+}
+process.exit(failed ? 1 : 0);

@@ -1,0 +1,151 @@
+/** Gespräche mit den Bewohnern von Lumera. */
+import { sfx } from '../audio/audio.js';
+import { store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { buy } from './items.js';
+import { ask, say } from '../ui/dialog.js';
+
+export function talk(n) {
+  const f = game.S.flags,
+    fl = game.S.flames;
+  if (n.id === 'ysolde') {
+    if (!game.S.items.sword) {
+      say(
+        [
+          'Ysolde|Lio! Endlich bist du wach. Siehst du es? Der Leuchtturm ist erloschen – das letzte Licht von Lumera.',
+          'Ysolde|Der Verlöscher hat die drei Leuchtfeuer geraubt und in den alten Heiligtümern versiegelt. Ohne sie verblasst die Welt.',
+          'Ysolde|Ich bin zu alt für diese Reise. Aber du trägst die Glut in dir, das spüre ich schon lange.',
+          'Ysolde|Nimm diese Klinge. Sie wurde in der Glut des ersten Feuers geschmiedet.',
+        ],
+        () => {
+          game.S.items.sword = true;
+          game.P.hold = { it: 'sword', t: 1.4 };
+          sfx.chest();
+          say(
+            [
+              '|Du erhältst: die Glutklinge!',
+              '|Drücke A, um zuzuschlagen – mehrmals schnell hintereinander für eine Kombo. Halte A gedrückt und lass los für einen Rundumschlag.',
+              '|Mit „Rolle“ weichst du blitzschnell aus und bist dabei unverwundbar. Mit A sprichst du auch mit Leuten und öffnest Truhen.',
+              'Ysolde|Die Moosflamme ruht im Moostempel, tief im Moosforst im Nordwesten. Folge dem Pfad hinter dem Dorf.',
+              'Ysolde|Und Lio… komm zurück, wenn du verletzt bist. Bei mir kannst du dich ausruhen.',
+            ],
+            () => store(),
+          );
+        },
+      );
+      return;
+    }
+    game.S.hp = game.S.max;
+    store();
+    sfx.heart();
+    const h = [
+      'Der Moosforst liegt im Nordwesten. Pass auf dich auf.',
+      'Ich spüre die Moosflamme! Sieh nur, das Grün kehrt zurück. Brann weiß sicher, wohin es als Nächstes geht.',
+      'Zwei Flammen brennen wieder. Die Gezeitenflamme soll in einem Schrein inmitten eines Sees im Nordosten ruhen.',
+      'Alle drei Flammen… Der Aschenturm im Norden wartet. Ich glaube an dich, Lio.',
+    ][Math.min(fl, 3)];
+    say(['Ysolde|' + h, '|Deine Herzen sind wieder voll. Dein Fortschritt wurde gespeichert.']);
+    return;
+  }
+  if (n.id === 'brann') {
+    let t;
+    if (!game.S.items.sword)
+      t = [
+        'Brann|Lio? Ysolde hat nach dir gerufen. Geh erst zu ihr, unten beim Leuchtturm im Westen.',
+      ];
+    else if (!game.S.done.moss)
+      t = [
+        'Brann|Der Moostempel liegt am Ende des Waldpfads im Nordwesten. Man sagt, drinnen gibt es Mauern, die Risse haben…',
+        'Brann|…und Dinge, die Mauern zum Einsturz bringen. Halte die Augen offen.',
+      ];
+    else if (!game.S.done.dune)
+      t = [
+        'Brann|Bomben! Damit kannst du die losen Felsen im Osten des Dorfes sprengen.',
+        'Brann|Dahinter liegt die Wüste und irgendwo darin das Dünengewölbe. Die Sandflamme wartet.',
+      ];
+    else if (!game.S.done.tide)
+      t = [
+        'Brann|Mit diesen Flossen kommst du über den Fluss! Im Nordosten liegt ein See mit einem alten Schrein auf einer Insel.',
+      ];
+    else if (!game.S.flags.gate)
+      t = [
+        'Brann|Drei Flammen und ein Bogen. Am Aschentor im Norden wachen zwei steinerne Augen. Weck sie mit Pfeilen.',
+      ];
+    else t = ['Brann|Das Tor ist offen. Wir alle zählen auf dich, Lio.'];
+    say(t);
+    return;
+  }
+  if (n.id === 'mavi') {
+    const opts = [];
+    const acts = [];
+    if (game.S.items.bombs) {
+      opts.push('5 Bomben – 15');
+      acts.push(() => buy(15, () => (game.S.bombs = Math.min(30, game.S.bombs + 5))));
+    }
+    if (game.S.items.bow) {
+      opts.push('10 Pfeile – 15');
+      acts.push(() => buy(15, () => (game.S.arrows = Math.min(60, game.S.arrows + 10))));
+    }
+    if (!f.shopHeart) {
+      opts.push('Herzcontainer – 150');
+      acts.push(() =>
+        buy(150, () => {
+          f.shopHeart = 1;
+          game.S.max += 2;
+          game.S.hp = game.S.max;
+        }),
+      );
+    }
+    opts.push('Nichts');
+    acts.push(() => say(['Mavi|Komm wieder, wenn du mehr Funken hast!']));
+    ask(
+      'Mavi',
+      'Willkommen in Mavis Laden! Du hast ' + game.S.sparks + ' Funken. Was darf es sein?',
+      opts,
+      (k) => acts[k](),
+    );
+    return;
+  }
+  if (n.id === 'pim') {
+    const t = [
+      [
+        'Pim|Manche Büsche verstecken etwas! Ich hab südlich vom Dorf eine Truhe zwischen Büschen gesehen.',
+      ],
+      ['Pim|Rissige Wände klingen hohl, wenn man genau hinhört. Bumm!'],
+      ['Pim|Wenn du in einem Raum alle Monster besiegst, passiert manchmal was Magisches!'],
+    ];
+    say(t[Math.floor(game.tm / 7) % 3]);
+    return;
+  }
+  if (n.id === 'oke') {
+    say(
+      game.S.items.fins
+        ? [
+            'Oke|Du schwimmst ja wie ein Fisch! Drüben im Nordosten wohnen Bogenschützen. Sei vorsichtig.',
+          ]
+        : [
+            'Oke|Der Fluss trägt niemanden ans andere Ufer. Schon gar keine Fischer.',
+            'Oke|Man erzählt sich von magischen Flossen, tief in einem Gewölbe in der Wüste.',
+          ],
+    );
+    return;
+  }
+  if (n.id === 'sefa') {
+    say(
+      game.S.done.dune
+        ? ['Sefa|Du hast das Gewölbe bezwungen? Die Wüste spricht schon von dir.']
+        : [
+            'Sefa|Das Dünengewölbe liegt im Südosten, hinter den Steinsäulen.',
+            'Sefa|Drinnen soll es Wasser geben, mitten in der Wüste. Wer nicht schwimmen kann, kommt nicht weit.',
+          ],
+    );
+    return;
+  }
+  if (n.id === 'tamo') {
+    say([
+      'Tamo|Das Aschentor. Zwei Augen, die nur ein Pfeil weckt. Ein Siegel, das nur drei Flammen lösen.',
+      'Tamo|Dahinter steht der Turm, aus dem er kam. Geh erst, wenn du bereit bist.',
+    ]);
+    return;
+  }
+}

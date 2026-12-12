@@ -1,0 +1,187 @@
+/** Vollbild-Bildschirme: Titel, Prolog, Ende und Titel-Hintergrund. */
+import { audio, playSong } from '../audio/audio.js';
+import { TS } from '../core/config.js';
+import { clearSave, load, newSave, store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { newPlayer } from '../entities/player.js';
+import { enterWorld, showBanner } from '../game/flow.js';
+import { showTouch } from '../input/input.js';
+import { buildLayer, drawLayer } from '../render/chunks.js';
+import { fmtTime } from '../render/hud.js';
+import { SC, VH, VW, cv, cx, readLayout } from '../render/view.js';
+import { say } from './dialog.js';
+import { br, el } from './dom.js';
+import { genOver } from '../world/overworld.js';
+import { applySaved } from '../world/world.js';
+
+const scr = document.getElementById('screen');
+
+/** Zeigt einen Vollbild-Bildschirm (Titel, Prolog, Ende …) mit den übergebenen Elementen. */
+export function screen(...nodes) {
+  scr.replaceChildren(...nodes.filter((n) => n instanceof Node));
+  scr.classList.remove('hide');
+  showTouch(false);
+}
+
+export function hideScreen() {
+  scr.classList.add('hide');
+  showTouch(true);
+  setTimeout(readLayout, 30);
+}
+
+export function title() {
+  game.state = 'title';
+  const has = !!load();
+  screen(
+    el('h1', {}, 'LUMERA'),
+    el('h2', {}, 'Die drei Leuchtfeuer'),
+    el(
+      'button',
+      {
+        id: 'ng',
+        onclick: () => {
+          audio();
+          game.S = newSave();
+          startIntro();
+        },
+      },
+      'Neues Abenteuer',
+    ),
+    has &&
+      el(
+        'button',
+        {
+          class: 'sec',
+          id: 'ct',
+          onclick: () => {
+            audio();
+            game.S = load();
+            startGame(true);
+          },
+        },
+        'Fortsetzen',
+      ),
+    el(
+      'p',
+      { class: 'small' },
+      'Joystick: linke Bildschirmhälfte · A: Schwert (mehrmals = Kombo, halten = Rundumschlag) · Rolle: ausweichen · B: Gegenstand · ⇄: wechseln',
+      br(),
+      'Tastatur: Pfeile/WASD · Leertaste · Shift · X · Q · M',
+    ),
+  );
+}
+
+function startIntro() {
+  const pages = [
+    'Vor langer Zeit hüteten drei Leuchtfeuer das Land Lumera: die Moosflamme, die Sandflamme und die Gezeitenflamme.',
+    'Solange sie brannten, blieb der Schatten jenseits der Berge. Die Felder blühten, die Flüsse sangen.',
+    'Doch in einer mondlosen Nacht stieg der Verlöscher aus dem Aschenturm. Er raubte die Flammen und versiegelte sie in drei alten Heiligtümern.',
+    'Seitdem verblassen die Farben der Welt, jeden Tag ein wenig mehr.',
+    'Du bist Lio, Lehrling der Leuchtturmwärterin Ysolde. Heute Nacht hat dich das letzte Glimmen des Leuchtturms geweckt …',
+  ];
+  let i = 0;
+  const show = () => {
+    screen(
+      el('h2', { class: 'chapter' }, i === 0 ? 'Prolog' : '\u00a0'),
+      el('p', { class: 'story' }, pages[i]),
+      el(
+        'button',
+        {
+          id: 'nx',
+          onclick: () => {
+            i++;
+            if (i < pages.length) show();
+            else startGame(false);
+          },
+        },
+        i < pages.length - 1 ? 'Weiter' : 'Aufbrechen',
+      ),
+    );
+  };
+  show();
+}
+
+function startGame(cont) {
+  hideScreen();
+  game.over = genOver();
+  applySaved(game.over);
+  buildLayer(game.over);
+  game.miniC = null;
+  game.P = newPlayer(0, 0);
+  game.state = 'play';
+  const p = cont && game.S.pos ? game.S.pos : game.over.start;
+  enterWorld(game.over, p.x, p.y, 0);
+  if (!cont)
+    setTimeout(
+      () =>
+        say([
+          '|Der Leuchtturm über dir ist dunkel. Ysolde wartet gleich neben dir.',
+          '|Bewege dich mit dem Joystick links. Drücke A, um mit Ysolde zu sprechen.',
+        ]),
+      600,
+    );
+  else showBanner('Willkommen zurück');
+}
+
+export function ending() {
+  game.state = 'end';
+  playSong('vil');
+  say(
+    [
+      '|Der Verlöscher zerfällt zu Asche. Aus dem Staub steigen drei Lichter auf – grün, golden und blau.',
+      '|Sie ziehen über das ganze Land, bis zum alten Leuchtturm im Westen, und entzünden ihn neu.',
+      'Ysolde|Lio … du hast es geschafft. Sieh nur, wie hell Lumera wieder leuchtet.',
+      'Ysolde|Der Leuchtturm braucht einen neuen Wächter. Ich kenne niemanden, der besser dafür geeignet wäre.',
+    ],
+    () => {
+      game.S.flames = 3;
+      store();
+      const S = game.S;
+      screen(
+        el('h1', {}, 'Ende'),
+        el('h2', {}, 'Lumera leuchtet wieder'),
+        el(
+          'p',
+          {},
+          `Spielzeit: ${fmtTime(S.time)} · Gefallen: ${S.deaths}× · Herzen: ${S.max / 2} · Funken: ${S.sparks}`,
+        ),
+        el('p', { class: 'small' }, 'Danke fürs Spielen!'),
+        el(
+          'button',
+          {
+            id: 'again',
+            onclick: () => {
+              clearSave();
+              title();
+            },
+          },
+          'Zum Titel',
+        ),
+      );
+    },
+  );
+}
+
+let titleT = 0;
+
+export function renderTitle(dt) {
+  titleT += dt;
+  if (!game.over) {
+    game.over = genOver();
+    buildLayer(game.over);
+  }
+  game.world = game.over;
+  game.cam.x = 40 * TS + Math.sin(titleT * 0.05) * 30 * TS;
+  game.cam.y = 40 * TS + Math.cos(titleT * 0.04) * 15 * TS;
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.fillStyle = '#000';
+  cx.fillRect(0, 0, cv.width, cv.height);
+  cx.setTransform(SC, 0, 0, SC, -game.cam.x * SC, -game.cam.y * SC);
+  drawLayer(game.over, game.cam.x, game.cam.y, game.cam.x + VW, game.cam.y + VH);
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  const g = cx.createLinearGradient(0, 0, 0, cv.height);
+  g.addColorStop(0, 'rgba(10,8,30,.75)');
+  g.addColorStop(1, 'rgba(10,8,30,.55)');
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, cv.width, cv.height);
+}

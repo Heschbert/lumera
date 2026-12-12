@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { newSave, sanitizeSave, SAVE_VERSION } from '../../src/core/save.js';
+
+test('neuer Spielstand ist gültig und bleibt beim Prüfen gleich', () => {
+  const s = newSave();
+  assert.equal(s.v, SAVE_VERSION);
+  assert.deepEqual(sanitizeSave(structuredClone(s)), s);
+});
+
+test('Spielstand übersteht JSON-Rundreise mit Fortschritt', () => {
+  const s = newSave();
+  Object.assign(s, { hp: 9, max: 10, sparks: 42, flames: 2, sel: 'bow', time: 123.5 });
+  s.items.sword = s.items.bow = true;
+  s.done.moss = true;
+  s.keys.moss = 1;
+  s.flags.eyeL = 1;
+  s.tiles.over = { 4512: 0 };
+  s.pos = { x: 18.5, y: 14.6 };
+  assert.deepEqual(sanitizeSave(JSON.parse(JSON.stringify(s))), s);
+});
+
+test('Unsinn und Fremdformate werden abgelehnt', () => {
+  for (const bad of [null, 1, 'x', [], {}, { items: 'nope' }]) {
+    assert.equal(sanitizeSave(bad), null);
+  }
+  assert.equal(sanitizeSave({ ...newSave(), v: SAVE_VERSION + 1 }), null);
+});
+
+test('Werte werden auf gültige Bereiche begrenzt', () => {
+  const s = sanitizeSave({
+    items: { sword: 'ja', bow: true },
+    hp: 1e9,
+    max: -5,
+    sparks: Infinity,
+    bombs: 'viele',
+    flames: 7,
+    sel: '<img onerror=alert(1)>',
+  });
+  assert.equal(s.max, 6);
+  assert.equal(s.hp, 6);
+  assert.equal(s.sparks, 0);
+  assert.equal(s.bombs, 0);
+  assert.equal(s.flames, 3);
+  assert.equal(s.sel, 'bombs');
+  assert.equal(s.items.sword, false);
+  assert.equal(s.items.bow, true);
+});
+
+test('keine Prototype-Pollution, keine fremden Felder', () => {
+  const raw = JSON.parse(
+    '{"items":{},"__proto__":{"evil":1},"flags":{"__proto__":{"evil":1},"ok":1},' +
+      '"tiles":{"over":{"12":3,"-1":2,"abc":1,"5":999}},"extra":"weg"}',
+  );
+  const s = sanitizeSave(raw);
+  assert.equal({}.evil, undefined);
+  assert.equal(s.extra, undefined);
+  assert.deepEqual(s.flags, { ok: 1 });
+  assert.deepEqual(s.tiles.over, { 12: 3 });
+});

@@ -1,0 +1,180 @@
+/** Dungeon-Räume: Betreten, Türen schließen/öffnen, Rätsel, Bosskämpfe. */
+import { playSong, sfx } from '../audio/audio.js';
+import { RH, RW, TS } from '../core/config.js';
+import { store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { burst } from '../entities/combat.js';
+import { ED, mkEnemy } from '../entities/enemies.js';
+import { showBanner } from './flow.js';
+import { buildLayer, setTile } from '../render/chunks.js';
+import { ending } from '../ui/screens.js';
+import { genDungeon } from '../world/dungeons.js';
+import { AS, FO, GT, SOLID } from '../world/tiles.js';
+import { applySaved } from '../world/world.js';
+
+export function genDungeonFull(id) {
+  const w = genDungeon(id);
+  applySaved(w);
+  buildLayer(w);
+  return w;
+}
+
+export function updRoom(force) {
+  if (!game.world.def) return;
+  const rx = Math.floor(game.P.x / (RW * TS)),
+    ry = Math.floor(game.P.y / (RH * TS)),
+    k = rx + ',' + ry;
+  if (!force && game.room && game.room.k === k) return;
+  const def = game.world.def.rooms[k];
+  if (!def) return;
+  const prev = game.room;
+  game.room = { x: rx, y: ry, k, def };
+  game.S.visited[game.world.id + ':' + k] = 1;
+  game.ents = game.ents.filter((e) => false);
+  game.shots = [];
+  game.bombsA = game.bombsA.filter((b) => false);
+  const ox = rx * RW * TS,
+    oy = ry * RH * TS,
+    ck = game.world.id + ':' + k;
+  if (def.boss && !game.S.done[game.world.id]) {
+    const e = mkEnemy(def.boss, ox + 7.5 * TS, oy + 3.5 * TS);
+    if (def.boss === 'dimmer') {
+      e.shield = 1;
+      e.st = 'shield';
+      e.tt = 1.5;
+    }
+    game.ents.push(e);
+    game.boss = e;
+    e.st = e.st === 'idle' ? 'walk' : e.st;
+    playSong('boss');
+    sfx.boss();
+    showBanner(ED[def.boss].name);
+    game.shutPend = true;
+  } else {
+    if (game.boss) {
+      game.boss = null;
+      playSong('dun');
+    }
+    if (def.e && !game.S.cleared[ck]) {
+      def.e.forEach((t, i) => {
+        const pos = [
+          [3.5, 2.5],
+          [11.5, 2.5],
+          [3.5, 8.5],
+          [11.5, 8.5],
+          [7.5, 2.5],
+          [7.5, 8.5],
+        ][i % 6];
+        let ex = ox + pos[0] * TS;
+        const ey = oy + pos[1] * TS;
+        const tt = game.world.t[Math.floor(ey / TS) * game.world.w + Math.floor(ex / TS)];
+        if (SOLID.has(tt)) {
+          ex += TS;
+        }
+        game.ents.push(mkEnemy(t, ex, ey));
+      });
+    }
+    game.shutPend = !!def.shut && !game.S.cleared[ck];
+  }
+  game.roomCam = { x: ox + (RW * TS) / 2, y: oy + (RH * TS) / 2 };
+  if (prev) game.P.tr = 0.25;
+}
+
+export function roomTick() {
+  if (!game.room) return;
+  const def = game.room.def,
+    ck = game.world.id + ':' + game.room.k;
+  if (game.shutPend && game.ents.length) {
+    const lx = game.P.x - game.room.x * RW * TS,
+      ly = game.P.y - game.room.y * RH * TS;
+    if (lx > TS * 1.8 && lx < (RW - 1.8) * TS && ly > TS * 1.8 && ly < (RH - 1.8) * TS) {
+      game.shutPend = false;
+      game.shutTiles = [];
+      for (const d of game.world.doors) {
+        if (d.a !== game.room.k && d.b !== game.room.k) continue;
+        for (const [x, y] of d.tiles) {
+          if (game.world.t[y * game.world.w + x] === FO) {
+            game.shutTiles.push([x, y]);
+            setTile(game.world, x, y, GT);
+          }
+        }
+      }
+      if (game.shutTiles.length) sfx.door();
+    }
+  }
+  if (!game.ents.length && !game.S.cleared[ck] && (def.e || def.boss)) {
+    if (def.boss && !game.S.done[game.world.id]) return;
+    game.S.cleared[ck] = 1;
+    if (game.shutTiles) {
+      game.shutTiles.forEach(([x, y]) => setTile(game.world, x, y, FO));
+      game.shutTiles = null;
+      sfx.door();
+    }
+    game.shutPend = false;
+    if (def.clear) {
+      sfx.secret();
+      const c = game.world.chests.find((c) => c.hidden === game.room.k);
+      if (c) burst(c.x * TS, c.y * TS, '#ffe78a', 20, 60);
+    }
+  }
+}
+
+export function openEyeDoors(rk) {
+  for (const d of game.world.doors) {
+    if (d.ty === 'e' && (d.a === rk || d.b === rk)) {
+      d.tiles.forEach(([x, y]) => setTile(game.world, x, y, FO, true));
+    }
+  }
+  sfx.secret();
+}
+
+export function checkGate() {
+  if (game.world.id !== 'over') return;
+  const f = game.S.flags;
+  if (f.eyeL && f.eyeR && game.S.flames >= 3 && !f.gate) {
+    f.gate = 1;
+    [49, 50, 51].forEach((x) => setTile(game.over, x, 22, AS, true));
+    game.over.g[22 * game.over.w + 50] = AS;
+    sfx.secret();
+    game.shake = 0.4;
+    return true;
+  }
+}
+
+export function bossDefeated(e) {
+  sfx.flame();
+  game.shake = 0.6;
+  game.S.cleared[game.world.id + ':' + game.room.k] = 1;
+  game.boss = null;
+  if (game.shutTiles) {
+    game.shutTiles.forEach(([x, y]) => setTile(game.world, x, y, FO));
+    game.shutTiles = null;
+  }
+  const cx0 = game.room.x * RW * TS + (RW * TS) / 2,
+    cy0 = game.room.y * RH * TS + (RH * TS) / 2;
+  if (e.t === 'dimmer') {
+    game.S.done.ash = true;
+    store();
+    setTimeout(() => ending(), 1500);
+    for (let i = 0; i < 6; i++)
+      setTimeout(() => {
+        burst(
+          e.x + (Math.random() - 0.5) * 40,
+          e.y + (Math.random() - 0.5) * 40,
+          '#ffd77a',
+          30,
+          160,
+          0.8,
+          3,
+        );
+        sfx.bomb();
+      }, i * 220);
+    game.ents = [];
+    game.shots = [];
+    return;
+  }
+  game.pick.push({ k: 'hc', x: cx0 - 24, y: cy0, t: 0 }, { k: 'flame', x: cx0 + 24, y: cy0, t: 0 });
+  game.ents = [];
+  game.shots = [];
+  playSong('dun');
+}

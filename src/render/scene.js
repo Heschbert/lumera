@@ -1,0 +1,489 @@
+/** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
+import { RH, RW, TS } from '../core/config.js';
+import { hash } from '../core/rng.js';
+import { game } from '../core/state.js';
+import {
+  drawChest,
+  drawEnemy,
+  drawNPC,
+  drawPick,
+  drawShot,
+  enemyShadow,
+  npcPrompt,
+} from './actors.js';
+import { drawLayer } from './chunks.js';
+import { drawHero, drawItemIcon, drawTrail, heroGlow } from './hero.js';
+import { drawHUD, drawMap } from './hud.js';
+import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
+import { EN, EY, TO, TR, WA } from '../world/tiles.js';
+
+function drawWorld() {
+  const w = game.world;
+  const sx = Math.max(0, game.cam.x),
+    sy = Math.max(0, game.cam.y),
+    ex = Math.min(w.w * TS, game.cam.x + VW),
+    ey = Math.min(w.h * TS, game.cam.y + VH);
+  if (ex > sx && ey > sy) drawLayer(w, sx, sy, ex, ey);
+  // water shimmer + torches + entrances
+  const tx0 = Math.floor(sx / TS),
+    ty0 = Math.floor(sy / TS),
+    tx1 = Math.ceil(ex / TS),
+    ty1 = Math.ceil(ey / TS);
+  const lights = [];
+  for (let y = ty0; y < ty1; y++)
+    for (let x = tx0; x < tx1; x++) {
+      const t = w.t[y * w.w + x];
+      if (t === WA) {
+        const ph = game.tm * 0.7 + x * 0.7 + y * 1.3;
+        cx.fillStyle = 'rgba(255,255,255,.12)';
+        cx.fillRect(x * TS + 4 + Math.sin(ph) * 3, y * TS + 5 + Math.cos(ph * 0.7) * 1, 5, 1);
+        cx.fillRect(x * TS + 9 + Math.cos(ph) * 3, y * TS + 11, 4, 1);
+      } else if (t === TO) {
+        const fx = x * TS + 8,
+          fy = y * TS + 4;
+        drawFlameFx(fx, fy, 1, w.pal ? w.pal.ac : '#ffb24a');
+        lights.push([fx, fy, 60]);
+      } else if (t === EN) {
+        lights.push([x * TS + 8, y * TS + 8, 30]);
+        if (w.id === 'over') {
+          const en = game.over.ent.find((e) => e.x === x && e.y === y);
+          if (en && game.S.done[en.d] && en.d !== 'ash')
+            drawFlameFx(
+              x * TS + 8,
+              y * TS - 14,
+              1.3,
+              { moss: '#9fd86a', dune: '#ffcf6a', tide: '#7fe0ff' }[en.d],
+            );
+        }
+      } else if (t === EY) {
+        cx.fillStyle = `rgba(255,60,40,${0.25 + Math.sin(game.tm * 4) * 0.15})`;
+        cx.beginPath();
+        cx.arc(x * TS + 8, y * TS + 8, 9, 0, 7);
+        cx.fill();
+      }
+    }
+  if (w.id === 'over') {
+    // waterfall
+    const fx = 66 * TS,
+      fy = 0;
+    cx.fillStyle = 'rgba(230,248,255,.22)';
+    for (let k = 0; k < 8; k++) {
+      const yy = (game.tm * 90 + k * 23) % 60;
+      cx.fillRect(fx + k * 8, fy + yy, 3, 12);
+    }
+    cx.fillStyle = 'rgba(255,255,255,.35)';
+    for (let k = 0; k < 5; k++) {
+      cx.beginPath();
+      cx.arc(
+        fx + 6 + k * 13,
+        58 + Math.sin(game.tm * 5 + k) * 2,
+        4 + Math.sin(game.tm * 3 + k),
+        0,
+        7,
+      );
+      cx.fill();
+    }
+    // big tree fireflies glow
+    const bt = game.over.lm.find((l) => l.k === 'bigtree');
+    for (let k = 0; k < 6; k++) {
+      const a = game.tm * 0.6 + k;
+      cx.fillStyle = `rgba(255,240,140,${0.5 + Math.sin(game.tm * 3 + k) * 0.4})`;
+      cx.beginPath();
+      cx.arc(bt.x * TS + Math.cos(a) * 30, bt.y * TS - 50 + Math.sin(a * 1.3) * 20, 1.4, 0, 7);
+      cx.fill();
+    }
+    // lighthouse lamp
+    const lh = game.over.lm.find((l) => l.k === 'lighthouse'),
+      lx0 = lh.x * TS,
+      ly0 = lh.y * TS - 104;
+    const lit = game.S.flames / 3;
+    cx.fillStyle = `rgba(255,${200 + lit * 40},120,${0.15 + lit * 0.6})`;
+    cx.beginPath();
+    cx.arc(lx0, ly0, 4 + lit * 3, 0, 7);
+    cx.fill();
+    if (lit > 0) {
+      cx.save();
+      cx.globalCompositeOperation = 'lighter';
+      const ba = game.tm * 0.8;
+      const g = cx.createRadialGradient(lx0, ly0, 0, lx0, ly0, 140);
+      g.addColorStop(0, `rgba(255,230,150,${0.25 * lit})`);
+      g.addColorStop(1, 'rgba(255,230,150,0)');
+      cx.fillStyle = g;
+      cx.beginPath();
+      cx.moveTo(lx0, ly0);
+      cx.arc(lx0, ly0, 140, ba - 0.18, ba + 0.18);
+      cx.fill();
+      cx.restore();
+    }
+    // flames at shrine fronts handled above
+  }
+  // entities sorted
+  const list = [];
+  for (let y = Math.max(0, ty0 - 1); y < Math.min(w.h, ty1 + 2); y++)
+    for (let x = Math.max(0, tx0 - 1); x < Math.min(w.w, tx1 + 1); x++) {
+      if (w.t[y * w.w + x] === TR) list.push([y * TS + 13, () => drawTree(x, y)]);
+    }
+  game.world.npcs.forEach((n) =>
+    list.push([
+      n.y * TS,
+      () => {
+        cx.fillStyle = 'rgba(0,0,0,.28)';
+        cx.beginPath();
+        cx.ellipse(n.x * TS, n.y * TS + 7, 6, 2.2, 0, 0, 7);
+        cx.fill();
+        outlined(() => drawNPC(n), n.x * TS, n.y * TS - 5, 13, 18);
+        view.OUTL = true;
+        view.OUTL = false;
+        npcPrompt(n);
+      },
+    ]),
+  );
+  game.world.chests.forEach((c) => list.push([c.y * TS, () => drawChest(c)]));
+  game.ents.forEach((e) =>
+    list.push([
+      e.y + (e.fly ? 20 : 0),
+      () => {
+        enemyShadow(e);
+        if (e.t === 'wyrm' && e.st === 'under') drawEnemy(e);
+        else outlined(() => drawEnemy(e), e.x, e.y - 6, e.r + 16, e.r + 18);
+      },
+    ]),
+  );
+  list.push([
+    game.P.y,
+    () => {
+      if (!game.P.swim) {
+        cx.fillStyle = 'rgba(0,0,0,.3)';
+        cx.beginPath();
+        cx.ellipse(game.P.x, game.P.y + 7, 6, 2.2, 0, 0, 7);
+        cx.fill();
+      }
+      if (game.P.atk > 0 || game.P.spin > 0 || game.P.trail.length) drawTrail();
+      outlined(drawHero, game.P.x, game.P.y - 4, 25, 25);
+      if (game.P.charge > 0.1) {
+        view.OUTL = false;
+      }
+      heroGlow();
+    },
+  ]);
+  game.bombsA.forEach((b) =>
+    list.push([
+      b.y,
+      () => {
+        cx.save();
+        cx.translate(b.x, b.y);
+        const s = 1 + (b.t < 0.5 ? Math.sin(game.tm * 40) * 0.15 : 0);
+        cx.scale(s, s);
+        if (b.t < 0.5 && Math.floor(game.tm * 20) % 2) {
+          cx.filter = 'none';
+          cx.globalAlpha = 1;
+        }
+        cx.fillStyle = 'rgba(0,0,0,.3)';
+        cx.beginPath();
+        cx.ellipse(0, 5, 5, 2, 0, 0, 7);
+        cx.fill();
+        drawItemIcon('bombs', 1);
+        if (b.t < 0.5 && Math.floor(game.tm * 20) % 2) {
+          cx.fillStyle = 'rgba(255,80,60,.5)';
+          cx.beginPath();
+          cx.arc(0, 1, 6, 0, 7);
+          cx.fill();
+        }
+        cx.restore();
+      },
+    ]),
+  );
+  game.pick.forEach((p) => list.push([p.y, () => drawPick(p)]));
+  list.sort((a, b) => a[0] - b[0]).forEach((f) => f[1]());
+  game.shots.forEach(drawShot);
+  for (const p of game.parts) {
+    const a = Math.max(0, p.life / p.ml);
+    if (p.col === 'spark') {
+      cx.save();
+      cx.translate(p.x, p.y);
+      cx.globalCompositeOperation = 'lighter';
+      cx.strokeStyle = `rgba(255,245,200,${a})`;
+      cx.lineWidth = 2 * a + 0.5;
+      const r = p.sz * (1.2 - a * 0.6);
+      cx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const an = p.a + k * 1.047 + (k % 2 ? 0.3 : 0),
+          r1 = k % 2 ? r * 0.55 : r;
+        cx.moveTo(Math.cos(an) * r * 0.25, Math.sin(an) * r * 0.25);
+        cx.lineTo(Math.cos(an) * r1, Math.sin(an) * r1);
+      }
+      cx.stroke();
+      cx.fillStyle = `rgba(255,255,255,${a * 0.8})`;
+      cx.beginPath();
+      cx.arc(0, 0, r * 0.35 * a, 0, 7);
+      cx.fill();
+      cx.restore();
+      continue;
+    }
+    if (p.col === 'ghost') {
+      cx.fillStyle = `rgba(60,210,195,${a * 0.35})`;
+      cx.beginPath();
+      cx.ellipse(p.x, p.y - 1, 6, 8, 0, 0, 7);
+      cx.fill();
+      continue;
+    }
+    if (p.col === 'leaf') {
+      cx.save();
+      cx.translate(p.x + Math.sin(game.tm * 3 + p.sz * 9) * 3, p.y);
+      cx.rotate(game.tm * 2 + p.sz * 5);
+      cx.globalAlpha = Math.min(1, a * 2);
+      cx.fillStyle = '#7fbf4f';
+      cx.beginPath();
+      cx.ellipse(0, 0, 2.2, 1, 0, 0, 7);
+      cx.fill();
+      cx.restore();
+      continue;
+    }
+    if (p.col === 'ring') {
+      cx.strokeStyle = `rgba(255,220,150,${a})`;
+      cx.lineWidth = 3 * a;
+      cx.beginPath();
+      cx.arc(p.x, p.y, p.sz * (1 - a) + 4, 0, 7);
+      cx.stroke();
+      continue;
+    }
+    cx.globalAlpha = a;
+    cx.fillStyle = p.col;
+    if (p.glow) {
+      cx.globalAlpha = a * (0.5 + Math.sin(game.tm * 5 + p.x) * 0.5);
+      cx.beginPath();
+      cx.arc(p.x, p.y, p.sz, 0, 7);
+      cx.fill();
+    } else cx.fillRect(p.x - p.sz / 2, p.y - p.sz / 2, p.sz, p.sz);
+  }
+  cx.globalAlpha = 1;
+  for (const f of game.floats) {
+    cx.globalAlpha = Math.min(1, f.life * 2);
+    cx.font = 'bold 7px Nunito';
+    cx.textAlign = 'center';
+    cx.fillStyle = '#000';
+    cx.fillText(f.t, f.x + 0.5, f.y + 0.5);
+    cx.fillStyle = f.c;
+    cx.fillText(f.t, f.x, f.y);
+  }
+  cx.globalAlpha = 1;
+  // dungeon: darken outside room
+  if (game.room && game.world.id !== 'over') {
+    const rx = game.room.x * RW * TS,
+      ry = game.room.y * RH * TS;
+    cx.fillStyle = '#07080c';
+    cx.fillRect(game.cam.x - 10, game.cam.y - 10, rx - game.cam.x + 10, VH + 20);
+    cx.fillRect(rx + RW * TS, game.cam.y - 10, VW, VH + 20);
+    cx.fillRect(game.cam.x - 10, game.cam.y - 10, VW + 20, ry - game.cam.y + 10);
+    cx.fillRect(game.cam.x - 10, ry + RH * TS, VW + 20, VH);
+  }
+  return lights;
+}
+
+let treeCache = null,
+  treeSC = 0;
+
+function buildTrees() {
+  treeSC = SC;
+  treeCache = [];
+  const r0 = 11;
+  for (let v = 0; v < 3; v++) {
+    const c = document.createElement('canvas'),
+      S2 = Math.ceil(30 * SC);
+    c.width = c.height = S2;
+    const g = c.getContext('2d');
+    g.setTransform(SC, 0, 0, SC, 15 * SC, 17 * SC);
+    const h = v === 0 ? 0.3 : v === 1 ? 0.6 : 0.9,
+      r = r0;
+    const dark = h < 0.5 ? '#137a3a' : '#126f37',
+      mid = h < 0.5 ? '#21a64c' : '#1f9c49',
+      lite = h < 0.5 ? '#5fdc68' : '#58d464';
+    g.beginPath();
+    g.arc(0, 0, r, 0, 7);
+    g.moveTo(-5.5 + r * 0.62, 2);
+    g.arc(-5.5, 2, r * 0.62, 0, 7);
+    g.moveTo(5.5 + r * 0.62, 2);
+    g.arc(5.5, 2, r * 0.62, 0, 7);
+    g.strokeStyle = '#0c3a22';
+    g.lineWidth = 2;
+    g.stroke();
+    g.fillStyle = dark;
+    g.fill();
+    g.fillStyle = mid;
+    g.beginPath();
+    g.arc(-1, -2, r * 0.82, 0, 7);
+    g.fill();
+    g.fillStyle = lite;
+    g.beginPath();
+    g.arc(-3, -5, r * 0.45, 0, 7);
+    g.moveTo(2 + r * 0.3, -6);
+    g.arc(2, -6, r * 0.3, 0, 7);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,200,.55)';
+    g.beginPath();
+    g.arc(-4, -6.5, 1.8, 0, 7);
+    g.fill();
+    if (v === 2) {
+      g.fillStyle = '#ff5a4a';
+      [
+        [3, 1],
+        [-4, -1],
+        [-6, 3],
+        [6, -3],
+      ].forEach(([q, w]) => {
+        g.beginPath();
+        g.arc(q, w, 1.5, 0, 7);
+        g.fill();
+        g.fillStyle = 'rgba(255,255,255,.6)';
+        g.fillRect(q - 0.6, w - 0.8, 0.6, 0.6);
+        g.fillStyle = '#ff5a4a';
+      });
+    }
+    treeCache.push(c);
+  }
+}
+
+function drawTree(x, y) {
+  if (!treeCache || treeSC !== SC) buildTrees();
+  const h = hash(x, y),
+    px = x * TS + 8,
+    py = y * TS + 6,
+    sw = 0,
+    sc = (8.5 + h * 2) / 11;
+  const cover = Math.abs(game.P.x - px) < 12 && game.P.y < py + 6 && game.P.y > py - 22;
+  const img = treeCache[h > 0.8 ? 2 : h < 0.5 ? 0 : 1];
+  if (cover) cx.globalAlpha = 0.55;
+  cx.drawImage(img, px + sw - 15 * sc, py - 17 * sc, 30 * sc, 30 * sc);
+  cx.globalAlpha = 1;
+}
+
+function outlined(fn) {
+  view.OUTL = true;
+  try {
+    fn();
+  } finally {
+    view.OUTL = false;
+  }
+}
+
+function drawFlameFx(x, y, s, c) {
+  cx.save();
+  cx.translate(x, y);
+  cx.scale(s, s);
+  const f = Math.sin(game.tm * 14 + x) * 1;
+  const g = cx.createRadialGradient(0, 0, 0, 0, 0, 12);
+  g.addColorStop(0, 'rgba(255,230,160,.5)');
+  g.addColorStop(1, 'rgba(255,160,60,0)');
+  cx.fillStyle = g;
+  cx.beginPath();
+  cx.arc(0, 0, 12, 0, 7);
+  cx.fill();
+  cx.fillStyle = c;
+  cx.beginPath();
+  cx.moveTo(0, -7 - f);
+  cx.quadraticCurveTo(5, 0, 0, 4);
+  cx.quadraticCurveTo(-5, 0, 0, -7 - f);
+  cx.fill();
+  cx.fillStyle = '#fff6c8';
+  cx.beginPath();
+  cx.moveTo(0, -3 - f * 0.5);
+  cx.quadraticCurveTo(2.5, 1, 0, 3);
+  cx.quadraticCurveTo(-2.5, 1, 0, -3 - f * 0.5);
+  cx.fill();
+  cx.restore();
+}
+
+export function render() {
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.fillStyle = '#07080c';
+  cx.fillRect(0, 0, cv.width, cv.height);
+  if (!game.world) return;
+  let sx = 0,
+    sy = 0;
+  if (game.shake > 0) {
+    sx = (Math.random() - 0.5) * game.shake * 6;
+    sy = (Math.random() - 0.5) * game.shake * 6;
+  }
+  const camX = Math.round((game.cam.x + sx) * SC) / SC,
+    camY = Math.round((game.cam.y + sy) * SC) / SC;
+  cx.setTransform(SC, 0, 0, SC, -camX * SC, -camY * SC);
+  const savedCam = { x: game.cam.x, y: game.cam.y };
+  game.cam.x = camX;
+  game.cam.y = camY;
+  const lights = drawWorld();
+  game.cam.x = savedCam.x;
+  game.cam.y = savedCam.y;
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  // desaturation by lost flames
+  // lighting
+  const dark = game.world.pal ? game.world.pal.dark : 0;
+  if (dark > 0) {
+    lx.setTransform(1, 0, 0, 1, 0, 0);
+    lx.globalCompositeOperation = 'source-over';
+    lx.clearRect(0, 0, lightC.width, lightC.height);
+    lx.fillStyle = `rgba(5,4,12,${dark})`;
+    lx.fillRect(0, 0, lightC.width, lightC.height);
+    lx.globalCompositeOperation = 'destination-out';
+    const L = (x, y, r) => {
+      const X = (x - camX) * SC,
+        Y = (y - camY) * SC,
+        R = r * SC;
+      const g = lx.createRadialGradient(X, Y, 0, X, Y, R);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      lx.fillStyle = g;
+      lx.beginPath();
+      lx.arc(X, Y, R, 0, 7);
+      lx.fill();
+    };
+    L(game.P.x, game.P.y, 70 + Math.sin(game.tm * 8) * 2);
+    lights.forEach((l) => L(l[0], l[1], l[2] + Math.sin(game.tm * 9 + l[0]) * 3));
+    game.shots.forEach((s) => {
+      if (s.k === 'orb') L(s.x, s.y, 24);
+    });
+    game.bombsA.forEach((b) => L(b.x, b.y, 20));
+    game.parts.forEach((p) => {
+      if (p.col === 'ring') L(p.x, p.y, 60);
+    });
+    cx.drawImage(lightC, 0, 0);
+  }
+  if (game.world.id === 'over') {
+    cx.globalCompositeOperation = 'soft-light';
+    const sg = cx.createLinearGradient(0, 0, cv.width, cv.height);
+    sg.addColorStop(0, 'rgba(255,205,120,.5)');
+    sg.addColorStop(0.6, 'rgba(255,240,200,.15)');
+    sg.addColorStop(1, 'rgba(30,60,170,.4)');
+    cx.globalCompositeOperation = 'source-over';
+  }
+  if (game.flash > 0) {
+    game.flash -= 1 / 60;
+    cx.fillStyle = `rgba(255,255,255,${Math.max(0, game.flash) * 1.2})`;
+    cx.fillRect(0, 0, cv.width, cv.height);
+  }
+  // vignette
+  if (!view.vigC) {
+    view.vigC = document.createElement('canvas');
+    view.vigC.width = cv.width;
+    view.vigC.height = cv.height;
+    const vx = view.vigC.getContext('2d'),
+      vg = vx.createRadialGradient(
+        cv.width / 2,
+        cv.height / 2,
+        cv.height * 0.45,
+        cv.width / 2,
+        cv.height / 2,
+        cv.width * 0.7,
+      );
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,10,.3)');
+    vx.fillStyle = vg;
+    vx.fillRect(0, 0, cv.width, cv.height);
+  }
+  cx.drawImage(view.vigC, 0, 0);
+  drawHUD();
+  if (game.state === 'map') drawMap();
+  if (game.fade > 0) {
+    cx.fillStyle = `rgba(0,0,0,${game.fade})`;
+    cx.fillRect(0, 0, cv.width, cv.height);
+  }
+}

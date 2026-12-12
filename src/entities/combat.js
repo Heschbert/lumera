@@ -1,0 +1,202 @@
+/** Kampf: Treffer, Schaden, Rückstoß, Tod, Explosionen und Partikel-Effekte. */
+import { sfx } from '../audio/audio.js';
+import { TS } from '../core/config.js';
+import { game } from '../core/state.js';
+import { el } from '../ui/dom.js';
+import { enterWorld } from '../game/flow.js';
+import { bossDefeated, genDungeonFull } from '../game/rooms.js';
+import { setTile } from '../render/chunks.js';
+import { hideScreen, screen } from '../ui/screens.js';
+import { BO, BU, CR, FO } from '../world/tiles.js';
+
+export function burst(x, y, col, n = 10, sp = 60, life = 0.5, sz = 2, gr = 0) {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * 6.28,
+      s = sp * (0.3 + Math.random() * 0.7);
+    game.parts.push({
+      x,
+      y,
+      vx: Math.cos(a) * s,
+      vy: Math.sin(a) * s,
+      life: life * (0.6 + Math.random() * 0.6),
+      ml: life,
+      col,
+      sz: sz * (0.6 + Math.random() * 0.7),
+      gr,
+    });
+  }
+}
+
+export function floatTxt(x, y, t, c) {
+  game.floats.push({ x, y, t, c, life: 1 });
+}
+
+export function hurtPlayer(dmg, fx, fy) {
+  if (game.P.inv > 0 || game.P.roll > 0 || game.state !== 'play') return;
+  game.P.atk = 0;
+  game.P.spin = 0;
+  game.P.charge = 0;
+  game.P.queue = false;
+  game.S.hp -= dmg;
+  game.P.inv = 1.1;
+  const a = Math.atan2(game.P.y - fy, game.P.x - fx);
+  game.P.kx = Math.cos(a) * 170;
+  game.P.ky = Math.sin(a) * 170;
+  game.P.kt = 0.15;
+  sfx.hurt();
+  game.shake = 0.25;
+  burst(game.P.x, game.P.y, '#ff6a6a', 8, 70);
+  if (game.S.hp <= 0) {
+    game.S.hp = 0;
+    die();
+  }
+}
+
+function die() {
+  game.state = 'dead';
+  game.S.deaths++;
+  sfx.hurt();
+  setTimeout(() => {
+    const revive = () => {
+      hideScreen();
+      game.S.hp = Math.max(6, Math.floor(game.S.max / 2) * 2);
+      if (game.world.id !== 'over') {
+        const w = genDungeonFull(game.world.id);
+        enterWorld(w, w.start.x, w.start.y, 1);
+      } else enterWorld(game.over, game.over.start.x, game.over.start.y, 0);
+      game.state = 'play';
+    };
+    screen(
+      el('h1', { class: 'big' }, 'Gefallen…'),
+      el('p', {}, 'Das Licht in dir glimmt noch. Steh wieder auf, Lio.'),
+      el('button', { id: 'cont', onclick: revive }, 'Weiter'),
+    );
+  }, 900);
+}
+
+export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
+  if (e.inv > 0 || e.hp <= 0) return;
+  if (e.t === 'wyrm' && e.st === 'under') return;
+  if (e.t === 'dimmer' && e.shield > 0) {
+    if (src === 'arrow') {
+      e.shield = 0;
+      e.st = 'open';
+      e.tt = 3.5;
+      sfx.secret();
+      burst(e.x, e.y, '#bfefff', 20, 90);
+      floatTxt(e.x, e.y - 20, 'Schild gebrochen!', '#bfefff');
+    } else {
+      e.sh = (e.sh || 0) + 1;
+      e.inv = 0.25;
+      sfx.door();
+      burst(e.x, e.y, '#8a6aff', 6, 50);
+      if (e.sh >= 4) {
+        e.sh = 0;
+        e.shield = 0;
+        e.st = 'open';
+        e.tt = 3;
+        floatTxt(e.x, e.y - 20, 'Schild gebrochen!', '#bfefff');
+      }
+    }
+    return;
+  }
+  e.hp -= dmg;
+  e.inv = e.boss ? 0.3 : 0.2;
+  const a = Math.atan2(e.y - fy, e.x - fx);
+  if (!e.boss) {
+    e.kx = Math.cos(a) * 200 * kb;
+    e.ky = Math.sin(a) * 200 * kb;
+    e.kt = 0.14 + kb * 0.04;
+    if (e.st === 'wind' || e.st === 'lunge') {
+      e.st = 'idle';
+      e.tt = 0.6;
+    }
+  }
+  e.fl = 0.14;
+  e.sq = 1;
+  sfx.hit();
+  game.hs = Math.max(game.hs, kb > 1 ? 0.085 : 0.055);
+  game.parts.push({
+    x: ((e.x + fx) / 2) * 0.4 + e.x * 0.6,
+    y: ((e.y + fy) / 2) * 0.4 + e.y * 0.6 - 3,
+    vx: 0,
+    vy: 0,
+    life: 0.2,
+    ml: 0.2,
+    col: 'spark',
+    sz: 10 + kb * 3,
+    a: a,
+  });
+  burst(e.x, e.y, '#fff3c4', 8, 110, 0.35, 2);
+  floatTxt(
+    e.x + (Math.random() - 0.5) * 6,
+    e.y - e.r - 4,
+    String(dmg),
+    kb > 1 ? '#ffb24a' : '#fff',
+  );
+  game.shake = Math.max(game.shake, e.boss ? 0.14 : 0.08 * kb);
+  if (e.hp <= 0) killEnemy(e);
+}
+
+function killEnemy(e) {
+  sfx.enemyDie();
+  game.hs = Math.max(game.hs, 0.1);
+  game.flash = 0.12;
+  if (!e.boss) {
+    e.dead = 0.3;
+  }
+  burst(
+    e.x,
+    e.y,
+    e.boss ? '#ffd77a' : '#d8d0ff',
+    e.boss ? 40 : 14,
+    e.boss ? 140 : 80,
+    0.7,
+    e.boss ? 3 : 2,
+  );
+  if (e.boss) {
+    bossDefeated(e);
+    return;
+  }
+  const r = Math.random();
+  if (r < 0.28) game.pick.push({ k: 'spark', v: 1, x: e.x, y: e.y, t: 0 });
+  else if (r < 0.36) game.pick.push({ k: 'spark', v: 5, x: e.x, y: e.y, t: 0 });
+  else if (r < 0.52 && game.S.hp < game.S.max) game.pick.push({ k: 'heart', x: e.x, y: e.y, t: 0 });
+  else if (r < 0.6 && game.S.items.bombs) game.pick.push({ k: 'bomb', x: e.x, y: e.y, t: 0 });
+  else if (r < 0.7 && game.S.items.bow) game.pick.push({ k: 'arrow', x: e.x, y: e.y, t: 0 });
+  if (game.boss && game.boss.t === 'dimmer' && game.S.arrows < 3 && game.S.items.bow)
+    game.pick.push({ k: 'arrow', x: e.x, y: e.y, t: 0 });
+}
+
+export function explode(b) {
+  sfx.bomb();
+  game.shake = 0.35;
+  burst(b.x, b.y, '#ffb24a', 26, 140, 0.6, 3);
+  burst(b.x, b.y, '#666', 16, 60, 0.9, 4);
+  for (let i = 0; i < 8; i++)
+    game.parts.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.35, ml: 0.35, col: 'ring', sz: 28 });
+  const tx = Math.floor(b.x / TS),
+    ty = Math.floor(b.y / TS);
+  for (let y = ty - 1; y <= ty + 1; y++)
+    for (let x = tx - 1; x <= tx + 1; x++) {
+      if (x < 0 || y < 0 || x >= game.world.w || y >= game.world.h) continue;
+      if (Math.hypot((x + 0.5) * TS - b.x, (y + 0.5) * TS - b.y) > TS * 1.6) continue;
+      const t = game.world.t[y * game.world.w + x];
+      if (t === BO) {
+        setTile(game.world, x, y, game.world.g[y * game.world.w + x], true);
+        sfx.secret();
+      }
+      if (t === BU) setTile(game.world, x, y, game.world.g[y * game.world.w + x]);
+      if (t === CR) {
+        const d =
+          game.world.doors &&
+          game.world.doors.find((d) => d.tiles.some(([a, c]) => a === x && c === y));
+        (d ? d.tiles : [[x, y]]).forEach(([a, c]) => setTile(game.world, a, c, FO, true));
+        sfx.secret();
+      }
+    }
+  for (const e of game.ents) {
+    if (Math.hypot(e.x - b.x, e.y - b.y) < 28 + e.r) hitEnemy(e, e.boss ? 3 : 4, b.x, b.y, 'bomb');
+  }
+  if (Math.hypot(game.P.x - b.x, game.P.y - b.y) < 24) hurtPlayer(2, b.x, b.y);
+}

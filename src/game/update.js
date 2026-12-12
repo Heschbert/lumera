@@ -1,0 +1,519 @@
+/** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
+import { playSong, sfx, tone } from '../audio/audio.js';
+import { RH, RW, SPD, TS } from '../core/config.js';
+import { store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { burst, explode, hitEnemy, hurtPlayer } from '../entities/combat.js';
+import { updEnemy } from '../entities/enemies.js';
+import { move, tileAt } from '../entities/physics.js';
+import {
+  attack,
+  dirOf,
+  interact,
+  spinAttack,
+  startRoll,
+  swapItem,
+  useItem,
+} from '../entities/player.js';
+import { clampCam, enterWorld, exitDungeon, gotFlame, transition } from './flow.js';
+import { giveItem } from './items.js';
+import { checkGate, genDungeonFull, openEyeDoors, roomTick, updRoom } from './rooms.js';
+import { inp, jv, keyAxis } from '../input/input.js';
+import { setTile } from '../render/chunks.js';
+import { VH, VW } from '../render/view.js';
+import { dlg, dlgAdvance, dlgTick, say } from '../ui/dialog.js';
+import { AS, BU, DG, EN, EX, EY, EYD, SA, SOLID, TR, WA } from '../world/tiles.js';
+
+export function update(dt) {
+  game.tm += dt;
+  game.S.time += dt;
+  if (inp.mp) {
+    inp.mp = 0;
+    if (game.state === 'play' && !dlg) {
+      game.state = 'map';
+      return;
+    } else if (game.state === 'map') {
+      game.state = 'play';
+      return;
+    }
+  }
+  if (game.state === 'map') {
+    inp.ap = inp.bp = inp.sp = 0;
+    return;
+  }
+  if (game.fadeDir) {
+    game.fade += game.fadeDir * dt * 3.2;
+    if (game.fade >= 1 && game.fadeDir > 0) {
+      game.fade = 1;
+      game.fadeDir = -1;
+      game.fadeCb && game.fadeCb();
+      game.fadeCb = null;
+    }
+    if (game.fade <= 0 && game.fadeDir < 0) {
+      game.fade = 0;
+      game.fadeDir = 0;
+    }
+  }
+  if (dlg) {
+    dlgTick(dt);
+    if (inp.ap) {
+      inp.ap = 0;
+      dlgAdvance();
+    }
+    inp.bp = inp.sp = 0;
+    if (game.P.hold) game.P.hold.t -= dt;
+    return;
+  }
+  if (game.state !== 'play') {
+    inp.ap = inp.bp = inp.sp = 0;
+    return;
+  }
+  if (game.P.hold) {
+    game.P.hold.t -= dt;
+    if (game.P.hold.t <= 0) game.P.hold = null;
+  }
+  // input
+  const [kx, ky] = keyAxis();
+  let ix = kx || jv.x,
+    iy = ky || jv.y;
+  const il = Math.hypot(ix, iy);
+  if (il > 1) {
+    ix /= il;
+    iy /= il;
+  }
+  if (game.hs > 0) {
+    game.hs -= dt;
+    inp.bp = inp.sp = 0;
+    return;
+  }
+  game.P.cT = Math.max(0, game.P.cT - dt);
+  game.P.rcd = Math.max(0, game.P.rcd - dt);
+  if (inp.rp) {
+    inp.rp = 0;
+    if (game.P.roll <= 0 && game.P.rcd <= 0 && game.P.kt <= 0) startRoll(ix, iy);
+  }
+  if (inp.ap) {
+    inp.ap = 0;
+    if (game.P.roll > 0) {
+      game.P.queue = true;
+    } else if (game.P.atk > 0 || game.P.spin > 0) attack(ix, iy);
+    else if (!interact()) attack(ix, iy);
+  }
+  if (
+    inp.ah &&
+    game.S.items.sword &&
+    !game.P.atk &&
+    !game.P.spin &&
+    game.P.roll <= 0 &&
+    !game.P.queue
+  ) {
+    const was = game.P.charge;
+    game.P.charge += dt;
+    if (was < 0.55 && game.P.charge >= 0.55) {
+      tone(1200, 0.1, 'triangle', 0.05);
+      burst(
+        game.P.x + Math.cos(game.P.ang) * 12,
+        game.P.y + Math.sin(game.P.ang) * 12 - 2,
+        '#ffe9a8',
+        8,
+        50,
+        0.3,
+      );
+    }
+  } else if (!inp.ah && game.P.charge > 0) {
+    if (game.P.charge >= 0.55 && !game.P.atk && game.P.roll <= 0) spinAttack();
+    game.P.charge = 0;
+  }
+  if (inp.bp) {
+    inp.bp = 0;
+    if (!game.P.atk && !game.P.spin && game.P.roll <= 0) useItem();
+  }
+  if (inp.sp) {
+    inp.sp = 0;
+    swapItem();
+  }
+  if (game.P.tr > 0) {
+    game.P.tr -= dt;
+  }
+  // player move
+  game.P.moving = false;
+  if (game.P.roll > 0) {
+    game.P.roll -= dt;
+    move(game.P, game.P.rx * dt, 0);
+    move(game.P, 0, game.P.ry * dt);
+    game.P.moving = true;
+    if (Math.random() < 0.7)
+      game.parts.push({
+        x: game.P.x,
+        y: game.P.y,
+        vx: 0,
+        vy: 0,
+        life: 0.18,
+        ml: 0.18,
+        col: 'ghost',
+        sz: 1,
+        d: game.P.dir,
+      });
+    if (Math.random() < 0.5)
+      game.parts.push({
+        x: game.P.x,
+        y: game.P.y + 6,
+        vx: -game.P.rx * 0.1,
+        vy: -8,
+        life: 0.35,
+        ml: 0.35,
+        col: 'rgba(230,220,190,.6)',
+        sz: 2.2,
+      });
+    if (game.P.roll <= 0) {
+      game.P.vx = game.P.rx * 0.3;
+      game.P.vy = game.P.ry * 0.3;
+      if (game.P.queue) {
+        game.P.queue = false;
+        attack(ix, iy);
+      }
+    }
+  } else if (game.P.kt > 0) {
+    game.P.kt -= dt;
+    move(game.P, game.P.kx * dt, 0);
+    move(game.P, 0, game.P.ky * dt);
+    game.P.vx = game.P.vy = 0;
+  } else {
+    const mv = (Math.abs(ix) > 0.12 || Math.abs(iy) > 0.12) && !game.fadeDir,
+      sp =
+        SPD *
+        (game.P.swim ? 0.75 : 1) *
+        (game.P.atk > 0 || game.P.spin > 0 ? 0.3 : game.P.charge > 0.12 ? 0.55 : 1);
+    const k = Math.min(1, dt * (mv ? 42 : 34));
+    game.P.vx += ((mv ? ix * sp : 0) - game.P.vx) * k;
+    game.P.vy += ((mv ? iy * sp : 0) - game.P.vy) * k;
+    let mx = game.P.vx,
+      my = game.P.vy;
+    if (game.P.lt > 0) {
+      game.P.lt -= dt;
+      mx = game.P.lx;
+      my = game.P.ly;
+    }
+    move(game.P, mx * dt, 0);
+    move(game.P, 0, my * dt);
+    game.P.moving = Math.hypot(game.P.vx, game.P.vy) > 14;
+    if (mv && !game.P.atk && !game.P.spin && game.P.charge < 0.12) {
+      game.P.ang = Math.atan2(iy, ix);
+      game.P.dir = dirOf(game.P.ang);
+    }
+  }
+  game.P.anim += dt;
+  game.P.inv = Math.max(0, game.P.inv - dt);
+  game.P.swim = tileAt(game.P.x, game.P.y + 3) === WA;
+  if (game.P.swim && game.P.moving && Math.random() < 0.2)
+    game.parts.push({
+      x: game.P.x + (Math.random() - 0.5) * 10,
+      y: game.P.y + 5,
+      vx: 0,
+      vy: -5,
+      life: 0.5,
+      ml: 0.5,
+      col: 'rgba(220,245,255,.8)',
+      sz: 1.5,
+    });
+  if (game.P.moving && !game.P.swim && Math.random() < 0.08)
+    game.parts.push({
+      x: game.P.x,
+      y: game.P.y + 6,
+      vx: (Math.random() - 0.5) * 10,
+      vy: -6,
+      life: 0.4,
+      ml: 0.4,
+      col: game.world.id === 'over' ? 'rgba(230,220,180,.6)' : 'rgba(200,200,200,.4)',
+      sz: 1.6,
+    });
+  // sword
+  if (game.P.atk > 0 || game.P.spin > 0) {
+    let ang, reach;
+    if (game.P.spin > 0) {
+      game.P.spin -= dt;
+      const pr = 1 - Math.max(0, game.P.spin) / 0.36;
+      ang = game.P.ang + pr * Math.PI * 2.25;
+      reach = 19;
+    } else {
+      game.P.atk -= dt;
+      const x = 1 - Math.max(0, game.P.atk) / game.P.atkDur,
+        pr = 1 - (1 - x) ** 3;
+      ang = game.P.a0 + (game.P.a1 - game.P.a0) * pr;
+      reach = game.P.reach * (game.P.combo === 2 ? 0.55 + 0.45 * Math.min(1, x * 2.2) : 1);
+    }
+    game.P.sang = ang;
+    game.P.sreach = reach;
+    game.P.trail.push({ a: ang, r: reach });
+    if (game.P.trail.length > (game.P.spin > 0 ? 12 : 8)) game.P.trail.shift();
+    const pts = [0.35, 0.7, 1].map((f) => [
+      game.P.x + Math.cos(ang) * reach * f,
+      game.P.y - 2 + Math.sin(ang) * reach * f,
+    ]);
+    for (const e of game.ents) {
+      if (e.hp <= 0 || game.P.hitSet.has(e)) continue;
+      if (pts.some(([a, b]) => Math.hypot(e.x - a, e.y - b) < e.r + 4.5)) {
+        game.P.hitSet.add(e);
+        hitEnemy(e, game.P.dmg, game.P.x, game.P.y, 'sword', game.P.kb);
+      }
+    }
+    for (const [a, b] of pts.slice(1)) {
+      const tx = Math.floor(a / TS),
+        ty = Math.floor(b / TS);
+      if (
+        tx >= 0 &&
+        ty >= 0 &&
+        tx < game.world.w &&
+        ty < game.world.h &&
+        game.world.t[ty * game.world.w + tx] === BU
+      ) {
+        setTile(game.world, tx, ty, game.world.g[ty * game.world.w + tx]);
+        burst((tx + 0.5) * TS, (ty + 0.5) * TS, '#5fbf55', 14, 70, 0.6, 2.2, 90);
+        burst((tx + 0.5) * TS, (ty + 0.5) * TS, '#8fdc6a', 6, 40, 0.8, 1.5, 30);
+        sfx.hit();
+        if (Math.random() < 0.35)
+          game.pick.push({
+            k: Math.random() < 0.5 ? 'heart' : 'spark',
+            v: 1,
+            x: (tx + 0.5) * TS,
+            y: (ty + 0.5) * TS,
+            t: 0,
+          });
+      }
+    }
+    if (game.P.spin < 0) game.P.spin = 0;
+    if (game.P.atk <= 0 && game.P.spin <= 0) {
+      const wasAtk = game.P.atk < 0;
+      game.P.atk = 0;
+      game.P.spin = 0;
+      if (wasAtk) {
+        game.P.cT = game.P.combo === 2 ? 0 : 0.3;
+        if (game.P.queue) {
+          game.P.queue = false;
+          attack(ix, iy);
+        }
+      }
+    }
+  } else if (game.P.trail.length) {
+    game.P.trail.shift();
+  }
+  // triggers
+  const pt = tileAt(game.P.x, game.P.y);
+  if (!game.fadeDir && pt === EN && game.world.id === 'over') {
+    const tx = Math.floor(game.P.x / TS),
+      ty = Math.floor(game.P.y / TS),
+      en = game.over.ent.find((e) => e.x === tx && e.y === ty);
+    if (en) {
+      if (en.d === 'ash' && !game.S.flags.gate) return;
+      game.lastDun = en;
+      game.S.pos = { x: en.x + 0.5, y: en.y + 1.6 };
+      store();
+      transition(() => {
+        const w = genDungeonFull(en.d);
+        enterWorld(w, w.start.x, w.start.y, 1);
+      });
+    }
+  }
+  if (!game.fadeDir && pt === EX && game.world.id !== 'over') {
+    exitDungeon();
+  }
+  if (game.world.id !== 'over') updRoom(false);
+  else {
+    const vk = Math.floor(game.P.x / TS / 8) + ',' + Math.floor(game.P.y / TS / 8);
+    game.S.visited['o:' + vk] = 1;
+    playSong(game.P.y > 48 * TS && game.P.x < 62 * TS && game.P.x > 26 * TS ? 'vil' : 'over');
+  }
+  // enemies
+  for (const e of game.ents) {
+    if (e.hp <= 0) {
+      e.dead -= dt;
+      continue;
+    }
+    updEnemy(e, dt);
+  }
+  game.ents = game.ents.filter((e) => e.hp > 0 || e.dead > 0);
+  roomTick();
+  // shots
+  for (const s of game.shots) {
+    s.life -= dt;
+    const nx = s.x + s.vx * dt,
+      ny = s.y + s.vy * dt;
+    const t = tileAt(nx, ny);
+    if (s.pl && t === EY) {
+      const tx = Math.floor(nx / TS),
+        ty = Math.floor(ny / TS);
+      setTile(game.world, tx, ty, EYD, true);
+      s.life = 0;
+      burst(nx, ny, '#3fbf5a', 14, 60);
+      if (game.world.id === 'over') {
+        if (tx < 50) game.S.flags.eyeL = 1;
+        else game.S.flags.eyeR = 1;
+        sfx.secret();
+        if (game.S.flags.eyeL && game.S.flags.eyeR) {
+          if (!checkGate())
+            say(['|Beide Augen leuchten grün … doch das Siegel hält. Es fehlen noch Flammen.']);
+          else say(['|Mit einem Grollen öffnet sich das Aschentor!']);
+        }
+      } else openEyeDoors(game.room.k);
+      store();
+      continue;
+    }
+    if (SOLID.has(t) && t !== WA) {
+      s.life = 0;
+      burst(s.x, s.y, s.pl ? '#e8d0a0' : '#9ad', 4, 40);
+      continue;
+    }
+    s.x = nx;
+    s.y = ny;
+    if (s.pl) {
+      for (const e of game.ents) {
+        if (e.hp > 0 && Math.hypot(e.x - s.x, e.y - s.y) < e.r + 3) {
+          hitEnemy(e, s.dmg, s.x - s.vx, s.y - s.vy, 'arrow');
+          s.life = 0;
+          break;
+        }
+      }
+    } else if (Math.hypot(game.P.x - s.x, game.P.y - s.y) < 7) {
+      hurtPlayer(s.dmg, s.x - s.vx * 0.1, s.y - s.vy * 0.1);
+      s.life = 0;
+    }
+    if (s.k === 'orb' && Math.random() < 0.5)
+      game.parts.push({
+        x: s.x,
+        y: s.y,
+        vx: 0,
+        vy: 0,
+        life: 0.25,
+        ml: 0.25,
+        col: s.col || '#7fe0ff',
+        sz: 2,
+      });
+  }
+  game.shots = game.shots.filter((s) => s.life > 0);
+  // bombs
+  for (const b of game.bombsA) {
+    b.t -= dt;
+    if (Math.random() < 0.5)
+      game.parts.push({
+        x: b.x + 3,
+        y: b.y - 8,
+        vx: (Math.random() - 0.5) * 20,
+        vy: -20,
+        life: 0.3,
+        ml: 0.3,
+        col: '#ffd24a',
+        sz: 1.5,
+      });
+    if (b.t <= 0) explode(b);
+  }
+  game.bombsA = game.bombsA.filter((b) => b.t > 0);
+  // pickups
+  for (const p of game.pick) {
+    p.t += dt;
+    const d = Math.hypot(game.P.x - p.x, game.P.y - p.y);
+    if (d < 28 && p.t > 0.3) {
+      p.x += (game.P.x - p.x) * dt * 6;
+      p.y += (game.P.y - p.y) * dt * 6;
+    }
+    if (d < 9 && p.t > 0.3) {
+      p.got = 1;
+      if (p.k === 'spark') {
+        game.S.sparks += p.v;
+        sfx.pick();
+      } else if (p.k === 'heart') {
+        game.S.hp = Math.min(game.S.max, game.S.hp + 2);
+        sfx.heart();
+      } else if (p.k === 'bomb') {
+        game.S.bombs = Math.min(30, game.S.bombs + 3);
+        sfx.pick();
+      } else if (p.k === 'arrow') {
+        game.S.arrows = Math.min(60, game.S.arrows + 5);
+        sfx.pick();
+      } else if (p.k === 'hc') {
+        giveItem('heart');
+      } else if (p.k === 'flame') {
+        gotFlame();
+      }
+    }
+    if (p.t > 14 && p.k !== 'hc' && p.k !== 'flame') p.got = 1;
+  }
+  game.pick = game.pick.filter((p) => !p.got);
+  // particles
+  for (const p of game.parts) {
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += (p.gr || 0) * dt;
+    p.vx *= 0.96;
+    p.vy *= p.gr ? 1 : 0.96;
+  }
+  game.parts = game.parts.filter((p) => p.life > 0);
+  if (game.parts.length > 500) game.parts.splice(0, game.parts.length - 500);
+  for (const f of game.floats) {
+    f.life -= dt;
+    f.y -= 20 * dt;
+  }
+  game.floats = game.floats.filter((f) => f.life > 0);
+  // ambient
+  if (game.world.id === 'over') {
+    if (Math.random() < 0.07) {
+      const x = game.cam.x + Math.random() * VW,
+        y = game.cam.y + Math.random() * VH,
+        t = tileAt(x, y);
+      if (t === TR && Math.random() < 0.35)
+        game.parts.push({
+          x,
+          y: y - 20,
+          vx: 8 + Math.random() * 6,
+          vy: 12,
+          life: 2.5,
+          ml: 2.5,
+          col: 'leaf',
+          sz: Math.random(),
+        });
+      else if (t === DG || t === TR)
+        game.parts.push({
+          x,
+          y,
+          vx: Math.random() * 8 - 4,
+          vy: Math.random() * 8 - 4,
+          life: 2,
+          ml: 2,
+          col: '#fff59a',
+          sz: 1.2,
+          glow: 1,
+        });
+      else if (t === SA && Math.random() < 0.4)
+        game.parts.push({
+          x,
+          y,
+          vx: 30,
+          vy: -3,
+          life: 1.5,
+          ml: 1.5,
+          col: 'rgba(240,220,160,.6)',
+          sz: 1.4,
+        });
+      else if (t === AS)
+        game.parts.push({ x, y, vx: 2, vy: -12, life: 2, ml: 2, col: '#ff8a5a', sz: 1.2, glow: 1 });
+    }
+  } else if (Math.random() < 0.15 && game.room) {
+    game.parts.push({
+      x: game.room.x * RW * TS + TS + Math.random() * (RW - 2) * TS,
+      y: game.room.y * RH * TS + TS + Math.random() * (RH - 2) * TS,
+      vx: 0,
+      vy: -4,
+      life: 2.5,
+      ml: 2.5,
+      col: game.world.pal.ac,
+      sz: 1,
+      glow: 1,
+    });
+  }
+  if (game.shake > 0) game.shake -= dt;
+  if (game.banner) {
+    game.banner.life -= dt;
+    if (game.banner.life <= 0) game.banner = null;
+  }
+  clampCam(false);
+}

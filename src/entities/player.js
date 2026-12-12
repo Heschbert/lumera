@@ -1,0 +1,245 @@
+/** Der Held: Werte, Aktionen (Angriff, Rundumschlag, Rolle, Gegenstände) und Interaktion. */
+import { noise, sfx, tone } from '../audio/audio.js';
+import { TS } from '../core/config.js';
+import { store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { burst, floatTxt } from './combat.js';
+import { tileAt } from './physics.js';
+import { openChest } from '../game/items.js';
+import { talk } from '../game/npcs.js';
+import { setTile } from '../render/chunks.js';
+import { say } from '../ui/dialog.js';
+import { FO, LK, SG } from '../world/tiles.js';
+
+export function newPlayer(x, y) {
+  return {
+    x,
+    y,
+    w: 10,
+    h: 10,
+    dir: 0,
+    ang: Math.PI / 2,
+    vx: 0,
+    vy: 0,
+    atk: 0,
+    atkDur: 0.17,
+    combo: 0,
+    cT: 0,
+    queue: false,
+    spin: 0,
+    charge: 0,
+    roll: 0,
+    rcd: 0,
+    lt: 0,
+    lx: 0,
+    ly: 0,
+    trail: [],
+    sang: 0,
+    sreach: 0,
+    dmg: 2,
+    hitSet: new Set(),
+    inv: 0,
+    kx: 0,
+    ky: 0,
+    kt: 0,
+    anim: 0,
+    moving: false,
+    swim: false,
+  };
+}
+
+export const dirOf = (a) => {
+  const c = Math.cos(a),
+    s = Math.sin(a);
+  return Math.abs(c) > Math.abs(s) ? (c < 0 ? 2 : 3) : s < 0 ? 1 : 0;
+};
+
+const angDiff = (a, b) => {
+  let d = a - b;
+  while (d > Math.PI) d -= 6.2832;
+  while (d < -Math.PI) d += 6.2832;
+  return d;
+};
+
+function facingPt(d) {
+  const v = [
+    [0, 1],
+    [0, -1],
+    [-1, 0],
+    [1, 0],
+  ][game.P.dir];
+  return [game.P.x + v[0] * d, game.P.y + v[1] * d];
+}
+
+export function interact() {
+  const [fx, fy] = facingPt(12);
+  for (const n of game.world.npcs) {
+    if (Math.hypot(n.x * TS - fx, n.y * TS - fy) < 14) {
+      n.face = Math.atan2(game.P.y - n.y * TS, game.P.x - n.x * TS);
+      talk(n);
+      return true;
+    }
+  }
+  for (const c of game.world.chests) {
+    if (c.hidden && !game.S.cleared[game.world.id + ':' + c.hidden]) continue;
+    if (!game.S.opened[c.id] && Math.hypot(c.x * TS - fx, c.y * TS - fy) < 14) {
+      openChest(c);
+      return true;
+    }
+  }
+  const t = tileAt(fx, fy);
+  if (t === SG) {
+    const tx = Math.floor(fx / TS),
+      ty = Math.floor(fy / TS),
+      s = game.world.signs.find((s) => s.x === tx && s.y === ty);
+    if (s) {
+      say([s.txt]);
+      return true;
+    }
+  }
+  if (t === LK) {
+    if ((game.S.keys[game.world.id] || 0) > 0) {
+      game.S.keys[game.world.id]--;
+      const tx = Math.floor(fx / TS),
+        ty = Math.floor(fy / TS);
+      const d = game.world.doors.find((d) => d.tiles.some(([a, b]) => a === tx && b === ty));
+      (d ? d.tiles : [[tx, ty]]).forEach(([a, b]) => setTile(game.world, a, b, FO, true));
+      sfx.door();
+      burst(fx, fy, '#e8c66a', 12, 60);
+      store();
+    } else {
+      say(['|Die Tür ist verschlossen. Du brauchst einen kleinen Schlüssel.']);
+    }
+    return true;
+  }
+  return false;
+}
+
+export function attack(ix, iy) {
+  if (!game.S.items.sword) return;
+  if (game.P.atk > 0 || game.P.spin > 0) {
+    game.P.queue = true;
+    return;
+  }
+  let a = game.P.ang;
+  if (Math.hypot(ix, iy) > 0.3) a = Math.atan2(iy, ix);
+  let best = null,
+    bd = 50;
+  for (const e of game.ents) {
+    if (e.hp <= 0) continue;
+    if (e.t === 'wyrm' && e.st === 'under') continue;
+    const d = Math.hypot(e.x - game.P.x, e.y - game.P.y);
+    if (d < bd) {
+      const da = Math.abs(angDiff(Math.atan2(e.y - game.P.y, e.x - game.P.x), a));
+      if (da < 1.3 || d < 24) {
+        bd = d;
+        best = e;
+      }
+    }
+  }
+  if (best) a = Math.atan2(best.y - game.P.y, best.x - game.P.x);
+  game.P.ang = a;
+  game.P.dir = dirOf(a);
+  game.P.combo = game.P.cT > 0 ? (game.P.combo + 1) % 3 : 0;
+  const c = game.P.combo;
+  game.P.atkDur = c === 2 ? 0.24 : 0.16;
+  game.P.atk = game.P.atkDur;
+  if (c === 0) {
+    game.P.a0 = a - 1.5;
+    game.P.a1 = a + 1.4;
+  } else if (c === 1) {
+    game.P.a0 = a + 1.5;
+    game.P.a1 = a - 1.4;
+  } else {
+    game.P.a0 = a - 0.15;
+    game.P.a1 = a + 0.15;
+  }
+  game.P.reach = c === 2 ? 20 : 15.5;
+  game.P.dmg = c === 2 ? 3 : 2;
+  game.P.kb = c === 2 ? 1.8 : 1;
+  const lv = c === 2 ? 170 : 90;
+  game.P.lx = Math.cos(a) * lv;
+  game.P.ly = Math.sin(a) * lv;
+  game.P.lt = c === 2 ? 0.1 : 0.06;
+  game.P.trail = [];
+  game.P.hitSet = new Set();
+  sfx.sword();
+  tone(620 + c * 170, 0.09, 'triangle', 0.035, -380);
+}
+
+export function spinAttack() {
+  game.P.spin = 0.36;
+  game.P.atk = 0;
+  game.P.hitSet = new Set();
+  game.P.trail = [];
+  game.P.dmg = 3;
+  game.P.kb = 1.6;
+  [0, 0.05, 0.1].forEach((d, i) => tone(500 + i * 200, 0.12, 'triangle', 0.04, 300, d));
+  noise(0.25, 0.08, 2500);
+  game.shake = 0.1;
+}
+
+export function startRoll(ix, iy) {
+  let a = game.P.ang;
+  if (Math.hypot(ix, iy) > 0.3) a = Math.atan2(iy, ix);
+  game.P.ang = a;
+  game.P.dir = dirOf(a);
+  game.P.roll = 0.3;
+  game.P.rx = Math.cos(a) * 205;
+  game.P.ry = Math.sin(a) * 205;
+  game.P.rcd = 0.5;
+  game.P.atk = 0;
+  game.P.spin = 0;
+  game.P.charge = 0;
+  game.P.queue = false;
+  noise(0.18, 0.07, 900);
+  tone(300, 0.12, 'sine', 0.04, 200);
+}
+
+export function useItem() {
+  if (game.S.sel === 'bombs' && game.S.items.bombs) {
+    if (game.S.bombs <= 0) {
+      floatTxt(game.P.x, game.P.y - 14, 'Keine Bomben', '#fff');
+      return;
+    }
+    if (game.bombsA.length >= 2) return;
+    game.S.bombs--;
+    const [fx, fy] = facingPt(10);
+    game.bombsA.push({ x: fx, y: fy, t: 1.4 });
+    sfx.place();
+  } else if (game.S.sel === 'bow' && game.S.items.bow) {
+    if (game.S.arrows <= 0) {
+      floatTxt(game.P.x, game.P.y - 14, 'Keine Pfeile', '#fff');
+      return;
+    }
+    if (game.shots.some((s) => s.pl)) return;
+    game.S.arrows--;
+    const v = [
+      [0, 1],
+      [0, -1],
+      [-1, 0],
+      [1, 0],
+    ][game.P.dir];
+    game.shots.push({
+      x: game.P.x + v[0] * 6,
+      y: game.P.y + v[1] * 6,
+      vx: v[0] * 260,
+      vy: v[1] * 260,
+      pl: 1,
+      k: 'arrow',
+      life: 1.5,
+      dmg: 2,
+    });
+    sfx.bow();
+  }
+}
+
+export function swapItem() {
+  const av = [];
+  if (game.S.items.bombs) av.push('bombs');
+  if (game.S.items.bow) av.push('bow');
+  if (!av.length) return;
+  const i = av.indexOf(game.S.sel);
+  game.S.sel = av[(i + 1) % av.length];
+  sfx.place();
+}

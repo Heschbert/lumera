@@ -1,0 +1,13 @@
+/** Feste Spielkonstanten. Hier ändern statt Zahlen im Code zu verteilen. */
+
+/** Kachelgröße in Weltpixeln. */
+export const TS = 16;
+/** Auflösungsfaktor der vorgerenderten Kachel-Ebenen. */
+export const RES = 2;
+/** Dungeon-Raumgröße in Kacheln (Breite × Höhe). */
+export const RW = 15;
+export const RH = 11;
+/** Kantenlänge eines vorgerenderten Chunks in Kacheln. */
+export const CH = 16;
+/** Laufgeschwindigkeit des Helden in Weltpixeln pro Sekunde. */
+export const SPD = 86;
