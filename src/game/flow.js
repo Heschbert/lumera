@@ -1,0 +1,118 @@
+/** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
+import { playSong, sfx } from '../audio/audio.js';
+import { TS } from '../core/config.js';
+import { store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { mkEnemy } from '../entities/enemies.js';
+import { checkGate, updRoom } from './rooms.js';
+import { buildLayer } from '../render/chunks.js';
+import { VH, VW } from '../render/view.js';
+import { say } from '../ui/dialog.js';
+import { SOLID, WA } from '../world/tiles.js';
+
+export function enterWorld(w, x, y, dir) {
+  game.world = w;
+  game.P.x = x * TS;
+  game.P.y = y * TS;
+  game.P.dir = dir || 0;
+  game.ents = [];
+  game.shots = [];
+  game.pick = [];
+  game.bombsA = [];
+  game.parts = [];
+  game.floats = [];
+  game.boss = null;
+  game.room = null;
+  game.shutTiles = null;
+  if (w.id === 'over') {
+    (w.spawns || []).forEach(([t, sx, sy]) => {
+      if (!SOLID.has(w.t[sy * w.w + sx]) && w.t[sy * w.w + sx] !== WA)
+        game.ents.push(mkEnemy(t, sx * TS + 8, sy * TS + 8));
+    });
+    playSong(game.P.y > 48 * TS && game.P.x < 64 * TS ? 'vil' : 'over');
+    checkGate();
+  } else {
+    playSong('dun');
+    updRoom(true);
+    showBanner(w.pal.name);
+  }
+  game.cam.x = game.P.x - VW / 2;
+  game.cam.y = game.P.y - VH / 2;
+  clampCam(true);
+}
+
+export function showBanner(t) {
+  game.banner = { t, life: 2.6 };
+}
+
+export function transition(cb) {
+  game.fadeDir = 1;
+  game.fadeCb = cb;
+}
+
+export function exitDungeon() {
+  const en = game.over.ent.find((e) => e.d === game.world.id) || game.lastDun;
+  transition(() => {
+    enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
+    store();
+  });
+}
+
+export function gotFlame() {
+  const id = game.world.id,
+    n = game.world.def.item;
+  game.S.done[id] = true;
+  game.S.flames++;
+  game.S.hp = game.S.max;
+  buildLayer(game.over);
+  sfx.flame();
+  store();
+  const next = {
+    moss: [
+      'Ein warmes Grün strömt zurück in die Welt.',
+      'Brann im Dorf weiß sicher, wohin der Weg dich als Nächstes führt.',
+    ],
+    dune: [
+      'Goldenes Licht wärmt das Land. Die Wüste atmet auf.',
+      'Mit den Wellenflossen erreichst du jetzt das Ufer jenseits des Flusses im Nordosten.',
+    ],
+    tide: [
+      'Das Blau der Flüsse und Seen leuchtet wieder.',
+      'Alle drei Flammen brennen! Geh zum Aschentor im Norden und weck die steinernen Augen mit deinen Pfeilen.',
+    ],
+  }[id];
+  game.P.hold = { it: 'flame', t: 2 };
+  say(['|Du hast die ' + n + ' befreit!', ...next.map((t) => '|' + t)], () =>
+    transition(() => {
+      enterWorld(
+        game.over,
+        game.over.ent.find((e) => e.d === id).x + 0.5,
+        game.over.ent.find((e) => e.d === id).y + 1.6,
+        0,
+      );
+      if (game.S.flames >= 3) showBanner('Drei Flammen brennen');
+      store();
+    }),
+  );
+}
+
+export function clampCam(snap) {
+  let tx, ty;
+  if (game.room && game.world.id !== 'over') {
+    tx = game.roomCam.x - VW / 2;
+    ty = game.roomCam.y - VH / 2 + 6;
+  } else {
+    tx = game.P.x - VW / 2 + game.P.vx * 0.1;
+    ty = game.P.y - VH / 2 + game.P.vy * 0.08;
+    tx = Math.max(0, Math.min(game.world.w * TS - VW, tx));
+    ty = Math.max(0, Math.min(game.world.h * TS - VH, ty));
+  }
+  if (snap) {
+    game.cam.x = tx;
+    game.cam.y = ty;
+  } else {
+    const ck = game.room ? 0.2 : 1;
+    game.cam.x += (tx - game.cam.x) * ck;
+    game.cam.y += (ty - game.cam.y) * ck;
+  }
+}

@@ -1,0 +1,79 @@
+/**
+ * Einstiegspunkt: startet das Spiel und treibt die Hauptschleife an.
+ *
+ * Pro Bildschirmbild: Zeitschritt berechnen → Spiel aktualisieren → zeichnen.
+ * Läuft das Gerät zu langsam, wird die Render-Auflösung schrittweise gesenkt.
+ */
+import { musicTick } from './audio/audio.js';
+import { game } from './core/state.js';
+import { enterWorld } from './game/flow.js';
+import { genDungeonFull } from './game/rooms.js';
+import { update } from './game/update.js';
+import { render } from './render/scene.js';
+import { resize, view } from './render/view.js';
+import { dlg } from './ui/dialog.js';
+import { renderTitle, title } from './ui/screens.js';
+
+/** Längster Zeitschritt pro Bild (verhindert Sprünge nach Tab-Wechsel). */
+const MAX_DT = 0.05;
+/** Ab dieser mittleren Bildzeit (s) wird die Auflösung reduziert. */
+const SLOW_FRAME = 0.0195;
+const PERF_WINDOW = 90;
+
+let last = performance.now();
+let perfN = 0;
+let perfT = 0;
+
+/** Senkt die Render-Auflösung, wenn die letzten Bilder im Schnitt zu langsam waren. */
+function adaptResolution(raw) {
+  if (game.state !== 'play' || dlg || raw >= 0.2) return;
+  perfN++;
+  perfT += raw;
+  if (perfN < PERF_WINDOW) return;
+  if (perfT / perfN > SLOW_FRAME && view.dprCap > 1.01) {
+    view.dprCap = Math.max(1, Math.min(window.devicePixelRatio || 1, view.dprCap) - 0.25);
+    resize();
+  }
+  perfN = 0;
+  perfT = 0;
+}
+
+function frame(now) {
+  const raw = (now - last) / 1000;
+  const dt = Math.min(MAX_DT, raw);
+  last = now;
+  if (raw > 0 && raw < 0.5) view.fps += (1 / raw - view.fps) * 0.05;
+  adaptResolution(raw);
+  const onTitle = game.state === 'title' || (game.state === 'end' && !dlg && !game.P);
+  if (onTitle || !game.P) {
+    renderTitle(dt);
+  } else {
+    update(dt);
+    render();
+  }
+  musicTick();
+  requestAnimationFrame(frame);
+}
+
+resize();
+title();
+requestAnimationFrame(frame);
+
+// Test- und Entwicklerzugang, nur mit ?debug in der Adresse.
+if (new URLSearchParams(location.search).has('debug')) {
+  window.__dbg = {
+    get S() {
+      return game.S;
+    },
+    get P() {
+      return game.P;
+    },
+    get world() {
+      return game.world;
+    },
+    enterDun(id) {
+      const w = genDungeonFull(id);
+      enterWorld(w, w.start.x, w.start.y, 1);
+    },
+  };
+}

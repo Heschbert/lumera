@@ -32,46 +32,77 @@ und bringst die drei gestohlenen Leuchtfeuer zurück.
 
 ## Lokal starten
 
-Das Spiel ist eine statische Webseite ohne Build-Schritt und ohne Abhängigkeiten.
+Das Spiel ist eine statische Webseite ohne Build-Schritt. Weil es aus ES-Modulen besteht,
+muss es über einen lokalen Webserver laufen (Doppelklick auf `index.html` reicht nicht):
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Dann http://localhost:8000 öffnen. (Direktes Öffnen der `index.html` per Doppelklick
-funktioniert ebenfalls, nur das App-Manifest wird dann nicht geladen.)
+Dann http://localhost:8000 öffnen.
 
 Mit `?debug` in der Adresse steht in der Browser-Konsole `window.__dbg` zur Verfügung
 (Spielstand, Spieler, Dungeon direkt betreten).
 
-## Aufbau
+## Entwickeln
 
-| Datei | Zweck |
-|---|---|
-| `index.html` | Das komplette Spiel: Weltgenerierung, Rendering (Canvas 2D), Kampf, Gegner-KI, Dialoge, Ton (Web Audio) |
-| `manifest.webmanifest`, `icon-*.png` | Installation als App auf dem Home-Bildschirm |
-| `fonts/` | Selbst gehostete Schriften (Nunito, Pixelify Sans) |
+Für Prüfungen und Tests wird Node.js 22 gebraucht (für das Spiel selbst nicht):
 
-Alle Grafiken werden zur Laufzeit per Code gezeichnet, es gibt keine Bilddateien für die Spielwelt.
-Die Musik und Soundeffekte entstehen ebenfalls per Code (Web Audio API).
+```bash
+npm install
+```
 
-Wichtige Bausteine in `index.html`:
+```bash
+npm run lint
+```
 
-- **Welt:** `genOver()` erzeugt die Oberwelt, `DUN` beschreibt die Dungeons als Raumraster, `genDungeon()` baut sie.
-- **Rendering:** Die statische Welt wird einmalig in Kachel-Canvases (`chunkDraw`, 16×16 Tiles) vorgezeichnet; pro Frame werden nur sichtbare Kacheln, Figuren und Effekte gezeichnet.
-- **Spiellogik:** `update()` (Spieler, Kampf, Projektile, Trigger), `updEnemy()` (Gegner und Bosse), `roomTick()` (Raumtüren, Belohnungen).
-- **Speichern:** `localStorage`-Schlüssel `lumera-v1`.
+```bash
+npm test
+```
+
+```bash
+npm run test:browser
+```
+
+- `npm run lint` – ESLint (inkl. Sicherheitsregeln) und Prettier-Formatprüfung; `npm run format` formatiert.
+- `npm test` – Unit-Tests: Spielstand-Prüfung, Weltgenerierung, Erreichbarkeit aller Gebiete und Lösbarkeit aller Dungeons.
+- `npm run test:browser` – startet das Spiel in Chromium und spielt die Kernabläufe durch.
+
+Alle drei laufen bei jedem Push und Pull Request automatisch (GitHub Actions).
+Aufbau und Regeln für Änderungen: [ARCHITECTURE.md](ARCHITECTURE.md) und [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Aufbau (Kurzfassung)
+
+```
+index.html          Markup, Content-Security-Policy, lädt styles/ und src/main.js
+styles/main.css     Gestaltung der Bedienelemente und Bildschirme
+src/main.js         Einstieg und Hauptschleife
+src/core/           Konfiguration, Spielzustand, Spielstand, Zufall
+src/world/          Kacheln, Oberwelt, Dungeons (Daten + Aufbau)
+src/entities/       Held, Gegner, Kampf, Bewegung
+src/game/           Spielablauf: Update, Räume, Gegenstände, Gespräche
+src/render/         Zeichnen: Kacheln, Chunks, Figuren, Szene, HUD
+src/audio/          Klang (Web Audio)
+src/input/          Tastatur, Joystick, Tasten
+src/ui/             Dialoge, Bildschirme, sicherer DOM-Baukasten
+tests/              Unit-Tests und Browser-Test
+```
+
+Alle Grafiken, Musik und Soundeffekte entstehen zur Laufzeit per Code.
 
 ## Datenschutz & Sicherheit
 
 - Keine Server-Komponente, keine Anmeldung, kein Tracking, keine externen Anfragen.
 - Der Spielstand bleibt ausschließlich im Browser des Geräts.
 - Schriften werden selbst gehostet (keine Verbindung zu Google Fonts).
+- Strenge Content-Security-Policy: nur Skripte, Styles und Schriften von der eigenen Adresse, kein Inline-Code.
+- Texte kommen nie als HTML ins Dokument (`el()`/`textContent`; ESLint verbietet `innerHTML`).
+- Gespeicherte Spielstände werden beim Laden vollständig geprüft (Typen, Wertebereiche, kein Prototype-Pollution).
 
 ## Bekannte Grenzen / Ideen
 
-- Der Code liegt in einer Datei und ist stellenweise sehr kompakt geschrieben; eine Aufteilung in Module ist geplant.
-- Keine automatisierten Tests.
+- Die Spiellogik (`src/game/update.js`) und einige Zeichenroutinen sind noch recht lang; sie lassen sich schrittweise weiter zerlegen.
+- Noch nicht auf echten Geräten automatisiert getestet (nur Chromium).
 
 ## Lizenz
 

@@ -1,0 +1,98 @@
+/** Dialogfenster: Texte seitenweise anzeigen, Auswahlfragen. */
+import { sfx } from '../audio/audio.js';
+
+const dEl = document.getElementById('dlg'),
+  dWho = dEl.querySelector('.who'),
+  dTx = dEl.querySelector('.tx'),
+  dCh = dEl.querySelector('.ch'),
+  dMore = dEl.querySelector('.more');
+
+export let dlg = null;
+
+export function say(pages, done) {
+  dlg = {
+    pages: pages.map((p) => {
+      const i = p.indexOf('|');
+      return i < 0 ? { who: '', tx: p } : { who: p.slice(0, i), tx: p.slice(i + 1) };
+    }),
+    i: 0,
+    n: 0,
+    done,
+  };
+  showPage();
+}
+
+export function ask(who, tx, opts, cb) {
+  dlg = { pages: [{ who, tx }], i: 0, n: 0, opts, cb };
+  showPage();
+}
+
+function showPage() {
+  const p = dlg.pages[dlg.i];
+  dEl.style.display = 'block';
+  dWho.textContent = p.who;
+  dWho.style.display = p.who ? 'block' : 'none';
+  dTx.textContent = '';
+  dCh.replaceChildren();
+  dMore.style.display = 'none';
+  dlg.n = 0;
+}
+
+export function dlgTick(dt) {
+  if (!dlg) return;
+  const p = dlg.pages[dlg.i];
+  if (dlg.n < p.tx.length) {
+    const prev = Math.floor(dlg.n);
+    dlg.n = Math.min(p.tx.length, dlg.n + dt * 55);
+    if (Math.floor(dlg.n) !== prev && prev % 3 === 0) sfx.talk();
+    dTx.textContent = p.tx.slice(0, Math.floor(dlg.n));
+    if (dlg.n >= p.tx.length) pageEnd();
+  }
+}
+
+function pageEnd() {
+  dTx.textContent = dlg.pages[dlg.i].tx;
+  if (dlg.opts && dlg.i === dlg.pages.length - 1) {
+    if (!dCh.childElementCount) {
+      dlg.opts.forEach((o, k) => {
+        const b = document.createElement('button');
+        b.textContent = o;
+        b.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const cb = dlg.cb;
+          closeDlg();
+          cb(k);
+        });
+        dCh.appendChild(b);
+      });
+    }
+  } else dMore.style.display = 'block';
+}
+
+export function dlgAdvance() {
+  if (!dlg) return;
+  const p = dlg.pages[dlg.i];
+  if (dlg.n < p.tx.length) {
+    dlg.n = p.tx.length;
+    pageEnd();
+    return;
+  }
+  if (dlg.opts && dlg.i === dlg.pages.length - 1) return;
+  dlg.i++;
+  if (dlg.i >= dlg.pages.length) {
+    const d = dlg.done;
+    closeDlg();
+    d && d();
+  } else showPage();
+}
+
+function closeDlg() {
+  dlg = null;
+  dEl.style.display = 'none';
+}
+
+dEl.addEventListener('pointerdown', (e) => {
+  e.preventDefault();
+  dlgAdvance();
+});
