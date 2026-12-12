@@ -69,6 +69,8 @@ try {
     await page.waitForSelector('#ng');
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.fonts.check('16px Nunito')), 'Nunito fehlt');
+    const text = await page.evaluate(() => document.getElementById('screen').innerText);
+    expect(!/false|undefined|null/.test(text), 'Platzhalter-Text im Titel: ' + text);
   });
 
   await step('Prolog und Spielstart', async () => {

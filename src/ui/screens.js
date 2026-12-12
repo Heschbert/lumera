@@ -18,7 +18,7 @@ const scr = document.getElementById('screen');
 
 /** Zeigt einen Vollbild-Bildschirm (Titel, Prolog, Ende …) mit den übergebenen Elementen. */
 export function screen(...nodes) {
-  scr.replaceChildren(...nodes);
+  scr.replaceChildren(...nodes.filter((n) => n instanceof Node));
   scr.classList.remove('hide');
   showTouch(false);
 }
