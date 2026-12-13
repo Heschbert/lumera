@@ -11,7 +11,7 @@ import { buildLayer, drawLayer } from '../render/chunks.js';
 import { fmtTime } from '../render/hud.js';
 import { SC, VH, VW, cv, cx, readLayout } from '../render/view.js';
 import { say } from './dialog.js';
-import { br, el } from './dom.js';
+import { el } from './dom.js';
 import { genOver } from '../world/overworld.js';
 import { applySaved } from '../world/world.js';
 
@@ -19,6 +19,7 @@ const scr = document.getElementById('screen');
 
 /** Zeigt einen Vollbild-Bildschirm (Titel, Prolog, Ende …) mit den übergebenen Elementen. */
 export function screen(...nodes) {
+  scr.classList.remove('title');
   scr.replaceChildren(...nodes.filter((n) => n instanceof Node));
   scr.classList.remove('hide');
   showTouch(false);
@@ -30,11 +31,30 @@ export function hideScreen() {
   setTimeout(readLayout, 30);
 }
 
+/** Namen und Farben der drei Speicherplätze (statt „Platz 1/2/3“). */
+const SLOT_NAMES = [
+  ['Morgenrot', '#ff9a6a'],
+  ['Mittagsglut', '#ffd24a'],
+  ['Sternenwacht', '#8ab4ff'],
+];
+
+/** Info-Zeile eines Spielstands: Zahlen in gut lesbarer Schrift. */
+function slotLine(info) {
+  const parts = [
+    `Flammen ${info.flames}/3`,
+    info.lenses ? `Linsen ${info.lenses}/4` : '',
+    `Herzen ${info.max / 2}`,
+    fmtTime(info.time),
+  ].filter(Boolean);
+  return el('small', {}, parts.join('  ·  '));
+}
+
 export function title() {
   game.state = 'title';
   const slots = [];
   for (let n = 1; n <= SLOTS; n++) {
     const info = slotInfo(n);
+    const [name, col] = SLOT_NAMES[n - 1] || [`Chronik ${n}`, '#fff'];
     const pick = () => {
       audio();
       game.slot = n;
@@ -57,7 +77,8 @@ export function title() {
             ev.stopPropagation();
             if (!armed) {
               armed = true;
-              del.textContent = 'Wirklich löschen?';
+              del.textContent = 'Löschen?';
+              del.classList.add('armed');
               return;
             }
             clearSave(n);
@@ -66,6 +87,8 @@ export function title() {
         },
         '✕',
       );
+    const gem = el('span', { class: 'gem' + (info ? '' : ' off') });
+    gem.style.setProperty('--c', col);
     slots.push(
       el(
         'div',
@@ -73,30 +96,72 @@ export function title() {
         el(
           'button',
           { id: 'slot' + n, class: 'slot' + (info ? '' : ' sec'), onclick: pick },
-          info ? `Spielstand ${n}` : `Platz ${n} – Neues Abenteuer`,
-          info &&
-            el(
-              'small',
-              {},
-              `${info.flames}/3 Flammen${info.lenses ? ` · ${info.lenses}/4 Linsen` : ''} · ${info.max / 2} Herzen · ${fmtTime(info.time)}`,
-            ),
+          gem,
+          el(
+            'span',
+            { class: 'st' },
+            el('b', {}, name),
+            info ? slotLine(info) : el('small', {}, 'Neues Abenteuer beginnen'),
+          ),
         ),
-        del,
+        del || el('span', { class: 'spacer' }),
       ),
     );
   }
   screen(
-    el('h1', {}, 'LUMERA'),
-    el('h2', {}, 'Die drei Leuchtfeuer'),
-    el('div', { class: 'slots' }, ...slots),
     el(
-      'p',
-      { class: 'small' },
-      'Joystick: linke Bildschirmhälfte · A: Schwert (mehrmals = Kombo, halten = Rundumschlag) · Rolle: ausweichen · B: Gegenstand · ⇄: wechseln',
-      br(),
-      'Tastatur: Pfeile/WASD · Leertaste · Shift · X · Q · M',
+      'div',
+      { class: 'titleL' },
+      el('h1', {}, 'LUMERA'),
+      el('h2', {}, 'Die drei Leuchtfeuer'),
+      el('button', { id: 'help', class: 'sec mini', onclick: () => helpScreen() }, '? Hilfe'),
     ),
+    el('div', { class: 'titleR slots' }, ...slots),
   );
+  scr.classList.add('title');
+}
+
+/** Hilfe: Steuerung und die wichtigsten Kniffe, eigener Bildschirm. */
+export function helpScreen(back = title) {
+  const row = (a, b, c) => el('tr', {}, el('td', {}, a), el('td', {}, b), el('td', {}, c));
+  screen(
+    el('h2', { class: 'chapter' }, 'Hilfe'),
+    el(
+      'div',
+      { class: 'help' },
+      el(
+        'table',
+        {},
+        el('tr', {}, el('th', {}, 'Was'), el('th', {}, 'Touch'), el('th', {}, 'Tastatur')),
+        row('Laufen', 'linke Bildschirmhälfte', 'Pfeile / WASD'),
+        row('Schwert, sprechen, öffnen', 'A', 'Leertaste'),
+        row('Rundumschlag', 'A halten, loslassen', 'Leertaste halten'),
+        row('Ausweichrolle', 'Rolle', 'Shift'),
+        row('Werkzeug benutzen', 'B', 'X'),
+        row('Werkzeug wählen', '⇄ und antippen', 'Tab, 1–5, Q'),
+        row('Menü und Karte', 'Menü', 'M / Esc'),
+      ),
+      el(
+        'ul',
+        {},
+        el(
+          'li',
+          {},
+          'Blöcke schiebst du, indem du dagegen läufst oder davor A drückst. Steckt einer fest, verlass kurz den Raum.',
+        ),
+        el('li', {}, 'Volle Herzen gibt es bei Ysolde. Vier Herzteile ergeben ein neues Herz.'),
+        el('li', {}, 'Mit der Rolle bist du kurz unverwundbar – auch gegen Bossangriffe.'),
+        el(
+          'li',
+          {},
+          'Steckst du fest, erscheinen nach einer Weile Tipps. Abschalten: Menü → Optionen.',
+        ),
+        el('li', {}, 'Lumera hat ein paar kleine Geheimnisse. Halt die Augen offen …'),
+      ),
+    ),
+    el('button', { id: 'helpBack', onclick: () => back() }, 'Zurück'),
+  );
+  scr.classList.remove('title');
 }
 
 function startIntro() {

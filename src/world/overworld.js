@@ -241,11 +241,21 @@ export function genOver() {
   w.lm.push({ k: 'bigtree', x: 28.5, y: 34.5 });
   rect(30, 56, 32, 59, (x, y) => set(x, y, LM));
   w.lm.push({ k: 'lighthouse', x: 31.5, y: 59.6 });
-  rect(46, 5, 54, 7, (x, y) => set(x, y, LM));
+  // Aschenturm: unten breit, oben schmaler (wie gezeichnet)
+  rect(48, 5, 52, 5, (x, y) => set(x, y, LM));
+  rect(47, 6, 53, 6, (x, y) => set(x, y, LM));
+  rect(46, 7, 54, 7, (x, y) => set(x, y, LM));
   set(50, 7, EN);
   gnd(50, 8, AS);
   w.lm.push({ k: 'tower', x: 50.5, y: 8 });
-  rect(82, 59, 90, 63, (x, y) => set(x, y, LM));
+  // Pyramide: Kollision folgt der Dreiecksform (Spitze bei 86,59)
+  [
+    [59, 86, 86],
+    [60, 85, 87],
+    [61, 84, 88],
+    [62, 83, 89],
+    [63, 83, 89],
+  ].forEach(([y, a, b]) => rect(a, y, b, y, (x) => set(x, y, LM)));
   rect(82, 64, 85, 64, (x, y) => set(x, y, LM));
   rect(87, 64, 90, 64, (x, y) => set(x, y, LM));
   set(86, 64, EN);

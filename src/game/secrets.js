@@ -16,7 +16,7 @@ import { VH, VW } from '../render/view.js';
 import { dlg, say } from '../ui/dialog.js';
 
 /** Mika: tagsüber am Brunnen, nachts auf einer Türschwelle. */
-export const CAT_SPOTS = { day: [48.5, 63.5], night: [43.5, 56.5] };
+export const CAT_SPOTS = { day: [48.5, 63.5], night: [46.5, 57.5] };
 
 export const isDecember = () => new Date().getMonth() === 11;
 
