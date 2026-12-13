@@ -180,9 +180,9 @@ function drawDungeon(g, W, H) {
   g.fillRect(0, 0, W, H);
   label(g, w.pal.name, W / 2, 30, 18, '#ffe9a8');
   if (!d || !d.rooms) return;
-  const s = Math.min((W - 40) / d.gw, (H - 80) / d.gh, 110),
+  const s = Math.min((W - 40) / d.gw, (H - 104) / d.gh, 110),
     mx = W / 2 - (d.gw * s) / 2,
-    my = 42 + (H - 80 - d.gh * s) / 2;
+    my = 42 + (H - 104 - d.gh * s) / 2;
   const vis = (k) => S.visited[w.id + ':' + k];
   const mid = (k) => {
     const [x, y] = k.split(',').map(Number);
@@ -243,7 +243,7 @@ function drawDungeon(g, W, H) {
     g,
     `Schlüssel ${S.keys[w.id] || 0}${S.bkeys[w.id] ? ' · Großer Schlüssel ✓' : ''} · Räume ${seenN}/${total}`,
     W / 2,
-    H - 10,
+    H - 34,
     13,
   );
 }
@@ -305,14 +305,18 @@ export function mapView() {
         chip('#9ff6ff', 'Runenstein', 1),
         chip('#e8b04a', 'Truhe', 1),
       )
-    : null;
-  const wrap = el(
-    'div',
-    { class: 'mapwrap' },
-    cv,
-    ...(controls ? [controls] : []),
-    ...(legend ? [legend] : []),
-  );
+    : el(
+        'div',
+        { class: 'maplegend' },
+        chip('#2bd3c5', 'Lio', 1),
+        chip('#ffd24a', 'Schlüsseltür'),
+        chip('#ff9a3a', 'Bosstür'),
+        chip('#c9a0ff', 'Rätseltür'),
+        chip('#c08060', 'Bombenwand'),
+        chip('#7fe0ff', 'Auge'),
+        chip('#e8b04a', 'Truhe', 1),
+      );
+  const wrap = el('div', { class: 'mapwrap' }, cv, ...(controls ? [controls] : []), legend);
 
   // Gesten
   const pts = new Map();
