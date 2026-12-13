@@ -1002,4 +1002,114 @@ export function drawLandmark(g, l) {
     g.roundRect(px - 7, py - 22, 14, 22, [7, 7, 0, 0]);
     g.fill();
   }
+  if (l.w) drawHall(g, l);
+}
+
+/** Eingangsgebäude der Dungeons aus Kapitel 2 (Grundfläche l.w × l.h Kacheln). */
+function drawHall(g, l) {
+  const px = l.x * TS,
+    py = l.y * TS,
+    W = l.w * TS,
+    H = l.h * TS,
+    dx = px + Math.floor(l.w / 2) * TS,
+    dy = py + H - TS;
+  const door = (c) => {
+    g.fillStyle = c;
+    g.beginPath();
+    g.roundRect(dx + 1, dy - 6, 14, 22, [7, 7, 0, 0]);
+    g.fill();
+  };
+  g.fillStyle = 'rgba(0,0,0,.25)';
+  g.fillRect(px + 2, py + H - 4, W - 4, 6);
+  if (l.k === 'frostgate') {
+    g.fillStyle = '#8ab0cc';
+    g.fillRect(px, py + 8, W, H - 8);
+    g.fillStyle = '#cfe4f2';
+    g.fillRect(px + 2, py + 8, W - 4, H - 14);
+    for (let k = 0; k < l.w; k++) {
+      g.fillStyle = '#f4fbff';
+      g.beginPath();
+      g.moveTo(px + k * TS + 2, py + 10);
+      g.lineTo(px + k * TS + 8, py - 6 - (k % 2) * 8);
+      g.lineTo(px + k * TS + 14, py + 10);
+      g.fill();
+    }
+    g.fillStyle = 'rgba(127,224,255,.5)';
+    for (let k = 1; k < l.w - 1; k += 2) g.fillRect(px + k * TS + 5, py + 22, 6, 10);
+    door('#16283a');
+  } else if (l.k === 'bogtree') {
+    g.fillStyle = '#4a3420';
+    g.beginPath();
+    g.moveTo(px + 6, py + H);
+    g.quadraticCurveTo(px + W / 2, py + 10, px + W - 6, py + H);
+    g.fill();
+    g.fillStyle = '#5a4026';
+    g.fillRect(px + W / 2 - 22, py + 10, 44, H - 10);
+    g.fillStyle = '#6e5032';
+    g.fillRect(px + W / 2 - 18, py + 10, 6, H - 12);
+    const blobs = [
+      [0.15, 0.1, 16],
+      [0.4, -0.15, 20],
+      [0.65, -0.1, 19],
+      [0.88, 0.12, 15],
+      [0.5, 0.15, 18],
+    ];
+    for (const [fx, fy, r] of blobs) {
+      g.fillStyle = '#3e5a26';
+      g.beginPath();
+      g.arc(px + W * fx, py + H * fy, r, 0, 7);
+      g.fill();
+      g.fillStyle = '#5a7a34';
+      g.beginPath();
+      g.arc(px + W * fx - 4, py + H * fy - 4, r * 0.6, 0, 7);
+      g.fill();
+    }
+    door('#120c06');
+    g.fillStyle = 'rgba(200,224,112,.6)';
+    g.fillRect(dx + 5, dy - 2, 2, 2);
+    g.fillRect(dx + 10, dy + 1, 2, 2);
+  } else if (l.k === 'ruinhall') {
+    g.fillStyle = '#8a8274';
+    g.fillRect(px, py + 14, W, H - 14);
+    g.fillStyle = '#a89f8e';
+    g.beginPath();
+    g.moveTo(px - 4, py + 16);
+    g.lineTo(px + W * 0.45, py - 4);
+    g.lineTo(px + W * 0.55, py + 2);
+    g.lineTo(px + W * 0.7, py - 2);
+    g.lineTo(px + W + 4, py + 16);
+    g.fill();
+    g.fillStyle = '#c8bfae';
+    for (let k = 0; k < 5; k++) {
+      const cx0 = px + 6 + k * ((W - 20) / 4);
+      const broken = k === 1 || k === 4;
+      g.fillRect(cx0, py + (broken ? 30 : 18), 8, H - (broken ? 32 : 20));
+    }
+    g.fillStyle = '#5c8a3c';
+    g.fillRect(px + 4, py + H - 8, 12, 6);
+    g.fillRect(px + W - 20, py + 18, 8, 5);
+    door('#1a140c');
+  } else if (l.k === 'skyspire') {
+    g.fillStyle = '#d0c8ea';
+    g.fillRect(px + 6, py + 10, W - 12, H - 10);
+    g.fillStyle = '#f4f0ff';
+    g.fillRect(px + 10, py + 10, W - 20, H - 12);
+    g.fillStyle = '#8a78c8';
+    g.beginPath();
+    g.moveTo(px + 2, py + 14);
+    g.lineTo(px + W / 2, py - 40);
+    g.lineTo(px + W - 2, py + 14);
+    g.fill();
+    g.fillStyle = '#b0a0e8';
+    g.beginPath();
+    g.moveTo(px + W / 2, py - 40);
+    g.lineTo(px + W / 2 + 6, py + 14);
+    g.lineTo(px + W - 2, py + 14);
+    g.fill();
+    g.fillStyle = '#ffe9a8';
+    g.beginPath();
+    g.arc(px + W / 2, py - 40, 3, 0, 7);
+    g.fill();
+    door('#2a2058');
+  }
 }

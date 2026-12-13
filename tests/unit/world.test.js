@@ -2,11 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { genOver } from '../../src/world/overworld.js';
 import { DUN, ROOM_CHARS, genDungeon } from '../../src/world/dungeons.js';
-import { BO, BU, EN, GT, SOLID, WA } from '../../src/world/tiles.js';
+import {
+  BO,
+  BU,
+  CV,
+  DRY,
+  EN,
+  GT,
+  HOOK_OVER,
+  POST,
+  REED,
+  RK,
+  SOLID,
+  WA,
+} from '../../src/world/tiles.js';
 
 /** Begehbare Kacheln mit den angegebenen Fähigkeiten. */
 function passable(t, can) {
-  if (t === BU) return can.sword;
+  if (t === BU || t === REED) return can.sword;
+  if (t === DRY) return can.lantern;
+  if (t === RK) return can.glove;
   if (t === BO) return can.bombs;
   if (t === WA) return can.fins;
   if (t === GT) return can.gate;
@@ -14,7 +29,45 @@ function passable(t, can) {
 }
 
 /** Breitensuche über die Oberwelt; liefert ein Set erreichbarer Kachel-Indizes. */
+/**
+ * Sprünge mit dem Enterhaken: von einer Kachel aus, die in gerader Linie
+ * (höchstens 7 Kacheln, nur über Abgrund/Wasser/Boden) auf einen Pfosten
+ * zeigt, landet man auf der Kachel vor dem Pfosten.
+ */
+function hookEdges(w, can) {
+  const edges = new Map();
+  if (!can.hook) return edges;
+  for (let i = 0; i < w.t.length; i++) {
+    if (w.t[i] !== POST) continue;
+    const px = i % w.w,
+      py = (i - px) / w.w;
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const land = (py - dy) * w.w + px - dx;
+      if (!passable(w.t[land], can)) continue;
+      for (let k = 2; k <= 7; k++) {
+        const sx = px - dx * k,
+          sy = py - dy * k;
+        if (sx < 0 || sy < 0 || sx >= w.w || sy >= w.h) break;
+        const t = w.t[sy * w.w + sx];
+        if (!passable(t, can) && !HOOK_OVER.has(t)) break;
+        if (passable(t, can)) {
+          const from = sy * w.w + sx;
+          if (!edges.has(from)) edges.set(from, []);
+          edges.get(from).push(land);
+        }
+      }
+    }
+  }
+  return edges;
+}
+
 function reachable(w, from, can) {
+  const hooks = hookEdges(w, can);
   const seen = new Set();
   const start = Math.floor(from.y) * w.w + Math.floor(from.x);
   const queue = [start];
@@ -38,6 +91,12 @@ function reachable(w, from, can) {
         queue.push(j);
       }
     }
+    for (const j of hooks.get(i) || []) {
+      if (!seen.has(j)) {
+        seen.add(j);
+        queue.push(j);
+      }
+    }
   }
   return seen;
 }
@@ -54,8 +113,8 @@ const near = (set, w, p) =>
 test('Oberwelt wird deterministisch erzeugt', () => {
   const a = genOver();
   const b = genOver();
-  assert.equal(a.w, 100);
-  assert.equal(a.h, 76);
+  assert.equal(a.w, 150);
+  assert.equal(a.h, 112);
   assert.deepEqual(a.t, b.t);
   assert.deepEqual(a.g, b.g);
 });
@@ -63,7 +122,7 @@ test('Oberwelt wird deterministisch erzeugt', () => {
 test('Oberwelt: jeder Abschnitt ist mit den bis dahin verfügbaren Gegenständen erreichbar', () => {
   const w = genOver();
   const entrance = (d) => w.ent.find((e) => e.d === d);
-  for (const e of w.ent) assert.equal(w.t[e.y * w.w + e.x], EN, `Eingang ${e.d}`);
+  for (const e of w.ent) assert.equal(w.t[e.y * w.w + e.x], e.cave ? CV : EN, `Eingang ${e.d}`);
 
   const start = reachable(w, w.start, {});
   assert.ok(
@@ -75,19 +134,46 @@ test('Oberwelt: jeder Abschnitt ist mit den bis dahin verfügbaren Gegenständen
     'Ysolde ohne Gegenstände',
   );
 
+  const base = { sword: true, bombs: true, fins: true };
   const phases = [
     ['moss', { sword: true }],
     ['dune', { sword: true, bombs: true }],
-    ['tide', { sword: true, bombs: true, fins: true }],
-    ['ash', { sword: true, bombs: true, fins: true, bow: true, gate: true }],
+    ['tide', base],
+    ['frost', base],
+    ['bog', { ...base, hook: true }],
+    ['ruin', { ...base, hook: true, lantern: true }],
+    ['sky', { ...base, hook: true, lantern: true, glove: true }],
+    ['ash', { ...base, bow: true, gate: true }],
   ];
   for (const [d, can] of phases) {
     const r = reachable(w, w.start, can);
     assert.ok(near(r, w, entrance(d)), `Eingang ${d} erreichbar mit ${Object.keys(can)}`);
   }
-  const all = reachable(w, w.start, phases.at(-1)[1]);
-  for (const n of w.npcs) assert.ok(near(all, w, n), `Bewohner ${n.id} erreichbar`);
-  for (const c of w.chests) assert.ok(near(all, w, c), `Truhe ${c.id} erreichbar`);
+  // Ohne das jeweilige Werkzeug darf die Region nicht erreichbar sein.
+  const gated = [
+    ['frost', { sword: true, bombs: true }],
+    ['bog', base],
+    ['ruin', { ...base, hook: true }],
+    ['sky', { ...base, hook: true, lantern: true }],
+  ];
+  for (const [d, can] of gated) {
+    const r = reachable(w, w.start, can);
+    assert.ok(!near(r, w, entrance(d)), `Eingang ${d} NICHT erreichbar mit ${Object.keys(can)}`);
+  }
+  const every = {
+    ...base,
+    bow: true,
+    gate: true,
+    hook: true,
+    lantern: true,
+    glove: true,
+    boomerang: true,
+  };
+  const allR = reachable(w, w.start, every);
+  for (const e of w.ent) assert.ok(near(allR, w, e), `Eingang ${e.d} erreichbar`);
+  for (const b of w.beacons) assert.ok(near(allR, w, b), `Leuchtfeuer ${b.id} erreichbar`);
+  for (const n of w.npcs) assert.ok(near(allR, w, n), `Bewohner ${n.id} erreichbar`);
+  for (const c of w.chests) assert.ok(near(allR, w, c), `Truhe ${c.id} erreichbar`);
 });
 
 /** Gegenstände, die man beim Betreten des jeweiligen Dungeons sicher hat. */
@@ -96,7 +182,13 @@ const ITEMS_BEFORE = {
   dune: ['sword', 'bombs'],
   tide: ['sword', 'bombs', 'fins'],
   ash: ['sword', 'bombs', 'fins', 'bow', 'lenses'],
+  frost: ['sword', 'bombs', 'fins'],
+  bog: ['sword', 'bombs', 'fins', 'hook'],
+  ruin: ['sword', 'bombs', 'fins', 'hook', 'lantern'],
+  sky: ['sword', 'bombs', 'fins', 'hook', 'lantern', 'glove'],
 };
+/** Alle Werkzeuge (für Höhlen, die man zu jeder Zeit wieder besuchen kann). */
+const ALL_TOOLS = ['sword', 'bombs', 'fins', 'bow', 'hook', 'lantern', 'glove', 'boomerang'];
 
 /**
  * Prüft, ob der Bossraum erreichbar ist – über alle Reihenfolgen, in denen
@@ -183,6 +275,7 @@ for (const id of Object.keys(DUN)) {
       assert.equal(Math.abs(ax - bx) + Math.abs(ay - by), 1, `Tür ${s} verbindet Nachbarn`);
     }
     assert.ok(def.rooms[def.st], 'Startraum existiert');
+    if (def.cave) assert.ok(!Object.values(def.rooms).some((r) => r.boss), 'Höhle ohne Boss');
     for (const k of rooms) {
       const r = def.rooms[k];
       if (r.m) {
@@ -194,13 +287,23 @@ for (const id of Object.keys(DUN)) {
       }
       if (r.pzChest) assert.ok(r.pz, `Raum ${k}: Rätseltruhe braucht ein Rätsel`);
     }
-    assert.equal(rooms.filter((k) => def.rooms[k].boss).length, 1, 'genau ein Bossraum');
+    if (!def.cave)
+      assert.equal(rooms.filter((k) => def.rooms[k].boss).length, 1, 'genau ein Bossraum');
     const w = genDungeon(id);
     assert.equal(w.w, def.gw * 15);
     assert.equal(w.doors.length, def.doors.length);
   });
 
-  test(`Dungeon ${id}: Bossraum ist lösbar erreichbar`, () => {
-    assert.ok(solvable(DUN[id], ITEMS_BEFORE[id]));
-  });
+  if (DUN[id].cave)
+    test(`Höhle ${id}: Schatz ist mit allen Werkzeugen erreichbar`, () => {
+      const r = DUN[id].rooms[DUN[id].st];
+      const have = new Set(ALL_TOOLS);
+      const need = r.pzNeed ? r.pzNeed.split('|').some((n) => have.has(n)) : true;
+      assert.ok((r.chest || r.pzChest) && need);
+    });
+  else
+    test(`Dungeon ${id}: Bossraum ist lösbar erreichbar`, () => {
+      assert.ok(ITEMS_BEFORE[id], `Gegenstände vor ${id} eingetragen`);
+      assert.ok(solvable(DUN[id], ITEMS_BEFORE[id]));
+    });
 }

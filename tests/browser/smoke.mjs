@@ -98,13 +98,44 @@ try {
     }
   });
 
-  await step('Alle Dungeons betretbar', async () => {
-    for (const id of ['moss', 'dune', 'tide', 'ash']) {
+  await step('Alle Dungeons und Höhlen betretbar', async () => {
+    const ids = await page.evaluate(() => Object.keys(window.__dbg.DUN));
+    expect(ids.length >= 13, `zu wenige Dungeons (${ids.length})`);
+    for (const id of ids) {
       await page.evaluate((d) => window.__dbg.enterDun(d), id);
       await page.waitForTimeout(500);
       const wid = await page.evaluate(() => window.__dbg.world.id);
       expect(wid === id, `Dungeon ${id} nicht betreten (${wid})`);
     }
+  });
+
+  await step('Alle Gegner und Bosse laufen ohne Fehler', async () => {
+    const n = await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.enterDun('ruin');
+      const types = Object.keys(d.ED);
+      d.game.ents = types.map((t, i) =>
+        d.mkEnemy(t, 32 + (i % 6) * 30, 400 + Math.floor(i / 6) * 30),
+      );
+      await new Promise((r) => setTimeout(r, 800));
+      return types.length;
+    });
+    expect(n >= 15, 'Gegnertypen fehlen');
+  });
+
+  await step('Oberwelt mit allen Werkzeugen', async () => {
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      Object.assign(d.S.items, { hook: true, lantern: true, glove: true, boomerang: true });
+      d.enterOver(120, 30);
+      for (const sel of ['hook', 'lantern', 'boomerang']) {
+        d.S.sel = sel;
+        d.useItem();
+        await new Promise((r) => setTimeout(r, 400));
+      }
+      d.S.time += 300; // Nacht
+      await new Promise((r) => setTimeout(r, 300));
+    });
   });
 
   await step('Dungeon verlassen speichert den Spielstand', async () => {

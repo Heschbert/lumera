@@ -17,6 +17,7 @@ import { drawHUD, drawMap } from './hud.js';
 import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
 import { BEA, CRYON, EN, EY, TO, TOL, TR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
+import { visibleNpcs } from '../game/story.js';
 
 function drawWorld() {
   const w = game.world;
@@ -132,7 +133,7 @@ function drawWorld() {
     for (let x = Math.max(0, tx0 - 1); x < Math.min(w.w, tx1 + 1); x++) {
       if (w.t[y * w.w + x] === TR) list.push([y * TS + 13, () => drawTree(x, y)]);
     }
-  game.world.npcs.forEach((n) =>
+  visibleNpcs().forEach((n) =>
     list.push([
       n.y * TS,
       () => {

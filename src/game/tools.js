@@ -274,6 +274,7 @@ export function tryLockDoor(fx, fy) {
       ]);
   } else if (game.S.lenses >= 4) {
     say(['|Die vier Linsen bündeln das Licht der Flammen. Das Schattensiegel zerspringt!']);
+    game.S.flags.sealBroken = 1;
     open();
   } else {
     if (!game.S.flags.sealSeen) {
@@ -283,6 +284,7 @@ export function tryLockDoor(fx, fy) {
     say([
       '|Ein Schattensiegel versperrt den Weg. Kaltes, violettes Licht pulsiert darin.',
       `|In der Mitte sind vier leere Fassungen – wie für Linsen geschliffen. (${game.S.lenses}/4)`,
+      '|Vielleicht weiß jemand im Dorf mehr darüber.',
     ]);
   }
   return true;

@@ -16,6 +16,10 @@ export const SLIME_SWAPS = {
   dune: { g: '#f0b048', G: '#b8742a', d: '#7a4a1a', l: '#ffe2a0' },
   tide: { g: '#58b8f0', G: '#2a74b8', d: '#1a4a7a', l: '#b8e8ff' },
   ash: { g: '#b070e0', G: '#6e3aa8', d: '#40206a', l: '#e2c0ff' },
+  frost: { g: '#d8f0ff', G: '#8ac0e0', d: '#4a7aa0', l: '#ffffff' },
+  sky: { g: '#f0b0e0', G: '#b070b0', d: '#6a3a7a', l: '#ffe0f8' },
+  bog: { g: '#8aa040', G: '#5a6a28', d: '#2e3a14', l: '#c8d890' },
+  ruin: { g: '#c0a080', G: '#8a6a4a', d: '#4a3a2a', l: '#f0dcc0' },
 };
 
 const SLIME = [
@@ -88,6 +92,10 @@ export const KNIGHT_SWAPS = {
   dune: { a: '#c8a070', A: '#8a6440', L: '#f4dcb0', r: '#2a8a8a', R: '#16585a' },
   tide: { a: '#8ab8c8', A: '#4a7a8a', L: '#d8f0f8', r: '#e0b040', R: '#9a7018' },
   ash: { a: '#6a6070', A: '#3a3440', L: '#a89cb0', r: '#ff5a2a', R: '#a02a10' },
+  frost: { a: '#c8e0f0', A: '#7aa0c0', L: '#ffffff', r: '#3a7ad0', R: '#1a4a90' },
+  sky: { a: '#e8d8a0', A: '#b0985a', L: '#fff8d8', r: '#b070e0', R: '#6a3aa0' },
+  bog: { a: '#6a7a4a', A: '#3e4a2a', L: '#a0b078', r: '#d0a030', R: '#8a6a18' },
+  ruin: { a: '#a0603a', A: '#6a3a1e', L: '#d89a6a', r: '#4a4a4a', R: '#2a2a2a' },
 };
 const KNIGHT_DOWN = [
   '.......rr.......',
@@ -176,7 +184,37 @@ export const ARCHER_SWAPS = {
   dune: { c: '#b87a3a', C: '#7a4a1e', l: '#e0a860' },
   tide: { c: '#3a6aa0', C: '#20406a', l: '#6a9ad0' },
   ash: { c: '#5a3a6a', C: '#341e40', l: '#8a64a0' },
+  frost: { c: '#e0f0ff', C: '#8ab0d0', l: '#ffffff' },
+  sky: { c: '#c0a0e0', C: '#7a5aa0', l: '#e8d8ff' },
+  bog: { c: '#4a6a3a', C: '#2a4020', l: '#7a9a60' },
+  ruin: { c: '#8a5a3a', C: '#5a3a20', l: '#b88a60' },
 };
+
+const WISP_PAL = { w: '#e8fff8', c: '#7fe0d0', C: '#2a9a90', e: '#1a1224', g: '#bffff0' };
+const WISP = [
+  '....gggg....',
+  '..ggwwwwgg..',
+  '.gwwccccwwg.',
+  '.gwceccecwg.',
+  'gwccccccccwg',
+  'gwccCCCCccwg',
+  '.gwcCccCcwg.',
+  '..gcc..ccg..',
+  '...c....c...',
+  '..c......c..',
+];
+const WISP_B = [
+  '....gggg....',
+  '..ggwwwwgg..',
+  '.gwwccccwwg.',
+  '.gwceccecwg.',
+  'gwccccccccwg',
+  'gwccCCCCccwg',
+  '.gwcCccCcwg.',
+  '..gcc..ccg..',
+  '..c......c..',
+  '...c....c...',
+];
 const ARCHER_DOWN = [
   '................',
   '......cccc......',
@@ -267,6 +305,8 @@ const SCORP_B = withRows(SCORP, 11, [
 ]);
 
 export function defineEnemies() {
+  defineSprite('wisp_0', WISP, WISP_PAL);
+  defineSprite('wisp_1', WISP_B, WISP_PAL);
   defineSprite('slime_0', SLIME, SLIME_PAL);
   defineSprite('slime_1', SLIME_SQUASH, SLIME_PAL);
   defineSprite('bat_0', BAT_UP, BAT_PAL, { ay: 6 });

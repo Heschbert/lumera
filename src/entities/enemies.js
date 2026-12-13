@@ -16,6 +16,23 @@ export const ED = {
   wyrm: { hp: 16, sp: 70, dmg: 2, r: 12, boss: 1, name: 'Sandwurm Ruhn' },
   hydra: { hp: 20, sp: 30, dmg: 2, r: 14, boss: 1, name: 'Gezeitenhydra' },
   dimmer: { hp: 26, sp: 0, dmg: 2, r: 11, boss: 1, fly: 1, name: 'Der Verlöscher' },
+  // Kapitel 2
+  wisp: { hp: 2, sp: 28, dmg: 1, r: 6, fly: 1 },
+  warden: { hp: 14, sp: 34, dmg: 2, r: 9, scale: 1.5, name: 'Rostritter', reg: 'ruin' },
+  frostgolem: { hp: 22, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'golem', name: 'Frostkoloss' },
+  moorhydra: { hp: 24, sp: 30, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Moorhydra' },
+  rustking: {
+    hp: 28,
+    sp: 38,
+    dmg: 2,
+    r: 14,
+    boss: 1,
+    ai: 'warden',
+    scale: 2.1,
+    name: 'Rostkönig',
+    reg: 'ruin',
+  },
+  stormwyrm: { hp: 22, sp: 85, dmg: 2, r: 12, boss: 1, ai: 'wyrm', name: 'Sturmwurm Vael' },
 };
 
 export function mkEnemy(t, x, y) {
@@ -23,7 +40,8 @@ export function mkEnemy(t, x, y) {
   return {
     t,
     ai: d.ai || t,
-    swap: d.swap,
+    scale: d.scale,
+    reg: d.reg,
     x,
     y,
     w: d.r * 2 - 2,
@@ -345,6 +363,76 @@ export function updEnemy(e, dt) {
         }
         sfx.bow();
       }
+      break;
+    }
+    case 'wisp': {
+      e.cool -= dt;
+      const a = ang + Math.sin(e.anim * 1.7) * 1.2;
+      const want = dist > 70 ? 1 : dist < 45 ? -1 : 0.2;
+      move(e, Math.cos(a) * e.sp * want * dt, Math.sin(a) * e.sp * want * dt);
+      if (e.cool <= 0 && dist < 130) {
+        e.cool = 2.4 + Math.random();
+        game.shots.push({
+          x: e.x,
+          y: e.y,
+          vx: Math.cos(ang) * 80,
+          vy: Math.sin(ang) * 80,
+          k: 'orb',
+          life: 2.5,
+          dmg: 1,
+          col: '#7fe0d0',
+        });
+        sfx.bow();
+      }
+      break;
+    }
+    case 'warden': {
+      // Gepanzerter Ritter: schwerer Ausfallschritt mit Schockwelle
+      e.cool -= dt;
+      if (e.st === 'wind') {
+        if (e.tt <= 0) {
+          e.st = 'lunge';
+          e.tt = 0.34;
+          e.dir = e.la;
+        }
+        break;
+      }
+      if (e.st === 'lunge') {
+        const r = move(e, Math.cos(e.dir) * 150 * dt, Math.sin(e.dir) * 150 * dt);
+        if (e.tt <= 0 || r.hitX || r.hitY) {
+          e.st = 'idle';
+          e.tt = 0.9;
+          e.cool = e.boss ? 1.1 : 1.6;
+          game.shake = 0.2;
+          sfx.door();
+          const n = e.boss ? 10 : 6;
+          for (let i = 0; i < n; i++) {
+            const a = (i / n) * 6.28;
+            game.shots.push({
+              x: e.x,
+              y: e.y,
+              vx: Math.cos(a) * 85,
+              vy: Math.sin(a) * 85,
+              k: 'rock',
+              life: 1,
+              dmg: 1,
+            });
+          }
+          if (e.boss && e.hp < e.max / 2 && game.ents.length < 4) {
+            game.ents.push(mkEnemy('knight', e.x - 30, e.y), mkEnemy('knight', e.x + 30, e.y));
+            burst(e.x, e.y, '#ffb24a', 20, 80);
+          }
+        }
+        break;
+      }
+      if (dist < 70 && e.cool <= 0) {
+        e.st = 'wind';
+        e.tt = 0.55;
+        e.la = ang;
+        break;
+      }
+      move(e, Math.cos(ang) * e.sp * dt, 0);
+      move(e, 0, Math.sin(ang) * e.sp * dt);
       break;
     }
     case 'dimmer': {

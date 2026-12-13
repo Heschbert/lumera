@@ -4,7 +4,46 @@ import { game } from '../core/state.js';
 import { ED } from '../entities/enemies.js';
 import { drawHeart, drawItemIcon } from './hero.js';
 import { DPR, bRect, cv, cx, hudL, hudT, view } from './view.js';
-import { AS, BO, BU, DG, FL, G, LM, PA, RF, RO, SA, TR, WA, WL } from '../world/tiles.js';
+import { drawSprite } from './sprites.js';
+import {
+  AS,
+  BEA,
+  BO,
+  BU,
+  CL,
+  DG,
+  DRY,
+  FL,
+  G,
+  ICE,
+  LM,
+  MU,
+  PA,
+  PI,
+  PIT,
+  REED,
+  RF,
+  RK,
+  RO,
+  RU,
+  SA,
+  SN,
+  TR,
+  WA,
+  WL,
+} from '../world/tiles.js';
+
+/** Namen der Orte für die Karte. */
+const PLACE = {
+  moss: 'Moostempel',
+  dune: 'Dünengewölbe',
+  tide: 'Gezeitenschrein',
+  ash: 'Aschenturm',
+  frost: 'Frostfeste',
+  bog: 'Moorgrund',
+  ruin: 'Ruinenhalle',
+  sky: 'Himmelsstiege',
+};
 
 export function drawHUD() {
   if (game.state === 'title' || game.state === 'end') return;
@@ -52,6 +91,7 @@ export function drawHUD() {
   if (game.S.items.bow) item('bow', String(game.S.arrows));
   if (game.world && game.world.id !== 'over') {
     item('key', String(game.S.keys[game.world.id] || 0));
+    if (game.S.bkeys[game.world.id]) item('bkey', '');
   }
   cx.restore();
   // flames top center
@@ -72,6 +112,22 @@ export function drawHUD() {
       cx.fill();
     }
     cx.restore();
+  }
+  // Linsen (Kapitel 2)
+  if (game.S.flags.sealSeen || game.S.lenses > 0) {
+    for (let i = 0; i < 4; i++) {
+      cx.save();
+      cx.translate((i - 1.5) * 16 * u, 16 * u);
+      cx.scale(u, u);
+      if (i < game.S.lenses) drawSprite('icon_lens', 0, 0);
+      else {
+        cx.fillStyle = 'rgba(255,255,255,.15)';
+        cx.beginPath();
+        cx.arc(0, 0, 3.5, 0, 7);
+        cx.fill();
+      }
+      cx.restore();
+    }
   }
   cx.restore();
   // selected item
@@ -156,6 +212,17 @@ function buildMini() {
     [BU]: [60, 140, 60],
     [RF]: [185, 71, 58],
     [WL]: [236, 223, 194],
+    [SN]: [236, 242, 250],
+    [PI]: [47, 106, 82],
+    [ICE]: [190, 228, 245],
+    [CL]: [240, 236, 255],
+    [MU]: [90, 104, 58],
+    [RU]: [138, 130, 116],
+    [PIT]: [12, 10, 18],
+    [RK]: [74, 79, 96],
+    [DRY]: [170, 130, 80],
+    [REED]: [106, 138, 58],
+    [BEA]: [127, 224, 255],
   };
   for (let i = 0; i < game.over.w * game.over.h; i++) {
     const c = C[game.over.t[i]] || C[game.over.g[i]] || [100, 170, 80];
@@ -198,16 +265,14 @@ export function drawMap() {
       cx.fillStyle = '#fff';
       cx.fillText(label, mx + tx * s, my + ty * s - 9 * u);
     };
-    game.over.ent.forEach((e) =>
-      mk(
-        e.x + 0.5,
-        e.y,
-        game.S.done[e.d] ? '#ffd24a' : '#ff5a5a',
-        { moss: 'Moostempel', dune: 'Dünengewölbe', tide: 'Gezeitenschrein', ash: 'Aschenturm' }[
-          e.d
-        ],
-      ),
-    );
+    const seen = (x, y) => game.S.visited['o:' + Math.floor(x / 8) + ',' + Math.floor(y / 8)];
+    game.over.ent.forEach((e) => {
+      if (e.cave) {
+        if (seen(e.x, e.y)) mk(e.x + 0.5, e.y, '#c9a0ff', 'Höhle');
+      } else mk(e.x + 0.5, e.y, game.S.done[e.d] ? '#ffd24a' : '#ff5a5a', PLACE[e.d] || e.d);
+    });
+    for (const b of game.over.beacons || [])
+      if (game.S.beacons[b.id]) mk(b.x + 0.5, b.y + 0.5, '#7fe0ff', '');
     mk(31.5, 58, '#bfe6ff', 'Leuchtturm');
     mk(50, 62, '#fff', 'Dorf');
     cx.fillStyle = '#2bd3c5';
@@ -257,7 +322,9 @@ export function drawMap() {
       fmtTime(game.S.time) +
       ' · Flammen ' +
       game.S.flames +
-      '/3 · ' +
+      '/3 · Linsen ' +
+      game.S.lenses +
+      '/4 · ' +
       Math.round(view.fps) +
       ' FPS',
     cv.width / 2,

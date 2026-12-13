@@ -77,7 +77,7 @@ export function title() {
             el(
               'small',
               {},
-              `${info.flames}/3 Flammen · ${info.max / 2} Herzen · ${fmtTime(info.time)}`,
+              `${info.flames}/3 Flammen${info.lenses ? ` · ${info.lenses}/4 Linsen` : ''} · ${info.max / 2} Herzen · ${fmtTime(info.time)}`,
             ),
         ),
         del,
@@ -155,7 +155,10 @@ export function ending() {
   playSong('vil');
   say(
     [
-      '|Der Verlöscher zerfällt zu Asche. Aus dem Staub steigen drei Lichter auf – grün, golden und blau.',
+      '|Der Verlöscher sinkt zu Boden. Die Schatten fallen von ihm ab – zurück bleibt ein alter Mann in einem verblichenen Wärtermantel.',
+      'Aldo|Das Licht … ich wollte nie wieder, dass jemand im Dunkeln steht, weil ich versagt habe. Also nahm ich es allen.',
+      'Aldo|Du hast es zurückgebracht, Lio. Besser, als ich es je konnte.',
+      '|Aus dem Staub steigen die Lichter der Flammen und Linsen auf – grün, golden, blau und strahlend weiß.',
       '|Sie ziehen über das ganze Land, bis zum alten Leuchtturm im Westen, und entzünden ihn neu.',
       'Ysolde|Lio … du hast es geschafft. Sieh nur, wie hell Lumera wieder leuchtet.',
       'Ysolde|Der Leuchtturm braucht einen neuen Wächter. Ich kenne niemanden, der besser dafür geeignet wäre.',

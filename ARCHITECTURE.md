@@ -60,14 +60,29 @@ veränderliche Daten gehören in `game` oder `view`.
   und `g` (Boden), Breite `w`, Höhe `h`.
 - Kachel-IDs stehen dokumentiert in `world/tiles.js`. **IDs nie umnummerieren** –
   sie stecken in gespeicherten Spielständen (`S.tiles`).
-- Die Oberwelt wird deterministisch aus festem Seed erzeugt (`world/overworld.js`).
-  Dungeons sind Daten (`DUN` in `world/dungeons.js`): Raster aus Räumen, Türen als
-  `'a>b:typ'` mit `o` offen, `l` Schlüssel, `b` Bombe, `e` Auge (Pfeil).
+- Die Oberwelt (150 × 112 Kacheln) wird deterministisch aus festem Seed erzeugt.
+  `world/overworld.js` baut den Ursprungsteil (100 × 76, seit v1 unverändert),
+  `world/regions.js` die vier Regionen aus Kapitel 2, Leuchtfeuer-Säulen, Höhlen,
+  Geheimnisse und neue Bewohner – mit eigenem Zufallsgenerator, damit der alte Teil
+  Kachel für Kachel gleich bleibt.
+- Dungeons und Höhlen sind Daten (`DUN` in `world/dungeons.js`): Raster aus Räumen,
+  Türen als `'a>b:typ'` bzw. `'a>b:typ:werkzeug'` (Werkzeug nur für den Test, z. B. ein
+  Abgrund im Raum braucht den Enterhaken). Türtypen: `o` offen, `l` Schlüssel, `b` Bombe,
+  `e` Auge (Pfeil), `q` Rätseltür, `k` großer Schlüssel, `s` Schattensiegel (vier Linsen).
+- Räume können eine Karte haben (`m`: 9 Zeilen à 13 Zeichen, Zeichen in `ROOM_CHARS`) und
+  ein Rätsel (`pz: 'plates' | 'torches' | 'crystal'`, Belohnung `pzChest`, nötiges Werkzeug
+  `pzNeed`). `game/tools.js` prüft Rätsel, öffnet `q`-Türen und speichert den Erfolg als
+  `S.cleared['<welt>:<raum>:pz']`. Schiebeblöcke werden **nicht** gespeichert und beim
+  Betreten eines ungelösten Raums zurückgesetzt (keine Sackgassen).
 
 ## Rendering
 
-- Statische Welt wird einmalig in Chunks (16×16 Kacheln, `render/chunks.js`) vorgezeichnet.
-  Pro Bild werden nur sichtbare Chunks kopiert.
+- Statische Welt wird in Chunks (16×16 Kacheln, `render/chunks.js`) vorgezeichnet –
+  erst, wenn ein Chunk ins Bild kommt. Höchstens `MAX_CHUNKS` liegen gleichzeitig im
+  Speicher; der am längsten unbenutzte wird wiederverwendet. Pro Bild werden nur
+  sichtbare Chunks kopiert.
+- Licht: `render/tools.js → darkness()` liefert Dunkelheit und Lichtradius (Tag/Nacht auf
+  der Oberwelt, dunkle Räume, Höhlen, Laterne). Fackeln, Säulen und Kristalle sind Lichtquellen.
 - Kachel ändern immer über `setTile(world, x, y, id, persist)`: aktualisiert Daten,
   zeichnet den betroffenen Chunk-Ausschnitt neu und speichert die Änderung bei
   `persist` im Spielstand.
@@ -90,10 +105,14 @@ veränderliche Daten gehören in `game` oder `view`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
 - `ui/menu.js`: Pausemenü mit Reitern (Karte, Aufgaben, Ausrüstung, Talente, Optionen).
+- `game/tools.js`: Enterhaken, Laterne, Kraftreif, Wendeflügel, Schiebeblöcke und Rätsel.
+- `game/story.js`: Kapitel 2 (Linsen, Tamo), Tauschkette, verirrte Kinder, Kopfgeld,
+  Leuchtfeuer-Schnellreise. Sichtbarkeit und Ort der Bewohner werden aus dem Spielstand
+  abgeleitet (`syncNpcs`, `visibleNpcs`).
 
 ## Spielstand
 
-`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 2).
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 3; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um).
 `load()` liest **immer** über `sanitizeSave()`: Typen, Wertebereiche und erlaubte
 Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 `SAVE_VERSION` erhöhen und `migrate()` ergänzen, Test in `tests/unit/save.test.js` dazu.
@@ -104,7 +123,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   kein Inline-Code, keine Fremd-Verbindungen.
 - Text kommt nur per `el()`/`textContent` ins DOM; ESLint verbietet `innerHTML` u. ä.
 - Kein `eval`, keine Netzwerk-Anfragen, keine Abhängigkeiten zur Laufzeit.
-- Debug-Zugang `window.__dbg` nur mit `?debug`.
+- Debug-Zugang `window.__dbg` und Karten-Editor (`debug/editor.js`, Taste E) nur mit `?debug`.
 
 ## Häufige Erweiterungen
 
@@ -114,5 +133,8 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 | Neue Kachel | freie ID in `world/tiles.js` (+ ggf. `SOLID`), Grafik in `render/tileart.js` |
 | Neuer Dungeon-Raum | Eintrag in `DUN` (`world/dungeons.js`); `npm test` prüft Lösbarkeit |
 | Neuer Gegenstand | Text in `ITEM` (`game/items.js`), Nutzung in `entities/player.js → useItem`, Symbol in `render/hero.js → drawItemIcon` |
-| Neuer Dialog | `talk()` in `game/npcs.js` |
+| Neuer Dialog | `talk()` in `game/npcs.js`, Kapitel-2-Gespräche in `game/story.js` |
+| Neues Rätsel | Raumkarte `m` + `pz` in `DUN`; neue Rätselart in `puzzleSolved()` (`game/tools.js`) |
+| Neue Region / Geheimnis | `world/regions.js`; `npm test` prüft Erreichbarkeit mit und ohne Werkzeug |
+| Neue Aufgabe | Eintrag in `QUESTS` (`game/quests.js`) |
 | Neues Musikstück | `SONGS` in `audio/audio.js` |

@@ -1,6 +1,7 @@
 /** Bewegung und Kollision mit Kacheln (inkl. Ecken-Rutschen für den Helden). */
 import { RH, RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
+import { visibleNpcs } from '../game/story.js';
 import { BLK, DW, EN, EX, SOLID, WA } from '../world/tiles.js';
 
 export function tileAt(px, py) {
@@ -28,7 +29,7 @@ function blocked(e, x, y) {
     if (solidFor(e, tileAt(a, b))) return true;
   }
   if (e === game.P) {
-    for (const n of game.world.npcs.concat(
+    for (const n of visibleNpcs().concat(
       game.world.chests.filter((c) => !c.hidden || game.S.cleared[game.world.id + ':' + c.hidden]),
     )) {
       const nx = n.x * TS,

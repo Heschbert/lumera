@@ -18,7 +18,8 @@ import {
 } from '../game/tools.js';
 import { setTile } from '../render/chunks.js';
 import { say } from '../ui/dialog.js';
-import { FO, LK, SG } from '../world/tiles.js';
+import { useBeacon, visibleNpcs } from '../game/story.js';
+import { BEA, FO, LK, SG } from '../world/tiles.js';
 
 export function newPlayer(x, y) {
   return {
@@ -86,7 +87,7 @@ export function interact() {
     return true;
   }
   const [fx, fy] = facingPt(12);
-  for (const n of game.world.npcs) {
+  for (const n of visibleNpcs()) {
     if (Math.hypot(n.x * TS - fx, n.y * TS - fy) < 14) {
       n.face = Math.atan2(game.P.y - n.y * TS, game.P.x - n.x * TS);
       talk(n);
@@ -111,6 +112,7 @@ export function interact() {
     }
   }
   if (tryLift(fx, fy) || tryLockDoor(fx, fy)) return true;
+  if (t === BEA && useBeacon(Math.floor(fx / TS), Math.floor(fy / TS))) return true;
   if (t === LK) {
     if ((game.S.keys[game.world.id] || 0) > 0) {
       game.S.keys[game.world.id]--;

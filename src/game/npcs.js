@@ -5,10 +5,12 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { buy } from './items.js';
 import { ask, say } from '../ui/dialog.js';
+import { talkStory, talkVillageExtra, ysoldeHint } from './story.js';
 
 export function talk(n) {
   const f = game.S.flags,
     fl = game.S.flames;
+  if (talkStory(n) || talkVillageExtra(n)) return;
   if (n.id === 'ysolde') {
     if (!game.S.items.sword) {
       say(
@@ -39,12 +41,14 @@ export function talk(n) {
     game.S.hp = game.S.max;
     store();
     sfx.heart();
-    const h = [
-      'Der Moosforst liegt im Nordwesten. Pass auf dich auf.',
-      'Ich spüre die Moosflamme! Sieh nur, das Grün kehrt zurück. Brann weiß sicher, wohin es als Nächstes geht.',
-      'Zwei Flammen brennen wieder. Die Gezeitenflamme soll in einem Schrein inmitten eines Sees im Nordosten ruhen.',
-      'Alle drei Flammen… Der Aschenturm im Norden wartet. Ich glaube an dich, Lio.',
-    ][Math.min(fl, 3)];
+    const h =
+      ysoldeHint() ||
+      [
+        'Der Moosforst liegt im Nordwesten. Pass auf dich auf.',
+        'Ich spüre die Moosflamme! Sieh nur, das Grün kehrt zurück. Brann weiß sicher, wohin es als Nächstes geht.',
+        'Zwei Flammen brennen wieder. Die Gezeitenflamme soll in einem Schrein inmitten eines Sees im Nordosten ruhen.',
+        'Alle drei Flammen… Der Aschenturm im Norden wartet. Ich glaube an dich, Lio.',
+      ][Math.min(fl, 3)];
     say(['Ysolde|' + h, '|Deine Herzen sind wieder voll. Dein Fortschritt wurde gespeichert.']);
     return;
   }
@@ -71,6 +75,11 @@ export function talk(n) {
     else if (!game.S.flags.gate)
       t = [
         'Brann|Drei Flammen und ein Bogen. Am Aschentor im Norden wachen zwei steinerne Augen. Weck sie mit Pfeilen.',
+      ];
+    else if (game.S.lenses < 4 && game.S.flags.sealSeen)
+      t = [
+        'Brann|Linsen? Im Eisgebirge hinter dem See, im Moor jenseits des Abgrunds, in der Ruinenstadt hinter dem Gestrüpp und auf der Wolkenhöhe hinter den schweren Steinen.',
+        'Brann|Jeder Ort öffnet sich mit dem Werkzeug, das du am vorigen findest. So war es immer in Lumera.',
       ];
     else t = ['Brann|Das Tor ist offen. Wir alle zählen auf dich, Lio.'];
     say(t);

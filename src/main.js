@@ -9,6 +9,9 @@ import { game } from './core/state.js';
 import { defineArt } from './render/art/index.js';
 import { enterWorld } from './game/flow.js';
 import { genDungeonFull } from './game/rooms.js';
+import { DUN } from './world/dungeons.js';
+import { ED, mkEnemy } from './entities/enemies.js';
+import { useItem } from './entities/player.js';
 import { update } from './game/update.js';
 import { render } from './render/scene.js';
 import { resize, view } from './render/view.js';
@@ -74,6 +77,7 @@ requestAnimationFrame(frame);
 
 // Test- und Entwicklerzugang, nur mit ?debug in der Adresse.
 if (new URLSearchParams(location.search).has('debug')) {
+  import('./debug/editor.js');
   window.__dbg = {
     get S() {
       return game.S;
@@ -86,6 +90,13 @@ if (new URLSearchParams(location.search).has('debug')) {
     },
     get game() {
       return game;
+    },
+    DUN,
+    ED,
+    mkEnemy,
+    useItem,
+    enterOver(x, y) {
+      enterWorld(game.over, x, y, 0);
     },
     enterDun(id) {
       const w = genDungeonFull(id);

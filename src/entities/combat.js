@@ -144,6 +144,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
 
 function killEnemy(e) {
   game.S.kills = (game.S.kills || 0) + 1;
+  if (e.t === 'warden') game.S.flags.wardenDown = 1;
   sfx.enemyDie();
   game.hs = Math.max(game.hs, 0.1);
   game.flash = 0.12;

@@ -2,6 +2,7 @@
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { ARCHER_SWAPS, KNIGHT_SWAPS, SLIME_SWAPS } from './art/enemies.js';
+import { BOSS_SWAPS } from './art/bosses.js';
 import { NPC_BODY, npcSwap } from './art/people.js';
 import { drawHeart, drawItemIcon } from './hero.js';
 import { OUTLINE, dirFromAngle, drawSprite, facingSprite } from './sprites.js';
@@ -121,7 +122,9 @@ export function drawChest(c) {
 /** Region eines Gegners für Farbvarianten. */
 function regionOf(e) {
   const id = game.world.id;
-  if (id !== 'over') return id;
+  if (id !== 'over') return game.world.def ? game.world.def.pal : id;
+  if (e.y > 76 * TS) return e.x < 62 * TS ? 'bog' : 'ruin';
+  if (e.x > 100 * TS) return e.y < 50 * TS ? 'frost' : 'sky';
   if (e.x > 64 * TS && e.y > 50 * TS) return 'dune';
   if (e.x > 64 * TS && e.y < 48 * TS) return 'tide';
   if (e.y < 24 * TS && e.x > 38 * TS && e.x < 62 * TS) return 'ash';
@@ -202,6 +205,31 @@ export function drawEnemy(e) {
       drawSprite(spr.name, 0, 8, { flip: spr.flip, flash, swap: sw, swapKey: sw && reg });
       break;
     }
+    case 'wisp': {
+      cx.translate(0, Math.round(Math.sin(a * 3) * 2 - 4));
+      cx.save();
+      cx.globalCompositeOperation = 'lighter';
+      cx.fillStyle = 'rgba(127,224,208,.25)';
+      cx.beginPath();
+      cx.arc(0, -4, 9, 0, 7);
+      cx.fill();
+      cx.restore();
+      drawSprite(Math.floor(a * 5) % 2 ? 'wisp_1' : 'wisp_0', 0, 4, { flash });
+      break;
+    }
+    case 'warden': {
+      const moving = e.st !== 'wind';
+      const spr = facingSprite('knight', faceDir, moving ? Math.floor(a * 5) : null);
+      const sw = KNIGHT_SWAPS[e.reg || reg];
+      if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 60)), 0);
+      drawSprite(spr.name, 0, 8, {
+        flip: spr.flip,
+        flash,
+        swap: sw,
+        swapKey: sw && 'w' + (e.reg || reg),
+      });
+      break;
+    }
     case 'scorp': {
       drawSprite(Math.floor(a * 6) % 2 ? 'scorp_1' : 'scorp_0', 0, 6, { flash });
       break;
@@ -211,10 +239,11 @@ export function drawEnemy(e) {
       cx.translate(sh, 0);
       const walk = e.st === 'walk' || e.st === 'charge';
       const stun = e.st === 'stun';
+      const bs = BOSS_SWAPS[e.t];
       drawSprite(walk && Math.floor(a * 5) % 2 ? 'golem_1' : 'golem_0', 0, 12, {
         flash,
-        swap: stun ? { y: '#777777', Y: '#555555' } : undefined,
-        swapKey: stun ? 'stun' : '',
+        swap: stun ? { ...bs, y: '#777777', Y: '#555555' } : bs,
+        swapKey: (stun ? 'stun' : '') + (bs ? e.t : ''),
       });
       if (stun) {
         cx.fillStyle = '#fff';
@@ -239,7 +268,7 @@ export function drawEnemy(e) {
       cx.rect(-20, -40, 40, 46);
       cx.clip();
       cx.translate(0, Math.round((1 - rise) * 30));
-      drawSprite('wyrm', 0, 6, { flash });
+      drawSprite('wyrm', 0, 6, { flash, swap: BOSS_SWAPS[e.t], swapKey: e.t });
       cx.restore();
       cx.fillStyle = 'rgba(120,80,30,.45)';
       cx.beginPath();
@@ -248,12 +277,13 @@ export function drawEnemy(e) {
       break;
     }
     case 'hydra': {
-      drawSprite('hydra_body', 0, 10, { flash });
+      const hs = BOSS_SWAPS[e.t];
+      drawSprite('hydra_body', 0, 10, { flash, swap: hs, swapKey: e.t });
       [-14, 0, 14].forEach((hx, i) => {
         const yy = -14 + Math.sin(a * 3 + i) * 3;
         for (const [w, c] of [
           [7, OUTLINE],
-          [5, flash ? '#fff' : '#3f8faa'],
+          [5, flash ? '#fff' : hs ? hs.t : '#3f8faa'],
         ]) {
           cx.strokeStyle = c;
           cx.lineWidth = w;
@@ -262,7 +292,7 @@ export function drawEnemy(e) {
           cx.quadraticCurveTo(hx, -2, hx, yy + 3);
           cx.stroke();
         }
-        drawSprite('hydra_head', hx, yy, { flash });
+        drawSprite('hydra_head', hx, yy, { flash, swap: hs, swapKey: e.t });
       });
       cx.fillStyle = 'rgba(200,240,255,.5)';
       cx.beginPath();
@@ -292,10 +322,17 @@ export function drawEnemy(e) {
   }
   cx.restore();
   if (!e.boss && e.hp < e.max && e.hp > 0) {
-    cx.fillStyle = 'rgba(0,0,0,.5)';
-    cx.fillRect(e.x - 7, e.y - e.r - 8, 14, 2);
-    cx.fillStyle = '#ff5a5a';
-    cx.fillRect(e.x - 7, e.y - e.r - 8, (14 * e.hp) / e.max, 2);
+    if (e.scale) {
+      cx.fillStyle = 'rgba(0,0,0,.5)';
+      cx.fillRect(e.x - 12, e.y - e.r - 14, 24, 3);
+      cx.fillStyle = '#ffb24a';
+      cx.fillRect(e.x - 12, e.y - e.r - 14, (24 * e.hp) / e.max, 3);
+    } else {
+      cx.fillStyle = 'rgba(0,0,0,.5)';
+      cx.fillRect(e.x - 7, e.y - e.r - 8, 14, 2);
+      cx.fillStyle = '#ff5a5a';
+      cx.fillRect(e.x - 7, e.y - e.r - 8, (14 * e.hp) / e.max, 2);
+    }
   }
 }
 

@@ -1,8 +1,8 @@
 # Lumera – Die drei Leuchtfeuer
 
 Ein Action-Adventure mit Draufsicht für das Smartphone (und den Desktop-Browser).
-Als Lio erkundest du die Welt Lumera, löst Dungeons mit Schlüsseln, Bomben und Pfeilen
-und bringst die drei gestohlenen Leuchtfeuer zurück.
+Als Lio erkundest du die Welt Lumera, löst Dungeons mit Werkzeugen und Rätseln,
+bringst die drei gestohlenen Leuchtfeuer zurück – und findest heraus, wer der Verlöscher wirklich ist.
 
 **Spielen:** https://heschbert.github.io/lumera/
 
@@ -11,10 +11,15 @@ und bringst die drei gestohlenen Leuchtfeuer zurück.
 
 ## Inhalt
 
-- Offene Oberwelt mit Dorf, Wald, Wüste, See und dem Aschenturm
-- 4 Dungeons mit Schlüsseln, rissigen Wänden, Augen-Schaltern und Räumen, die sich erst nach dem Sieg öffnen
-- 4 Bosse: Moosgolem, Sandwurm Ruhn, Gezeitenhydra, Der Verlöscher
-- Gegenstände, die neue Gebiete öffnen: Bomben → Wellenflossen → Glutbogen
+- Große Oberwelt (150 × 112 Kacheln): Dorf, Wald, Wüste, See, Aschenturm – und in Kapitel 2
+  Eisgebirge, Moor, Ruinenstadt und Wolkenhöhe
+- 8 Dungeons und 5 Höhlen mit Schlüsseln, großen Schlüsseln, rissigen Wänden, Augen-Schaltern,
+  Schiebeblöcken, Druckplatten, Kristallschaltern, Fackelrätseln, Abgründen und dunklen Räumen
+- 8 Bosse und ein Zwischengegner, rund 40 Geheimnisse (Herzteile, Splitter, Erz)
+- Werkzeuge, die neue Gebiete öffnen: Bomben → Wellenflossen → Glutbogen → Enterhaken →
+  Sturmlaterne → Kraftreif → Wendeflügel
+- Geschichte in zwei Kapiteln mit Wendung, Nebenaufgaben (Tauschkette, verirrte Kinder, Kopfgeld)
+- Leuchtfeuer-Säulen zum Schnellreisen, Tag und Nacht, Eis, auf dem man rutscht
 - Kampfsystem mit 3er-Kombo, Rundumschlag (A halten) und Ausweichrolle
 - Pixel-Art-Figuren mit Animation, Gegnerfarben je Region
 - Leichtes Rollenspiel ohne Level: Schmiedin Hadra (Gluterz → bessere Klinge und Rüstung),
@@ -35,6 +40,10 @@ und bringst die drei gestohlenen Leuchtfeuer zurück.
 | Gegenstand wechseln | ⇄ | Q / L |
 | Karte / Pause | Karte | M / Esc |
 
+Schiebeblöcke bewegen sich, wenn man eine Weile dagegen läuft. Mit dem Kraftreif hebt A einen
+schweren Stein an, A wirft ihn. Enterhaken, Laterne und Wendeflügel legt man mit ⇄ auf B.
+An einer Leuchtfeuer-Säule entzündet A die Säule bzw. öffnet die Schnellreise.
+
 ## Lokal starten
 
 Das Spiel ist eine statische Webseite ohne Build-Schritt. Weil es aus ES-Modulen besteht,
@@ -47,7 +56,8 @@ python3 -m http.server 8000
 Dann http://localhost:8000 öffnen.
 
 Mit `?debug` in der Adresse steht in der Browser-Konsole `window.__dbg` zur Verfügung
-(Spielstand, Spieler, Dungeon direkt betreten).
+(Spielstand, Spieler, Dungeon direkt betreten, `tp(x, y)`), und mit **E** öffnet sich ein
+kleiner Karten-Editor (Kachel mit `[`/`]` wählen, klicken setzt, **P** exportiert als JSON).
 
 ## Entwickeln
 
@@ -83,13 +93,14 @@ index.html          Markup, Content-Security-Policy, lädt styles/ und src/main.
 styles/main.css     Gestaltung der Bedienelemente und Bildschirme
 src/main.js         Einstieg und Hauptschleife
 src/core/           Konfiguration, Spielzustand, Spielstand, Zufall
-src/world/          Kacheln, Oberwelt, Dungeons (Daten + Aufbau)
+src/world/          Kacheln, Oberwelt, Regionen, Dungeons (Daten + Aufbau)
 src/entities/       Held, Gegner, Kampf, Bewegung
-src/game/           Spielablauf: Update, Räume, Gegenstände, Gespräche
+src/game/           Spielablauf: Update, Räume, Werkzeuge/Rätsel, Gegenstände, Gespräche, Story
 src/render/         Zeichnen: Kacheln, Chunks, Figuren, Szene, HUD
 src/audio/          Klang (Web Audio)
 src/input/          Tastatur, Joystick, Tasten
-src/ui/             Dialoge, Bildschirme, sicherer DOM-Baukasten
+src/ui/             Dialoge, Bildschirme, Menü, sicherer DOM-Baukasten
+src/debug/          Karten-Editor (nur mit ?debug)
 tests/              Unit-Tests und Browser-Test
 ```
 
@@ -108,6 +119,9 @@ Alle Grafiken, Musik und Soundeffekte entstehen zur Laufzeit per Code.
 
 - Die Spiellogik (`src/game/update.js`) und einige Zeichenroutinen sind noch recht lang; sie lassen sich schrittweise weiter zerlegen.
 - Noch nicht auf echten Geräten automatisiert getestet (nur Chromium).
+- Die Bosse aus Kapitel 2 nutzen die Bewegungsmuster der ersten Bosse in neuen Farben
+  (Rostkönig hat ein eigenes Muster); eigene Angriffe wären ein nächster Schritt.
+- Angeln gibt es noch nicht.
 
 ## Lizenz
 

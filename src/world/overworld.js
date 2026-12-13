@@ -15,6 +15,7 @@ import {
   GT,
   LM,
   PA,
+  PIT,
   RF,
   RO,
   SA,
@@ -25,11 +26,18 @@ import {
   WIN,
   WL,
 } from './tiles.js';
+import { genRegions } from './regions.js';
 import { mkWorld } from './world.js';
 
+/** Größe der Oberwelt. Der Ursprungsteil (OW × OH) ist seit v1 unverändert. */
+export const OVER_W = 150;
+export const OVER_H = 112;
+const OW = 100,
+  OH = 76;
+
 export function genOver() {
-  const W = 100,
-    H = 76,
+  const W = OVER_W,
+    H = OVER_H,
     w = mkWorld('over', W, H, G),
     R = rng(1337);
   const I = (x, y) => y * W + x,
@@ -84,7 +92,7 @@ export function genOver() {
   });
   // river
   rect(66, 0, 69, 47, (x, y) => set(x, y, WA));
-  rect(66, 44, W - 1, 47, (x, y) => set(x, y, WA));
+  rect(66, 44, OW - 1, 47, (x, y) => set(x, y, WA));
   // NE lake region
   rect(70, 2, 97, 43, (x, y) => {
     gnd(x, y, R() < 0.1 ? FL : G);
@@ -93,7 +101,7 @@ export function genOver() {
   ell(84, 22, 11, 8, (x, y) => set(x, y, WA));
   ell(84, 22, 4, 3, (x, y) => gnd(x, y, G));
   // desert
-  rect(62, 48, W - 1, H - 1, (x, y) => {
+  rect(62, 48, OW - 1, OH - 1, (x, y) => {
     if (x >= 64 && y >= 50) {
       gnd(x, y, SA);
       const r = R();
@@ -102,13 +110,13 @@ export function genOver() {
       else if (r < 0.06) set(x, y, DE);
     }
   });
-  rect(62, 48, 63, H - 1, (x, y) => set(x, y, RO));
-  rect(62, 48, W - 1, 49, (x, y) => set(x, y, RO));
+  rect(62, 48, 63, OH - 1, (x, y) => set(x, y, RO));
+  rect(62, 48, OW - 1, 49, (x, y) => set(x, y, RO));
   // village clear
   rect(37, 50, 61, 72, (x, y) => gnd(x, y, R() < 0.12 ? FL : G));
   rect(27, 53, 37, 68, (x, y) => gnd(x, y, R() < 0.1 ? FL : G));
   // paths
-  const path = (pts, wd) => {
+  const path = (pts, wd, ground) => {
     for (let k = 0; k < pts.length - 1; k++) {
       const [a, b] = pts[k],
         [c, d] = pts[k + 1],
@@ -118,9 +126,10 @@ export function genOver() {
           y = Math.round(b + ((d - b) * i) / n);
         rect(x - wd, y - wd, x + wd, y + wd, (xx, yy) => {
           const t = w.t[I(xx, yy)];
-          if (t !== WA && t !== RO) gnd(xx, yy, w.g[I(xx, yy)] === AS ? AS : G);
+          if (t !== WA && t !== RO && t !== PIT)
+            gnd(xx, yy, ground ?? (w.g[I(xx, yy)] === AS ? AS : G));
         });
-        gnd(x, y, PA);
+        if (w.t[I(x, y)] !== PIT) gnd(x, y, ground === undefined || ground === 2 ? PA : ground);
       }
     }
   };
@@ -214,9 +223,9 @@ export function genOver() {
   house(41, 65);
   // boulders blocking desert
   rect(62, 59, 63, 62, (x, y) => set(x, y, BO));
-  // borders
-  rect(0, 0, W - 1, H - 1, (x, y) => {
-    if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) {
+  // borders (Ursprungsteil)
+  rect(0, 0, OW - 1, OH - 1, (x, y) => {
+    if (x < 2 || y < 2 || x >= OW - 2 || y >= OH - 2) {
       if (w.t[I(x, y)] !== WA) set(x, y, x >= 62 && y >= 48 ? RO : TR);
     }
   });
@@ -333,6 +342,7 @@ export function genOver() {
     ['knight', 45, 14],
     ['knight', 56, 18],
   ];
+  genRegions(w, { set, gnd, rect, ell, path, I });
   w.start = { x: 34.5, y: 64 };
   return w;
 }

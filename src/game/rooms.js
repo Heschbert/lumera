@@ -176,9 +176,10 @@ export function bossDefeated(e) {
     game.shots = [];
     return;
   }
+  const reward = game.world.def.item === 'Linse' ? 'lens' : 'flame';
   game.pick.push(
     { k: 'hc', x: cx0 - 24, y: cy0, t: 0 },
-    { k: 'flame', x: cx0 + 24, y: cy0, t: 0 },
+    { k: reward, x: cx0 + 24, y: cy0, t: 0 },
     { k: 'ore', x: cx0, y: cy0 + 22, t: 0 },
     { k: 'shard', x: cx0, y: cy0 - 22, t: 0 },
   );

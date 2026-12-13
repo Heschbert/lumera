@@ -26,7 +26,66 @@ export const QUESTS = [
       },
       { text: 'Überquere den Fluss und befreie die Gezeitenflamme.', done: (S) => S.done.tide },
       { text: 'Wecke die Augen am Aschentor im Norden.', done: (S) => S.flags.gate },
-      { text: 'Stelle dich dem Verlöscher im Aschenturm.', done: (S) => S.done.ash },
+      { text: 'Erkunde den Aschenturm.', done: (S) => S.flags.sealSeen },
+      {
+        text: 'Hole die Linse aus der Frostfeste (Eisgebirge, hinter dem See).',
+        done: (S) => S.done.frost,
+      },
+      { text: 'Hole die Linse aus dem Moorgrund (mit dem Enterhaken).', done: (S) => S.done.bog },
+      {
+        text: 'Hole die Linse aus der Ruinenhalle (Laterne verbrennt das Gestrüpp).',
+        done: (S) => S.done.ruin,
+      },
+      {
+        text: 'Hole die Linse aus der Himmelsstiege (Kraftreif hebt die Steine).',
+        done: (S) => S.done.sky,
+      },
+      { text: 'Brich das Schattensiegel im Aschenturm.', done: (S) => S.flags.sealBroken },
+      { text: 'Stelle dich dem Verlöscher.', done: (S) => S.done.ash },
+    ],
+  },
+  {
+    id: 'trade',
+    title: 'Ein Fisch auf Reisen',
+    start: (S) => S.trade > 0,
+    steps: [
+      { text: 'Bring den Silberfisch zu Frida im Eisgebirge.', done: (S) => S.trade >= 2 },
+      { text: 'Bring den Wollschal zu Morra im Moor.', done: (S) => S.trade >= 3 },
+      { text: 'Bring das Moorlicht zu Quill in der Ruinenstadt.', done: (S) => S.trade >= 4 },
+      { text: 'Bring die Sternkarte zu Nel auf der Wolkenhöhe.', done: (S) => S.trade >= 5 },
+      { text: 'Bring die Wolkenfeder zu Ysolde.', done: (S) => S.trade >= 6 },
+    ],
+  },
+  {
+    id: 'kids',
+    title: 'Verirrte Kinder',
+    start: (S) => S.flags.kidsAsked,
+    steps: [
+      { text: 'Finde Lina (im Osten, in den Bergen).', done: (S) => S.flags.kid_lina },
+      { text: 'Finde Bo (im Moor).', done: (S) => S.flags.kid_bo },
+      { text: 'Finde Tiki (in der Ruinenstadt).', done: (S) => S.flags.kid_tiki },
+      { text: 'Erzähl Pim davon.', done: (S) => S.flags.kidsDone },
+    ],
+  },
+  {
+    id: 'bounty',
+    title: 'Branns Kopfgeld',
+    start: (S) => S.flags.bounty,
+    steps: [
+      { text: 'Besiege 30 Ungeheuer und melde dich bei Brann.', done: (S) => S.flags.b1 },
+      { text: 'Besiege einen Rostritter und melde dich bei Brann.', done: (S) => S.flags.b2 },
+      { text: 'Besiege 80 Ungeheuer und melde dich bei Brann.', done: (S) => S.flags.b3 },
+    ],
+  },
+  {
+    id: 'beacons',
+    title: 'Leuchtfeuer der Reisenden',
+    start: (S) => Object.keys(S.beacons).length > 0,
+    steps: [
+      {
+        text: 'Entzünde alle acht Leuchtfeuer-Säulen (A an einer Säule).',
+        done: (S) => Object.keys(S.beacons).length >= 8,
+      },
     ],
   },
   {

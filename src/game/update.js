@@ -25,7 +25,8 @@ import { setTile } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
 import { dlg, dlgAdvance, dlgTick, say } from '../ui/dialog.js';
 import { close as closeMenu, openMenu } from '../ui/menu.js';
-import { AS, DG, EN, EX, EY, EYD, HOOK_OVER, SA, SOLID, TR, WA } from '../world/tiles.js';
+import { AS, CV, DG, EN, EX, EY, EYD, HOOK_OVER, ICE, SA, SOLID, TR, WA } from '../world/tiles.js';
+import { gotLens } from './story.js';
 
 /** Geworfener Stein zerbricht in Splitter. */
 function shatter(s) {
@@ -35,7 +36,7 @@ function shatter(s) {
 }
 
 /** Aufsammelbares, das nicht nach einiger Zeit verschwindet. */
-const KEEP_PICKS = new Set(['hc', 'flame', 'ore', 'shard', 'hp']);
+const KEEP_PICKS = new Set(['hc', 'flame', 'lens', 'ore', 'shard', 'hp']);
 
 export function update(dt) {
   game.tm += dt;
@@ -208,7 +209,9 @@ export function update(dt) {
         SPD *
         (game.P.swim ? 0.75 : 1) *
         (game.P.atk > 0 || game.P.spin > 0 ? 0.3 : game.P.charge > 0.12 ? 0.55 : 1);
-    const k = Math.min(1, dt * (mv ? 42 : 34));
+    // Auf Eis reagiert der Held träge und rutscht nach.
+    const ice = tileAt(game.P.x, game.P.y + 4) === ICE;
+    const k = Math.min(1, dt * (ice ? (mv ? 5 : 1.5) : mv ? 42 : 34));
     game.P.vx += ((mv ? ix * sp : 0) - game.P.vx) * k;
     game.P.vy += ((mv ? iy * sp : 0) - game.P.vy) * k;
     let mx = game.P.vx,
@@ -325,7 +328,7 @@ export function update(dt) {
   }
   // triggers
   const pt = tileAt(game.P.x, game.P.y);
-  if (!game.fadeDir && pt === EN && game.world.id === 'over') {
+  if (!game.fadeDir && (pt === EN || pt === CV) && game.world.id === 'over') {
     const tx = Math.floor(game.P.x / TS),
       ty = Math.floor(game.P.y / TS),
       en = game.over.ent.find((e) => e.x === tx && e.y === ty);
@@ -347,7 +350,11 @@ export function update(dt) {
   else {
     const vk = Math.floor(game.P.x / TS / 8) + ',' + Math.floor(game.P.y / TS / 8);
     game.S.visited['o:' + vk] = 1;
-    playSong(game.P.y > 48 * TS && game.P.x < 62 * TS && game.P.x > 26 * TS ? 'vil' : 'over');
+    playSong(
+      game.P.y > 48 * TS && game.P.y < 76 * TS && game.P.x < 62 * TS && game.P.x > 26 * TS
+        ? 'vil'
+        : 'over',
+    );
   }
   // enemies
   for (const e of game.ents) {
@@ -467,6 +474,8 @@ export function update(dt) {
         giveItem(p.k);
       } else if (p.k === 'flame') {
         gotFlame();
+      } else if (p.k === 'lens') {
+        gotLens();
       }
     }
     if (p.t > 14 && !KEEP_PICKS.has(p.k)) p.got = 1;

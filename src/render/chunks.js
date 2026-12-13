@@ -55,18 +55,46 @@ function chunkDraw(w, ci, cj, clip) {
   g.restore();
 }
 
+/** Höchstzahl gleichzeitig vorgerenderter Chunks (je ca. 1 MB Grafikspeicher). */
+const MAX_CHUNKS = 28;
+
+/**
+ * Bereitet die Kachel-Ebene einer Welt vor. Chunks werden erst gezeichnet,
+ * wenn sie ins Bild kommen, und die am längsten unbenutzten wieder
+ * freigegeben – so bleibt der Speicherbedarf auch in der großen Oberwelt klein.
+ */
 export function buildLayer(w) {
   w.cw = Math.ceil(w.w / CH);
   w.chh = Math.ceil(w.h / CH);
-  w.chunks = [];
-  for (let j = 0; j < w.chh; j++)
-    for (let i = 0; i < w.cw; i++) {
-      const c = document.createElement('canvas');
-      c.width = c.height = CH * TS * RES;
-      w.chunks.push(c);
-    }
-  for (let j = 0; j < w.chh; j++) for (let i = 0; i < w.cw; i++) chunkDraw(w, i, j);
+  if (w.chunks) w.chunks.forEach((c) => c && (c.width = 0));
+  w.chunks = new Array(w.cw * w.chh).fill(null);
+  w.chunkUse = new Array(w.cw * w.chh).fill(0);
+  w.chunkTick = 0;
   w.layer = true;
+}
+
+function chunk(w, i, j) {
+  const k = j * w.cw + i;
+  w.chunkUse[k] = ++w.chunkTick;
+  if (w.chunks[k]) return w.chunks[k];
+  const live = w.chunks.reduce((n, c) => n + (c ? 1 : 0), 0);
+  let c = null;
+  if (live >= MAX_CHUNKS) {
+    // den am längsten unbenutzten Chunk wiederverwenden
+    let old = -1;
+    for (let q = 0; q < w.chunks.length; q++)
+      if (w.chunks[q] && (old < 0 || w.chunkUse[q] < w.chunkUse[old])) old = q;
+    c = w.chunks[old];
+    w.chunks[old] = null;
+    c.getContext('2d').setTransform(1, 0, 0, 1, 0, 0);
+    c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  } else {
+    c = document.createElement('canvas');
+    c.width = c.height = CH * TS * RES;
+  }
+  w.chunks[k] = c;
+  chunkDraw(w, i, j);
+  return c;
 }
 
 export function drawLayer(w, sx, sy, ex, ey) {
@@ -81,7 +109,7 @@ export function drawLayer(w, sx, sy, ex, ey) {
       i <= Math.min(w.cw - 1, Math.floor((ex - 0.01) / cs));
       i++
     )
-      cx.drawImage(w.chunks[j * w.cw + i], i * cs, j * cs, cs + 0.3, cs + 0.3);
+      cx.drawImage(chunk(w, i, j), i * cs, j * cs, cs + 0.3, cs + 0.3);
 }
 
 export function setTile(w, x, y, t, persist) {
@@ -94,6 +122,7 @@ export function setTile(w, x, y, t, persist) {
   const clip = { x: x - 1, y: y - 1, w: 3, h: 3 };
   for (let j = Math.floor((y - 1) / CH); j <= Math.floor((y + 1) / CH); j++)
     for (let k = Math.floor((x - 1) / CH); k <= Math.floor((x + 1) / CH); k++) {
-      if (j >= 0 && k >= 0 && j < w.chh && k < w.cw) chunkDraw(w, k, j, clip);
+      if (j >= 0 && k >= 0 && j < w.chh && k < w.cw && w.chunks[j * w.cw + k])
+        chunkDraw(w, k, j, clip);
     }
 }

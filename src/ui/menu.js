@@ -7,6 +7,7 @@ import { setVolumes } from '../audio/audio.js';
 import { ITEM_NAMES, store } from '../core/save.js';
 import { BUTTON_SIZES, DIFFICULTIES, saveSettings, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
+import { TRADE_ITEMS } from '../game/story.js';
 import { TALENTS, learnTalent, nextUpgrade } from '../game/progress.js';
 import { questStatus } from '../game/quests.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
@@ -102,6 +103,10 @@ function gearPanel() {
     row('Funken', String(S.sparks)),
     row('Gluterz', String(S.ore)),
     row('Lichtsplitter', String(S.shards)),
+    row('Linsen', `${S.lenses}/4`),
+    ...(S.trade > 0 && S.trade < TRADE_ITEMS.length
+      ? [row('Tauschgegenstand', TRADE_ITEMS[S.trade])]
+      : []),
   ];
 }
 

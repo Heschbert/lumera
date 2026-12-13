@@ -162,3 +162,27 @@ export function defineBosses() {
   defineSprite('dimmer_0', DIMMER, DIMMER_PAL, { ay: 18 });
   defineSprite('dimmer_1', DIMMER_B, DIMMER_PAL, { ay: 18 });
 }
+
+/** Farbvarianten der Bosse aus Kapitel 2 (gleiche Formen, neue Farben). */
+export const BOSS_SWAPS = {
+  frostgolem: {
+    r: '#9ab8d0',
+    R: '#5a7a98',
+    d: '#34485c',
+    L: '#d8ecf8',
+    m: '#bfe6ff',
+    M: '#7ab0d8',
+    n: '#ffffff',
+    y: '#7fe0ff',
+    Y: '#3aa0e0',
+  },
+  moorhydra: { t: '#6a8a3a', T: '#3a5220', l: '#b0d070', r: '#ffd24a', f: '#e8f0c0' },
+  stormwyrm: {
+    a: '#8a78c8',
+    A: '#4e3e8a',
+    l: '#c8bcf4',
+    b: '#7060b0',
+    s: '#2e2058',
+    y: '#7fe0ff',
+  },
+};
