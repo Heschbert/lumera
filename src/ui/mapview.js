@@ -5,8 +5,7 @@
  * Stern markiert.
  */
 import { game } from '../core/state.js';
-import { mainProgress } from '../game/quests.js';
-import { nextRune } from '../game/runes.js';
+import { goalSpot } from '../game/goal.js';
 import { RUNES } from '../world/regions.js';
 import { PLACE, buildMini } from '../render/hud.js';
 import { el } from './dom.js';
@@ -21,18 +20,7 @@ export function focusOnGoal() {
   focusGoal = true;
 }
 
-/** Feld des aktuellen Hauptziels auf der Oberwelt, oder null. */
-export function goalSpot() {
-  const cur = mainProgress(game.S).cur;
-  if (!cur || !cur.at || !game.over) return null;
-  if (Array.isArray(cur.at)) return { x: cur.at[0], y: cur.at[1], label: cur.short, d: null };
-  if (cur.at.startsWith('rune:')) {
-    const p = nextRune(game.S, cur.at.slice(5));
-    return p ? { ...p, label: 'Runenstein', d: null } : null;
-  }
-  const e = game.over.ent.find((n) => n.d === cur.at && !n.cave);
-  return e ? { x: e.x + 0.5, y: e.y, label: cur.short, d: cur.at } : null;
-}
+export { goalSpot };
 
 const font = (px, w = 700) => `${w} ${px}px "Pixelify Sans", sans-serif`;
 

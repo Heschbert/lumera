@@ -2,7 +2,11 @@
 import { game } from '../core/state.js';
 import { ED } from '../entities/enemies.js';
 import { drawHeart, drawItemIcon } from './hero.js';
-import { DPR, cv, cx, hudL, hudR, hudT } from './view.js';
+import { TS } from '../core/config.js';
+import { settings } from '../core/settings.js';
+import { goalSpotCached } from '../game/goal.js';
+import { dlg } from '../ui/dialog.js';
+import { DPR, SC, cv, cx, hudL, hudR, hudT } from './view.js';
 import { drawSprite } from './sprites.js';
 import {
   AS,
@@ -140,6 +144,7 @@ export function drawHUD() {
     cx.fillText(game.banner.t, cv.width / 2, cv.height * 0.28);
     cx.globalAlpha = 1;
   }
+  drawGoalArrow(u);
   if (game.boss) {
     // zwischen linkem Rand und den Aktionstasten rechts (B-Taste ~190 px)
     const left = (hudL + 24) * DPR,
@@ -176,6 +181,82 @@ function drawItemIconColor(c) {
   cx.quadraticCurveTo(2.5, 1, 0, 3.5);
   cx.quadraticCurveTo(-2.5, 1, 0, -3);
   cx.fill();
+}
+
+function star5(x, y, r) {
+  cx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5,
+      rr = i % 2 ? r * 0.45 : r;
+    cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  cx.closePath();
+  cx.fill();
+  cx.stroke();
+}
+
+/**
+ * Richtungspfeil zum Ziel der Hauptgeschichte (nur Oberwelt). Liegt das Ziel
+ * außerhalb des Bildes, zeigt ein Pfeil am Rand in seine Richtung; ist es im
+ * Bild, schwebt ein kleiner Stern darüber.
+ */
+function drawGoalArrow(u) {
+  if (!settings.goal || game.state !== 'play' || dlg || game.world.id !== 'over') return;
+  const g = goalSpotCached();
+  if (!g) return;
+  const gx = (g.x * TS - game.cam.x) * SC,
+    gy = (g.y * TS - game.cam.y) * SC;
+  const W = cv.width,
+    H = cv.height,
+    m = 30 * u,
+    l = hudL * DPR + m,
+    r = W - hudR * DPR - m,
+    t = m,
+    b = H - m;
+  const bob = Math.sin(game.tm * 4) * 3 * u;
+  cx.save();
+  cx.fillStyle = '#ffd77a';
+  cx.strokeStyle = '#3a2400';
+  cx.lineWidth = 1.5 * u;
+  if (gx > l && gx < r && gy > t && gy < b) {
+    star5(gx, gy - 22 * u + bob, 7 * u);
+    cx.restore();
+    return;
+  }
+  // Schnittpunkt der Linie Bildmitte → Ziel mit dem Rand-Rechteck
+  const cxm = W / 2,
+    cym = H / 2,
+    dx = gx - cxm,
+    dy = gy - cym;
+  const s = Math.min(
+    dx > 0 ? (r - cxm) / dx : dx < 0 ? (l - cxm) / dx : Infinity,
+    dy > 0 ? (b - cym) / dy : dy < 0 ? (t - cym) / dy : Infinity,
+  );
+  const ax = cxm + dx * s;
+  let ay = cym + dy * s;
+  // nicht über den Aktionstasten unten rechts und dem Herzkasten oben links
+  if (ax > W - hudR * DPR - 230 * u && ay > H - 180 * u) ay = H - 180 * u;
+  if (ax < l + 200 * u && ay < 100 * u) ay = 100 * u;
+  const ang = Math.atan2(dy, dx),
+    pulse = 1 + Math.sin(game.tm * 5) * 0.08;
+  cx.translate(ax, ay);
+  cx.globalAlpha = 0.92;
+  cx.fillStyle = 'rgba(12,14,26,.7)';
+  cx.beginPath();
+  cx.arc(0, 0, 15 * u, 0, 7);
+  cx.fill();
+  cx.fillStyle = '#ffd77a';
+  star5(0, 0, 6.5 * u);
+  cx.rotate(ang);
+  cx.scale(pulse, pulse);
+  cx.beginPath();
+  cx.moveTo(24 * u, 0);
+  cx.lineTo(15 * u, -7 * u);
+  cx.lineTo(15 * u, 7 * u);
+  cx.closePath();
+  cx.fill();
+  cx.stroke();
+  cx.restore();
 }
 
 export function buildMini() {

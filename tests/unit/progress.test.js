@@ -143,3 +143,10 @@ test('Hauptgeschichte: Kapitel, Kurzziel und Kartenort für jeden Schritt', () =
   assert.equal(mp.cur, null);
   assert.equal(mp.done, mp.total);
 });
+
+test('Versionsnummer im Spiel stimmt mit package.json überein', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { APP_VERSION } = await import('../../src/core/config.js');
+  const pkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.equal(APP_VERSION, pkg.version);
+});

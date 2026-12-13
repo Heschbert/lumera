@@ -1,14 +1,14 @@
 {
   "name": "lumera",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Lumera – Die drei Leuchtfeuer: ein Action-Adventure für den Browser",
   "type": "module",
   "license": "MIT",
   "scripts": {
     "start": "python3 -m http.server 8000",
-    "lint": "eslint . && prettier --check \"src/**/*.js\" \"tests/**/*.js\" \"tools/**/*.js\"",
-    "format": "prettier --write \"src/**/*.js\" \"tests/**/*.js\" \"tools/**/*.js\"",
+    "lint": "eslint . && prettier --check sw.js \"src/**/*.js\" \"tests/**/*.js\" \"tools/**/*.js\"",
+    "format": "prettier --write sw.js \"src/**/*.js\" \"tests/**/*.js\" \"tools/**/*.js\"",
     "test": "node --test tests/unit/*.test.js",
     "test:browser": "node tests/browser/smoke.mjs"
   },

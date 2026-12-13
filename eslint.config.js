@@ -24,6 +24,10 @@ export default [
     },
   },
   {
+    files: ['sw.js'],
+    languageOptions: { ecmaVersion: 2023, sourceType: 'script', globals: globals.serviceworker },
+  },
+  {
     files: ['tests/**/*.{js,mjs}', 'eslint.config.js'],
     languageOptions: {
       ecmaVersion: 2023,

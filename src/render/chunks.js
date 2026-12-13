@@ -97,6 +97,28 @@ function chunk(w, i, j) {
   return c;
 }
 
+/**
+ * Bereitet pro Bild höchstens einen Chunk am Bildrand vor, bevor er sichtbar
+ * wird. So muss beim Laufen nie mehr als einer auf einmal gezeichnet werden,
+ * und nach dem Start füllt sich der Vorrat nach und nach statt mit einem Ruck.
+ */
+export function prewarmLayer(w, sx, sy, ex, ey) {
+  if (!w.chunks) return;
+  const live = w.chunks.reduce((n, c) => n + (c ? 1 : 0), 0);
+  if (live >= MAX_CHUNKS - 4) return;
+  const cs = CH * TS;
+  const i0 = Math.max(0, Math.floor(sx / cs) - 1),
+    i1 = Math.min(w.cw - 1, Math.floor((ex - 0.01) / cs) + 1),
+    j0 = Math.max(0, Math.floor(sy / cs) - 1),
+    j1 = Math.min(w.chh - 1, Math.floor((ey - 0.01) / cs) + 1);
+  for (let j = j0; j <= j1; j++)
+    for (let i = i0; i <= i1; i++)
+      if (!w.chunks[j * w.cw + i]) {
+        chunk(w, i, j);
+        return;
+      }
+}
+
 export function drawLayer(w, sx, sy, ex, ey) {
   const cs = CH * TS;
   for (

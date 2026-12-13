@@ -77,6 +77,13 @@ resize();
 title();
 requestAnimationFrame(frame);
 
+// Frische Dateien nach Updates und Start ohne Netz (nicht in Tests/eingebettet).
+if ('serviceWorker' in navigator && !navigator.webdriver && window.top === window) {
+  navigator.serviceWorker.register('sw.js').catch(() => {
+    /* ohne Service Worker weiter */
+  });
+}
+
 // Test- und Entwicklerzugang, nur mit ?debug in der Adresse.
 if (new URLSearchParams(location.search).has('debug')) {
   import('./debug/editor.js');

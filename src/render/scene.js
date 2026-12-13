@@ -12,7 +12,7 @@ import {
   enemyShadow,
   npcPrompt,
 } from './actors.js';
-import { drawLayer } from './chunks.js';
+import { drawLayer, prewarmLayer } from './chunks.js';
 import { drawHero, drawItemIcon, drawTrail, heroGlow } from './hero.js';
 import { drawHUD } from './hud.js';
 import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
@@ -26,7 +26,10 @@ function drawWorld() {
     sy = Math.max(0, game.cam.y),
     ex = Math.min(w.w * TS, game.cam.x + VW),
     ey = Math.min(w.h * TS, game.cam.y + VH);
-  if (ex > sx && ey > sy) drawLayer(w, sx, sy, ex, ey);
+  if (ex > sx && ey > sy) {
+    drawLayer(w, sx, sy, ex, ey);
+    prewarmLayer(w, sx, sy, ex, ey);
+  }
   // water shimmer + torches + entrances
   const tx0 = Math.floor(sx / TS),
     ty0 = Math.floor(sy / TS),

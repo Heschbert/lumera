@@ -5,6 +5,7 @@
  */
 import { setVolumes } from '../audio/audio.js';
 import { ITEM_NAMES, store } from '../core/save.js';
+import { APP_VERSION } from '../core/config.js';
 import { BUTTON_SIZES, DIFFICULTIES, saveSettings, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
@@ -350,6 +351,7 @@ function optionsPanel() {
         'Speichern & zum Titel',
       ),
     ),
+    el('p', { class: 'hint' }, `Lumera Version ${APP_VERSION}`),
   ];
 }
 
