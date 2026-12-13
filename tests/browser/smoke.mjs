@@ -138,6 +138,39 @@ try {
     });
   });
 
+  await step('Zeichnen bleibt im Gleichgewicht (save/restore) mit allen Gegnern', async () => {
+    const r = await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.enterDun('ruin');
+      await new Promise((ok) => setTimeout(ok, 400));
+      const g = d.game;
+      const rx = g.room.x * 15 * 16,
+        ry = g.room.y * 11 * 16;
+      g.ents = Object.keys(d.ED).map((t, i) =>
+        d.mkEnemy(t, rx + 40 + (i % 6) * 28, ry + 40 + Math.floor(i / 6) * 28),
+      );
+      g.P.inv = 5;
+      const cx = document.getElementById('c').getContext('2d');
+      let depth = 0;
+      const save = cx.save,
+        restore = cx.restore;
+      cx.save = function () {
+        depth++;
+        return save.call(this);
+      };
+      cx.restore = function () {
+        depth--;
+        return restore.call(this);
+      };
+      await new Promise((ok) => setTimeout(ok, 300));
+      delete cx.save;
+      delete cx.restore;
+      const t = cx.getTransform();
+      return { depth, identity: t.isIdentity };
+    });
+    expect(r.depth === 0, `save/restore unausgeglichen: ${r.depth}`);
+  });
+
   await step('Werkzeugleiste: öffnen, wählen, B-Taste zeigt Vorrat', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;

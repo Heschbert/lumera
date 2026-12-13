@@ -357,6 +357,39 @@ export function drawEnemy(e) {
       drawSprite('wyrm', 0, 6, { flash, swap: BOSS_SWAPS[e.t], swapKey: e.t });
       break;
     }
+    case 'dimmer': {
+      cx.translate(0, Math.round(Math.sin(a * 3) * 2) - 6);
+      const g = cx.createRadialGradient(0, 0, 2, 0, 0, 20);
+      g.addColorStop(0, 'rgba(80,40,120,.6)');
+      g.addColorStop(1, 'rgba(80,40,120,0)');
+      cx.fillStyle = g;
+      cx.beginPath();
+      cx.arc(0, 0, 20, 0, 7);
+      cx.fill();
+      drawSprite(Math.floor(a * 4) % 2 ? 'dimmer_1' : 'dimmer_0', 0, 8, { flash });
+      if (e.shield) {
+        cx.strokeStyle = `rgba(176,106,255,${0.5 + Math.sin(a * 8) * 0.3})`;
+        cx.lineWidth = 1.5;
+        cx.beginPath();
+        cx.arc(0, -2, 17, 0, 7);
+        cx.stroke();
+      }
+      break;
+    }
+  }
+  cx.restore();
+  if (!e.boss && e.hp < e.max && e.hp > 0) {
+    if (e.scale) {
+      cx.fillStyle = 'rgba(0,0,0,.5)';
+      cx.fillRect(e.x - 12, e.y - e.r - 14, 24, 3);
+      cx.fillStyle = '#ffb24a';
+      cx.fillRect(e.x - 12, e.y - e.r - 14, (24 * e.hp) / e.max, 3);
+    } else {
+      cx.fillStyle = 'rgba(0,0,0,.5)';
+      cx.fillRect(e.x - 7, e.y - e.r - 8, 14, 2);
+      cx.fillStyle = '#ff5a5a';
+      cx.fillRect(e.x - 7, e.y - e.r - 8, (14 * e.hp) / e.max, 2);
+    }
   }
 }
 
