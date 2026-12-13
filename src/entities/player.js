@@ -2,12 +2,20 @@
 import { stat } from '../game/progress.js';
 import { noise, sfx, tone } from '../audio/audio.js';
 import { TS } from '../core/config.js';
-import { store } from '../core/save.js';
+import { USABLE, store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst, floatTxt } from './combat.js';
 import { tileAt } from './physics.js';
 import { openChest } from '../game/items.js';
 import { talk } from '../game/npcs.js';
+import {
+  throwCarry,
+  tryLift,
+  tryLockDoor,
+  useBoomerang,
+  useHook,
+  useLantern,
+} from '../game/tools.js';
 import { setTile } from '../render/chunks.js';
 import { say } from '../ui/dialog.js';
 import { FO, LK, SG } from '../world/tiles.js';
@@ -73,6 +81,10 @@ function facingPt(d) {
 }
 
 export function interact() {
+  if (game.P.carry) {
+    throwCarry();
+    return true;
+  }
   const [fx, fy] = facingPt(12);
   for (const n of game.world.npcs) {
     if (Math.hypot(n.x * TS - fx, n.y * TS - fy) < 14) {
@@ -98,6 +110,7 @@ export function interact() {
       return true;
     }
   }
+  if (tryLift(fx, fy) || tryLockDoor(fx, fy)) return true;
   if (t === LK) {
     if ((game.S.keys[game.world.id] || 0) > 0) {
       game.S.keys[game.world.id]--;
@@ -128,7 +141,7 @@ export function attack(ix, iy) {
     bd = 50;
   for (const e of game.ents) {
     if (e.hp <= 0) continue;
-    if (e.t === 'wyrm' && e.st === 'under') continue;
+    if (e.ai === 'wyrm' && e.st === 'under') continue;
     const d = Math.hypot(e.x - game.P.x, e.y - game.P.y);
     if (d < bd) {
       const da = Math.abs(angDiff(Math.atan2(e.y - game.P.y, e.x - game.P.x), a));
@@ -197,7 +210,13 @@ export function startRoll(ix, iy) {
   tone(300, 0.12, 'sine', 0.04, 200);
 }
 
-export function useItem() {
+export function useItem(ix = 0, iy = 0) {
+  if (game.P.carry) return;
+  const sel = game.S.sel;
+  if (!game.S.items[sel]) return;
+  if (sel === 'hook') return useHook();
+  if (sel === 'lantern') return useLantern();
+  if (sel === 'boomerang') return useBoomerang(ix, iy);
   if (game.S.sel === 'bombs' && game.S.items.bombs) {
     if (game.S.bombs <= 0) {
       floatTxt(game.P.x, game.P.y - 14, 'Keine Bomben', '#fff');
@@ -236,9 +255,7 @@ export function useItem() {
 }
 
 export function swapItem() {
-  const av = [];
-  if (game.S.items.bombs) av.push('bombs');
-  if (game.S.items.bow) av.push('bow');
+  const av = USABLE.filter((n) => game.S.items[n]);
   if (!av.length) return;
   const i = av.indexOf(game.S.sel);
   game.S.sel = av[(i + 1) % av.length];

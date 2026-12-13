@@ -74,7 +74,7 @@ export function npcPrompt(n) {
 
 export function enemyShadow(e) {
   if (e.hp <= 0) return;
-  if (e.t === 'wyrm' && e.st === 'under') return;
+  if (e.ai === 'wyrm' && e.st === 'under') return;
   cx.fillStyle = e.fly ? 'rgba(0,0,0,.2)' : 'rgba(0,0,0,.3)';
   cx.beginPath();
   if (e.fly) cx.ellipse(e.x, e.y + 10, e.r * 0.8, 2, 0, 0, 7);
@@ -153,7 +153,7 @@ export function drawEnemy(e) {
     cx.textAlign = 'center';
     cx.fillText('!', 0, -e.r - 6);
   }
-  if (!view.OUTL && !(e.t === 'wyrm' && e.st === 'under') && !e.fly) {
+  if (!view.OUTL && !(e.ai === 'wyrm' && e.st === 'under') && !e.fly) {
     cx.fillStyle = 'rgba(0,0,0,.28)';
     cx.beginPath();
     cx.ellipse(0, e.r * 0.8, e.r * 0.9, e.r * 0.35, 0, 0, 7);
@@ -165,13 +165,21 @@ export function drawEnemy(e) {
     cx.ellipse(0, 10, e.r * 0.8, 2, 0, 0, 7);
     cx.fill();
   }
+  if (e.stun > 0 && e.hp > 0) {
+    for (let k = 0; k < 3; k++) {
+      const an = game.tm * 5 + (k * 6.28) / 3;
+      cx.fillStyle = k % 2 ? '#ffe9a8' : '#fff';
+      cx.fillRect(Math.cos(an) * 7 - 1, -e.r * (e.scale || 1) - 6 + Math.sin(an) * 2, 2, 2);
+    }
+  }
+  if (e.scale) cx.scale(e.scale, e.scale);
   const flash = e.fl > 0;
-  const reg = regionOf(e);
+  const reg = e.reg || regionOf(e);
   const P = game.P;
   const faceDir = dirFromAngle(
     e.st === 'lunge' || e.st === 'wind' ? (e.la ?? e.dir) : Math.atan2(P.y - e.y, P.x - e.x),
   );
-  switch (e.t) {
+  switch (e.ai) {
     case 'slime': {
       const sq = e.hop > 0 ? Math.sin(((0.45 - e.hop) / 0.45) * Math.PI) : 0;
       cx.translate(0, -Math.round(sq * 6));
@@ -188,8 +196,8 @@ export function drawEnemy(e) {
     case 'knight':
     case 'archer': {
       const moving = e.st !== 'wind';
-      const spr = facingSprite(e.t, faceDir, moving ? Math.floor(a * 6) : null);
-      const sw = (e.t === 'knight' ? KNIGHT_SWAPS : ARCHER_SWAPS)[reg];
+      const spr = facingSprite(e.ai, faceDir, moving ? Math.floor(a * 6) : null);
+      const sw = (e.ai === 'knight' ? KNIGHT_SWAPS : ARCHER_SWAPS)[reg];
       if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 60)), 0);
       drawSprite(spr.name, 0, 8, { flip: spr.flip, flash, swap: sw, swapKey: sw && reg });
       break;
@@ -306,6 +314,9 @@ export function drawShot(s) {
     cx.fill();
     cx.fillStyle = '#ddd';
     cx.fillRect(-7, -1.8, 2, 3.6);
+  } else if (s.k === 'thrown') {
+    cx.rotate(game.tm * 8);
+    drawSprite('rock_held', 0, 4);
   } else if (s.k === 'rock') {
     cx.fillStyle = '#8a7a5a';
     cx.beginPath();

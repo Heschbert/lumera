@@ -15,7 +15,8 @@ import { drawLayer } from './chunks.js';
 import { drawHero, drawItemIcon, drawTrail, heroGlow } from './hero.js';
 import { drawHUD, drawMap } from './hud.js';
 import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
-import { EN, EY, TO, TR, WA } from '../world/tiles.js';
+import { BEA, CRYON, EN, EY, TO, TOL, TR, WA } from '../world/tiles.js';
+import { darkness, drawTools } from './tools.js';
 
 function drawWorld() {
   const w = game.world;
@@ -38,11 +39,19 @@ function drawWorld() {
         cx.fillStyle = 'rgba(255,255,255,.12)';
         cx.fillRect(x * TS + 4 + Math.sin(ph) * 3, y * TS + 5 + Math.cos(ph * 0.7) * 1, 5, 1);
         cx.fillRect(x * TS + 9 + Math.cos(ph) * 3, y * TS + 11, 4, 1);
-      } else if (t === TO) {
+      } else if (t === TO || t === TOL) {
         const fx = x * TS + 8,
-          fy = y * TS + 4;
-        drawFlameFx(fx, fy, 1, w.pal ? w.pal.ac : '#ffb24a');
+          fy = y * TS + (t === TOL ? 2 : 4);
+        drawFlameFx(fx, fy, t === TOL ? 0.8 : 1, w.pal && t === TO ? w.pal.ac : '#ffb24a');
         lights.push([fx, fy, 60]);
+      } else if (t === BEA) {
+        const b = w.beacons && w.beacons.find((b) => b.x === x && b.y === y);
+        if (b && game.S.beacons[b.id]) {
+          drawFlameFx(x * TS + 8, y * TS + 2, 1.1, '#7fe0ff');
+          lights.push([x * TS + 8, y * TS + 4, 70]);
+        }
+      } else if (t === CRYON) {
+        lights.push([x * TS + 8, y * TS + 7, 26]);
       } else if (t === EN) {
         lights.push([x * TS + 8, y * TS + 8, 30]);
         if (w.id === 'over') {
@@ -144,7 +153,7 @@ function drawWorld() {
       e.y + (e.fly ? 20 : 0),
       () => {
         enemyShadow(e);
-        if (e.t === 'wyrm' && e.st === 'under') drawEnemy(e);
+        if (e.ai === 'wyrm' && e.st === 'under') drawEnemy(e);
         else outlined(() => drawEnemy(e), e.x, e.y - 6, e.r + 16, e.r + 18);
       },
     ]),
@@ -194,6 +203,7 @@ function drawWorld() {
     ]),
   );
   game.pick.forEach((p) => list.push([p.y, () => drawPick(p)]));
+  list.push([game.P.y + 1, drawTools]);
   list.sort((a, b) => a[0] - b[0]).forEach((f) => f[1]());
   game.shots.forEach(drawShot);
   for (const p of game.parts) {
@@ -416,7 +426,8 @@ export function render() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   // desaturation by lost flames
   // lighting
-  const dark = game.world.pal ? game.world.pal.dark : 0;
+  const dk = darkness();
+  const dark = dk.a;
   if (dark > 0) {
     lx.setTransform(1, 0, 0, 1, 0, 0);
     lx.globalCompositeOperation = 'source-over';
@@ -436,7 +447,7 @@ export function render() {
       lx.arc(X, Y, R, 0, 7);
       lx.fill();
     };
-    L(game.P.x, game.P.y, 70 + Math.sin(game.tm * 8) * 2);
+    L(game.P.x, game.P.y, dk.r + Math.sin(game.tm * 8) * 2);
     lights.forEach((l) => L(l[0], l[1], l[2] + Math.sin(game.tm * 9 + l[0]) * 3));
     game.shots.forEach((s) => {
       if (s.k === 'orb') L(s.x, s.y, 24);

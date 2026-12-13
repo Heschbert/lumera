@@ -147,7 +147,53 @@ const ICONS = {
   ],
 };
 
+const EXTRA = {
+  icon_lens: [
+    '...MMMM...',
+    '..MbbcCM..',
+    '.MbwbccCM.',
+    '.MbbccccM.',
+    '.MccccCCM.',
+    '.MccCCCCM.',
+    '..MCCCCM..',
+    '...MMMM...',
+  ],
+  icon_bkey: [
+    '..YYYY....',
+    '.Yy..yY...',
+    '.Yy..yY...',
+    '..YyyY....',
+    '...Yy.....',
+    '...Yyyy...',
+    '...Yy.....',
+    '...Yyyy...',
+    '...YY.....',
+  ],
+  icon_trade: [
+    '...kkkk...',
+    '..ktttk...',
+    '.kttttttk.',
+    'kttnnntttk',
+    'ktnNNNnttk',
+    'kttnnntttk',
+    '.kttttttk.',
+    '..kkkkkk..',
+  ],
+};
+const ROCK = [
+  '...MMMMMM...',
+  '.MMmmmmmmMM.',
+  'MmmtmmmmmmmM',
+  'MmtmmmmmmmMM',
+  'MmmmmmmmMmMM',
+  'MMmmmmmMmmMM',
+  '.MMMmmmmmMM.',
+  '...MMMMMM...',
+];
+
 export function defineItems() {
+  for (const [n, rows] of Object.entries(EXTRA)) defineSprite(n, rows, P, { ay: rows.length / 2 });
+  defineSprite('rock_held', ROCK, P);
   for (const [n, rows] of Object.entries(ICONS)) {
     defineSprite(n, rows, P, { ay: rows.length / 2 });
   }

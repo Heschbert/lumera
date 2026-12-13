@@ -5,6 +5,7 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { checkGate, updRoom } from './rooms.js';
+import { resetTools } from './tools.js';
 import { buildLayer } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
 import { say } from '../ui/dialog.js';
@@ -24,6 +25,7 @@ export function enterWorld(w, x, y, dir) {
   game.boss = null;
   game.room = null;
   game.shutTiles = null;
+  resetTools();
   if (w.id === 'over') {
     (w.spawns || []).forEach(([t, sx, sy]) => {
       if (!SOLID.has(w.t[sy * w.w + sx]) && w.t[sy * w.w + sx] !== WA)

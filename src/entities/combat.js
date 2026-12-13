@@ -8,7 +8,8 @@ import { enterWorld } from '../game/flow.js';
 import { bossDefeated, genDungeonFull } from '../game/rooms.js';
 import { setTile } from '../render/chunks.js';
 import { hideScreen, screen } from '../ui/screens.js';
-import { BO, BU, CR, FO } from '../world/tiles.js';
+import { fireAt } from '../game/tools.js';
+import { BO, BU, CR, DRY, FO, TOU } from '../world/tiles.js';
 
 export function burst(x, y, col, n = 10, sp = 60, life = 0.5, sz = 2, gr = 0) {
   for (let i = 0; i < n; i++) {
@@ -79,8 +80,8 @@ function die() {
 
 export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   if (e.inv > 0 || e.hp <= 0) return;
-  if (e.t === 'wyrm' && e.st === 'under') return;
-  if (e.t === 'dimmer' && e.shield > 0) {
+  if (e.ai === 'wyrm' && e.st === 'under') return;
+  if (e.ai === 'dimmer' && e.shield > 0) {
     if (src === 'arrow') {
       e.shield = 0;
       e.st = 'open';
@@ -142,6 +143,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
 }
 
 function killEnemy(e) {
+  game.S.kills = (game.S.kills || 0) + 1;
   sfx.enemyDie();
   game.hs = Math.max(game.hs, 0.1);
   game.flash = 0.12;
@@ -168,7 +170,7 @@ function killEnemy(e) {
   else if (r < 0.52 && game.S.hp < game.S.max) game.pick.push({ k: 'heart', x: e.x, y: e.y, t: 0 });
   else if (r < 0.6 && game.S.items.bombs) game.pick.push({ k: 'bomb', x: e.x, y: e.y, t: 0 });
   else if (r < 0.7 && game.S.items.bow) game.pick.push({ k: 'arrow', x: e.x, y: e.y, t: 0 });
-  if (game.boss && game.boss.t === 'dimmer' && game.S.arrows < 3 && game.S.items.bow)
+  if (game.boss && game.boss.ai === 'dimmer' && game.S.arrows < 3 && game.S.items.bow)
     game.pick.push({ k: 'arrow', x: e.x, y: e.y, t: 0 });
 }
 
@@ -191,6 +193,7 @@ export function explode(b) {
         sfx.secret();
       }
       if (t === BU) setTile(game.world, x, y, game.world.g[y * game.world.w + x]);
+      if (t === DRY || t === TOU) fireAt(x, y);
       if (t === CR) {
         const d =
           game.world.doors &&

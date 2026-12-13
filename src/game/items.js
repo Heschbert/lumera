@@ -22,7 +22,7 @@ const ITEM = {
   ],
   hook: [
     'Enterhaken',
-    'Zieht dich zu Pfählen und Truhen hin und holt Dinge zu dir. Lege ihn mit ⇄ auf B.',
+    'Zieht dich zu Hakenpfosten über Abgründe und Wasser, holt Dinge heran und betäubt Gegner. Mit ⇄ auf B.',
   ],
   lantern: ['Sturmlaterne', 'Erhellt dunkle Räume und entzündet Fackeln und dürre Büsche.'],
   glove: ['Kraftreif', 'Jetzt kannst du schwere Steine anheben (A) und werfen.'],
@@ -30,6 +30,12 @@ const ITEM = {
     'Wendeflügel',
     'Fliegt zurück, betäubt Gegner, trifft Schalter und holt Funken. Mit ⇄ auf B.',
   ],
+  bkey: ['Großer Schlüssel', 'Er öffnet die schwere Tür zum Hüter dieses Ortes.'],
+  lens: [
+    'Leuchtturm-Linse',
+    'Eine der vier Linsen des alten Leuchtturms. Zusammen brechen sie das Schattensiegel.',
+  ],
+  s100: ['100 Funken', 'Eine Schatztruhe voller Funken!'],
   s20: ['20 Funken', 'Funken sind die Währung von Lumera.'],
   s30: ['30 Funken', 'Funken sind die Währung von Lumera.'],
   s50: ['50 Funken', 'Ein ganzer Beutel voller Funken!'],
@@ -58,6 +64,8 @@ export function giveItem(it, done) {
   }
   if (/^s\d+$/.test(it)) game.S.sparks += +it.slice(1);
   if (it === 'ore') game.S.ore += 2;
+  if (it === 'bkey') game.S.bkeys[game.world.id] = 1;
+  if (it === 'lens') game.S.lenses = Math.min(4, game.S.lenses + 1);
   if (it === 'shard') game.S.shards += 1;
   let extra = [];
   if (it === 'hp') {
@@ -72,6 +80,7 @@ export function giveItem(it, done) {
     game.S.items[it] = true;
     if (it !== 'glove') game.S.sel = it;
   }
+  if (it === 'lens') extra = [`|Linsen: ${game.S.lenses}/4`];
   game.P.hold = { it, t: 1.4 };
   say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);
 }

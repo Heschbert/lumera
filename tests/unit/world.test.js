@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { genOver } from '../../src/world/overworld.js';
-import { DUN, genDungeon } from '../../src/world/dungeons.js';
+import { DUN, ROOM_CHARS, genDungeon } from '../../src/world/dungeons.js';
 import { BO, BU, EN, GT, SOLID, WA } from '../../src/world/tiles.js';
 
 /** Begehbare Kacheln mit den angegebenen Fähigkeiten. */
@@ -95,7 +95,7 @@ const ITEMS_BEFORE = {
   moss: ['sword'],
   dune: ['sword', 'bombs'],
   tide: ['sword', 'bombs', 'fins'],
-  ash: ['sword', 'bombs', 'fins', 'bow'],
+  ash: ['sword', 'bombs', 'fins', 'bow', 'lenses'],
 };
 
 /**
@@ -106,10 +106,20 @@ const ITEMS_BEFORE = {
 function solvable(def, startItems) {
   const doors = def.doors.map((s) => {
     const [a, rest] = s.split('>');
-    const [b, ty] = rest.split(':');
-    return { a, b, ty };
+    const [b, ty, need] = rest.split(':');
+    return { a, b, ty, need };
   });
-  const loot = (r) => [def.rooms[r].chest, def.rooms[r].clear].filter(Boolean);
+  /** Kann das Rätsel eines Raums mit diesen Gegenständen gelöst werden? */
+  const canSolve = (r, have) => {
+    const need = def.rooms[r].pzNeed;
+    return !need || need.split('|').some((n) => have.has(n));
+  };
+  const loot = (r, have) =>
+    [
+      def.rooms[r].chest,
+      def.rooms[r].clear,
+      def.rooms[r].pz && canSolve(r, have) ? def.rooms[r].pzChest : null,
+    ].filter(Boolean);
   const bossRoom = Object.keys(def.rooms).find((k) => def.rooms[k].boss);
   const seen = new Set();
 
@@ -119,14 +129,19 @@ function solvable(def, startItems) {
     let grew = true;
     while (grew) {
       grew = false;
-      for (const r of rooms) loot(r).forEach((it) => have.add(it));
+      for (const r of rooms) loot(r, have).forEach((it) => have.add(it));
       doors.forEach((d, i) => {
         if (rooms.has(d.a) === rooms.has(d.b)) return;
+        const from = rooms.has(d.a) ? d.a : d.b;
         const open =
-          d.ty === 'o' ||
-          opened.has(i) ||
-          (d.ty === 'b' && have.has('bombs')) ||
-          (d.ty === 'e' && have.has('bow'));
+          (!d.need || have.has(d.need)) &&
+          (d.ty === 'o' ||
+            opened.has(i) ||
+            (d.ty === 'b' && have.has('bombs')) ||
+            (d.ty === 'e' && have.has('bow')) ||
+            (d.ty === 'q' && def.rooms[from].pz && canSolve(from, have)) ||
+            (d.ty === 'k' && have.has('bkey')) ||
+            (d.ty === 's' && have.has('lenses')));
         if (open) {
           rooms.add(rooms.has(d.a) ? d.b : d.a);
           grew = true;
@@ -134,7 +149,9 @@ function solvable(def, startItems) {
       });
     }
     if (rooms.has(bossRoom)) return true;
-    const keyCount = [...rooms].flatMap(loot).filter((it) => it === 'key').length;
+    const keyCount = [...rooms]
+      .flatMap((r) => loot(r, new Set([...startItems, 'bow', 'lantern', 'hook', 'boomerang'])))
+      .filter((it) => it === 'key').length;
     if (keyCount - opened.size <= 0) return false;
     return doors.some((d, i) => {
       if (d.ty !== 'l' || opened.has(i) || rooms.has(d.a) === rooms.has(d.b)) return false;
@@ -160,12 +177,23 @@ for (const id of Object.keys(DUN)) {
       const [a, rest] = s.split('>');
       const [b, ty] = rest.split(':');
       assert.ok(rooms.includes(a) && rooms.includes(b), `Tür ${s} verbindet echte Räume`);
-      assert.ok('olbe'.includes(ty), `Türtyp ${ty}`);
+      assert.ok('olbeqks'.includes(ty), `Türtyp ${ty}`);
       const [ax, ay] = a.split(',').map(Number);
       const [bx, by] = b.split(',').map(Number);
       assert.equal(Math.abs(ax - bx) + Math.abs(ay - by), 1, `Tür ${s} verbindet Nachbarn`);
     }
     assert.ok(def.rooms[def.st], 'Startraum existiert');
+    for (const k of rooms) {
+      const r = def.rooms[k];
+      if (r.m) {
+        assert.equal(r.m.length, 9, `Raum ${k}: 9 Kartenzeilen`);
+        for (const row of r.m) {
+          assert.equal(row.length, 13, `Raum ${k}: Zeile "${row}" hat 13 Zeichen`);
+          for (const ch of row) assert.ok(ch in ROOM_CHARS, `Raum ${k}: Zeichen "${ch}"`);
+        }
+      }
+      if (r.pzChest) assert.ok(r.pz, `Raum ${k}: Rätseltruhe braucht ein Rätsel`);
+    }
     assert.equal(rooms.filter((k) => def.rooms[k].boss).length, 1, 'genau ein Bossraum');
     const w = genDungeon(id);
     assert.equal(w.w, def.gw * 15);

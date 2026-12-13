@@ -44,8 +44,38 @@ export const GT = 25; // Aschentor
 export const TO = 26; // Fackel
 export const EYD = 31; // aktiviertes Steinauge
 
+// Werkzeuge & Rätsel (Stufe 3)
+export const PIT = 33; // Abgrund (mit dem Enterhaken überwindbar, Block füllt ihn)
+export const POST = 34; // Hakenpfosten (Ziel für den Enterhaken)
+export const TOU = 35; // erloschene Fackel (mit der Laterne entzünden)
+export const TOL = 36; // entzündete Rätselfackel
+export const DRY = 37; // Dornengestrüpp (brennt mit Laterne oder Bombe)
+export const RK = 38; // schwerer Stein (mit dem Kraftreif heben)
+export const BLK = 39; // Schiebeblock
+export const PLT = 40; // Druckplatte (Bodenschicht)
+export const CRY = 41; // Kristallschalter (aus)
+export const CRYON = 42; // Kristallschalter (an)
+export const QD = 43; // Rätseltür (öffnet, wenn der Raum gelöst ist)
+
+// Neue Regionen (Stufe 4)
+export const SN = 44; // Schnee
+export const PI = 45; // verschneite Tanne
+export const CL = 46; // Wolkenboden
+export const MU = 47; // Moorboden
+export const RU = 48; // Ruinenmauer
+export const BEA = 49; // Leuchtfeuer-Säule (Schnellreise)
+export const CV = 50; // Höhleneingang
+export const BKD = 51; // Bosstür (großer Schlüssel)
+export const SEAL = 52; // Schattensiegel (vier Linsen)
+export const ICE = 53; // Eis (rutschig)
+export const REED = 54; // Schilf (schneidbar)
+
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore
 export const SOLID = new Set([
   TR, RO, BO, BU, WL, RF, DW, LK, CR, DOOR, SG, ST, WIN, EY, GT, TO, DE, CA, EYD, LM,
+  PIT, POST, TOU, TOL, DRY, RK, BLK, CRY, CRYON, QD, PI, RU, BEA, BKD, SEAL, REED,
 ]);
+
+/** Kacheln, über die der Enterhaken hinwegfliegt. */
+export const HOOK_OVER = new Set([PIT, WA]);

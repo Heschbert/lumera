@@ -3,13 +3,21 @@ import { TS } from '../core/config.js';
 import { hash } from '../core/rng.js';
 import {
   AS,
+  BEA,
+  BKD,
+  BLK,
   BO,
   BU,
   CA,
+  CL,
   CR,
+  CRY,
+  CRYON,
+  CV,
   DE,
   DG,
   DOOR,
+  DRY,
   DW,
   EN,
   EX,
@@ -19,15 +27,29 @@ import {
   FO,
   G,
   GT,
+  ICE,
   LK,
   LM,
+  MU,
   PA,
+  PI,
+  PIT,
+  PLT,
+  POST,
+  QD,
+  REED,
   RF,
+  RK,
   RO,
+  RU,
   SA,
+  SEAL,
   SG,
+  SN,
   ST,
   TO,
+  TOL,
+  TOU,
   TR,
   WA,
   WIN,
@@ -62,6 +84,29 @@ export function drawGround(w, g, gid, x, y) {
       g.arc(px + h * 16, py + h2 * 60, 2.5, 0, 7);
       g.fill();
     }
+    return;
+  }
+  if (gid === PLT) {
+    if (w.pal) drawGround(w, g, FO, x, y);
+    g.fillStyle = 'rgba(0,0,0,.35)';
+    g.fillRect(px + 2, py + 3, 12, 11);
+    g.fillStyle = '#8a8698';
+    g.fillRect(px + 2, py + 2, 12, 10);
+    g.fillStyle = '#b9b4c8';
+    g.fillRect(px + 3, py + 3, 10, 2);
+    g.fillStyle = w.pal ? w.pal.ac : '#ffd24a';
+    g.fillRect(px + 7, py + 6, 2, 2);
+    return;
+  }
+  if (gid === ICE) {
+    shade(g, px, py, TS, TS, (x + y) % 2 ? '#bfe6f6' : '#b5def2');
+    g.strokeStyle = 'rgba(255,255,255,.75)';
+    g.beginPath();
+    g.moveTo(px + 2 + h * 4, py + 12);
+    g.lineTo(px + 10 + h * 4, py + 4);
+    g.stroke();
+    g.fillStyle = 'rgba(90,150,190,.25)';
+    g.fillRect(px, py + 15, 16, 1);
     return;
   }
   if (gid === WA) {
@@ -112,6 +157,9 @@ export function drawGround(w, g, gid, x, y) {
     [PA]: ['#f2cc86', '#eac37c'],
     [SA]: ['#ffe199', '#f9d78c'],
     [AS]: ['#7c7090', '#746887'],
+    [SN]: ['#eef4fb', '#e6eef8'],
+    [CL]: ['#f4f1ff', '#ebe6fb'],
+    [MU]: ['#5d6b3c', '#566436'],
   }[gid] || ['#5ccf4c', '#55c646'];
   const m = (Math.sin(x * 0.3) + Math.cos(y * 0.27)) * 0.5;
   shade(g, px, py, TS, TS, h < 0.5 ? base[0] : base[1]);
@@ -214,6 +262,32 @@ export function drawGround(w, g, gid, x, y) {
     g.quadraticCurveTo(px + 8, py + 3 + h * 6, px + 16, py + 6 + h * 6);
     g.stroke();
   }
+  if (gid === SN) {
+    g.fillStyle = 'rgba(150,180,215,.45)';
+    g.fillRect(px + h * 13, py + h2 * 13, 3, 1);
+    g.fillStyle = '#fff';
+    g.fillRect(px + h2 * 14, py + h * 14, 1, 1);
+  }
+  if (gid === CL) {
+    g.fillStyle = 'rgba(190,175,240,.35)';
+    g.beginPath();
+    g.arc(px + h * 16, py + h2 * 16, 4, 0, 7);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,.7)';
+    g.beginPath();
+    g.arc(px + h2 * 14 + 1, py + h * 12 + 2, 2.5, 0, 7);
+    g.fill();
+  }
+  if (gid === MU) {
+    g.fillStyle = 'rgba(40,50,20,.4)';
+    g.beginPath();
+    g.ellipse(px + 3 + h * 10, py + 4 + h2 * 8, 3, 1.5, 0, 0, 7);
+    g.fill();
+    if (h2 < 0.3) {
+      g.fillStyle = 'rgba(160,200,90,.5)';
+      g.fillRect(px + h * 14, py + 10, 1, 4);
+    }
+  }
   if (gid === AS) {
     g.fillStyle = 'rgba(30,25,35,.35)';
     g.fillRect(px + h * 14, py + h2 * 14, 2, 1);
@@ -225,7 +299,8 @@ export function drawGround(w, g, gid, x, y) {
 export function drawObj(w, g, t, x, y) {
   const px = x * TS,
     py = y * TS,
-    h = hash(x, y);
+    h = hash(x, y),
+    h2 = hash(y + 7, x + 3);
   const sh = () => {
     g.fillStyle = 'rgba(0,0,0,.25)';
     g.beginPath();
@@ -509,6 +584,211 @@ export function drawObj(w, g, t, x, y) {
       g.beginPath();
       g.arc(px + 8, py + 8, 1.4, 0, 7);
       g.fill();
+      break;
+    }
+    case PIT: {
+      const up = y > 0 && w.t[(y - 1) * w.w + x] !== PIT;
+      g.fillStyle = '#07060c';
+      g.fillRect(px, py, 16, 16);
+      if (up) {
+        g.fillStyle = w.pal ? w.pal.w : '#5a4c3c';
+        g.fillRect(px, py, 16, 5);
+        g.fillStyle = 'rgba(0,0,0,.5)';
+        g.fillRect(px, py + 5, 16, 3);
+      }
+      g.fillStyle = 'rgba(120,110,160,.12)';
+      g.fillRect(px + h * 12, py + 9 + h2 * 5, 2, 1);
+      break;
+    }
+    case POST: {
+      sh();
+      g.fillStyle = '#5a3c22';
+      g.fillRect(px + 5, py + 3, 6, 12);
+      g.fillStyle = '#8a6038';
+      g.fillRect(px + 5, py + 3, 2, 12);
+      g.fillStyle = '#c9c3b5';
+      g.fillRect(px + 4, py + 2, 8, 3);
+      g.fillStyle = '#e8c66a';
+      g.beginPath();
+      g.arc(px + 8, py + 2, 2.2, 0, 7);
+      g.fill();
+      break;
+    }
+    case TOU:
+    case TOL: {
+      sh();
+      g.fillStyle = '#3a3340';
+      g.fillRect(px + 5, py + 6, 6, 9);
+      g.fillStyle = '#8a8396';
+      g.fillRect(px + 3, py + 4, 10, 3);
+      g.fillStyle = t === TOL ? '#ffb24a' : '#2a2430';
+      g.fillRect(px + 5, py + 2, 6, 2);
+      break;
+    }
+    case DRY: {
+      sh();
+      g.strokeStyle = '#7a5a34';
+      g.lineWidth = 1.4;
+      g.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const a = -0.3 - (k / 5) * 2.5;
+        g.moveTo(px + 8, py + 14);
+        g.lineTo(px + 8 + Math.cos(a) * 7, py + 14 + Math.sin(a) * 11);
+      }
+      g.stroke();
+      g.strokeStyle = '#b08a52';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(px + 3, py + 6);
+      g.lineTo(px + 6, py + 9);
+      g.moveTo(px + 13, py + 5);
+      g.lineTo(px + 10, py + 8);
+      g.stroke();
+      break;
+    }
+    case RK: {
+      sh();
+      const gr = g.createRadialGradient(px + 6, py + 5, 1, px + 8, py + 8, 9);
+      gr.addColorStop(0, '#8f96a8');
+      gr.addColorStop(1, '#4a4f60');
+      g.fillStyle = gr;
+      g.beginPath();
+      g.roundRect(px + 1, py + 2, 14, 13, 4);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.25)';
+      g.fillRect(px + 4, py + 4, 6, 2);
+      g.fillStyle = '#2a2e3a';
+      g.fillRect(px + 6, py + 9, 4, 1);
+      break;
+    }
+    case BLK: {
+      g.fillStyle = 'rgba(0,0,0,.35)';
+      g.fillRect(px + 1, py + 3, 15, 13);
+      g.fillStyle = w.pal ? w.pal.wt : '#9a8a70';
+      g.fillRect(px + 1, py + 1, 14, 13);
+      g.fillStyle = w.pal ? w.pal.w : '#6a5a40';
+      g.fillRect(px + 1, py + 11, 14, 3);
+      g.strokeStyle = 'rgba(0,0,0,.35)';
+      g.strokeRect(px + 3.5, py + 3.5, 9, 6);
+      break;
+    }
+    case CRY:
+    case CRYON: {
+      sh();
+      g.fillStyle = '#4a4458';
+      g.fillRect(px + 4, py + 11, 8, 4);
+      g.fillStyle = t === CRY ? '#e04a6a' : '#4ae0a0';
+      g.beginPath();
+      g.moveTo(px + 8, py + 1);
+      g.lineTo(px + 13, py + 7);
+      g.lineTo(px + 8, py + 12);
+      g.lineTo(px + 3, py + 7);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.55)';
+      g.beginPath();
+      g.moveTo(px + 8, py + 2);
+      g.lineTo(px + 10, py + 6);
+      g.lineTo(px + 7, py + 7);
+      g.fill();
+      break;
+    }
+    case QD:
+    case BKD:
+    case SEAL: {
+      g.fillStyle = w.pal ? w.pal.w : '#3a3046';
+      g.fillRect(px, py, 16, 16);
+      g.fillStyle = t === SEAL ? '#2a1c3c' : t === BKD ? '#6a2a2a' : '#4a5468';
+      g.fillRect(px + 1, py + 1, 14, 14);
+      g.fillStyle = t === SEAL ? '#b06aff' : t === BKD ? '#ffd24a' : w.pal ? w.pal.ac : '#9ad';
+      if (t === BKD) {
+        g.beginPath();
+        g.arc(px + 8, py + 6, 3.5, 0, 7);
+        g.fill();
+        g.fillRect(px + 7, py + 6, 2, 7);
+        g.fillRect(px + 7, py + 11, 4, 1.5);
+      } else if (t === SEAL) {
+        g.beginPath();
+        g.arc(px + 8, py + 8, 5, 0, 7);
+        g.fill();
+        g.fillStyle = '#2a1c3c';
+        g.beginPath();
+        g.arc(px + 8, py + 8, 3, 0, 7);
+        g.fill();
+      } else {
+        g.fillRect(px + 3, py + 7, 10, 2);
+        g.fillRect(px + 7, py + 3, 2, 10);
+      }
+      break;
+    }
+    case PI: {
+      g.fillStyle = 'rgba(0,0,0,.2)';
+      g.beginPath();
+      g.ellipse(px + 8, py + 14, 7, 2.5, 0, 0, 7);
+      g.fill();
+      g.fillStyle = '#5a3c22';
+      g.fillRect(px + 7, py + 11, 2, 4);
+      for (let k = 0; k < 3; k++) {
+        g.fillStyle = '#2f6a52';
+        g.beginPath();
+        g.moveTo(px + 8, py - 4 + k * 4);
+        g.lineTo(px + 14 - k, py + 6 + k * 2);
+        g.lineTo(px + 2 + k, py + 6 + k * 2);
+        g.fill();
+        g.fillStyle = '#f4f8ff';
+        g.fillRect(px + 5 + k, py + 3 + k * 3, 6 - k * 2, 1.5);
+      }
+      break;
+    }
+    case RU: {
+      g.fillStyle = '#8a8274';
+      g.fillRect(px, py + 2 + (h < 0.4 ? 3 : 0), 16, 14 - (h < 0.4 ? 3 : 0));
+      g.fillStyle = '#a89f8e';
+      g.fillRect(px, py + 2 + (h < 0.4 ? 3 : 0), 16, 2);
+      g.fillStyle = 'rgba(0,0,0,.25)';
+      g.fillRect(px + (y % 2) * 8, py + 8, 1, 4);
+      g.fillRect(px, py + 11, 16, 1);
+      if (h2 < 0.4) {
+        g.fillStyle = '#5c8a3c';
+        g.fillRect(px + h * 10, py + 13, 5, 3);
+      }
+      break;
+    }
+    case BEA: {
+      sh();
+      g.fillStyle = '#6a6478';
+      g.fillRect(px + 4, py + 4, 8, 11);
+      g.fillStyle = '#9a94a8';
+      g.fillRect(px + 3, py + 2, 10, 3);
+      g.fillRect(px + 3, py + 13, 10, 2);
+      g.fillStyle = '#2a2430';
+      g.fillRect(px + 6, py + 6, 4, 5);
+      break;
+    }
+    case CV: {
+      g.fillStyle = '#4a4252';
+      g.beginPath();
+      g.roundRect(px, py, 16, 16, [8, 8, 0, 0]);
+      g.fill();
+      g.fillStyle = '#0c0a10';
+      g.beginPath();
+      g.roundRect(px + 3, py + 4, 10, 12, [5, 5, 0, 0]);
+      g.fill();
+      break;
+    }
+    case REED: {
+      g.strokeStyle = '#6a8a3a';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      for (let k = 0; k < 5; k++) {
+        const bx = px + 2 + k * 3;
+        g.moveTo(bx, py + 15);
+        g.lineTo(bx + (k % 2 ? 1 : -1), py + 3 + hash(x + k, y) * 4);
+      }
+      g.stroke();
+      g.fillStyle = '#7a5032';
+      g.fillRect(px + 4, py + 3, 2, 4);
+      g.fillRect(px + 10, py + 4, 2, 4);
+      g.lineWidth = 1;
       break;
     }
     case TO: {

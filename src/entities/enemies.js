@@ -22,6 +22,8 @@ export function mkEnemy(t, x, y) {
   const d = ED[t];
   return {
     t,
+    ai: d.ai || t,
+    swap: d.swap,
     x,
     y,
     w: d.r * 2 - 2,
@@ -56,6 +58,15 @@ export function updEnemy(e, dt) {
   e.fl = Math.max(0, e.fl - dt);
   e.sq = Math.max(0, (e.sq || 0) - dt * 5);
   if (game.world.id === 'over' && Math.hypot(e.x - game.P.x, e.y - game.P.y) > VW) return;
+  if (e.stun > 0) {
+    e.stun -= dt;
+    if (e.kt > 0) {
+      e.kt -= dt;
+      move(e, e.kx * dt, 0);
+      move(e, 0, e.ky * dt);
+    }
+    return;
+  }
   if (e.kt > 0) {
     e.kt -= dt;
     move(e, e.kx * dt, 0);
@@ -67,9 +78,9 @@ export function updEnemy(e, dt) {
     dist = Math.hypot(dx, dy),
     ang = Math.atan2(dy, dx);
   e.tt -= dt;
-  if (dist < e.r + 5 && !(e.t === 'wyrm' && e.st === 'under') && e.kt <= 0)
+  if (dist < e.r + 5 && !(e.ai === 'wyrm' && e.st === 'under') && e.kt <= 0)
     hurtPlayer(e.dmg, e.x, e.y);
-  switch (e.t) {
+  switch (e.ai) {
     case 'slime': {
       if (e.tt <= 0) {
         e.tt = 0.8 + Math.random() * 1.2;

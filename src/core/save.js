@@ -12,7 +12,7 @@ export const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -31,6 +31,9 @@ export const USABLE = ['bombs', 'bow', 'hook', 'lantern', 'boomerang'];
 export const slotKey = (n) => (n === 1 ? SAVE_KEY : `${SAVE_KEY}-s${n}`);
 const MAX_TILE_ID = 63;
 const MAX_TILE_INDEX = 1 << 20;
+/** Breite der Oberwelt vor v3 und heute (siehe world/overworld.js). */
+const OLD_OVER_W = 100;
+export const OVER_W = 150;
 
 export function newSave() {
   return {
@@ -60,6 +63,12 @@ export function newSave() {
     swordLv: 1,
     armor: 0,
     talents: {},
+    // seit v3
+    bkeys: {}, // große Schlüssel je Dungeon
+    lenses: 0, // Leuchtturm-Linsen (Kapitel 2)
+    beacons: {}, // entzündete Leuchtfeuer-Säulen (Schnellreise)
+    trade: 0, // Fortschritt der Tauschkette
+    kills: 0, // besiegte Gegner (Kopfgeld)
   };
 }
 
@@ -85,7 +94,7 @@ export function load(slot = 1) {
 /** Kurzinfo für die Speicherplatz-Auswahl, oder null bei leerem Platz. */
 export function slotInfo(slot) {
   const s = load(slot);
-  return s && { flames: s.flames, time: s.time, max: s.max };
+  return s && { flames: s.flames, lenses: s.lenses, time: s.time, max: s.max };
 }
 
 export function clearSave(slot = game.slot || 1) {
@@ -122,6 +131,17 @@ const smallInt = (v) => Number.isInteger(v) && v >= 0 && v <= 99;
 function migrate(s) {
   // v1 → v2: neue Felder (Herzteile, Erz, Splitter, Schmied, Talente) bekommen
   // ihre Startwerte automatisch aus newSave(); nichts umzurechnen.
+  // v2 → v3: die Oberwelt ist breiter geworden (100 → OVER_W Kacheln). Gespeicherte
+  // Kachel-Änderungen der Oberwelt sind nach Index abgelegt und werden umgerechnet.
+  if ((typeof s.v !== 'number' || s.v < 3) && isObj(s.tiles) && isObj(s.tiles.over)) {
+    const moved = {};
+    for (const k of Object.keys(s.tiles.over)) {
+      const i = Number(k);
+      if (!Number.isInteger(i) || i < 0) continue;
+      moved[Math.floor(i / OLD_OVER_W) * OVER_W + (i % OLD_OVER_W)] = s.tiles.over[k];
+    }
+    s = { ...s, tiles: { ...s.tiles, over: moved } };
+  }
   return s;
 }
 
@@ -152,6 +172,11 @@ export function sanitizeSave(input) {
   out.swordLv = int(s.swordLv, 1, 3, 1);
   out.armor = int(s.armor, 0, 2, 0);
   out.talents = cleanMap(s.talents, flagValue);
+  out.bkeys = cleanMap(s.bkeys, flagValue);
+  out.beacons = cleanMap(s.beacons, flagValue);
+  out.lenses = int(s.lenses, 0, 4, 0);
+  out.trade = int(s.trade, 0, 20, 0);
+  out.kills = int(s.kills, 0, 1e6, 0);
 
   out.done = cleanMap(s.done, flagValue);
   out.opened = cleanMap(s.opened, flagValue);

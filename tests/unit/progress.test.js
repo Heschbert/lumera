@@ -18,7 +18,7 @@ const fresh = () => {
   settings.diff = 'normal';
 };
 
-test('Spielstand v1 wird auf v2 übernommen', () => {
+test('Spielstand v1 wird auf das aktuelle Format übernommen', () => {
   const v1 = {
     items: { sword: true, bombs: true },
     max: 10,
@@ -27,7 +27,8 @@ test('Spielstand v1 wird auf v2 übernommen', () => {
     done: { moss: true },
   };
   const s = sanitizeSave(v1);
-  assert.equal(s.v, 2);
+  assert.equal(s.v, 3);
+  assert.equal(s.lenses, 0);
   assert.equal(s.max, 10);
   assert.equal(s.items.sword, true);
   assert.equal(s.items.hook, false);
@@ -108,4 +109,15 @@ test('Aufgaben folgen dem Spielstand', () => {
   main = questStatus(game.S).find((q) => q.id === 'main');
   assert.equal(main.current, 2);
   assert.equal(new Set(QUESTS.map((q) => q.id)).size, QUESTS.length);
+});
+
+test('v2-Spielstand: Kachel-Änderungen der Oberwelt werden auf die neue Breite umgerechnet', () => {
+  // Kachel (x=63, y=60) in der alten 100er-Breite
+  const s = sanitizeSave({
+    v: 2,
+    items: {},
+    tiles: { over: { [60 * 100 + 63]: 0 }, moss: { 5: 13 } },
+  });
+  assert.deepEqual(Object.keys(s.tiles.over), [String(60 * 150 + 63)]);
+  assert.deepEqual(s.tiles.moss, { 5: 13 });
 });

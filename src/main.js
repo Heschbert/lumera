@@ -84,9 +84,17 @@ if (new URLSearchParams(location.search).has('debug')) {
     get world() {
       return game.world;
     },
+    get game() {
+      return game;
+    },
     enterDun(id) {
       const w = genDungeonFull(id);
       enterWorld(w, w.start.x, w.start.y, 1);
+    },
+    /** Held an Kachel (x, y) der aktuellen Welt setzen. */
+    tp(x, y) {
+      game.P.x = (x + 0.5) * 16;
+      game.P.y = (y + 0.5) * 16;
     },
   };
 }

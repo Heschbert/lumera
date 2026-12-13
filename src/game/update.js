@@ -19,12 +19,20 @@ import {
 import { clampCam, enterWorld, exitDungeon, gotFlame, transition } from './flow.js';
 import { giveItem } from './items.js';
 import { checkGate, genDungeonFull, openEyeDoors, roomTick, updRoom } from './rooms.js';
+import { cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
 import { inp, jv, keyAxis } from '../input/input.js';
 import { setTile } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
 import { dlg, dlgAdvance, dlgTick, say } from '../ui/dialog.js';
 import { close as closeMenu, openMenu } from '../ui/menu.js';
-import { AS, BU, DG, EN, EX, EY, EYD, SA, SOLID, TR, WA } from '../world/tiles.js';
+import { AS, DG, EN, EX, EY, EYD, HOOK_OVER, SA, SOLID, TR, WA } from '../world/tiles.js';
+
+/** Geworfener Stein zerbricht in Splitter. */
+function shatter(s) {
+  burst(s.x, s.y, '#6a7080', 14, 80, 0.5, 2.5, 160);
+  sfx.door();
+  game.shake = Math.max(game.shake, 0.1);
+}
 
 /** Aufsammelbares, das nicht nach einiger Zeit verschwindet. */
 const KEEP_PICKS = new Set(['hc', 'flame', 'ore', 'shard', 'hp']);
@@ -95,6 +103,11 @@ export function update(dt) {
   }
   game.P.cT = Math.max(0, game.P.cT - dt);
   game.P.rcd = Math.max(0, game.P.rcd - dt);
+  if (game.P.carry) inp.rp = 0;
+  if (hookPulling()) {
+    inp.ap = inp.bp = inp.rp = 0;
+    game.P.charge = 0;
+  }
   if (inp.rp) {
     inp.rp = 0;
     if (game.P.roll <= 0 && game.P.rcd <= 0 && game.P.kt <= 0) startRoll(ix, iy);
@@ -109,6 +122,7 @@ export function update(dt) {
   if (
     inp.ah &&
     game.S.items.sword &&
+    !game.P.carry &&
     !game.P.atk &&
     !game.P.spin &&
     game.P.roll <= 0 &&
@@ -133,7 +147,7 @@ export function update(dt) {
   }
   if (inp.bp) {
     inp.bp = 0;
-    if (!game.P.atk && !game.P.spin && game.P.roll <= 0) useItem();
+    if (!game.P.atk && !game.P.spin && game.P.roll <= 0) useItem(ix, iy);
   }
   if (inp.sp) {
     inp.sp = 0;
@@ -144,7 +158,10 @@ export function update(dt) {
   }
   // player move
   game.P.moving = false;
-  if (game.P.roll > 0) {
+  toolsTick(dt);
+  if (hookPulling()) {
+    game.P.moving = true;
+  } else if (game.P.roll > 0) {
     game.P.roll -= dt;
     move(game.P, game.P.rx * dt, 0);
     move(game.P, 0, game.P.ry * dt);
@@ -204,6 +221,7 @@ export function update(dt) {
     move(game.P, mx * dt, 0);
     move(game.P, 0, my * dt);
     game.P.moving = Math.hypot(game.P.vx, game.P.vy) > 14;
+    pushTick(dt, ix, iy);
     if (mv && !game.P.atk && !game.P.spin && game.P.charge < 0.12) {
       game.P.ang = Math.atan2(iy, ix);
       game.P.dir = dirOf(game.P.ang);
@@ -286,26 +304,8 @@ export function update(dt) {
     for (const [a, b] of pts.slice(1)) {
       const tx = Math.floor(a / TS),
         ty = Math.floor(b / TS);
-      if (
-        tx >= 0 &&
-        ty >= 0 &&
-        tx < game.world.w &&
-        ty < game.world.h &&
-        game.world.t[ty * game.world.w + tx] === BU
-      ) {
-        setTile(game.world, tx, ty, game.world.g[ty * game.world.w + tx]);
-        burst((tx + 0.5) * TS, (ty + 0.5) * TS, '#5fbf55', 14, 70, 0.6, 2.2, 90);
-        burst((tx + 0.5) * TS, (ty + 0.5) * TS, '#8fdc6a', 6, 40, 0.8, 1.5, 30);
-        sfx.hit();
-        if (Math.random() < 0.35)
-          game.pick.push({
-            k: Math.random() < 0.5 ? 'heart' : 'spark',
-            v: 1,
-            x: (tx + 0.5) * TS,
-            y: (ty + 0.5) * TS,
-            t: 0,
-          });
-      }
+      cutAt(tx, ty);
+      hitCrystal(tx, ty);
     }
     if (game.P.spin < 0) game.P.spin = 0;
     if (game.P.atk <= 0 && game.P.spin <= 0) {
@@ -384,9 +384,14 @@ export function update(dt) {
       store();
       continue;
     }
-    if (SOLID.has(t) && t !== WA) {
+    if (s.pl && hitCrystal(Math.floor(nx / TS), Math.floor(ny / TS))) {
+      s.life = 0;
+      continue;
+    }
+    if (SOLID.has(t) && !HOOK_OVER.has(t)) {
       s.life = 0;
       burst(s.x, s.y, s.pl ? '#e8d0a0' : '#9ad', 4, 40);
+      if (s.k === 'thrown') shatter(s);
       continue;
     }
     s.x = nx;
@@ -394,11 +399,12 @@ export function update(dt) {
     if (s.pl) {
       for (const e of game.ents) {
         if (e.hp > 0 && Math.hypot(e.x - s.x, e.y - s.y) < e.r + 3) {
-          hitEnemy(e, s.dmg, s.x - s.vx, s.y - s.vy, 'arrow');
+          hitEnemy(e, s.dmg, s.x - s.vx, s.y - s.vy, s.k === 'thrown' ? 'rock' : 'arrow');
           s.life = 0;
           break;
         }
       }
+      if (s.k === 'thrown' && s.life <= 0) shatter(s);
     } else if (Math.hypot(game.P.x - s.x, game.P.y - s.y) < 7) {
       hurtPlayer(s.dmg, s.x - s.vx * 0.1, s.y - s.vy * 0.1);
       s.life = 0;

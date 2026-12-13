@@ -1,7 +1,7 @@
 /** Bewegung und Kollision mit Kacheln (inkl. Ecken-Rutschen für den Helden). */
 import { RH, RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
-import { DW, EN, EX, SOLID, WA } from '../world/tiles.js';
+import { BLK, DW, EN, EX, SOLID, WA } from '../world/tiles.js';
 
 export function tileAt(px, py) {
   const x = Math.floor(px / TS),
@@ -56,7 +56,8 @@ export function move(e, dx, dy) {
     if (!blocked(e, e.x + dx, e.y)) e.x += dx;
     else {
       hitX = true;
-      if (e === game.P && !dy) {
+      // Gegen Schiebeblöcke nicht um die Ecke rutschen, sonst kann man nicht schieben.
+      if (e === game.P && !dy && tileAt(e.x + dx + (Math.sign(dx) * e.w) / 2, e.y) !== BLK) {
         for (const o of [1, 2, 3, 4, 5, 6, 7])
           for (const s of [-1, 1]) {
             if (!blocked(e, e.x + dx, e.y + o * s)) {
@@ -72,7 +73,7 @@ export function move(e, dx, dy) {
     if (!blocked(e, e.x, e.y + dy)) e.y += dy;
     else {
       hitY = true;
-      if (e === game.P && !dx) {
+      if (e === game.P && !dx && tileAt(e.x, e.y + dy + (Math.sign(dy) * e.h) / 2) !== BLK) {
         for (const o of [1, 2, 3, 4, 5, 6, 7])
           for (const s of [-1, 1]) {
             if (!blocked(e, e.x + o * s, e.y + dy)) {

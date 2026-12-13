@@ -9,6 +9,7 @@ import { showBanner } from './flow.js';
 import { buildLayer, setTile } from '../render/chunks.js';
 import { ending } from '../ui/screens.js';
 import { genDungeon } from '../world/dungeons.js';
+import { resetBlocks } from './tools.js';
 import { AS, FO, GT, SOLID } from '../world/tiles.js';
 import { applySaved } from '../world/world.js';
 
@@ -30,6 +31,8 @@ export function updRoom(force) {
   const prev = game.room;
   game.room = { x: rx, y: ry, k, def };
   game.S.visited[game.world.id + ':' + k] = 1;
+  if (prev) resetBlocks(prev.k);
+  resetBlocks(k);
   game.ents = game.ents.filter((e) => false);
   game.shots = [];
   game.bombsA = game.bombsA.filter((b) => false);
@@ -152,7 +155,7 @@ export function bossDefeated(e) {
   }
   const cx0 = game.room.x * RW * TS + (RW * TS) / 2,
     cy0 = game.room.y * RH * TS + (RH * TS) / 2;
-  if (e.t === 'dimmer') {
+  if (e.ai === 'dimmer') {
     game.S.done.ash = true;
     store();
     setTimeout(() => ending(), 1500);
