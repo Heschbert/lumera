@@ -11,7 +11,13 @@ export const DIFFICULTIES = {
 };
 export const BUTTON_SIZES = { s: 'Klein', m: 'Mittel', l: 'Groß' };
 
-export const defaultSettings = () => ({ music: 0.8, sfx: 0.8, btn: 'm', diff: 'normal' });
+export const defaultSettings = () => ({
+  music: 0.8,
+  sfx: 0.8,
+  btn: 'm',
+  diff: 'normal',
+  hints: true,
+});
 
 /** Aktuelle Einstellungen. */
 export const settings = defaultSettings();
@@ -26,6 +32,7 @@ export function sanitizeSettings(raw) {
     sfx: vol(raw.sfx, d.sfx),
     btn: Object.hasOwn(BUTTON_SIZES, raw.btn) ? raw.btn : d.btn,
     diff: Object.hasOwn(DIFFICULTIES, raw.diff) ? raw.diff : d.diff,
+    hints: typeof raw.hints === 'boolean' ? raw.hints : d.hints,
   };
 }
 

@@ -60,7 +60,7 @@ export function drawHUD() {
     const f = Math.max(0, Math.min(1, (game.S.hp - i * 2) / 2));
     drawHeart(cx, (8 + i * 17) * u, 10 * u, 1.45 * u, f >= 1 ? 1 : f > 0 ? 0.5 : 0);
   }
-  cx.font = `800 ${13 * u}px Nunito`;
+  cx.font = `700 ${13 * u}px "Pixelify Sans"`;
   cx.textBaseline = 'middle';
   cx.textAlign = 'left';
   let x = 2 * u;
@@ -245,7 +245,7 @@ export function drawMap() {
       cx.strokeStyle = '#000';
       cx.lineWidth = 1.5 * u;
       cx.stroke();
-      cx.font = `700 ${10 * u}px Nunito`;
+      cx.font = `700 ${10 * u}px "Pixelify Sans"`;
       cx.fillStyle = '#fff';
       cx.fillText(label, mx + tx * s, my + ty * s - 9 * u);
     };
@@ -291,7 +291,7 @@ export function drawMap() {
         cx.fill();
       }
     }
-    cx.font = `700 ${13 * u}px Nunito`;
+    cx.font = `700 ${13 * u}px "Pixelify Sans"`;
     cx.fillStyle = '#fff';
     cx.fillText(
       'Schlüssel: ' + (game.S.keys[game.world.id] || 0),
@@ -299,7 +299,7 @@ export function drawMap() {
       my + d.gh * s + 24 * u,
     );
   }
-  cx.font = `600 ${12 * u}px Nunito`;
+  cx.font = `600 ${12 * u}px "Pixelify Sans"`;
   cx.fillStyle = '#9aa6c4';
   cx.fillText(
     'Spielzeit ' +

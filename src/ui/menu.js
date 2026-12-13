@@ -12,6 +12,7 @@ import { TALENTS, learnTalent, nextUpgrade } from '../game/progress.js';
 import { questStatus } from '../game/quests.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { el } from './dom.js';
+import { hideHint } from './toast.js';
 
 export const ITEM_LABEL = {
   sword: 'Schwert',
@@ -194,6 +195,10 @@ function optionsPanel() {
       settings.diff,
       (k) => (settings.diff = k),
     ),
+    choice('Hinweise', { on: 'An', off: 'Aus' }, settings.hints ? 'on' : 'off', (k) => {
+      settings.hints = k === 'on';
+      if (!settings.hints) hideHint();
+    }),
     el(
       'div',
       { class: 'opt' },

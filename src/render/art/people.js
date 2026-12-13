@@ -114,7 +114,41 @@ export function npcSwap(n) {
   };
 }
 
+/** Mika, die Dorfkatze (sitzend, Schwanz in zwei Stellungen). */
+const CAT = [
+  '..o...o.....',
+  '.ooo.ooo....',
+  '.owwowwo....',
+  '.oogoogo....',
+  '.oowwwoo....',
+  '..oonoo...o.',
+  '..oooooo..o.',
+  '.oOoooOoo.o.',
+  '.oOoooOooo..',
+  '.owwoowwo...',
+];
+const CAT_B = CAT.map((r, i) =>
+  i === 5 ? '..oonoo.....' : i === 6 ? '..oooooo....' : i === 7 ? '.oOoooOoooo.' : r,
+);
+const CAT_PAL = { o: '#e8954a', O: '#b8662a', w: '#fff3e0', g: '#5fbf55', n: '#e07a8a' };
+
+/** Der Buschgeist: ein kleines Blättchen mit Augen. */
+const SPRITE_BUSH = [
+  '....LL....',
+  '...LllL...',
+  '..LlllLL..',
+  '.LlwlwllL.',
+  '.LlelellL.',
+  '.LllllllL.',
+  '..LllllL..',
+  '...L..L...',
+];
+const BUSH_PAL = { L: '#2f8a3a', l: '#6fd06a', w: '#ffffff', e: '#1d2a3a' };
+
 export function definePeople() {
+  defineSprite('cat_0', CAT, CAT_PAL);
+  defineSprite('cat_1', CAT_B, CAT_PAL);
+  defineSprite('bushspirit', SPRITE_BUSH, BUSH_PAL);
   defineSprite('npc_plain', VILLAGER, PAL);
   defineSprite('npc_long', LONGHAIR, PAL);
   defineSprite('npc_elder', ELDER, PAL);

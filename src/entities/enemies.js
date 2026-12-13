@@ -1,6 +1,7 @@
 /** Gegner: Werte (ED), Erzeugung und Verhalten (KI) inklusive Bosse. */
 import { sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
+import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { burst, floatTxt, hurtPlayer } from './combat.js';
 import { move } from './physics.js';
@@ -12,17 +13,17 @@ export const ED = {
   knight: { hp: 4, sp: 42, dmg: 2, r: 6 },
   archer: { hp: 3, sp: 32, dmg: 1, r: 6 },
   scorp: { hp: 3, sp: 40, dmg: 2, r: 6 },
-  golem: { hp: 16, sp: 30, dmg: 2, r: 13, boss: 1, name: 'Moosgolem' },
-  wyrm: { hp: 16, sp: 70, dmg: 2, r: 12, boss: 1, name: 'Sandwurm Ruhn' },
-  hydra: { hp: 20, sp: 30, dmg: 2, r: 14, boss: 1, name: 'Gezeitenhydra' },
-  dimmer: { hp: 26, sp: 0, dmg: 2, r: 11, boss: 1, fly: 1, name: 'Der Verlöscher' },
+  golem: { hp: 12, sp: 30, dmg: 2, r: 13, boss: 1, name: 'Moosgolem' },
+  wyrm: { hp: 12, sp: 70, dmg: 2, r: 12, boss: 1, name: 'Sandwurm Ruhn' },
+  hydra: { hp: 15, sp: 30, dmg: 2, r: 14, boss: 1, name: 'Gezeitenhydra' },
+  dimmer: { hp: 20, sp: 0, dmg: 2, r: 11, boss: 1, fly: 1, name: 'Der Verlöscher' },
   // Kapitel 2
   wisp: { hp: 2, sp: 28, dmg: 1, r: 6, fly: 1 },
-  warden: { hp: 14, sp: 34, dmg: 2, r: 9, scale: 1.5, name: 'Rostritter', reg: 'ruin' },
-  frostgolem: { hp: 22, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'frost', name: 'Frostkoloss' },
-  moorhydra: { hp: 24, sp: 30, dmg: 2, r: 14, boss: 1, ai: 'bog', name: 'Moorhydra' },
+  warden: { hp: 11, sp: 34, dmg: 2, r: 9, scale: 1.5, name: 'Rostritter', reg: 'ruin' },
+  frostgolem: { hp: 16, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'frost', name: 'Frostkoloss' },
+  moorhydra: { hp: 18, sp: 30, dmg: 2, r: 14, boss: 1, ai: 'bog', name: 'Moorhydra' },
   rustking: {
-    hp: 28,
+    hp: 21,
     sp: 38,
     dmg: 2,
     r: 14,
@@ -32,11 +33,15 @@ export const ED = {
     name: 'Rostkönig',
     reg: 'ruin',
   },
-  stormwyrm: { hp: 22, sp: 85, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Sturmwurm Vael' },
+  stormwyrm: { hp: 16, sp: 85, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Sturmwurm Vael' },
 };
+
+/** Lebenskraft der Bosse je Schwierigkeit (Entspannt: weniger). */
+const BOSS_HP = { easy: 0.7, normal: 1, hard: 1.3 };
 
 export function mkEnemy(t, x, y) {
   const d = ED[t];
+  const hp = d.boss ? Math.max(6, Math.round(d.hp * (BOSS_HP[settings.diff] || 1))) : d.hp;
   return {
     t,
     ai: d.ai || t,
@@ -46,8 +51,8 @@ export function mkEnemy(t, x, y) {
     y,
     w: d.r * 2 - 2,
     h: d.r * 2 - 2,
-    hp: d.hp,
-    max: d.hp,
+    hp,
+    max: hp,
     sp: d.sp,
     dmg: d.dmg,
     r: d.r,
@@ -64,6 +69,7 @@ export function mkEnemy(t, x, y) {
     dir: Math.random() * 6.28,
     anim: Math.random() * 5,
     cool: 1 + Math.random() * 2,
+    hits: 0,
     inv: 0,
     sx: x,
     sy: y,
@@ -76,6 +82,7 @@ export function updEnemy(e, dt) {
   e.fl = Math.max(0, e.fl - dt);
   e.sq = Math.max(0, (e.sq || 0) - dt * 5);
   if (game.world.id === 'over' && Math.hypot(e.x - game.P.x, e.y - game.P.y) > VW) return;
+  if (e.boss) bossHelp(e, dt);
   if (e.stun > 0) {
     e.stun -= dt;
     if (e.kt > 0) {
@@ -618,10 +625,10 @@ const BOSS_AI = {
           sfx.door();
           game.shake = 0.15;
           hazard(game.P.x, game.P.y, 'icicle', 0.95);
-          const n = p2 ? 8 : 5;
+          const n = p2 ? 6 : 4;
           for (let i = 0; i < n; i++) {
             const [hx, hy] = roomPoint();
-            hazard(hx, hy, 'icicle', 0.9 + Math.random() * 0.8);
+            hazard(hx, hy, 'icicle', 1.1 + Math.random() * 0.8);
           }
           e.st = 'rest';
           e.tt = 0.9;
@@ -640,7 +647,7 @@ const BOSS_AI = {
         if (Math.random() < 0.5) burst(e.x, e.y + 10, '#d8f4ff', 1, 30, 0.4);
         if (r.hitX || r.hitY || e.tt <= 0) {
           e.st = 'stun';
-          e.tt = r.hitX || r.hitY ? 2 : 1;
+          e.tt = r.hitX || r.hitY ? 2.8 : 1.4;
           game.shake = 0.35;
           sfx.door();
           ring(e, 8, 85, '#bfe6ff');
@@ -714,7 +721,7 @@ const BOSS_AI = {
       case 'up': {
         e.cool -= dt;
         if (e.cool <= 0) {
-          e.cool = (heads === 1 ? 0.7 : heads === 2 ? 0.95 : 1.2) + Math.random() * 0.3;
+          e.cool = (heads === 1 ? 0.95 : heads === 2 ? 1.2 : 1.45) + Math.random() * 0.3;
           e.shotN = (e.shotN || 0) + 1;
           const hx = [[-14, 0, 14], [-8, 8], [0]][3 - heads][e.shotN % heads];
           if (e.shotN % 3 === 0) {
@@ -789,7 +796,7 @@ const BOSS_AI = {
       case 'rise':
         if (e.tt <= 0) {
           e.st = 'up';
-          e.tt = 3.5 + heads * 0.5;
+          e.tt = 4.5 + heads * 0.5;
           e.cool = 0.9;
           game.shake = 0.2;
           sfx.door();
@@ -818,7 +825,7 @@ const BOSS_AI = {
         if (dist > 2) move(e, Math.cos(ang) * sp * dt, Math.sin(ang) * sp * dt);
         if (e.tt <= 0) {
           e.st = 'strike';
-          e.tt = 0.55;
+          e.tt = 0.75;
         }
         break;
       }
@@ -831,8 +838,8 @@ const BOSS_AI = {
       case 'rise':
         if (e.tt <= 0) {
           e.st = 'up';
-          e.tt = p2 ? 2.4 : 2.2;
-          e.cool = 0.6;
+          e.tt = p2 ? 3 : 3.2;
+          e.cool = 0.8;
           game.shake = 0.35;
           sfx.door();
           ring(e, p2 ? 12 : 8, 100, '#fff6a0');
@@ -878,8 +885,8 @@ const BOSS_AI = {
           if (e.mv === 'storm') {
             e.st = 'storm';
             e.tt = p2 ? 3.2 : 2.6;
-            const n = p2 ? 9 : 6;
-            hazard(game.P.x, game.P.y, 'bolt', 0.9);
+            const n = p2 ? 7 : 5;
+            hazard(game.P.x, game.P.y, 'bolt', 1.1);
             for (let i = 1; i < n; i++) {
               const [hx, hy] = roomPoint();
               hazard(hx, hy, 'bolt', 0.8 + i * 0.22);
@@ -902,3 +909,17 @@ const BOSS_AI = {
     }
   },
 };
+
+/**
+ * Hilfe im Bosskampf: Wer wenig Herzen hat, findet ab und zu ein Herz im Raum,
+ * und jeder dritte Treffer am Boss lässt eins fallen (siehe combat.js).
+ */
+function bossHelp(e, dt) {
+  e.ht = (e.ht ?? 10) - dt;
+  if (e.ht > 0) return;
+  e.ht = 10;
+  if (game.S.hp > game.S.max / 2 || game.pick.filter((p) => p.k === 'heart').length >= 2) return;
+  const [x, y] = roomPoint(2.5);
+  game.pick.push({ k: 'heart', x, y, t: 0 });
+  burst(x, y, '#ff8a9a', 10, 50);
+}

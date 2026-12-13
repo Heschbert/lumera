@@ -42,7 +42,8 @@ bringst die drei gestohlenen Leuchtfeuer zurück – und findest heraus, wer der
 | Nächstes Werkzeug | – | Q / L |
 | Karte / Pause | Menü | M / Esc |
 
-Schiebeblöcke bewegen sich, wenn man eine Weile dagegen läuft. Mit dem Kraftreif hebt A einen
+Schiebeblöcke bewegen sich, wenn man kurz dagegen läuft (schräg reicht) oder davor A drückt.
+Steckt ein Block fest, setzt das Verlassen des Raums alle Blöcke zurück. Mit dem Kraftreif hebt A einen
 schweren Stein an, A wirft ihn. Die B-Taste zeigt das gewählte Werkzeug samt Vorrat; ⇄ öffnet eine Leiste mit
 allen Werkzeugen (das Spiel pausiert, solange sie offen ist).
 An einer Leuchtfeuer-Säule entzündet A die Säule bzw. öffnet die Schnellreise.

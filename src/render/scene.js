@@ -1,4 +1,5 @@
 /** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
+import { drawSecrets } from '../game/secrets.js';
 import { RH, RW, TS } from '../core/config.js';
 import { hash } from '../core/rng.js';
 import { game } from '../core/state.js';
@@ -271,7 +272,7 @@ function drawWorld() {
   cx.globalAlpha = 1;
   for (const f of game.floats) {
     cx.globalAlpha = Math.min(1, f.life * 2);
-    cx.font = 'bold 7px Nunito';
+    cx.font = 'bold 7px "Pixelify Sans"';
     cx.textAlign = 'center';
     cx.fillStyle = '#000';
     cx.fillText(f.t, f.x + 0.5, f.y + 0.5);
@@ -498,6 +499,7 @@ export function render() {
     vx.fillRect(0, 0, cv.width, cv.height);
   }
   cx.drawImage(view.vigC, 0, 0);
+  drawSecrets(cx, cv.width, cv.height, (x, y) => [(x - camX) * SC, (y - camY) * SC]);
   drawHUD();
   if (game.state === 'map') drawMap();
   if (game.fade > 0) {

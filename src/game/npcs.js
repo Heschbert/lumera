@@ -1,4 +1,5 @@
 /** Gespräche mit den Bewohnern von Lumera. */
+import { decemberLine, talkCat } from './secrets.js';
 import { buyUpgrade, nextUpgrade, stat } from './progress.js';
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
@@ -10,6 +11,10 @@ import { talkStory, talkVillageExtra, ysoldeHint } from './story.js';
 export function talk(n) {
   const f = game.S.flags,
     fl = game.S.flames;
+  if (n.id === 'cat') return talkCat(n);
+  if (n.id === 'bushspirit') return say(['Buschgeist|Schnipp-schnapp!']);
+  const xmas = n.id === 'ysolde' && game.S.items.sword && decemberLine();
+  if (xmas) return say([xmas]);
   if (talkStory(n) || talkVillageExtra(n)) return;
   if (n.id === 'ysolde') {
     if (!game.S.items.sword) {

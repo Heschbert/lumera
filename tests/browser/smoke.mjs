@@ -68,7 +68,10 @@ try {
     await page.goto(base + '?debug');
     await page.waitForSelector('#slot1');
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.evaluate(() => document.fonts.check('16px Nunito')), 'Nunito fehlt');
+    expect(
+      await page.evaluate(() => document.fonts.check('16px "Pixelify Sans"')),
+      'Pixelschrift fehlt',
+    );
     const text = await page.evaluate(() => document.getElementById('screen').innerText);
     expect(!/false|undefined|null/.test(text), 'Platzhalter-Text im Titel: ' + text);
   });
@@ -169,6 +172,66 @@ try {
       return { depth, identity: t.isIdentity };
     });
     expect(r.depth === 0, `save/restore unausgeglichen: ${r.depth}`);
+  });
+
+  await step('Schiebeblock: schräg versetzt dagegenlaufen und mit A schieben', async () => {
+    const r = await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.enterDun('moss');
+      await new Promise((ok) => setTimeout(ok, 400));
+      const w = d.world;
+      // einen Block mit freiem Feld rechts daneben und links davon suchen
+      let bx = -1,
+        by = -1;
+      for (let i = 0; i < w.t.length && bx < 0; i++) {
+        const x = i % w.w,
+          y = Math.floor(i / w.w);
+        if (w.t[i] === 39) {
+          const free = (t) => t === 13 || t === 40;
+          if (free(w.t[i - 1]) && free(w.t[i + 1]) && free(w.t[i + 2])) {
+            bx = x;
+            by = y;
+          }
+        }
+      }
+      if (bx < 0) return { skip: true };
+      d.tp(bx - 1, by);
+      await new Promise((ok) => setTimeout(ok, 300));
+      d.game.ents = []; // Fledermäuse könnten das Zielfeld belegen
+      d.tp(bx - 1, by);
+      d.P.y += 5; // absichtlich nicht mittig
+      return { bx, by };
+    });
+    if (r.skip) throw new Error('kein Block gefunden');
+    await page.keyboard.down('ArrowRight');
+    await page.keyboard.down('ArrowUp');
+    await page.waitForTimeout(700);
+    await page.keyboard.up('ArrowUp');
+    await page.keyboard.up('ArrowRight');
+    const moved = await page.evaluate(
+      ({ bx, by }) => window.__dbg.world.t[by * window.__dbg.world.w + bx] !== 39,
+      r,
+    );
+    expect(moved, `Block bei ${r.bx},${r.by} hat sich nicht bewegt`);
+    // Mit A direkt schieben
+    const movedA = await page.evaluate(async ({ bx, by }) => {
+      const d = window.__dbg;
+      d.game.ents = [];
+      d.tp(bx, by);
+      d.P.dir = 3;
+      d.P.ang = 0;
+      return d.world.t[by * d.world.w + bx + 1] === 39;
+    }, r);
+    expect(movedA, 'Block liegt nicht dort, wo er hingeschoben wurde');
+    {
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(150);
+      const ok = await page.evaluate(
+        ({ bx, by }) => window.__dbg.world.t[by * window.__dbg.world.w + bx + 1] !== 39,
+        r,
+      );
+      expect(ok, 'A schiebt den Block nicht');
+    }
   });
 
   await step('Werkzeugleiste: öffnen, wählen, B-Taste zeigt Vorrat', async () => {

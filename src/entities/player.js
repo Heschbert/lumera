@@ -11,6 +11,7 @@ import { talk } from '../game/npcs.js';
 import {
   throwCarry,
   tryLift,
+  tryPush,
   tryLockDoor,
   useBoomerang,
   useHook,
@@ -111,7 +112,7 @@ export function interact() {
       return true;
     }
   }
-  if (tryLift(fx, fy) || tryLockDoor(fx, fy)) return true;
+  if (tryLift(fx, fy) || tryLockDoor(fx, fy) || tryPush()) return true;
   if (t === BEA && useBeacon(Math.floor(fx / TS), Math.floor(fy / TS))) return true;
   if (t === LK) {
     if ((game.S.keys[game.world.id] || 0) > 0) {

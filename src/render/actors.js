@@ -24,6 +24,21 @@ export function drawNPC(n) {
   cx.scale(s, s);
   const b = Math.sin(game.tm * 2 + n.x) * 0.5;
   cx.translate(0, b);
+  if (n.cat) {
+    drawSprite(!n.sleep && Math.floor(game.tm * 1.5 + n.x) % 4 === 0 ? 'cat_1' : 'cat_0', 0, 8);
+    if (n.sleep) {
+      cx.fillStyle = 'rgba(255,255,255,.8)';
+      cx.font = 'bold 6px "Pixelify Sans"';
+      cx.fillText('z', 5 + ((game.tm * 3) % 3), -6 - ((game.tm * 4) % 6));
+    }
+    cx.restore();
+    return;
+  }
+  if (n.id === 'bushspirit') {
+    drawSprite('bushspirit', 0, 4 + Math.sin(game.tm * 5) * 2);
+    cx.restore();
+    return;
+  }
   const sw = npcSwap(n);
   drawSprite(NPC_BODY[n.id] || 'npc_plain', 0, 8, { swap: sw, swapKey: n.id });
   if (n.id === 'mavi') {
@@ -47,7 +62,7 @@ export function drawNPC(n) {
   cx.restore();
   if (!view.OUTL && Math.hypot(game.P.x - x, game.P.y - y) < 28 && !dlg) {
     cx.fillStyle = '#fff';
-    cx.font = 'bold 8px Nunito';
+    cx.font = 'bold 8px "Pixelify Sans"';
     cx.textAlign = 'center';
     cx.fillStyle = 'rgba(20,20,40,.75)';
     cx.beginPath();
@@ -62,7 +77,7 @@ export function npcPrompt(n) {
   const x = n.x * TS,
     y = n.y * TS;
   if (Math.hypot(game.P.x - x, game.P.y - y) < 28 && !dlg) {
-    cx.font = 'bold 8px Nunito';
+    cx.font = 'bold 8px "Pixelify Sans"';
     cx.textAlign = 'center';
     cx.fillStyle = 'rgba(20,20,40,.8)';
     cx.beginPath();
@@ -152,7 +167,7 @@ export function drawEnemy(e) {
     cx.fill();
     cx.restore();
     cx.fillStyle = '#ff4a3a';
-    cx.font = 'bold 10px Nunito';
+    cx.font = 'bold 10px "Pixelify Sans"';
     cx.textAlign = 'center';
     cx.fillText('!', 0, -e.r - 6);
   }
@@ -325,7 +340,7 @@ export function drawEnemy(e) {
     case 'storm': {
       if (e.hide) {
         // Schatten des Wurms in den Wolken
-        const k = e.st === 'strike' ? 1 - e.tt / 0.55 : 0;
+        const k = e.st === 'strike' ? 1 - e.tt / 0.75 : 0;
         cx.fillStyle = `rgba(20,10,50,${0.28 + k * 0.3})`;
         cx.beginPath();
         cx.ellipse(0, 8, 14 + k * 6, 5 + k * 2, 0, 0, 7);

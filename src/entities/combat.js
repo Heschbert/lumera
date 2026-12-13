@@ -139,6 +139,13 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
     kb > 1 ? '#ffb24a' : '#fff',
   );
   game.shake = Math.max(game.shake, e.boss ? 0.14 : 0.08 * kb);
+  if (e.boss && e.hp > 0 && ++e.hits % 3 === 0 && game.S.hp < game.S.max)
+    game.pick.push({
+      k: 'heart',
+      x: e.x + (game.P.x - e.x) * 0.5,
+      y: e.y + (game.P.y - e.y) * 0.5,
+      t: 0,
+    });
   if (e.hp <= 0) killEnemy(e);
 }
 

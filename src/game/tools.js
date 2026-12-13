@@ -5,6 +5,8 @@
  * Laufzeit-Zustand liegt in `game.hook`, `game.boom` und `game.P.carry`;
  * gelöste Rätsel stehen dauerhaft in `S.cleared['<welt>:<raum>:pz']`.
  */
+import { move } from '../entities/physics.js';
+import { bushCut } from './secrets.js';
 import { noise, sfx, tone } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -153,6 +155,7 @@ export function cutAt(tx, ty) {
   const t = tAt(tx, ty);
   if (t !== BU && t !== REED) return false;
   setTile(game.world, tx, ty, groundAt(tx, ty));
+  if (t === BU) bushCut(tx, ty);
   burst((tx + 0.5) * TS, (ty + 0.5) * TS, t === REED ? '#a8c060' : '#5fbf55', 14, 70, 0.6, 2.2, 90);
   sfx.hit();
   if (Math.random() < 0.35)
@@ -179,27 +182,25 @@ const pushFree = (x, y) => {
 };
 
 /** Wird jedes Bild aufgerufen: drückt der Held lange genug gegen einen Block, rutscht er. */
-export function pushTick(dt, ix, iy) {
+/** Schiebeblock direkt vor dem Helden in Richtung v (mit etwas Spielraum zur Seite). */
+function blockAhead(v) {
   const P = game.P;
-  const v = DIRV[P.dir];
-  const pressing = v[0]
-    ? Math.sign(ix) === v[0] && Math.abs(ix) > 0.5
-    : Math.sign(iy) === v[1] && Math.abs(iy) > 0.5;
-  const tx = Math.floor((P.x + v[0] * 8) / TS),
-    ty = Math.floor((P.y + v[1] * 8) / TS);
-  if (!pressing || P.carry || tAt(tx, ty) !== BLK) {
-    P.pushT = 0;
-    return;
+  for (const off of [0, -6, 6]) {
+    const tx = Math.floor((P.x + v[0] * 10 + (v[0] ? 0 : off)) / TS),
+      ty = Math.floor((P.y + v[1] * 10 + (v[1] ? 0 : off)) / TS);
+    if (tAt(tx, ty) === BLK) return [tx, ty];
   }
-  P.pushT = (P.pushT || 0) + dt;
-  if (P.pushT < 0.32) return;
-  P.pushT = 0;
+  return null;
+}
+
+/** Block um ein Feld in Richtung v schieben. @returns {boolean} bewegt? */
+export function pushBlock(tx, ty, v) {
   const nx = tx + v[0],
     ny = ty + v[1];
-  if (roomKeyOf(nx, ny) !== roomKeyOf(tx, ty)) return;
-  if (!pushFree(nx, ny)) {
+  if (roomKeyOf(nx, ny) !== roomKeyOf(tx, ty) || !pushFree(nx, ny)) {
     tone(140, 0.08, 'square', 0.03);
-    return;
+    game.P.pushFail = (game.P.pushFail || 0) + 1;
+    return false;
   }
   setTile(game.world, tx, ty, groundAt(tx, ty));
   if (tAt(nx, ny) === PIT) {
@@ -213,6 +214,40 @@ export function pushTick(dt, ix, iy) {
     burst((tx + 0.5) * TS, (ty + 0.5) * TS + 6, 'rgba(200,190,170,.7)', 6, 30);
   }
   checkPuzzle(nx, ny);
+  return true;
+}
+
+/** A vor einem Schiebeblock: sofort schieben. */
+export function tryPush() {
+  const v = DIRV[game.P.dir];
+  const b = blockAhead(v);
+  if (!b || game.P.carry) return false;
+  pushBlock(b[0], b[1], v);
+  return true;
+}
+
+/**
+ * Schieben durch Dagegenlaufen. Die Richtung kommt aus der stärkeren
+ * Joystick-Achse (schräg drücken reicht), der Held rutscht dabei sanft
+ * mittig vor den Block, und nach kurzer Zeit bewegt er sich.
+ */
+export function pushTick(dt, ix, iy) {
+  const P = game.P;
+  let v = null;
+  if (Math.hypot(ix, iy) > 0.35)
+    v = Math.abs(ix) >= Math.abs(iy) ? [Math.sign(ix), 0] : [0, Math.sign(iy)];
+  const b = v && !P.carry ? blockAhead(v) : null;
+  if (!b) {
+    P.pushT = 0;
+    return;
+  }
+  // mittig vor den Block rutschen
+  if (v[0]) move(P, 0, ((b[1] + 0.5) * TS - P.y) * Math.min(1, dt * 12));
+  else move(P, ((b[0] + 0.5) * TS - P.x) * Math.min(1, dt * 12), 0);
+  P.pushT = (P.pushT || 0) + dt;
+  if (P.pushT < 0.15) return;
+  P.pushT = -0.1;
+  pushBlock(b[0], b[1], v);
 }
 
 // ---------- Kraftreif ----------

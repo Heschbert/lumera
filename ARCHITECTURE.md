@@ -105,6 +105,11 @@ veränderliche Daten gehören in `game` oder `view`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
 - `ui/menu.js`: Pausemenü mit Reitern (Karte, Aufgaben, Ausrüstung, Talente, Optionen).
+- `game/hints.js` + `ui/toast.js`: Tipps, wenn man in einem Rätselraum, Bosskampf oder
+  bei der Hauptaufgabe feststeckt (Optionen → Hinweise). Nichts davon wird gespeichert.
+- `game/secrets.js`: kleine Geheimnisse (Dorfkatze Mika, Buschgeist nach 100 Büschen,
+  Sternschnuppe bei Nacht, Einschlafen im Stillstand, Dezember-Schnee). Zähler `bushes`
+  und `pets` stehen im Spielstand.
 - `ui/itembar.js`: Werkzeug auf der B-Taste (Symbol + Vorrat) und die Werkzeugleiste
   hinter ⇄; solange sie offen ist (`game.wheel`), läuft `update()` nicht weiter.
 - Bosse aus Kapitel 2 (`entities/enemies.js`, `BOSS_AI`): Frostkoloss (`frost`),

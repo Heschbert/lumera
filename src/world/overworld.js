@@ -310,6 +310,7 @@ export function genOver() {
     { id: 'ysolde', x: 33.5, y: 62.5, name: 'Ysolde', col: '#7a5bb5', hair: '#dcdcdc' },
     { id: 'brann', x: 48.5, y: 57.5, name: 'Brann', col: '#8a5a32', hair: '#c9c3b5' },
     { id: 'mavi', x: 58.5, y: 57.5, name: 'Mavi', col: '#c0457a', hair: '#3a2418' },
+    { id: 'cat', x: 48.5, y: 63.5, name: 'Mika', cat: 1 },
     { id: 'pim', x: 45.5, y: 62.5, name: 'Pim', col: '#e09a2c', hair: '#6b3d1c', kid: 1 },
     { id: 'oke', x: 64.5, y: 30.5, name: 'Oke', col: '#3f7fa0', hair: '#9a7a50' },
     { id: 'sefa', x: 75.5, y: 58.5, name: 'Sefa', col: '#d06a2c', hair: '#1a1a1a' },

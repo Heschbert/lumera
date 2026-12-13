@@ -1,6 +1,8 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
 import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
 import { stat } from './progress.js';
+import { hintTick } from './hints.js';
+import { secretsTick } from './secrets.js';
 import { playSong, sfx, tone } from '../audio/audio.js';
 import { RH, RW, SPD, TS } from '../core/config.js';
 import { USABLE, store } from '../core/save.js';
@@ -106,6 +108,8 @@ export function update(dt) {
     game.P.hold.t -= dt;
     if (game.P.hold.t <= 0) game.P.hold = null;
   }
+  hintTick(dt);
+  secretsTick(dt, game.P.moving || game.P.atk || game.P.roll > 0);
   // input
   const [kx, ky] = keyAxis();
   let ix = kx || jv.x,

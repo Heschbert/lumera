@@ -69,6 +69,8 @@ export function newSave() {
     beacons: {}, // entzündete Leuchtfeuer-Säulen (Schnellreise)
     trade: 0, // Fortschritt der Tauschkette
     kills: 0, // besiegte Gegner (Kopfgeld)
+    bushes: 0, // geschnittene Büsche (Geheimnis)
+    pets: 0, // wie oft Mika gestreichelt wurde
   };
 }
 
@@ -177,6 +179,8 @@ export function sanitizeSave(input) {
   out.lenses = int(s.lenses, 0, 4, 0);
   out.trade = int(s.trade, 0, 20, 0);
   out.kills = int(s.kills, 0, 1e6, 0);
+  out.bushes = int(s.bushes, 0, 1e6, 0);
+  out.pets = int(s.pets, 0, 1e6, 0);
 
   out.done = cleanMap(s.done, flagValue);
   out.opened = cleanMap(s.opened, flagValue);

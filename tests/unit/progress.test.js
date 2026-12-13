@@ -46,12 +46,11 @@ test('neue Felder werden begrenzt', () => {
 });
 
 test('Einstellungen werden geprüft', () => {
-  assert.deepEqual(sanitizeSettings({ music: 3, sfx: 0.33, btn: 'xxl', diff: 'hard' }), {
-    music: 0.8,
-    sfx: 0.3,
-    btn: 'm',
-    diff: 'hard',
-  });
+  assert.deepEqual(
+    sanitizeSettings({ music: 3, sfx: 0.33, btn: 'xxl', diff: 'hard', hints: 'ja' }),
+    { music: 0.8, sfx: 0.3, btn: 'm', diff: 'hard', hints: true },
+  );
+  assert.equal(sanitizeSettings({ hints: false }).hints, false);
   assert.equal(sanitizeSettings('kaputt').diff, 'normal');
 });
 
