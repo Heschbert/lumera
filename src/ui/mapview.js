@@ -104,7 +104,7 @@ function drawOver(g, W, H, t) {
           Math.ceil(8 * z) + 1,
         );
   const seen = (x, y) => S.visited['o:' + Math.floor(x / 8) + ',' + Math.floor(y / 8)];
-  const small = z >= 7;
+  const small = z >= 7 || !!S.flags.chestMap;
   const lbl = [];
   const goal = goalSpot();
   for (const e of o.ent) {
@@ -137,7 +137,7 @@ function drawOver(g, W, H, t) {
     if (S.beacons[b.id]) dot(g, px(b.x + 0.5), py(b.y + 0.5), 4, '#7fe0ff');
   if (small)
     for (const c of o.chests || [])
-      if (seen(c.x, c.y) && !S.opened[c.id]) {
+      if ((seen(c.x, c.y) || S.flags.chestMap) && !S.opened[c.id]) {
         g.fillStyle = '#e8b04a';
         g.fillRect(px(c.x + 0.5) - 3, py(c.y + 0.5) - 3, 6, 6);
         g.strokeStyle = '#000';

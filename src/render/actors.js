@@ -9,6 +9,8 @@ import { OUTLINE, dirFromAngle, drawSprite, facingSprite } from './sprites.js';
 import { cx, view } from './view.js';
 import { dlg } from '../ui/dialog.js';
 
+const DANCERS = new Set(['zora', 'fenja', 'tarik', 'djflux']);
+
 export function drawNPC(n) {
   const x = n.x * TS,
     y = n.y * TS,
@@ -22,7 +24,11 @@ export function drawNPC(n) {
     cx.fill();
   }
   cx.scale(s, s);
-  const b = Math.sin(game.tm * 2 + n.x) * 0.5;
+  // Tänzer in der BEIZ wippen im Takt
+  const dancer = game.world.club && DANCERS.has(n.id);
+  const b = dancer
+    ? -Math.abs(Math.sin(game.tm * 6.5 + n.x)) * 3
+    : Math.sin(game.tm * 2 + n.x) * 0.5;
   cx.translate(0, b);
   if (n.cat) {
     drawSprite(!n.sleep && Math.floor(game.tm * 1.5 + n.x) % 4 === 0 ? 'cat_1' : 'cat_0', 0, 8);
@@ -46,6 +52,28 @@ export function drawNPC(n) {
     cx.beginPath();
     cx.arc(0, -15, 1.8, 0, 7);
     cx.fill();
+  }
+  if (n.id === 'brick') {
+    // Sonnenbrille, Headset, Anzug: viel zu modern für diese Zeit
+    cx.fillStyle = '#050505';
+    cx.fillRect(-5, -10, 10, 2.5);
+    cx.fillStyle = '#4a4a5a';
+    cx.fillRect(-4, -10, 3, 1);
+    cx.fillRect(1.5, -10, 3, 1);
+    cx.fillStyle = '#c0c0c8';
+    cx.fillRect(5, -9, 1, 4);
+    cx.fillStyle = '#e8e8f0';
+    cx.fillRect(-1, -3, 2, 5);
+  }
+  if (n.id === 'djflux') {
+    cx.strokeStyle = '#4ae0ff';
+    cx.lineWidth = 1.5;
+    cx.beginPath();
+    cx.arc(0, -10, 6, Math.PI, 0);
+    cx.stroke();
+    cx.fillStyle = '#ff4ad0';
+    cx.fillRect(-7, -10, 3, 4);
+    cx.fillRect(4, -10, 3, 4);
   }
   if (n.id === 'ysolde') {
     cx.strokeStyle = '#8a5a32';

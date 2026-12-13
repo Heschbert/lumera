@@ -230,6 +230,48 @@ const SONGS = {
     bass: [48, 48, 45, 45, 41, 41, 43, 43],
     w: 'triangle',
   },
+  // BEIZ: Club-Musik mit Bassdrum auf jedem Schlag
+  club: {
+    bpm: 124,
+    kick: true,
+    mel: [
+      [69, 1],
+      [0, 1],
+      [72, 1],
+      [69, 1],
+      [0, 1],
+      [76, 1],
+      [74, 1],
+      [72, 1],
+      [69, 1],
+      [0, 1],
+      [72, 1],
+      [74, 1],
+      [0, 1],
+      [72, 1],
+      [69, 2],
+    ],
+    bass: [45, 45, 48, 43],
+    w: 'square',
+  },
+  club2: {
+    bpm: 118,
+    kick: true,
+    mel: [
+      [57, 2],
+      [0, 2],
+      [57, 1],
+      [60, 1],
+      [0, 2],
+      [55, 2],
+      [0, 2],
+      [55, 1],
+      [53, 1],
+      [0, 2],
+    ],
+    bass: [33, 33, 31, 29],
+    w: 'sawtooth',
+  },
 };
 
 export function playSong(k) {
@@ -258,6 +300,8 @@ export function musicTick() {
     const tot = s.mel.reduce((a, b) => a + b[1], 0);
     let pos = 0;
     for (let i = 0; i < songI % s.mel.length; i++) pos += s.mel[i][1];
+    if (s.kick && pos % 2 === 0)
+      tone(120, 0.14, 'sine', 0.09, -80, songT - AC.currentTime, 'music');
     if (pos % 4 === 0) {
       const bi = Math.floor((pos + Math.floor(songI / s.mel.length) * tot) / 4) % s.bass.length;
       tone(mtf(s.bass[bi]), beat * 3.6, 'triangle', 0.05, 0, songT - AC.currentTime, 'music');

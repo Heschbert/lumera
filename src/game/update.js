@@ -20,7 +20,7 @@ import {
   swapItem,
   useItem,
 } from '../entities/player.js';
-import { clampCam, enterWorld, exitDungeon, gotFlame, transition } from './flow.js';
+import { clampCam, enterHouse, enterWorld, exitDungeon, gotFlame, transition } from './flow.js';
 import { giveItem } from './items.js';
 import { checkGate, genDungeonFull, openEyeDoors, roomTick, updRoom } from './rooms.js';
 import { cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
@@ -29,7 +29,22 @@ import { setTile } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
 import { dlg, dlgAdvance, dlgTick, say } from '../ui/dialog.js';
 import { close as closeMenu, openMenu } from '../ui/menu.js';
-import { AS, CV, DG, EN, EX, EY, EYD, HOOK_OVER, ICE, SA, SOLID, TR, WA } from '../world/tiles.js';
+import {
+  AS,
+  CV,
+  DG,
+  DOOR,
+  EN,
+  EX,
+  EY,
+  EYD,
+  HOOK_OVER,
+  ICE,
+  SA,
+  SOLID,
+  TR,
+  WA,
+} from '../world/tiles.js';
 import { gotLens } from './story.js';
 
 /** Geworfener Stein zerbricht in Splitter. */
@@ -374,6 +389,16 @@ export function update(dt) {
         const w = genDungeonFull(en.d);
         enterWorld(w, w.start.x, w.start.y, 1);
       });
+    }
+  }
+  // gegen eine Haustür laufen: hineingehen
+  game.doorCd = Math.max(0, (game.doorCd || 0) - dt);
+  if (!game.fadeDir && !dlg && game.world.id === 'over' && iy < -0.5 && !game.doorCd) {
+    const tx = Math.floor(game.P.x / TS),
+      ty = Math.floor((game.P.y - 9) / TS);
+    if (game.world.t[ty * game.world.w + tx] === DOOR && Math.abs(game.P.x - (tx + 0.5) * TS) < 7) {
+      game.doorCd = 1.5;
+      enterHouse(tx, ty);
     }
   }
   if (!game.fadeDir && pt === EX && game.world.id !== 'over') {

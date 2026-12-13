@@ -1,0 +1,297 @@
+/**
+ * Spiele im Spiel (BEIZ): Funkelautomat, Höher/Tiefer bei Vera und das
+ * Tanz-Duell mit Zora. Sie laufen in einem eigenen Fenster über dem Spiel;
+ * solange es offen ist, steht die Welt still.
+ */
+import { tone } from '../audio/audio.js';
+import { store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { el } from './dom.js';
+
+let box = null,
+  onKey = null;
+
+function close() {
+  if (!box) return;
+  box.remove();
+  box = null;
+  document.body.classList.remove('inmenu');
+  if (onKey) window.removeEventListener('keydown', onKey, true);
+  onKey = null;
+  game.state = 'play';
+  store();
+}
+
+function frame(title, ...body) {
+  box = el(
+    'div',
+    { id: 'mini' },
+    el(
+      'div',
+      { class: 'minibox' },
+      el('h2', {}, title),
+      ...body,
+      el('button', { class: 'miniclose', onclick: close }, 'Fertig'),
+    ),
+  );
+  document.body.append(box);
+  document.body.classList.add('inmenu');
+  game.state = 'mini';
+}
+
+/** Leertaste/Enter löst die Hauptaktion aus, Escape schließt. */
+function keys(main) {
+  onKey = (e) => {
+    if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') {
+      // das Spiel selbst soll diese Taste nicht auch noch sehen (z. B. Menü öffnen)
+      e.stopImmediatePropagation();
+    }
+    if (e.code === 'Escape') close();
+    else if (e.code === 'Space' || e.code === 'Enter') {
+      e.preventDefault();
+      main();
+    }
+  };
+  window.addEventListener('keydown', onKey, true);
+}
+
+const sparksLine = () => el('p', { class: 'minisparks' }, `Funken: ${game.S.sparks}`);
+const refreshSparks = (n) => (n.textContent = `Funken: ${game.S.sparks}`);
+
+// ---------- Funkelautomat ----------
+const SYM = ['★', '♦', '♥', '☾', '7', '☀'];
+
+function slots() {
+  const S = game.S;
+  const reels = [0, 1, 2].map(() => el('div', { class: 'reel' }, '★'));
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    'Einsatz 5 Funken. Drehen, dann jede Walze einzeln stoppen.',
+  );
+  const sp = sparksLine();
+  const btn = el('button', { class: 'minimain' }, 'Drehen (5)');
+  const val = [0, 0, 0];
+  let spin = [false, false, false],
+    raf = 0,
+    stopped = 3;
+  const loop = () => {
+    for (let i = 0; i < 3; i++)
+      if (spin[i]) {
+        val[i] = (val[i] + 1) % SYM.length;
+        reels[i].textContent = SYM[val[i]];
+      }
+    if (spin.some(Boolean)) raf = setTimeout(loop, 70);
+  };
+  const main = () => {
+    if (stopped === 3) {
+      if (S.sparks < 5)
+        return (msg.textContent = 'Zu wenig Funken. Der Automat schaut dich traurig an.');
+      S.sparks -= 5;
+      refreshSparks(sp);
+      spin = [true, true, true];
+      for (let i = 0; i < 3; i++) val[i] = Math.floor(Math.random() * SYM.length);
+      stopped = 0;
+      btn.textContent = 'Stopp';
+      msg.textContent = '…';
+      loop();
+      return;
+    }
+    // Glücksmünze: manchmal rutscht die Walze auf das Symbol der ersten
+    // die Walze rutscht noch ein Stück nach – schnelles Tippen bringt also nichts
+    val[stopped] = Math.floor(Math.random() * SYM.length);
+    // Glücksmünze: manchmal rutscht die Walze auf das Symbol der ersten
+    if (stopped > 0 && S.flags.luckyCoin && Math.random() < 0.3) val[stopped] = val[0];
+    spin[stopped] = false;
+    reels[stopped].textContent = SYM[val[stopped]];
+    tone(500 + stopped * 150, 0.08, 'square', 0.04);
+    stopped++;
+    if (stopped < 3) return;
+    clearTimeout(raf);
+    btn.textContent = 'Nochmal (5)';
+    const [a, b, c] = val;
+    let win = 0;
+    if (a === b && b === c) win = SYM[a] === '7' ? 100 : 40;
+    else if (a === b || b === c || a === c) win = 8;
+    S.sparks += win;
+    refreshSparks(sp);
+    msg.textContent = win
+      ? win >= 100
+        ? `JACKPOT! ${win} Funken! Die ganze BEIZ jubelt.`
+        : `Gewonnen: ${win} Funken!`
+      : 'Nichts. Der Automat kichert leise.';
+    if (win)
+      [0, 4, 7].forEach((n, i) => tone(523 * 2 ** (n / 12), 0.15, 'triangle', 0.05, 0, i * 0.1));
+  };
+  btn.addEventListener('click', main);
+  frame('Funkelautomat', el('div', { class: 'reels' }, ...reels), msg, sp, btn);
+  keys(main);
+}
+
+// ---------- Höher / Tiefer ----------
+const RANK = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'B', 'D', 'K'];
+const SUIT = ['♠', '♥', '♦', '♣'];
+
+function cards() {
+  const S = game.S;
+  const draw = () => ({ r: 1 + Math.floor(Math.random() * 13), s: Math.floor(Math.random() * 4) });
+  let cur = null,
+    pot = 0,
+    round = 0;
+  const card = el('div', { class: 'card' }, '?');
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    'Vera: „Einsatz 10. Kommt die nächste Karte höher oder tiefer?“',
+  );
+  const sp = sparksLine();
+  const show = (c) => {
+    card.textContent = RANK[c.r] + SUIT[c.s];
+    card.classList.toggle('red', c.s === 1 || c.s === 2);
+  };
+  const hi = el('button', {}, 'Höher ▲'),
+    lo = el('button', {}, 'Tiefer ▼'),
+    cash = el('button', {}, 'Kassieren'),
+    start = el('button', { class: 'minimain' }, 'Spielen (10)');
+  const playing = (on) => {
+    hi.disabled = lo.disabled = cash.disabled = !on;
+    start.disabled = on;
+  };
+  const begin = () => {
+    if (S.sparks < 10) return (msg.textContent = 'Vera: „Ohne Einsatz kein Spiel, Süßer.“');
+    S.sparks -= 10;
+    refreshSparks(sp);
+    pot = 10;
+    round = 0;
+    cur = draw();
+    show(cur);
+    playing(true);
+    msg.textContent = `Im Topf: ${pot}. Höher oder tiefer?`;
+  };
+  const guess = (up) => {
+    const nx = draw();
+    show(nx);
+    round++;
+    if (nx.r === cur.r) msg.textContent = `Gleich! Im Topf bleiben ${pot}. Weiter?`;
+    else if (nx.r > cur.r === up) {
+      pot *= 2;
+      tone(660, 0.1, 'triangle', 0.05);
+      msg.textContent =
+        round >= 5
+          ? `Fünf richtig! Vera zahlt ${pot} aus.`
+          : `Richtig! Im Topf: ${pot}. Weiter oder kassieren?`;
+      if (round >= 5) return payout();
+    } else {
+      pot = 0;
+      tone(160, 0.2, 'square', 0.04);
+      msg.textContent = 'Daneben. Vera lächelt und schiebt den Topf zu sich.';
+      playing(false);
+      start.textContent = 'Nochmal (10)';
+    }
+    cur = nx;
+  };
+  const payout = () => {
+    S.sparks += pot;
+    refreshSparks(sp);
+    if (!msg.textContent.startsWith('Fünf')) msg.textContent = `Du kassierst ${pot} Funken.`;
+    pot = 0;
+    playing(false);
+    start.textContent = 'Nochmal (10)';
+  };
+  hi.addEventListener('click', () => guess(true));
+  lo.addEventListener('click', () => guess(false));
+  cash.addEventListener('click', payout);
+  start.addEventListener('click', begin);
+  playing(false);
+  frame('Höher oder Tiefer', card, msg, sp, el('div', { class: 'minirow' }, hi, lo, cash), start);
+  keys(() => (start.disabled ? null : begin()));
+}
+
+// ---------- Tanz-Duell ----------
+function dance() {
+  const S = game.S;
+  const BEATS = 16,
+    BPM = 112,
+    gap = 60 / BPM;
+  const ring = el('div', { class: 'ring' });
+  const target = el('div', { class: 'target' }, ring);
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    'Tippe „Tanz!“, wenn der Ring genau auf dem Kreis liegt.',
+  );
+  const score = el('p', { class: 'minisparks' }, '');
+  const btn = el('button', { class: 'minimain' }, 'Los!');
+  let t0 = 0,
+    hits = 0,
+    done = new Set(),
+    raf = 0,
+    running = false;
+  const nowT = () => performance.now() / 1000 - t0;
+  const loop = () => {
+    if (!box) return;
+    const t = nowT(),
+      i = Math.round(t / gap),
+      ph = t / gap - Math.floor(t / gap);
+    const sc = 1 + (1 - ph) * 1.6;
+    ring.style.setProperty('transform', `scale(${sc.toFixed(3)})`);
+    // Takt hörbar machen
+    if (i > 0 && i <= BEATS && !done.has('b' + i) && Math.abs(t - i * gap) < 0.02) {
+      done.add('b' + i);
+      tone(i % 4 === 1 ? 110 : 90, 0.08, 'sine', 0.08, -50);
+    }
+    if (t > (BEATS + 1) * gap) return finish();
+    raf = requestAnimationFrame(loop);
+  };
+  const finish = () => {
+    running = false;
+    cancelAnimationFrame(raf);
+    const won = hits >= 12;
+    let reward = '';
+    if (won && !S.flags.danceWon) {
+      S.flags.danceWon = 1;
+      S.sparks += 40;
+      reward = ' Zora ist beeindruckt und schenkt dir 40 Funken.';
+    }
+    msg.textContent = won
+      ? `${hits}/${BEATS} Treffer! Die Tanzfläche tobt.${reward}`
+      : `${hits}/${BEATS} Treffer. Zora: „Nicht schlecht … für einen Schwertschwinger.“`;
+    btn.textContent = 'Nochmal';
+  };
+  const main = () => {
+    if (!running) {
+      running = true;
+      hits = 0;
+      done = new Set();
+      t0 = performance.now() / 1000 + gap;
+      btn.textContent = 'Tanz!';
+      score.textContent = 'Treffer: 0';
+      loop();
+      return;
+    }
+    const t = nowT(),
+      i = Math.round(t / gap),
+      off = Math.abs(t - i * gap);
+    if (i < 1 || i > BEATS || done.has('h' + i)) return;
+    done.add('h' + i);
+    if (off < 0.13) {
+      hits++;
+      target.classList.remove('miss');
+      target.classList.add('hit');
+      tone(880, 0.06, 'triangle', 0.05);
+    } else {
+      target.classList.remove('hit');
+      target.classList.add('miss');
+    }
+    score.textContent = `Treffer: ${hits}`;
+  };
+  btn.addEventListener('click', main);
+  frame('Tanz-Duell mit Zora', target, msg, score, btn);
+  keys(main);
+}
+
+/** Öffnet ein Minispiel: 'slots', 'cards' oder 'dance'. */
+export function openMinigame(k) {
+  if (box) return;
+  ({ slots, cards, dance })[k]();
+}

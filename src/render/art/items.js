@@ -170,6 +170,17 @@ const EXTRA = {
     '...YyyY...',
     '....YY....',
   ],
+  icon_phone: [
+    '.kkkkkk.',
+    'kCCCCCCk',
+    'kCbbbbCk',
+    'kCbcbbCk',
+    'kCbbbbCk',
+    'kCbbcbCk',
+    'kCCCCCCk',
+    'kkkwkkkk',
+    '.kkkkkk.',
+  ],
   icon_trade: [
     '...kkkk...',
     '..ktttk...',

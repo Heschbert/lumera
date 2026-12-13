@@ -75,6 +75,9 @@ export const RUN = 55; // Runenstein, dunkel (mit A entzünden)
 export const RUNON = 56; // Runenstein, leuchtend
 export const RSEAL = 57; // Runensiegel vor einer Dungeon-Halle
 
+// Heimatdorf
+export const CB = 58; // Kopfsteinpflaster (Boden)
+
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore
 export const SOLID = new Set([

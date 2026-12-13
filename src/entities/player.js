@@ -21,7 +21,9 @@ import { setTile } from '../render/chunks.js';
 import { say } from '../ui/dialog.js';
 import { useBeacon, visibleNpcs } from '../game/story.js';
 import { touchRune } from '../game/runes.js';
-import { BEA, FO, LK, RSEAL, RUN, SG } from '../world/tiles.js';
+import { BEA, DOOR, FO, LK, RSEAL, RUN, SG } from '../world/tiles.js';
+import { enterHouse } from '../game/flow.js';
+import { pick, useProp } from '../game/house.js';
 
 export function newPlayer(x, y) {
   return {
@@ -90,7 +92,8 @@ export function interact() {
   }
   const [fx, fy] = facingPt(12);
   for (const n of visibleNpcs()) {
-    if (Math.hypot(n.x * TS - fx, n.y * TS - fy) < 14) {
+    // hinter Theke oder Pult reicht das Gespräch etwas weiter
+    if (Math.hypot(n.x * TS - fx, n.y * TS - fy) < (game.world.inside ? 24 : 14)) {
       n.face = Math.atan2(game.P.y - n.y * TS, game.P.x - n.x * TS);
       talk(n);
       return true;
@@ -109,9 +112,15 @@ export function interact() {
       ty = Math.floor(fy / TS),
       s = game.world.signs.find((s) => s.x === tx && s.y === ty);
     if (s) {
-      say([s.txt]);
+      say([Array.isArray(s.txt) ? pick('sign' + tx + ',' + ty, s.txt) : s.txt]);
       return true;
     }
+  }
+  if (t === DOOR && game.world.id === 'over')
+    return enterHouse(Math.floor(fx / TS), Math.floor(fy / TS));
+  if (game.world.acts) {
+    const a = game.world.acts[Math.floor(fx / TS) + ',' + Math.floor(fy / TS)];
+    if (a) return useProp(a);
   }
   if (tryLift(fx, fy) || tryLockDoor(fx, fy) || tryPush()) return true;
   if (t === BEA && useBeacon(Math.floor(fx / TS), Math.floor(fy / TS))) return true;

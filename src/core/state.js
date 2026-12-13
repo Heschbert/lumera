@@ -21,7 +21,7 @@ export const game = {
   room: null,
   roomCam: null,
   shake: 0,
-  tipsy: 0, // Sekunden Schwanken nach einem Krug in der Taverne
+  tipsy: 0, // Sekunden Schwanken nach einem Krug in der BEIZ
   fade: 0,
   fadeDir: 0,
   fadeCb: null,

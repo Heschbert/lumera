@@ -19,6 +19,45 @@ import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
 import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
+import { addHens } from './hens.js';
+
+/** BEIZ: blinkende Tanzfläche und kreisende Scheinwerfer. */
+function drawClub(w) {
+  const fl = w.lm.find((l) => l.k === 'in_dance');
+  if (fl) {
+    const cols = ['#ff4ad0', '#4ae0ff', '#ffd24a', '#4ae0a0', '#9a6aff'];
+    const beat = Math.floor(game.tm * 2.07);
+    for (let y = 0; y < fl.ph; y++)
+      for (let x = 0; x < fl.pw; x++) {
+        const k = (x * 3 + y * 5 + beat) % cols.length;
+        cx.globalAlpha = 0.35 + ((x + y + beat) % 2) * 0.25;
+        cx.fillStyle = cols[k];
+        cx.fillRect((fl.x + x) * TS + 1, (fl.y + y) * TS + 1, TS - 2, TS - 2);
+      }
+    cx.globalAlpha = 1;
+  }
+  cx.save();
+  cx.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 3; i++) {
+    const a = game.tm * (0.7 + i * 0.25) + i * 2;
+    const ox = (6 + i * 7) * TS,
+      oy = TS;
+    const ex = ox + Math.sin(a) * 90,
+      ey = oy + 120 + Math.cos(a * 1.3) * 30;
+    const gr = cx.createLinearGradient(ox, oy, ex, ey);
+    const c = ['255,74,208', '74,224,255', '255,210,74'][i];
+    gr.addColorStop(0, `rgba(${c},.35)`);
+    gr.addColorStop(1, `rgba(${c},0)`);
+    cx.fillStyle = gr;
+    cx.beginPath();
+    cx.moveTo(ox, oy);
+    cx.lineTo(ex - 18, ey);
+    cx.lineTo(ex + 18, ey);
+    cx.closePath();
+    cx.fill();
+  }
+  cx.restore();
+}
 
 function drawWorld() {
   const w = game.world;
@@ -185,15 +224,48 @@ function drawWorld() {
         cx.fillRect(59 * TS + 8 + Math.cos(a) * r, 65 * TS + 4 + Math.sin(a) * r, 1.5, 1.5);
       }
     }
-    // Taverne: warmes Licht an den Laternen
+    // BEIZ: Neonlicht an den Laternen
     for (const lx of [2.3, 4.7]) {
       cx.fillStyle = `rgba(255,215,122,${0.18 + Math.sin(game.tm * 2 + lx) * 0.05})`;
       cx.beginPath();
       cx.arc(38 * TS + lx * TS + 0.5, 72 * TS + 5, 9, 0, 7);
       cx.fill();
     }
+    // Dorfplatz: Brunnen plätschert, Laternen leuchten
+    const fx1 = 50 * TS,
+      fy1 = 61 * TS + 2;
+    for (let k = 0; k < 6; k++) {
+      const ph = (game.tm * 0.9 + k / 6) % 1,
+        a = (k / 6) * Math.PI * 2;
+      cx.fillStyle = `rgba(190,235,255,${0.9 * (1 - ph)})`;
+      cx.fillRect(
+        fx1 + Math.cos(a) * (2 + ph * 7),
+        fy1 - 13 + ph * ph * 14 - Math.sin(ph * Math.PI) * 4,
+        1.3,
+        1.3,
+      );
+    }
+    for (let k = 0; k < 2; k++) {
+      const ph = (game.tm * 0.5 + k / 2) % 1;
+      cx.strokeStyle = `rgba(220,245,255,${0.5 * (1 - ph)})`;
+      cx.lineWidth = 0.8;
+      cx.beginPath();
+      cx.ellipse(fx1, fy1, 3 + ph * 8, 1.5 + ph * 4.5, 0, 0, 7);
+      cx.stroke();
+    }
+    for (const l of game.over.lm)
+      if (l.k === 'lamp') {
+        const lx1 = l.x * TS + 8,
+          ly1 = l.y * TS - 6;
+        cx.fillStyle = `rgba(255,224,138,${0.16 + Math.sin(game.tm * 2.3 + l.x) * 0.04})`;
+        cx.beginPath();
+        cx.arc(lx1, ly1, 8, 0, 7);
+        cx.fill();
+        lights.push([lx1, ly1, 44]);
+      }
     // flames at shrine fronts handled above
   }
+  if (w.club) drawClub(w);
   // entities sorted
   const list = [];
   for (let y = Math.max(0, ty0 - 1); y < Math.min(w.h, ty1 + 2); y++)
@@ -215,6 +287,7 @@ function drawWorld() {
       },
     ]),
   );
+  addHens(list);
   game.world.chests.forEach((c) => list.push([c.y * TS, () => drawChest(c)]));
   game.ents.forEach((e) =>
     list.push([

@@ -5,6 +5,7 @@ import {
   BO,
   BU,
   CA,
+  CB,
   DE,
   DG,
   DOOR,
@@ -205,9 +206,10 @@ export function genOver() {
   rect(91, 36, 97, 42, (x, y) => {
     if (x === 91 || x === 97 || y === 36 || y === 42) set(x, y, BU);
   });
-  rect(57, 68, 60, 71, (x, y) => gnd(x, y, G));
-  rect(56, 67, 61, 72, (x, y) => {
-    if (x === 56 || x === 61 || y === 67 || y === 72) set(x, y, BU);
+  // Buschlichtung hinter der Schmiede (lässt die Schmiedetür frei)
+  rect(58, 68, 60, 71, (x, y) => gnd(x, y, G));
+  rect(57, 67, 61, 72, (x, y) => {
+    if (x === 57 || x === 61 || y === 67 || y === 72) set(x, y, BU);
   });
   // houses
   const house = (x, y) => {
@@ -220,8 +222,8 @@ export function genOver() {
   house(41, 52); // Branns Haus
   house(55, 52); // Mavis Laden
   house(54, 64); // Hadras Schmiede
-  house(41, 65); // Pims Familie
-  // Taverne „Zum Funkelkrug“: breiter als die Wohnhäuser
+  house(41, 63); // Pims Familie (Tür frei über der BEIZ)
+  // die BEIZ: breiter als die Wohnhäuser
   rect(38, 69, 44, 70, (a, b) => set(a, b, RF));
   rect(38, 71, 44, 72, (a, b) => set(a, b, WL));
   [39, 43].forEach((a) => set(a, 71, WIN));
@@ -230,10 +232,59 @@ export function genOver() {
   rect(59, 56, 60, 57, (a, b) => set(a, b, LM));
   rect(60, 64, 61, 65, (a, b) => set(a, b, LM));
   set(59, 65, LM);
-  // Bierbänke vor der Taverne
+  // Bierbänke vor der BEIZ
   set(37, 72, LM);
   set(45, 72, LM);
   set(45, 71, LM); // Fass
+  // Dorf: Pflasterwege von jeder Tür zum Dorfplatz
+  const free = (x, y) => {
+    const t = w.t[I(x, y)];
+    return t === G || t === FL || t === DG || t === PA;
+  };
+  const cob = (x, y) => free(x, y) && gnd(x, y, CB);
+  rect(34, 59, 58, 59, cob); // Dorfstraße
+  rect(46, 59, 53, 62, cob); // Dorfplatz
+  rect(43, 56, 43, 58, cob); // Brann
+  rect(57, 56, 57, 58, cob); // Mavi
+  rect(52, 63, 52, 68, cob); // runter zur Schmiede
+  rect(43, 67, 56, 68, cob); // Pim und Hadra
+  rect(47, 69, 47, 73, cob); // zur BEIZ
+  rect(36, 73, 47, 73, cob);
+  // Brunnen mitten auf dem Platz, Laternen, Gemüsegarten mit Vogelscheuche
+  rect(49, 60, 50, 61, (a, b) => set(a, b, LM));
+  w.lm.push({ k: 'fountain', x: 49, y: 60 });
+  [
+    [45, 62],
+    [54, 61],
+    [40, 58],
+    [55, 58],
+    [48, 69],
+  ].forEach(([a, b]) => {
+    set(a, b, LM);
+    w.lm.push({ k: 'lamp', x: a, y: b });
+  });
+  rect(35, 52, 38, 54, (a, b) => set(a, b, LM));
+  w.lm.push({ k: 'garden', x: 35, y: 52 });
+  // ein paar Bäume, damit das Dorf nicht wie ein Rasen aussieht
+  [
+    [38, 62],
+    [56, 61],
+    [36, 66],
+    [53, 50],
+    [46, 50],
+  ].forEach(([a, b]) => free(a, b) && set(a, b, TR));
+  // Blumenbeete vor den Häusern
+  [
+    [41, 56],
+    [42, 56],
+    [44, 56],
+    [45, 56],
+    [55, 56],
+    [56, 56],
+    [58, 56],
+    [41, 67],
+    [42, 67],
+  ].forEach(([a, b]) => free(a, b) && gnd(a, b, FL));
   // boulders blocking desert
   rect(62, 59, 63, 62, (x, y) => set(x, y, BO));
   // borders (Ursprungsteil)
@@ -328,24 +379,41 @@ export function genOver() {
   );
   sign(46, 24, 'Schild|Zwei Augen wachen. Drei Flammen lösen das Siegel.');
   sign(61, 62, 'Schild|Vorsicht: lose Felsen! Ein kräftiger Knall könnte sie lösen.');
+  // Dorftafel: jedes Mal steht etwas anderes drauf
+  set(45, 58, SG);
+  w.signs.push({
+    x: 45,
+    y: 58,
+    txt: [
+      'Dorftafel|Gesucht: ein Held. Bezahlung: Ruhm, Ehre und ein Apfel von Greta.',
+      'Dorftafel|Verloren: ein schwarzer Leuchtkasten, macht „Pling“. Finder bitte bei Brick melden.',
+      'Dorftafel|Die BEIZ sucht Aushilfe. Voraussetzung: Sonnenbrille. Fragen? Nein.',
+      'Dorftafel|Bitte die Hühner nicht jagen. Sie sind schneller als ihr. — Mara',
+      'Dorftafel|Hadra schmiedet wieder! Lärmbeschwerden bitte an den Amboss richten.',
+      'Dorftafel|Am Brunnen gilt: Wünsche nur einer pro Person. Ulf, das gilt auch für dich.',
+      'Dorftafel|Kater Mika vermisst. Nein, doch nicht. Er lag nur im falschen Sonnenfleck.',
+      'Dorftafel|Lienne singt heute Abend. Und morgen. Und eigentlich immer.',
+    ],
+  });
   // chests (secrets)
   w.chests = [
     { id: 'o:forest', x: 8.5, y: 8.5, it: 'heart' },
     { id: 'o:desert', x: 94, y: 54, it: 'heart' },
     { id: 'o:lake', x: 94.5, y: 39.5, it: 'heart' },
     { id: 'o:village', x: 58.5, y: 70, it: 's30' },
+    { id: 'o:phone', x: 25.5, y: 37.5, it: 'phone' },
   ];
   w.npcs = [
     { id: 'ysolde', x: 33.5, y: 62.5, name: 'Ysolde', col: '#7a5bb5', hair: '#dcdcdc' },
     { id: 'brann', x: 48.5, y: 57.5, name: 'Brann', col: '#8a5a32', hair: '#c9c3b5' },
-    { id: 'mavi', x: 58.5, y: 57.5, name: 'Mavi', col: '#c0457a', hair: '#3a2418' },
+    { id: 'greta', x: 58.5, y: 57.5, name: 'Greta', col: '#5a8a3a', hair: '#a05a2a' },
     { id: 'cat', x: 48.5, y: 63.5, name: 'Mika', cat: 1 },
-    { id: 'pim', x: 45.5, y: 62.5, name: 'Pim', col: '#e09a2c', hair: '#6b3d1c', kid: 1 },
+    { id: 'pim', x: 46.5, y: 64.5, name: 'Pim', col: '#e09a2c', hair: '#6b3d1c', kid: 1 },
     { id: 'oke', x: 64.5, y: 30.5, name: 'Oke', col: '#3f7fa0', hair: '#9a7a50' },
     { id: 'sefa', x: 75.5, y: 58.5, name: 'Sefa', col: '#d06a2c', hair: '#1a1a1a' },
     { id: 'tamo', x: 56.5, y: 26.5, name: 'Tamo', col: '#5a5a6a', hair: '#eeeeee' },
     { id: 'hadra', x: 59.5, y: 66.5, name: 'Hadra', col: '#7a3a2a', hair: '#d8502a' },
-    { id: 'bodo', x: 41.5, y: 73.6, name: 'Bodo', col: '#6a4a2a', hair: '#3a2a1a' },
+    { id: 'brick', x: 42.6, y: 73.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
     { id: 'lienne', x: 37.5, y: 70.4, name: 'Lienne', col: '#3a7a5a', hair: '#e0b050' },
     { id: 'ulf', x: 46.5, y: 71.5, name: 'Ulf', col: '#5a6a8a', hair: '#a0a0a0' },
   ];

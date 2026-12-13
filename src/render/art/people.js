@@ -100,6 +100,15 @@ export const NPC_BODY = {
   sefa: 'npc_long',
   tamo: 'npc_elder',
   hadra: 'npc_plain',
+  ida: 'npc_long',
+  mara: 'npc_long',
+  greta: 'npc_long',
+  vera: 'npc_long',
+  zora: 'npc_long',
+  fenja: 'npc_long',
+  lienne: 'npc_long',
+  kasimir: 'npc_plain',
+  bodo: 'npc_elder',
 };
 
 /** Paletten-Tausch aus Kleider- und Haarfarbe eines Bewohners. */

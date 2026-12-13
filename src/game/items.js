@@ -38,6 +38,10 @@ const ITEM = {
     'Leuchtturm-Linse',
     'Eine der vier Linsen des alten Leuchtturms. Zusammen brechen sie das Schattensiegel.',
   ],
+  phone: [
+    'Seltsamer Leuchtkasten',
+    'Klein, flach, schwarz. Er macht „Pling“. Gehört bestimmt dem Türsteher vor der BEIZ.',
+  ],
   s100: ['100 Funken', 'Eine Schatztruhe voller Funken!'],
   s20: ['20 Funken', 'Funken sind die Währung von Lumera.'],
   s30: ['30 Funken', 'Funken sind die Währung von Lumera.'],
@@ -70,6 +74,7 @@ export function giveItem(it, done) {
   if (it === 'bkey') game.S.bkeys[game.world.id] = 1;
   if (it === 'lens') game.S.lenses = Math.min(4, game.S.lenses + 1);
   if (it === 'shard') game.S.shards += 1;
+  if (it === 'phone') game.S.flags.phone = 1;
   let extra = [];
   if (it === 'hp') {
     const full = addHeartPiece();

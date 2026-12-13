@@ -11,6 +11,7 @@ import { syncNpcs } from './story.js';
 import { buildLayer } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
 import { say } from '../ui/dialog.js';
+import { genInterior, interiorAt } from '../world/interiors.js';
 import { SOLID, WA } from '../world/tiles.js';
 
 export function enterWorld(w, x, y, dir) {
@@ -37,6 +38,9 @@ export function enterWorld(w, x, y, dir) {
     });
     playSong(game.P.y > 48 * TS && game.P.y < 76 * TS && game.P.x < 64 * TS ? 'vil' : 'over');
     checkGate();
+  } else if (w.inside) {
+    playSong(w.club ? 'club' : 'vil');
+    showBanner(w.pal.name);
   } else {
     playSong('dun');
     updRoom(true);
@@ -68,6 +72,14 @@ export function transition(cb) {
 }
 
 export function exitDungeon() {
+  if (game.world.inside && game.lastDoor) {
+    const d = game.lastDoor;
+    transition(() => {
+      enterWorld(game.over, d.x + 0.5, d.y + 1.5, 0);
+      store();
+    });
+    return;
+  }
   const en = game.over.ent.find((e) => e.d === game.world.id) || game.lastDun;
   transition(() => {
     enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
@@ -119,6 +131,12 @@ export function clampCam(snap) {
   if (game.room && game.world.id !== 'over') {
     tx = game.roomCam.x - VW / 2;
     ty = game.roomCam.y - VH / 2 + 6;
+  } else if (game.world.inside) {
+    // Innenräume: mittig, wenn sie kleiner als das Bild sind, sonst mitlaufen
+    const W = game.world.w * TS,
+      H = game.world.h * TS;
+    tx = W <= VW ? (W - VW) / 2 : Math.max(0, Math.min(W - VW, game.P.x - VW / 2));
+    ty = H <= VH ? (H - VH) / 2 + 4 : Math.max(0, Math.min(H - VH, game.P.y - VH / 2));
   } else {
     tx = game.P.x - VW / 2 + game.P.vx * 0.1;
     ty = game.P.y - VH / 2 + game.P.vy * 0.08;
@@ -142,6 +160,36 @@ export function goHome() {
     enterWorld(game.over, 50.5, 62.5, 0);
     store();
     showBanner('Heimatdorf');
+  });
+  return true;
+}
+
+/** Haustür an (tx, ty) betreten. Die BEIZ lässt nur der Türsteher rein. */
+export function enterHouse(tx, ty) {
+  const name = interiorAt(tx, ty);
+  if (!name) {
+    const lines = [
+      '|Abgeschlossen. Drinnen schnarcht jemand.',
+      '|Die Tür klemmt. Durch das Schlüsselloch riecht es nach Kohlsuppe.',
+      '|Niemand zu Hause. Auf der Fußmatte steht: „Bin Pilze sammeln.“',
+      '|Verschlossen. Ein Hund bellt einmal und gibt dann auf.',
+    ];
+    say([lines[Math.floor(Math.random() * lines.length)]]);
+    return true;
+  }
+  if (name === 'beiz' && !game.S.flags.beizIn) {
+    say([
+      '|Der Türsteher stellt sich breitbeinig vor die Tür. Ohne ihn kommst du hier nicht rein.',
+    ]);
+    return true;
+  }
+  game.lastDoor = { x: tx, y: ty };
+  game.S.pos = { x: tx + 0.5, y: ty + 1.5 };
+  sfx.door();
+  transition(() => {
+    const w = genInterior(name);
+    buildLayer(w);
+    enterWorld(w, w.start.x, w.start.y, 1);
   });
   return true;
 }

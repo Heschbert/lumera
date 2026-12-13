@@ -7,11 +7,13 @@ import { game } from '../core/state.js';
 import { buy } from './items.js';
 import { ask, say } from '../ui/dialog.js';
 import { talkStory, talkVillageExtra, ysoldeHint } from './story.js';
+import { pick, talkHouse } from './house.js';
 
 export function talk(n) {
   const f = game.S.flags,
     fl = game.S.flames;
   if (n.id === 'cat') return talkCat(n);
+  if (talkHouse(n)) return;
   if (n.id === 'bushspirit') return say(['Buschgeist|Schnipp-schnapp!']);
   const xmas = n.id === 'ysolde' && game.S.items.sword && decemberLine();
   if (xmas) return say([xmas]);
@@ -87,6 +89,18 @@ export function talk(n) {
         'Brann|Jeder Ort öffnet sich mit dem Werkzeug, das du am vorigen findest. So war es immer in Lumera.',
       ];
     else t = ['Brann|Das Tor ist offen. Wir alle zählen auf dich, Lio.'];
+    if (game.S.items.sword)
+      t = [
+        pick('brann', [
+          'Brann|Ah, Lio! Ich hab gerade dem Brunnen erzählt, wie es früher war. Er hat nicht widersprochen.',
+          'Brann|Ida sagt, ich soll weniger reden. Also: Hallo. So. Jetzt aber.',
+          'Brann|Hast du die Hühner gesehen? Die rennen vor dir weg. Kluge Tiere.',
+          'Brann|Dieser Brick vor der BEIZ … in meiner Jugend hießen Türsteher noch „Tür“.',
+          'Brann|Meine Knie sagen Regen voraus. Mein Rücken sagt Abenteuer. Ich höre auf die Knie.',
+          'Brann|Früher war hier alles Wiese. Jetzt ist hier Pflaster. Fortschritt, sagt Hadra.',
+        ]),
+        ...t,
+      ];
     say(t);
     return;
   }
@@ -124,14 +138,18 @@ export function talk(n) {
     return;
   }
   if (n.id === 'pim') {
-    const t = [
-      [
-        'Pim|Manche Büsche verstecken etwas! Ich hab südlich vom Dorf eine Truhe zwischen Büschen gesehen.',
-      ],
-      ['Pim|Rissige Wände klingen hohl, wenn man genau hinhört. Bumm!'],
-      ['Pim|Wenn du in einem Raum alle Monster besiegst, passiert manchmal was Magisches!'],
-    ];
-    say(t[Math.floor(game.tm / 7) % 3]);
+    say([
+      pick('pim', [
+        'Pim|Manche Büsche verstecken etwas! Hinter der Schmiede ist eine Truhe zwischen Büschen.',
+        'Pim|Rissige Wände klingen hohl, wenn man genau hinhört. Bumm!',
+        'Pim|Wenn du in einem Raum alle Monster besiegst, passiert manchmal was Magisches!',
+        'Pim|Ich hab ein Huhn gefangen! … Fast. Es hat mich gefangen.',
+        'Pim|Wenn ich groß bin, werd ich Türsteher. Mit Sonnenbrille. Auch nachts.',
+        'Pim|Wirf eine Münze in den Brunnen und wünsch dir was! Ich hab mir ein Pony gewünscht. Kam noch nicht.',
+        'Pim|Mama sagt, ich darf nicht in die BEIZ. Brick sagt das auch. Die sind sich voll einig.',
+        'Pim|Siehst du die Vogelscheuche? Ich hab ihr einen Namen gegeben: Herr Stroh.',
+      ]),
+    ]);
     return;
   }
   if (n.id === 'oke') {
@@ -162,7 +180,6 @@ export function talk(n) {
     talkSmith();
     return;
   }
-  if (n.id === 'bodo') return talkTavern();
   if (n.id === 'lienne') {
     sfx.secret();
     const t = [
@@ -171,13 +188,18 @@ export function talk(n) {
         'Lienne|Gefällt dir mein Lied? Ich dichte gerade die Strophe über dich.',
       ],
       [
-        'Lienne|Wer im Funkelkrug würfelt, sollte wissen, wann Schluss ist. Bodo gewinnt erstaunlich oft.',
+        'Lienne|Seit Brick vor der BEIZ steht, spiel ich lieber draußen. Drinnen ist eh zu laut für Lauten.',
       ],
       [
         'Lienne|Man erzählt, hinter dem Turm des Verlöschers warten noch ganz andere Zeiten. Klingt nach einem neuen Lied!',
       ],
     ];
-    say(t[Math.floor(game.tm / 9) % t.length]);
+    t.push(
+      ['Lienne|♪ Und Brick, der stand im schwarzen Kleid, viel zu modern für seine Zeit … ♪'],
+      ['Lienne|Am Brunnen klingt meine Laute am schönsten. Wegen dem Plätschern. Oder den Münzen.'],
+      ['Lienne|Reime auf „Lio“? Trio, Kino … ach nein, das gibt’s ja noch gar nicht.'],
+    );
+    say(pick('lienne', t));
     return;
   }
   if (n.id === 'ulf') {
@@ -230,63 +252,6 @@ function talkSmith() {
     opts,
     (k) => acts[k](),
   );
-}
-
-/** Bodo, der Wirt vom „Funkelkrug“: Getränke und ein Würfelspiel. */
-function talkTavern() {
-  const S = game.S;
-  const drink = (cost, heal, secs, line) => () => {
-    if (S.sparks < cost)
-      return say(['Bodo|Anschreiben gibt’s hier nicht, Held. Erst Funken, dann Krug!']);
-    S.sparks -= cost;
-    S.hp = Math.min(S.max, S.hp + heal);
-    game.tipsy = Math.max(game.tipsy, secs);
-    sfx.pick();
-    store();
-    say([line]);
-  };
-  ask(
-    'Bodo',
-    `Willkommen im Funkelkrug! Du hast ${S.sparks} Funken. Was darf’s sein?`,
-    ['Funkelmet – 5', 'Moorbräu (stark) – 12', 'Würfeln um 10 Funken', 'Nur gucken'],
-    (k) =>
-      [
-        drink(
-          5,
-          4,
-          10,
-          'Bodo|Ein Funkelmet! Süß wie Honig, warm wie ein Leuchtfeuer. Zwei Herzen gehen auf.',
-        ),
-        drink(
-          12,
-          40,
-          22,
-          'Bodo|Moorbräu! Dunkel wie der Moorgrund … hoppla, steh lieber nicht zu nah am Abgrund.',
-        ),
-        dice,
-        () => say(['Bodo|Setz dich ruhig. Lienne spielt gleich wieder.']),
-      ][k](),
-  );
-}
-
-/** Würfeln gegen Bodo: zwei Würfel, die höhere Summe gewinnt den Einsatz. */
-function dice() {
-  const S = game.S;
-  if (S.sparks < 10) return say(['Bodo|Ohne Einsatz kein Spiel. Zehn Funken, bitte.']);
-  const roll = () => 2 + Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6);
-  const me = roll(),
-    him = roll();
-  let res;
-  if (me > him) {
-    S.sparks += 10;
-    res = 'Bodo|Na sowas! Du gewinnst zehn Funken. Noch eine Runde?';
-    sfx.secret();
-  } else if (me < him) {
-    S.sparks -= 10;
-    res = 'Bodo|Pech gehabt! Die zehn Funken gehören dem Haus.';
-  } else res = 'Bodo|Gleichstand! Jeder behält seinen Einsatz.';
-  store();
-  say([`|Du würfelst ${me}. Bodo würfelt ${him}.`, res]);
 }
 
 /** Ulf will Armdrücken: Wer stärker ist (Schwert, Herzen), hat bessere Chancen. */

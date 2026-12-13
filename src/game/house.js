@@ -1,0 +1,292 @@
+/**
+ * Leben im Dorf: Bewohner in den Häusern, der Türsteher vor der BEIZ, die
+ * Gäste drinnen und Möbel, mit denen man etwas tun kann. Viele Figuren haben
+ * mehrere Sätze und sagen nicht zweimal hintereinander dasselbe.
+ */
+import { playSong, sfx } from '../audio/audio.js';
+import { store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { ask, say } from '../ui/dialog.js';
+import { openMinigame } from '../ui/minigames.js';
+
+const last = {};
+/** Zufälliger Eintrag, aber nie derselbe wie beim letzten Mal für diesen Schlüssel. */
+export function pick(key, list) {
+  let i = Math.floor(Math.random() * list.length);
+  if (list.length > 1 && i === last[key]) i = (i + 1) % list.length;
+  last[key] = i;
+  return list[i];
+}
+
+const BOUNCER_NO = [
+  'Heute nur mit Gästeliste. Du stehst nicht drauf. Niemand steht drauf. Es gibt keine Liste.',
+  'Sandalen und Schwert? Nee. Hier drin trägt man Sneaker.',
+  'Ich hab schon Drachen abgewiesen. Na gut, eine Echse mit Umhang.',
+  'Mein Funkgerät sagt Nein. Mein Bauch sagt Nein. Ich sag: Nein.',
+  'Ich komm aus einer Zeit mit Strom. Hier gibt’s nur Fackeln. Ich vermisse mein WLAN.',
+  'Dresscode ist schwarz. Du bist grün. Grün ist nicht schwarz. Kurze Rechnung.',
+  'Der Held von Lumera? Kenn ich nicht. Stehst auch nicht auf der Liste, die es nicht gibt.',
+  'Die Sonnenbrille bleibt auf. Auch nachts. Gerade nachts.',
+  'Ich zähl bis drei. Eins … zwei … ähm. Was kam nach zwei?',
+  'Du riechst nach Moor. Die BEIZ riecht nach Neon.',
+  'Ich hab nur einen Job: Nein sagen. Und ich bin sehr, sehr gut in meinem Job.',
+  'Mein Chef sagt, ich soll lächeln. *lächelt* So. Trotzdem nein.',
+  'Hast du einen Termin? Nein? Termine gibt’s erst in sechshundert Jahren.',
+  'Psst. Hinter dieser Tür ist die Zukunft. Und die hat einen Dresscode.',
+];
+const BOUNCER_YES = [
+  'Du schon wieder. Rein mit dir, bevor ich’s mir anders überlege.',
+  'VIP. Very Important Pilzsammler. Geh durch.',
+  'Bändchen sitzt? Dann ab auf die Tanzfläche.',
+  'Kein Ärger da drin, klar? Und nicht an meine Sonnenbrille fassen.',
+];
+
+/** Brick, der Türsteher vor der BEIZ – viel zu modern für diese Zeit. */
+function talkBouncer() {
+  const f = game.S.flags;
+  if (f.beizIn) return say(['Brick|' + pick('brickY', BOUNCER_YES)]);
+  if (f.phone) {
+    f.beizIn = 1;
+    f.vip = 1;
+    store();
+    sfx.secret();
+    return say([
+      'Brick|Mein Leuchtkasten! Klein, flach, schwarz, macht „Pling“. Wo war der?',
+      'Brick|Beim großen Baum? Ich war da nur … Pilze sammeln. Egal.',
+      'Brick|Du bist ab jetzt auf der Liste. Hier, dein VIP-Bändchen. Der erste Drink geht aufs Haus.',
+    ]);
+  }
+  ask(
+    'Brick',
+    pick('brickN', BOUNCER_NO),
+    ['Bestechen (80 Funken)', 'Gibt’s einen anderen Weg?', 'Schon gut'],
+    (k) => {
+      if (k === 0) {
+        if (game.S.sparks < 80)
+          return say(['Brick|Achtzig. Nicht siebzig, nicht „bald“. Achtzig.']);
+        game.S.sparks -= 80;
+        f.beizIn = 1;
+        store();
+        sfx.pick();
+        return say(['Brick|*zählt die Funken zweimal* … Hab dich nie gesehen. Rein da.']);
+      }
+      if (k === 1) {
+        f.phoneQuest = 1;
+        store();
+        return say([
+          'Brick|Hm. Ich hab meinen Leuchtkasten verloren. Klein, flach, schwarz. Macht „Pling“.',
+          'Brick|Zuletzt hatte ich ihn beim großen Baum im Moosforst. Ich war da … Pilze sammeln.',
+          'Brick|Bring ihn mir, und du stehst auf der Liste. Für immer.',
+        ]);
+      }
+      say(['Brick|' + pick('brickN', BOUNCER_NO)]);
+    },
+  );
+}
+
+const LINES = {
+  ida: [
+    'Ida|Brann ist schon wieder draußen und erzählt allen von früher. Früher war alles nasser, sagt er.',
+    'Ida|Wenn du müde bist, leg dich ruhig ins Bett. Für dich ist immer Platz.',
+    'Ida|Ich hab Kuchen gebacken. Er ist leider im Kamin gelandet. Brann hat ihn trotzdem gegessen.',
+    'Ida|Pass auf dich auf da draußen. Und bring mir keine Schleime mehr mit, die kleben überall.',
+    'Ida|Seit der Leuchtturm dunkel ist, schläft niemand mehr richtig. Du machst das schon.',
+  ],
+  kasimir: [
+    'Kasimir|Ich bin Hadras Lehrling. Ich darf schon die Kohlen schippen! Seit drei Jahren.',
+    'Kasimir|Siehst du die Rüstung da? Die hab ich poliert. Fast ohne Kratzer.',
+    'Kasimir|Hadra sagt, gutes Erz singt, wenn man draufhaut. Meins hustet eher.',
+    'Kasimir|Bring Hadra Erz und Funken, dann wird deine Klinge schärfer. Draußen am Amboss!',
+    'Kasimir|Einmal hab ich ein Schwert geschmiedet. Es war ein Löffel.',
+  ],
+  mara: [
+    'Mara|Pim ist schon wieder unterwegs. Wenn du ihn siehst, schick ihn zum Essen heim.',
+    'Mara|Möchtest du Suppe? Sie steht auf dem Herd. Nimm dir ruhig.',
+    'Mara|Die Kinder spielen „Lio gegen den Verlöscher“. Pim ist immer der Verlöscher.',
+    'Mara|Früher war der Leuchtturm so hell, dass man nachts Wäsche aufhängen konnte.',
+  ],
+  greta: [
+    'Greta|Frische Äpfel! Knackig wie ein Schleim, nur gesünder.',
+    'Greta|Die Moorbeeren sind heute besonders matschig. Das ist ein gutes Zeichen. Glaub ich.',
+    'Greta|Mavi drinnen hat Bomben und Pfeile. Ich hab Obst. Jeder, wie er kann.',
+  ],
+  zora: [
+    'Zora|Du tanzt wie einer, der sonst nur kämpft. Willst du’s mir beweisen?',
+    'Zora|Der DJ kommt angeblich aus der Zukunft. Genau wie Brick. Komisch, oder?',
+  ],
+  fenja: [
+    'Fenja|Ich war schon in allen drei Tempeln. Na gut, davor. Drinnen waren Schleime.',
+    'Fenja|Bei Vera am Kartentisch hab ich mal hundert Funken gewonnen. Und hundertzwanzig verloren.',
+    'Fenja|Die Musik ist so laut, ich kann meine eigenen Gedanken nicht hören. Herrlich.',
+    'Fenja|Sid in der Ecke verkauft Sachen, die es eigentlich nicht gibt. Frag nicht, woher.',
+  ],
+  tarik: [
+    'Tarik|Ich bin Tarik. Ich tanz nicht, ich wippe. Das ist ein Unterschied.',
+    'Tarik|Rocco mixt einen Neonfizz, danach siehst du Farben, die es noch nicht gibt.',
+    'Tarik|Einmal hat Brick einen Ritter rausgeworfen. Mit Rüstung. Durchs Fenster. Es gibt kein Fenster.',
+  ],
+  bodo: [
+    'Bodo|Willkommen in der BEIZ! Früher war das eine ehrliche Kneipe. Dann kamen Brick und der DJ.',
+    'Bodo|Die Lichter an der Decke? Hat der DJ mitgebracht. Ich versteh sie nicht, aber sie sind bunt.',
+    'Bodo|Mein Würfeltisch ist jetzt Veras Kartentisch. Fortschritt nennen die das.',
+    'Bodo|Wenn du Ärger machst, kümmert sich Brick. Wenn Brick Ärger macht, kümmert sich niemand.',
+  ],
+};
+
+/** Antworten der Bewohner aus diesem Modul. Liefert true, wenn hier geantwortet wurde. */
+export function talkHouse(n) {
+  if (n.id === 'brick') return (talkBouncer(), true);
+  if (n.id === 'rocco') return (talkBar(), true);
+  if (n.id === 'djflux') return (talkDj(), true);
+  if (n.id === 'vera') return (useProp('cards'), true);
+  if (n.id === 'sid') return (talkSid(), true);
+  if (n.id === 'greta') return (talkGreta(), true);
+  if (n.id === 'zora') {
+    ask('Zora', pick('zora', LINES.zora).split('|')[1], ['Tanz-Duell!', 'Lieber nicht'], (k) => {
+      if (k) return say(['Zora|Feigling. Ein süßer Feigling.']);
+      openMinigame('dance');
+    });
+    return true;
+  }
+  if (LINES[n.id]) {
+    say([pick(n.id, LINES[n.id])]);
+    return true;
+  }
+  return false;
+}
+
+function talkBar() {
+  const S = game.S,
+    f = S.flags;
+  const drink = (cost, heal, secs, line) => () => {
+    const free = f.vip === 1;
+    if (!free && S.sparks < cost)
+      return say(['Rocco|Anschreiben gibt’s nicht. Erst Funken, dann Glas.']);
+    if (free) f.vip = 2;
+    else S.sparks -= cost;
+    S.hp = Math.min(S.max, S.hp + heal);
+    game.tipsy = Math.max(game.tipsy, secs);
+    sfx.pick();
+    store();
+    say([free ? 'Rocco|Geht aufs Haus. VIP und so.' : 'Rocco|Bitteschön.', line]);
+  };
+  ask(
+    'Rocco',
+    pick('rocco', [
+      'Was darf’s sein? Du hast ' + S.sparks + ' Funken.',
+      'Durst? Ich hab Sachen, die gibt’s erst in ein paar hundert Jahren. Du hast ' +
+        S.sparks +
+        ' Funken.',
+      'Bar ist offen. ' + S.sparks + ' Funken in der Tasche, seh ich.',
+    ]),
+    ['Funkelmet – 5', 'Moorbräu – 12', 'Neonfizz – 20', 'Nichts'],
+    (k) =>
+      [
+        drink(5, 4, 10, '|Süß wie Honig, warm wie ein Leuchtfeuer. Zwei Herzen gehen auf.'),
+        drink(12, 40, 20, '|Dunkel wie der Moorgrund. Die Welt fängt an zu schaukeln.'),
+        drink(
+          20,
+          40,
+          30,
+          '|Es blubbert, es leuchtet, es schmeckt nach … Zukunft? Alles dreht sich.',
+        ),
+        () => say(['Rocco|Wasser gibt’s auch. Aus dem Brunnen. Kostenlos. Langweilig.']),
+      ][k](),
+  );
+}
+
+const TRACKS = ['club', 'club2', 'vil'];
+function talkDj() {
+  const i = (TRACKS.indexOf(game.djTrack || 'club') + 1) % TRACKS.length;
+  game.djTrack = TRACKS[i];
+  playSong(game.djTrack);
+  sfx.secret();
+  say([
+    'DJ Flux|' +
+      [
+        'Nächster Track: „Funkenflug“, Remix aus dem Jahr 3000! Hände hoch!',
+        'Jetzt was Tiefes. Bass wie ein Golem, der Treppen läuft.',
+        'Retro-Runde! Das Dorflied, nur … lauter.',
+      ][i],
+  ]);
+}
+
+/** Sid, der Schwarzhändler: Dinge, die es eigentlich nicht gibt. */
+function talkSid() {
+  const S = game.S,
+    f = S.flags;
+  const opts = [],
+    acts = [];
+  if (!f.chestMap) {
+    opts.push('Schmugglerkarte – 120');
+    acts.push(() => {
+      if (S.sparks < 120) return say(['Sid|Psst. Komm wieder, wenn deine Taschen klimpern.']);
+      S.sparks -= 120;
+      f.chestMap = 1;
+      store();
+      say([
+        'Sid|Alle Truhen der Oberwelt. Steht jetzt auf deiner Karte. Von mir hast du die nicht.',
+      ]);
+    });
+  }
+  if (!f.luckyCoin) {
+    opts.push('Glücksmünze – 60');
+    acts.push(() => {
+      if (S.sparks < 60)
+        return say(['Sid|Glück kostet. Du hast zu wenig davon. Und zu wenig Funken.']);
+      S.sparks -= 60;
+      f.luckyCoin = 1;
+      store();
+      say(['Sid|Gezinkt … ich meine: gesegnet. Am Automaten bleibt jetzt öfter was hängen.']);
+    });
+  }
+  opts.push('Nichts');
+  acts.push(() => say(['Sid|Du warst nie hier. Ich auch nicht.']));
+  ask(
+    'Sid',
+    pick('sid', [
+      'Psst. Hey. Ja, du. Willst du was kaufen, das es nicht gibt?',
+      'Ich verkaufe nur Ware mit Geschichte. Meistens mit einer kurzen.',
+      'Frag nicht, woher. Frag nur, wie viel.',
+    ]),
+    opts,
+    (k) => acts[k](),
+  );
+}
+
+function talkGreta() {
+  const S = game.S;
+  ask('Greta', pick('greta', LINES.greta).split('|')[1], ['Apfel – 3', 'Nichts'], (k) => {
+    if (k) return;
+    if (S.sparks < 3) return say(['Greta|Drei Funken. Für dich auch nicht zwei.']);
+    S.sparks -= 3;
+    S.hp = Math.min(S.max, S.hp + 2);
+    sfx.pick();
+    store();
+    say(['|Knackig! Ein Herz geht auf.']);
+  });
+}
+
+/** Möbel benutzen. */
+export function useProp(kind) {
+  const S = game.S;
+  if (kind === 'bed') {
+    S.hp = S.max;
+    store();
+    sfx.secret();
+    say([
+      '|Du legst dich kurz hin … und wachst ausgeruht auf. Alle Herzen voll, Spiel gespeichert.',
+    ]);
+    return true;
+  }
+  if (kind === 'stove') {
+    if (S.hp >= S.max) return (say(['|Die Suppe riecht gut. Du bist aber gerade satt.']), true);
+    S.hp = Math.min(S.max, S.hp + 4);
+    sfx.pick();
+    say(['|Kartoffelsuppe mit zu viel Pfeffer. Zwei Herzen gehen auf.']);
+    return true;
+  }
+  if (kind === 'slots') return (openMinigame('slots'), true);
+  if (kind === 'cards') return (openMinigame('cards'), true);
+  return false;
+}

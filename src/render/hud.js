@@ -92,7 +92,7 @@ export function drawHUD() {
   x += (25 + String(game.S.sparks).length * 8) * u;
   if (game.S.items.bombs) item('bombs', String(game.S.bombs));
   if (game.S.items.bow) item('bow', String(game.S.arrows));
-  if (game.world && game.world.id !== 'over') {
+  if (game.world && game.world.def) {
     item('key', String(game.S.keys[game.world.id] || 0));
     if (game.S.bkeys[game.world.id]) item('bkey', '');
   }
