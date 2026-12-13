@@ -65,6 +65,9 @@ veränderliche Daten gehören in `game` oder `view`.
   `world/regions.js` die vier Regionen aus Kapitel 2, Leuchtfeuer-Säulen, Höhlen,
   Geheimnisse und neue Bewohner – mit eigenem Zufallsgenerator, damit der alte Teil
   Kachel für Kachel gleich bleibt.
+- Ostflügel (`world/wings.js`): sieben Dungeons bekommen eine vierte Raumspalte mit Rätselraum
+  und Kampfraum, in dem der große Schlüssel liegt; `addWings()` hängt sie an `DUN` an.
+  `tests/unit/puzzles.test.js` löst jedes Schieberätsel (bis drei Blöcke) per Suche.
 - Dungeons und Höhlen sind Daten (`DUN` in `world/dungeons.js`): Raster aus Räumen,
   Türen als `'a>b:typ'` bzw. `'a>b:typ:werkzeug'` (Werkzeug nur für den Test, z. B. ein
   Abgrund im Raum braucht den Enterhaken). Türtypen: `o` offen, `l` Schlüssel, `b` Bombe,
@@ -132,7 +135,7 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Spielstand
 
-`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 3; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um).
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 4; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel).
 `load()` liest **immer** über `sanitizeSave()`: Typen, Wertebereiche und erlaubte
 Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 `SAVE_VERSION` erhöhen und `migrate()` ergänzen, Test in `tests/unit/save.test.js` dazu.

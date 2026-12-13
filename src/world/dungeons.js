@@ -50,6 +50,7 @@ export const ROOM_CHARS = {
 /** Türarten: offen, Schlüssel, Bombe, Auge, Rätsel, großer Schlüssel, Siegel. */
 export const DOOR_TILES = { o: FO, l: LK, b: CR, e: GT, q: QD, k: BKD, s: SEAL };
 import { PAL, mkWorld } from './world.js';
+import { addWings } from './wings.js';
 
 export const DUN = {
   moss: {
@@ -614,6 +615,8 @@ export const DUN = {
     doors: [],
   },
 };
+
+addWings(DUN);
 
 export function genDungeon(id) {
   const d = DUN[id],

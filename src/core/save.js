@@ -12,7 +12,7 @@ export const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -144,8 +144,27 @@ function migrate(s) {
     }
     s = { ...s, tiles: { ...s.tiles, over: moved } };
   }
+  // v3 → v4: sieben Dungeons haben einen Ostflügel bekommen und sind 4 statt 3 Räume
+  // breit (45 → 60 Kacheln). Ihre gespeicherten Kachel-Änderungen werden umgerechnet.
+  if ((typeof s.v !== 'number' || s.v < 4) && isObj(s.tiles)) {
+    const tiles = { ...s.tiles };
+    for (const id of WIDER_DUNGEONS) {
+      if (!isObj(tiles[id])) continue;
+      const moved = {};
+      for (const k of Object.keys(tiles[id])) {
+        const i = Number(k);
+        if (!Number.isInteger(i) || i < 0) continue;
+        moved[Math.floor(i / 45) * 60 + (i % 45)] = tiles[id][k];
+      }
+      tiles[id] = moved;
+    }
+    s = { ...s, tiles };
+  }
   return s;
 }
+
+/** Dungeons, die mit Spielstand-Version 4 breiter wurden (siehe world/wings.js). */
+const WIDER_DUNGEONS = ['moss', 'dune', 'tide', 'frost', 'bog', 'ruin', 'sky'];
 
 /**
  * Prüft einen (unsicheren) Spielstand und gibt einen sauberen zurück,

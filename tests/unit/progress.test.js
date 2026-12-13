@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newSave, sanitizeSave } from '../../src/core/save.js';
+import { SAVE_VERSION, newSave, sanitizeSave } from '../../src/core/save.js';
 import { sanitizeSettings, settings } from '../../src/core/settings.js';
 import { game } from '../../src/core/state.js';
 import {
@@ -27,7 +27,7 @@ test('Spielstand v1 wird auf das aktuelle Format übernommen', () => {
     done: { moss: true },
   };
   const s = sanitizeSave(v1);
-  assert.equal(s.v, 3);
+  assert.equal(s.v, SAVE_VERSION);
   assert.equal(s.lenses, 0);
   assert.equal(s.max, 10);
   assert.equal(s.items.sword, true);

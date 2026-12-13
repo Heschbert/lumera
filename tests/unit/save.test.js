@@ -58,3 +58,11 @@ test('keine Prototype-Pollution, keine fremden Felder', () => {
   assert.deepEqual(s.flags, { ok: 1 });
   assert.deepEqual(s.tiles.over, { 12: 3 });
 });
+
+test('v3 → v4: Kachel-Änderungen der verbreiterten Dungeons werden umgerechnet', () => {
+  const old = { ...newSave(), v: 3, tiles: { moss: { [2 * 45 + 7]: 13 }, ash: { 100: 13 } } };
+  const s = sanitizeSave(old);
+  assert.equal(s.tiles.moss[2 * 60 + 7], 13);
+  assert.equal(s.tiles.moss[2 * 45 + 7], undefined);
+  assert.equal(s.tiles.ash[100], 13, 'Aschenturm bleibt unverändert');
+});
