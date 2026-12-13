@@ -18,6 +18,7 @@ export const defaultSettings = () => ({
   diff: 'normal',
   hints: true,
   goal: true,
+  dev: false,
 });
 
 /** Aktuelle Einstellungen. */
@@ -35,6 +36,7 @@ export function sanitizeSettings(raw) {
     diff: Object.hasOwn(DIFFICULTIES, raw.diff) ? raw.diff : d.diff,
     hints: typeof raw.hints === 'boolean' ? raw.hints : d.hints,
     goal: typeof raw.goal === 'boolean' ? raw.goal : d.goal,
+    dev: raw.dev === true,
   };
 }
 

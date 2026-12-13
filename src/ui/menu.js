@@ -14,6 +14,7 @@ import { restartRoom } from '../game/rooms.js';
 import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
+import { devPanel } from './devpanel.js';
 import { el } from './dom.js';
 import { focusOnGoal, goalSpot, mapView } from './mapview.js';
 import { hideHint } from './toast.js';
@@ -370,8 +371,37 @@ function optionsPanel() {
         'Speichern & zum Titel',
       ),
     ),
-    el('p', { class: 'hint' }, `Lumera Version ${APP_VERSION}`),
+    versionLine(),
+    ...(settings.dev
+      ? devPanel({
+          refresh: () => show('options'),
+          close: () => onClose(),
+          toTitle: () => {
+            close();
+            onTitle();
+          },
+        })
+      : []),
   ];
+}
+
+let versionTaps = 0;
+/** Versionszeile; fünfmal antippen schaltet den Testmodus ein. */
+function versionLine() {
+  return el(
+    'p',
+    {
+      class: 'hint',
+      onclick: () => {
+        if (settings.dev || ++versionTaps < 5) return;
+        versionTaps = 0;
+        settings.dev = true;
+        saveSettings();
+        show('options');
+      },
+    },
+    `Lumera Version ${APP_VERSION}`,
+  );
 }
 
 /** Wendet Einstellungen auf Ton und Oberfläche an. */

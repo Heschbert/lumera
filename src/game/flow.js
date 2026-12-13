@@ -5,6 +5,7 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { checkGate, collectBossLoot, updRoom } from './rooms.js';
+import { repairKeys } from './repair.js';
 import { resetTools } from './tools.js';
 import { syncNpcs } from './story.js';
 import { buildLayer } from '../render/chunks.js';
@@ -39,6 +40,17 @@ export function enterWorld(w, x, y, dir) {
     playSong('dun');
     updRoom(true);
     showBanner(w.pal.name);
+    const fix = repairKeys(w);
+    if (fix.keys || fix.bkey) {
+      store();
+      const got = [
+        fix.keys === 1 ? 'einen kleinen Schlüssel' : fix.keys ? fix.keys + ' kleine Schlüssel' : '',
+        fix.bkey ? 'den großen Schlüssel' : '',
+      ].filter(Boolean);
+      say([
+        `|Seit deinem letzten Besuch hat sich dieser Ort verändert. Du hast jetzt ${got.join(' und ')} dabei.`,
+      ]);
+    }
   }
   game.cam.x = game.P.x - VW / 2;
   game.cam.y = game.P.y - VH / 2;

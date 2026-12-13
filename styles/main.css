@@ -156,3 +156,18 @@ body.talk #bB,body.talk #bR,body.talk #bS{display:none}
 #goal.hide{display:none}
 #goal.new{animation:goalNew 1s ease-in-out infinite;border-color:#ffd77a}
 @keyframes goalNew{50%{box-shadow:0 0 14px 3px rgba(255,215,122,.7);background:rgba(80,60,20,.8)}}
+
+/* Testmodus */
+.opt.dev .seg { flex-wrap: wrap; justify-content: flex-end; }
+.opt.dev button:disabled { opacity: 0.4; }
+textarea.devsave {
+  width: 100%;
+  box-sizing: border-box;
+  font: 11px/1.3 monospace;
+  background: #10141f;
+  color: #dfe6f5;
+  border: 1px solid #3a4560;
+  border-radius: 6px;
+  padding: 6px;
+  margin: 4px 0 8px;
+}
