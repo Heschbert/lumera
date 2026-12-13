@@ -361,6 +361,6 @@ export function drawPick(p) {
   } else if (p.k === 'flame') {
     cx.scale(1.4, 1.4);
     drawItemIcon('flame', 1);
-  }
+  } else drawItemIcon(p.k, 1);
   cx.restore();
 }

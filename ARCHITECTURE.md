@@ -80,9 +80,20 @@ veränderliche Daten gehören in `game` oder `view`.
 - Vorschau aller Sprites: `tools/sprites.html` (lokal über den Webserver öffnen,
   `?f=knight&z=8` filtert und vergrößert).
 
+## Fortschritt, Aufgaben, Einstellungen
+
+- `game/progress.js`: Talente (Lichtsplitter), Schmied-Stufen (Gluterz + Funken),
+  Herzteile und Schaden nach Rüstung/Schwierigkeit. Spielwerte wie Rollen-Abklingzeit,
+  Aufsammel-Radius oder Vorratsgrenzen kommen **nur** über `stat.*` – nie fest im Code.
+- `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
+  (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
+- `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,
+  gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
+- `ui/menu.js`: Pausemenü mit Reitern (Karte, Aufgaben, Ausrüstung, Talente, Optionen).
+
 ## Spielstand
 
-`core/save.js`: Schlüssel `lumera-v1`, Feld `v` = Formatversion.
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 2).
 `load()` liest **immer** über `sanitizeSave()`: Typen, Wertebereiche und erlaubte
 Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 `SAVE_VERSION` erhöhen und `migrate()` ergänzen, Test in `tests/unit/save.test.js` dazu.

@@ -6,7 +6,7 @@
 
 /**
  * @param {string} tag
- * @param {{class?: string, id?: string, onclick?: () => void}} [props]
+ * @param {{class?: string, id?: string, onclick?: (ev: Event) => void}} [props]
  * @param {...(Node|string|null|false)} children
  */
 export function el(tag, props = {}, ...children) {

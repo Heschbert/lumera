@@ -305,6 +305,7 @@ export function genOver() {
     { id: 'oke', x: 64.5, y: 30.5, name: 'Oke', col: '#3f7fa0', hair: '#9a7a50' },
     { id: 'sefa', x: 75.5, y: 58.5, name: 'Sefa', col: '#d06a2c', hair: '#1a1a1a' },
     { id: 'tamo', x: 56.5, y: 26.5, name: 'Tamo', col: '#5a5a6a', hair: '#eeeeee' },
+    { id: 'hadra', x: 59.5, y: 66.5, name: 'Hadra', col: '#7a3a2a', hair: '#d8502a' },
   ];
   w.spawns = [
     ['slime', 40, 45],

@@ -1,4 +1,5 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
+import { stat } from './progress.js';
 import { playSong, sfx, tone } from '../audio/audio.js';
 import { RH, RW, SPD, TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -22,7 +23,11 @@ import { inp, jv, keyAxis } from '../input/input.js';
 import { setTile } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
 import { dlg, dlgAdvance, dlgTick, say } from '../ui/dialog.js';
+import { close as closeMenu, openMenu } from '../ui/menu.js';
 import { AS, BU, DG, EN, EX, EY, EYD, SA, SOLID, TR, WA } from '../world/tiles.js';
+
+/** Aufsammelbares, das nicht nach einiger Zeit verschwindet. */
+const KEEP_PICKS = new Set(['hc', 'flame', 'ore', 'shard', 'hp']);
 
 export function update(dt) {
   game.tm += dt;
@@ -31,9 +36,11 @@ export function update(dt) {
     inp.mp = 0;
     if (game.state === 'play' && !dlg) {
       game.state = 'map';
+      openMenu();
       return;
     } else if (game.state === 'map') {
       game.state = 'play';
+      closeMenu();
       return;
     }
   }
@@ -109,7 +116,7 @@ export function update(dt) {
   ) {
     const was = game.P.charge;
     game.P.charge += dt;
-    if (was < 0.55 && game.P.charge >= 0.55) {
+    if (was < stat.spinCharge() && game.P.charge >= stat.spinCharge()) {
       tone(1200, 0.1, 'triangle', 0.05);
       burst(
         game.P.x + Math.cos(game.P.ang) * 12,
@@ -121,7 +128,7 @@ export function update(dt) {
       );
     }
   } else if (!inp.ah && game.P.charge > 0) {
-    if (game.P.charge >= 0.55 && !game.P.atk && game.P.roll <= 0) spinAttack();
+    if (game.P.charge >= stat.spinCharge() && !game.P.atk && game.P.roll <= 0) spinAttack();
     game.P.charge = 0;
   }
   if (inp.bp) {
@@ -253,7 +260,7 @@ export function update(dt) {
       game.P.spin -= dt;
       const pr = 1 - Math.max(0, game.P.spin) / 0.36;
       ang = game.P.ang + pr * Math.PI * 2.25;
-      reach = 19;
+      reach = 19 * stat.swordReach();
     } else {
       game.P.atk -= dt;
       const x = 1 - Math.max(0, game.P.atk) / game.P.atkDur,
@@ -430,7 +437,7 @@ export function update(dt) {
   for (const p of game.pick) {
     p.t += dt;
     const d = Math.hypot(game.P.x - p.x, game.P.y - p.y);
-    if (d < 28 && p.t > 0.3) {
+    if (d < stat.magnet() && p.t > 0.3) {
       p.x += (game.P.x - p.x) * dt * 6;
       p.y += (game.P.y - p.y) * dt * 6;
     }
@@ -440,21 +447,23 @@ export function update(dt) {
         game.S.sparks += p.v;
         sfx.pick();
       } else if (p.k === 'heart') {
-        game.S.hp = Math.min(game.S.max, game.S.hp + 2);
+        game.S.hp = Math.min(game.S.max, game.S.hp + stat.heartHeal());
         sfx.heart();
       } else if (p.k === 'bomb') {
-        game.S.bombs = Math.min(30, game.S.bombs + 3);
+        game.S.bombs = Math.min(stat.maxBombs(), game.S.bombs + 3);
         sfx.pick();
       } else if (p.k === 'arrow') {
-        game.S.arrows = Math.min(60, game.S.arrows + 5);
+        game.S.arrows = Math.min(stat.maxArrows(), game.S.arrows + 5);
         sfx.pick();
       } else if (p.k === 'hc') {
         giveItem('heart');
+      } else if (p.k === 'ore' || p.k === 'shard' || p.k === 'hp') {
+        giveItem(p.k);
       } else if (p.k === 'flame') {
         gotFlame();
       }
     }
-    if (p.t > 14 && p.k !== 'hc' && p.k !== 'flame') p.got = 1;
+    if (p.t > 14 && !KEEP_PICKS.has(p.k)) p.got = 1;
   }
   game.pick = game.pick.filter((p) => !p.got);
   // particles

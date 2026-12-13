@@ -1,4 +1,5 @@
 /** Gespräche mit den Bewohnern von Lumera. */
+import { buyUpgrade, nextUpgrade, stat } from './progress.js';
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -80,11 +81,13 @@ export function talk(n) {
     const acts = [];
     if (game.S.items.bombs) {
       opts.push('5 Bomben – 15');
-      acts.push(() => buy(15, () => (game.S.bombs = Math.min(30, game.S.bombs + 5))));
+      acts.push(() => buy(15, () => (game.S.bombs = Math.min(stat.maxBombs(), game.S.bombs + 5))));
     }
     if (game.S.items.bow) {
       opts.push('10 Pfeile – 15');
-      acts.push(() => buy(15, () => (game.S.arrows = Math.min(60, game.S.arrows + 10))));
+      acts.push(() =>
+        buy(15, () => (game.S.arrows = Math.min(stat.maxArrows(), game.S.arrows + 10))),
+      );
     }
     if (!f.shopHeart) {
       opts.push('Herzcontainer – 150');
@@ -141,6 +144,10 @@ export function talk(n) {
     );
     return;
   }
+  if (n.id === 'hadra') {
+    talkSmith();
+    return;
+  }
   if (n.id === 'tamo') {
     say([
       'Tamo|Das Aschentor. Zwei Augen, die nur ein Pfeil weckt. Ein Siegel, das nur drei Flammen lösen.',
@@ -148,4 +155,43 @@ export function talk(n) {
     ]);
     return;
   }
+}
+
+/** Hadra, die Schmiedin: verbessert Schwert und Rüstung gegen Erz und Funken. */
+function talkSmith() {
+  const S = game.S;
+  if (!S.flags.metHadra) {
+    S.flags.metHadra = 1;
+    store();
+    say([
+      'Hadra|Ein Lehrling vom Leuchtturm? Dann brauchst du mehr als ein Übungsschwert.',
+      'Hadra|Bring mir Gluterz. Die Wächter in den Heiligtümern tragen es in sich – besiegst du einen, fällt es zu Boden.',
+      'Hadra|Mit Erz und ein paar Funken schmiede ich dir eine bessere Klinge oder eine Rüstung.',
+    ]);
+    return;
+  }
+  const opts = [];
+  const acts = [];
+  for (const kind of ['sword', 'armor']) {
+    const u = nextUpgrade(kind);
+    if (!u) continue;
+    opts.push(`${u.name} – ${u.ore} Erz, ${u.sparks} Funken`);
+    acts.push(() => {
+      const err = buyUpgrade(kind);
+      if (err) say(['Hadra|' + err]);
+      else {
+        sfx.chest();
+        store();
+        say(['Hadra|*Klang! Klang!* Fertig: ' + u.name + '.', '|' + u.desc]);
+      }
+    });
+  }
+  opts.push('Nichts');
+  acts.push(() => say(['Hadra|Das Feuer brennt, wenn du wiederkommst.']));
+  ask(
+    'Hadra',
+    `Du hast ${S.ore} Gluterz und ${S.sparks} Funken. Was soll ich schmieden?`,
+    opts,
+    (k) => acts[k](),
+  );
 }

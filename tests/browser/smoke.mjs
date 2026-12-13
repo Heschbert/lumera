@@ -66,7 +66,7 @@ const expect = (cond, msg) => {
 try {
   await step('Titel lädt mit lokalen Schriften', async () => {
     await page.goto(base + '?debug');
-    await page.waitForSelector('#ng');
+    await page.waitForSelector('#slot1');
     await page.evaluate(() => document.fonts.ready);
     expect(await page.evaluate(() => document.fonts.check('16px Nunito')), 'Nunito fehlt');
     const text = await page.evaluate(() => document.getElementById('screen').innerText);
@@ -74,7 +74,7 @@ try {
   });
 
   await step('Prolog und Spielstart', async () => {
-    await page.click('#ng');
+    await page.click('#slot1');
     for (let i = 0; i < 5; i++) await page.click('#nx');
     await page.waitForTimeout(1200);
     for (let i = 0; i < 4; i++) {
@@ -123,7 +123,7 @@ try {
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));
-      return raw && raw.v === 1 && raw.items.sword === true;
+      return raw && raw.v === 2 && raw.items.sword === true;
     });
     expect(ok, 'Spielstand fehlt oder ist unvollständig');
   });
@@ -131,13 +131,16 @@ try {
   await step('Kaputter Spielstand bricht den Titel nicht', async () => {
     await page.evaluate(() => localStorage.setItem('lumera-v1', '{"items":1,"__proto__":{}}'));
     await page.reload();
-    await page.waitForSelector('#ng');
-    expect(!(await page.$('#ct')), 'ungültiger Spielstand wurde angeboten');
+    await page.waitForSelector('#slot1');
+    expect(
+      (await page.textContent('#slot1')).includes('Neues Abenteuer'),
+      'ungültiger Spielstand wurde angeboten',
+    );
   });
 
   await step('Ohne ?debug gibt es keinen Debug-Zugang', async () => {
     await page.goto(base);
-    await page.waitForSelector('#ng');
+    await page.waitForSelector('#slot1');
     expect(await page.evaluate(() => window.__dbg === undefined), '__dbg sichtbar');
   });
 

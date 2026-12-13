@@ -3,6 +3,7 @@ import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
+import { addHeartPiece } from './progress.js';
 
 const ITEM = {
   key: ['Kleiner Schlüssel', 'Öffnet eine verschlossene Tür in diesem Heiligtum.'],
@@ -13,6 +14,22 @@ const ITEM = {
     'Pfeile treffen Gegner aus der Ferne und wecken steinerne Augen. Wähle ihn mit ⇄, schieß mit B.',
   ],
   heart: ['Herzcontainer', 'Deine maximale Lebenskraft steigt um ein Herz!'],
+  hp: ['Herzteil', 'Sammle vier Herzteile für ein neues Herz.'],
+  ore: ['Gluterz', 'Erz für die Schmiedin Hadra im Dorf. Sie macht daraus bessere Ausrüstung.'],
+  shard: [
+    'Lichtsplitter',
+    'Ein Splitter alten Leuchtfeuers. Im Menü unter „Talente“ lernst du damit neue Fähigkeiten.',
+  ],
+  hook: [
+    'Enterhaken',
+    'Zieht dich zu Pfählen und Truhen hin und holt Dinge zu dir. Lege ihn mit ⇄ auf B.',
+  ],
+  lantern: ['Sturmlaterne', 'Erhellt dunkle Räume und entzündet Fackeln und dürre Büsche.'],
+  glove: ['Kraftreif', 'Jetzt kannst du schwere Steine anheben (A) und werfen.'],
+  boomerang: [
+    'Wendeflügel',
+    'Fliegt zurück, betäubt Gegner, trifft Schalter und holt Funken. Mit ⇄ auf B.',
+  ],
   s20: ['20 Funken', 'Funken sind die Währung von Lumera.'],
   s30: ['30 Funken', 'Funken sind die Währung von Lumera.'],
   s50: ['50 Funken', 'Ein ganzer Beutel voller Funken!'],
@@ -39,9 +56,24 @@ export function giveItem(it, done) {
     game.S.max += 2;
     game.S.hp = game.S.max;
   }
-  if (it[0] === 's') game.S.sparks += +it.slice(1);
+  if (/^s\d+$/.test(it)) game.S.sparks += +it.slice(1);
+  if (it === 'ore') game.S.ore += 2;
+  if (it === 'shard') game.S.shards += 1;
+  let extra = [];
+  if (it === 'hp') {
+    const full = addHeartPiece();
+    extra = [
+      full
+        ? '|Vier Teile fügen sich zusammen – du hast ein neues Herz!'
+        : `|Herzteile: ${game.S.hpieces}/4`,
+    ];
+  }
+  if (['hook', 'lantern', 'glove', 'boomerang'].includes(it)) {
+    game.S.items[it] = true;
+    if (it !== 'glove') game.S.sel = it;
+  }
   game.P.hold = { it, t: 1.4 };
-  say(['|Du erhältst: ' + n + '!', '|' + d], done);
+  say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);
 }
 
 export function openChest(c) {

@@ -173,10 +173,9 @@ export function drawMap() {
   cx.fillStyle = '#ffe9a8';
   if (game.world.id === 'over') {
     if (!game.miniC) buildMini();
-    cx.fillText('Karte von Lumera', cv.width / 2, 30 * u);
-    const s = Math.min((cv.width - 60 * u) / game.over.w, (cv.height - 80 * u) / game.over.h),
+    const s = Math.min((cv.width - 60 * u) / game.over.w, (cv.height - 110 * u) / game.over.h),
       mx = cv.width / 2 - (game.over.w * s) / 2,
-      my = 46 * u;
+      my = 74 * u;
     cx.imageSmoothingEnabled = false;
     cx.drawImage(game.miniC, mx, my, game.over.w * s, game.over.h * s);
     cx.imageSmoothingEnabled = true;
@@ -223,10 +222,10 @@ export function drawMap() {
     cx.fill();
   } else {
     const d = game.world.def;
-    cx.fillText(game.world.pal.name, cv.width / 2, 30 * u);
-    const s = Math.min(60 * u, (cv.height - 110 * u) / d.gh),
+    cx.fillText(game.world.pal.name, cv.width / 2, 80 * u);
+    const s = Math.min(60 * u, (cv.height - 150 * u) / d.gh),
       mx = cv.width / 2 - (d.gw * s) / 2,
-      my = 50 * u;
+      my = 92 * u;
     for (const k in d.rooms) {
       const [x, y] = k.split(',').map(Number);
       const v = game.S.visited[game.world.id + ':' + k];
@@ -254,7 +253,7 @@ export function drawMap() {
   cx.font = `600 ${12 * u}px Nunito`;
   cx.fillStyle = '#9aa6c4';
   cx.fillText(
-    'Tippe auf „Karte“ zum Schließen · Spielzeit ' +
+    'Spielzeit ' +
       fmtTime(game.S.time) +
       ' · Flammen ' +
       game.S.flames +

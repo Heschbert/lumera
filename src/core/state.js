@@ -1,5 +1,7 @@
 /** Gemeinsamer, veränderlicher Spielzustand. Einzige Stelle für geteilte Laufzeitdaten. */
 export const game = {
+  /** Aktiver Speicherplatz (1–3). */
+  slot: 1,
   S: undefined,
   music: true,
   hs: 0,

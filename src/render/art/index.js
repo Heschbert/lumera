@@ -2,6 +2,7 @@
 import { defineEnemies } from './enemies.js';
 import { defineBosses } from './bosses.js';
 import { defineHero } from './hero.js';
+import { defineItems } from './items.js';
 import { definePeople } from './people.js';
 
 let done = false;
@@ -12,4 +13,5 @@ export function defineArt() {
   defineEnemies();
   definePeople();
   defineBosses();
+  defineItems();
 }

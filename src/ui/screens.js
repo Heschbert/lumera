@@ -1,7 +1,7 @@
 /** Vollbild-Bildschirme: Titel, Prolog, Ende und Titel-Hintergrund. */
 import { audio, playSong } from '../audio/audio.js';
 import { TS } from '../core/config.js';
-import { clearSave, load, newSave, store } from '../core/save.js';
+import { SLOTS, clearSave, load, newSave, slotInfo, store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
 import { enterWorld, showBanner } from '../game/flow.js';
@@ -31,36 +31,63 @@ export function hideScreen() {
 
 export function title() {
   game.state = 'title';
-  const has = !!load();
-  screen(
-    el('h1', {}, 'LUMERA'),
-    el('h2', {}, 'Die drei Leuchtfeuer'),
-    el(
-      'button',
-      {
-        id: 'ng',
-        onclick: () => {
-          audio();
-          game.S = newSave();
-          startIntro();
-        },
-      },
-      'Neues Abenteuer',
-    ),
-    has &&
+  const slots = [];
+  for (let n = 1; n <= SLOTS; n++) {
+    const info = slotInfo(n);
+    const pick = () => {
+      audio();
+      game.slot = n;
+      if (info) {
+        game.S = load(n);
+        startGame(true);
+      } else {
+        game.S = newSave();
+        startIntro();
+      }
+    };
+    let armed = false;
+    const del =
+      info &&
       el(
         'button',
         {
-          class: 'sec',
-          id: 'ct',
-          onclick: () => {
-            audio();
-            game.S = load();
-            startGame(true);
+          class: 'sec del',
+          onclick: (ev) => {
+            ev.stopPropagation();
+            if (!armed) {
+              armed = true;
+              del.textContent = 'Wirklich löschen?';
+              return;
+            }
+            clearSave(n);
+            title();
           },
         },
-        'Fortsetzen',
+        '✕',
+      );
+    slots.push(
+      el(
+        'div',
+        { class: 'slotrow' },
+        el(
+          'button',
+          { id: 'slot' + n, class: 'slot' + (info ? '' : ' sec'), onclick: pick },
+          info ? `Spielstand ${n}` : `Platz ${n} – Neues Abenteuer`,
+          info &&
+            el(
+              'small',
+              {},
+              `${info.flames}/3 Flammen · ${info.max / 2} Herzen · ${fmtTime(info.time)}`,
+            ),
+        ),
+        del,
       ),
+    );
+  }
+  screen(
+    el('h1', {}, 'LUMERA'),
+    el('h2', {}, 'Die drei Leuchtfeuer'),
+    el('div', { class: 'slots' }, ...slots),
     el(
       'p',
       { class: 'small' },

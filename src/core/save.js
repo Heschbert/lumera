@@ -9,10 +9,26 @@
 import { game } from './state.js';
 
 export const SAVE_KEY = 'lumera-v1';
+/** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
+export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
-const ITEM_NAMES = ['sword', 'bombs', 'fins', 'bow'];
+/** Alle Gegenstände (Werkzeuge) im Spiel. */
+export const ITEM_NAMES = [
+  'sword',
+  'bombs',
+  'fins',
+  'bow',
+  'hook',
+  'lantern',
+  'glove',
+  'boomerang',
+];
+/** Gegenstände, die man auf B legen kann. */
+export const USABLE = ['bombs', 'bow', 'hook', 'lantern', 'boomerang'];
+
+export const slotKey = (n) => (n === 1 ? SAVE_KEY : `${SAVE_KEY}-s${n}`);
 const MAX_TILE_ID = 63;
 const MAX_TILE_INDEX = 1 << 20;
 
@@ -24,7 +40,7 @@ export function newSave() {
     sparks: 0,
     bombs: 0,
     arrows: 0,
-    items: { sword: false, bombs: false, fins: false, bow: false },
+    items: Object.fromEntries(ITEM_NAMES.map((n) => [n, false])),
     sel: 'bombs',
     flames: 0,
     done: {},
@@ -37,21 +53,28 @@ export function newSave() {
     deaths: 0,
     time: 0,
     pos: null,
+    // seit v2
+    hpieces: 0, // Herzteile (4 = neues Herz)
+    ore: 0, // Erz für den Schmied
+    shards: 0, // Lichtsplitter für Talente
+    swordLv: 1,
+    armor: 0,
+    talents: {},
   };
 }
 
 export function store() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(game.S));
+    localStorage.setItem(slotKey(game.slot || 1), JSON.stringify(game.S));
   } catch {
     /* Speicher voll oder privat-Modus: Spiel läuft ohne Speichern weiter. */
   }
 }
 
 /** @returns {ReturnType<typeof newSave> | null} */
-export function load() {
+export function load(slot = 1) {
   try {
-    const raw = localStorage.getItem(SAVE_KEY);
+    const raw = localStorage.getItem(slotKey(slot));
     if (!raw || raw.length > 200_000) return null;
     return sanitizeSave(JSON.parse(raw));
   } catch {
@@ -59,9 +82,15 @@ export function load() {
   }
 }
 
-export function clearSave() {
+/** Kurzinfo für die Speicherplatz-Auswahl, oder null bei leerem Platz. */
+export function slotInfo(slot) {
+  const s = load(slot);
+  return s && { flames: s.flames, time: s.time, max: s.max };
+}
+
+export function clearSave(slot = game.slot || 1) {
   try {
-    localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(slotKey(slot));
   } catch {
     /* nichts zu tun */
   }
@@ -91,7 +120,8 @@ const smallInt = (v) => Number.isInteger(v) && v >= 0 && v <= 99;
 
 /** Hebt ältere Spielstände auf das aktuelle Format. */
 function migrate(s) {
-  // v1 hatte noch kein Versionsfeld – es ist inhaltlich identisch.
+  // v1 → v2: neue Felder (Herzteile, Erz, Splitter, Schmied, Talente) bekommen
+  // ihre Startwerte automatisch aus newSave(); nichts umzurechnen.
   return s;
 }
 
@@ -115,7 +145,13 @@ export function sanitizeSave(input) {
   out.deaths = int(s.deaths, 0, 1e6, 0);
   out.time = num(s.time, 0, 1e8, 0);
   for (const it of ITEM_NAMES) out.items[it] = s.items[it] === true;
-  out.sel = ITEM_NAMES.includes(s.sel) ? s.sel : 'bombs';
+  out.sel = USABLE.includes(s.sel) ? s.sel : 'bombs';
+  out.hpieces = int(s.hpieces, 0, 3, 0);
+  out.ore = int(s.ore, 0, 99, 0);
+  out.shards = int(s.shards, 0, 99, 0);
+  out.swordLv = int(s.swordLv, 1, 3, 1);
+  out.armor = int(s.armor, 0, 2, 0);
+  out.talents = cleanMap(s.talents, flagValue);
 
   out.done = cleanMap(s.done, flagValue);
   out.opened = cleanMap(s.opened, flagValue);

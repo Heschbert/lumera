@@ -1,6 +1,7 @@
 /** Zeichnen des Helden, seiner Klinge und der Gegenstands-Symbole. */
+import { stat } from '../game/progress.js';
 import { game } from '../core/state.js';
-import { drawSprite, facingSprite } from './sprites.js';
+import { drawSprite, facingSprite, hasSprite } from './sprites.js';
 import { cx, view } from './view.js';
 
 export function drawHeart(g, x, y, s, fill) {
@@ -158,9 +159,10 @@ export function drawHero() {
   if (atkOn && !((p.sang > Math.PI * 1.05 && p.sang < Math.PI * 1.95) || Math.sin(p.sang) < -0.3)) {
     drawBlade(p.sang, p.sreach, p.x, p.y - 2);
   }
-  if (p.charge > 0.1) drawBlade(p.ang, 12 + Math.min(1, p.charge / 0.55) * 2, p.x, p.y - 2);
+  if (p.charge > 0.1)
+    drawBlade(p.ang, 12 + Math.min(1, p.charge / stat.spinCharge()) * 2, p.x, p.y - 2);
   if (p.charge > 0.1 && !view.OUTL) {
-    const rdy = p.charge >= 0.55,
+    const rdy = p.charge >= stat.spinCharge(),
       tx = p.x + Math.cos(p.ang) * 11,
       ty = p.y - 2 + Math.sin(p.ang) * 11;
     cx.save();
@@ -196,6 +198,13 @@ export function drawHero() {
 }
 
 export function drawItemIcon(it, s) {
+  if (hasSprite('icon_' + it)) {
+    cx.save();
+    cx.scale(s, s);
+    drawSprite('icon_' + it, 0, 0);
+    cx.restore();
+    return;
+  }
   cx.save();
   cx.scale(s, s);
   if (it === 'sword') {
@@ -303,7 +312,7 @@ export function drawItemIcon(it, s) {
 export function heroGlow() {
   const p = game.P;
   if (p.charge <= 0.1) return;
-  const rdy = p.charge >= 0.55,
+  const rdy = p.charge >= stat.spinCharge(),
     tx = p.x + Math.cos(p.ang) * 11,
     ty = p.y - 2 + Math.sin(p.ang) * 11;
   cx.save();

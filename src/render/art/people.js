@@ -99,6 +99,7 @@ export const NPC_BODY = {
   oke: 'npc_elder',
   sefa: 'npc_long',
   tamo: 'npc_elder',
+  hadra: 'npc_plain',
 };
 
 /** Paletten-Tausch aus Kleider- und Haarfarbe eines Bewohners. */

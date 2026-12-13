@@ -173,7 +173,12 @@ export function bossDefeated(e) {
     game.shots = [];
     return;
   }
-  game.pick.push({ k: 'hc', x: cx0 - 24, y: cy0, t: 0 }, { k: 'flame', x: cx0 + 24, y: cy0, t: 0 });
+  game.pick.push(
+    { k: 'hc', x: cx0 - 24, y: cy0, t: 0 },
+    { k: 'flame', x: cx0 + 24, y: cy0, t: 0 },
+    { k: 'ore', x: cx0, y: cy0 + 22, t: 0 },
+    { k: 'shard', x: cx0, y: cy0 - 22, t: 0 },
+  );
   game.ents = [];
   game.shots = [];
   playSong('dun');

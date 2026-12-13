@@ -6,14 +6,30 @@ let AC = null,
   songT = 0,
   songI = 0,
   master = null;
+/** Getrennte Lautstärke für Musik und Effekte (siehe Einstellungen). */
+const bus = { music: null, sfx: null };
+const vol = { music: 0.8, sfx: 0.8 };
+
+/** Setzt die Lautstärken (0–1). Wirkt sofort, auch vor dem ersten Ton. */
+export function setVolumes(music, effects) {
+  vol.music = music;
+  vol.sfx = effects;
+  if (bus.music) bus.music.gain.value = music;
+  if (bus.sfx) bus.sfx.gain.value = effects;
+}
 
 export function audio() {
   if (!AC) {
     try {
       AC = new (window.AudioContext || window.webkitAudioContext)();
       master = AC.createGain();
-      master.gain.value = 0.8;
+      master.gain.value = 1;
       master.connect(AC.destination);
+      for (const k of ['music', 'sfx']) {
+        bus[k] = AC.createGain();
+        bus[k].gain.value = vol[k];
+        bus[k].connect(master);
+      }
     } catch {
       /* Kein Web Audio verfügbar: Spiel läuft stumm. */
     }
@@ -21,7 +37,7 @@ export function audio() {
   if (AC && AC.state === 'suspended') AC.resume();
 }
 
-export function tone(f, d, type = 'square', v = 0.05, slide = 0, at = 0) {
+export function tone(f, d, type = 'square', v = 0.05, slide = 0, at = 0, to = 'sfx') {
   if (!AC) return;
   const t = AC.currentTime + at,
     o = AC.createOscillator(),
@@ -32,7 +48,7 @@ export function tone(f, d, type = 'square', v = 0.05, slide = 0, at = 0) {
   gn.gain.setValueAtTime(v, t);
   gn.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(gn);
-  gn.connect(master);
+  gn.connect(bus[to]);
   o.start(t);
   o.stop(t + d + 0.02);
 }
@@ -51,7 +67,7 @@ export function noise(d, v = 0.15, f = 800) {
   s.buffer = b;
   s.connect(fl);
   fl.connect(gn);
-  gn.connect(master);
+  gn.connect(bus.sfx);
   s.start();
 }
 
@@ -237,13 +253,14 @@ export function musicTick() {
         curSong === 'boss' ? 0.03 : 0.035,
         0,
         songT - AC.currentTime,
+        'music',
       );
     const tot = s.mel.reduce((a, b) => a + b[1], 0);
     let pos = 0;
     for (let i = 0; i < songI % s.mel.length; i++) pos += s.mel[i][1];
     if (pos % 4 === 0) {
       const bi = Math.floor((pos + Math.floor(songI / s.mel.length) * tot) / 4) % s.bass.length;
-      tone(mtf(s.bass[bi]), beat * 3.6, 'triangle', 0.05, 0, songT - AC.currentTime);
+      tone(mtf(s.bass[bi]), beat * 3.6, 'triangle', 0.05, 0, songT - AC.currentTime, 'music');
     }
     songT += n[1] * beat;
     songI++;

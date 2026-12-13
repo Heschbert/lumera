@@ -1,4 +1,5 @@
 /** Kampf: Treffer, Schaden, Rückstoß, Tod, Explosionen und Partikel-Effekte. */
+import { damageTaken, stat } from '../game/progress.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
@@ -37,8 +38,10 @@ export function hurtPlayer(dmg, fx, fy) {
   game.P.spin = 0;
   game.P.charge = 0;
   game.P.queue = false;
-  game.S.hp -= dmg;
+  const taken = damageTaken(dmg);
+  game.S.hp -= taken;
   game.P.inv = 1.1;
+  if (taken === 0) floatTxt(game.P.x, game.P.y - 14, 'Abgewehrt!', '#bfe6ff');
   const a = Math.atan2(game.P.y - fy, game.P.x - fx);
   game.P.kx = Math.cos(a) * 170;
   game.P.ky = Math.sin(a) * 170;
@@ -158,7 +161,8 @@ function killEnemy(e) {
     bossDefeated(e);
     return;
   }
-  const r = Math.random();
+  // Glückskind-Talent verschiebt den Wurf Richtung Beute
+  const r = Math.random() * (1 - stat.dropBonus());
   if (r < 0.28) game.pick.push({ k: 'spark', v: 1, x: e.x, y: e.y, t: 0 });
   else if (r < 0.36) game.pick.push({ k: 'spark', v: 5, x: e.x, y: e.y, t: 0 });
   else if (r < 0.52 && game.S.hp < game.S.max) game.pick.push({ k: 'heart', x: e.x, y: e.y, t: 0 });

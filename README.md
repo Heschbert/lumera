@@ -16,7 +16,12 @@ und bringst die drei gestohlenen Leuchtfeuer zurück.
 - 4 Bosse: Moosgolem, Sandwurm Ruhn, Gezeitenhydra, Der Verlöscher
 - Gegenstände, die neue Gebiete öffnen: Bomben → Wellenflossen → Glutbogen
 - Kampfsystem mit 3er-Kombo, Rundumschlag (A halten) und Ausweichrolle
-- Laden, versteckte Herzcontainer, Karte, automatischer Spielstand (lokal im Browser)
+- Pixel-Art-Figuren mit Animation, Gegnerfarben je Region
+- Leichtes Rollenspiel ohne Level: Schmiedin Hadra (Gluterz → bessere Klinge und Rüstung),
+  Talente aus Lichtsplittern, Herzteile
+- Pausemenü mit Karte, Aufgaben, Ausrüstung, Talenten und Optionen
+  (Lautstärke, Tastengröße, Schwierigkeit)
+- Laden, Geheimnisse, drei Speicherplätze (lokal im Browser)
 
 ## Steuerung
 

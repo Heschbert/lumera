@@ -14,6 +14,8 @@ import { render } from './render/scene.js';
 import { resize, view } from './render/view.js';
 import { dlg } from './ui/dialog.js';
 import { renderTitle, title } from './ui/screens.js';
+import { applySettings, close as closeMenu, initMenu } from './ui/menu.js';
+import { loadSettings } from './core/settings.js';
 
 /** Längster Zeitschritt pro Bild (verhindert Sprünge nach Tab-Wechsel). */
 const MAX_DT = 0.05;
@@ -57,6 +59,15 @@ function frame(now) {
 }
 
 defineArt();
+loadSettings();
+initMenu({
+  onClose: () => {
+    game.state = 'play';
+    closeMenu();
+  },
+  onTitle: () => title(),
+});
+applySettings();
 resize();
 title();
 requestAnimationFrame(frame);
