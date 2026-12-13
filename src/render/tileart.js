@@ -1052,8 +1052,193 @@ export function drawLandmark(g, l) {
     g.roundRect(px - 7, py - 22, 14, 22, [7, 7, 0, 0]);
     g.fill();
   }
+  if (VILLAGE[l.k]) VILLAGE[l.k](g, l.x * TS, l.y * TS);
   if (l.w) drawHall(g, l);
 }
+
+/** Dachziegel in eigener Farbe über ein Hausdach (w × h Kacheln) malen. */
+function roof(g, px, py, w, h, base, line, ridge) {
+  g.fillStyle = base;
+  g.fillRect(px, py, w * TS, h * TS);
+  g.fillStyle = line;
+  for (let k = 0; k < h * 4; k++) g.fillRect(px, py + k * 4 + 3, w * TS, 1);
+  for (let r = 0; r < h * 4; r++)
+    for (let c = (r % 2) * 3; c < w * TS; c += 6) g.fillRect(px + c, py + r * 4, 1, 3);
+  g.fillStyle = ridge;
+  g.fillRect(px, py, w * TS, 3);
+}
+
+/** Hängeschild mit kleinem Bild. */
+function hangSign(g, x, y, bg, drawIcon) {
+  g.fillStyle = '#4a3020';
+  g.fillRect(x - 1, y - 4, 2, 4);
+  g.fillStyle = '#3a2414';
+  g.beginPath();
+  g.roundRect(x - 8, y, 16, 12, 2);
+  g.fill();
+  g.fillStyle = bg;
+  g.beginPath();
+  g.roundRect(x - 7, y + 1, 14, 10, 2);
+  g.fill();
+  drawIcon(x, y + 6);
+}
+
+const VILLAGE = {
+  /** Laden: gestreifte Markise über der Front, Schild mit Münzbeutel. */
+  shop(g, px, py) {
+    roof(g, px, py, 5, 2, '#3f7fc0', '#2c5f94', '#1f4670');
+    const ay = py + 2 * TS;
+    for (let i = 0; i < 10; i++) {
+      g.fillStyle = i % 2 ? '#fff6e0' : '#d84a4a';
+      g.fillRect(px + i * 8, ay, 8, 7);
+      g.beginPath();
+      g.arc(px + i * 8 + 4, ay + 7, 4, 0, Math.PI);
+      g.fill();
+    }
+    g.fillStyle = 'rgba(0,0,0,.18)';
+    g.fillRect(px, ay + 11, 80, 3);
+    hangSign(g, px + 2.5 * TS + 18, ay + 14, '#f0e2b0', (x, y) => {
+      g.fillStyle = '#c88a1a';
+      g.beginPath();
+      g.arc(x, y + 1, 3.5, 0, 7);
+      g.fill();
+      g.fillRect(x - 1.5, y - 4, 3, 2);
+      g.fillStyle = '#ffd24a';
+      g.fillRect(x - 0.5, y - 1, 1, 3);
+    });
+  },
+  /** Marktstand: Holztheke mit Obstkisten und gestreiftem Dach. */
+  stall(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.2)';
+    g.fillRect(px + 1, py + 28, 30, 4);
+    g.fillStyle = '#6b4424';
+    g.fillRect(px + 2, py + 4, 2, 24);
+    g.fillRect(px + 28, py + 4, 2, 24);
+    g.fillStyle = '#9a6a3a';
+    g.fillRect(px + 1, py + 17, 30, 11);
+    g.fillStyle = '#7a4e2a';
+    g.fillRect(px + 1, py + 17, 30, 2);
+    const fruit = ['#e04a3a', '#f0b030', '#7ac040', '#a050c0'];
+    for (let i = 0; i < 4; i++) {
+      g.fillStyle = '#c09060';
+      g.fillRect(px + 3 + i * 7, py + 12, 6, 5);
+      g.fillStyle = fruit[i];
+      for (let j = 0; j < 3; j++) {
+        g.beginPath();
+        g.arc(px + 4.5 + i * 7 + j * 1.5, py + 11.5 - (j % 2), 1.6, 0, 7);
+        g.fill();
+      }
+    }
+    for (let i = 0; i < 4; i++) {
+      g.fillStyle = i % 2 ? '#fff6e0' : '#3f9a5a';
+      g.fillRect(px + i * 8, py, 8, 6);
+      g.beginPath();
+      g.arc(px + i * 8 + 4, py + 6, 4, 0, Math.PI);
+      g.fill();
+    }
+  },
+  /** Schmiede: Schieferdach, Kamin, Schild mit Amboss. */
+  smithy(g, px, py) {
+    roof(g, px, py, 5, 2, '#5a5f6e', '#41454f', '#2c2f38');
+    g.fillStyle = '#6e5a4a';
+    g.fillRect(px + 60, py - 10, 10, 18);
+    g.fillStyle = '#4a3a30';
+    g.fillRect(px + 58, py - 12, 14, 4);
+    hangSign(g, px + 2.5 * TS + 18, py + 2 * TS + 4, '#d8d0c0', (x, y) => {
+      g.fillStyle = '#3a3e48';
+      g.fillRect(x - 5, y - 2, 10, 3);
+      g.fillRect(x - 2, y + 1, 4, 2);
+      g.fillRect(x - 4, y + 3, 8, 1.5);
+      g.fillRect(x + 4, y - 1, 2, 1.5);
+    });
+  },
+  /** Esse (2×2) und Amboss davor. */
+  forge(g, px, py) {
+    const fx = px + TS,
+      fy = py;
+    g.fillStyle = 'rgba(0,0,0,.22)';
+    g.fillRect(fx + 1, fy + 28, 30, 4);
+    g.fillStyle = '#7a7480';
+    g.fillRect(fx + 2, fy + 6, 28, 22);
+    g.fillStyle = '#5a5460';
+    for (let r = 0; r < 5; r++)
+      for (let c = 0; c < 4; c++) g.fillRect(fx + 2 + c * 7 + (r % 2) * 3, fy + 6 + r * 4.4, 1, 4);
+    g.fillStyle = '#3a3036';
+    g.beginPath();
+    g.roundRect(fx + 8, fy + 14, 16, 12, [7, 7, 0, 0]);
+    g.fill();
+    g.fillStyle = '#ff7a2a';
+    g.fillRect(fx + 10, fy + 20, 12, 6);
+    g.fillStyle = '#ffd24a';
+    g.fillRect(fx + 12, fy + 22, 8, 4);
+    // Amboss
+    const ax = px,
+      ay = py + TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(ax + 2, ay + 13, 12, 3);
+    g.fillStyle = '#6b4424';
+    g.fillRect(ax + 4, ay + 9, 8, 5);
+    g.fillStyle = '#3a3e48';
+    g.fillRect(ax + 1, ay + 4, 13, 4);
+    g.fillRect(ax + 5, ay + 8, 6, 2);
+    g.fillRect(ax + 13, ay + 5, 3, 2);
+    g.fillStyle = '#8a90a0';
+    g.fillRect(ax + 1, ay + 4, 13, 1);
+  },
+  /** Taverne „Zum Funkelkrug“: grünes Dach, Fachwerk, Krugschild, Fässer, Bänke. */
+  tavern(g, px, py) {
+    roof(g, px, py, 7, 2, '#3f7a3a', '#2c5a2a', '#1f441e');
+    // Fachwerk auf den Wänden
+    g.fillStyle = '#7a4e2a';
+    for (let i = 0; i <= 7; i++)
+      g.fillRect(px + i * TS - (i === 7 ? 2 : 0), py + 2 * TS, 2, 2 * TS);
+    g.fillRect(px, py + 3 * TS - 1, 7 * TS, 2);
+    hangSign(g, px + 3.5 * TS + 16, py + 2 * TS + 6, '#f0e2b0', (x, y) => {
+      g.fillStyle = '#c88a1a';
+      g.fillRect(x - 3, y - 3, 6, 7);
+      g.fillStyle = '#fff6e0';
+      g.fillRect(x - 3, y - 4, 6, 2);
+      g.strokeStyle = '#c88a1a';
+      g.lineWidth = 1.2;
+      g.strokeRect(x + 3, y - 1.5, 2.5, 3.5);
+    });
+    // Laternen neben der Tür
+    for (const lx of [2.3, 4.7]) {
+      g.fillStyle = '#3a2a1a';
+      g.fillRect(px + lx * TS - 2, py + 3 * TS + 2, 5, 7);
+      g.fillStyle = '#ffd77a';
+      g.fillRect(px + lx * TS - 1, py + 3 * TS + 3, 3, 5);
+    }
+    // Fässer und Bierbänke
+    const barrel = (x, y) => {
+      g.fillStyle = '#8a5a30';
+      g.beginPath();
+      g.roundRect(x, y, 10, 12, 3);
+      g.fill();
+      g.fillStyle = '#4a3020';
+      g.fillRect(x, y + 3, 10, 1.5);
+      g.fillRect(x, y + 8, 10, 1.5);
+    };
+    barrel(px + 7 * TS + 3, py + 2 * TS + 2);
+    const bench = (x, y) => {
+      g.fillStyle = 'rgba(0,0,0,.2)';
+      g.fillRect(x + 1, y + 13, 14, 3);
+      g.fillStyle = '#9a6a3a';
+      g.fillRect(x + 1, y + 4, 14, 7);
+      g.fillStyle = '#6b4424';
+      g.fillRect(x + 2, y + 11, 2, 3);
+      g.fillRect(x + 12, y + 11, 2, 3);
+      g.fillStyle = '#e8c66a';
+      g.fillRect(x + 4, y + 2, 3, 4);
+      g.fillRect(x + 10, y + 2, 3, 4);
+      g.fillStyle = '#fff6e0';
+      g.fillRect(x + 4, y + 1, 3, 1.5);
+      g.fillRect(x + 10, y + 1, 3, 1.5);
+    };
+    bench(px - TS, py + 3 * TS);
+    bench(px + 7 * TS, py + 3 * TS);
+  },
+};
 
 /** Eingangsgebäude der Dungeons aus Kapitel 2 (Grundfläche l.w × l.h Kacheln). */
 function drawHall(g, l) {

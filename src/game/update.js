@@ -619,6 +619,7 @@ export function update(dt) {
     });
   }
   if (game.shake > 0) game.shake -= dt;
+  if (game.tipsy > 0) game.tipsy -= dt;
   if (game.banner) {
     game.banner.life -= dt;
     if (game.banner.life <= 0) game.banner = null;

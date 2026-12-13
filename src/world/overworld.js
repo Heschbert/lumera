@@ -217,10 +217,23 @@ export function genOver() {
     set(x + 3, y + 2, WIN);
     set(x + 2, y + 3, DOOR);
   };
-  house(41, 52);
-  house(55, 52);
-  house(54, 64);
-  house(41, 65);
+  house(41, 52); // Branns Haus
+  house(55, 52); // Mavis Laden
+  house(54, 64); // Hadras Schmiede
+  house(41, 65); // Pims Familie
+  // Taverne „Zum Funkelkrug“: breiter als die Wohnhäuser
+  rect(38, 69, 44, 70, (a, b) => set(a, b, RF));
+  rect(38, 71, 44, 72, (a, b) => set(a, b, WL));
+  [39, 43].forEach((a) => set(a, 71, WIN));
+  set(41, 72, DOOR);
+  // Marktstand vor dem Laden, Esse und Amboss vor der Schmiede
+  rect(59, 56, 60, 57, (a, b) => set(a, b, LM));
+  rect(60, 64, 61, 65, (a, b) => set(a, b, LM));
+  set(59, 65, LM);
+  // Bierbänke vor der Taverne
+  set(37, 72, LM);
+  set(45, 72, LM);
+  set(45, 71, LM); // Fass
   // boulders blocking desert
   rect(62, 59, 63, 62, (x, y) => set(x, y, BO));
   // borders (Ursprungsteil)
@@ -241,6 +254,12 @@ export function genOver() {
   w.lm.push({ k: 'bigtree', x: 28.5, y: 34.5 });
   rect(30, 56, 32, 59, (x, y) => set(x, y, LM));
   w.lm.push({ k: 'lighthouse', x: 31.5, y: 59.6 });
+  // Dorf: Häuser zeigen von außen, was drin ist
+  w.lm.push({ k: 'shop', x: 55, y: 52 });
+  w.lm.push({ k: 'stall', x: 59, y: 56 });
+  w.lm.push({ k: 'smithy', x: 54, y: 64 });
+  w.lm.push({ k: 'forge', x: 59, y: 64 });
+  w.lm.push({ k: 'tavern', x: 38, y: 69 });
   // Aschenturm: unten breit, oben schmaler (wie gezeichnet)
   rect(48, 5, 52, 5, (x, y) => set(x, y, LM));
   rect(47, 6, 53, 6, (x, y) => set(x, y, LM));
@@ -326,12 +345,13 @@ export function genOver() {
     { id: 'sefa', x: 75.5, y: 58.5, name: 'Sefa', col: '#d06a2c', hair: '#1a1a1a' },
     { id: 'tamo', x: 56.5, y: 26.5, name: 'Tamo', col: '#5a5a6a', hair: '#eeeeee' },
     { id: 'hadra', x: 59.5, y: 66.5, name: 'Hadra', col: '#7a3a2a', hair: '#d8502a' },
+    { id: 'bodo', x: 41.5, y: 73.6, name: 'Bodo', col: '#6a4a2a', hair: '#3a2a1a' },
+    { id: 'lienne', x: 37.5, y: 70.4, name: 'Lienne', col: '#3a7a5a', hair: '#e0b050' },
+    { id: 'ulf', x: 46.5, y: 71.5, name: 'Ulf', col: '#5a6a8a', hair: '#a0a0a0' },
   ];
   w.spawns = [
     ['slime', 40, 45],
     ['slime', 58, 44],
-    ['slime', 30, 50],
-    ['slime', 44, 70],
     ['slime', 22, 66],
     ['bat', 20, 36],
     ['bat', 30, 22],

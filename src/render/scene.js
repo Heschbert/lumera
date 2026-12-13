@@ -161,6 +161,37 @@ function drawWorld() {
       cx.fill();
       cx.restore();
     }
+    // Dorf: Esse glüht, Kamin raucht, Hadra lässt Funken fliegen
+    const fx0 = 60 * TS + 16,
+      fy0 = 64 * TS + 22;
+    const glow = 0.35 + Math.sin(game.tm * 7) * 0.08 + Math.sin(game.tm * 13) * 0.05;
+    cx.fillStyle = `rgba(255,140,50,${glow})`;
+    cx.beginPath();
+    cx.arc(fx0, fy0, 12, 0, 7);
+    cx.fill();
+    for (let k = 0; k < 4; k++) {
+      const ph = (game.tm * 0.35 + k / 4) % 1;
+      cx.fillStyle = `rgba(150,150,160,${0.45 * (1 - ph)})`;
+      cx.beginPath();
+      cx.arc(54 * TS + 65 + Math.sin(ph * 6 + k) * 4, 64 * TS - 14 - ph * 34, 3 + ph * 6, 0, 7);
+      cx.fill();
+    }
+    const hit = (game.tm * 1.4) % 1;
+    if (hit < 0.25) {
+      for (let k = 0; k < 5; k++) {
+        const a = -Math.PI / 2 + (k - 2) * 0.5,
+          r = 3 + hit * 40;
+        cx.fillStyle = `rgba(255,210,90,${1 - hit * 4})`;
+        cx.fillRect(59 * TS + 8 + Math.cos(a) * r, 65 * TS + 4 + Math.sin(a) * r, 1.5, 1.5);
+      }
+    }
+    // Taverne: warmes Licht an den Laternen
+    for (const lx of [2.3, 4.7]) {
+      cx.fillStyle = `rgba(255,215,122,${0.18 + Math.sin(game.tm * 2 + lx) * 0.05})`;
+      cx.beginPath();
+      cx.arc(38 * TS + lx * TS + 0.5, 72 * TS + 5, 9, 0, 7);
+      cx.fill();
+    }
     // flames at shrine fronts handled above
   }
   // entities sorted
@@ -454,6 +485,12 @@ export function render() {
   if (game.shake > 0) {
     sx = (Math.random() - 0.5) * game.shake * 6;
     sy = (Math.random() - 0.5) * game.shake * 6;
+  }
+  if (game.tipsy > 0) {
+    // nach einem Krug Funkelmet schwankt die Welt ein wenig
+    const k = Math.min(1, game.tipsy / 3);
+    sx += Math.sin(game.tm * 1.1) * 5 * k;
+    sy += Math.sin(game.tm * 0.7) * 2.5 * k;
   }
   const camX = Math.round((game.cam.x + sx) * SC) / SC,
     camY = Math.round((game.cam.y + sy) * SC) / SC;

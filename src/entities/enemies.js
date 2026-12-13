@@ -76,7 +76,39 @@ export function mkEnemy(t, x, y) {
   };
 }
 
+/** Das Heimatdorf ist sicher: Gegner auf der Oberwelt betreten es nicht. */
+export const SAFE_VILLAGE = { x0: 26, y0: 48, x1: 62, y1: 74 };
+export const inVillage = (x, y) =>
+  x >= SAFE_VILLAGE.x0 * TS &&
+  x < SAFE_VILLAGE.x1 * TS &&
+  y >= SAFE_VILLAGE.y0 * TS &&
+  y < SAFE_VILLAGE.y1 * TS;
+
 export function updEnemy(e, dt) {
+  const ox = e.x,
+    oy = e.y;
+  updEnemyInner(e, dt);
+  if (game.world.id !== 'over' || e.boss || !inVillage(e.x, e.y)) return;
+  if (!inVillage(ox, oy)) {
+    // an der Dorfgrenze umkehren
+    e.x = ox;
+    e.y = oy;
+    e.dir = (e.dir || 0) + Math.PI;
+  } else {
+    // irgendwie hineingeraten (Rückstoß o. Ä.): sanft hinaus zum nächsten Rand
+    const S = SAFE_VILLAGE;
+    const d = [
+      [e.x - S.x0 * TS, -1, 0],
+      [S.x1 * TS - e.x, 1, 0],
+      [e.y - S.y0 * TS, 0, -1],
+      [S.y1 * TS - e.y, 0, 1],
+    ].sort((a, b) => a[0] - b[0])[0];
+    e.x += d[1] * 60 * dt;
+    e.y += d[2] * 60 * dt;
+  }
+}
+
+function updEnemyInner(e, dt) {
   e.anim += dt;
   e.inv = Math.max(0, e.inv - dt);
   e.fl = Math.max(0, e.fl - dt);

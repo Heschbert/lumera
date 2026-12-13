@@ -10,6 +10,7 @@ import { BUTTON_SIZES, DIFFICULTIES, saveSettings, settings } from '../core/sett
 import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
 import { TALENTS, learnTalent, nextUpgrade } from '../game/progress.js';
+import { goHome } from '../game/flow.js';
 import { restartRoom } from '../game/rooms.js';
 import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
@@ -124,6 +125,19 @@ function journeyPanel() {
         el('b', {}, '★ Lumera leuchtet wieder. Die Geschichte ist geschafft!'),
         el('small', {}, 'Du kannst weiter frei erkunden und alles sammeln.'),
       );
+  const home =
+    game.world && game.over && !game.boss
+      ? el(
+          'button',
+          {
+            class: 'homebtn',
+            onclick: () => {
+              if (goHome()) onClose();
+            },
+          },
+          '⌂ Heimreise ins Dorf',
+        )
+      : null;
   const stuck =
     game.world && game.world.def && game.room && !game.boss
       ? el(
@@ -177,6 +191,7 @@ function journeyPanel() {
     el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, `${a} / ${b}${extra}`));
   return [
     now,
+    home,
     stuck,
     el(
       'div',

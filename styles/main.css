@@ -136,6 +136,7 @@ body.talk #bB,body.talk #bR,body.talk #bS{display:none}
 .maplegend .lg::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:-1px;border:1px solid #000}
 .maplegend .lg.sq::before{border-radius:2px}
 #menu .nowbox{background:rgba(255,215,122,.1);border:2px solid rgba(255,215,122,.45);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+#menu .homebtn{align-self:flex-start;margin:2px 0}
 #menu .nowbox small{color:#c9b27a;font-size:13px}
 #menu .nowbox b{font-size:17px;color:#fff6d8}
 #menu .nowbox button{margin-top:4px;min-height:34px;padding:6px 12px}

@@ -3,7 +3,7 @@ import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
-import { mkEnemy } from '../entities/enemies.js';
+import { inVillage, mkEnemy } from '../entities/enemies.js';
 import { checkGate, collectBossLoot, updRoom } from './rooms.js';
 import { repairKeys } from './repair.js';
 import { resetTools } from './tools.js';
@@ -31,6 +31,7 @@ export function enterWorld(w, x, y, dir) {
   if (w.id === 'over') {
     syncNpcs(w);
     (w.spawns || []).forEach(([t, sx, sy]) => {
+      if (inVillage(sx * TS + 8, sy * TS + 8)) return;
       if (!SOLID.has(w.t[sy * w.w + sx]) && w.t[sy * w.w + sx] !== WA)
         game.ents.push(mkEnemy(t, sx * TS + 8, sy * TS + 8));
     });
@@ -132,4 +133,15 @@ export function clampCam(snap) {
     game.cam.x += (tx - game.cam.x) * ck;
     game.cam.y += (ty - game.cam.y) * ck;
   }
+}
+
+/** Heimreise: von überall (außer im Bosskampf) zurück auf den Dorfplatz. */
+export function goHome() {
+  if (!game.over || game.boss) return false;
+  transition(() => {
+    enterWorld(game.over, 50.5, 62.5, 0);
+    store();
+    showBanner('Heimatdorf');
+  });
+  return true;
 }

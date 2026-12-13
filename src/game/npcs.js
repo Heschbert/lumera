@@ -162,6 +162,28 @@ export function talk(n) {
     talkSmith();
     return;
   }
+  if (n.id === 'bodo') return talkTavern();
+  if (n.id === 'lienne') {
+    sfx.secret();
+    const t = [
+      [
+        'Lienne|♪ Drei Feuer brannten hell und klar, bis einer kam, der Dunkel war … ♪',
+        'Lienne|Gefällt dir mein Lied? Ich dichte gerade die Strophe über dich.',
+      ],
+      [
+        'Lienne|Wer im Funkelkrug würfelt, sollte wissen, wann Schluss ist. Bodo gewinnt erstaunlich oft.',
+      ],
+      [
+        'Lienne|Man erzählt, hinter dem Turm des Verlöschers warten noch ganz andere Zeiten. Klingt nach einem neuen Lied!',
+      ],
+    ];
+    say(t[Math.floor(game.tm / 9) % t.length]);
+    return;
+  }
+  if (n.id === 'ulf') {
+    armWrestle();
+    return;
+  }
   if (n.id === 'tamo') {
     say([
       'Tamo|Das Aschentor. Zwei Augen, die nur ein Pfeil weckt. Ein Siegel, das nur drei Flammen lösen.',
@@ -207,5 +229,92 @@ function talkSmith() {
     `Du hast ${S.ore} Gluterz und ${S.sparks} Funken. Was soll ich schmieden?`,
     opts,
     (k) => acts[k](),
+  );
+}
+
+/** Bodo, der Wirt vom „Funkelkrug“: Getränke und ein Würfelspiel. */
+function talkTavern() {
+  const S = game.S;
+  const drink = (cost, heal, secs, line) => () => {
+    if (S.sparks < cost)
+      return say(['Bodo|Anschreiben gibt’s hier nicht, Held. Erst Funken, dann Krug!']);
+    S.sparks -= cost;
+    S.hp = Math.min(S.max, S.hp + heal);
+    game.tipsy = Math.max(game.tipsy, secs);
+    sfx.pick();
+    store();
+    say([line]);
+  };
+  ask(
+    'Bodo',
+    `Willkommen im Funkelkrug! Du hast ${S.sparks} Funken. Was darf’s sein?`,
+    ['Funkelmet – 5', 'Moorbräu (stark) – 12', 'Würfeln um 10 Funken', 'Nur gucken'],
+    (k) =>
+      [
+        drink(
+          5,
+          4,
+          10,
+          'Bodo|Ein Funkelmet! Süß wie Honig, warm wie ein Leuchtfeuer. Zwei Herzen gehen auf.',
+        ),
+        drink(
+          12,
+          40,
+          22,
+          'Bodo|Moorbräu! Dunkel wie der Moorgrund … hoppla, steh lieber nicht zu nah am Abgrund.',
+        ),
+        dice,
+        () => say(['Bodo|Setz dich ruhig. Lienne spielt gleich wieder.']),
+      ][k](),
+  );
+}
+
+/** Würfeln gegen Bodo: zwei Würfel, die höhere Summe gewinnt den Einsatz. */
+function dice() {
+  const S = game.S;
+  if (S.sparks < 10) return say(['Bodo|Ohne Einsatz kein Spiel. Zehn Funken, bitte.']);
+  const roll = () => 2 + Math.floor(Math.random() * 6) + Math.floor(Math.random() * 6);
+  const me = roll(),
+    him = roll();
+  let res;
+  if (me > him) {
+    S.sparks += 10;
+    res = 'Bodo|Na sowas! Du gewinnst zehn Funken. Noch eine Runde?';
+    sfx.secret();
+  } else if (me < him) {
+    S.sparks -= 10;
+    res = 'Bodo|Pech gehabt! Die zehn Funken gehören dem Haus.';
+  } else res = 'Bodo|Gleichstand! Jeder behält seinen Einsatz.';
+  store();
+  say([`|Du würfelst ${me}. Bodo würfelt ${him}.`, res]);
+}
+
+/** Ulf will Armdrücken: Wer stärker ist (Schwert, Herzen), hat bessere Chancen. */
+function armWrestle() {
+  const S = game.S;
+  ask(
+    'Ulf',
+    'Na, Kleiner? Armdrücken um eine Runde Ruhm?',
+    ['Los geht’s!', 'Lieber nicht'],
+    (k) => {
+      if (k) return say(['Ulf|Kluge Entscheidung. Meine Arme sind wie Baumstämme.']);
+      const power = 0.25 + (S.swordLv - 1) * 0.15 + (S.max - 6) * 0.02;
+      if (Math.random() < Math.min(0.85, power)) {
+        S.flags.ulfBeaten = (S.flags.ulfBeaten || 0) + 1;
+        store();
+        sfx.secret();
+        say([
+          '|Ihr drückt … und drückt … Ulfs Arm kippt!',
+          S.flags.ulfBeaten === 1
+            ? 'Ulf|Unglaublich! Hier, der Krug geht auf mich. Und das hier hab ich mal im Moor gefunden.'
+            : 'Ulf|Schon wieder! Du wirst mir unheimlich.',
+        ]);
+        if (S.flags.ulfBeaten === 1) S.sparks += 25;
+      } else
+        say([
+          '|Ihr drückt … Ulf grinst und legt deinen Arm sanft auf den Tisch.',
+          'Ulf|Komm wieder, wenn du stärker bist. Die Schmiedin kann helfen!',
+        ]);
+    },
   );
 }
