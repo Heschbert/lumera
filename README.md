@@ -26,6 +26,7 @@ bringst die drei gestohlenen Leuchtfeuer zurück – und findest heraus, wer der
   Talente aus Lichtsplittern, Herzteile
 - Pausemenü mit Reise-Überblick (Kapitel, aktuelles Ziel, Sammelstand), zoombarer Karte,
   Aufgaben, Ausrüstung, Talenten und Optionen
+- Runensteine: Vor jeder Linsen-Halle müssen drei Runensteine der Gegend leuchten (mit A)
 - Zielanzeige oben links: das aktuelle Ziel der Hauptgeschichte, antippen öffnet den Überblick
   (Lautstärke, Tastengröße, Schwierigkeit)
 - Laden, Geheimnisse, drei Speicherplätze (lokal im Browser)

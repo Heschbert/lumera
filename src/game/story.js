@@ -281,7 +281,7 @@ export function ysoldeHint() {
   if (S.lenses >= 4)
     return 'Vier Linsen! Geh zum Aschenturm, Lio. Das Siegel wird brechen – und dann bring Aldo nach Hause.';
   if (S.flags.sealSeen)
-    return `Ein Schattensiegel? Die vier Linsen des alten Leuchtturms könnten es brechen. Du hast ${S.lenses} von 4. Das Eisgebirge erreichst du über den See im Nordosten, das Moor mit einem Haken.`;
+    return `Ein Schattensiegel? Die vier Linsen des alten Leuchtturms könnten es brechen. Du hast ${S.lenses} von 4. Jede Halle ist mit einem Runensiegel verschlossen – entzünde die drei Runensteine der Gegend, dann öffnet es sich. Das Eisgebirge erreichst du über den See im Nordosten, das Moor mit einem Haken.`;
   return null;
 }
 

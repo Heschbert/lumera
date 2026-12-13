@@ -6,6 +6,7 @@ import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
 import { enterWorld, showBanner } from '../game/flow.js';
 import { repairLostHearts } from '../game/rooms.js';
+import { applyRunes } from '../game/runes.js';
 import { resetGoal } from './goal.js';
 import { showTouch } from '../input/input.js';
 import { buildLayer, drawLayer } from '../render/chunks.js';
@@ -199,6 +200,7 @@ function startGame(cont) {
   hideScreen();
   game.over = genOver();
   applySaved(game.over);
+  applyRunes(game.over);
   buildLayer(game.over);
   game.miniC = null;
   resetGoal();

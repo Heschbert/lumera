@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { genOver } from '../../src/world/overworld.js';
+import { RUNES } from '../../src/world/regions.js';
 import { DUN, ROOM_CHARS, genDungeon } from '../../src/world/dungeons.js';
 import {
   BO,
@@ -13,6 +14,8 @@ import {
   POST,
   REED,
   RK,
+  RSEAL,
+  RUN,
   SOLID,
   WA,
 } from '../../src/world/tiles.js';
@@ -122,7 +125,8 @@ test('Oberwelt wird deterministisch erzeugt', () => {
 test('Oberwelt: jeder Abschnitt ist mit den bis dahin verfügbaren Gegenständen erreichbar', () => {
   const w = genOver();
   const entrance = (d) => w.ent.find((e) => e.d === d);
-  for (const e of w.ent) assert.equal(w.t[e.y * w.w + e.x], e.cave ? CV : EN, `Eingang ${e.d}`);
+  for (const e of w.ent)
+    assert.equal(w.t[e.y * w.w + e.x], e.cave ? CV : RUNES[e.d] ? RSEAL : EN, `Eingang ${e.d}`);
 
   const start = reachable(w, w.start, {});
   assert.ok(
@@ -148,6 +152,13 @@ test('Oberwelt: jeder Abschnitt ist mit den bis dahin verfügbaren Gegenständen
   for (const [d, can] of phases) {
     const r = reachable(w, w.start, can);
     assert.ok(near(r, w, entrance(d)), `Eingang ${d} erreichbar mit ${Object.keys(can)}`);
+    for (const [x, y] of RUNES[d] || []) {
+      assert.equal(w.t[y * w.w + x], RUN, `Runenstein ${d} ${x},${y}`);
+      assert.ok(
+        near(r, w, { x, y }),
+        `Runenstein ${d} ${x},${y} erreichbar mit ${Object.keys(can)}`,
+      );
+    }
   }
   // Ohne das jeweilige Werkzeug darf die Region nicht erreichbar sein.
   const gated = [

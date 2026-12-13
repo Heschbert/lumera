@@ -16,7 +16,7 @@ import { drawLayer } from './chunks.js';
 import { drawHero, drawItemIcon, drawTrail, heroGlow } from './hero.js';
 import { drawHUD } from './hud.js';
 import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
-import { BEA, CRYON, EN, EY, TO, TOL, TR, WA } from '../world/tiles.js';
+import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 
@@ -52,6 +52,38 @@ function drawWorld() {
           drawFlameFx(x * TS + 8, y * TS + 2, 1.1, '#7fe0ff');
           lights.push([x * TS + 8, y * TS + 4, 70]);
         }
+      } else if (t === RUNON) {
+        const a = 0.25 + Math.sin(game.tm * 2 + x) * 0.08;
+        cx.fillStyle = `rgba(127,240,255,${a})`;
+        cx.beginPath();
+        cx.arc(x * TS + 8, y * TS + 8, 9, 0, 7);
+        cx.fill();
+        lights.push([x * TS + 8, y * TS + 6, 46]);
+      } else if (t === RUN && Math.hypot(game.P.x - x * TS - 8, game.P.y - y * TS - 8) < 40) {
+        // in der Nähe kurz aufschimmern, damit man den Stein als Ziel erkennt
+        cx.fillStyle = `rgba(160,180,255,${0.12 + Math.sin(game.tm * 5) * 0.08})`;
+        cx.beginPath();
+        cx.arc(x * TS + 8, y * TS + 8, 8, 0, 7);
+        cx.fill();
+      } else if (t === RSEAL) {
+        // Runensiegel über dem Hallentor (das Wahrzeichen ist schon in die Kachelschicht gebacken)
+        const px = x * TS,
+          py = y * TS,
+          a = 0.75 + Math.sin(game.tm * 3) * 0.2;
+        cx.fillStyle = 'rgba(20,14,34,.85)';
+        cx.fillRect(px + 2, py + 1, 12, 15);
+        cx.fillStyle = `rgba(150,118,230,${a})`;
+        for (let k = 0; k < 3; k++) cx.fillRect(px + 3 + k * 4, py + 1, 2, 15);
+        cx.strokeStyle = `rgba(200,180,255,${a})`;
+        cx.lineWidth = 1.4;
+        cx.beginPath();
+        cx.arc(px + 8, py + 8, 4.5, 0, 7);
+        cx.moveTo(px + 8, py + 4);
+        cx.lineTo(px + 8, py + 12);
+        cx.moveTo(px + 8, py + 6);
+        cx.lineTo(px + 11, py + 8);
+        cx.stroke();
+        lights.push([px + 8, py + 8, 34]);
       } else if (t === CRYON) {
         lights.push([x * TS + 8, y * TS + 7, 26]);
       } else if (t === EN) {

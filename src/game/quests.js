@@ -1,3 +1,5 @@
+import { RUNES } from '../world/regions.js';
+
 /**
  * Aufgaben (Questlog). Rein datengetrieben: Jede Aufgabe beschreibt, wann sie
  * beginnt und wann jeder Schritt erfüllt ist – abgeleitet aus dem Spielstand.
@@ -64,11 +66,25 @@ export const QUESTS = [
         done: (S) => S.flags.sealSeen,
       },
       {
+        text: 'Entzünde die drei Runensteine im Eisgebirge (mit A), um das Siegel zu lösen.',
+        short: 'Runensteine im Eisgebirge',
+        ch: 1,
+        at: 'rune:frost',
+        done: (S) => runesDone(S, 'frost'),
+      },
+      {
         text: 'Hole die Linse aus der Frostfeste (Eisgebirge, hinter dem See).',
         short: 'Linse in der Frostfeste',
         ch: 1,
         at: 'frost',
         done: (S) => S.done.frost,
+      },
+      {
+        text: 'Entzünde die drei Runensteine im Moor (mit A), um das Siegel zu lösen.',
+        short: 'Runensteine im Moor',
+        ch: 1,
+        at: 'rune:bog',
+        done: (S) => runesDone(S, 'bog'),
       },
       {
         text: 'Hole die Linse aus dem Moorgrund (mit dem Enterhaken).',
@@ -78,11 +94,25 @@ export const QUESTS = [
         done: (S) => S.done.bog,
       },
       {
+        text: 'Entzünde die drei Runensteine in der Ruinenstadt (mit A), um das Siegel zu lösen.',
+        short: 'Runensteine in den Ruinen',
+        ch: 1,
+        at: 'rune:ruin',
+        done: (S) => runesDone(S, 'ruin'),
+      },
+      {
         text: 'Hole die Linse aus der Ruinenhalle (Laterne verbrennt das Gestrüpp).',
         short: 'Linse in der Ruinenhalle',
         ch: 1,
         at: 'ruin',
         done: (S) => S.done.ruin,
+      },
+      {
+        text: 'Entzünde die drei Runensteine auf der Wolkenhöhe (mit A), um das Siegel zu lösen.',
+        short: 'Runensteine Wolkenhöhe',
+        ch: 1,
+        at: 'rune:sky',
+        done: (S) => runesDone(S, 'sky'),
       },
       {
         text: 'Hole die Linse aus der Himmelsstiege (Kraftreif hebt die Steine).',
@@ -178,12 +208,27 @@ export const QUESTS = [
   },
 ];
 
+/** Alle drei Runensteine einer Gegend entzündet (oder die Halle schon betreten). */
+function runesDone(S, d) {
+  if (S.flags['runes_' + d] || S.done[d]) return true;
+  if (Object.keys(S.visited).some((k) => k.startsWith(d + ':'))) return true;
+  return RUNES[d].every(([x, y]) => S.flags[`rune_${d}_${x}_${y}`]);
+}
+
+function runeShort(S, st) {
+  const sh = st.short || st.text;
+  if (typeof st.at !== 'string' || !st.at.startsWith('rune:')) return sh;
+  const d = st.at.slice(5);
+  const n = RUNES[d].filter(([x, y]) => S.flags[`rune_${d}_${x}_${y}`]).length;
+  return `${sh} ${n}/3`;
+}
+
 /** Aufgaben mit Status für die Anzeige. */
 export function questStatus(S) {
   return QUESTS.filter((q) => q.start(S)).map((q) => {
     const steps = q.steps.map((st) => ({
       text: st.text,
-      short: st.short || st.text,
+      short: runeShort(S, st),
       ch: st.ch || 0,
       at: st.at || null,
       done: !!st.done(S),

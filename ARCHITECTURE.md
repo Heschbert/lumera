@@ -106,6 +106,9 @@ veränderliche Daten gehören in `game` oder `view`.
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
 - `ui/menu.js`: Pausemenü mit Reitern (Reise, Karte, Aufgaben, Ausrüstung, Talente, Optionen).
   Solange es offen ist, trägt `body` die Klasse `inmenu` und die Touch-Tasten sind ausgeblendet.
+- `game/runes.js`: Runensteine vor den Linsen-Hallen. Orte in `world/regions.js` (`RUNES`),
+  Zustand nur in Flags (`rune_<d>_<x>_<y>`, `runes_<d>`); `applyRunes()` setzt die Kacheln
+  beim Laden. Wer eine Halle schon betreten hat, findet das Siegel offen.
 - `ui/mapview.js`: zoombare Karte als eigenes Canvas im Menü (ziehen, zwei Finger, Mausrad,
   Doppeltipp, +/−). Das Ziel der Hauptgeschichte ist ein Stern.
 - `ui/goal.js`: Zielanzeige unter den Herzen. Die Hauptschritte in `game/quests.js` haben dafür

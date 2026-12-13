@@ -38,6 +38,9 @@ import {
   POST,
   QD,
   REED,
+  RSEAL,
+  RUN,
+  RUNON,
   RF,
   RK,
   RO,
@@ -751,6 +754,46 @@ export function drawObj(w, g, t, x, y) {
         g.fillStyle = '#5c8a3c';
         g.fillRect(px + h * 10, py + 13, 5, 3);
       }
+      break;
+    }
+    case RUN:
+    case RUNON: {
+      sh();
+      // aufrechter Stein mit Rune
+      g.fillStyle = '#5a5866';
+      g.beginPath();
+      g.roundRect(px + 3, py + 1, 10, 14, [5, 5, 1, 1]);
+      g.fill();
+      g.fillStyle = '#7a7888';
+      g.fillRect(px + 4, py + 3, 3, 10);
+      g.strokeStyle = t === RUNON ? '#9ff6ff' : '#2a2834';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(px + 8, py + 4);
+      g.lineTo(px + 8, py + 12);
+      g.moveTo(px + 8, py + 6);
+      g.lineTo(px + 11, py + 8);
+      g.moveTo(px + 8, py + 9);
+      g.lineTo(px + 5, py + 11);
+      g.stroke();
+      break;
+    }
+    case RSEAL: {
+      g.fillStyle = '#111';
+      g.beginPath();
+      g.roundRect(px + 1, py, 14, 16, [7, 7, 0, 0]);
+      g.fill();
+      g.strokeStyle = '#8a6ad8';
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.arc(px + 8, py + 8, 4.5, 0, 7);
+      g.moveTo(px + 8, py + 3.5);
+      g.lineTo(px + 8, py + 12.5);
+      g.moveTo(px + 8, py + 6);
+      g.lineTo(px + 11, py + 8);
+      g.stroke();
+      g.fillStyle = 'rgba(138,106,216,.35)';
+      for (let k = 0; k < 3; k++) g.fillRect(px + 3 + k * 4, py + 2, 2, 14);
       break;
     }
     case BEA: {

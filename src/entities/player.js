@@ -20,7 +20,8 @@ import {
 import { setTile } from '../render/chunks.js';
 import { say } from '../ui/dialog.js';
 import { useBeacon, visibleNpcs } from '../game/story.js';
-import { BEA, FO, LK, SG } from '../world/tiles.js';
+import { touchRune } from '../game/runes.js';
+import { BEA, FO, LK, RSEAL, RUN, SG } from '../world/tiles.js';
 
 export function newPlayer(x, y) {
   return {
@@ -114,6 +115,8 @@ export function interact() {
   }
   if (tryLift(fx, fy) || tryLockDoor(fx, fy) || tryPush()) return true;
   if (t === BEA && useBeacon(Math.floor(fx / TS), Math.floor(fy / TS))) return true;
+  if ((t === RUN || t === RSEAL) && game.world.id === 'over')
+    if (touchRune(Math.floor(fx / TS), Math.floor(fy / TS), t)) return true;
   if (t === LK) {
     if ((game.S.keys[game.world.id] || 0) > 0) {
       game.S.keys[game.world.id]--;

@@ -6,6 +6,8 @@
  */
 import { game } from '../core/state.js';
 import { mainProgress } from '../game/quests.js';
+import { nextRune } from '../game/runes.js';
+import { RUNES } from '../world/regions.js';
 import { PLACE, buildMini } from '../render/hud.js';
 import { el } from './dom.js';
 
@@ -24,6 +26,10 @@ export function goalSpot() {
   const cur = mainProgress(game.S).cur;
   if (!cur || !cur.at || !game.over) return null;
   if (Array.isArray(cur.at)) return { x: cur.at[0], y: cur.at[1], label: cur.short, d: null };
+  if (cur.at.startsWith('rune:')) {
+    const p = nextRune(game.S, cur.at.slice(5));
+    return p ? { ...p, label: 'Runenstein', d: null } : null;
+  }
   const e = game.over.ent.find((n) => n.d === cur.at && !n.cave);
   return e ? { x: e.x + 0.5, y: e.y, label: cur.short, d: cur.at } : null;
 }
@@ -120,6 +126,21 @@ function drawOver(g, W, H, t) {
       if (!goal || goal.d !== e.d) lbl.push([PLACE[e.d] || e.d, px(e.x + 0.5), py(e.y) - 8, 12]);
     }
   }
+  for (const d in RUNES)
+    for (const [x, y] of RUNES[d]) {
+      const lit = S.flags[`rune_${d}_${x}_${y}`] || S.flags['runes_' + d] || S.done[d];
+      if (lit || seen(x, y)) {
+        g.fillStyle = lit ? '#9ff6ff' : '#5a5a7a';
+        g.save();
+        g.translate(px(x + 0.5), py(y + 0.5));
+        g.rotate(Math.PI / 4);
+        g.fillRect(-3.5, -3.5, 7, 7);
+        g.strokeStyle = '#000';
+        g.lineWidth = 1;
+        g.strokeRect(-3.5, -3.5, 7, 7);
+        g.restore();
+      }
+    }
   for (const b of o.beacons || [])
     if (S.beacons[b.id]) dot(g, px(b.x + 0.5), py(b.y + 0.5), 4, '#7fe0ff');
   if (small)
@@ -281,6 +302,7 @@ export function mapView() {
         chip('#ff5a5a', 'offen'),
         chip('#ffd24a', 'geschafft'),
         chip('#7fe0ff', 'Leuchtfeuer'),
+        chip('#9ff6ff', 'Runenstein', 1),
         chip('#e8b04a', 'Truhe', 1),
       )
     : null;
