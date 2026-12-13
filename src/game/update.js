@@ -531,6 +531,7 @@ export function update(dt) {
         game.S.arrows = Math.min(stat.maxArrows(), game.S.arrows + 5);
         sfx.pick();
       } else if (p.k === 'hc') {
+        game.S.flags['hc_' + game.world.id] = true;
         giveItem('heart');
       } else if (p.k === 'ore' || p.k === 'shard' || p.k === 'hp') {
         giveItem(p.k);

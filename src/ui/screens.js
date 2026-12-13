@@ -5,6 +5,7 @@ import { SLOTS, clearSave, load, newSave, slotInfo, store } from '../core/save.j
 import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
 import { enterWorld, showBanner } from '../game/flow.js';
+import { repairLostHearts } from '../game/rooms.js';
 import { showTouch } from '../input/input.js';
 import { buildLayer, drawLayer } from '../render/chunks.js';
 import { fmtTime } from '../render/hud.js';
@@ -138,6 +139,17 @@ function startGame(cont) {
   game.state = 'play';
   const p = cont && game.S.pos ? game.S.pos : game.over.start;
   enterWorld(game.over, p.x, p.y, 0);
+  const fixed = cont ? repairLostHearts() : 0;
+  if (fixed) {
+    store();
+    setTimeout(
+      () =>
+        say([
+          `|Ein verlorener Herzcontainer hat zu dir zurückgefunden! (+${fixed} ${fixed > 1 ? 'Herzen' : 'Herz'})`,
+        ]),
+      700,
+    );
+  }
   if (!cont)
     setTimeout(
       () =>

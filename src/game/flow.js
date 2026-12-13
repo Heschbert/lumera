@@ -4,7 +4,7 @@ import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { mkEnemy } from '../entities/enemies.js';
-import { checkGate, updRoom } from './rooms.js';
+import { checkGate, collectBossLoot, updRoom } from './rooms.js';
 import { resetTools } from './tools.js';
 import { syncNpcs } from './story.js';
 import { buildLayer } from '../render/chunks.js';
@@ -67,6 +67,7 @@ export function gotFlame() {
     n = game.world.def.item;
   game.S.done[id] = true;
   game.S.flames++;
+  const loot = collectBossLoot();
   game.S.hp = game.S.max;
   buildLayer(game.over);
   sfx.flame();
@@ -86,7 +87,7 @@ export function gotFlame() {
     ],
   }[id];
   game.P.hold = { it: 'flame', t: 2 };
-  say(['|Du hast die ' + n + ' befreit!', ...next.map((t) => '|' + t)], () =>
+  say(['|Du hast die ' + n + ' befreit!', ...loot, ...next.map((t) => '|' + t)], () =>
     transition(() => {
       enterWorld(
         game.over,

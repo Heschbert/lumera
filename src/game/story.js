@@ -5,6 +5,7 @@
  * Fortschritt steht nur im Spielstand (S.flags, S.trade, S.kills, S.beacons,
  * S.lenses); Sichtbarkeit und Ort der Bewohner werden daraus abgeleitet.
  */
+import { collectBossLoot } from './rooms.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -297,10 +298,11 @@ const LENS_MEMORY = [
 export function gotLens() {
   const id = game.world.id;
   game.S.done[id] = true;
+  const loot = collectBossLoot();
   game.S.hp = game.S.max;
   giveItem('lens', () => {
     const n = game.S.lenses;
-    const lines = ['|' + LENS_MEMORY[Math.min(3, n - 1)]];
+    const lines = [...loot, '|' + LENS_MEMORY[Math.min(3, n - 1)]];
     if (n >= 4)
       lines.push(
         '|Alle vier Linsen! Das Schattensiegel im Aschenturm wird ihnen nicht standhalten.',

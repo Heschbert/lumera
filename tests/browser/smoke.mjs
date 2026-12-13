@@ -234,6 +234,37 @@ try {
     }
   });
 
+  await step('Boss-Beute geht nicht verloren (auch in alten Spielständen)', async () => {
+    const r = await page.evaluate(async () => {
+      const d = window.__dbg;
+      const rooms = await import('./src/game/rooms.js');
+      d.enterDun('moss');
+      await new Promise((ok) => setTimeout(ok, 300));
+      const S = d.S;
+      const max0 = S.max,
+        ore0 = S.ore,
+        sh0 = S.shards;
+      d.game.pick.push(
+        { k: 'hc', x: 0, y: 0, t: 0 },
+        { k: 'ore', x: 0, y: 0, t: 0 },
+        { k: 'shard', x: 0, y: 0, t: 0 },
+      );
+      const lines = rooms.collectBossLoot();
+      const fake = { max: 6, hp: 6, done: { moss: true, dune: true }, opened: {}, flags: {} };
+      const fixed = rooms.repairLostHearts(fake, null);
+      return {
+        dMax: S.max - max0,
+        dOre: S.ore - ore0,
+        dSh: S.shards - sh0,
+        lines: lines.length,
+        fixed,
+        fakeMax: fake.max,
+      };
+    });
+    expect(r.dMax === 2 && r.dOre === 2 && r.dSh === 1 && r.lines === 1, JSON.stringify(r));
+    expect(r.fixed === 2 && r.fakeMax === 10, 'Reparatur: ' + JSON.stringify(r));
+  });
+
   await step('Werkzeugleiste: öffnen, wählen, B-Taste zeigt Vorrat', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;
