@@ -309,7 +309,33 @@ export function throwCarry() {
 
 // ---------- Türen mit besonderen Schlössern ----------
 
-/** Bosstür (großer Schlüssel) oder Schattensiegel (vier Linsen) vor dem Helden. */
+/** Hinweis am Wächtertor: in welcher Richtung das Amulett noch liegt. */
+function amuletHint(w) {
+  const base =
+    'Ein Wächtertor mit einer runden, leeren Mulde. Kein Schlüssel passt hier – nur ein Wächteramulett.';
+  const c = w.chests.find((c) => c.it === 'bkey' && !game.S.opened[c.id]);
+  if (!c) return base;
+  const dx = c.x - game.P.x / TS,
+    dy = c.y - game.P.y / TS;
+  const dir =
+    Math.abs(dx) > Math.abs(dy) * 1.5
+      ? dx > 0
+        ? 'im Osten'
+        : 'im Westen'
+      : Math.abs(dy) > Math.abs(dx) * 1.5
+        ? dy > 0
+          ? 'im Süden'
+          : 'im Norden'
+        : (dy > 0 ? 'im Süd' : 'im Nord') + (dx > 0 ? 'osten' : 'westen');
+  const how = c.id.endsWith(':c')
+    ? ' Seine Wächter bewachen es – besiege sie, dann erscheint die Truhe.'
+    : c.id.endsWith(':pz')
+      ? ' Es liegt hinter einem Rätsel.'
+      : '';
+  return `${base} Es liegt ${dir} dieses Ortes.${how}`;
+}
+
+/** Wächtertor (Amulett) oder Schattensiegel (vier Linsen) vor dem Helden. */
 export function tryLockDoor(fx, fy) {
   const tx = Math.floor(fx / TS),
     ty = Math.floor(fy / TS),
@@ -325,10 +351,7 @@ export function tryLockDoor(fx, fy) {
   };
   if (t === BKD) {
     if (game.S.bkeys[w.id]) open();
-    else
-      say([
-        '|Eine schwere Tür mit einem großen Schlüsselloch. Ein kleiner Schlüssel passt hier nicht.',
-      ]);
+    else say(['|' + amuletHint(w)]);
   } else if (game.S.lenses >= 4) {
     say(['|Die vier Linsen bündeln das Licht der Flammen. Das Schattensiegel zerspringt!']);
     game.S.flags.sealBroken = 1;

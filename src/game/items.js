@@ -30,7 +30,10 @@ const ITEM = {
     'Wendeflügel',
     'Fliegt zurück, betäubt Gegner, trifft Schalter und holt Funken. Mit ⇄ auf B.',
   ],
-  bkey: ['Großer Schlüssel', 'Er öffnet die schwere Tür zum Hüter dieses Ortes.'],
+  bkey: [
+    'Wächteramulett',
+    'Es passt in die runde Mulde des Wächtertors. Dahinter wartet der Hüter dieses Ortes.',
+  ],
   lens: [
     'Leuchtturm-Linse',
     'Eine der vier Linsen des alten Leuchtturms. Zusammen brechen sie das Schattensiegel.',

@@ -62,7 +62,7 @@ export function devPanel(h) {
     row(
       inDun ? `Dungeon: ${dunName}` : 'Dungeon (nur drinnen)',
       act('+1 Schlüssel', () => void (S.keys[w.id] = (S.keys[w.id] || 0) + 1), inDun),
-      act('Großer Schlüssel', () => void (S.bkeys[w.id] = 1), inDun),
+      act('Wächteramulett', () => void (S.bkeys[w.id] = 1), inDun),
       act(
         'Türen hier öffnen',
         () => {

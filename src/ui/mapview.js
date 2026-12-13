@@ -4,8 +4,10 @@
  * Raumplan mit Türen, Truhen und Boss. Das Ziel der Hauptgeschichte ist als
  * Stern markiert.
  */
+import { RH, RW } from '../core/config.js';
 import { game } from '../core/state.js';
 import { goalSpot } from '../game/goal.js';
+import { mainProgress } from '../game/quests.js';
 import { RUNES } from '../world/regions.js';
 import { PLACE, buildMini } from '../render/hud.js';
 import { el } from './dom.js';
@@ -68,8 +70,10 @@ function minZoom(W, H) {
 function clampCam(W, H) {
   const zMin = minZoom(W, H);
   cam.z = Math.max(zMin, Math.min(Z_MAX, cam.z));
-  const hw = W / 2 / cam.z,
-    hh = H / 2 / cam.z;
+  // etwas über den Rand hinaus erlauben, damit Ziele am Kartenrand nicht unter
+  // Zielzeile, Knöpfen oder Legende verschwinden
+  const hw = (W / 2 - 70) / cam.z,
+    hh = (H / 2 - 45) / cam.z;
   const cl = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)));
   cam.x = cl(cam.x, hw, game.over.w - hw);
   cam.y = cl(cam.y, hh, game.over.h - hh);
@@ -143,21 +147,43 @@ function drawOver(g, W, H, t) {
   dot(g, px(31.5), py(58), 5, '#bfe6ff');
   if (!goal || goal.d || goal.y !== 58.5) lbl.push(['Leuchtturm', px(31.5), py(58) - 7, 12]);
   lbl.push(['Dorf', px(50), py(62) - 2, 13, '#fff6c8']);
-  if (goal) {
-    const r = 9 + Math.sin(t * 5) * 1.5;
-    star(g, px(goal.x), py(goal.y), r, '#ffd77a');
-    const name = goal.d ? PLACE[goal.d] : goal.label;
-    lbl.push(['★ ' + name, px(goal.x), py(goal.y) - 11, 13, '#ffd77a']);
-  }
-  for (const l of lbl) label(g, ...l);
-  // Lio
   const lx = px(game.P.x / 16),
     ly = py(game.P.y / 16);
-  g.fillStyle = 'rgba(43,211,197,.35)';
+  if (goal) {
+    const gx = px(goal.x),
+      gy = py(goal.y);
+    // gestrichelte Linie von Lio zum Ziel
+    g.save();
+    g.setLineDash([6, 6]);
+    g.lineDashOffset = -t * 12;
+    g.strokeStyle = 'rgba(255,215,122,.75)';
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.moveTo(lx, ly);
+    g.lineTo(gx, gy);
+    g.stroke();
+    g.restore();
+    g.fillStyle = 'rgba(255,215,122,.25)';
+    g.beginPath();
+    g.arc(gx, gy, 18, 0, 7);
+    g.fill();
+    star(g, gx, gy, 13, '#ffd77a');
+    const name = goal.d ? PLACE[goal.d] : goal.label;
+    lbl.push(['★ ' + name, gx, gy - 16, 15, '#ffd77a']);
+  }
+  for (const l of lbl) label(g, ...l);
+  // Lio: deutlicher Marker mit Ring und Beschriftung, immer obenauf
+  g.fillStyle = 'rgba(43,211,197,.3)';
   g.beginPath();
-  g.arc(lx, ly, 9 + Math.sin(t * 6) * 2, 0, 7);
+  g.arc(lx, ly, 14 + Math.sin(t * 4) * 2, 0, 7);
   g.fill();
-  dot(g, lx, ly, 5, '#2bd3c5');
+  g.strokeStyle = '#fff';
+  g.lineWidth = 3;
+  g.beginPath();
+  g.arc(lx, ly, 8, 0, 7);
+  g.stroke();
+  dot(g, lx, ly, 6, '#2bd3c5');
+  label(g, 'Du', lx, ly - 13, 14, '#bff8f2');
 }
 
 function drawDungeon(g, W, H) {
@@ -198,6 +224,8 @@ function drawDungeon(g, W, H) {
     g.lineTo(x2, y2);
     g.stroke();
   }
+  const am = !S.bkeys[w.id] && w.chests.find((c) => c.it === 'bkey' && !S.opened[c.id]);
+  const amuletRoom = am ? Math.floor(am.x / RW) + ',' + Math.floor(am.y / RH) : null;
   let seenN = 0;
   for (const k in d.rooms) {
     const [x, y] = k.split(',').map(Number);
@@ -224,12 +252,20 @@ function drawDungeon(g, W, H) {
         g.strokeRect(cx2 - 5, cy2 - 4, 10, 8);
       }
     }
+    if (k === amuletRoom) {
+      // Wächteramulett: oranger Ring, solange es noch nicht gefunden ist
+      g.strokeStyle = '#ff9a3a';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(cx2, cy2, Math.max(9, s * 0.2), 0, 7);
+      g.stroke();
+    }
     if (here) dot(g, cx2, cy2 + (r.boss ? s * 0.22 : 0), 5, '#fff');
   }
   const total = Object.keys(d.rooms).length;
   label(
     g,
-    `Schlüssel ${S.keys[w.id] || 0}${S.bkeys[w.id] ? ' · Großer Schlüssel ✓' : ''} · Räume ${seenN}/${total}`,
+    `Schlüssel ${S.keys[w.id] || 0} · Amulett ${S.bkeys[w.id] ? '✓' : 'fehlt'} · Räume ${seenN}/${total}`,
     W / 2,
     H - 34,
     13,
@@ -298,13 +334,24 @@ export function mapView() {
         { class: 'maplegend' },
         chip('#2bd3c5', 'Lio', 1),
         chip('#ffd24a', 'Schlüsseltür'),
-        chip('#ff9a3a', 'Bosstür'),
+        chip('#ff9a3a', 'Wächtertor'),
         chip('#c9a0ff', 'Rätseltür'),
         chip('#c08060', 'Bombenwand'),
         chip('#7fe0ff', 'Auge'),
         chip('#e8b04a', 'Truhe', 1),
+        chip('#ff9a3a', 'Amulett'),
       );
-  const wrap = el('div', { class: 'mapwrap' }, cv, ...(controls ? [controls] : []), legend);
+  const cur = game.S && mainProgress(game.S).cur;
+  const info =
+    cur && isOver ? el('div', { class: 'mapinfo' }, el('i', {}, '★'), ' ' + cur.text) : null;
+  const wrap = el(
+    'div',
+    { class: 'mapwrap' },
+    cv,
+    ...(info ? [info] : []),
+    ...(controls ? [controls] : []),
+    legend,
+  );
 
   // Gesten
   const pts = new Map();
@@ -368,9 +415,31 @@ export function mapView() {
           cv.height = Math.round(H * dpr);
         }
         if (first && isOver) {
-          if (!cam.z) cam.z = Math.max(minZoom(W, H), 6);
-          if (focusGoal && goalSpot()) toGoal();
-          else toLio();
+          const gs = goalSpot();
+          if (gs) {
+            // Lio und Ziel gemeinsam ins Bild
+            const lxT = game.P.x / 16,
+              lyT = game.P.y / 16;
+            // Platz lassen für Zielzeile oben, Legende unten und Knöpfe rechts
+            const padX = 90,
+              padT = 60,
+              padB = 60;
+            const dx = Math.abs(lxT - gs.x) + 2,
+              dy = Math.abs(lyT - gs.y) + 2;
+            cam.z = Math.max(
+              minZoom(W, H),
+              Math.min(8, (W - 2 * padX) / dx, (H - padT - padB) / dy),
+            );
+            cam.x = (lxT + gs.x) / 2;
+            cam.y = (lyT + gs.y) / 2 - (padT - padB) / 2 / cam.z;
+            if (focusGoal) {
+              cam.z = Math.max(cam.z, 6);
+              toGoal();
+            }
+          } else {
+            if (!cam.z) cam.z = Math.max(minZoom(W, H), 6);
+            toLio();
+          }
           focusGoal = false;
         }
         first = false;

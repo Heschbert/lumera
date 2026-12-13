@@ -704,11 +704,18 @@ export function drawObj(w, g, t, x, y) {
       g.fillRect(px + 1, py + 1, 14, 14);
       g.fillStyle = t === SEAL ? '#b06aff' : t === BKD ? '#ffd24a' : w.pal ? w.pal.ac : '#9ad';
       if (t === BKD) {
+        // Wächtertor: goldener Ring mit leerer, roter Mulde für das Amulett
         g.beginPath();
-        g.arc(px + 8, py + 6, 3.5, 0, 7);
+        g.arc(px + 8, py + 8, 5.5, 0, 7);
         g.fill();
-        g.fillRect(px + 7, py + 6, 2, 7);
-        g.fillRect(px + 7, py + 11, 4, 1.5);
+        g.fillStyle = '#3a1218';
+        g.beginPath();
+        g.arc(px + 8, py + 8, 3.5, 0, 7);
+        g.fill();
+        g.fillStyle = '#a81e34';
+        g.beginPath();
+        g.arc(px + 8, py + 8, 1.6, 0, 7);
+        g.fill();
       } else if (t === SEAL) {
         g.beginPath();
         g.arc(px + 8, py + 8, 5, 0, 7);

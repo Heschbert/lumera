@@ -45,7 +45,7 @@ export function enterWorld(w, x, y, dir) {
       store();
       const got = [
         fix.keys === 1 ? 'einen kleinen Schlüssel' : fix.keys ? fix.keys + ' kleine Schlüssel' : '',
-        fix.bkey ? 'den großen Schlüssel' : '',
+        fix.bkey ? 'das Wächteramulett' : '',
       ].filter(Boolean);
       say([
         `|Seit deinem letzten Besuch hat sich dieser Ort verändert. Du hast jetzt ${got.join(' und ')} dabei.`,

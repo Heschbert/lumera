@@ -200,62 +200,73 @@ function star5(x, y, r) {
  * außerhalb des Bildes, zeigt ein Pfeil am Rand in seine Richtung; ist es im
  * Bild, schwebt ein kleiner Stern darüber.
  */
+/** Geglätteter Zustand des Richtungspfeils (Winkel, Sichtbarkeit, letzter Zeitpunkt). */
+const arrow = { ang: null, a: 0, star: 0, tm: 0 };
+
+/**
+ * Ruhiger Richtungspfeil: ein kleiner Pfeil kreist in festem Abstand um Lio
+ * und dreht sich gedämpft zum Ziel. Ist das Ziel im Bild, steht dort ein
+ * stiller Stern. Alles blendet weich ein und aus, nichts hüpft oder pulsiert.
+ */
 function drawGoalArrow(u) {
-  if (!settings.goal || game.state !== 'play' || dlg || game.world.id !== 'over') return;
-  const g = goalSpotCached();
-  if (!g) return;
-  const gx = (g.x * TS - game.cam.x) * SC,
+  const dt = Math.min(0.1, Math.max(0, game.tm - arrow.tm));
+  arrow.tm = game.tm;
+  const on = settings.goal && game.state === 'play' && !dlg && game.world.id === 'over';
+  const g = on ? goalSpotCached() : null;
+  let wantArrow = 0,
+    wantStar = 0,
+    gx = 0,
+    gy = 0,
+    px = 0,
+    py = 0,
+    target = arrow.ang;
+  if (g) {
+    gx = (g.x * TS - game.cam.x) * SC;
     gy = (g.y * TS - game.cam.y) * SC;
-  const W = cv.width,
-    H = cv.height,
-    m = 30 * u,
-    l = hudL * DPR + m,
-    r = W - hudR * DPR - m,
-    t = m,
-    b = H - m;
-  const bob = Math.sin(game.tm * 4) * 3 * u;
-  cx.save();
-  cx.fillStyle = '#ffd77a';
-  cx.strokeStyle = '#3a2400';
-  cx.lineWidth = 1.5 * u;
-  if (gx > l && gx < r && gy > t && gy < b) {
-    star5(gx, gy - 22 * u + bob, 7 * u);
-    cx.restore();
-    return;
+    px = (game.P.x - game.cam.x) * SC;
+    py = (game.P.y - 4 - game.cam.y) * SC;
+    const m = 40 * u,
+      inView = gx > m && gx < cv.width - m && gy > m && gy < cv.height - m;
+    const far = Math.hypot(gx - px, gy - py) > 70 * u;
+    wantStar = inView ? 1 : 0;
+    wantArrow = far && !inView ? 1 : 0;
+    target = Math.atan2(gy - py, gx - px);
   }
-  // Schnittpunkt der Linie Bildmitte → Ziel mit dem Rand-Rechteck
-  const cxm = W / 2,
-    cym = H / 2,
-    dx = gx - cxm,
-    dy = gy - cym;
-  const s = Math.min(
-    dx > 0 ? (r - cxm) / dx : dx < 0 ? (l - cxm) / dx : Infinity,
-    dy > 0 ? (b - cym) / dy : dy < 0 ? (t - cym) / dy : Infinity,
-  );
-  const ax = cxm + dx * s;
-  let ay = cym + dy * s;
-  // nicht über den Aktionstasten unten rechts und dem Herzkasten oben links
-  if (ax > W - hudR * DPR - 230 * u && ay > H - 180 * u) ay = H - 180 * u;
-  if (ax < l + 200 * u && ay < 100 * u) ay = 100 * u;
-  const ang = Math.atan2(dy, dx),
-    pulse = 1 + Math.sin(game.tm * 5) * 0.08;
-  cx.translate(ax, ay);
-  cx.globalAlpha = 0.92;
-  cx.fillStyle = 'rgba(12,14,26,.7)';
-  cx.beginPath();
-  cx.arc(0, 0, 15 * u, 0, 7);
-  cx.fill();
-  cx.fillStyle = '#ffd77a';
-  star5(0, 0, 6.5 * u);
-  cx.rotate(ang);
-  cx.scale(pulse, pulse);
-  cx.beginPath();
-  cx.moveTo(24 * u, 0);
-  cx.lineTo(15 * u, -7 * u);
-  cx.lineTo(15 * u, 7 * u);
-  cx.closePath();
-  cx.fill();
-  cx.stroke();
+  // weich ein- und ausblenden
+  const k = Math.min(1, dt * 4);
+  arrow.a += (wantArrow - arrow.a) * k;
+  arrow.star += (wantStar - arrow.star) * k;
+  if (target !== null) {
+    if (arrow.ang === null) arrow.ang = target;
+    // kürzester Drehweg, stark gedämpft
+    let d = target - arrow.ang;
+    d = Math.atan2(Math.sin(d), Math.cos(d));
+    arrow.ang += d * Math.min(1, dt * 3);
+  }
+  if (!g || (arrow.a < 0.02 && arrow.star < 0.02)) return;
+  cx.save();
+  cx.lineWidth = 1.5 * u;
+  cx.strokeStyle = 'rgba(40,24,0,.8)';
+  if (arrow.star > 0.02) {
+    cx.globalAlpha = arrow.star * 0.9;
+    cx.fillStyle = '#ffd77a';
+    star5(gx, gy - 20 * u, 6 * u);
+  }
+  if (arrow.a > 0.02) {
+    const R = 30 * u;
+    cx.globalAlpha = arrow.a * 0.85;
+    cx.translate(px + Math.cos(arrow.ang) * R, py + Math.sin(arrow.ang) * R);
+    cx.rotate(arrow.ang);
+    cx.fillStyle = '#ffd77a';
+    cx.beginPath();
+    cx.moveTo(8 * u, 0);
+    cx.lineTo(-5 * u, -6 * u);
+    cx.lineTo(-2 * u, 0);
+    cx.lineTo(-5 * u, 6 * u);
+    cx.closePath();
+    cx.fill();
+    cx.stroke();
+  }
   cx.restore();
 }
 
