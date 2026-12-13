@@ -39,38 +39,63 @@ export function initGoal() {
   document.body.append(node);
 }
 
-/** Pro Bild aufrufen: Text, Sichtbarkeit und Aufleuchten aktualisieren. */
+/** Zuletzt geschriebene Werte: das DOM wird nur bei Änderungen angefasst. */
+const shown = { vis: null, pos: '', glow: null };
+let checkT = 0;
+
+/**
+ * Pro Bild aufrufen. Schreibt nur ins DOM, wenn sich etwas geändert hat, und
+ * berechnet das Ziel höchstens viermal pro Sekunde – auf dem iPhone kostet
+ * jeder Stil-Zugriff pro Bild spürbar Zeit.
+ */
 export function goalTick(dt) {
   if (!node) return;
-  const show =
+  const hb = hintBox();
+  const vis = !!(
     settings.goal &&
     game.state === 'play' &&
     !dlg &&
     !game.boss &&
     !wheelOpen() &&
     game.S &&
-    !(hintBox() && !hintBox().classList.contains('hide'));
-  node.classList.toggle('hide', !show);
-  if (show) {
-    // direkt unter dem Herzkasten aus render/hud.js (gleiche Skalierung u)
-    const u = Math.max(1, Math.min(1.4, innerHeight / 390));
-    node.style.top = Math.round(hudT + 70 * u) + 'px';
-    node.style.left = Math.round(hudL + 6 * u) + 'px';
+    !(hb && !hb.classList.contains('hide'))
+  );
+  if (vis !== shown.vis) {
+    shown.vis = vis;
+    node.classList.toggle('hide', !vis);
   }
-  if (!game.S) return;
-  const cur = mainProgress(game.S).cur;
-  const t = cur ? cur.short : 'Frei erkunden';
-  if (t !== lastText) {
-    if (lastText !== null) glowT = 5;
-    lastText = t;
-    txt.textContent = t;
+  if (!vis || !game.S) return;
+  // direkt unter dem Herzkasten aus render/hud.js (gleiche Skalierung u)
+  const u = Math.max(1, Math.min(1.4, innerHeight / 390));
+  const pos = Math.round(hudT + 70 * u) + ',' + Math.round(hudL + 6 * u);
+  if (pos !== shown.pos) {
+    shown.pos = pos;
+    const [top, left] = pos.split(',');
+    node.style.top = top + 'px';
+    node.style.left = left + 'px';
+  }
+  checkT -= dt;
+  if (checkT <= 0 || lastText === null) {
+    checkT = 0.25;
+    const cur = mainProgress(game.S).cur;
+    const t = cur ? cur.short : 'Frei erkunden';
+    if (t !== lastText) {
+      if (lastText !== null) glowT = 5;
+      lastText = t;
+      txt.textContent = t;
+    }
   }
   if (glowT > 0) glowT -= dt;
-  node.classList.toggle('new', glowT > 0);
+  const glow = glowT > 0;
+  if (glow !== shown.glow) {
+    shown.glow = glow;
+    node.classList.toggle('new', glow);
+  }
 }
 
 /** Nach dem Laden eines Spielstands: nicht aufleuchten lassen. */
 export function resetGoal() {
   lastText = null;
   glowT = 0;
+  checkT = 0;
 }
