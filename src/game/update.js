@@ -202,7 +202,26 @@ export function update(dt) {
       game.P.dir = dirOf(game.P.ang);
     }
   }
+  // Schritt-Staub: bei jedem zweiten Schritt ein kleines Wölkchen hinter den Füßen
+  const stepBefore = Math.floor(game.P.anim * 7);
   game.P.anim += dt;
+  if (
+    game.P.moving &&
+    !game.P.swim &&
+    stepBefore !== Math.floor(game.P.anim * 7) &&
+    stepBefore % 2
+  ) {
+    game.parts.push({
+      x: game.P.x - Math.cos(game.P.ang) * 3,
+      y: game.P.y + 7,
+      vx: -Math.cos(game.P.ang) * 8,
+      vy: -6,
+      life: 0.35,
+      ml: 0.35,
+      col: 'rgba(230,220,190,.7)',
+      sz: 1.6,
+    });
+  }
   game.P.inv = Math.max(0, game.P.inv - dt);
   game.P.swim = tileAt(game.P.x, game.P.y + 3) === WA;
   if (game.P.swim && game.P.moving && Math.random() < 0.2)

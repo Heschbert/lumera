@@ -1,5 +1,6 @@
 /** Zeichnen des Helden, seiner Klinge und der Gegenstands-Symbole. */
 import { game } from '../core/state.js';
+import { drawSprite, facingSprite } from './sprites.js';
 import { cx, view } from './view.js';
 
 export function drawHeart(g, x, y, s, fill) {
@@ -90,6 +91,22 @@ function drawBlade(ang, reach, x, y) {
   cx.restore();
 }
 
+/** Schwert in der Scheide auf dem Rücken (hinter dem Helden). */
+function drawSheathedSword(d) {
+  cx.save();
+  cx.translate(d === 2 ? 3 : d === 3 ? -3 : 4, -4);
+  cx.rotate(d === 1 ? -0.5 : 0.5);
+  cx.fillStyle = '#1a1224';
+  cx.fillRect(-1.5, -9.5, 3, 11);
+  cx.fillStyle = '#7a4a24';
+  cx.fillRect(-1, -9, 2, 4);
+  cx.fillStyle = '#e8c66a';
+  cx.fillRect(-2.5, -5.5, 5, 1.4);
+  cx.fillStyle = '#5a3a24';
+  cx.fillRect(-1, -4, 2, 5);
+  cx.restore();
+}
+
 export function drawHero() {
   const p = game.P;
   const bob = p.moving ? Math.abs(Math.sin(p.anim * 11)) * 1.4 : Math.sin(p.anim * 2) * 0.4;
@@ -118,118 +135,18 @@ export function drawHero() {
     cx.fill();
   }
   if (p.inv > 0 && Math.floor(p.inv * 20) % 2) cx.globalAlpha = 0.4;
-  const d = p.dir,
-    step = p.moving ? Math.sin(p.anim * 11) : 0;
+  const d = p.dir;
   if (p.swim) {
     cx.beginPath();
     cx.rect(-10, -20, 20, 23);
     cx.clip();
   }
-  cx.translate(0, -bob);
-  if (!atkOn && game.S.items.sword && d !== 1) {
-    cx.save();
-    cx.rotate(d === 2 ? 0.6 : d === 3 ? -0.6 : 0.5);
-    cx.fillStyle = '#7a4a24';
-    cx.fillRect(-1, -14, 2, 4);
-    cx.fillStyle = '#e8c66a';
-    cx.fillRect(-2.5, -10.5, 5, 1.4);
-    cx.restore();
-  }
-  if (!atkOn && game.S.items.sword && d === 1) {
-    cx.save();
-    cx.rotate(0.5);
-    cx.fillStyle = '#a9b8cc';
-    cx.fillRect(-1, -12, 2, 13);
-    cx.fillStyle = '#e8c66a';
-    cx.fillRect(-2.5, -12, 5, 1.4);
-    cx.fillStyle = '#7a4a24';
-    cx.fillRect(-1, -16, 2, 4);
-    cx.restore();
-  }
-  cx.fillStyle = '#3a2a20';
-  cx.beginPath();
-  cx.ellipse(-2.5, 6 + step * 0.5, 2, 1.6, 0, 0, 7);
-  cx.ellipse(2.5, 6 - step * 0.5, 2, 1.6, 0, 0, 7);
-  cx.fill();
-  // cloak
-  const cg = cx.createLinearGradient(0, -3, 0, 6);
-  cg.addColorStop(0, '#2ee0cc');
-  cg.addColorStop(1, '#0e8f84');
-  cx.fillStyle = cg;
-  cx.beginPath();
-  cx.moveTo(-4.5, -3);
-  cx.lineTo(4.5, -3);
-  cx.lineTo(6 + (d === 2 ? 1 : 0), 5.5);
-  cx.quadraticCurveTo(0, 7, -6 - (d === 3 ? 1 : 0), 5.5);
-  cx.fill();
-  if (d === 1) {
-    cx.fillStyle = '#147068';
-    cx.beginPath();
-    cx.moveTo(-4, -3);
-    cx.lineTo(4, -3);
-    cx.lineTo(5, 5);
-    cx.lineTo(-5, 5);
-    cx.fill();
-  }
-  // belt + scarf
-  cx.fillStyle = '#6b3d1c';
-  cx.fillRect(-4.5, 1, 9, 1.5);
-  cx.fillStyle = '#ff6f24';
-  cx.beginPath();
-  cx.ellipse(0, -3.2, 5, 2, 0, 0, 7);
-  cx.fill();
-  const sw = Math.sin(p.anim * 6) * 1.5;
-  if (d !== 0) {
-    cx.beginPath();
-    cx.moveTo(d === 2 ? 3 : d === 3 ? -3 : 2, -3);
-    cx.lineTo((d === 2 ? 8 : d === 3 ? -8 : 4) + sw, 1);
-    cx.lineTo((d === 2 ? 6 : d === 3 ? -6 : 2) + sw, 2);
-    cx.fill();
-  }
-  // head
-  cx.fillStyle = '#f2c7a0';
-  cx.beginPath();
-  cx.arc(0, -7.5, 4.6, 0, 7);
-  cx.fill();
-  cx.fillStyle = '#7a4a24';
-  cx.beginPath();
-  if (d === 1) {
-    cx.arc(0, -7.5, 4.8, 0, 7);
-  } else {
-    cx.arc(0, -9, 4.8, Math.PI * 0.95, Math.PI * 2.05);
-    cx.lineTo(4.6, -7);
-  }
-  cx.fill();
-  if (d === 0 || d === 2 || d === 3) {
-    cx.fillStyle = '#7a4a24';
-    cx.beginPath();
-    cx.moveTo(-4.8, -9);
-    cx.quadraticCurveTo(-1, -6, 1, -10);
-    cx.quadraticCurveTo(3, -6.5, 4.8, -9);
-    cx.fill();
-  }
-  // eyes
-  cx.fillStyle = '#1d2a3a';
-  if (d === 0) {
-    cx.fillRect(-2.4, -7, 1.3, 1.8);
-    cx.fillRect(1.1, -7, 1.3, 1.8);
-  } else if (d === 2) {
-    cx.fillRect(-3, -7, 1.3, 1.8);
-  } else if (d === 3) {
-    cx.fillRect(1.7, -7, 1.3, 1.8);
-  }
-  if (d === 0) {
-    cx.fillStyle = 'rgba(255,120,120,.35)';
-    cx.fillRect(-3.6, -5.2, 1.6, 1);
-    cx.fillRect(2, -5.2, 1.6, 1);
-  }
-  // lantern on belt
-  if (d !== 1) {
-    cx.fillStyle = '#e8c66a';
-    cx.fillRect(d === 2 ? -6 : 4, 0, 2.5, 3);
-    cx.fillStyle = 'rgba(255,220,120,.9)';
-    cx.fillRect(d === 2 ? -5.6 : 4.4, 0.6, 1.6, 1.8);
-  }
+  cx.translate(0, -Math.round(bob));
+  if (!atkOn && game.S.items.sword && d !== 1) drawSheathedSword(d);
+  const phase = p.moving ? Math.floor(p.anim * 7) : null;
+  const spr = facingSprite('hero', d, phase);
+  drawSprite(spr.name, 0, 8, { flip: spr.flip });
+  if (!atkOn && game.S.items.sword && d === 1) drawSheathedSword(d);
   cx.restore();
   if (p.swim) {
     cx.strokeStyle = 'rgba(220,245,255,.8)';

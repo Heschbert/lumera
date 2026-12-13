@@ -72,6 +72,13 @@ veränderliche Daten gehören in `game` oder `view`.
   zeichnet den betroffenen Chunk-Ausschnitt neu und speichert die Änderung bei
   `persist` im Spielstand.
 - Bäume sind zwischengespeicherte Sprites (`render/scene.js → buildTrees`).
+- **Figuren sind Pixel-Art** (`render/sprites.js`, Daten in `render/art/`): Ein Sprite ist ein
+  Zeichen-Raster mit Palette. Umriss, Spiegelung (links = gespiegelte Seitenansicht),
+  Treffer-Blitz und Farbvarianten (Paletten-Tausch, z. B. Gegner je Region) werden
+  automatisch erzeugt und zwischengespeichert. Namensschema für Figuren mit Blickrichtung:
+  `name_down|up|side_0|1|2` (0 = Stand, 1/2 = Laufbilder), siehe `facingSprite()`.
+- Vorschau aller Sprites: `tools/sprites.html` (lokal über den Webserver öffnen,
+  `?f=knight&z=8` filtert und vergrößert).
 
 ## Spielstand
 
@@ -92,7 +99,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 
 | Vorhaben | Wo |
 |---|---|
-| Neuer Gegner | Werte in `ED` (`entities/enemies.js`), Verhalten als `case` in `updEnemy`, Aussehen in `drawEnemy` (`render/actors.js`) |
+| Neuer Gegner | Werte in `ED` (`entities/enemies.js`), Verhalten als `case` in `updEnemy`, Pixel-Art in `render/art/enemies.js`, Zeichnen in `drawEnemy` (`render/actors.js`) |
 | Neue Kachel | freie ID in `world/tiles.js` (+ ggf. `SOLID`), Grafik in `render/tileart.js` |
 | Neuer Dungeon-Raum | Eintrag in `DUN` (`world/dungeons.js`); `npm test` prüft Lösbarkeit |
 | Neuer Gegenstand | Text in `ITEM` (`game/items.js`), Nutzung in `entities/player.js → useItem`, Symbol in `render/hero.js → drawItemIcon` |

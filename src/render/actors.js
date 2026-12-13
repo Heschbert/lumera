@@ -1,8 +1,10 @@
 /** Zeichnen von Figuren und Objekten: Bewohner, Gegner, Truhen, Geschosse, Aufsammelbares. */
 import { TS } from '../core/config.js';
-import { hash } from '../core/rng.js';
 import { game } from '../core/state.js';
+import { ARCHER_SWAPS, KNIGHT_SWAPS, SLIME_SWAPS } from './art/enemies.js';
+import { NPC_BODY, npcSwap } from './art/people.js';
 import { drawHeart, drawItemIcon } from './hero.js';
+import { OUTLINE, dirFromAngle, drawSprite, facingSprite } from './sprites.js';
 import { cx, view } from './view.js';
 import { dlg } from '../ui/dialog.js';
 
@@ -21,42 +23,24 @@ export function drawNPC(n) {
   cx.scale(s, s);
   const b = Math.sin(game.tm * 2 + n.x) * 0.5;
   cx.translate(0, b);
-  cx.fillStyle = n.col;
-  cx.beginPath();
-  cx.moveTo(-5, -3);
-  cx.lineTo(5, -3);
-  cx.lineTo(6.5, 6.5);
-  cx.lineTo(-6.5, 6.5);
-  cx.fill();
-  cx.fillStyle = 'rgba(255,255,255,.15)';
-  cx.fillRect(-5, -3, 3, 9);
-  cx.fillStyle = '#f0c49c';
-  cx.beginPath();
-  cx.arc(0, -7.5, 4.6, 0, 7);
-  cx.fill();
-  cx.fillStyle = n.hair;
-  cx.beginPath();
-  cx.arc(0, -9, 4.9, Math.PI * 0.9, Math.PI * 2.1);
-  cx.fill();
-  cx.fillStyle = '#1d2a3a';
-  cx.fillRect(-2.4, -7, 1.2, 1.6);
-  cx.fillRect(1.2, -7, 1.2, 1.6);
+  const sw = npcSwap(n);
+  drawSprite(NPC_BODY[n.id] || 'npc_plain', 0, 8, { swap: sw, swapKey: n.id });
   if (n.id === 'mavi') {
     cx.fillStyle = '#ffd24a';
     cx.beginPath();
-    cx.arc(0, -13, 1.8, 0, 7);
+    cx.arc(0, -15, 1.8, 0, 7);
     cx.fill();
   }
   if (n.id === 'ysolde') {
     cx.strokeStyle = '#8a5a32';
     cx.lineWidth = 1.5;
     cx.beginPath();
-    cx.moveTo(7, -6);
-    cx.lineTo(7, 7);
+    cx.moveTo(7, -8);
+    cx.lineTo(7, 8);
     cx.stroke();
     cx.fillStyle = '#ffd77a';
     cx.beginPath();
-    cx.arc(7, -7, 2, 0, 7);
+    cx.arc(7, -9, 2, 0, 7);
     cx.fill();
   }
   cx.restore();
@@ -134,6 +118,16 @@ export function drawChest(c) {
   cx.restore();
 }
 
+/** Region eines Gegners für Farbvarianten. */
+function regionOf(e) {
+  const id = game.world.id;
+  if (id !== 'over') return id;
+  if (e.x > 64 * TS && e.y > 50 * TS) return 'dune';
+  if (e.x > 64 * TS && e.y < 48 * TS) return 'tide';
+  if (e.y < 24 * TS && e.x > 38 * TS && e.x < 62 * TS) return 'ash';
+  return 'moss';
+}
+
 export function drawEnemy(e) {
   cx.save();
   cx.translate(e.x, e.y);
@@ -172,164 +166,53 @@ export function drawEnemy(e) {
     cx.fill();
   }
   const flash = e.fl > 0;
-  const col = (c) => (flash ? '#fff' : c);
+  const reg = regionOf(e);
+  const P = game.P;
+  const faceDir = dirFromAngle(
+    e.st === 'lunge' || e.st === 'wind' ? (e.la ?? e.dir) : Math.atan2(P.y - e.y, P.x - e.x),
+  );
   switch (e.t) {
     case 'slime': {
-      const sq = e.hop > 0 ? Math.sin(((0.45 - e.hop) / 0.45) * Math.PI) : 0,
-        sx = 1 + sq * 0.0 - Math.sin(a * 4) * 0.06,
-        sy = 1 + sq * 0.3 + Math.sin(a * 4) * 0.06;
-      cx.translate(0, -sq * 6);
-      cx.scale(sx, sy);
-      const c1 =
-        game.world.id === 'dune' || (game.world.id === 'over' && e.x > 64 * TS && e.y > 50 * TS)
-          ? '#e0a040'
-          : '#5ad06a';
-      const g = cx.createRadialGradient(-2, -3, 1, 0, 0, 8);
-      g.addColorStop(0, col('#d8ffd0'));
-      g.addColorStop(0.3, col(c1));
-      g.addColorStop(1, col('#2a7a3a'));
-      cx.fillStyle = g;
-      cx.beginPath();
-      cx.moveTo(-7, 5);
-      cx.quadraticCurveTo(-8, -7, 0, -7);
-      cx.quadraticCurveTo(8, -7, 7, 5);
-      cx.closePath();
-      cx.fill();
-      cx.fillStyle = '#132';
-      cx.fillRect(-3, -2, 1.6, 2.5);
-      cx.fillRect(1.4, -2, 1.6, 2.5);
+      const sq = e.hop > 0 ? Math.sin(((0.45 - e.hop) / 0.45) * Math.PI) : 0;
+      cx.translate(0, -Math.round(sq * 6));
+      const squash = e.hop > 0 ? sq < 0.25 : Math.floor(a * 2) % 2 === 1;
+      const sw = SLIME_SWAPS[reg];
+      drawSprite(squash ? 'slime_1' : 'slime_0', 0, 6, { flash, swap: sw, swapKey: sw && reg });
       break;
     }
     case 'bat': {
-      cx.translate(0, Math.sin(a * 6) * 2 - 4);
-      const w = Math.sin(a * 18) * 5;
-      cx.fillStyle = col('#4a3a6a');
-      cx.beginPath();
-      cx.moveTo(0, 0);
-      cx.lineTo(-9, -3 - w);
-      cx.lineTo(-6, 2);
-      cx.lineTo(-3, 1);
-      cx.moveTo(0, 0);
-      cx.lineTo(9, -3 - w);
-      cx.lineTo(6, 2);
-      cx.lineTo(3, 1);
-      cx.fill();
-      cx.fillStyle = col('#6a5a8a');
-      cx.beginPath();
-      cx.arc(0, 0, 3.5, 0, 7);
-      cx.fill();
-      cx.fillStyle = '#ff5a5a';
-      cx.fillRect(-1.8, -1, 1.2, 1.2);
-      cx.fillRect(0.6, -1, 1.2, 1.2);
+      cx.translate(0, Math.round(Math.sin(a * 6) * 2 - 4));
+      drawSprite(Math.floor(a * 12) % 2 ? 'bat_1' : 'bat_0', 0, 2, { flash });
       break;
     }
-    case 'knight': {
-      const b = Math.abs(Math.sin(a * 8));
-      cx.translate(0, -b);
-      cx.fillStyle = col('#5a6a8a');
-      cx.fillRect(-5, -2, 10, 8);
-      cx.fillStyle = col('#8a9ab8');
-      cx.beginPath();
-      cx.arc(0, -6, 5, 0, 7);
-      cx.fill();
-      cx.fillStyle = '#1a1a2a';
-      cx.fillRect(-3.5, -6.5, 7, 2);
-      cx.fillStyle = col('#d23c2a');
-      cx.beginPath();
-      cx.moveTo(0, -11);
-      cx.quadraticCurveTo(5, -13, 6, -8);
-      cx.lineTo(1, -9);
-      cx.fill();
-      cx.fillStyle = col('#3a4a6a');
-      cx.beginPath();
-      cx.roundRect(-9, -3, 5, 8, 2);
-      cx.fill();
-      cx.fillStyle = '#e8c66a';
-      cx.fillRect(-7.5, 0, 2, 2);
-      cx.fillStyle = '#ccd';
-      cx.fillRect(5, -6, 1.5, 10);
-      break;
-    }
+    case 'knight':
     case 'archer': {
-      cx.fillStyle = col('#3a5a3a');
-      cx.beginPath();
-      cx.moveTo(-5, -3);
-      cx.lineTo(5, -3);
-      cx.lineTo(6, 6);
-      cx.lineTo(-6, 6);
-      cx.fill();
-      cx.fillStyle = col('#2a4a2a');
-      cx.beginPath();
-      cx.arc(0, -6.5, 5, 0, 7);
-      cx.fill();
-      cx.fillStyle = '#e8c0a0';
-      cx.beginPath();
-      cx.arc(0, -5.5, 3, 0, 7);
-      cx.fill();
-      cx.fillStyle = '#ff5a5a';
-      cx.fillRect(-1.8, -6, 1.2, 1.2);
-      cx.fillRect(0.8, -6, 1.2, 1.2);
-      cx.strokeStyle = '#c4733a';
-      cx.lineWidth = 1.5;
-      cx.beginPath();
-      cx.arc(4, 0, 6, -1.3, 1.3);
-      cx.stroke();
+      const moving = e.st !== 'wind';
+      const spr = facingSprite(e.t, faceDir, moving ? Math.floor(a * 6) : null);
+      const sw = (e.t === 'knight' ? KNIGHT_SWAPS : ARCHER_SWAPS)[reg];
+      if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 60)), 0);
+      drawSprite(spr.name, 0, 8, { flip: spr.flip, flash, swap: sw, swapKey: sw && reg });
       break;
     }
     case 'scorp': {
-      const c1 = col('#c4502a');
-      cx.fillStyle = c1;
-      cx.beginPath();
-      cx.ellipse(0, 1, 6, 4.5, 0, 0, 7);
-      cx.fill();
-      cx.strokeStyle = c1;
-      cx.lineWidth = 2;
-      cx.beginPath();
-      cx.moveTo(0, -2);
-      cx.quadraticCurveTo(0, -10, 5, -9 + Math.sin(a * 6));
-      cx.stroke();
-      cx.fillStyle = '#ffd24a';
-      cx.beginPath();
-      cx.arc(5, -9 + Math.sin(a * 6), 1.6, 0, 7);
-      cx.fill();
-      cx.fillStyle = c1;
-      cx.beginPath();
-      cx.arc(-7, 3, 2.4, 0, 7);
-      cx.arc(7, 3, 2.4, 0, 7);
-      cx.fill();
-      cx.fillStyle = '#111';
-      cx.fillRect(-2.5, 0, 1.3, 1.3);
-      cx.fillRect(1.2, 0, 1.3, 1.3);
+      drawSprite(Math.floor(a * 6) % 2 ? 'scorp_1' : 'scorp_0', 0, 6, { flash });
       break;
     }
     case 'golem': {
-      const sh = e.st === 'wind' ? Math.sin(a * 60) * 1.5 : 0;
+      const sh = e.st === 'wind' ? Math.round(Math.sin(a * 60) * 1.5) : 0;
       cx.translate(sh, 0);
-      cx.fillStyle = col('#5a6a50');
-      cx.beginPath();
-      cx.roundRect(-13, -14, 26, 26, 8);
-      cx.fill();
-      cx.fillStyle = col('#7fa86a');
-      for (let k = 0; k < 6; k++) {
-        cx.beginPath();
-        cx.arc(-10 + hash(k, 2) * 20, -14 + hash(2, k) * 10, 3 + hash(k, k) * 3, 0, 7);
-        cx.fill();
-      }
-      cx.fillStyle = col('#46553f');
-      cx.beginPath();
-      cx.roundRect(-19, -6, 7, 14, 3);
-      cx.roundRect(12, -6, 7, 14, 3);
-      cx.fill();
-      cx.fillStyle = e.st === 'stun' ? '#888' : '#ffe24a';
-      cx.beginPath();
-      cx.arc(-5, -4, 2.2, 0, 7);
-      cx.arc(5, -4, 2.2, 0, 7);
-      cx.fill();
-      if (e.st === 'stun') {
+      const walk = e.st === 'walk' || e.st === 'charge';
+      const stun = e.st === 'stun';
+      drawSprite(walk && Math.floor(a * 5) % 2 ? 'golem_1' : 'golem_0', 0, 12, {
+        flash,
+        swap: stun ? { y: '#777777', Y: '#555555' } : undefined,
+        swapKey: stun ? 'stun' : '',
+      });
+      if (stun) {
         cx.fillStyle = '#fff';
         for (let k = 0; k < 3; k++) {
           const aa = a * 5 + k * 2.1;
-          cx.fillRect(Math.cos(aa) * 10 - 1, -18 + Math.sin(aa) * 3, 2, 2);
+          cx.fillRect(Math.cos(aa) * 10 - 1, -14 + Math.sin(aa) * 3, 2, 2);
         }
       }
       break;
@@ -343,40 +226,13 @@ export function drawEnemy(e) {
         break;
       }
       const rise = e.st === 'rise' ? (0.5 - e.tt) / 0.5 : 1;
+      cx.save();
       cx.beginPath();
       cx.rect(-20, -40, 40, 46);
       cx.clip();
-      cx.translate(0, (1 - rise) * 30);
-      cx.fillStyle = col('#b0703a');
-      cx.beginPath();
-      cx.ellipse(0, 0, 10, 14, 0, 0, 7);
-      cx.fill();
-      for (let k = 0; k < 4; k++) {
-        cx.fillStyle = col(k % 2 ? '#c4844a' : '#9a5a2a');
-        cx.fillRect(-9, -8 + k * 5, 18, 2);
-      }
-      cx.fillStyle = col('#d8945a');
-      cx.beginPath();
-      cx.arc(0, -14, 9, 0, 7);
-      cx.fill();
-      cx.fillStyle = '#2a0a0a';
-      cx.beginPath();
-      cx.ellipse(0, -11, 5, 3 + Math.sin(a * 8), 0, 0, 7);
-      cx.fill();
-      cx.fillStyle = '#fff';
-      cx.beginPath();
-      cx.moveTo(-4, -13);
-      cx.lineTo(-3, -10);
-      cx.lineTo(-2, -13);
-      cx.moveTo(4, -13);
-      cx.lineTo(3, -10);
-      cx.lineTo(2, -13);
-      cx.fill();
-      cx.fillStyle = '#ffe24a';
-      cx.beginPath();
-      cx.arc(-4, -18, 1.8, 0, 7);
-      cx.arc(4, -18, 1.8, 0, 7);
-      cx.fill();
+      cx.translate(0, Math.round((1 - rise) * 30));
+      drawSprite('wyrm', 0, 6, { flash });
+      cx.restore();
       cx.fillStyle = 'rgba(120,80,30,.45)';
       cx.beginPath();
       cx.ellipse(0, 6, 14, 4, 0, 0, 7);
@@ -384,64 +240,43 @@ export function drawEnemy(e) {
       break;
     }
     case 'hydra': {
-      cx.fillStyle = col('#2f6f8a');
-      cx.beginPath();
-      cx.ellipse(0, 6, 18, 9, 0, 0, 7);
-      cx.fill();
+      drawSprite('hydra_body', 0, 10, { flash });
       [-14, 0, 14].forEach((hx, i) => {
         const yy = -14 + Math.sin(a * 3 + i) * 3;
-        cx.strokeStyle = col('#3f8faa');
-        cx.lineWidth = 5;
-        cx.beginPath();
-        cx.moveTo(hx * 0.5, 2);
-        cx.quadraticCurveTo(hx, -4, hx, yy);
-        cx.stroke();
-        cx.fillStyle = col('#4fafc8');
-        cx.beginPath();
-        cx.ellipse(hx, yy, 5, 4, 0, 0, 7);
-        cx.fill();
-        cx.fillStyle = '#ff4a5a';
-        cx.fillRect(hx - 3, yy - 2, 1.5, 1.5);
-        cx.fillRect(hx + 1.5, yy - 2, 1.5, 1.5);
+        for (const [w, c] of [
+          [7, OUTLINE],
+          [5, flash ? '#fff' : '#3f8faa'],
+        ]) {
+          cx.strokeStyle = c;
+          cx.lineWidth = w;
+          cx.beginPath();
+          cx.moveTo(hx * 0.5, 6);
+          cx.quadraticCurveTo(hx, -2, hx, yy + 3);
+          cx.stroke();
+        }
+        drawSprite('hydra_head', hx, yy, { flash });
       });
       cx.fillStyle = 'rgba(200,240,255,.5)';
       cx.beginPath();
-      cx.ellipse(0, 13, 22, 3, 0, 0, 7);
+      cx.ellipse(0, 15, 22, 3, 0, 0, 7);
       cx.fill();
       break;
     }
     case 'dimmer': {
-      const fl = Math.sin(a * 3) * 2;
-      cx.translate(0, fl - 6);
-      const g = cx.createRadialGradient(0, 0, 2, 0, 0, 18);
+      cx.translate(0, Math.round(Math.sin(a * 3) * 2) - 6);
+      const g = cx.createRadialGradient(0, 0, 2, 0, 0, 20);
       g.addColorStop(0, 'rgba(80,40,120,.6)');
       g.addColorStop(1, 'rgba(80,40,120,0)');
       cx.fillStyle = g;
       cx.beginPath();
-      cx.arc(0, 0, 18, 0, 7);
+      cx.arc(0, 0, 20, 0, 7);
       cx.fill();
-      cx.fillStyle = col('#1a1222');
-      cx.beginPath();
-      cx.moveTo(-10, 10);
-      cx.quadraticCurveTo(-12, -6, 0, -14);
-      cx.quadraticCurveTo(12, -6, 10, 10);
-      for (let k = 0; k < 5; k++)
-        cx.lineTo(10 - k * 5, 10 + (k % 2 ? 4 : 0) + Math.sin(a * 6 + k) * 1.5);
-      cx.fill();
-      cx.fillStyle = col('#e8e0f0');
-      cx.beginPath();
-      cx.ellipse(0, -5, 5, 6, 0, 0, 7);
-      cx.fill();
-      cx.fillStyle = '#b06aff';
-      cx.beginPath();
-      cx.ellipse(-2, -5, 1.3, 2, 0, 0, 7);
-      cx.ellipse(2, -5, 1.3, 2, 0, 0, 7);
-      cx.fill();
+      drawSprite(Math.floor(a * 4) % 2 ? 'dimmer_1' : 'dimmer_0', 0, 8, { flash });
       if (e.shield) {
         cx.strokeStyle = `rgba(176,106,255,${0.5 + Math.sin(a * 8) * 0.3})`;
         cx.lineWidth = 1.5;
         cx.beginPath();
-        cx.arc(0, -2, 15, 0, 7);
+        cx.arc(0, -2, 17, 0, 7);
         cx.stroke();
       }
       break;

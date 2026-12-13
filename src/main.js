@@ -6,6 +6,7 @@
  */
 import { musicTick } from './audio/audio.js';
 import { game } from './core/state.js';
+import { defineArt } from './render/art/index.js';
 import { enterWorld } from './game/flow.js';
 import { genDungeonFull } from './game/rooms.js';
 import { update } from './game/update.js';
@@ -55,6 +56,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+defineArt();
 resize();
 title();
 requestAnimationFrame(frame);

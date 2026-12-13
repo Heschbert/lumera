@@ -1,0 +1,294 @@
+/** Pixel-Art der normalen Gegner. Farbvarianten pro Region über Paletten-Tausch. */
+import { defineSprite } from '../sprites.js';
+import { withRows, withTail } from './util.js';
+
+const SLIME_PAL = {
+  g: '#5ad06a',
+  G: '#2a8a44',
+  d: '#1d5e34',
+  l: '#a8f0a0',
+  w: '#ffffff',
+  e: '#10201a',
+};
+/** Farbvarianten für Schleime je Region. */
+export const SLIME_SWAPS = {
+  moss: null,
+  dune: { g: '#f0b048', G: '#b8742a', d: '#7a4a1a', l: '#ffe2a0' },
+  tide: { g: '#58b8f0', G: '#2a74b8', d: '#1a4a7a', l: '#b8e8ff' },
+  ash: { g: '#b070e0', G: '#6e3aa8', d: '#40206a', l: '#e2c0ff' },
+};
+
+const SLIME = [
+  '.....gggg.....',
+  '...gglwggg....',
+  '..glwwlgggg...',
+  '.glllgggggGg..',
+  '.glggggggggGg.',
+  'ggggeggggeggGg',
+  'gggeewgggewgGg',
+  'ggggeggggeggGG',
+  'GgggggggggggGG',
+  'GGgggggggggGGd',
+  '.dGGGGGGGGGGd.',
+  '..dddddddddd..',
+];
+const SLIME_SQUASH = [
+  '..............',
+  '..............',
+  '.....ggggg....',
+  '...gglwwgggg..',
+  '.gglwllgggggG.',
+  'ggllgeggggegGg',
+  'gggeewgggewgGG',
+  'ggggeggggeggGG',
+  'GgggggggggggGG',
+  'GGgggggggggGGd',
+  'dGGGGGGGGGGGGd',
+  '.dddddddddddd.',
+];
+
+const BAT_PAL = { b: '#3a2a52', B: '#6a54a0', w: '#5a3a7a', W: '#8a64c0', r: '#ff3a4a' };
+const BAT_UP = [
+  'w..............w',
+  'ww............ww',
+  'wWw...b..b...wWw',
+  '.wWw..bbbb..wWw.',
+  '..wWwbrbbrbwWw..',
+  '...wwbbBBbbww...',
+  '.....bbbbbb.....',
+  '......b..b......',
+];
+const BAT_DOWN = [
+  '................',
+  '................',
+  '......b..b......',
+  '......bbbb......',
+  '..wwwbrbbrbwww..',
+  '.wWWwbbBBbbwWWw.',
+  'wWw.wbbbbbbw.wWw',
+  'w....w....w....w',
+];
+
+const KNIGHT_PAL = {
+  a: '#9aa6c4',
+  A: '#5a6684',
+  L: '#e6ecf8',
+  v: '#141020',
+  r: '#d23c2a',
+  R: '#8a2016',
+  b: '#5a3a24',
+  y: '#ffd24a',
+  f: '#2a2a3a',
+  S: '#3a4a7a',
+  Z: '#6a7ab0',
+};
+/** Rüstungsfarben je Region (Ritter). */
+export const KNIGHT_SWAPS = {
+  moss: null,
+  dune: { a: '#c8a070', A: '#8a6440', L: '#f4dcb0', r: '#2a8a8a', R: '#16585a' },
+  tide: { a: '#8ab8c8', A: '#4a7a8a', L: '#d8f0f8', r: '#e0b040', R: '#9a7018' },
+  ash: { a: '#6a6070', A: '#3a3440', L: '#a89cb0', r: '#ff5a2a', R: '#a02a10' },
+};
+const KNIGHT_DOWN = [
+  '.......rr.......',
+  '......rRRr......',
+  '.....aaaaaa.....',
+  '....aLLaaaaA....',
+  '...aLaaaaaaaA...',
+  '...aaaaaaaaaA...',
+  '...aAvvvvvvAA...',
+  '...aaavaavaaA...',
+  '....AaaaaaaA....',
+  '...rrAAAAAArr...',
+  '.SSRaLaaaaaaRr..',
+  'SZZSaLaaaaaaaA..',
+  'SZySaaaaaaaaaA..',
+  'SZZSbbbbybbbAA..',
+  '.SS.aaaaaaaaa...',
+  '...AaaaaaaaaA...',
+  '....aaa..aaa....',
+  '....AAA..AAA....',
+  '....fff..fff....',
+];
+const KNIGHT_UP = [
+  '.......rr.......',
+  '......rRRr......',
+  '.....aaaaaa.....',
+  '....aLaaaaaA....',
+  '...aLaaaaaaaA...',
+  '...aaaaaaaaaA...',
+  '...aaaaaaaaaA...',
+  '...aaaaaaaaaA...',
+  '....AAAAAAAA....',
+  '...rrRRRRRRrr...',
+  '..rRrrrrrrrRrA..',
+  '..ArrrrrrrrrRA..',
+  '..ArrrrrrrrRRA..',
+  '..AARRRRRRRRAA..',
+  '....rrrrrrRR....',
+  '...ARRRRRRRRA...',
+  '....aaa..aaa....',
+  '....AAA..AAA....',
+  '....fff..fff....',
+];
+const KNIGHT_SIDE = [
+  '......rr........',
+  '.....rRRr.......',
+  '.....aaaaaa.....',
+  '....aLLaaaaA....',
+  '...aLaaaaaaaA...',
+  '...aaaaaaaaaA...',
+  '...aaaaaaavvv...',
+  '...Aaaaaaaaav...',
+  '....AAaaaaaA....',
+  '....rAAAAAA.....',
+  '...rRaaaaLaZ....',
+  '..rRRaaaaLZZZ...',
+  '..rRRaaaaaZyZ...',
+  '..rRRbbbbbZZZ...',
+  '...RRaaaaaaZ....',
+  '.....AaaaaA.....',
+  '.....aa..aa.....',
+  '.....AA..AA.....',
+  '.....ff..fff....',
+];
+const K_STEP_A = ['....aaa..aaa....', '....AAA..aaa....', '.........fff....'];
+const K_STEP_B = ['....aaa..aaa....', '....aaa..AAA....', '....fff.........'];
+const K_SIDE_A = ['....aa...aa.....', '....AA...AA.....', '...ff.....fff...'];
+const K_SIDE_B = ['......aa.aa.....', '......AA.AA.....', '......fffff.....'];
+
+const ARCHER_PAL = {
+  c: '#3f7a3a',
+  C: '#24502a',
+  l: '#6aa85a',
+  s: '#e8c0a0',
+  S: '#c4967a',
+  e: '#ff5a4a',
+  b: '#c4733a',
+  B: '#8a4a20',
+  q: '#ddd6c8',
+  t: '#5a3a24',
+  f: '#2a2018',
+};
+/** Umhangfarben je Region (Bogenschützen). */
+export const ARCHER_SWAPS = {
+  moss: null,
+  dune: { c: '#b87a3a', C: '#7a4a1e', l: '#e0a860' },
+  tide: { c: '#3a6aa0', C: '#20406a', l: '#6a9ad0' },
+  ash: { c: '#5a3a6a', C: '#341e40', l: '#8a64a0' },
+};
+const ARCHER_DOWN = [
+  '................',
+  '......cccc......',
+  '.....clcccC.....',
+  '....clccccCC....',
+  '....cCCCCCCC....',
+  '....CsSssSsC....',
+  '....CsesseSC....',
+  '....CCssssCC....',
+  '...cCCCCCCCCc...',
+  '..bcclccccCCcb..',
+  '.b.cclcccccCc.b.',
+  '.b.sccccccccs.b.',
+  '.b.CtttttttCC.b.',
+  '..bcclcccccCcb..',
+  '...ccccccccCC...',
+  '...CCcccccCCC...',
+  '....ttt..ttt....',
+  '....fff..fff....',
+];
+const ARCHER_UP = [
+  '................',
+  '......cccc......',
+  '.....clcccC.....',
+  '....clccccCC....',
+  '....ccccccCC....',
+  '....ccccccCC....',
+  '....CccccccC....',
+  '....CCccccCC....',
+  '...cCCbBBbCCc...',
+  '..cclbqqqbCCc...',
+  '..cclBqqqBcCc...',
+  '..sclcBqBcCCs...',
+  '..CCtttttttCC...',
+  '...cclccccCc....',
+  '...ccccccccCC...',
+  '...CCcccccCCC...',
+  '....ttt..ttt....',
+  '....fff..fff....',
+];
+const ARCHER_SIDE = [
+  '................',
+  '......cccc......',
+  '.....clcccC.....',
+  '....clcccccC....',
+  '....cccccCCC....',
+  '....ccccSsss....',
+  '....cccCSses....',
+  '....CCCCssss....',
+  '....cCCCCCC.b...',
+  '...cclccccsb....',
+  '...cclcccc.qb...',
+  '...cclcccc.q.b..',
+  '...CCtttttsqb...',
+  '...cclcccc.b....',
+  '....ccccccb.....',
+  '....CCccCC......',
+  '.....tt.tt......',
+  '.....ff.fff.....',
+];
+const A_STEP_A = ['....ttt..ttt....', '....fff..ttt....'];
+const A_STEP_B = ['....ttt..ttt....', '....ttt..fff....'];
+
+const SCORP_PAL = { c: '#c4502a', C: '#8a2a16', l: '#f08a5a', y: '#ffd24a', e: '#111111' };
+const SCORP = [
+  '.......CcC......',
+  '......Cc.cC.....',
+  '.....Cc...yy....',
+  '.....Cc...yy....',
+  '......Cc........',
+  '.cc....cC....cc.',
+  'clcc..CccC..cclc',
+  'cc.cCccllccCc.cc',
+  '.c..ccclcccc..c.',
+  '.c.CcceccecC..c.',
+  '...cccccccccc...',
+  '.C.CcllccllcC.C.',
+  'C..CCccccccCC..C',
+  '...C.CCccCC.C...',
+  '..C...C..C...C..',
+  '................',
+];
+const SCORP_B = withRows(SCORP, 11, [
+  'C..CcllccllcC..C',
+  '.C.CCccccccCC.C.',
+  '..C.CCccccCC.C..',
+  '...C..C..C..C...',
+]);
+
+export function defineEnemies() {
+  defineSprite('slime_0', SLIME, SLIME_PAL);
+  defineSprite('slime_1', SLIME_SQUASH, SLIME_PAL);
+  defineSprite('bat_0', BAT_UP, BAT_PAL, { ay: 6 });
+  defineSprite('bat_1', BAT_DOWN, BAT_PAL, { ay: 6 });
+  const k = (n, r) => defineSprite(n, r, KNIGHT_PAL);
+  k('knight_down_0', KNIGHT_DOWN);
+  k('knight_down_1', withTail(KNIGHT_DOWN, K_STEP_A));
+  k('knight_down_2', withTail(KNIGHT_DOWN, K_STEP_B));
+  k('knight_up_0', KNIGHT_UP);
+  k('knight_up_1', withTail(KNIGHT_UP, K_STEP_A));
+  k('knight_up_2', withTail(KNIGHT_UP, K_STEP_B));
+  k('knight_side_0', KNIGHT_SIDE);
+  k('knight_side_1', withTail(KNIGHT_SIDE, K_SIDE_A));
+  k('knight_side_2', withTail(KNIGHT_SIDE, K_SIDE_B));
+  const a = (n, r) => defineSprite(n, r, ARCHER_PAL);
+  a('archer_down_0', ARCHER_DOWN);
+  a('archer_down_1', withTail(ARCHER_DOWN, A_STEP_A));
+  a('archer_down_2', withTail(ARCHER_DOWN, A_STEP_B));
+  a('archer_up_0', ARCHER_UP);
+  a('archer_up_1', withTail(ARCHER_UP, A_STEP_A));
+  a('archer_up_2', withTail(ARCHER_UP, A_STEP_B));
+  a('archer_side_0', ARCHER_SIDE);
+  defineSprite('scorp_0', SCORP, SCORP_PAL, { ay: 13 });
+  defineSprite('scorp_1', SCORP_B, SCORP_PAL, { ay: 13 });
+}
