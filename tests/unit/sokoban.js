@@ -48,6 +48,8 @@ export function solvePlates(m, entries, opts = {}) {
     return seen;
   };
   const enter = entries.map(([x, y]) => y * W + x);
+  // Wie im Spiel: vor einer Tür darf kein Block landen.
+  const noBlock = new Set(enter);
   const key = (b, f, r) =>
     [...b].sort((a, c) => a - c).join(',') + '|' + [...f].sort().join(',') + '|' + Math.min(...r);
   const q = [{ b: new Set(blocks0), f: new Set(), r: flood(enter, new Set(blocks0), new Set()) }];
@@ -70,7 +72,7 @@ export function solvePlates(m, entries, opts = {}) {
           ty = by + dy,
           ti = ty * W + tx,
           tc = ch(tx, ty);
-        if (b.has(ti)) continue;
+        if (b.has(ti) || noBlock.has(ti)) continue;
         const nb = new Set(b);
         nb.delete(bi);
         let nf = f;

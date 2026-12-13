@@ -17,6 +17,7 @@ import { say } from '../ui/dialog.js';
 import {
   BKD,
   BLK,
+  EX,
   BU,
   CRY,
   CRYON,
@@ -102,10 +103,11 @@ export function checkPuzzle(tx, ty) {
 }
 
 /** Setzt verschobene Blöcke eines ungelösten Raums an ihren Platz zurück. */
-export function resetBlocks(k) {
+export function resetBlocks(k, force = false) {
   const w = game.world;
-  if (!w.blocks || !w.def || !w.def.rooms[k] || w.def.rooms[k].pz !== 'plates') return;
-  if (game.S.cleared[w.id + ':' + k + ':pz']) return;
+  if (!w.blocks || !w.def || !w.def.rooms[k]) return;
+  if (!force && w.def.rooms[k].pz !== 'plates') return;
+  if (!force && game.S.cleared[w.id + ':' + k + ':pz']) return;
   const orig = w.blocks.filter((b) => b.k === k);
   if (!orig.length) return;
   roomTiles(k, (x, y, t) => {
@@ -171,8 +173,28 @@ export function cutAt(tx, ty) {
 
 // ---------- Schiebeblöcke ----------
 
+/** Liegt die Kachel auf oder direkt vor einer Tür / dem Ausgang? Dort darf kein Block hin. */
+const nearDoor = (x, y) => {
+  const w = game.world;
+  if (!w.def) return false;
+  for (const [dx, dy] of [
+    [0, 0],
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ]) {
+    const ax = x + dx,
+      ay = y + dy;
+    if (tAt(ax, ay) === EX) return true;
+    if (w.doors && w.doors.some((d) => d.tiles.some(([a, b]) => a === ax && b === ay))) return true;
+  }
+  return false;
+};
+
 const pushFree = (x, y) => {
   const t = tAt(x, y);
+  if (nearDoor(x, y)) return false;
   if (t < 0 || t === PIT) return t === PIT;
   if (SOLID.has(t) || t !== groundAt(x, y)) return false;
   if (game.world.chests.some((c) => Math.floor(c.x) === x && Math.floor(c.y) === y)) return false;

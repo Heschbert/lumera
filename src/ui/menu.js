@@ -10,6 +10,7 @@ import { BUTTON_SIZES, DIFFICULTIES, saveSettings, settings } from '../core/sett
 import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
 import { TALENTS, learnTalent, nextUpgrade } from '../game/progress.js';
+import { restartRoom } from '../game/rooms.js';
 import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
@@ -122,6 +123,23 @@ function journeyPanel() {
         el('b', {}, '★ Lumera leuchtet wieder. Die Geschichte ist geschafft!'),
         el('small', {}, 'Du kannst weiter frei erkunden und alles sammeln.'),
       );
+  const stuck =
+    game.world && game.world.def && game.room && !game.boss
+      ? el(
+          'div',
+          { class: 'nowbox' },
+          el('small', {}, 'Festgesteckt? Steine falsch geschoben oder kein Weg mehr raus?'),
+          el(
+            'button',
+            {
+              onclick: () => {
+                if (restartRoom()) onClose();
+              },
+            },
+            'Raum neu starten',
+          ),
+        )
+      : null;
   const chapters = CHAPTERS.map((name, i) => {
     const steps = mp.steps.filter((st) => st.ch === i);
     const state = i < mp.ch ? 'done' : i === mp.ch ? 'cur' : 'lock';
@@ -158,6 +176,7 @@ function journeyPanel() {
     el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, `${a} / ${b}${extra}`));
   return [
     now,
+    stuck,
     el(
       'div',
       { class: 'progress' },
@@ -373,7 +392,7 @@ function show(tab) {
     talents: talentsPanel,
     options: optionsPanel,
   }[tab];
-  panel.replaceChildren(...build());
+  panel.replaceChildren(...build().filter(Boolean));
 }
 
 /**

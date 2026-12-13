@@ -30,6 +30,7 @@ export function updRoom(force) {
   if (!def) return;
   const prev = game.room;
   game.room = { x: rx, y: ry, k, def };
+  game.roomIn = { x: game.P.x, y: game.P.y, k };
   game.S.visited[game.world.id + ':' + k] = 1;
   if (prev) resetBlocks(prev.k);
   resetBlocks(k);
@@ -241,4 +242,30 @@ export function repairLostHearts(S = game.S, over = game.over) {
   S.max = min;
   S.hp = S.max;
   return n;
+}
+
+/**
+ * Notausgang, falls man sich festgeschoben hat: setzt die Blöcke des Raums
+ * zurück und stellt Lio an die Stelle, an der er den Raum betreten hat.
+ * @returns {boolean} ob ein Raum neu gestartet wurde
+ */
+export function restartRoom() {
+  if (!game.world.def || !game.room || game.boss) return false;
+  const k = game.room.k;
+  resetBlocks(k, true);
+  const at = game.roomIn && game.roomIn.k === k ? game.roomIn : null;
+  if (at) {
+    game.P.x = at.x;
+    game.P.y = at.y;
+  }
+  game.P.carry = 0;
+  game.P.pushFail = 0;
+  if (game.shutTiles) {
+    game.shutTiles.forEach(([x, y]) => setTile(game.world, x, y, FO));
+    game.shutTiles = null;
+  }
+  updRoom(true);
+  burst(game.P.x, game.P.y, '#bfe8ff', 18, 60);
+  sfx.secret();
+  return true;
 }
