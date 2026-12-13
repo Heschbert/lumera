@@ -3,11 +3,17 @@ import { CH, RES, TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { drawGround, drawLandmark, drawObj } from './tileart.js';
 import { cx } from './view.js';
-import { EN, EX, FO, SOLID, WA } from '../world/tiles.js';
+import { EN, EX, FO, SOLID, VOR, WA } from '../world/tiles.js';
 
 function groundOf(w, x, y) {
   const t = w.t[y * w.w + x];
-  return t === WA ? WA : SOLID.has(t) || t === EN || t === EX ? (w.pal ? FO : w.g[y * w.w + x]) : t;
+  return t === WA
+    ? WA
+    : SOLID.has(t) || t === EN || t === EX || t === VOR
+      ? w.pal
+        ? FO
+        : w.g[y * w.w + x]
+      : t;
 }
 
 function chunkDraw(w, ci, cj, clip) {

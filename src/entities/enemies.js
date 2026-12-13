@@ -34,6 +34,9 @@ export const ED = {
     reg: 'ruin',
   },
   stormwyrm: { hp: 16, sp: 85, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Sturmwurm Vael' },
+  // Steinzeit
+  saber: { hp: 3, sp: 44, dmg: 2, r: 6, ai: 'scorp' },
+  mammoth: { hp: 16, sp: 32, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Mammut Grollzahn' },
 };
 
 /** Lebenskraft der Bosse je Schwierigkeit (Entspannt: weniger). */
@@ -78,17 +81,16 @@ export function mkEnemy(t, x, y) {
 
 /** Das Heimatdorf ist sicher: Gegner auf der Oberwelt betreten es nicht. */
 export const SAFE_VILLAGE = { x0: 26, y0: 48, x1: 62, y1: 74 };
-export const inVillage = (x, y) =>
-  x >= SAFE_VILLAGE.x0 * TS &&
-  x < SAFE_VILLAGE.x1 * TS &&
-  y >= SAFE_VILLAGE.y0 * TS &&
-  y < SAFE_VILLAGE.y1 * TS;
+export const inSafe = (S, x, y) =>
+  !!S && x >= S.x0 * TS && x < S.x1 * TS && y >= S.y0 * TS && y < S.y1 * TS;
+/** Liegt der Punkt im sicheren Dorf der aktuellen Oberwelt? */
+export const inVillage = (x, y) => inSafe(game.world && game.world.safe, x, y);
 
 export function updEnemy(e, dt) {
   const ox = e.x,
     oy = e.y;
   updEnemyInner(e, dt);
-  if (game.world.id !== 'over' || e.boss || !inVillage(e.x, e.y)) return;
+  if (!game.world.safe || e.boss || !inVillage(e.x, e.y)) return;
   if (!inVillage(ox, oy)) {
     // an der Dorfgrenze umkehren
     e.x = ox;
@@ -96,7 +98,7 @@ export function updEnemy(e, dt) {
     e.dir = (e.dir || 0) + Math.PI;
   } else {
     // irgendwie hineingeraten (Rückstoß o. Ä.): sanft hinaus zum nächsten Rand
-    const S = SAFE_VILLAGE;
+    const S = game.world.safe;
     const d = [
       [e.x - S.x0 * TS, -1, 0],
       [S.x1 * TS - e.x, 1, 0],
@@ -113,7 +115,7 @@ function updEnemyInner(e, dt) {
   e.inv = Math.max(0, e.inv - dt);
   e.fl = Math.max(0, e.fl - dt);
   e.sq = Math.max(0, (e.sq || 0) - dt * 5);
-  if (game.world.id === 'over' && Math.hypot(e.x - game.P.x, e.y - game.P.y) > VW) return;
+  if (game.world.ow && Math.hypot(e.x - game.P.x, e.y - game.P.y) > VW) return;
   if (e.boss) bossHelp(e, dt);
   if (e.stun > 0) {
     e.stun -= dt;
@@ -540,8 +542,26 @@ function updEnemyInner(e, dt) {
  * Arten: 'spike' (Eisdorn), 'icicle' (Eiszapfen), 'bolt' (Blitz).
  */
 export function hazard(x, y, k, warn, o = {}) {
-  game.shots.push({ x, y, vx: 0, vy: 0, k, warn, wmax: warn, life: 0.35, area: 10, dmg: 1, ...o });
+  const rock = !!(game.boss && game.boss.t === 'mammoth');
+  game.shots.push({
+    x,
+    y,
+    vx: 0,
+    vy: 0,
+    k,
+    warn,
+    wmax: warn,
+    life: 0.35,
+    area: 10,
+    dmg: 1,
+    rock,
+    ...o,
+  });
 }
+
+/** Farben der Frost-Angriffe; das Mammut wirft stattdessen Steine und Staub. */
+const ic = (e) => (e.t === 'mammoth' ? '#c89a60' : '#bfe6ff');
+const dust = (e) => (e.t === 'mammoth' ? '#d8c8a8' : '#d8f4ff');
 
 /** Wird aufgerufen, wenn die Warnzeit einer Bodengefahr endet. */
 export function strike(s) {
@@ -619,8 +639,13 @@ const BOSS_AI = {
     const p2 = e.hp <= e.max / 2;
     if (p2 && !e.rage) {
       e.rage = 1;
-      floatTxt(e.x, e.y - 26, 'Der Koloss tobt!', '#bfe6ff');
-      burst(e.x, e.y, '#d8f4ff', 24, 100);
+      floatTxt(
+        e.x,
+        e.y - 26,
+        e.t === 'mammoth' ? 'Das Mammut trompetet!' : 'Der Koloss tobt!',
+        ic(e),
+      );
+      burst(e.x, e.y, dust(e), 24, 100);
     }
     switch (e.st) {
       case 'idle':
@@ -641,7 +666,7 @@ const BOSS_AI = {
         if (e.mv === 'slam') {
           game.shake = 0.3;
           sfx.door();
-          burst(e.x, e.y + 10, '#d8f4ff', 14, 80);
+          burst(e.x, e.y + 10, dust(e), 14, 80);
           const arms = p2 ? [-0.35, 0, 0.35] : [0];
           for (const da of arms)
             for (let i = 1; i <= 8; i++)
@@ -676,13 +701,13 @@ const BOSS_AI = {
       }
       case 'charge': {
         const r = move(e, Math.cos(e.dir) * 180 * dt, Math.sin(e.dir) * 180 * dt);
-        if (Math.random() < 0.5) burst(e.x, e.y + 10, '#d8f4ff', 1, 30, 0.4);
+        if (Math.random() < 0.5) burst(e.x, e.y + 10, dust(e), 1, 30, 0.4);
         if (r.hitX || r.hitY || e.tt <= 0) {
           e.st = 'stun';
           e.tt = r.hitX || r.hitY ? 2.8 : 1.4;
           game.shake = 0.35;
           sfx.door();
-          ring(e, 8, 85, '#bfe6ff');
+          ring(e, 8, 85, ic(e));
           for (let i = 0; i < 3; i++) {
             const [hx, hy] = roomPoint();
             hazard(hx, hy, 'icicle', 0.7 + i * 0.25);
@@ -706,7 +731,7 @@ const BOSS_AI = {
               k: 'orb',
               life: 2,
               dmg: 1,
-              col: '#bfe6ff',
+              col: ic(e),
             });
           }
         }

@@ -133,6 +133,21 @@ veränderliche Daten gehören in `game` oder `view`.
   Leuchtfeuer-Schnellreise. Sichtbarkeit und Ort der Bewohner werden aus dem Spielstand
   abgeleitet (`syncNpcs`, `visibleNpcs`).
 
+## Epochen und Zeitstrudel
+
+- `world/epochs.js` listet die Epochen (`EPOCHS`: Name, Ort, Generator). Lumera ist das
+  Mittelalter (`over`), dazu kommt die Steinzeit (`stone`, `world/stone.js`, 60 × 46).
+- `game.home` ist immer Lumera, `game.over` die Oberwelt der aktuellen Epoche, `game.epw`
+  der Zwischenspeicher der übrigen. Oberwelten tragen `ow: true`, `safe` (sicherer Bereich
+  ohne Gegner), `home` (Ziel der Heimreise), `vortex` und optional `song`. Allgemeine
+  Prüfungen nutzen `w.ow`, Lumera-Eigenes weiter `w.id === 'over'`.
+- Der Zeitstrudel ist die Kachel `VOR` (59). Betreten → `useVortex()` in `game/flow.js`,
+  Reise → `travel(id)`. Die aktuelle Epoche steht im Spielstand als `S.ep`.
+- Kartenspeicher: `visKey(w)` (`'o:'` für Lumera, `'o_<id>:'` für andere Epochen).
+- Epochen-Dungeons tragen `epoch` in `DUN`; ihr Boss ruft `gotEpochFire()` statt `gotFlame()`.
+- Gespräche und Tauschhandel der Steinzeit: `game/stoneage.js`; Quest `stone` mit `ep`-Feld
+  in `game/quests.js`; Feuer-Minispiel `fire` in `ui/minigames.js`.
+
 ## Spielstand
 
 `core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 4; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel).

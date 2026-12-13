@@ -10,6 +10,7 @@ import {
   BU,
   CA,
   CB,
+  PALI,
   CL,
   CR,
   CRY,
@@ -337,6 +338,26 @@ export function drawObj(w, g, t, x, y) {
     g.fill();
   };
   switch (t) {
+    case PALI: {
+      // Palisade aus angespitzten Holzpfählen
+      sh();
+      for (let k = 0; k < 4; k++) {
+        const x0 = px + k * 4;
+        g.fillStyle = k % 2 ? '#7a5432' : '#8f6640';
+        g.fillRect(x0, py - 2, 4, 16);
+        g.beginPath();
+        g.moveTo(x0, py - 2);
+        g.lineTo(x0 + 2, py - 7 - (k % 2) * 2);
+        g.lineTo(x0 + 4, py - 2);
+        g.fill();
+        g.fillStyle = 'rgba(0,0,0,.2)';
+        g.fillRect(x0 + 3, py - 2, 1, 16);
+      }
+      g.fillStyle = '#c9a26a';
+      g.fillRect(px, py + 3, 16, 2);
+      g.fillRect(px, py + 9, 16, 2);
+      break;
+    }
     case TR: {
       g.fillStyle = 'rgba(0,0,0,.22)';
       g.beginPath();
@@ -1079,6 +1100,7 @@ export function drawLandmark(g, l) {
     g.fill();
   }
   if (VILLAGE[l.k]) VILLAGE[l.k](g, l.x * TS, l.y * TS);
+  if (STONE[l.k]) STONE[l.k](g, l.x * TS, l.y * TS);
   if (l.k.startsWith('in_') && INTERIOR[l.k.slice(3)])
     INTERIOR[l.k.slice(3)](g, l.x * TS, l.y * TS, l.pw * TS, l.ph * TS);
   if (l.w) drawHall(g, l);
@@ -1648,6 +1670,250 @@ const VILLAGE = {
     };
     bench(px - TS, py + 3 * TS);
     bench(px + 7 * TS, py + 3 * TS);
+  },
+};
+
+/** Bauwerke der Steinzeit (Ur-Dorf und Mammuthöhle). */
+const STONE = {
+  /** Hütte aus Fellen über einem Gerüst aus Stangen und Mammutknochen (3×3). */
+  hut(g, px, py) {
+    const W = 3 * TS,
+      H = 3 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.beginPath();
+    g.ellipse(px + W / 2, py + H - 3, W / 2, 5, 0, 0, 7);
+    g.fill();
+    // Fellkuppel
+    const dome = (c, inset) => {
+      g.fillStyle = c;
+      g.beginPath();
+      g.moveTo(px + 2 + inset, py + H - 3);
+      g.quadraticCurveTo(px + W / 2, py - 10 + inset * 2, px + W - 2 - inset, py + H - 3);
+      g.closePath();
+      g.fill();
+    };
+    dome('#6a4426', 0);
+    dome('#8a5a32', 3);
+    dome('#a8743e', 9);
+    // Fellflecken und Nähte
+    g.fillStyle = 'rgba(60,34,16,.55)';
+    for (let k = 0; k < 7; k++) {
+      const a = hash(px + k, py),
+        b = hash(py + k, px);
+      g.beginPath();
+      g.ellipse(px + 8 + a * (W - 16), py + 12 + b * (H - 22), 2.5, 1.6, a * 3, 0, 7);
+      g.fill();
+    }
+    // Stangen ragen oben heraus
+    g.strokeStyle = '#4a2e18';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(px + W / 2 - 3, py + 2);
+    g.lineTo(px + W / 2 - 8, py - 9);
+    g.moveTo(px + W / 2 + 3, py + 2);
+    g.lineTo(px + W / 2 + 8, py - 9);
+    g.stroke();
+    // Mammut-Stoßzähne als Eingangsbogen
+    g.strokeStyle = '#f4ecd8';
+    g.lineWidth = 2.4;
+    g.beginPath();
+    g.moveTo(px + W / 2 - 9, py + H - 2);
+    g.quadraticCurveTo(px + W / 2 - 11, py + H - 22, px + W / 2 - 1, py + H - 24);
+    g.moveTo(px + W / 2 + 9, py + H - 2);
+    g.quadraticCurveTo(px + W / 2 + 11, py + H - 22, px + W / 2 + 1, py + H - 24);
+    g.stroke();
+    // dunkler Eingang
+    g.fillStyle = '#24140a';
+    g.beginPath();
+    g.moveTo(px + W / 2 - 7, py + H - 2);
+    g.quadraticCurveTo(px + W / 2, py + H - 26, px + W / 2 + 7, py + H - 2);
+    g.closePath();
+    g.fill();
+  },
+  /** Feuerplatz mit Steinkreis und Holzstapel (2×2). */
+  firepit(g, px, py) {
+    const cx0 = px + TS,
+      cy0 = py + TS + 4;
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.beginPath();
+    g.ellipse(cx0, cy0 + 2, 15, 9, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#3a2a20';
+    g.beginPath();
+    g.ellipse(cx0, cy0, 11, 7, 0, 0, 7);
+    g.fill();
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * Math.PI * 2;
+      g.fillStyle = k % 2 ? '#8a8494' : '#a6a1ae';
+      g.beginPath();
+      g.ellipse(cx0 + Math.cos(a) * 13, cy0 + Math.sin(a) * 8, 3.4, 2.6, 0, 0, 7);
+      g.fill();
+    }
+    g.strokeStyle = '#6a4424';
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.moveTo(cx0 - 7, cy0 + 3);
+    g.lineTo(cx0 + 6, cy0 - 4);
+    g.moveTo(cx0 + 7, cy0 + 3);
+    g.lineTo(cx0 - 6, cy0 - 4);
+    g.moveTo(cx0, cy0 + 4);
+    g.lineTo(cx0, cy0 - 6);
+    g.stroke();
+  },
+  /** Felswand mit Höhlenmalerei (3×2). */
+  paintrock(g, px, py) {
+    const W = 3 * TS,
+      H = 2 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#7a7080';
+    g.beginPath();
+    g.roundRect(px, py - 8, W, H + 6, [10, 14, 4, 4]);
+    g.fill();
+    g.fillStyle = '#9a90a2';
+    g.beginPath();
+    g.roundRect(px + 3, py - 5, W - 6, H - 2, [8, 12, 3, 3]);
+    g.fill();
+    // Malereien: Mammut, Jäger, Sonne, Handabdruck
+    g.fillStyle = '#a0401e';
+    g.beginPath();
+    g.ellipse(px + 14, py + 6, 7, 5, 0, 0, 7);
+    g.fill();
+    g.fillRect(px + 8, py + 9, 2, 6);
+    g.fillRect(px + 17, py + 9, 2, 6);
+    g.fillRect(px + 6, py + 4, 2, 9);
+    g.strokeStyle = '#a0401e';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    for (const hx of [30, 36]) {
+      g.moveTo(px + hx, py + 2);
+      g.lineTo(px + hx, py + 9);
+      g.moveTo(px + hx - 3, py + 15);
+      g.lineTo(px + hx, py + 9);
+      g.lineTo(px + hx + 3, py + 15);
+      g.moveTo(px + hx - 3, py + 5);
+      g.lineTo(px + hx + 4, py + 3);
+    }
+    g.stroke();
+    g.beginPath();
+    g.arc(px + 30, py + 0, 1.8, 0, 7);
+    g.arc(px + 36, py + 0, 1.8, 0, 7);
+    g.fill();
+    g.fillStyle = '#e0a020';
+    g.beginPath();
+    g.arc(px + 42, py - 1, 3, 0, 7);
+    g.fill();
+    g.fillStyle = '#f0f0e0';
+    g.globalAlpha = 0.75;
+    g.fillRect(px + 22, py + 15, 4, 5);
+    g.fillRect(px + 21, py + 12, 1, 4);
+    g.fillRect(px + 23, py + 11, 1, 4);
+    g.fillRect(px + 25, py + 12, 1, 4);
+    g.globalAlpha = 1;
+  },
+  /** Hinkelstein (1 Kachel, ragt nach oben). */
+  menhir(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.beginPath();
+    g.ellipse(px + 8, py + 14, 6, 2.2, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#7d7888';
+    g.beginPath();
+    g.moveTo(px + 3, py + 14);
+    g.quadraticCurveTo(px + 2, py - 6, px + 8, py - 12);
+    g.quadraticCurveTo(px + 14, py - 6, px + 13, py + 14);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#a19cae';
+    g.beginPath();
+    g.moveTo(px + 5, py + 12);
+    g.quadraticCurveTo(px + 4, py - 4, px + 8, py - 9);
+    g.lineTo(px + 8, py + 12);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#5a9a4a';
+    g.fillRect(px + 9, py + 4, 3, 2);
+    g.fillRect(px + 4, py + 9, 2, 2);
+  },
+  /** Knochen im Gras (Deko, begehbar). */
+  bones(g, px, py) {
+    g.strokeStyle = '#efe6cf';
+    g.lineCap = 'round';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(px + 3, py + 11);
+    g.lineTo(px + 12, py + 7);
+    g.moveTo(px + 5, py + 5);
+    g.lineTo(px + 10, py + 13);
+    g.stroke();
+    g.fillStyle = '#efe6cf';
+    for (const [x, y] of [
+      [3, 11],
+      [12, 7],
+      [5, 5],
+      [10, 13],
+    ]) {
+      g.beginPath();
+      g.arc(px + x, py + y, 1.6, 0, 7);
+      g.fill();
+    }
+    g.lineCap = 'butt';
+  },
+  /** Eingang der Mammuthöhle: Felsmassiv mit Mammutschädel über dem Loch (7×4). */
+  mamcave(g, px, py) {
+    const W = 7 * TS,
+      H = 4 * TS;
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.fillRect(px + 4, py + H - 4, W - 8, 6);
+    g.fillStyle = '#5e5868';
+    g.beginPath();
+    g.moveTo(px - 4, py + H);
+    g.lineTo(px + 6, py + 6);
+    g.lineTo(px + 30, py - 12);
+    g.lineTo(px + 62, py - 16);
+    g.lineTo(px + 92, py - 8);
+    g.lineTo(px + W + 4, py + 10);
+    g.lineTo(px + W + 6, py + H);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#7a7488';
+    g.beginPath();
+    g.moveTo(px + 8, py + H - 4);
+    g.lineTo(px + 14, py + 10);
+    g.lineTo(px + 34, py - 6);
+    g.lineTo(px + 60, py - 10);
+    g.lineTo(px + 86, py - 2);
+    g.lineTo(px + W - 6, py + 14);
+    g.lineTo(px + W - 4, py + H - 4);
+    g.closePath();
+    g.fill();
+    // Höhlenloch
+    g.fillStyle = '#0c0a10';
+    g.beginPath();
+    g.moveTo(px + 3 * TS - 6, py + H);
+    g.quadraticCurveTo(px + 3.5 * TS, py + 18, px + 4 * TS + 6, py + H);
+    g.closePath();
+    g.fill();
+    // Mammutschädel mit Stoßzähnen
+    const sx = px + 3.5 * TS,
+      sy = py + 14;
+    g.fillStyle = '#e8dec4';
+    g.beginPath();
+    g.ellipse(sx, sy, 11, 8, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#2a2018';
+    g.beginPath();
+    g.ellipse(sx - 5, sy - 1, 2.6, 2, 0, 0, 7);
+    g.ellipse(sx + 5, sy - 1, 2.6, 2, 0, 0, 7);
+    g.fill();
+    g.strokeStyle = '#f6f0e0';
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(sx - 6, sy + 5);
+    g.quadraticCurveTo(sx - 22, sy + 16, sx - 18, sy - 2);
+    g.moveTo(sx + 6, sy + 5);
+    g.quadraticCurveTo(sx + 22, sy + 16, sx + 18, sy - 2);
+    g.stroke();
   },
 };
 

@@ -4,6 +4,7 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
 import { addHeartPiece } from './progress.js';
+import { flints } from './quests.js';
 
 const ITEM = {
   key: ['Kleiner Schlüssel', 'Öffnet eine verschlossene Tür in diesem Heiligtum.'],
@@ -41,6 +42,10 @@ const ITEM = {
   phone: [
     'Seltsamer Leuchtkasten',
     'Klein, flach, schwarz. Er macht „Pling“. Gehört bestimmt dem Türsteher vor der BEIZ.',
+  ],
+  flint: [
+    'Feuerstein',
+    'Schlägt man zwei davon aneinander, sprühen Funken. Bruk braucht drei für das Feuer.',
   ],
   s100: ['100 Funken', 'Eine Schatztruhe voller Funken!'],
   s20: ['20 Funken', 'Funken sind die Währung von Lumera.'],
@@ -89,6 +94,7 @@ export function giveItem(it, done) {
     if (it !== 'glove') game.S.sel = it;
   }
   if (it === 'lens') extra = [`|Linsen: ${game.S.lenses}/4`];
+  if (it === 'flint') extra = [`|Feuersteine: ${flints(game.S)}/3`];
   game.P.hold = { it, t: 1.4 };
   say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);
 }

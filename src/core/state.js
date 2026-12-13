@@ -9,7 +9,9 @@ export const game = {
   clouds: null,
   state: 'title',
   world: null,
-  over: null,
+  over: null, // Oberwelt der aktuellen Epoche
+  home: null, // Lumera (Mittelalter), die Ursprungswelt
+  epw: {}, // bereits erzeugte Oberwelten anderer Epochen
   P: null,
   ents: [],
   shots: [],

@@ -616,6 +616,54 @@ export const DUN = {
   },
 };
 
+/** Epoche Steinzeit: die Mammuthöhle (Eingang in der Steinzeit-Oberwelt). */
+DUN.mammoth = {
+  gw: 3,
+  gh: 3,
+  st: '1,2',
+  pal: 'mammoth',
+  item: 'Urfeuer',
+  boss: 'mammoth',
+  epoch: 'stone',
+  rooms: {
+    '1,2': { l: 'torches' },
+    '0,2': { e: ['saber', 'saber'], clear: 'key', shut: 1, l: 'statues' },
+    '2,2': {
+      e: ['bat', 'bat'],
+      chest: 's20',
+      pz: 'plates',
+      pzChest: 'shard',
+      m: [
+        '.............',
+        '..B.......B..',
+        '.............',
+        '....._._.....',
+        '......$......',
+        '.............',
+        '...S.....S...',
+        '......%......',
+        '.............',
+      ],
+    },
+    '1,1': { e: ['slime', 'bat', 'slime'], l: 'pool' },
+    '0,1': { e: ['saber', 'slime'], chest: 's30', shut: 1, l: 'pillars' },
+    '0,0': { e: ['bat', 'bat', 'saber'], chest: 'key', l: 'statues' },
+    '2,1': { e: ['slime', 'slime', 'bat'], l: 'torches' },
+    '2,0': { chest: 'hp', e: ['saber', 'bat'], l: 'pillars' },
+    '1,0': { boss: 'mammoth', l: 'torches' },
+  },
+  doors: [
+    '1,2>0,2:o',
+    '1,2>2,2:o',
+    '1,2>1,1:l',
+    '1,1>0,1:o',
+    '1,1>2,1:o',
+    '0,1>0,0:b',
+    '2,1>2,0:b',
+    '1,1>1,0:l',
+  ],
+};
+
 addWings(DUN);
 
 export function genDungeon(id) {

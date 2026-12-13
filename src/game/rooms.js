@@ -221,7 +221,7 @@ export function collectBossLoot() {
  * Herz-Truhen und dem gekauften Herz ergibt sich eine sichere Untergrenze.
  * @returns {number} wiederhergestellte Herzen
  */
-export function repairLostHearts(S = game.S, over = game.over) {
+export function repairLostHearts(S = game.S, over = game.home) {
   let min = 6;
   for (const [id, d] of Object.entries(DUN)) {
     if (d.boss && d.boss !== 'dimmer' && S.done[id]) {

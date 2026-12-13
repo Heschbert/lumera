@@ -20,7 +20,15 @@ import {
   swapItem,
   useItem,
 } from '../entities/player.js';
-import { clampCam, enterHouse, enterWorld, exitDungeon, gotFlame, transition } from './flow.js';
+import {
+  clampCam,
+  enterHouse,
+  enterWorld,
+  exitDungeon,
+  gotFlame,
+  transition,
+  useVortex,
+} from './flow.js';
 import { giveItem } from './items.js';
 import { checkGate, genDungeonFull, openEyeDoors, roomTick, updRoom } from './rooms.js';
 import { cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
@@ -43,8 +51,10 @@ import {
   SA,
   SOLID,
   TR,
+  VOR,
   WA,
 } from '../world/tiles.js';
+import { visKey } from '../world/epochs.js';
 import { gotLens } from './story.js';
 
 /** Geworfener Stein zerbricht in Splitter. */
@@ -319,7 +329,7 @@ export function update(dt) {
       vy: -6,
       life: 0.4,
       ml: 0.4,
-      col: game.world.id === 'over' ? 'rgba(230,220,180,.6)' : 'rgba(200,200,200,.4)',
+      col: game.world.ow ? 'rgba(230,220,180,.6)' : 'rgba(200,200,200,.4)',
       sz: 1.6,
     });
   // sword
@@ -376,7 +386,7 @@ export function update(dt) {
   }
   // triggers
   const pt = tileAt(game.P.x, game.P.y);
-  if (!game.fadeDir && (pt === EN || pt === CV) && game.world.id === 'over') {
+  if (!game.fadeDir && (pt === EN || pt === CV) && game.world.ow) {
     const tx = Math.floor(game.P.x / TS),
       ty = Math.floor(game.P.y / TS),
       en = game.over.ent.find((e) => e.x === tx && e.y === ty);
@@ -401,18 +411,27 @@ export function update(dt) {
       enterHouse(tx, ty);
     }
   }
-  if (!game.fadeDir && pt === EX && game.world.id !== 'over') {
+  if (!game.fadeDir && pt === EX && !game.world.ow) {
     exitDungeon();
   }
-  if (game.world.id !== 'over') updRoom(false);
+  // Zeitstrudel: beim Hineinlaufen (nicht, solange man nach der Ankunft darin steht)
+  if (game.world.ow) {
+    if (pt === VOR && !game.vortexIn && !game.fadeDir && !dlg) {
+      game.vortexIn = true;
+      useVortex();
+    } else if (pt !== VOR) game.vortexIn = false;
+  }
+  if (!game.world.ow) updRoom(false);
   else {
     const vk = Math.floor(game.P.x / TS / 8) + ',' + Math.floor(game.P.y / TS / 8);
-    game.S.visited['o:' + vk] = 1;
-    playSong(
-      game.P.y > 48 * TS && game.P.y < 76 * TS && game.P.x < 62 * TS && game.P.x > 26 * TS
-        ? 'vil'
-        : 'over',
-    );
+    game.S.visited[visKey(game.world) + vk] = 1;
+    if (game.world.song) playSong(game.world.song);
+    else
+      playSong(
+        game.P.y > 48 * TS && game.P.y < 76 * TS && game.P.x < 62 * TS && game.P.x > 26 * TS
+          ? 'vil'
+          : 'over',
+      );
   }
   // enemies
   for (const e of game.ents) {
@@ -588,7 +607,7 @@ export function update(dt) {
   }
   game.floats = game.floats.filter((f) => f.life > 0);
   // ambient
-  if (game.world.id === 'over') {
+  if (game.world.ow) {
     if (Math.random() < 0.07) {
       const x = game.cam.x + Math.random() * VW,
         y = game.cam.y + Math.random() * VH,

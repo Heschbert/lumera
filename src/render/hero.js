@@ -146,7 +146,8 @@ export function drawHero() {
   if (!atkOn && game.S.items.sword && d !== 1) drawSheathedSword(d);
   const phase = p.moving ? Math.floor(p.anim * 7) : null;
   const spr = facingSprite('hero', d, phase);
-  drawSprite(spr.name, 0, 8, { flip: spr.flip });
+  const era = game.over && game.over.id !== 'over' ? ERA_LOOK[game.over.id] : null;
+  drawSprite(spr.name, 0, 8, { flip: spr.flip, swap: era, swapKey: era && game.over.id });
   if (!atkOn && game.S.items.sword && d === 1) drawSheathedSword(d);
   cx.restore();
   if (p.swim) {
@@ -196,6 +197,20 @@ export function drawHero() {
     cx.restore();
   }
 }
+
+/** Lios Kleidung je Epoche (Farbtausch des Helden-Sprites). */
+const ERA_LOOK = {
+  // Steinzeit: Fellumhang, Knochenkette statt Schal, Lederhose
+  stone: {
+    t: '#a8743e',
+    T: '#6a4426',
+    u: '#d8a868',
+    o: '#efe6cf',
+    O: '#b8ad94',
+    p: '#5a3a22',
+    f: '#3a2414',
+  },
+};
 
 export function drawItemIcon(it, s) {
   if (hasSprite('icon_' + it)) {

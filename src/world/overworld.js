@@ -23,6 +23,7 @@ import {
   SG,
   ST,
   TR,
+  VOR,
   WA,
   WIN,
   WL,
@@ -443,5 +444,12 @@ export function genOver() {
   ];
   genRegions(w, { set, gnd, rect, ell, path, I });
   w.start = { x: 34.5, y: 64 };
+  // Epochen: Oberwelt, sicheres Dorf, Heimreise-Ziel und Zeitstrudel
+  w.ow = true;
+  w.safe = { x0: 26, y0: 48, x1: 62, y1: 74 };
+  w.home = { x: 50.5, y: 62.5 };
+  w.vortex = { x: 28, y: 66 };
+  gnd(28, 66, VOR);
+  w.g[I(28, 66)] = G;
   return w;
 }

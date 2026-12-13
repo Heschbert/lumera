@@ -1,4 +1,8 @@
 import { RUNES } from '../world/regions.js';
+import { FLINTS } from '../world/stone.js';
+
+/** Gefundene Feuersteine (Steinzeit). */
+export const flints = (S) => FLINTS.filter((f) => S.opened[f.id]).length;
 
 /**
  * Aufgaben (Questlog). Rein datengetrieben: Jede Aufgabe beschreibt, wann sie
@@ -150,6 +154,58 @@ export const QUESTS = [
     ],
   },
   {
+    id: 'vortex',
+    title: 'Der Zeitstrudel',
+    start: (S) => S.done.moss,
+    steps: [
+      {
+        text: 'Untersuche den Zeitstrudel am westlichen Rand des Dorfes.',
+        done: (S) => S.flags.ep_stone,
+      },
+    ],
+  },
+  {
+    id: 'stone',
+    title: 'Das Urfeuer (Steinzeit)',
+    ep: 'stone',
+    start: (S) => S.flags.ep_stone,
+    steps: [
+      {
+        text: 'Sprich mit Häuptling Bruk am Feuerplatz im Ur-Dorf.',
+        short: 'Zu Häuptling Bruk',
+        at: [31.8, 33.8],
+        done: (S) => S.flags.st_met,
+      },
+      {
+        text: 'Finde drei Feuersteine: im Urwald (Westen), in der Steppe (Osten) und in einer Felsnische im Südwesten.',
+        short: (S) => `Feuersteine ${flints(S)}/3`,
+        at: (S) => {
+          const f = FLINTS.find((q) => !S.opened[q.id]);
+          return f ? [f.x, f.y] : null;
+        },
+        done: (S) => flints(S) >= 3,
+      },
+      {
+        text: 'Entfache am Feuerplatz das Feuer (A am Feuer).',
+        short: 'Feuer entfachen',
+        at: [30, 32.4],
+        done: (S) => S.flags.st_fire,
+      },
+      {
+        text: 'Bezwinge das Mammut in der Mammuthöhle (Norden, hinter der Palisade).',
+        short: 'Mammut in der Mammuthöhle',
+        at: 'mammoth',
+        done: (S) => S.done.mammoth,
+      },
+      {
+        text: 'Erzähl Häuptling Bruk von deinem Sieg.',
+        short: 'Zurück zu Bruk',
+        at: [31.8, 33.8],
+        done: (S) => S.flags.st_end,
+      },
+    ],
+  },
+  {
     id: 'kids',
     title: 'Verirrte Kinder',
     start: (S) => S.flags.kidsAsked,
@@ -228,13 +284,21 @@ export function questStatus(S) {
   return QUESTS.filter((q) => q.start(S)).map((q) => {
     const steps = q.steps.map((st) => ({
       text: st.text,
-      short: runeShort(S, st),
+      short: typeof st.short === 'function' ? st.short(S) : runeShort(S, st),
       ch: st.ch || 0,
-      at: st.at || null,
+      at: (typeof st.at === 'function' ? st.at(S) : st.at) || null,
       done: !!st.done(S),
     }));
     const cur = steps.findIndex((st) => !st.done);
-    return { id: q.id, title: q.title, main: !!q.main, steps, current: cur, finished: cur < 0 };
+    return {
+      id: q.id,
+      title: q.title,
+      main: !!q.main,
+      ep: q.ep || null,
+      steps,
+      current: cur,
+      finished: cur < 0,
+    };
   });
 }
 
@@ -246,6 +310,24 @@ export function currentGoal(S) {
 
 /** Kapitel der Hauptgeschichte. */
 export const CHAPTERS = ['Die drei Flammen', 'Das Schattensiegel', 'Der Verlöscher'];
+
+/**
+ * Ziel für Anzeige und Richtungspfeil in der aktuellen Epoche: in Lumera die
+ * Hauptgeschichte, sonst die Aufgabe der Epoche.
+ */
+export function curProgress(S, ep = 'over') {
+  if (ep === 'over') return mainProgress(S);
+  const q = questStatus(S).find((x) => x.ep === ep);
+  if (!q) return { steps: [], done: 0, total: 0, cur: null, ch: 0 };
+  const cur = q.finished ? null : q.steps[q.current];
+  return {
+    steps: q.steps,
+    done: q.steps.filter((s) => s.done).length,
+    total: q.steps.length,
+    cur,
+    ch: 0,
+  };
+}
 
 /** Aktueller Hauptschritt mit Kapitel und Fortschritt, oder null, wenn alles geschafft ist. */
 export function mainProgress(S) {

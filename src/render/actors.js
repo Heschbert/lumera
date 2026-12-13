@@ -47,6 +47,42 @@ export function drawNPC(n) {
   }
   const sw = npcSwap(n);
   drawSprite(NPC_BODY[n.id] || 'npc_plain', 0, 8, { swap: sw, swapKey: n.id });
+  if (game.world.id === 'stone' && n.id !== 'brick') {
+    // Steinzeit: Fell über der Schulter, Knochen im Haar
+    cx.fillStyle = '#b07a40';
+    cx.beginPath();
+    cx.moveTo(-5, -4);
+    cx.lineTo(4, -5);
+    cx.lineTo(5, 3);
+    cx.lineTo(-5, 4);
+    cx.closePath();
+    cx.fill();
+    cx.fillStyle = '#5a3a1a';
+    for (const [x, y] of [
+      [-3, -2],
+      [1, -3],
+      [2, 1],
+      [-2, 2],
+    ])
+      cx.fillRect(x, y, 1.6, 1.2);
+    cx.strokeStyle = '#8a5a2a';
+    cx.lineWidth = 1;
+    cx.beginPath();
+    cx.moveTo(-5, -4);
+    cx.lineTo(5, 3);
+    cx.stroke();
+    if (n.id === 'bruk' || n.id === 'li') {
+      cx.fillStyle = '#f4ecd8';
+      cx.fillRect(-4, -16, 8, 1.6);
+      cx.fillRect(-5, -17, 2, 3);
+      cx.fillRect(3, -17, 2, 3);
+    }
+    if (n.id === 'bruk') {
+      // Häuptlingsschmuck: Zahnkette
+      cx.fillStyle = '#f4ecd8';
+      for (let k = -3; k <= 3; k += 2) cx.fillRect(k, -6 + Math.abs(k) * 0.3, 1, 2);
+    }
+  }
   if (n.id === 'mavi') {
     cx.fillStyle = '#ffd24a';
     cx.beginPath();
@@ -274,10 +310,44 @@ export function drawEnemy(e) {
       break;
     }
     case 'scorp': {
+      if (e.t === 'saber') {
+        // Säbelzahnkatze: schaut zum Helden, duckt sich vor dem Sprung
+        const left =
+          Math.cos(e.st === 'dash' || e.st === 'wind' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) <
+          0;
+        if (e.st === 'wind') cx.translate(0, 1);
+        drawSprite(Math.floor(a * (e.st === 'dash' ? 14 : 5)) % 2 ? 'saber_1' : 'saber_0', 0, 6, {
+          flash,
+          flip: left,
+        });
+        break;
+      }
       drawSprite(Math.floor(a * 6) % 2 ? 'scorp_1' : 'scorp_0', 0, 6, { flash });
       break;
     }
     case 'frost':
+      if (e.t === 'mammoth') {
+        if (e.st === 'spin') cx.translate(Math.round(Math.sin(a * 30) * 2), 0);
+        const sh = e.st === 'wind' ? Math.round(Math.sin(a * 60) * 1.5) : 0;
+        cx.translate(sh, 0);
+        const walk = e.st === 'walk' || e.st === 'charge' || e.st === 'spin';
+        const left = Math.cos(e.st === 'charge' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) < 0;
+        drawSprite(walk && Math.floor(a * 5) % 2 ? 'mammoth_1' : 'mammoth_0', 0, 14, {
+          flash,
+          flip: left,
+          swap: e.st === 'stun' ? { b: '#8a7a6a', l: '#a89a8a' } : null,
+          swapKey: e.st === 'stun' ? 'stun' : '',
+        });
+        if (e.st === 'stun') {
+          cx.fillStyle = '#fff';
+          for (let k = 0; k < 3; k++) {
+            const aa = a * 5 + k * 2.1;
+            cx.fillRect(Math.cos(aa) * 10 - 1, -24 + Math.sin(aa) * 3, 2, 2);
+          }
+        }
+        break;
+      }
+    // falls through – Frostkoloss
     case 'golem': {
       if (e.st === 'spin') cx.scale(Math.cos(a * 18) < 0 ? -1 : 1, 1);
       const sh = e.st === 'wind' ? Math.round(Math.sin(a * 60) * 1.5) : 0;
@@ -465,6 +535,16 @@ function drawHazard(s) {
       }
       cx.stroke();
     }
+    if (s.k === 'icicle' && s.warn < 0.3 && s.rock) {
+      const y = -(s.warn / 0.3) * 70;
+      cx.fillStyle = '#8a7058';
+      cx.beginPath();
+      cx.ellipse(0, y - 5, 5, 4, 0, 0, 7);
+      cx.fill();
+      cx.fillStyle = '#b09878';
+      cx.fillRect(-2, y - 8, 3, 2);
+      return;
+    }
     if (s.k === 'icicle' && s.warn < 0.3) {
       const y = -(s.warn / 0.3) * 70;
       cx.fillStyle = '#d8f4ff';
@@ -478,8 +558,8 @@ function drawHazard(s) {
   }
   const t = Math.max(0, s.life / 0.35);
   if (s.k === 'spike') {
-    cx.fillStyle = '#e8f8ff';
-    cx.strokeStyle = '#1f3f70';
+    cx.fillStyle = s.rock ? '#a08a6a' : '#e8f8ff';
+    cx.strokeStyle = s.rock ? '#4a3a2a' : '#1f3f70';
     cx.lineWidth = 1.2;
     for (const [dx, h] of [
       [-5, 10],
@@ -495,7 +575,7 @@ function drawHazard(s) {
       cx.stroke();
     }
   } else if (s.k === 'icicle') {
-    cx.fillStyle = `rgba(216,244,255,${t})`;
+    cx.fillStyle = s.rock ? `rgba(150,120,90,${t})` : `rgba(216,244,255,${t})`;
     for (let i = 0; i < 5; i++) {
       const an = i * 1.3;
       cx.fillRect(Math.cos(an) * (1 - t) * 10 - 1, Math.sin(an) * (1 - t) * 5 - 1, 3, 2);

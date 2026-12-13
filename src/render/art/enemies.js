@@ -20,6 +20,8 @@ export const SLIME_SWAPS = {
   sky: { g: '#f0b0e0', G: '#b070b0', d: '#6a3a7a', l: '#ffe0f8' },
   bog: { g: '#8aa040', G: '#5a6a28', d: '#2e3a14', l: '#c8d890' },
   ruin: { g: '#c0a080', G: '#8a6a4a', d: '#4a3a2a', l: '#f0dcc0' },
+  stone: { g: '#9a8a5a', G: '#6a5a3a', d: '#3a3020', l: '#d0c090' },
+  mammoth: { g: '#9a8a5a', G: '#6a5a3a', d: '#3a3020', l: '#d0c090' },
 };
 
 const SLIME = [
@@ -304,6 +306,43 @@ const SCORP_B = withRows(SCORP, 11, [
   '...C..C..C..C...',
 ]);
 
+// Steinzeit: Säbelzahnkatze (Seitenansicht nach rechts)
+const SABER_PAL = {
+  o: '#e0a040',
+  O: '#a86a20',
+  s: '#5a3a1a',
+  w: '#ffffff',
+  e: '#1a1010',
+  b: '#f4dcae',
+  n: '#3a2020',
+};
+const SABER = [
+  '..............O.O.',
+  '.............ooooo',
+  '.O..........ooeoon',
+  'O.ooooooooooooooob',
+  '.oosoosoosoooooww.',
+  'ooosoosoosoooow...',
+  'oooooooooooooOw...',
+  '.obbbbbbbbbbOO....',
+  '..oO.oO...oO.oO...',
+  '..oO.oO...oO.oO...',
+  '..OO.OO...OO.OO...',
+];
+const SABER_B = [
+  '..............O.O.',
+  '.............ooooo',
+  '.O..........ooeoon',
+  'O.ooooooooooooooob',
+  '.oosoosoosoooooww.',
+  'ooosoosoosoooow...',
+  'oooooooooooooOw...',
+  '.obbbbbbbbbbOO....',
+  '...oO.oO.oO.oO....',
+  '..oO...oOO...oO...',
+  '.OO.....OO....OO..',
+];
+
 export function defineEnemies() {
   defineSprite('wisp_0', WISP, WISP_PAL);
   defineSprite('wisp_1', WISP_B, WISP_PAL);
@@ -331,4 +370,6 @@ export function defineEnemies() {
   a('archer_side_0', ARCHER_SIDE);
   defineSprite('scorp_0', SCORP, SCORP_PAL, { ay: 13 });
   defineSprite('scorp_1', SCORP_B, SCORP_PAL, { ay: 13 });
+  defineSprite('saber_0', SABER, SABER_PAL, { ay: 10 });
+  defineSprite('saber_1', SABER_B, SABER_PAL, { ay: 10 });
 }

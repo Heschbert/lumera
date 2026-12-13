@@ -7,7 +7,7 @@
 import { musicTick } from './audio/audio.js';
 import { game } from './core/state.js';
 import { defineArt } from './render/art/index.js';
-import { enterWorld } from './game/flow.js';
+import { enterWorld, travel } from './game/flow.js';
 import { genDungeonFull } from './game/rooms.js';
 import { DUN } from './world/dungeons.js';
 import { ED, mkEnemy } from './entities/enemies.js';
@@ -107,6 +107,10 @@ if (new URLSearchParams(location.search).has('debug')) {
     update,
     enterOver(x, y) {
       enterWorld(game.over, x, y, 0);
+    },
+    /** Zeitreise in Epoche id (wie durch den Zeitstrudel). */
+    travel(id) {
+      travel(id);
     },
     enterDun(id) {
       const w = genDungeonFull(id);

@@ -20,7 +20,7 @@ export function nightFactor(t = game.S ? game.S.time : 0) {
 export function darkness() {
   const w = game.world,
     lantern = game.S.items.lantern;
-  if (w.id === 'over') {
+  if (w.ow) {
     const n = nightFactor();
     return { a: n * 0.5, r: lantern ? 96 : 70 };
   }

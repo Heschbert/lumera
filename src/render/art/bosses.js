@@ -153,6 +153,66 @@ const DIMMER_B = withRows(DIMMER, 22, [
   '...c...cc...c...cc...c....',
 ]);
 
+// Steinzeit: Mammut Grollzahn (Seitenansicht nach rechts)
+const MAMMOTH_PAL = {
+  b: '#7a4a2a',
+  B: '#4e2e18',
+  l: '#a8703e',
+  t: '#f4ecd8',
+  T: '#cfc4a8',
+  e: '#140c08',
+  w: '#ffffff',
+  p: '#d89070',
+};
+const MAMMOTH = [
+  '..........BBBBBBBB..............',
+  '.......BBBbbbbbbbbBBB...........',
+  '.....BBbbbbllbbbbbbbbBB...BBBB..',
+  '....Bbbbbllllbbbbbbbbbbb.BbbbbB.',
+  '...Bbbbbllbbbbbbbbbbbbbbbbbllbbb',
+  '..Bbbbbbbbbbbbbbbbbbbbbbbbllbbbb',
+  '..Bbbbbbbbbbbbbbbbbbbbbbbbbbbebb',
+  '.Bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  '.BbbbbbbbbbbbbbbbbbbbbbbBbbbbbbb',
+  'BBbbbbbbbbbbbbbbbbbbbbbbBbbbtbbb',
+  'BbbbbbbbbbbbbbbbbbbbbbbbbBbttbbb',
+  'BbbbbbbbbbbbbbbbbbbbbbbbbBttbbbB',
+  'BbBbbbbbbbbbbbbbbbbbbbbbbttbb.bB',
+  '.BbBbbbbbbbbbbbbbbbbbbbbtt.bb.bB',
+  '.BbbBbbbbbbbbbbbbbbbbbBtt..bb.B.',
+  '..BbbbbbbbbbbbbbbbbbbbbTt..bb...',
+  '..BBbbbBBbbbbbbbbbBbbbBTtt.bbb..',
+  '...BbbbB.BbbbBBbbbBbbbB.Ttt.Bbb.',
+  '...BbbbB.BbbbB.BbbbB.bbB..ttt.bb',
+  '...BbbbB.BbbbB.BbbbB.bbbB...tt.p',
+  '...BbbbB.BbbbB.BbbbB.Bbbb......p',
+  '...BBBBB.BBBBB.BBBBB.BBBB.......',
+];
+const MAMMOTH_B = [
+  '..........BBBBBBBB..............',
+  '.......BBBbbbbbbbbBBB...........',
+  '.....BBbbbbllbbbbbbbbBB...BBBB..',
+  '....Bbbbbllllbbbbbbbbbbb.BbbbbB.',
+  '...Bbbbbllbbbbbbbbbbbbbbbbbllbbb',
+  '..Bbbbbbbbbbbbbbbbbbbbbbbbllbbbb',
+  '..Bbbbbbbbbbbbbbbbbbbbbbbbbbbebb',
+  '.Bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  '.BbbbbbbbbbbbbbbbbbbbbbbBbbbbbbb',
+  'BBbbbbbbbbbbbbbbbbbbbbbbBbbbtbbb',
+  'BbbbbbbbbbbbbbbbbbbbbbbbbBbttbbb',
+  'BbbbbbbbbbbbbbbbbbbbbbbbbBttbbbB',
+  'BbBbbbbbbbbbbbbbbbbbbbbbbttbb.bB',
+  '.BbBbbbbbbbbbbbbbbbbbbbbtt.bb.bB',
+  '.BbbBbbbbbbbbbbbbbbbbbBtt..bb.B.',
+  '..BbbbbbbbbbbbbbbbbbbbbTt..bb...',
+  '..BBbbbBBbbbbbbbbbBbbbBTtt.bbb..',
+  '..BbbbB..BbbbBBbbbbBbbB.Ttt.Bbb.',
+  '.BbbbB....BbbbB.BbbbBbbB..ttt.bb',
+  '.BbbbB....BbbbB..BbbbBbbB...tt.p',
+  'BbbbB......BbbbB.BbbbBbbbB.....p',
+  'BBBBB......BBBBB.BBBBBBBBB......',
+];
+
 export function defineBosses() {
   defineSprite('golem_0', GOLEM, GOLEM_PAL);
   defineSprite('golem_1', GOLEM_B, GOLEM_PAL);
@@ -161,6 +221,8 @@ export function defineBosses() {
   defineSprite('hydra_body', HYDRA_BODY, HYDRA_PAL, { ay: 5 });
   defineSprite('dimmer_0', DIMMER, DIMMER_PAL, { ay: 18 });
   defineSprite('dimmer_1', DIMMER_B, DIMMER_PAL, { ay: 18 });
+  defineSprite('mammoth_0', MAMMOTH, MAMMOTH_PAL, { ay: 20 });
+  defineSprite('mammoth_1', MAMMOTH_B, MAMMOTH_PAL, { ay: 20 });
 }
 
 /** Farbvarianten der Bosse aus Kapitel 2 (gleiche Formen, neue Farben). */

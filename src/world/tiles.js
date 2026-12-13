@@ -78,12 +78,16 @@ export const RSEAL = 57; // Runensiegel vor einer Dungeon-Halle
 // Heimatdorf
 export const CB = 58; // Kopfsteinpflaster (Boden)
 
+// Epochen
+export const VOR = 59; // Zeitstrudel (begehbar, bringt in eine andere Epoche)
+export const PALI = 60; // Palisade (Holzpfähle, öffnet sich durch die Geschichte)
+
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore
 export const SOLID = new Set([
   TR, RO, BO, BU, WL, RF, DW, LK, CR, DOOR, SG, ST, WIN, EY, GT, TO, DE, CA, EYD, LM,
   PIT, POST, TOU, TOL, DRY, RK, BLK, CRY, CRYON, QD, PI, RU, BEA, BKD, SEAL, REED,
-  RUN, RUNON, RSEAL,
+  RUN, RUNON, RSEAL, PALI,
 ]);
 
 /** Kacheln, über die der Enterhaken hinwegfliegt. */

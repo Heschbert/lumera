@@ -4,7 +4,7 @@ import { TS } from '../core/config.js';
 import { SLOTS, clearSave, load, newSave, slotInfo, store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
-import { enterWorld, showBanner } from '../game/flow.js';
+import { enterWorld, epochWorld, showBanner } from '../game/flow.js';
 import { repairLostHearts } from '../game/rooms.js';
 import { applyRunes } from '../game/runes.js';
 import { resetGoal } from './goal.js';
@@ -198,10 +198,14 @@ function startIntro() {
 
 function startGame(cont) {
   hideScreen();
-  game.over = genOver();
-  applySaved(game.over);
-  applyRunes(game.over);
-  buildLayer(game.over);
+  game.home = genOver();
+  applySaved(game.home);
+  applyRunes(game.home);
+  buildLayer(game.home);
+  game.epw = {};
+  game.over = game.home;
+  if (cont && game.S.ep !== 'over') game.over = epochWorld(game.S.ep);
+  else game.S.ep = 'over';
   game.miniC = null;
   resetGoal();
   game.P = newPlayer(0, 0);
@@ -277,10 +281,11 @@ let titleT = 0;
 
 export function renderTitle(dt) {
   titleT += dt;
-  if (!game.over) {
-    game.over = genOver();
-    buildLayer(game.over);
+  if (!game.home) {
+    game.home = genOver();
+    buildLayer(game.home);
   }
+  game.over = game.home;
   game.world = game.over;
   game.cam.x = 40 * TS + Math.sin(titleT * 0.05) * 30 * TS;
   game.cam.y = 40 * TS + Math.cos(titleT * 0.04) * 15 * TS;

@@ -10,7 +10,9 @@ import { resetTools } from './tools.js';
 import { syncNpcs } from './story.js';
 import { buildLayer } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
-import { say } from '../ui/dialog.js';
+import { ask, say } from '../ui/dialog.js';
+import { EPOCHS, applyEpochState, epochOpen } from '../world/epochs.js';
+import { applySaved } from '../world/world.js';
 import { genInterior, interiorAt } from '../world/interiors.js';
 import { SOLID, WA } from '../world/tiles.js';
 
@@ -29,15 +31,19 @@ export function enterWorld(w, x, y, dir) {
   game.room = null;
   game.shutTiles = null;
   resetTools();
-  if (w.id === 'over') {
-    syncNpcs(w);
+  if (w.ow) {
+    if (w.id === 'over') syncNpcs(w);
     (w.spawns || []).forEach(([t, sx, sy]) => {
       if (inVillage(sx * TS + 8, sy * TS + 8)) return;
       if (!SOLID.has(w.t[sy * w.w + sx]) && w.t[sy * w.w + sx] !== WA)
         game.ents.push(mkEnemy(t, sx * TS + 8, sy * TS + 8));
     });
-    playSong(game.P.y > 48 * TS && game.P.y < 76 * TS && game.P.x < 64 * TS ? 'vil' : 'over');
-    checkGate();
+    if (w.song) playSong(w.song);
+    else playSong(game.P.y > 48 * TS && game.P.y < 76 * TS && game.P.x < 64 * TS ? 'vil' : 'over');
+    if (w.id === 'over') {
+      checkGate();
+      vortexNews();
+    }
   } else if (w.inside) {
     playSong(w.club ? 'club' : 'vil');
     showBanner(w.pal.name);
@@ -90,6 +96,7 @@ export function exitDungeon() {
 export function gotFlame() {
   const id = game.world.id,
     n = game.world.def.item;
+  if (game.world.def.epoch) return gotEpochFire(id, n);
   game.S.done[id] = true;
   game.S.flames++;
   const loot = collectBossLoot();
@@ -126,6 +133,95 @@ export function gotFlame() {
   );
 }
 
+/** Feuer einer Epoche (z. B. das Urfeuer der Steinzeit): kein Lumera-Leuchtfeuer. */
+function gotEpochFire(id, n) {
+  game.S.done[id] = true;
+  const loot = collectBossLoot();
+  game.S.hp = game.S.max;
+  sfx.flame();
+  store();
+  const next = {
+    mammoth: [
+      'Das Urfeuer brennt! Zum ersten Mal haben die Menschen ihr eigenes Licht.',
+      'Häuptling Bruk wartet am Feuerplatz. Und der Zeitstrudel im Süden flackert unruhig …',
+    ],
+  }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
+  game.P.hold = { it: 'flame', t: 2 };
+  say(['|Du hast das ' + n + ' entfacht!', ...loot, ...next.map((t) => '|' + t)], () =>
+    transition(() => {
+      const en = game.over.ent.find((e) => e.d === id);
+      enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
+      showBanner(n);
+      store();
+    }),
+  );
+}
+
+/** Oberwelt einer Epoche (wird beim ersten Besuch erzeugt und dann behalten). */
+export function epochWorld(id) {
+  if (id === 'over') return game.home;
+  if (!game.epw[id]) {
+    const w = EPOCHS[id].gen();
+    applySaved(w);
+    applyEpochState(w, game.S);
+    buildLayer(w);
+    game.epw[id] = w;
+  }
+  return game.epw[id];
+}
+
+/** Durch den Zeitstrudel in eine andere Epoche reisen. */
+export function travel(id) {
+  const w = epochWorld(id);
+  sfx.secret();
+  game.shake = 0.5;
+  transition(() => {
+    game.over = w;
+    game.S.ep = id;
+    game.S.flags['ep_' + id] = 1;
+    game.miniC = null;
+    game.vortexIn = true; // erst wieder auslösen, wenn Lio den Strudel verlassen hat
+    enterWorld(w, w.vortex.x + 0.5, w.vortex.y + 0.5, 0);
+    game.S.pos = { x: w.vortex.x + 0.5, y: w.vortex.y - 0.6 };
+    store();
+    showBanner(EPOCHS[id].name);
+  });
+}
+
+/** Lio steht im Zeitstrudel: Ziel wählen (oder nur erklären, wenn er noch zu ist). */
+export function useVortex() {
+  const S = game.S,
+    here = game.over.id;
+  const dest = Object.keys(EPOCHS).filter((id) => id !== here && epochOpen(id, S));
+  if (!dest.length) {
+    say([
+      '|Ein seltsames Flimmern in der Luft. Es zieht leicht an deinen Haaren … aber noch passiert nichts.',
+    ]);
+    return;
+  }
+  if (dest.length === 1 && here !== 'over') return travel(dest[0]);
+  const names = dest.map((id) => EPOCHS[id].name + ' (' + EPOCHS[id].place + ')');
+  ask('Zeitstrudel', 'Der Strudel zieht dich hinein. Wohin?', [...names, 'Lieber nicht'], (k) => {
+    if (k < dest.length) travel(dest[k]);
+  });
+}
+
+/** Einmaliger Hinweis in Lumera, sobald sich der Zeitstrudel geöffnet hat. */
+function vortexNews() {
+  const S = game.S;
+  if (!S.done.moss || S.flags.vortexSeen) return;
+  S.flags.vortexSeen = 1;
+  store();
+  setTimeout(
+    () =>
+      say([
+        '|Am westlichen Rand des Dorfes flackert seit Kurzem etwas: ein Strudel aus Licht und Dunkelheit, mitten in der Luft.',
+        '|Die Leute nennen ihn den Zeitstrudel. Wer hineingeht, soll in einer ganz anderen Zeit herauskommen …',
+      ]),
+    900,
+  );
+}
+
 export function clampCam(snap) {
   let tx, ty;
   if (game.room && game.world.id !== 'over') {
@@ -157,9 +253,9 @@ export function clampCam(snap) {
 export function goHome() {
   if (!game.over || game.boss) return false;
   transition(() => {
-    enterWorld(game.over, 50.5, 62.5, 0);
+    enterWorld(game.over, game.over.home.x, game.over.home.y, 0);
     store();
-    showBanner('Heimatdorf');
+    showBanner(game.over.id === 'over' ? 'Heimatdorf' : 'Ur-Dorf');
   });
   return true;
 }

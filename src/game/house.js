@@ -8,6 +8,7 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
+import { stoneFire } from './stoneage.js';
 
 const last = {};
 /** Zufälliger Eintrag, aber nie derselbe wie beim letzten Mal für diesen Schlüssel. */
@@ -270,6 +271,7 @@ function talkGreta() {
 /** Möbel benutzen. */
 export function useProp(kind) {
   const S = game.S;
+  if (kind === 'fire') return stoneFire();
   if (kind === 'bed') {
     S.hp = S.max;
     store();

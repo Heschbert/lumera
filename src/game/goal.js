@@ -1,12 +1,12 @@
 /** Ort des aktuellen Hauptziels auf der Oberwelt (für Karte und Richtungspfeil). */
 import { game } from '../core/state.js';
-import { mainProgress } from './quests.js';
+import { curProgress } from './quests.js';
 import { nextRune } from './runes.js';
 
 /** Feld des aktuellen Hauptziels auf der Oberwelt, oder null. */
 export function goalSpot() {
   if (!game.S) return null;
-  const cur = mainProgress(game.S).cur;
+  const cur = curProgress(game.S, game.over ? game.over.id : 'over').cur;
   if (!cur || !cur.at || !game.over) return null;
   if (Array.isArray(cur.at)) return { x: cur.at[0], y: cur.at[1], label: cur.short, d: null };
   if (cur.at.startsWith('rune:')) {

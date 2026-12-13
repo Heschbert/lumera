@@ -53,6 +53,15 @@ export const PAL = {
     dark: 0.62,
     name: 'Aschenturm',
   },
+  mammoth: {
+    f1: '#7a6450',
+    f2: '#735e4a',
+    w: '#3a2c22',
+    wt: '#9a8068',
+    ac: '#ffb040',
+    dark: 0.3,
+    name: 'Mammuthöhle',
+  },
   frost: {
     f1: '#a8c8dc',
     f2: '#9fc0d6',

@@ -16,7 +16,7 @@ import { drawLayer, prewarmLayer } from './chunks.js';
 import { drawHero, drawItemIcon, drawTrail, heroGlow } from './hero.js';
 import { drawHUD } from './hud.js';
 import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
-import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, WA } from '../world/tiles.js';
+import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, VOR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { addHens } from './hens.js';
@@ -56,6 +56,47 @@ function drawClub(w) {
     cx.closePath();
     cx.fill();
   }
+  cx.restore();
+}
+
+/** Zeitstrudel: wirbelnde Arme um ein schwarzes Herz, mit leuchtendem Rand. */
+function drawVortex(x, y) {
+  const t = game.tm;
+  cx.save();
+  cx.translate(x, y);
+  const g = cx.createRadialGradient(0, 0, 2, 0, 0, 16);
+  g.addColorStop(0, 'rgba(0,0,0,1)');
+  g.addColorStop(0.45, 'rgba(40,10,70,.9)');
+  g.addColorStop(0.8, 'rgba(120,60,220,.45)');
+  g.addColorStop(1, 'rgba(120,60,220,0)');
+  cx.fillStyle = g;
+  cx.beginPath();
+  cx.ellipse(0, 0, 16, 11, 0, 0, 7);
+  cx.fill();
+  cx.lineWidth = 1.3;
+  for (let a = 0; a < 4; a++) {
+    cx.strokeStyle = a % 2 ? 'rgba(127,224,255,.75)' : 'rgba(255,122,228,.7)';
+    cx.beginPath();
+    for (let i = 0; i <= 14; i++) {
+      const r = 2 + i * 0.95,
+        an = -t * 3 + a * 1.57 + i * 0.32;
+      const px = Math.cos(an) * r,
+        py = Math.sin(an) * r * 0.68;
+      if (i) cx.lineTo(px, py);
+      else cx.moveTo(px, py);
+    }
+    cx.stroke();
+  }
+  for (let k = 0; k < 6; k++) {
+    const ph = (t * 0.7 + k / 6) % 1,
+      an = k * 1.05 + t * 2;
+    cx.fillStyle = `rgba(230,210,255,${ph})`;
+    cx.fillRect(Math.cos(an) * 18 * (1 - ph), Math.sin(an) * 12 * (1 - ph), 1.4, 1.4);
+  }
+  cx.fillStyle = '#000';
+  cx.beginPath();
+  cx.ellipse(0, 0, 3.5, 2.5, 0, 0, 7);
+  cx.fill();
   cx.restore();
 }
 
@@ -140,6 +181,11 @@ function drawWorld() {
               { moss: '#9fd86a', dune: '#ffcf6a', tide: '#7fe0ff' }[en.d],
             );
         }
+      } else if (t === VOR) {
+        if (w.id !== 'over' || game.S.done.moss) {
+          drawVortex(x * TS + 8, y * TS + 8);
+          lights.push([x * TS + 8, y * TS + 8, 60]);
+        }
       } else if (t === EY) {
         cx.fillStyle = `rgba(255,60,40,${0.25 + Math.sin(game.tm * 4) * 0.15})`;
         cx.beginPath();
@@ -147,6 +193,29 @@ function drawWorld() {
         cx.fill();
       }
     }
+  if (w.id === 'stone') {
+    // Feuerplatz im Ur-Dorf: kalt, bis Lio das Feuer entfacht
+    const fl = w.lm.find((l) => l.k === 'firepit');
+    const fx = (fl.x + 1) * TS,
+      fy = (fl.y + 1) * TS + 4;
+    if (game.S.flags.st_fire) {
+      drawFlameFx(fx, fy - 4, 1.6, '#ffb040');
+      for (let k = 0; k < 3; k++) {
+        const ph = (game.tm * 0.6 + k / 3) % 1;
+        cx.fillStyle = `rgba(255,${150 + k * 30},60,${0.9 * (1 - ph)})`;
+        cx.fillRect(fx - 4 + Math.sin(ph * 9 + k) * 6, fy - 10 - ph * 26, 1.5, 1.5);
+      }
+      lights.push([fx, fy - 4, 90]);
+    } else {
+      for (let k = 0; k < 2; k++) {
+        const ph = (game.tm * 0.25 + k / 2) % 1;
+        cx.fillStyle = `rgba(160,160,170,${0.35 * (1 - ph)})`;
+        cx.beginPath();
+        cx.arc(fx + Math.sin(ph * 5 + k) * 3, fy - 6 - ph * 22, 2 + ph * 4, 0, 7);
+        cx.fill();
+      }
+    }
+  }
   if (w.id === 'over') {
     // waterfall
     const fx = 66 * TS,

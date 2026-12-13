@@ -290,8 +290,80 @@ function dance() {
   keys(main);
 }
 
-/** Öffnet ein Minispiel: 'slots', 'cards' oder 'dance'. */
-export function openMinigame(k) {
+// ---------- Feuerbohren (Steinzeit) ----------
+function fire(onWin) {
+  const LIMIT = 12;
+  const bar = el('div', { class: 'heat' });
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    'Reibe den Stock so schnell du kannst! Die Glut kühlt ab, wenn du langsamer wirst.',
+  );
+  const time = el('p', { class: 'minisparks' }, '');
+  const btn = el('button', { class: 'minimain' }, 'Los!');
+  let heat = 0,
+    t0 = 0,
+    raf = 0,
+    state = 'ready',
+    last = performance.now();
+  const show = () => bar.style.setProperty('width', Math.min(100, heat).toFixed(1) + '%');
+  const loop = () => {
+    if (!box) return;
+    const now = performance.now(),
+      dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    heat = Math.max(0, heat - dt * 17);
+    show();
+    const left = LIMIT - (now / 1000 - t0);
+    time.textContent = `Zeit: ${Math.max(0, left).toFixed(1)} s`;
+    if (left <= 0) {
+      state = 'lost';
+      msg.textContent = 'Nur ein bisschen Rauch … Versuch es nochmal, schneller!';
+      btn.textContent = 'Nochmal';
+      return;
+    }
+    raf = requestAnimationFrame(loop);
+  };
+  const main = () => {
+    if (state === 'won') {
+      close();
+      onWin();
+      return;
+    }
+    if (state !== 'run') {
+      state = 'run';
+      heat = 0;
+      t0 = performance.now() / 1000;
+      last = performance.now();
+      btn.textContent = 'Reiben!';
+      msg.textContent = 'Schneller! Schneller!';
+      cancelAnimationFrame(raf);
+      loop();
+      return;
+    }
+    heat += 6.5;
+    tone(180 + heat * 4, 0.04, 'sawtooth', 0.025);
+    if (heat >= 100) {
+      heat = 100;
+      show();
+      cancelAnimationFrame(raf);
+      state = 'won';
+      [0, 4, 7, 12].forEach((n, i) =>
+        tone(392 * 2 ** (n / 12), 0.18, 'triangle', 0.05, 0, i * 0.09),
+      );
+      msg.textContent = 'Rauch … Glut … FEUER!';
+      btn.textContent = 'Weiter';
+      setTimeout(() => state === 'won' && box && main(), 1400);
+    }
+  };
+  btn.addEventListener('click', main);
+  frame('Feuer bohren', el('div', { class: 'heatbar' }, bar), msg, time, btn);
+  box.firstChild.classList.add('fire');
+  keys(main);
+}
+
+/** Öffnet ein Minispiel: 'slots', 'cards', 'dance' oder 'fire' (mit Rückruf bei Erfolg). */
+export function openMinigame(k, onWin) {
   if (box) return;
-  ({ slots, cards, dance })[k]();
+  ({ slots, cards, dance, fire })[k](onWin);
 }

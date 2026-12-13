@@ -196,3 +196,6 @@ textarea.devsave {
 #mini .target.hit{border-color:#4ae0a0;box-shadow:0 0 16px #4ae0a0}
 #mini .target.miss{border-color:#ff5a5a}
 #mini .ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid #ff4ad0}
+#mini .minibox.fire{border-color:#ffb040;box-shadow:0 0 24px rgba(255,160,60,.45);background:#24160e}
+#mini .heatbar{width:min(300px,70vw);height:18px;border:2px solid #ffb040;border-radius:9px;overflow:hidden;margin:12px auto;background:#2a1a10}
+#mini .heat{height:100%;width:0;background:linear-gradient(90deg,#ff5a20,#ffd040)}

@@ -181,6 +181,17 @@ const EXTRA = {
     'kkkwkkkk',
     '.kkkkkk.',
   ],
+  icon_flint: [
+    '....MM....',
+    '..MMmmM...',
+    '.MmmtmmM..',
+    'MmtmmmmmM.',
+    'MmmmmmMmmM',
+    '.MmmmMmmMM',
+    '..MMmmmyM.',
+    '....MMyyl.',
+    '.......l..',
+  ],
   icon_trade: [
     '...kkkk...',
     '..ktttk...',

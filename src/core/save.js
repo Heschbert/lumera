@@ -28,6 +28,9 @@ export const ITEM_NAMES = [
 /** Gegenstände, die man auf B legen kann. */
 export const USABLE = ['bombs', 'bow', 'hook', 'lantern', 'boomerang'];
 
+/** Oberwelten der Epochen (siehe world/epochs.js). */
+export const EPOCH_IDS = ['over', 'stone'];
+
 export const slotKey = (n) => (n === 1 ? SAVE_KEY : `${SAVE_KEY}-s${n}`);
 const MAX_TILE_ID = 63;
 const MAX_TILE_INDEX = 1 << 20;
@@ -71,6 +74,8 @@ export function newSave() {
     kills: 0, // besiegte Gegner (Kopfgeld)
     bushes: 0, // geschnittene Büsche (Geheimnis)
     pets: 0, // wie oft Mika gestreichelt wurde
+    // Epochen
+    ep: 'over', // Oberwelt, in der Lio gerade unterwegs ist
   };
 }
 
@@ -220,6 +225,7 @@ export function sanitizeSave(input) {
   out.kills = int(s.kills, 0, 1e6, 0);
   out.bushes = int(s.bushes, 0, 1e6, 0);
   out.pets = int(s.pets, 0, 1e6, 0);
+  out.ep = EPOCH_IDS.includes(s.ep) ? s.ep : 'over';
 
   out.done = cleanMap(s.done, flagValue);
   out.opened = cleanMap(s.opened, flagValue);

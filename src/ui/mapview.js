@@ -7,8 +7,9 @@
 import { RH, RW } from '../core/config.js';
 import { game } from '../core/state.js';
 import { goalSpot } from '../game/goal.js';
-import { mainProgress } from '../game/quests.js';
+import { curProgress } from '../game/quests.js';
 import { RUNES } from '../world/regions.js';
+import { visKey } from '../world/epochs.js';
 import { PLACE, buildMini } from '../render/hud.js';
 import { el } from './dom.js';
 
@@ -81,7 +82,8 @@ function clampCam(W, H) {
 
 function drawOver(g, W, H, t) {
   const S = game.S,
-    o = game.over;
+    o = game.over,
+    vk = visKey(o);
   if (!game.miniC) buildMini();
   clampCam(W, H);
   const z = cam.z,
@@ -96,14 +98,14 @@ function drawOver(g, W, H, t) {
   g.fillStyle = 'rgba(10,12,24,.9)';
   for (let y = 0; y < Math.ceil(o.h / 8); y++)
     for (let x = 0; x < Math.ceil(o.w / 8); x++)
-      if (!S.visited['o:' + x + ',' + y])
+      if (!S.visited[vk + x + ',' + y])
         g.fillRect(
           Math.floor(px(x * 8)),
           Math.floor(py(y * 8)),
           Math.ceil(8 * z) + 1,
           Math.ceil(8 * z) + 1,
         );
-  const seen = (x, y) => S.visited['o:' + Math.floor(x / 8) + ',' + Math.floor(y / 8)];
+  const seen = (x, y) => S.visited[vk + Math.floor(x / 8) + ',' + Math.floor(y / 8)];
   const small = z >= 7 || !!S.flags.chestMap;
   const lbl = [];
   const goal = goalSpot();
@@ -118,7 +120,7 @@ function drawOver(g, W, H, t) {
       if (!goal || goal.d !== e.d) lbl.push([PLACE[e.d] || e.d, px(e.x + 0.5), py(e.y) - 8, 12]);
     }
   }
-  for (const d in RUNES)
+  for (const d in o.id === 'over' ? RUNES : {})
     for (const [x, y] of RUNES[d]) {
       const lit = S.flags[`rune_${d}_${x}_${y}`] || S.flags['runes_' + d] || S.done[d];
       if (lit || seen(x, y)) {
@@ -133,6 +135,10 @@ function drawOver(g, W, H, t) {
         g.restore();
       }
     }
+  if (o.vortex && (o.id !== 'over' || S.done.moss)) {
+    dot(g, px(o.vortex.x + 0.5), py(o.vortex.y + 0.5), 5, '#a070ff');
+    lbl.push(['Zeitstrudel', px(o.vortex.x + 0.5), py(o.vortex.y) - 6, 11, '#d8c8ff']);
+  }
   for (const b of o.beacons || [])
     if (S.beacons[b.id]) dot(g, px(b.x + 0.5), py(b.y + 0.5), 4, '#7fe0ff');
   if (small)
@@ -280,7 +286,7 @@ export function mapView() {
     b.setAttribute('aria-label', title);
     return b;
   };
-  const isOver = game.world.id === 'over';
+  const isOver = !!game.world.ow;
   const zoomBy = (f, fx, fy) => {
     const W = cv.clientWidth,
       H = cv.clientHeight;
@@ -341,7 +347,7 @@ export function mapView() {
         chip('#e8b04a', 'Truhe', 1),
         chip('#ff9a3a', 'Amulett'),
       );
-  const cur = game.S && mainProgress(game.S).cur;
+  const cur = game.S && curProgress(game.S, game.over ? game.over.id : 'over').cur;
   const info =
     cur && isOver ? el('div', { class: 'mapinfo' }, el('i', {}, '★'), ' ' + cur.text) : null;
   const wrap = el(

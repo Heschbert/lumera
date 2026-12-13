@@ -5,7 +5,7 @@
  */
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
-import { mainProgress } from '../game/quests.js';
+import { curProgress } from '../game/quests.js';
 import { hudL, hudT } from '../render/view.js';
 import { dlg } from './dialog.js';
 import { el } from './dom.js';
@@ -77,7 +77,7 @@ export function goalTick(dt) {
   checkT -= dt;
   if (checkT <= 0 || lastText === null) {
     checkT = 0.25;
-    const cur = mainProgress(game.S).cur;
+    const cur = curProgress(game.S, game.over ? game.over.id : 'over').cur;
     const t = cur ? cur.short : 'Frei erkunden';
     if (t !== lastText) {
       if (lastText !== null) glowT = 5;

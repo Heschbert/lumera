@@ -38,7 +38,7 @@ function update(dt) {
     const dx = h.x - P.x,
       dy = h.y - P.y,
       d = Math.hypot(dx, dy);
-    if (d < 26 && game.world === game.over) {
+    if (d < 26) {
       // flüchten
       h.vx = (dx / (d || 1)) * 62;
       h.vy = (dy / (d || 1)) * 62;
@@ -111,7 +111,7 @@ function drawHen(h) {
 
 /** Hühner aktualisieren und zum Zeichnen in die Y-sortierte Liste der Szene legen. */
 export function addHens(list) {
-  if (game.world !== game.over) return;
+  if (game.world.id !== 'over') return;
   if (!hens)
     hens = START.map(([x, y], i) => ({
       x: x * TS,

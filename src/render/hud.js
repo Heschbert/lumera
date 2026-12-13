@@ -11,6 +11,7 @@ import { drawSprite } from './sprites.js';
 import {
   AS,
   BEA,
+  PALI,
   BO,
   BU,
   CL,
@@ -32,6 +33,7 @@ import {
   SA,
   SN,
   TR,
+  VOR,
   WA,
   WL,
 } from '../world/tiles.js';
@@ -46,6 +48,7 @@ export const PLACE = {
   bog: 'Moorgrund',
   ruin: 'Ruinenhalle',
   sky: 'Himmelsstiege',
+  mammoth: 'Mammuthöhle',
 };
 
 export function drawHUD() {
@@ -211,7 +214,7 @@ const arrow = { ang: null, a: 0, star: 0, tm: 0 };
 function drawGoalArrow(u) {
   const dt = Math.min(0.1, Math.max(0, game.tm - arrow.tm));
   arrow.tm = game.tm;
-  const on = settings.goal && game.state === 'play' && !dlg && game.world.id === 'over';
+  const on = settings.goal && game.state === 'play' && !dlg && game.world.ow;
   const g = on ? goalSpotCached() : null;
   let wantArrow = 0,
     wantStar = 0,
@@ -302,6 +305,8 @@ export function buildMini() {
     [DRY]: [170, 130, 80],
     [REED]: [106, 138, 58],
     [BEA]: [127, 224, 255],
+    [VOR]: [120, 60, 220],
+    [PALI]: [140, 100, 60],
   };
   for (let i = 0; i < game.over.w * game.over.h; i++) {
     const c = C[game.over.t[i]] || C[game.over.g[i]] || [100, 170, 80];

@@ -64,10 +64,13 @@ function die() {
     const revive = () => {
       hideScreen();
       game.S.hp = Math.max(6, Math.floor(game.S.max / 2) * 2);
-      if (game.world.id !== 'over') {
+      if (!game.world.ow && !game.world.inside) {
         const w = genDungeonFull(game.world.id);
         enterWorld(w, w.start.x, w.start.y, 1);
-      } else enterWorld(game.over, game.over.start.x, game.over.start.y, 0);
+      } else {
+        game.vortexIn = true;
+        enterWorld(game.over, game.over.start.x, game.over.start.y, 0);
+      }
       game.state = 'play';
     };
     screen(
