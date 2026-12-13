@@ -12,7 +12,7 @@ export const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -160,8 +160,28 @@ function migrate(s) {
     }
     s = { ...s, tiles };
   }
+  // v4 → v5: In Frostfeste, Moorgrund, Ruinenhalle und Himmelsstiege lag der große
+  // Schlüssel früher in einer Truhe, die seit dem Ostflügel einen kleinen Schlüssel
+  // enthält (der große liegt jetzt im Flügel). Wer die Truhe noch nach altem Stand
+  // geöffnet hat, hat den großen, aber keinen kleinen Schlüssel für die Flügeltür.
+  if ((typeof s.v !== 'number' || s.v < 5) && isObj(s.opened) && isObj(s.bkeys)) {
+    const keys = isObj(s.keys) ? { ...s.keys } : {};
+    for (const [id, [oldRoom, wingRoom]] of Object.entries(OLD_BKEY_CHESTS)) {
+      if (s.opened[id + ':' + oldRoom] && s.bkeys[id] && !s.opened[id + ':' + wingRoom + ':c'])
+        keys[id] = (Number.isInteger(keys[id]) ? keys[id] : 0) + 1;
+    }
+    s = { ...s, keys };
+  }
   return s;
 }
+
+/** Dungeon → [Raum der früheren Großschlüssel-Truhe, Kampfraum im Flügel]. */
+const OLD_BKEY_CHESTS = {
+  frost: ['0,0', '3,0'],
+  bog: ['0,0', '3,0'],
+  ruin: ['0,0', '3,0'],
+  sky: ['2,1', '3,0'],
+};
 
 /** Dungeons, die mit Spielstand-Version 4 breiter wurden (siehe world/wings.js). */
 const WIDER_DUNGEONS = ['moss', 'dune', 'tide', 'frost', 'bog', 'ruin', 'sky'];

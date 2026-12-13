@@ -66,3 +66,17 @@ test('v3 → v4: Kachel-Änderungen der verbreiterten Dungeons werden umgerechne
   assert.equal(s.tiles.moss[2 * 45 + 7], undefined);
   assert.equal(s.tiles.ash[100], 13, 'Aschenturm bleibt unverändert');
 });
+
+test('v4 → v5: alte Großschlüssel-Truhe geöffnet → ein kleiner Schlüssel für den Flügel', () => {
+  const old = {
+    ...newSave(),
+    v: 4,
+    opened: { 'frost:0,0': 1, 'bog:0,0': 1, 'bog:3,0:c': 1 },
+    bkeys: { frost: 1, bog: 1 },
+    keys: { frost: 0 },
+  };
+  const s = sanitizeSave(old);
+  assert.equal(s.keys.frost, 1);
+  assert.equal(s.keys.bog || 0, 0, 'Flügel schon geschafft: nichts dazu');
+  assert.equal(sanitizeSave(s).keys.frost, 1, 'nur einmal');
+});
