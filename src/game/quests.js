@@ -7,7 +7,10 @@
  * Spielstand S und liefern true/false.
  */
 
-/** @typedef {{text:string, done:(S:any)=>boolean}} Step */
+/**
+ * @typedef {{text:string, short?:string, ch?:number, at?:string|number[], done:(S:any)=>boolean}} Step
+ * short: Kurzform für die Zielanzeige, ch: Kapitel, at: Dungeon-Id oder Feld [x,y] für die Karte.
+ */
 /** @typedef {{id:string, title:string, main?:boolean, start:(S:any)=>boolean, steps:Step[]}} Quest */
 
 /** @type {Quest[]} */
@@ -18,30 +21,90 @@ export const QUESTS = [
     main: true,
     start: () => true,
     steps: [
-      { text: 'Sprich mit Ysolde am Leuchtturm.', done: (S) => S.items.sword },
-      { text: 'Befreie die Moosflamme im Moostempel (Nordwesten).', done: (S) => S.done.moss },
+      {
+        text: 'Sprich mit Ysolde am Leuchtturm.',
+        short: 'Zu Ysolde am Leuchtturm',
+        ch: 0,
+        at: [31.5, 58.5],
+        done: (S) => S.items.sword,
+      },
+      {
+        text: 'Befreie die Moosflamme im Moostempel (Nordwesten).',
+        short: 'Moosflamme im Moostempel',
+        ch: 0,
+        at: 'moss',
+        done: (S) => S.done.moss,
+      },
       {
         text: 'Sprenge die Felsen östlich des Dorfes und befreie die Sandflamme.',
+        short: 'Sandflamme im Dünengewölbe',
+        ch: 0,
+        at: 'dune',
         done: (S) => S.done.dune,
       },
-      { text: 'Überquere den Fluss und befreie die Gezeitenflamme.', done: (S) => S.done.tide },
-      { text: 'Wecke die Augen am Aschentor im Norden.', done: (S) => S.flags.gate },
-      { text: 'Erkunde den Aschenturm.', done: (S) => S.flags.sealSeen },
+      {
+        text: 'Überquere den Fluss und befreie die Gezeitenflamme.',
+        short: 'Gezeitenflamme im Schrein',
+        ch: 0,
+        at: 'tide',
+        done: (S) => S.done.tide,
+      },
+      {
+        text: 'Wecke die Augen am Aschentor im Norden.',
+        short: 'Aschentor im Norden öffnen',
+        ch: 1,
+        at: 'ash',
+        done: (S) => S.flags.gate,
+      },
+      {
+        text: 'Erkunde den Aschenturm.',
+        short: 'Aschenturm erkunden',
+        ch: 1,
+        at: 'ash',
+        done: (S) => S.flags.sealSeen,
+      },
       {
         text: 'Hole die Linse aus der Frostfeste (Eisgebirge, hinter dem See).',
+        short: 'Linse in der Frostfeste',
+        ch: 1,
+        at: 'frost',
         done: (S) => S.done.frost,
       },
-      { text: 'Hole die Linse aus dem Moorgrund (mit dem Enterhaken).', done: (S) => S.done.bog },
+      {
+        text: 'Hole die Linse aus dem Moorgrund (mit dem Enterhaken).',
+        short: 'Linse im Moorgrund',
+        ch: 1,
+        at: 'bog',
+        done: (S) => S.done.bog,
+      },
       {
         text: 'Hole die Linse aus der Ruinenhalle (Laterne verbrennt das Gestrüpp).',
+        short: 'Linse in der Ruinenhalle',
+        ch: 1,
+        at: 'ruin',
         done: (S) => S.done.ruin,
       },
       {
         text: 'Hole die Linse aus der Himmelsstiege (Kraftreif hebt die Steine).',
+        short: 'Linse in der Himmelsstiege',
+        ch: 1,
+        at: 'sky',
         done: (S) => S.done.sky,
       },
-      { text: 'Brich das Schattensiegel im Aschenturm.', done: (S) => S.flags.sealBroken },
-      { text: 'Stelle dich dem Verlöscher.', done: (S) => S.done.ash },
+      {
+        text: 'Brich das Schattensiegel im Aschenturm.',
+        short: 'Schattensiegel brechen',
+        ch: 2,
+        at: 'ash',
+        done: (S) => S.flags.sealBroken,
+      },
+      {
+        text: 'Stelle dich dem Verlöscher.',
+        short: 'Den Verlöscher besiegen',
+        ch: 2,
+        at: 'ash',
+        done: (S) => S.done.ash,
+      },
     ],
   },
   {
@@ -118,7 +181,13 @@ export const QUESTS = [
 /** Aufgaben mit Status für die Anzeige. */
 export function questStatus(S) {
   return QUESTS.filter((q) => q.start(S)).map((q) => {
-    const steps = q.steps.map((st) => ({ text: st.text, done: !!st.done(S) }));
+    const steps = q.steps.map((st) => ({
+      text: st.text,
+      short: st.short || st.text,
+      ch: st.ch || 0,
+      at: st.at || null,
+      done: !!st.done(S),
+    }));
     const cur = steps.findIndex((st) => !st.done);
     return { id: q.id, title: q.title, main: !!q.main, steps, current: cur, finished: cur < 0 };
   });
@@ -128,4 +197,15 @@ export function questStatus(S) {
 export function currentGoal(S) {
   const m = questStatus(S).find((q) => q.main);
   return m && !m.finished ? m.steps[m.current].text : null;
+}
+
+/** Kapitel der Hauptgeschichte. */
+export const CHAPTERS = ['Die drei Flammen', 'Das Schattensiegel', 'Der Verlöscher'];
+
+/** Aktueller Hauptschritt mit Kapitel und Fortschritt, oder null, wenn alles geschafft ist. */
+export function mainProgress(S) {
+  const m = questStatus(S).find((q) => q.main);
+  const done = m.steps.filter((st) => st.done).length;
+  const cur = m.finished ? null : m.steps[m.current];
+  return { steps: m.steps, done, total: m.steps.length, cur, ch: cur ? cur.ch : CHAPTERS.length };
 }

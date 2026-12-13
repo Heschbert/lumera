@@ -30,6 +30,7 @@ export function ask(who, tx, opts, cb) {
 function showPage() {
   const p = dlg.pages[dlg.i];
   dEl.style.display = 'block';
+  document.body.classList.add('talk');
   dWho.textContent = p.who;
   dWho.style.display = p.who ? 'block' : 'none';
   dTx.textContent = '';
@@ -90,6 +91,7 @@ export function dlgAdvance() {
 function closeDlg() {
   dlg = null;
   dEl.style.display = 'none';
+  document.body.classList.remove('talk');
 }
 
 dEl.addEventListener('pointerdown', (e) => {

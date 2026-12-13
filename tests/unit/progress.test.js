@@ -11,7 +11,7 @@ import {
   stat,
   TALENTS,
 } from '../../src/game/progress.js';
-import { QUESTS, questStatus } from '../../src/game/quests.js';
+import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../../src/game/quests.js';
 
 const fresh = () => {
   game.S = newSave();
@@ -48,7 +48,7 @@ test('neue Felder werden begrenzt', () => {
 test('Einstellungen werden geprüft', () => {
   assert.deepEqual(
     sanitizeSettings({ music: 3, sfx: 0.33, btn: 'xxl', diff: 'hard', hints: 'ja' }),
-    { music: 0.8, sfx: 0.3, btn: 'm', diff: 'hard', hints: true },
+    { music: 0.8, sfx: 0.3, btn: 'm', diff: 'hard', hints: true, goal: true },
   );
   assert.equal(sanitizeSettings({ hints: false }).hints, false);
   assert.equal(sanitizeSettings('kaputt').diff, 'normal');
@@ -119,4 +119,27 @@ test('v2-Spielstand: Kachel-Änderungen der Oberwelt werden auf die neue Breite 
   });
   assert.deepEqual(Object.keys(s.tiles.over), [String(60 * 150 + 63)]);
   assert.deepEqual(s.tiles.moss, { 5: 13 });
+});
+
+test('Hauptgeschichte: Kapitel, Kurzziel und Kartenort für jeden Schritt', () => {
+  const S = newSave();
+  let mp = mainProgress(S);
+  assert.equal(mp.done, 0);
+  assert.equal(mp.ch, 0);
+  assert.deepEqual(mp.cur.at, [31.5, 58.5]);
+  for (const st of mp.steps) {
+    assert.ok(st.short.length <= 30, 'Kurzziel zu lang: ' + st.short);
+    assert.ok(st.ch >= 0 && st.ch < CHAPTERS.length);
+    assert.ok(st.at, 'kein Kartenort: ' + st.text);
+  }
+  S.items.sword = true;
+  Object.assign(S.done, { moss: 1, dune: 1, tide: 1 });
+  mp = mainProgress(S);
+  assert.equal(mp.ch, 1);
+  assert.equal(mp.cur.at, 'ash');
+  Object.assign(S.done, { frost: 1, bog: 1, ruin: 1, sky: 1, ash: 1 });
+  Object.assign(S.flags, { gate: 1, sealSeen: 1, sealBroken: 1 });
+  mp = mainProgress(S);
+  assert.equal(mp.cur, null);
+  assert.equal(mp.done, mp.total);
 });

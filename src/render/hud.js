@@ -1,9 +1,8 @@
-/** Anzeige: Herzen, Vorräte, Gegenstand, Minikarte und Kartenbildschirm. */
-import { TS } from '../core/config.js';
+/** Anzeige: Herzen, Vorräte, Flammen, Bossleiste; Kartenbild für ui/mapview.js. */
 import { game } from '../core/state.js';
 import { ED } from '../entities/enemies.js';
 import { drawHeart, drawItemIcon } from './hero.js';
-import { DPR, cv, cx, hudL, hudT, view } from './view.js';
+import { DPR, cv, cx, hudL, hudR, hudT } from './view.js';
 import { drawSprite } from './sprites.js';
 import {
   AS,
@@ -34,7 +33,7 @@ import {
 } from '../world/tiles.js';
 
 /** Namen der Orte für die Karte. */
-const PLACE = {
+export const PLACE = {
   moss: 'Moostempel',
   dune: 'Dünengewölbe',
   tide: 'Gezeitenschrein',
@@ -142,8 +141,12 @@ export function drawHUD() {
     cx.globalAlpha = 1;
   }
   if (game.boss) {
-    const w = Math.min(cv.width * 0.5, 420 * u),
-      bx = cv.width / 2 - w / 2,
+    // zwischen linkem Rand und den Aktionstasten rechts (B-Taste ~190 px)
+    const left = (hudL + 24) * DPR,
+      right = cv.width - (hudR + 200) * DPR,
+      mid = (left + right) / 2,
+      w = Math.min(right - left, 420 * u),
+      bx = mid - w / 2,
       by = cv.height - 30 * u;
     cx.fillStyle = 'rgba(0,0,0,.6)';
     cx.beginPath();
@@ -152,7 +155,7 @@ export function drawHUD() {
     cx.font = `700 ${11 * u}px "Pixelify Sans"`;
     cx.textAlign = 'center';
     cx.fillStyle = '#ffd77a';
-    cx.fillText(ED[game.boss.t].name, cv.width / 2, by - 8 * u);
+    cx.fillText(ED[game.boss.t].name, mid, by - 8 * u);
     cx.fillStyle = '#3a1a22';
     cx.fillRect(bx, by, w, 7 * u);
     cx.fillStyle = '#ff4a5c';
@@ -175,7 +178,7 @@ function drawItemIconColor(c) {
   cx.fill();
 }
 
-function buildMini() {
+export function buildMini() {
   game.miniC = document.createElement('canvas');
   game.miniC.width = game.over.w;
   game.miniC.height = game.over.h;
@@ -213,107 +216,6 @@ function buildMini() {
     im.data.set([c[0], c[1], c[2], 255], i * 4);
   }
   g.putImageData(im, 0, 0);
-}
-
-export function drawMap() {
-  cx.fillStyle = 'rgba(5,6,14,.85)';
-  cx.fillRect(0, 0, cv.width, cv.height);
-  const u = DPR;
-  cx.textAlign = 'center';
-  cx.font = `700 ${20 * u}px "Pixelify Sans"`;
-  cx.fillStyle = '#ffe9a8';
-  if (game.world.id === 'over') {
-    if (!game.miniC) buildMini();
-    const s = Math.min((cv.width - 60 * u) / game.over.w, (cv.height - 110 * u) / game.over.h),
-      mx = cv.width / 2 - (game.over.w * s) / 2,
-      my = 74 * u;
-    cx.imageSmoothingEnabled = false;
-    cx.drawImage(game.miniC, mx, my, game.over.w * s, game.over.h * s);
-    cx.imageSmoothingEnabled = true;
-    for (let y = 0; y < Math.ceil(game.over.h / 8); y++)
-      for (let x = 0; x < Math.ceil(game.over.w / 8); x++) {
-        if (!game.S.visited['o:' + x + ',' + y]) {
-          cx.fillStyle = 'rgba(10,12,24,.88)';
-          cx.fillRect(mx + x * 8 * s, my + y * 8 * s, 8 * s + 1, 8 * s + 1);
-        }
-      }
-    const mk = (tx, ty, c, label) => {
-      cx.fillStyle = c;
-      cx.beginPath();
-      cx.arc(mx + tx * s, my + ty * s, 5 * u, 0, 7);
-      cx.fill();
-      cx.strokeStyle = '#000';
-      cx.lineWidth = 1.5 * u;
-      cx.stroke();
-      cx.font = `700 ${10 * u}px "Pixelify Sans"`;
-      cx.fillStyle = '#fff';
-      cx.fillText(label, mx + tx * s, my + ty * s - 9 * u);
-    };
-    const seen = (x, y) => game.S.visited['o:' + Math.floor(x / 8) + ',' + Math.floor(y / 8)];
-    game.over.ent.forEach((e) => {
-      if (e.cave) {
-        if (seen(e.x, e.y)) mk(e.x + 0.5, e.y, '#c9a0ff', 'Höhle');
-      } else mk(e.x + 0.5, e.y, game.S.done[e.d] ? '#ffd24a' : '#ff5a5a', PLACE[e.d] || e.d);
-    });
-    for (const b of game.over.beacons || [])
-      if (game.S.beacons[b.id]) mk(b.x + 0.5, b.y + 0.5, '#7fe0ff', '');
-    mk(31.5, 58, '#bfe6ff', 'Leuchtturm');
-    mk(50, 62, '#fff', 'Dorf');
-    cx.fillStyle = '#2bd3c5';
-    cx.beginPath();
-    cx.arc(
-      mx + (game.P.x / TS) * s,
-      my + (game.P.y / TS) * s,
-      (4 + Math.sin(game.tm * 6)) * u,
-      0,
-      7,
-    );
-    cx.fill();
-  } else {
-    const d = game.world.def;
-    cx.fillText(game.world.pal.name, cv.width / 2, 80 * u);
-    const s = Math.min(60 * u, (cv.height - 150 * u) / d.gh),
-      mx = cv.width / 2 - (d.gw * s) / 2,
-      my = 92 * u;
-    for (const k in d.rooms) {
-      const [x, y] = k.split(',').map(Number);
-      const v = game.S.visited[game.world.id + ':' + k];
-      cx.fillStyle = v
-        ? game.room && game.room.k === k
-          ? '#2bd3c5'
-          : '#5a6a8a'
-        : 'rgba(255,255,255,.08)';
-      cx.fillRect(mx + x * s + 3, my + y * s + 3, s - 6, s - 6);
-      if (d.rooms[k].boss) {
-        cx.fillStyle = '#ff5a5a';
-        cx.beginPath();
-        cx.arc(mx + x * s + s / 2, my + y * s + s / 2, 6 * u, 0, 7);
-        cx.fill();
-      }
-    }
-    cx.font = `700 ${13 * u}px "Pixelify Sans"`;
-    cx.fillStyle = '#fff';
-    cx.fillText(
-      'Schlüssel: ' + (game.S.keys[game.world.id] || 0),
-      cv.width / 2,
-      my + d.gh * s + 24 * u,
-    );
-  }
-  cx.font = `600 ${12 * u}px "Pixelify Sans"`;
-  cx.fillStyle = '#9aa6c4';
-  cx.fillText(
-    'Spielzeit ' +
-      fmtTime(game.S.time) +
-      ' · Flammen ' +
-      game.S.flames +
-      '/3 · Linsen ' +
-      game.S.lenses +
-      '/4 · ' +
-      Math.round(view.fps) +
-      ' FPS',
-    cv.width / 2,
-    cv.height - 14 * u,
-  );
 }
 
 export function fmtTime(t) {

@@ -2,6 +2,7 @@
 import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
 import { stat } from './progress.js';
 import { hintTick } from './hints.js';
+import { goalTick } from '../ui/goal.js';
 import { secretsTick } from './secrets.js';
 import { playSong, sfx, tone } from '../audio/audio.js';
 import { RH, RW, SPD, TS } from '../core/config.js';
@@ -49,6 +50,7 @@ const KEEP_PICKS = new Set(['hc', 'flame', 'lens', 'ore', 'shard', 'hp']);
 
 export function update(dt) {
   refreshItemUI();
+  goalTick(dt);
   if (game.wheel) {
     if (game.state !== 'play' || dlg || inp.sp || inp.mp || inp.bp) closeWheel();
     else if (inp.pick) {

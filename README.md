@@ -24,7 +24,9 @@ bringst die drei gestohlenen Leuchtfeuer zurück – und findest heraus, wer der
 - Pixel-Art-Figuren mit Animation, Gegnerfarben je Region
 - Leichtes Rollenspiel ohne Level: Schmiedin Hadra (Gluterz → bessere Klinge und Rüstung),
   Talente aus Lichtsplittern, Herzteile
-- Pausemenü mit Karte, Aufgaben, Ausrüstung, Talenten und Optionen
+- Pausemenü mit Reise-Überblick (Kapitel, aktuelles Ziel, Sammelstand), zoombarer Karte,
+  Aufgaben, Ausrüstung, Talenten und Optionen
+- Zielanzeige oben links: das aktuelle Ziel der Hauptgeschichte, antippen öffnet den Überblick
   (Lautstärke, Tastengröße, Schwierigkeit)
 - Laden, Geheimnisse, drei Speicherplätze (lokal im Browser)
 
@@ -40,7 +42,8 @@ bringst die drei gestohlenen Leuchtfeuer zurück – und findest heraus, wer der
 | Werkzeugleiste öffnen | ⇄ | Tab |
 | Werkzeug direkt wählen | Symbol in der Leiste antippen | 1 – 5 |
 | Nächstes Werkzeug | – | Q / L |
-| Karte / Pause | Menü | M / Esc |
+| Menü / Pause | Menü (oder Zielanzeige antippen) | M / Esc |
+| Karte zoomen | zwei Finger, Doppeltipp, +/− | Mausrad, +/− |
 
 Schiebeblöcke bewegen sich, wenn man kurz dagegen läuft (schräg reicht) oder davor A drückt.
 Steckt ein Block fest, setzt das Verlassen des Raums alle Blöcke zurück. Mit dem Kraftreif hebt A einen

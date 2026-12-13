@@ -14,7 +14,7 @@ import {
 } from './actors.js';
 import { drawLayer } from './chunks.js';
 import { drawHero, drawItemIcon, drawTrail, heroGlow } from './hero.js';
-import { drawHUD, drawMap } from './hud.js';
+import { drawHUD } from './hud.js';
 import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
 import { BEA, CRYON, EN, EY, TO, TOL, TR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
@@ -501,7 +501,10 @@ export function render() {
   cx.drawImage(view.vigC, 0, 0);
   drawSecrets(cx, cv.width, cv.height, (x, y) => [(x - camX) * SC, (y - camY) * SC]);
   drawHUD();
-  if (game.state === 'map') drawMap();
+  if (game.state === 'map') {
+    cx.fillStyle = 'rgba(5,6,14,.7)';
+    cx.fillRect(0, 0, cv.width, cv.height);
+  }
   if (game.fade > 0) {
     cx.fillStyle = `rgba(0,0,0,${game.fade})`;
     cx.fillRect(0, 0, cv.width, cv.height);

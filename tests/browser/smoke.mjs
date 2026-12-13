@@ -287,6 +287,36 @@ try {
     expect((await page.evaluate(() => window.__dbg.S.sel)) === 'bombs', 'Taste 1 wählt nicht');
   });
 
+  await step('Überblick: Zielanzeige, Reise-Reiter und zoombare Karte', async () => {
+    await page.evaluate(() => {
+      const d = window.__dbg;
+      d.enterOver(40, 62);
+      d.game.state = 'play';
+    });
+    await page.waitForTimeout(300);
+    expect(await page.isVisible('#goal'), 'Zielanzeige fehlt');
+    expect(((await page.textContent('#goal')) || '').length > 4, 'Zielanzeige leer');
+    await page.click('#goal');
+    await page.waitForTimeout(200);
+    expect(await page.isVisible('#menu .nowbox'), 'Reise-Überblick fehlt');
+    expect(!(await page.isVisible('#bA')), 'Tasten liegen über dem Menü');
+    await page.click('#menu .nowbox button');
+    await page.waitForTimeout(300);
+    const snap = () =>
+      page.$eval('.mapcv', (c) => c.toDataURL().length + ':' + c.toDataURL().slice(-200));
+    const a = await snap();
+    await page.click('.mapctl button:first-child');
+    await page.waitForTimeout(150);
+    expect(a !== (await snap()), 'Zoom ändert die Karte nicht');
+    await page.click('#menu .tabs .close');
+    await page.waitForTimeout(150);
+    expect(await page.isVisible('#bA'), 'Tasten kommen nach dem Menü nicht zurück');
+    expect(
+      (await page.evaluate(() => window.__dbg.game.state)) === 'play',
+      'Spiel läuft nicht weiter',
+    );
+  });
+
   await step('Neue Bosse: alle Angriffsmuster laufen', async () => {
     const seen = await page.evaluate(async () => {
       const d = window.__dbg;

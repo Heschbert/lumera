@@ -104,7 +104,13 @@ veränderliche Daten gehören in `game` oder `view`.
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
-- `ui/menu.js`: Pausemenü mit Reitern (Karte, Aufgaben, Ausrüstung, Talente, Optionen).
+- `ui/menu.js`: Pausemenü mit Reitern (Reise, Karte, Aufgaben, Ausrüstung, Talente, Optionen).
+  Solange es offen ist, trägt `body` die Klasse `inmenu` und die Touch-Tasten sind ausgeblendet.
+- `ui/mapview.js`: zoombare Karte als eigenes Canvas im Menü (ziehen, zwei Finger, Mausrad,
+  Doppeltipp, +/−). Das Ziel der Hauptgeschichte ist ein Stern.
+- `ui/goal.js`: Zielanzeige unter den Herzen. Die Hauptschritte in `game/quests.js` haben dafür
+  `short` (Kurztext), `ch` (Kapitel aus `CHAPTERS`) und `at` (Dungeon-Id oder Feld [x,y]);
+  `mainProgress(S)` liefert den aktuellen Stand.
 - `game/hints.js` + `ui/toast.js`: Tipps, wenn man in einem Rätselraum, Bosskampf oder
   bei der Hauptaufgabe feststeckt (Optionen → Hinweise). Nichts davon wird gespeichert.
 - `game/secrets.js`: kleine Geheimnisse (Dorfkatze Mika, Buschgeist nach 100 Büschen,

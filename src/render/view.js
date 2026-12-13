@@ -20,12 +20,14 @@ export let SC = 3,
   DPR = 1;
 
 export let hudL = 0,
-  hudT = 0;
+  hudT = 0,
+  hudR = 0;
 
 export function readLayout() {
   const sa = getComputedStyle(document.getElementById('sa'));
   hudL = parseFloat(sa.paddingLeft) || 0;
   hudT = parseFloat(sa.paddingTop) || 0;
+  hudR = parseFloat(sa.paddingRight) || 0;
 }
 
 export function resize() {

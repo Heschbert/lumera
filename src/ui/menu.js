@@ -1,7 +1,7 @@
 /**
- * Pausemenü mit Reitern: Karte, Aufgaben, Ausrüstung, Talente, Optionen.
- * Die Karte selbst zeichnet render/hud.js auf das Canvas; die anderen Reiter
- * sind DOM (über el(), also ohne HTML-Strings).
+ * Pausemenü mit Reitern: Reise (Überblick), Karte, Aufgaben, Ausrüstung,
+ * Talente, Optionen. Alles DOM über el(), also ohne HTML-Strings; die Karte ist
+ * ein eigenes Canvas aus ui/mapview.js.
  */
 import { setVolumes } from '../audio/audio.js';
 import { ITEM_NAMES, store } from '../core/save.js';
@@ -9,9 +9,11 @@ import { BUTTON_SIZES, DIFFICULTIES, saveSettings, settings } from '../core/sett
 import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
 import { TALENTS, learnTalent, nextUpgrade } from '../game/progress.js';
-import { questStatus } from '../game/quests.js';
+import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
+import { PLACE, fmtTime } from '../render/hud.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { el } from './dom.js';
+import { focusOnGoal, goalSpot, mapView } from './mapview.js';
 import { hideHint } from './toast.js';
 
 export const ITEM_LABEL = {
@@ -28,6 +30,7 @@ const SWORD_NAME = ['', 'Lehrlingsklinge', 'Lichtklinge', 'Leuchtfeuerklinge'];
 const ARMOR_NAME = ['Reisekleidung', 'Lederwams', 'Schuppenpanzer'];
 
 const TABS = [
+  ['journey', 'Reise'],
   ['map', 'Karte'],
   ['quests', 'Aufgaben'],
   ['gear', 'Ausrüstung'],
@@ -38,7 +41,7 @@ const TABS = [
 let root = null;
 let panel = null;
 let tabBar = null;
-let current = 'map';
+let current = 'journey';
 let onClose = () => {};
 let onTitle = () => {};
 
@@ -54,6 +57,135 @@ function icon(name, z = 3) {
   g.imageSmoothingEnabled = false;
   g.drawImage(s, 0, 0, c.width, c.height);
   return c;
+}
+
+/** Zähler für den Sammelstand: [geschafft, gesamt]. */
+function tallies() {
+  const S = game.S,
+    o = game.over;
+  const count = (arr, f) => [arr.filter(f).length, arr.length];
+  const side = questStatus(S).filter((q) => !q.main);
+  const caves = o.ent.filter((e) => e.cave);
+  const visitedWorld = (id) => Object.keys(S.visited).some((k) => k.startsWith(id + ':'));
+  return {
+    dungeons: count(Object.keys(PLACE), (d) => S.done[d]),
+    side: [side.filter((q) => q.finished).length, QUESTS.length - 1],
+    beacons: count(o.beacons || [], (b) => S.beacons[b.id]),
+    chests: count(o.chests || [], (c) => S.opened[c.id]),
+    caves: count(caves, (c) => visitedWorld(c.d)),
+    secrets: [[S.pets > 0, S.flags.bushspirit, S.flags.wish].filter(Boolean).length, 3],
+  };
+}
+
+function bar(frac) {
+  const fill = el('div', { class: 'fill' });
+  fill.style.width = Math.round(frac * 100) + '%';
+  return el('div', { class: 'bar' }, fill);
+}
+
+function journeyPanel() {
+  const S = game.S;
+  const mp = mainProgress(S);
+  const t = tallies();
+  const frac = ([a, b]) => (b ? a / b : 1);
+  const total =
+    (mp.done / mp.total +
+      frac(t.side) +
+      frac(t.beacons) +
+      frac(t.chests) +
+      frac(t.caves) +
+      frac(t.secrets)) /
+    6;
+  const now = mp.cur
+    ? el(
+        'div',
+        { class: 'nowbox' },
+        el('small', {}, `Kapitel ${mp.ch + 1} von ${CHAPTERS.length} · ${CHAPTERS[mp.ch]}`),
+        el('b', {}, '★ ' + mp.cur.text),
+        goalSpot()
+          ? el(
+              'button',
+              {
+                onclick: () => {
+                  focusOnGoal();
+                  show('map');
+                },
+              },
+              'Auf der Karte zeigen',
+            )
+          : null,
+      )
+    : el(
+        'div',
+        { class: 'nowbox' },
+        el('b', {}, '★ Lumera leuchtet wieder. Die Geschichte ist geschafft!'),
+        el('small', {}, 'Du kannst weiter frei erkunden und alles sammeln.'),
+      );
+  const chapters = CHAPTERS.map((name, i) => {
+    const steps = mp.steps.filter((st) => st.ch === i);
+    const state = i < mp.ch ? 'done' : i === mp.ch ? 'cur' : 'lock';
+    return el(
+      'div',
+      { class: 'chap ' + state },
+      el(
+        'div',
+        { class: 'chead' },
+        el(
+          'span',
+          {},
+          (state === 'done' ? '✓ ' : state === 'cur' ? '▶ ' : '🔒 ') +
+            `Kapitel ${i + 1}: ${state === 'lock' ? '???' : name}`,
+        ),
+        el('span', { class: 'cnt' }, `${steps.filter((st) => st.done).length}/${steps.length}`),
+      ),
+      state === 'cur'
+        ? el(
+            'ol',
+            {},
+            ...steps.map((st) =>
+              el(
+                'li',
+                { class: st.done ? 'ok' : st === mp.cur ? 'now' : 'later' },
+                st.done || st === mp.cur ? st.short : '…',
+              ),
+            ),
+          )
+        : null,
+    );
+  });
+  const row = (label, [a, b], extra = '') =>
+    el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, `${a} / ${b}${extra}`));
+  return [
+    now,
+    el(
+      'div',
+      { class: 'progress' },
+      el('span', {}, `Geschichte ${Math.round((mp.done / mp.total) * 100)} %`),
+      bar(mp.done / mp.total),
+    ),
+    el(
+      'div',
+      { class: 'cols' },
+      el('div', {}, el('h3', {}, 'Hauptgeschichte'), ...chapters),
+      el(
+        'div',
+        {},
+        el('h3', {}, `Sammelstand ${Math.round(total * 100)} %`),
+        row('Dungeons', t.dungeons),
+        row('Nebenaufgaben', t.side),
+        row('Leuchtfeuer der Reisenden', t.beacons),
+        row('Truhen in der Welt', t.chests),
+        row('Höhlen', t.caves),
+        row('Geheimnisse', t.secrets),
+        el('div', { class: 'stat' }, el('span', {}, 'Spielzeit'), el('b', {}, fmtTime(S.time))),
+      ),
+    ),
+    el(
+      'p',
+      { class: 'about' },
+      'Lumera ist frei begehbar. Die Hauptgeschichte (★) führt dich durch drei Kapitel – ihr aktuelles Ziel steht oben links im Bild und ist auf der Karte als Stern markiert. Nebenaufgaben, Truhen, Höhlen und Geheimnisse sind freiwillig, machen dich aber stärker.',
+    ),
+  ];
 }
 
 function questsPanel() {
@@ -199,6 +331,9 @@ function optionsPanel() {
       settings.hints = k === 'on';
       if (!settings.hints) hideHint();
     }),
+    choice('Zielanzeige', { on: 'An', off: 'Aus' }, settings.goal ? 'on' : 'off', (k) => {
+      settings.goal = k === 'on';
+    }),
     el(
       'div',
       { class: 'opt' },
@@ -227,9 +362,10 @@ export function applySettings() {
 function show(tab) {
   current = tab;
   for (const b of tabBar.children) b.classList.toggle('on', b.dataset.tab === tab);
-  panel.classList.toggle('clear', tab === 'map');
+  panel.classList.toggle('mapmode', tab === 'map');
   const build = {
-    map: () => [],
+    journey: journeyPanel,
+    map: () => [mapView()],
     quests: questsPanel,
     gear: gearPanel,
     talents: talentsPanel,
@@ -261,11 +397,14 @@ export function initMenu(h) {
 
 export function openMenu(tab = current) {
   root.classList.remove('hide');
+  document.body.classList.add('inmenu');
   show(tab);
 }
 
 export function close() {
   root.classList.add('hide');
+  document.body.classList.remove('inmenu');
+  panel.replaceChildren();
 }
 
 export const menuOpen = () => root && !root.classList.contains('hide');
