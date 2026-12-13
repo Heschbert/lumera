@@ -37,11 +37,14 @@ bringst die drei gestohlenen Leuchtfeuer zurück – und findest heraus, wer der
 | Rundumschlag | A halten und loslassen | Leertaste halten |
 | Ausweichrolle | Rolle | Shift / C |
 | Gegenstand benutzen | B | X / K |
-| Gegenstand wechseln | ⇄ | Q / L |
-| Karte / Pause | Karte | M / Esc |
+| Werkzeugleiste öffnen | ⇄ | Tab |
+| Werkzeug direkt wählen | Symbol in der Leiste antippen | 1 – 5 |
+| Nächstes Werkzeug | – | Q / L |
+| Karte / Pause | Menü | M / Esc |
 
 Schiebeblöcke bewegen sich, wenn man eine Weile dagegen läuft. Mit dem Kraftreif hebt A einen
-schweren Stein an, A wirft ihn. Enterhaken, Laterne und Wendeflügel legt man mit ⇄ auf B.
+schweren Stein an, A wirft ihn. Die B-Taste zeigt das gewählte Werkzeug samt Vorrat; ⇄ öffnet eine Leiste mit
+allen Werkzeugen (das Spiel pausiert, solange sie offen ist).
 An einer Leuchtfeuer-Säule entzündet A die Säule bzw. öffnet die Schnellreise.
 
 ## Lokal starten
@@ -119,8 +122,8 @@ Alle Grafiken, Musik und Soundeffekte entstehen zur Laufzeit per Code.
 
 - Die Spiellogik (`src/game/update.js`) und einige Zeichenroutinen sind noch recht lang; sie lassen sich schrittweise weiter zerlegen.
 - Noch nicht auf echten Geräten automatisiert getestet (nur Chromium).
-- Die Bosse aus Kapitel 2 nutzen die Bewegungsmuster der ersten Bosse in neuen Farben
-  (Rostkönig hat ein eigenes Muster); eigene Angriffe wären ein nächster Schritt.
+- Die Bosse aus Kapitel 2 haben eigene Angriffe, nutzen aber die Figuren der ersten Bosse
+  in neuen Farben.
 - Angeln gibt es noch nicht.
 
 ## Lizenz

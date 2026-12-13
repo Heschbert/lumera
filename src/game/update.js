@@ -1,11 +1,12 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
+import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
 import { stat } from './progress.js';
 import { playSong, sfx, tone } from '../audio/audio.js';
 import { RH, RW, SPD, TS } from '../core/config.js';
-import { store } from '../core/save.js';
+import { USABLE, store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst, explode, hitEnemy, hurtPlayer } from '../entities/combat.js';
-import { updEnemy } from '../entities/enemies.js';
+import { strike, updEnemy } from '../entities/enemies.js';
 import { move, tileAt } from '../entities/physics.js';
 import {
   attack,
@@ -35,10 +36,27 @@ function shatter(s) {
   game.shake = Math.max(game.shake, 0.1);
 }
 
+/** n-tes Werkzeug, das der Held besitzt (Zifferntasten). */
+function pickNth(n) {
+  const owned = USABLE.filter((k) => game.S.items[k]);
+  if (owned[n - 1]) selectItem(owned[n - 1]);
+}
+
 /** Aufsammelbares, das nicht nach einiger Zeit verschwindet. */
 const KEEP_PICKS = new Set(['hc', 'flame', 'lens', 'ore', 'shard', 'hp']);
 
 export function update(dt) {
+  refreshItemUI();
+  if (game.wheel) {
+    if (game.state !== 'play' || dlg || inp.sp || inp.mp || inp.bp) closeWheel();
+    else if (inp.pick) {
+      pickNth(inp.pick);
+      closeWheel();
+    }
+    inp.ap = inp.bp = inp.sp = inp.cp = inp.mp = inp.rp = inp.pick = 0;
+    inp.ah = 0;
+    return;
+  }
   game.tm += dt;
   game.S.time += dt;
   if (inp.mp) {
@@ -54,7 +72,7 @@ export function update(dt) {
     }
   }
   if (game.state === 'map') {
-    inp.ap = inp.bp = inp.sp = 0;
+    inp.ap = inp.bp = inp.sp = inp.cp = inp.pick = 0;
     return;
   }
   if (game.fadeDir) {
@@ -76,12 +94,12 @@ export function update(dt) {
       inp.ap = 0;
       dlgAdvance();
     }
-    inp.bp = inp.sp = 0;
+    inp.bp = inp.sp = inp.cp = inp.pick = 0;
     if (game.P.hold) game.P.hold.t -= dt;
     return;
   }
   if (game.state !== 'play') {
-    inp.ap = inp.bp = inp.sp = 0;
+    inp.ap = inp.bp = inp.sp = inp.cp = inp.pick = 0;
     return;
   }
   if (game.P.hold) {
@@ -99,7 +117,7 @@ export function update(dt) {
   }
   if (game.hs > 0) {
     game.hs -= dt;
-    inp.bp = inp.sp = 0;
+    inp.bp = inp.sp = inp.cp = inp.pick = 0;
     return;
   }
   game.P.cT = Math.max(0, game.P.cT - dt);
@@ -152,7 +170,16 @@ export function update(dt) {
   }
   if (inp.sp) {
     inp.sp = 0;
+    openWheel();
+    return;
+  }
+  if (inp.cp) {
+    inp.cp = 0;
     swapItem();
+  }
+  if (inp.pick) {
+    pickNth(inp.pick);
+    inp.pick = 0;
   }
   if (game.P.tr > 0) {
     game.P.tr -= dt;
@@ -368,7 +395,38 @@ export function update(dt) {
   roomTick();
   // shots
   for (const s of game.shots) {
+    if (s.warn > 0) {
+      // Bodengefahr in der Warnphase: harmlos, ggf. dem Helden folgend
+      s.warn -= dt;
+      if (s.follow && s.warn > 0.45) {
+        s.x += (game.P.x - s.x) * Math.min(1, dt * 4);
+        s.y += (game.P.y - s.y) * Math.min(1, dt * 4);
+      }
+      if (s.warn <= 0) strike(s);
+      continue;
+    }
     s.life -= dt;
+    if (s.lob) {
+      s.t += dt;
+      const f = Math.min(1, s.t / s.lob);
+      s.x = s.sx + (s.tx - s.sx) * f;
+      s.y = s.sy + (s.ty - s.sy) * f;
+      if (f >= 1) {
+        s.lob = 0;
+        s.k = 'puddle';
+        s.area = 11;
+        s.life = 4.5;
+        s.age = 0;
+        burst(s.x, s.y, '#8ab050', 8, 50, 0.4);
+        tone(140, 0.12, 'sine', 0.05, 80);
+      }
+      continue;
+    }
+    if (s.area) {
+      s.age = (s.age || 0) + dt;
+      if (Math.hypot(game.P.x - s.x, game.P.y - (s.y - 2)) < s.area) hurtPlayer(s.dmg, s.x, s.y);
+      continue;
+    }
     const nx = s.x + s.vx * dt,
       ny = s.y + s.vy * dt;
     const t = tileAt(nx, ny);

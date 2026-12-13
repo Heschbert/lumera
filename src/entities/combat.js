@@ -80,7 +80,7 @@ function die() {
 
 export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   if (e.inv > 0 || e.hp <= 0) return;
-  if (e.ai === 'wyrm' && e.st === 'under') return;
+  if (e.hide) return;
   if (e.ai === 'dimmer' && e.shield > 0) {
     if (src === 'arrow') {
       e.shield = 0;

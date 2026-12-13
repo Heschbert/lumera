@@ -105,6 +105,12 @@ veränderliche Daten gehören in `game` oder `view`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
 - `ui/menu.js`: Pausemenü mit Reitern (Karte, Aufgaben, Ausrüstung, Talente, Optionen).
+- `ui/itembar.js`: Werkzeug auf der B-Taste (Symbol + Vorrat) und die Werkzeugleiste
+  hinter ⇄; solange sie offen ist (`game.wheel`), läuft `update()` nicht weiter.
+- Bosse aus Kapitel 2 (`entities/enemies.js`, `BOSS_AI`): Frostkoloss (`frost`),
+  Moorhydra (`bog`), Sturmwurm (`storm`). Bodengefahren sind Schüsse mit `warn`
+  (harmlose Warnphase, dann kurz aktiv) bzw. `area` (Giftlache); `e.hide` macht einen
+  Gegner unverwundbar und ohne Berührungsschaden (abgetaucht, in den Wolken).
 - `game/tools.js`: Enterhaken, Laterne, Kraftreif, Wendeflügel, Schiebeblöcke und Rätsel.
 - `game/story.js`: Kapitel 2 (Linsen, Tamo), Tauschkette, verirrte Kinder, Kopfgeld,
   Leuchtfeuer-Schnellreise. Sichtbarkeit und Ort der Bewohner werden aus dem Spielstand

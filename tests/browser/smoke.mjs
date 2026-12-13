@@ -138,6 +138,56 @@ try {
     });
   });
 
+  await step('Werkzeugleiste: öffnen, wählen, B-Taste zeigt Vorrat', async () => {
+    await page.evaluate(() => {
+      const d = window.__dbg;
+      Object.assign(d.S.items, { bombs: true, bow: true });
+      d.S.arrows = 7;
+      d.S.sel = 'bombs';
+    });
+    await page.click('#bS');
+    await page.waitForTimeout(150);
+    expect(await page.isVisible('#wheel'), 'Leiste öffnet sich nicht');
+    const n = await page.locator('#wheel .slot').count();
+    expect(n >= 4, `zu wenige Werkzeuge in der Leiste (${n})`);
+    await page.click('#wheel .slot:nth-child(2)');
+    await page.waitForTimeout(150);
+    expect(!(await page.isVisible('#wheel')), 'Leiste schließt nicht');
+    expect((await page.evaluate(() => window.__dbg.S.sel)) === 'bow', 'Bogen nicht gewählt');
+    expect((await page.textContent('#bB .ammo')) === '7', 'Pfeilzahl fehlt auf B');
+    await page.keyboard.press('Digit1');
+    await page.waitForTimeout(100);
+    expect((await page.evaluate(() => window.__dbg.S.sel)) === 'bombs', 'Taste 1 wählt nicht');
+  });
+
+  await step('Neue Bosse: alle Angriffsmuster laufen', async () => {
+    const seen = await page.evaluate(async () => {
+      const d = window.__dbg;
+      const out = new Set();
+      for (const t of ['frostgolem', 'moorhydra', 'stormwyrm']) {
+        d.enterDun('sky');
+        const g = d.game;
+        const rx = g.room.x * 15 * 16,
+          ry = g.room.y * 11 * 16;
+        const b = d.mkEnemy(t, rx + 7.5 * 16, ry + 3.5 * 16);
+        g.ents = [b];
+        for (let i = 0; i < 2400; i++) {
+          if (i === 1200) b.hp = Math.floor(b.max / 2) - 1;
+          g.S.hp = g.S.max;
+          g.P.inv = 1;
+          g.P.x = rx + 7.5 * 16;
+          g.P.y = ry + 7.5 * 16;
+          d.update(1 / 60);
+          out.add(t + ':' + b.st);
+          g.shots.forEach((s) => out.add(s.k));
+        }
+      }
+      return [...out];
+    });
+    for (const k of ['spike', 'icicle', 'puddle', 'bolt', 'moorhydra:under', 'stormwyrm:sky'])
+      expect(seen.includes(k), `fehlt: ${k} (${seen.join(' ')})`);
+  });
+
   await step('Dungeon verlassen speichert den Spielstand', async () => {
     await page.evaluate(() => window.__dbg.enterDun('moss'));
     await page.waitForTimeout(500);

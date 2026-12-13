@@ -3,7 +3,7 @@ import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { ED } from '../entities/enemies.js';
 import { drawHeart, drawItemIcon } from './hero.js';
-import { DPR, bRect, cv, cx, hudL, hudT, view } from './view.js';
+import { DPR, cv, cx, hudL, hudT, view } from './view.js';
 import { drawSprite } from './sprites.js';
 import {
   AS,
@@ -130,22 +130,6 @@ export function drawHUD() {
     }
   }
   cx.restore();
-  // selected item
-  {
-    const r = bRect;
-    if (r) {
-      cx.save();
-      cx.translate(r.x * DPR, (r.y - 14) * DPR);
-      cx.fillStyle = 'rgba(12,14,26,.6)';
-      cx.beginPath();
-      cx.arc(0, 0, 13 * DPR, 0, 7);
-      cx.fill();
-      if (game.S.items.bombs || game.S.items.bow) {
-        drawItemIcon(game.S.sel, 1.1 * DPR);
-      }
-      cx.restore();
-    }
-  }
   if (game.banner) {
     const a = Math.min(1, game.banner.life * 2, (2.6 - game.banner.life) * 3);
     cx.globalAlpha = a;

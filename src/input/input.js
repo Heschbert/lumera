@@ -2,7 +2,7 @@
 import { audio } from '../audio/audio.js';
 import { game } from '../core/state.js';
 
-export const inp = { x: 0, y: 0, a: 0, b: 0, ap: 0, bp: 0, sp: 0, mp: 0 };
+export const inp = { x: 0, y: 0, a: 0, b: 0, ap: 0, bp: 0, sp: 0, cp: 0, pick: 0, mp: 0 };
 
 const keys = {};
 
@@ -17,7 +17,13 @@ addEventListener('keydown', (e) => {
     if (e.code !== 'Enter') e.preventDefault();
   }
   if (e.code === 'KeyX' || e.code === 'KeyK') inp.bp = 1;
-  if (e.code === 'KeyQ' || e.code === 'KeyL') inp.sp = 1;
+  if (e.code === 'KeyQ' || e.code === 'KeyL') inp.cp = 1;
+  if (e.code === 'Tab') {
+    inp.sp = 1;
+    e.preventDefault();
+  }
+  const dg = /^Digit([1-9])$/.exec(e.code);
+  if (dg) inp.pick = +dg[1];
   if (e.code === 'KeyM' || e.code === 'Escape') inp.mp = 1;
 });
 

@@ -13,7 +13,7 @@ import { questStatus } from '../game/quests.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { el } from './dom.js';
 
-const ITEM_LABEL = {
+export const ITEM_LABEL = {
   sword: 'Schwert',
   bombs: 'Bomben',
   fins: 'Wellenflossen',

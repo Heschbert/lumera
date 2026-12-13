@@ -154,7 +154,7 @@ function drawWorld() {
       e.y + (e.fly ? 20 : 0),
       () => {
         enemyShadow(e);
-        if (e.ai === 'wyrm' && e.st === 'under') drawEnemy(e);
+        if (e.hide) drawEnemy(e);
         else outlined(() => drawEnemy(e), e.x, e.y - 6, e.r + 16, e.r + 18);
       },
     ]),
@@ -205,8 +205,9 @@ function drawWorld() {
   );
   game.pick.forEach((p) => list.push([p.y, () => drawPick(p)]));
   list.push([game.P.y + 1, drawTools]);
+  game.shots.forEach((s) => onGround(s) && drawShot(s));
   list.sort((a, b) => a[0] - b[0]).forEach((f) => f[1]());
-  game.shots.forEach(drawShot);
+  game.shots.forEach((s) => !onGround(s) && drawShot(s));
   for (const p of game.parts) {
     const a = Math.max(0, p.life / p.ml);
     if (p.col === 'spark') {
@@ -404,6 +405,9 @@ function drawFlameFx(x, y, s, c) {
   cx.restore();
 }
 
+/** Lachen und Warnmarken liegen am Boden, unter allen Figuren. */
+const onGround = (s) => s.k === 'puddle' || s.warn > 0;
+
 export function render() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   cx.fillStyle = '#07080c';
@@ -452,6 +456,8 @@ export function render() {
     lights.forEach((l) => L(l[0], l[1], l[2] + Math.sin(game.tm * 9 + l[0]) * 3));
     game.shots.forEach((s) => {
       if (s.k === 'orb') L(s.x, s.y, 24);
+      else if (s.k === 'puddle' || s.k === 'glob') L(s.x, s.y, 18);
+      else if (s.k === 'bolt' && !(s.warn > 0)) L(s.x, s.y, 50);
     });
     game.bombsA.forEach((b) => L(b.x, b.y, 20));
     game.parts.forEach((p) => {

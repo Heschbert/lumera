@@ -75,7 +75,7 @@ export function npcPrompt(n) {
 
 export function enemyShadow(e) {
   if (e.hp <= 0) return;
-  if (e.ai === 'wyrm' && e.st === 'under') return;
+  if (e.hide) return;
   cx.fillStyle = e.fly ? 'rgba(0,0,0,.2)' : 'rgba(0,0,0,.3)';
   cx.beginPath();
   if (e.fly) cx.ellipse(e.x, e.y + 10, e.r * 0.8, 2, 0, 0, 7);
@@ -156,7 +156,7 @@ export function drawEnemy(e) {
     cx.textAlign = 'center';
     cx.fillText('!', 0, -e.r - 6);
   }
-  if (!view.OUTL && !(e.ai === 'wyrm' && e.st === 'under') && !e.fly) {
+  if (!view.OUTL && !e.hide && !e.fly && e.ai !== 'storm') {
     cx.fillStyle = 'rgba(0,0,0,.28)';
     cx.beginPath();
     cx.ellipse(0, e.r * 0.8, e.r * 0.9, e.r * 0.35, 0, 0, 7);
@@ -234,10 +234,12 @@ export function drawEnemy(e) {
       drawSprite(Math.floor(a * 6) % 2 ? 'scorp_1' : 'scorp_0', 0, 6, { flash });
       break;
     }
+    case 'frost':
     case 'golem': {
+      if (e.st === 'spin') cx.scale(Math.cos(a * 18) < 0 ? -1 : 1, 1);
       const sh = e.st === 'wind' ? Math.round(Math.sin(a * 60) * 1.5) : 0;
       cx.translate(sh, 0);
-      const walk = e.st === 'walk' || e.st === 'charge';
+      const walk = e.st === 'walk' || e.st === 'charge' || e.st === 'spin';
       const stun = e.st === 'stun';
       const bs = BOSS_SWAPS[e.t];
       drawSprite(walk && Math.floor(a * 5) % 2 ? 'golem_1' : 'golem_0', 0, 12, {
@@ -276,10 +278,29 @@ export function drawEnemy(e) {
       cx.fill();
       break;
     }
+    case 'bog':
     case 'hydra': {
       const hs = BOSS_SWAPS[e.t];
+      let sink = 0;
+      if (e.ai === 'bog') {
+        if (e.st === 'under') {
+          cx.fillStyle = 'rgba(60,90,30,.5)';
+          cx.beginPath();
+          cx.ellipse(0, 10, 16 + Math.sin(a * 6) * 2, 5, 0, 0, 7);
+          cx.fill();
+          break;
+        }
+        sink = e.st === 'sink' ? 1 - e.tt / 0.6 : e.st === 'rise' ? e.tt / 0.5 : 0;
+        cx.save();
+        cx.beginPath();
+        cx.rect(-40, -60, 80, 74);
+        cx.clip();
+        cx.translate(0, Math.round(sink * 34));
+      }
       drawSprite('hydra_body', 0, 10, { flash, swap: hs, swapKey: e.t });
-      [-14, 0, 14].forEach((hx, i) => {
+      const heads =
+        e.ai === 'bog' ? [[-14, 0, 14], [-8, 8], [0]][3 - (e.heads || 3)] : [-14, 0, 14];
+      heads.forEach((hx, i) => {
         const yy = -14 + Math.sin(a * 3 + i) * 3;
         for (const [w, c] of [
           [7, OUTLINE],
@@ -294,45 +315,133 @@ export function drawEnemy(e) {
         }
         drawSprite('hydra_head', hx, yy, { flash, swap: hs, swapKey: e.t });
       });
-      cx.fillStyle = 'rgba(200,240,255,.5)';
+      if (e.ai === 'bog') cx.restore();
+      cx.fillStyle = e.ai === 'bog' ? 'rgba(150,190,90,.5)' : 'rgba(200,240,255,.5)';
       cx.beginPath();
       cx.ellipse(0, 15, 22, 3, 0, 0, 7);
       cx.fill();
       break;
     }
-    case 'dimmer': {
-      cx.translate(0, Math.round(Math.sin(a * 3) * 2) - 6);
-      const g = cx.createRadialGradient(0, 0, 2, 0, 0, 20);
-      g.addColorStop(0, 'rgba(80,40,120,.6)');
-      g.addColorStop(1, 'rgba(80,40,120,0)');
-      cx.fillStyle = g;
-      cx.beginPath();
-      cx.arc(0, 0, 20, 0, 7);
-      cx.fill();
-      drawSprite(Math.floor(a * 4) % 2 ? 'dimmer_1' : 'dimmer_0', 0, 8, { flash });
-      if (e.shield) {
-        cx.strokeStyle = `rgba(176,106,255,${0.5 + Math.sin(a * 8) * 0.3})`;
-        cx.lineWidth = 1.5;
+    case 'storm': {
+      if (e.hide) {
+        // Schatten des Wurms in den Wolken
+        const k = e.st === 'strike' ? 1 - e.tt / 0.55 : 0;
+        cx.fillStyle = `rgba(20,10,50,${0.28 + k * 0.3})`;
         cx.beginPath();
-        cx.arc(0, -2, 17, 0, 7);
-        cx.stroke();
+        cx.ellipse(0, 8, 14 + k * 6, 5 + k * 2, 0, 0, 7);
+        cx.fill();
+        if (k > 0) {
+          cx.strokeStyle = `rgba(255,246,160,${k})`;
+          cx.lineWidth = 1.5;
+          cx.beginPath();
+          cx.ellipse(0, 8, 22 - k * 6, 8 - k * 2, 0, 0, 7);
+          cx.stroke();
+        }
+        break;
       }
+      cx.fillStyle = 'rgba(20,10,50,.35)';
+      cx.beginPath();
+      cx.ellipse(0, 8, 14, 5, 0, 0, 7);
+      cx.fill();
+      const drop = e.st === 'rise' ? e.tt / 0.25 : 0;
+      cx.translate(0, Math.round(-drop * 60 + Math.sin(a * 3) * 1.5));
+      if (e.mv === 'gust' && e.st === 'up') {
+        cx.strokeStyle = 'rgba(230,240,255,.5)';
+        cx.lineWidth = 1;
+        for (let k = 0; k < 3; k++) {
+          cx.beginPath();
+          cx.arc(0, -6, 18 + k * 6 + ((a * 30) % 6), a * 4 + k, a * 4 + k + 2);
+          cx.stroke();
+        }
+      }
+      drawSprite('wyrm', 0, 6, { flash, swap: BOSS_SWAPS[e.t], swapKey: e.t });
       break;
     }
   }
-  cx.restore();
-  if (!e.boss && e.hp < e.max && e.hp > 0) {
-    if (e.scale) {
-      cx.fillStyle = 'rgba(0,0,0,.5)';
-      cx.fillRect(e.x - 12, e.y - e.r - 14, 24, 3);
-      cx.fillStyle = '#ffb24a';
-      cx.fillRect(e.x - 12, e.y - e.r - 14, (24 * e.hp) / e.max, 3);
-    } else {
-      cx.fillStyle = 'rgba(0,0,0,.5)';
-      cx.fillRect(e.x - 7, e.y - e.r - 8, 14, 2);
-      cx.fillStyle = '#ff5a5a';
-      cx.fillRect(e.x - 7, e.y - e.r - 8, (14 * e.hp) / e.max, 2);
+}
+
+/** Eisdorn, Eiszapfen und Blitz: Warnung am Boden, dann der Einschlag. */
+function drawHazard(s) {
+  const w = s.warn > 0;
+  const k = w ? 1 - s.warn / s.wmax : 1;
+  if (w) {
+    const col = s.k === 'bolt' ? '255,240,120' : s.k === 'icicle' ? '20,30,60' : '30,70,140';
+    cx.fillStyle = `rgba(${col},${0.15 + k * 0.35})`;
+    cx.beginPath();
+    cx.ellipse(0, 0, 4 + k * 7, 2 + k * 3, 0, 0, 7);
+    cx.fill();
+    if (s.k === 'bolt' && Math.floor(game.tm * 14) % 2) {
+      cx.strokeStyle = 'rgba(255,250,200,.8)';
+      cx.lineWidth = 1;
+      cx.beginPath();
+      cx.ellipse(0, 0, 11, 5, 0, 0, 7);
+      cx.stroke();
     }
+    if (s.k === 'spike') {
+      // Risse im Eis
+      cx.strokeStyle = `rgba(20,50,110,${0.4 + k * 0.5})`;
+      cx.lineWidth = 1;
+      cx.beginPath();
+      for (let i = 0; i < 4; i++) {
+        const an = i * 1.57 + s.x;
+        cx.moveTo(0, 0);
+        cx.lineTo(Math.cos(an) * (3 + k * 6), Math.sin(an) * (2 + k * 3));
+      }
+      cx.stroke();
+    }
+    if (s.k === 'icicle' && s.warn < 0.3) {
+      const y = -(s.warn / 0.3) * 70;
+      cx.fillStyle = '#d8f4ff';
+      cx.beginPath();
+      cx.moveTo(-3, y - 10);
+      cx.lineTo(3, y - 10);
+      cx.lineTo(0, y);
+      cx.fill();
+    }
+    return;
+  }
+  const t = Math.max(0, s.life / 0.35);
+  if (s.k === 'spike') {
+    cx.fillStyle = '#e8f8ff';
+    cx.strokeStyle = '#1f3f70';
+    cx.lineWidth = 1.2;
+    for (const [dx, h] of [
+      [-5, 10],
+      [0, 15],
+      [5, 9],
+    ]) {
+      cx.beginPath();
+      cx.moveTo(dx - 3, 2);
+      cx.lineTo(dx, 2 - h * Math.min(1, t * 2));
+      cx.lineTo(dx + 3, 2);
+      cx.closePath();
+      cx.fill();
+      cx.stroke();
+    }
+  } else if (s.k === 'icicle') {
+    cx.fillStyle = `rgba(216,244,255,${t})`;
+    for (let i = 0; i < 5; i++) {
+      const an = i * 1.3;
+      cx.fillRect(Math.cos(an) * (1 - t) * 10 - 1, Math.sin(an) * (1 - t) * 5 - 1, 3, 2);
+    }
+  } else {
+    cx.globalAlpha = t;
+    for (const [lw, c] of [
+      [5, 'rgba(255,240,120,.5)'],
+      [2, '#fffbe0'],
+    ]) {
+      cx.strokeStyle = c;
+      cx.lineWidth = lw;
+      cx.beginPath();
+      cx.moveTo(0, 0);
+      let y = 0;
+      for (let i = 0; i < 6; i++) {
+        y -= 22;
+        cx.lineTo((Math.sin(s.x + i * 7.1 + game.tm * 30) * 6) | 0, y);
+      }
+      cx.stroke();
+    }
+    cx.globalAlpha = 1;
   }
 }
 
@@ -354,6 +463,35 @@ export function drawShot(s) {
   } else if (s.k === 'thrown') {
     cx.rotate(game.tm * 8);
     drawSprite('rock_held', 0, 4);
+  } else if (s.k === 'spike' || s.k === 'icicle' || s.k === 'bolt') {
+    drawHazard(s);
+  } else if (s.k === 'glob') {
+    const z = Math.sin(Math.min(1, s.t / s.lob) * Math.PI) * 40;
+    cx.fillStyle = 'rgba(0,0,0,.3)';
+    cx.beginPath();
+    cx.ellipse(0, 2, 4, 1.6, 0, 0, 7);
+    cx.fill();
+    cx.fillStyle = '#6a8a2a';
+    cx.beginPath();
+    cx.arc(0, -z, 4, 0, 7);
+    cx.fill();
+    cx.fillStyle = '#c8f080';
+    cx.fillRect(-2, -z - 2, 2, 2);
+  } else if (s.k === 'puddle') {
+    const f = Math.min(1, s.life / 0.6, (s.age || 0) * 4);
+    cx.globalAlpha = f;
+    cx.fillStyle = 'rgba(110,160,40,.55)';
+    cx.beginPath();
+    cx.ellipse(0, 0, 13, 6, 0, 0, 7);
+    cx.fill();
+    cx.fillStyle = 'rgba(190,240,110,.7)';
+    for (let k = 0; k < 3; k++) {
+      const ph = (game.tm * 1.5 + k * 0.33) % 1;
+      cx.beginPath();
+      cx.arc(-7 + k * 7, -ph * 3, 1 + ph * 1.2, 0, 7);
+      cx.fill();
+    }
+    cx.globalAlpha = 1;
   } else if (s.k === 'rock') {
     cx.fillStyle = '#8a7a5a';
     cx.beginPath();

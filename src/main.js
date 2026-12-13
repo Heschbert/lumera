@@ -95,6 +95,7 @@ if (new URLSearchParams(location.search).has('debug')) {
     ED,
     mkEnemy,
     useItem,
+    update,
     enterOver(x, y) {
       enterWorld(game.over, x, y, 0);
     },

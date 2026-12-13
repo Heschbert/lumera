@@ -2,7 +2,7 @@
 import { sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
-import { burst, hurtPlayer } from './combat.js';
+import { burst, floatTxt, hurtPlayer } from './combat.js';
 import { move } from './physics.js';
 import { VW } from '../render/view.js';
 
@@ -19,8 +19,8 @@ export const ED = {
   // Kapitel 2
   wisp: { hp: 2, sp: 28, dmg: 1, r: 6, fly: 1 },
   warden: { hp: 14, sp: 34, dmg: 2, r: 9, scale: 1.5, name: 'Rostritter', reg: 'ruin' },
-  frostgolem: { hp: 22, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'golem', name: 'Frostkoloss' },
-  moorhydra: { hp: 24, sp: 30, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Moorhydra' },
+  frostgolem: { hp: 22, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'frost', name: 'Frostkoloss' },
+  moorhydra: { hp: 24, sp: 30, dmg: 2, r: 14, boss: 1, ai: 'bog', name: 'Moorhydra' },
   rustking: {
     hp: 28,
     sp: 38,
@@ -32,7 +32,7 @@ export const ED = {
     name: 'Rostkönig',
     reg: 'ruin',
   },
-  stormwyrm: { hp: 22, sp: 85, dmg: 2, r: 12, boss: 1, ai: 'wyrm', name: 'Sturmwurm Vael' },
+  stormwyrm: { hp: 22, sp: 85, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Sturmwurm Vael' },
 };
 
 export function mkEnemy(t, x, y) {
@@ -96,8 +96,12 @@ export function updEnemy(e, dt) {
     dist = Math.hypot(dx, dy),
     ang = Math.atan2(dy, dx);
   e.tt -= dt;
-  if (dist < e.r + 5 && !(e.ai === 'wyrm' && e.st === 'under') && e.kt <= 0)
-    hurtPlayer(e.dmg, e.x, e.y);
+  e.hide =
+    (e.ai === 'wyrm' && e.st === 'under') ||
+    (e.ai === 'bog' && e.st === 'under') ||
+    (e.ai === 'storm' && (e.st === 'sky' || e.st === 'strike' || e.st === 'storm'));
+  if (dist < e.r + 5 && !e.hide && e.kt <= 0) hurtPlayer(e.dmg, e.x, e.y);
+  if (BOSS_AI[e.ai]) return BOSS_AI[e.ai](e, dt, { dist, ang });
   switch (e.ai) {
     case 'slime': {
       if (e.tt <= 0) {
@@ -487,3 +491,414 @@ export function updEnemy(e, dt) {
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// Bosse aus Kapitel 2: eigene Angriffsmuster
+// ---------------------------------------------------------------------------
+
+/**
+ * Bodengefahr: erst eine Warnung (`warn` Sekunden, harmlos), dann kurz aktiv.
+ * Arten: 'spike' (Eisdorn), 'icicle' (Eiszapfen), 'bolt' (Blitz).
+ */
+export function hazard(x, y, k, warn, o = {}) {
+  game.shots.push({ x, y, vx: 0, vy: 0, k, warn, wmax: warn, life: 0.35, area: 10, dmg: 1, ...o });
+}
+
+/** Wird aufgerufen, wenn die Warnzeit einer Bodengefahr endet. */
+export function strike(s) {
+  if (s.k === 'bolt') {
+    game.shake = Math.max(game.shake, 0.18);
+    burst(s.x, s.y, '#fff6a0', 10, 90, 0.35);
+    sfx.door();
+  } else if (s.k === 'icicle') {
+    burst(s.x, s.y, '#d8f4ff', 10, 70, 0.4);
+    sfx.door();
+  } else {
+    burst(s.x, s.y, '#bfe6ff', 5, 50, 0.3);
+  }
+}
+
+/** Ein Batzen Moorschleim fliegt im Bogen und hinterlässt eine Giftlache. */
+function lob(e, tx, ty, dur = 0.9) {
+  game.shots.push({
+    x: e.x,
+    y: e.y,
+    sx: e.x,
+    sy: e.y - 10,
+    tx,
+    ty,
+    vx: 0,
+    vy: 0,
+    k: 'glob',
+    lob: dur,
+    t: 0,
+    life: 9,
+    dmg: 1,
+  });
+}
+
+/** Ein zufälliger freier Punkt im Raum (mit Abstand zu den Wänden). */
+function roomPoint(m = 1.6) {
+  const rx = game.room.x * RW * TS,
+    ry = game.room.y * RH * TS;
+  return [
+    rx + (m + Math.random() * (RW - 2 * m)) * TS,
+    ry + (m + Math.random() * (RH - 2 * m)) * TS,
+  ];
+}
+
+function ring(e, n, sp, col, k = 'orb', off = 0) {
+  for (let i = 0; i < n; i++) {
+    const a = off + (i / n) * 6.28;
+    game.shots.push({
+      x: e.x,
+      y: e.y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      k,
+      life: 2,
+      dmg: 1,
+      col,
+    });
+  }
+}
+
+/** Nächster Angriff aus einem Muster (Phase 2 ab halber Lebenskraft). */
+function nextMove(e, p1, p2) {
+  const pat = e.hp <= e.max / 2 ? p2 : p1;
+  e.pi = ((e.pi ?? -1) + 1) % pat.length;
+  return pat[e.pi];
+}
+
+const BOSS_AI = {
+  /**
+   * Frostkoloss: Eisspur (Dornenreihe auf den Helden zu), Eiszapfenhagel,
+   * Sturmangriff gegen die Wand (danach benommen = Trefferfenster) und in
+   * Phase 2 ein Wirbel, der Eissplitter spiralförmig verschießt.
+   */
+  frost(e, dt, { dist, ang }) {
+    const p2 = e.hp <= e.max / 2;
+    if (p2 && !e.rage) {
+      e.rage = 1;
+      floatTxt(e.x, e.y - 26, 'Der Koloss tobt!', '#bfe6ff');
+      burst(e.x, e.y, '#d8f4ff', 24, 100);
+    }
+    switch (e.st) {
+      case 'idle':
+      case 'walk': {
+        e.st = 'walk';
+        move(e, Math.cos(ang) * e.sp * dt, Math.sin(ang) * e.sp * dt);
+        if (e.tt <= 0) {
+          e.mv = nextMove(e, ['slam', 'charge', 'hail'], ['spin', 'slam', 'hail', 'charge']);
+          e.st = 'wind';
+          e.tt = e.mv === 'charge' ? 0.7 : 0.55;
+          e.dir = ang;
+          e.la = ang;
+        }
+        break;
+      }
+      case 'wind': {
+        if (e.tt > 0) break;
+        if (e.mv === 'slam') {
+          game.shake = 0.3;
+          sfx.door();
+          burst(e.x, e.y + 10, '#d8f4ff', 14, 80);
+          const arms = p2 ? [-0.35, 0, 0.35] : [0];
+          for (const da of arms)
+            for (let i = 1; i <= 8; i++)
+              hazard(
+                e.x + Math.cos(e.la + da) * i * 15,
+                e.y + Math.sin(e.la + da) * i * 15,
+                'spike',
+                0.25 + i * 0.08,
+              );
+          e.st = 'rest';
+          e.tt = 1.1;
+        } else if (e.mv === 'hail') {
+          sfx.door();
+          game.shake = 0.15;
+          hazard(game.P.x, game.P.y, 'icicle', 0.95);
+          const n = p2 ? 8 : 5;
+          for (let i = 0; i < n; i++) {
+            const [hx, hy] = roomPoint();
+            hazard(hx, hy, 'icicle', 0.9 + Math.random() * 0.8);
+          }
+          e.st = 'rest';
+          e.tt = 0.9;
+        } else if (e.mv === 'charge') {
+          e.st = 'charge';
+          e.tt = 1.6;
+        } else {
+          e.st = 'spin';
+          e.tt = 2.4;
+          e.cool = 0;
+        }
+        break;
+      }
+      case 'charge': {
+        const r = move(e, Math.cos(e.dir) * 180 * dt, Math.sin(e.dir) * 180 * dt);
+        if (Math.random() < 0.5) burst(e.x, e.y + 10, '#d8f4ff', 1, 30, 0.4);
+        if (r.hitX || r.hitY || e.tt <= 0) {
+          e.st = 'stun';
+          e.tt = r.hitX || r.hitY ? 2 : 1;
+          game.shake = 0.35;
+          sfx.door();
+          ring(e, 8, 85, '#bfe6ff');
+          for (let i = 0; i < 3; i++) {
+            const [hx, hy] = roomPoint();
+            hazard(hx, hy, 'icicle', 0.7 + i * 0.25);
+          }
+        }
+        break;
+      }
+      case 'spin': {
+        move(e, Math.cos(ang) * 28 * dt, Math.sin(ang) * 28 * dt);
+        e.cool -= dt;
+        if (e.cool <= 0) {
+          e.cool = 0.13;
+          e.sa = (e.sa || 0) + 0.5;
+          for (const off of [0, Math.PI]) {
+            const a = e.sa + off;
+            game.shots.push({
+              x: e.x,
+              y: e.y,
+              vx: Math.cos(a) * 95,
+              vy: Math.sin(a) * 95,
+              k: 'orb',
+              life: 2,
+              dmg: 1,
+              col: '#bfe6ff',
+            });
+          }
+        }
+        if (e.tt <= 0) {
+          e.st = 'stun';
+          e.tt = 1.3;
+        }
+        break;
+      }
+      case 'rest':
+      case 'stun':
+        if (e.tt <= 0) {
+          e.st = 'walk';
+          e.tt = (p2 ? 1.2 : 1.8) + Math.random() * 0.8;
+        }
+        break;
+    }
+  },
+
+  /**
+   * Moorhydra: taucht ab und an anderer Stelle wieder auf (mit Ring aus
+   * Sumpfkugeln), spuckt gezielt und wirft Schleimbatzen, die Giftlachen
+   * hinterlassen. Mit jedem verlorenen Kopf ruft sie Irrlichter.
+   */
+  bog(e, dt, { dist, ang }) {
+    const heads = e.hp > (e.max * 2) / 3 ? 3 : e.hp > e.max / 3 ? 2 : 1;
+    if (e.heads && heads < e.heads) {
+      burst(e.x, e.y - 14, '#b0d070', 26, 110);
+      sfx.secret();
+      floatTxt(e.x, e.y - 30, 'Ein Kopf fällt!', '#d8f0a0');
+      if (game.ents.length < 6)
+        game.ents.push(mkEnemy('wisp', e.x - 30, e.y + 20), mkEnemy('wisp', e.x + 30, e.y + 20));
+    }
+    e.heads = heads;
+    const rx = game.room.x * RW * TS,
+      ry = game.room.y * RH * TS;
+    switch (e.st) {
+      case 'idle':
+      case 'walk':
+        e.st = 'up';
+        e.tt = 4;
+        e.cool = 0.8;
+        break;
+      case 'up': {
+        e.cool -= dt;
+        if (e.cool <= 0) {
+          e.cool = (heads === 1 ? 0.7 : heads === 2 ? 0.95 : 1.2) + Math.random() * 0.3;
+          e.shotN = (e.shotN || 0) + 1;
+          const hx = [[-14, 0, 14], [-8, 8], [0]][3 - heads][e.shotN % heads];
+          if (e.shotN % 3 === 0) {
+            const n = 4 - heads + 1;
+            lob(e, game.P.x, game.P.y);
+            for (let i = 1; i < n; i++) {
+              const a = Math.random() * 6.28,
+                r = 22 + Math.random() * 20;
+              lob(e, game.P.x + Math.cos(a) * r, game.P.y + Math.sin(a) * r, 0.8 + i * 0.15);
+            }
+          } else {
+            const spread = heads === 1 ? [-0.25, 0, 0.25] : [0];
+            for (const da of spread) {
+              const a = Math.atan2(game.P.y - e.y + 12, game.P.x - e.x - hx) + da;
+              game.shots.push({
+                x: e.x + hx,
+                y: e.y - 12,
+                vx: Math.cos(a) * 120,
+                vy: Math.sin(a) * 120,
+                k: 'orb',
+                life: 3,
+                dmg: 1,
+                col: '#b0e070',
+              });
+            }
+          }
+          sfx.bow();
+        }
+        if (e.tt <= 0) {
+          e.st = 'sink';
+          e.tt = 0.6;
+        }
+        break;
+      }
+      case 'sink':
+        if (e.tt <= 0) {
+          e.st = 'under';
+          e.tt = 1.1;
+          const spots = [
+            [3.5, 3],
+            [7.5, 3],
+            [11.5, 3],
+            [4.5, 6.5],
+            [10.5, 6.5],
+          ].map(([sx, sy]) => [rx + sx * TS, ry + sy * TS]);
+          const far = spots.filter(
+            ([sx, sy]) =>
+              Math.hypot(sx - game.P.x, sy - game.P.y) > 60 && Math.hypot(sx - e.x, sy - e.y) > 20,
+          );
+          const pick = (far.length ? far : spots)[Math.floor(Math.random() * (far.length || 5))];
+          e.x = pick[0];
+          e.y = pick[1];
+        }
+        break;
+      case 'under':
+        if (Math.random() < 0.5)
+          game.parts.push({
+            x: e.x + (Math.random() - 0.5) * 24,
+            y: e.y + (Math.random() - 0.5) * 8,
+            vx: 0,
+            vy: -20,
+            life: 0.4,
+            ml: 0.4,
+            col: '#8ab050',
+            sz: 2,
+          });
+        if (e.tt <= 0) {
+          e.st = 'rise';
+          e.tt = 0.5;
+        }
+        break;
+      case 'rise':
+        if (e.tt <= 0) {
+          e.st = 'up';
+          e.tt = 3.5 + heads * 0.5;
+          e.cool = 0.9;
+          game.shake = 0.2;
+          sfx.door();
+          ring(e, heads === 1 ? 14 : 10, 90, '#b0e070', 'orb', Math.random());
+        }
+        break;
+    }
+    void dist;
+    void ang;
+  },
+
+  /**
+   * Sturmwurm Vael: verschwindet in den Wolken, sein Schatten jagt den Helden,
+   * dann stößt er herab. Ruft Blitze und bläst in Phase 2 mit Sturmböen.
+   */
+  storm(e, dt, { dist, ang }) {
+    const p2 = e.hp <= e.max / 2;
+    switch (e.st) {
+      case 'idle':
+      case 'walk':
+        e.st = 'sky';
+        e.tt = 2;
+        break;
+      case 'sky': {
+        const sp = p2 ? e.sp * 1.2 : e.sp;
+        if (dist > 2) move(e, Math.cos(ang) * sp * dt, Math.sin(ang) * sp * dt);
+        if (e.tt <= 0) {
+          e.st = 'strike';
+          e.tt = 0.55;
+        }
+        break;
+      }
+      case 'strike':
+        if (e.tt <= 0) {
+          e.st = 'rise';
+          e.tt = 0.25;
+        }
+        break;
+      case 'rise':
+        if (e.tt <= 0) {
+          e.st = 'up';
+          e.tt = p2 ? 2.4 : 2.2;
+          e.cool = 0.6;
+          game.shake = 0.35;
+          sfx.door();
+          ring(e, p2 ? 12 : 8, 100, '#fff6a0');
+          e.mv = nextMove(e, ['storm', 'sky'], ['gust', 'storm', 'sky']);
+        }
+        break;
+      case 'up': {
+        if (e.mv === 'gust') {
+          // Böe: drückt den Helden weg und schleudert Federn
+          const a = Math.atan2(game.P.y - e.y, game.P.x - e.x);
+          if (game.P.roll <= 0) move(game.P, Math.cos(a) * 60 * dt, Math.sin(a) * 60 * dt);
+          if (Math.random() < 0.6)
+            game.parts.push({
+              x: e.x + (Math.random() - 0.5) * 30,
+              y: e.y + (Math.random() - 0.5) * 30,
+              vx: Math.cos(a) * 160,
+              vy: Math.sin(a) * 160,
+              life: 0.5,
+              ml: 0.5,
+              col: 'rgba(230,240,255,.8)',
+              sz: 1.5,
+            });
+          e.cool -= dt;
+          if (e.cool <= 0) {
+            e.cool = 0.7;
+            for (let i = -2; i <= 2; i++) {
+              const fa = ang + i * 0.22;
+              game.shots.push({
+                x: e.x,
+                y: e.y,
+                vx: Math.cos(fa) * 105,
+                vy: Math.sin(fa) * 105,
+                k: 'orb',
+                life: 2.5,
+                dmg: 1,
+                col: '#c8bcf4',
+              });
+            }
+            sfx.bow();
+          }
+        }
+        if (e.tt <= 0) {
+          if (e.mv === 'storm') {
+            e.st = 'storm';
+            e.tt = p2 ? 3.2 : 2.6;
+            const n = p2 ? 9 : 6;
+            hazard(game.P.x, game.P.y, 'bolt', 0.9);
+            for (let i = 1; i < n; i++) {
+              const [hx, hy] = roomPoint();
+              hazard(hx, hy, 'bolt', 0.8 + i * 0.22);
+            }
+            // zweiter Blitz folgt dem Helden
+            hazard(game.P.x, game.P.y, 'bolt', 1.9, { follow: 1 });
+          } else {
+            e.st = 'sky';
+            e.tt = 1.6 + Math.random() * 0.6;
+          }
+        }
+        break;
+      }
+      case 'storm':
+        if (e.tt <= 0) {
+          e.st = 'sky';
+          e.tt = 1.4;
+        }
+        break;
+    }
+  },
+};

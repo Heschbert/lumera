@@ -143,7 +143,7 @@ export function attack(ix, iy) {
     bd = 50;
   for (const e of game.ents) {
     if (e.hp <= 0) continue;
-    if (e.ai === 'wyrm' && e.st === 'under') continue;
+    if (e.hide) continue;
     const d = Math.hypot(e.x - game.P.x, e.y - game.P.y);
     if (d < bd) {
       const da = Math.abs(angDiff(Math.atan2(e.y - game.P.y, e.x - game.P.x), a));
