@@ -791,7 +791,125 @@ function switchboard(onWin) {
   box.querySelector('.miniclose').addEventListener('click', stop);
 }
 
+/**
+ * Zugangscode (Moderne): Ein dreistelliger Code aus den Ziffern 1–6, jede
+ * Ziffer nur einmal. Nach jedem Versuch zeigt das Terminal, wie viele
+ * Ziffern an der richtigen Stelle stehen (●) und wie viele nur im Code
+ * vorkommen (○). Acht Versuche.
+ */
+function codebreak(onWin) {
+  const LEN = 3,
+    TRIES = 8;
+  const slots = [],
+    hist = el('div', { class: 'chist' });
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    'Gib drei verschiedene Ziffern ein. ● = richtige Stelle, ○ = Ziffer kommt vor.',
+  );
+  const btn = el('button', { class: 'minimain' }, 'Prüfen');
+  let code = [],
+    cur = [],
+    tries = 0,
+    state = 'run';
+  const fresh = () => {
+    const pool = [1, 2, 3, 4, 5, 6];
+    code = [];
+    for (let i = 0; i < LEN; i++)
+      code.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    cur = [];
+    tries = 0;
+    hist.replaceChildren();
+    state = 'run';
+    btn.textContent = 'Prüfen';
+  };
+  const show = () => slots.forEach((sl, i) => (sl.textContent = cur[i] ? String(cur[i]) : '·'));
+  const press = (d) => {
+    if (state !== 'run' || cur.length >= LEN || cur.includes(d)) return;
+    cur.push(d);
+    tone(500 + d * 60, 0.05, 'square', 0.03);
+    show();
+  };
+  const del = () => {
+    if (state !== 'run') return;
+    cur.pop();
+    show();
+  };
+  const main = () => {
+    if (state === 'won') {
+      close();
+      onWin();
+      return;
+    }
+    if (state === 'lost') {
+      fresh();
+      msg.textContent = 'Neuer Code erzeugt. Viel Glück!';
+      show();
+      return;
+    }
+    if (cur.length < LEN) {
+      msg.textContent = 'Erst drei Ziffern eingeben.';
+      return;
+    }
+    tries++;
+    const hit = cur.filter((d, i) => code[i] === d).length,
+      near = cur.filter((d, i) => code[i] !== d && code.includes(d)).length;
+    hist.append(
+      el(
+        'div',
+        { class: 'crow' },
+        el('span', { class: 'cguess' }, cur.join(' ')),
+        el('span', { class: 'chit' }, '●'.repeat(hit)),
+        el('span', { class: 'cnear' }, '○'.repeat(near)),
+      ),
+    );
+    cur = [];
+    show();
+    if (hit === LEN) {
+      state = 'won';
+      msg.textContent = `ZUGANG GEWÄHRT. Geknackt in ${tries} Versuchen!`;
+      btn.textContent = 'Weiter';
+      [0, 4, 7, 12].forEach((k, i) => tone(523 * 2 ** (k / 12), 0.15, 'square', 0.04, 0, i * 0.08));
+      setTimeout(() => state === 'won' && box && main(), 1800);
+      return;
+    }
+    tone(220, 0.12, 'square', 0.03);
+    if (tries >= TRIES) {
+      state = 'lost';
+      msg.textContent = `ZUGANG GESPERRT. Der Code war ${code.join(' ')}. Nochmal?`;
+      btn.textContent = 'Neuer Versuch';
+      return;
+    }
+    msg.textContent = `Noch ${TRIES - tries} Versuche.`;
+  };
+  for (let i = 0; i < LEN; i++) slots.push(el('span', { class: 'cslot' }, '·'));
+  const pad = [];
+  for (let d = 1; d <= 6; d++)
+    pad.push(el('button', { class: 'ckey', onclick: () => press(d) }, String(d)));
+  pad.push(el('button', { class: 'ckey cdel', onclick: del }, '⌫'));
+  btn.addEventListener('click', main);
+  frame(
+    'Zugangsterminal',
+    el('div', { class: 'cslots' }, ...slots),
+    el('div', { class: 'ckeys' }, ...pad),
+    hist,
+    msg,
+    btn,
+  );
+  box.firstChild.classList.add('code');
+  fresh();
+  show();
+  keys(main, (e) => {
+    const m = /^(?:Digit|Numpad)([1-6])$/.exec(e.code);
+    if (m) return (press(+m[1]), true);
+    if (e.code === 'Backspace') return (del(), true);
+    return false;
+  });
+}
+
 export function openMinigame(k, onWin) {
   if (box) return;
-  ({ slots, cards, dance, fire, disc, stars, valve, switch: switchboard })[k](onWin);
+  ({ slots, cards, dance, fire, disc, stars, valve, switch: switchboard, code: codebreak })[k](
+    onWin,
+  );
 }

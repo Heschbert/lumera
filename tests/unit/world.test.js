@@ -202,6 +202,7 @@ const ITEMS_BEFORE = {
   nebel: ['sword', 'bombs'],
   mine: ['sword', 'bombs'],
   plant: ['sword', 'bombs'],
+  tv: ['sword', 'bombs'],
 };
 /** Alle Werkzeuge (für Höhlen, die man zu jeder Zeit wieder besuchen kann). */
 const ALL_TOOLS = ['sword', 'bombs', 'fins', 'bow', 'hook', 'lantern', 'glove', 'boomerang'];

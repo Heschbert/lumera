@@ -10,6 +10,7 @@ import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
 import { stoneFire } from './stoneage.js';
 import { steamValve } from './industry.js';
+import { cityTerminal } from './modern.js';
 
 const last = {};
 /** Zufälliger Eintrag, aber nie derselbe wie beim letzten Mal für diesen Schlüssel. */
@@ -274,6 +275,7 @@ export function useProp(kind) {
   const S = game.S;
   if (kind === 'fire') return stoneFire();
   if (kind === 'valve') return steamValve();
+  if (kind === 'code') return cityTerminal();
   if (kind === 'bed') {
     S.hp = S.max;
     store();

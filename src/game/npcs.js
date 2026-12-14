@@ -12,6 +12,7 @@ import { talkAnti } from './antiquity.js';
 import { talkSea } from './seafaring.js';
 import { talkSteam } from './industry.js';
 import { talkElec } from './twenties.js';
+import { talkCity } from './modern.js';
 import { talkStone } from './stoneage.js';
 
 export function talk(n) {
@@ -20,6 +21,7 @@ export function talk(n) {
   if (game.world.id === 'sea' && talkSea(n)) return;
   if (game.world.id === 'steam' && talkSteam(n)) return;
   if (game.world.id === 'elec' && talkElec(n)) return;
+  if (game.world.id === 'city' && talkCity(n)) return;
   const f = game.S.flags,
     fl = game.S.flames;
   if (n.id === 'cat') return talkCat(n);

@@ -253,6 +253,44 @@ export function drawNPC(n) {
       }
     }
   }
+  if (game.world.id === 'city' && n.id !== 'brick') {
+    // Moderne: Kapuze, Helm, Kopfhörer oder Basecap
+    if (n.id === 'lina' || n.id === 'jonas') {
+      cx.fillStyle = n.id === 'lina' ? '#3a2a5a' : '#2a6a4a';
+      cx.fillRect(-5, -6, 10, 2);
+      cx.fillRect(-1, -4, 1, 3);
+      cx.fillRect(1, -4, 1, 3);
+    }
+    if (n.id === 'ben') {
+      cx.fillStyle = '#ffd040';
+      cx.beginPath();
+      cx.ellipse(0, -10, 6, 4, 0, Math.PI, 0);
+      cx.fill();
+      cx.fillRect(-7, -10.5, 14, 1.5);
+      cx.fillStyle = '#c8ccd8';
+      cx.fillRect(-4, -2, 8, 1);
+    } else if (n.id === 'lina') {
+      cx.fillStyle = '#e05a8a';
+      cx.fillRect(-6, -8, 2, 4);
+      cx.fillRect(4, -8, 2, 4);
+      cx.fillStyle = '#2a2a30';
+      cx.fillRect(-5, -11, 10, 1.2);
+    } else if (n.id === 'jonas' || n.id === 'tom') {
+      cx.fillStyle = n.id === 'tom' ? '#2a2a30' : '#d83a3a';
+      cx.beginPath();
+      cx.ellipse(0, -10, 5.5, 3.5, 0, Math.PI, 0);
+      cx.fill();
+      cx.fillRect(n.id === 'tom' ? -1 : -7, -10.5, 8, 1.6);
+    } else if (n.id === 'kemal') {
+      cx.fillStyle = '#f4f1e8';
+      cx.fillRect(-4.5, -14, 9, 4);
+    } else if (n.id === 'mia') {
+      cx.fillStyle = '#1a1a20';
+      cx.fillRect(5, -6, 2.6, 4);
+      cx.fillStyle = '#9ad8ff';
+      cx.fillRect(5.5, -5.5, 1.6, 3);
+    }
+  }
   cx.restore();
   if (n.id === 'mavi') {
     cx.fillStyle = '#ffd24a';
@@ -451,6 +489,36 @@ export function drawEnemy(e) {
       break;
     }
     case 'bat': {
+      if (e.t === 'drone') {
+        // Drohne: Rumpf mit vier surrenden Rotoren und rotem Auge
+        cx.translate(0, Math.round(Math.sin(a * 5) * 1.5 - 6));
+        cx.fillStyle = 'rgba(0,0,0,.15)';
+        cx.fillRect(-7, 9, 14, 2);
+        cx.strokeStyle = '#3a3c44';
+        cx.lineWidth = 1.4;
+        cx.beginPath();
+        cx.moveTo(-6, -4);
+        cx.lineTo(6, 4);
+        cx.moveTo(6, -4);
+        cx.lineTo(-6, 4);
+        cx.stroke();
+        for (const [rx, ry] of [
+          [-6, -4],
+          [6, -4],
+          [-6, 4],
+          [6, 4],
+        ]) {
+          cx.fillStyle = 'rgba(200,210,230,.55)';
+          cx.fillRect(rx - 3.5 + Math.sin(a * 60 + rx) * 0.8, ry - 0.6, 7, 1.2);
+        }
+        cx.fillStyle = flash ? '#fff' : '#e8ecf4';
+        cx.beginPath();
+        cx.roundRect(-4, -3, 8, 6, 2);
+        cx.fill();
+        cx.fillStyle = '#ff3a3a';
+        cx.fillRect(-1, -0.5, 2, 2);
+        break;
+      }
       if (e.t === 'spark') {
         // Funke: zuckende gelbe Kugel mit kleinen Blitzen
         cx.translate(0, Math.round(Math.sin(a * 6) * 2 - 4));
@@ -678,6 +746,49 @@ export function drawEnemy(e) {
     }
     case 'bog':
     case 'hydra': {
+      if (e.t === 'glitch') {
+        // Störgeist: schwebender Bildschirm mit Pixelgesicht und Bildfehlern
+        cx.translate(0, Math.round(Math.sin(a * 2) * 3) - 6);
+        const jit = Math.floor(a * 12) % 7 === 0 ? 3 : 0;
+        cx.fillStyle = 'rgba(255,64,192,.25)';
+        cx.fillRect(-22 + jit, -16, 44, 30);
+        cx.fillStyle = OUTLINE;
+        cx.fillRect(-21, -15, 42, 28);
+        cx.fillStyle = flash ? '#fff' : '#2a2c38';
+        cx.fillRect(-20, -14, 40, 26);
+        cx.fillStyle = flash ? '#fff' : '#101828';
+        cx.fillRect(-17, -11, 34, 20);
+        // Bildfehler-Streifen
+        for (let k = 0; k < 3; k++) {
+          const yy = -11 + ((Math.floor(a * 9) * 7 + k * 6) % 19);
+          cx.fillStyle = ['#ff40c0', '#40e0ff', '#f0f060'][k];
+          cx.globalAlpha = 0.45;
+          cx.fillRect(-17 + ((k * 5 + Math.floor(a * 13)) % 8), yy, 26 - k * 5, 1.5);
+          cx.globalAlpha = 1;
+        }
+        // böses Pixelgesicht
+        cx.fillStyle = '#ff40c0';
+        cx.fillRect(-11, -6, 6, 4);
+        cx.fillRect(5, -6, 6, 4);
+        cx.fillStyle = '#fff';
+        cx.fillRect(-9, -5, 2, 2);
+        cx.fillRect(7, -5, 2, 2);
+        cx.fillStyle = '#40e0ff';
+        for (let k = 0; k < 6; k++) cx.fillRect(-9 + k * 3, 2 + (k % 2) * 2, 3, 2);
+        // Antennen
+        cx.strokeStyle = '#9aa0ac';
+        cx.lineWidth = 1;
+        cx.beginPath();
+        cx.moveTo(-6, -15);
+        cx.lineTo(-12, -24);
+        cx.moveTo(6, -15);
+        cx.lineTo(12, -24);
+        cx.stroke();
+        cx.fillStyle = Math.floor(a * 4) % 2 ? '#ff40c0' : '#40e0ff';
+        cx.fillRect(-13, -26, 3, 3);
+        cx.fillRect(10, -26, 3, 3);
+        break;
+      }
       if (e.t === 'kraken') {
         // Tiefenkrake: sechs wogende Arme um den Kopf, darunter Wellen
         for (let i = 0; i < 6; i++) {

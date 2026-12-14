@@ -312,6 +312,58 @@ function drawWorld() {
       }
     }
   }
+  if (w.id === 'city') {
+    // Lumen City: Videowand (Störbild oder Bild), Ampeln, Turm-Warnlicht
+    const ok = game.S.done.tv;
+    for (const l of w.lm) {
+      const px = l.x * TS,
+        py = l.y * TS;
+      if (l.k === 'videowall') {
+        if (!ok) {
+          for (let r = 0; r < 9; r++)
+            for (let c = 0; c < 16; c++) {
+              const v = Math.floor(((c * 13 + r * 7 + Math.floor(game.tm * 20) * 31) % 97) * 2.6);
+              cx.fillStyle = `rgb(${v},${v},${v})`;
+              cx.fillRect(px + c * 2, py - 8 + r * 2, 2, 2);
+            }
+          cx.fillStyle = '#ff40c0';
+          cx.fillRect(px + 9, py - 4, 4, 3);
+          cx.fillRect(px + 19, py - 4, 4, 3);
+        } else {
+          const hue = Math.floor(game.tm * 40) % 360;
+          cx.fillStyle = `hsl(${hue},70%,55%)`;
+          cx.fillRect(px, py - 8, 32, 18);
+          cx.fillStyle = '#fff';
+          cx.fillRect(px + 10, py - 3, 3, 3);
+          cx.fillRect(px + 19, py - 3, 3, 3);
+          cx.fillRect(px + 10, py + 3, 12, 2);
+          cx.fillRect(px + 8, py + 1, 2, 2);
+          cx.fillRect(px + 22, py + 1, 2, 2);
+        }
+        lights.push([px + 16, py, 40]);
+      }
+      if (l.k === 'trafficlight') {
+        const ph = ok ? Math.floor(game.tm / 2) % 3 : Math.floor(game.tm * 6) % 3;
+        const col = ['#ff3a3a', '#ffc030', '#3aff6a'][ph];
+        cx.fillStyle = ok ? col : ['#ff40c0', '#40e0ff', '#ffc030'][ph];
+        cx.beginPath();
+        cx.arc(px + 8, py - 16 + ph * 4, 2.2, 0, 7);
+        cx.fill();
+      }
+      if (l.k === 'streetlight') {
+        cx.fillStyle = ok
+          ? 'rgba(240,248,255,.95)'
+          : `rgba(255,64,192,${0.3 + Math.random() * 0.5})`;
+        cx.fillRect(px + 10, py - 16, 5, 1.5);
+        lights.push([px + 12, py - 12, 36]);
+      }
+      if (l.k === 'tvtower' && Math.floor(game.tm * 1.5) % 2) {
+        cx.fillStyle = '#ff3a3a';
+        cx.fillRect(px + 3.5 * TS - 1.5, py - 120, 3, 3);
+        lights.push([px + 3.5 * TS, py - 119, 20]);
+      }
+    }
+  }
   if (w.id === 'over') {
     // waterfall
     const fx = 66 * TS,

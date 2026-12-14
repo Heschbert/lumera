@@ -3,6 +3,7 @@ import { JUDGE } from '../world/antike.js';
 import { CAPTAIN, HARBOR } from '../world/sea.js';
 import { ENGINEER, LOCO } from '../world/steam.js';
 import { NORA, OPERATOR } from '../world/elec.js';
+import { LINA, TERMINAL } from '../world/city.js';
 import { FLINTS } from '../world/stone.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
@@ -362,6 +363,45 @@ export const QUESTS = [
         short: 'Zurück zu Nora',
         at: [NORA.x, NORA.y],
         done: (S) => S.flags.elec_end,
+      },
+    ],
+  },
+  {
+    id: 'city',
+    title: 'Die Neonflamme (Moderne)',
+    ep: 'city',
+    prev: 'elec',
+    start: (S) => S.flags.elec_end,
+    steps: [
+      {
+        text: 'Reise mit dem Zeitstrudel weiter in die moderne Stadt.',
+        short: 'Durch den Zeitstrudel',
+        at: [30.5, 41.5],
+        done: (S) => S.flags.ep_city,
+      },
+      {
+        text: 'Sprich mit der Programmiererin Lina an der Hauptstraße.',
+        short: 'Zu Programmiererin Lina',
+        at: [LINA.x, LINA.y],
+        done: (S) => S.flags.city_met,
+      },
+      {
+        text: 'Knacke den Zugangscode am Terminal vor dem Bauzaun.',
+        short: 'Zugangscode knacken',
+        at: [TERMINAL.x, TERMINAL.y],
+        done: (S) => S.flags.city_code,
+      },
+      {
+        text: 'Besiege den Störgeist im Fernsehturm (Norden, hinter dem Bauzaun).',
+        short: 'Störgeist im Fernsehturm',
+        at: 'tv',
+        done: (S) => S.done.tv,
+      },
+      {
+        text: 'Bring die Neonflamme zu Lina.',
+        short: 'Zurück zu Lina',
+        at: [LINA.x, LINA.y],
+        done: (S) => S.flags.city_end,
       },
     ],
   },

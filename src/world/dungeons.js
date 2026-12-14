@@ -944,6 +944,76 @@ DUN.plant = {
   ],
 };
 
+// Fernsehturm (Moderne): Serverräume und Aufzugsschächte
+const SERVERS = [
+  '.............',
+  '.SS..SS.SS...',
+  '.............',
+  '.SS..SS.SS...',
+  '......$......',
+  '...SS.SS..SS.',
+  '.............',
+  '...SS.SS..SS.',
+  '.............',
+];
+const SHAFT2 = [
+  '.............',
+  '..OO.....OO..',
+  '..OO.....OO..',
+  '.............',
+  '......$......',
+  '.............',
+  '..OO.....OO..',
+  '..OO.....OO..',
+  '.............',
+];
+DUN.tv = {
+  gw: 3,
+  gh: 3,
+  st: '1,2',
+  pal: 'tv',
+  item: 'Neonflamme',
+  boss: 'glitch',
+  epoch: 'city',
+  rooms: {
+    '1,2': { l: 'torches' },
+    '0,2': { e: ['drone', 'drone', 'bot'], clear: 'key', shut: 1, m: SERVERS },
+    '2,2': {
+      e: ['drone', 'rat'],
+      chest: 's20',
+      pz: 'plates',
+      pzChest: 'shard',
+      m: [
+        '.............',
+        '..B.......B..',
+        '.............',
+        '....._._.....',
+        '......$......',
+        '.............',
+        '...S.....S...',
+        '......%......',
+        '.............',
+      ],
+    },
+    '1,1': { e: ['bot', 'drone', 'drone'], m: SHAFT2 },
+    '0,1': { e: ['bot', 'rat'], chest: 's30', shut: 1, m: SERVERS },
+    '0,0': { e: ['drone', 'drone', 'bot'], chest: 'key', l: 'statues' },
+    '2,1': { e: ['rat', 'drone', 'drone'], m: SHAFT2 },
+    '2,0': { chest: 'hp', e: ['bot', 'drone'], l: 'pillars' },
+    '1,0': { boss: 'glitch', l: 'empty' },
+  },
+  doors: [
+    '1,2>0,2:o',
+    '1,2>2,2:o',
+    '1,2>1,1:l',
+    '1,1>0,1:o',
+    '1,1>2,1:o',
+    '0,1>0,0:b',
+    '2,1>2,0:b',
+    '1,1>1,0:l',
+  ],
+};
+
 addWings(DUN);
 
 export function genDungeon(id) {

@@ -84,6 +84,7 @@ export const PALI = 60; // Palisade (Holzpfähle, öffnet sich durch die Geschic
 export const MAR = 61; // Marmorpflaster (Boden, Antike)
 export const PLK = 62; // Holzplanken (Boden, Steg im Hafen)
 export const RL = 63; // Schienen auf Schotter (Boden, Industrie)
+export const RD = 64; // Asphaltstraße mit Mittelstreifen (Boden, Moderne)
 
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore

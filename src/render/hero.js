@@ -258,6 +258,18 @@ const ERA_LOOK = {
     p: '#6a5a44',
     f: '#1a1010',
   },
+  // Moderne: Kapuzenpulli, Jeans, Turnschuhe
+  city: {
+    t: '#3a8a6a',
+    T: '#2a6a4e',
+    u: '#e8f0e8',
+    o: '#f4f1e8',
+    O: '#c8c0ac',
+    b: '#3a3a44',
+    y: '#e05a8a',
+    p: '#3a5a8a',
+    f: '#f4f4f4',
+  },
 };
 
 export function drawItemIcon(it, s) {

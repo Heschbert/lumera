@@ -14,6 +14,7 @@ import {
   MAR,
   PLK,
   RL,
+  RD,
   CL,
   CR,
   CRY,
@@ -172,6 +173,7 @@ export function drawGround(w, g, gid, x, y) {
     [MAR]: ['#e8e2d4', '#e2dccd'],
     [PLK]: ['#a8703e', '#a06a3a'],
     [RL]: ['#8a8278', '#837b70'],
+    [RD]: ['#4a4c54', '#474950'],
   }[gid] || ['#5ccf4c', '#55c646'];
   const m = (Math.sin(x * 0.3) + Math.cos(y * 0.27)) * 0.5;
   shade(g, px, py, TS, TS, h < 0.5 ? base[0] : base[1]);
@@ -252,6 +254,21 @@ export function drawGround(w, g, gid, x, y) {
     g.fillStyle = '#c8ccd8';
     r(0, 4, TS, 0.8);
     r(0, 10, TS, 0.8);
+  }
+  if (gid === RD) {
+    // Asphalt mit gestricheltem Mittelstreifen (quer oder längs, an Kreuzungen keiner)
+    const isRD = (a, b) => a >= 0 && a < w.w && b >= 0 && b < w.h && w.g[b * w.w + a] === RD;
+    g.fillStyle = 'rgba(255,255,255,.06)';
+    for (let k = 0; k < 5; k++)
+      g.fillRect(px + hash(x * 5 + k, y) * 15, py + hash(y * 3 + k, x) * 15, 1, 1);
+    const hz = isRD(x - 1, y) || isRD(x + 1, y),
+      up = isRD(x, y - 1),
+      dn = isRD(x, y + 1);
+    g.fillStyle = '#f0e8c8';
+    if (hz && dn && !up) g.fillRect(px + 2, py + 15, 8, 1.5);
+    else if (hz && up && !dn) g.fillRect(px + 2, py - 0.5, 8, 1.5);
+    else if (hz && !up && !dn) g.fillRect(px + 2, py + 7, 8, 2);
+    else if (!hz) g.fillRect(px + 7, py + 2, 2, 8);
   }
   if (gid === MAR) {
     // Marmorplatten: große helle Platten mit feinen Fugen und Adern
@@ -402,6 +419,32 @@ export function drawObj(w, g, t, x, y) {
         }
         g.fillStyle = 'rgba(0,0,0,.25)';
         g.fillRect(px, py + 6, 16, 1);
+        break;
+      }
+      if (w.id === 'city') {
+        // Bauzaun: Gitterelemente mit rot-weißer Warnbake
+        sh();
+        g.fillStyle = '#9aa0ac';
+        g.fillRect(px, py - 8, 1.5, 22);
+        g.fillRect(px + 14.5, py - 8, 1.5, 22);
+        g.fillRect(px, py - 8, 16, 1.5);
+        g.fillRect(px, py + 12, 16, 1.5);
+        g.strokeStyle = 'rgba(200,205,215,.8)';
+        g.lineWidth = 0.6;
+        g.beginPath();
+        for (let k = 2; k < 16; k += 3) {
+          g.moveTo(px + k, py - 7);
+          g.lineTo(px + k, py + 12);
+        }
+        for (let k = -5; k < 12; k += 3) {
+          g.moveTo(px + 1, py + k);
+          g.lineTo(px + 15, py + k);
+        }
+        g.stroke();
+        for (let k = 0; k < 4; k++) {
+          g.fillStyle = k % 2 ? '#f4f1e8' : '#d83a2a';
+          g.fillRect(px + k * 4, py + 2, 4, 3);
+        }
         break;
       }
       if (w.id === 'elec') {
@@ -1240,6 +1283,7 @@ export function drawLandmark(g, l) {
   if (SEA[l.k]) SEA[l.k](g, l.x * TS, l.y * TS);
   if (STEAM[l.k]) STEAM[l.k](g, l.x * TS, l.y * TS);
   if (ELEC[l.k]) ELEC[l.k](g, l.x * TS, l.y * TS);
+  if (CITY[l.k]) CITY[l.k](g, l.x * TS, l.y * TS);
   if (l.k.startsWith('in_') && INTERIOR[l.k.slice(3)])
     INTERIOR[l.k.slice(3)](g, l.x * TS, l.y * TS, l.pw * TS, l.ph * TS);
   if (l.w) drawHall(g, l);
@@ -3331,6 +3375,303 @@ const ELEC = {
       g.arc(sx + 5, py + H - 30, 4, 0, 7);
       g.fill();
     }
+  },
+};
+
+/** Wahrzeichen der modernen Stadt (Lumen City). */
+const CITY = {
+  /** Hochhaus aus Glas mit Fensterraster (4×4, ragt weit nach oben). */
+  skyscraper(g, px, py) {
+    const W = 4 * TS,
+      H = 4 * TS,
+      top = py - 70;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#3a5a7a';
+    g.fillRect(px + 2, top, W - 4, H + 70);
+    g.fillStyle = '#2a4460';
+    g.fillRect(px + W / 2, top, W / 2 - 2, H + 70);
+    for (let r = 0; r < 14; r++)
+      for (let c = 0; c < 6; c++) {
+        const lit = hash(px + c * 7, py + r * 3) < 0.35;
+        g.fillStyle = lit ? '#ffe8a0' : c < 3 ? '#8ab8d8' : '#6a98b8';
+        g.fillRect(px + 5 + c * 9.5, top + 4 + r * 9, 6, 6);
+      }
+    g.fillStyle = '#5a6a7a';
+    g.fillRect(px, top - 4, W, 5);
+    g.fillRect(px + W / 2 - 1, top - 18, 2, 14);
+    // Eingang
+    g.fillStyle = '#1a2a3a';
+    g.fillRect(px + W / 2 - 10, py + H - 14, 20, 14);
+    g.fillStyle = '#9ad8ff';
+    g.fillRect(px + W / 2 - 9, py + H - 13, 8, 13);
+    g.fillRect(px + W / 2 + 1, py + H - 13, 8, 13);
+  },
+  /** Bürogebäude mit Fensterbändern und Logo (6×4). */
+  office(g, px, py) {
+    const W = 6 * TS,
+      H = 4 * TS,
+      top = py - 20;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#d8dce4';
+    g.fillRect(px + 2, top, W - 4, H + 20);
+    for (let r = 0; r < 5; r++) {
+      g.fillStyle = '#4a7a9a';
+      g.fillRect(px + 4, top + 6 + r * 13, W - 8, 7);
+      g.fillStyle = 'rgba(255,255,255,.3)';
+      g.fillRect(px + 4, top + 6 + r * 13, W - 8, 1.5);
+    }
+    g.fillStyle = '#9aa0ac';
+    g.fillRect(px, top - 3, W, 4);
+    // Logo
+    g.fillStyle = '#e05a8a';
+    g.beginPath();
+    g.arc(px + W - 16, top + 3, 5, 0, 7);
+    g.fill();
+    // Drehtür
+    g.fillStyle = '#2a3a4a';
+    g.fillRect(px + W / 2 - 9, py + H - 14, 18, 14);
+    g.fillStyle = '#9ad8ff';
+    g.fillRect(px + W / 2 - 8, py + H - 13, 7, 13);
+    g.fillRect(px + W / 2 + 1, py + H - 13, 7, 13);
+  },
+  /** Auto (2×1); Farbe nach Lage. */
+  car(g, px, py) {
+    const cols = ['#d83a3a', '#3a7ad8', '#e8c040', '#3aa86a'];
+    const c = cols[Math.floor((px * 3 + py) / 16) % 4];
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.fillRect(px + 1, py + 12, 30, 4);
+    g.fillStyle = c;
+    g.beginPath();
+    g.roundRect(px + 1, py + 3, 30, 10, 3);
+    g.fill();
+    g.beginPath();
+    g.roundRect(px + 7, py - 3, 17, 8, [4, 4, 0, 0]);
+    g.fill();
+    g.fillStyle = '#9ad8ff';
+    g.fillRect(px + 9, py - 1, 6, 5);
+    g.fillRect(px + 16, py - 1, 6, 5);
+    g.fillStyle = '#1a1a20';
+    for (const wx of [px + 7, px + 25]) {
+      g.beginPath();
+      g.arc(wx, py + 13, 3, 0, 7);
+      g.fill();
+    }
+    g.fillStyle = '#fff6c0';
+    g.fillRect(px + 29, py + 6, 2, 2);
+    g.fillStyle = '#ff5a4a';
+    g.fillRect(px + 1, py + 6, 2, 2);
+  },
+  /** Ampel (1 Kachel). */
+  trafficlight(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 4, py + 13, 8, 3);
+    g.fillStyle = '#3a3c44';
+    g.fillRect(px + 7, py - 6, 2, 20);
+    g.fillStyle = '#1a1a20';
+    g.fillRect(px + 4, py - 20, 8, 16);
+    g.fillStyle = '#4a1a1a';
+    g.beginPath();
+    g.arc(px + 8, py - 16, 2.2, 0, 7);
+    g.fill();
+    g.fillStyle = '#4a3a1a';
+    g.beginPath();
+    g.arc(px + 8, py - 12, 2.2, 0, 7);
+    g.fill();
+    g.fillStyle = '#1a4a2a';
+    g.beginPath();
+    g.arc(px + 8, py - 8, 2.2, 0, 7);
+    g.fill();
+  },
+  /** Zugangsterminal mit Bildschirm und Tastenfeld (1 Kachel). */
+  terminal(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + 13, 12, 3);
+    g.fillStyle = '#5a5e6a';
+    g.fillRect(px + 3, py - 8, 10, 22);
+    g.fillStyle = '#0a1a2a';
+    g.fillRect(px + 4, py - 6, 8, 7);
+    g.fillStyle = '#c8ccd8';
+    for (let r = 0; r < 2; r++)
+      for (let c = 0; c < 3; c++) g.fillRect(px + 4.5 + c * 2.6, py + 3 + r * 3, 1.8, 1.8);
+  },
+  /** Imbissbude mit Markise (2×2). */
+  imbiss(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + 27, 28, 5);
+    g.fillStyle = '#e8e4dc';
+    g.fillRect(px + 3, py + 8, 26, 22);
+    g.fillStyle = '#2a2a30';
+    g.fillRect(px + 6, py + 12, 20, 8);
+    g.fillStyle = '#ffd040';
+    g.fillRect(px + 8, py + 14, 5, 4);
+    g.fillStyle = '#c84a2a';
+    g.fillRect(px + 15, py + 14, 8, 3);
+    for (let k = 0; k < 7; k++) {
+      g.fillStyle = k % 2 ? '#f4f1e8' : '#d83a3a';
+      g.fillRect(px + 1 + k * 4.3, py + 3, 4.3, 6);
+    }
+    g.fillStyle = '#ffd040';
+    g.fillRect(px + 6, py - 4, 20, 6);
+    g.fillStyle = '#c83a2a';
+    for (let k = 0; k < 5; k++) g.fillRect(px + 8 + k * 3.6, py - 2.5, 2.4, 3);
+  },
+  /** Videowand auf Stelzen (2×2); das Bild malt scene.js. */
+  videowall(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + 27, 28, 5);
+    g.fillStyle = '#3a3c44';
+    g.fillRect(px + 6, py + 10, 3, 20);
+    g.fillRect(px + 23, py + 10, 3, 20);
+    g.fillStyle = '#1a1a20';
+    g.fillRect(px - 2, py - 10, 36, 22);
+    g.fillStyle = '#0a0a12';
+    g.fillRect(px, py - 8, 32, 18);
+  },
+  /** Bushaltestelle mit Glasdach und Schild (2×1). */
+  busstop(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 1, py + 13, 30, 3);
+    g.fillStyle = 'rgba(160,210,240,.5)';
+    g.fillRect(px + 2, py - 8, 26, 20);
+    g.fillStyle = '#5a5e6a';
+    g.fillRect(px + 1, py - 10, 28, 3);
+    g.fillRect(px + 2, py - 8, 1.5, 22);
+    g.fillRect(px + 26.5, py - 8, 1.5, 22);
+    g.fillStyle = '#7a5a3a';
+    g.fillRect(px + 5, py + 6, 20, 3);
+    g.fillStyle = '#3a8a4a';
+    g.beginPath();
+    g.arc(px + 30, py - 12, 4, 0, 7);
+    g.fill();
+    g.fillStyle = '#ffd040';
+    g.fillRect(px + 28.5, py - 13.5, 3, 3);
+    g.fillStyle = '#5a5e6a';
+    g.fillRect(px + 29.5, py - 8, 1, 22);
+  },
+  /** Café mit Markise und Tischen (3×3). */
+  cafe(g, px, py) {
+    const W = 3 * TS,
+      H = 3 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#f0e4d0';
+    g.fillRect(px + 2, py - 6, W - 4, H + 6);
+    g.fillStyle = '#5a6a7a';
+    g.fillRect(px, py - 8, W, 3);
+    g.fillStyle = '#9ad8ff';
+    g.fillRect(px + 6, py + 2, 14, 12);
+    g.fillRect(px + 26, py + 2, 14, 12);
+    for (let k = 0; k < 8; k++) {
+      g.fillStyle = k % 2 ? '#f4f1e8' : '#3a8a6a';
+      g.fillRect(px + 2 + k * 5.5, py + 16, 5.5, 6);
+    }
+    g.fillStyle = '#3a2414';
+    g.fillRect(px + W / 2 - 5, py + H - 14, 10, 14);
+    g.fillStyle = '#3a8a6a';
+    g.fillRect(px + 8, py + 26, 6, 1.5);
+    g.fillRect(px + 10.5, py + 27, 1, 6);
+    g.fillRect(px + W - 14, py + 26, 6, 1.5);
+    g.fillRect(px + W - 11.5, py + 27, 1, 6);
+  },
+  /** Modernes Stadthaus mit Flachdach und großen Fenstern (3×3). */
+  cityhouse(g, px, py) {
+    const W = 3 * TS,
+      H = 3 * TS;
+    const cols = ['#e8e4dc', '#d8e0e8', '#e8d8c8'];
+    const c = cols[Math.floor((px + py) / 16) % 3];
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = c;
+    g.fillRect(px + 2, py - 8, W - 4, H + 8);
+    g.fillStyle = '#5a5e6a';
+    g.fillRect(px, py - 10, W, 3);
+    g.fillStyle = '#9a6a4a';
+    g.fillRect(px + 2, py - 7, 14, H + 7);
+    for (const [wx, wy, ww] of [
+      [20, -4, 22],
+      [20, 10, 22],
+      [5, 4, 8],
+    ]) {
+      g.fillStyle = '#4a7a9a';
+      g.fillRect(px + wx, py + wy, ww, 9);
+      g.fillStyle = 'rgba(255,255,255,.3)';
+      g.fillRect(px + wx, py + wy, ww, 1.5);
+    }
+    g.fillStyle = '#2a2a30';
+    g.fillRect(px + 22, py + H - 14, 10, 14);
+  },
+  /** Moderne Straßenlaterne (1 Kachel). */
+  streetlight(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 4, py + 13, 8, 3);
+    g.fillStyle = '#6a6e7a';
+    g.fillRect(px + 7, py - 18, 2, 32);
+    g.fillRect(px + 7, py - 18, 8, 2);
+    g.fillStyle = '#f0f4ff';
+    g.fillRect(px + 10, py - 16, 5, 1.5);
+  },
+  /** Handymast mit Antennenblöcken (2×2, ragt hoch hinaus). */
+  antenna(g, px, py) {
+    const cx0 = px + TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 4, py + 27, 24, 5);
+    g.fillStyle = '#9aa0ac';
+    g.fillRect(cx0 - 2, py - 60, 4, 90);
+    g.fillStyle = '#d8dce4';
+    for (const [dy, s] of [
+      [-56, 6],
+      [-40, 5],
+    ]) {
+      g.fillRect(cx0 - s - 4, py + dy, 4, 12);
+      g.fillRect(cx0 + s, py + dy, 4, 12);
+    }
+    g.fillStyle = '#5a5e6a';
+    g.fillRect(px + 8, py + 18, 16, 12);
+  },
+  /** Fernsehturm: Sockelbau mit Tor, schlanker Schaft und Kugel (7×4). */
+  tvtower(g, px, py) {
+    const W = 7 * TS,
+      H = 4 * TS,
+      cx0 = px + W / 2;
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 5);
+    // Schaft und Kugel
+    g.fillStyle = '#c8ccd8';
+    g.fillRect(cx0 - 6, py - 90, 12, 100);
+    g.fillStyle = '#9aa0ac';
+    g.fillRect(cx0 + 1, py - 90, 5, 100);
+    g.fillStyle = '#b8bcc8';
+    g.beginPath();
+    g.arc(cx0, py - 92, 15, 0, 7);
+    g.fill();
+    g.fillStyle = '#5a7a9a';
+    g.fillRect(cx0 - 15, py - 94, 30, 4);
+    g.fillStyle = '#e8ecf4';
+    g.beginPath();
+    g.arc(cx0 - 5, py - 98, 4, 0, 7);
+    g.fill();
+    g.fillStyle = '#9aa0ac';
+    g.fillRect(cx0 - 1.5, py - 128, 3, 22);
+    g.fillStyle = '#d83a3a';
+    g.fillRect(cx0 - 1.5, py - 120, 3, 3);
+    // Sockelbau
+    g.fillStyle = '#d8dce4';
+    g.fillRect(px, py + 6, W, H - 6);
+    g.fillStyle = '#4a7a9a';
+    for (let k = 0; k < 6; k++) {
+      if (k === 2 || k === 3) continue;
+      g.fillRect(px + 6 + k * 17, py + 14, 12, 26);
+    }
+    g.fillStyle = '#9aa0ac';
+    g.fillRect(px - 2, py + 4, W + 4, 4);
+    const ex = px + 3 * TS,
+      ey = py + 2 * TS;
+    g.fillStyle = '#0c0e16';
+    g.fillRect(ex - 3, ey, TS + 6, H - 2 * TS);
+    g.fillStyle = '#e05a8a';
+    g.fillRect(ex - 5, ey - 4, TS + 10, 3);
   },
 };
 

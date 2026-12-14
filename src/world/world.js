@@ -98,6 +98,15 @@ export const PAL = {
     dark: 0.4,
     name: 'Kraftwerk',
   },
+  tv: {
+    f1: '#3a3c4a',
+    f2: '#363844',
+    w: '#16161e',
+    wt: '#6a6e8a',
+    ac: '#ff40c0',
+    dark: 0.38,
+    name: 'Fernsehturm',
+  },
   frost: {
     f1: '#a8c8dc',
     f2: '#9fc0d6',

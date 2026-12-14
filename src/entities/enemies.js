@@ -46,11 +46,14 @@ export const ED = {
   kraken: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Tiefenkrake Ozra' },
   // Industrie
   rat: { hp: 2, sp: 40, dmg: 1, r: 6, ai: 'slime' },
-  bot: { hp: 4, sp: 38, dmg: 2, r: 6, ai: 'knight', reg: 'steam' },
+  bot: { hp: 4, sp: 38, dmg: 2, r: 6, ai: 'knight' },
   automaton: { hp: 18, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'golem', name: 'Dampfkoloss Ferrox' },
   // Elektrizität
   spark: { hp: 1, sp: 60, dmg: 1, r: 5, fly: 1, ai: 'bat' },
   dynamo: { hp: 18, sp: 34, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Dynamo-Ungetüm Ampera' },
+  // Moderne
+  drone: { hp: 2, sp: 62, dmg: 1, r: 5, fly: 1, ai: 'bat' },
+  glitch: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Störgeist Glitch' },
 };
 
 /** Lebenskraft der Bosse je Schwierigkeit (Entspannt: weniger). */
@@ -394,6 +397,11 @@ function updEnemyInner(e, dt) {
       if (e.cool <= 0) {
         e.cool = e.hp < 10 ? 0.9 : 1.3;
         e.shotN = (e.shotN || 0) + 1;
+        // Glitch ruft ab und zu eine Drohne zu Hilfe
+        if (e.t === 'glitch' && e.shotN % 6 === 0 && game.ents.length < 4) {
+          game.ents.push(mkEnemy('drone', e.x, e.y + 20));
+          burst(e.x, e.y + 20, '#ff40c0', 10, 60);
+        }
         const head = [-14, 0, 14][e.shotN % 3];
         if (e.shotN % 4 === 0) {
           for (let i = -2; i <= 2; i++) {
@@ -406,7 +414,7 @@ function updEnemyInner(e, dt) {
               k: 'orb',
               life: 3,
               dmg: 1,
-              col: e.t === 'kraken' ? '#a050c0' : '#7fe0ff',
+              col: e.t === 'kraken' ? '#a050c0' : e.t === 'glitch' ? '#ff40c0' : '#7fe0ff',
             });
           }
         } else {
@@ -419,7 +427,7 @@ function updEnemyInner(e, dt) {
             k: 'orb',
             life: 3,
             dmg: 1,
-            col: e.t === 'kraken' ? '#a050c0' : '#7fe0ff',
+            col: e.t === 'kraken' ? '#a050c0' : e.t === 'glitch' ? '#ff40c0' : '#7fe0ff',
           });
         }
         sfx.bow();

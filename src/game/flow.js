@@ -161,6 +161,10 @@ function gotEpochFire(id, n) {
       'Die Funkenflamme knistert! Die Turbinen surren an, in den Leitungen summt der Strom.',
       'Ingenieurin Nora wartet an der Straßenbahn in Lumina.',
     ],
+    tv: [
+      'Die Neonflamme flackert pink und blau! Alle Bildschirme der Stadt zeigen wieder klare Bilder.',
+      'Programmiererin Lina wartet an der Hauptstraße in Lumen City.',
+    ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
   game.P.hold = { it: 'flame', t: 2 };
   say(

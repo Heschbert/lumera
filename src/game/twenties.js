@@ -95,7 +95,7 @@ function talkNora() {
       'Nora|Die Straßenbahn klingelt, im Kino flimmert der Film und aus jedem Fenster dudelt das Radio.',
       'Nora|Hier, 140 Funken und ein Lichtsplitter. Er lag mitten in der Turbine und hat ganz ohne Strom geleuchtet.',
       'Nora|Weißt du, was als Nächstes kommt? Hochhäuser, Autos, Bildschirme. Licht, wohin man schaut.',
-      '|Du hast die Elektrizität gemeistert! Der Zeitstrudel kann dich weitertragen – in eine Stadt aus Glas und Neon.',
+      '|Du hast die Elektrizität gemeistert! Der Zeitstrudel kann dich weitertragen – jetzt in eine Stadt aus Glas und Neon.',
     ]);
   }
   say([

@@ -35,6 +35,8 @@ const BOSS_TIPS = {
     'Schnaubt der Stier, stürmt er gleich los. Weich zur Seite aus und schlag zu, wenn er steht.',
   kraken:
     'Die Krake schwimmt hin und her und spuckt Tinte. Bleib in Bewegung und triff sie, wenn sie dir nah kommt.',
+  glitch:
+    'Der Störgeist schwebt hin und her und schießt pinke Kugeln. Weich aus, schlag die Drohnen weg und triff ihn, wenn er nah ist.',
   dynamo:
     'Leuchten Stellen am Boden auf, schlägt dort gleich ein Blitz ein – geh weg! Prallt es gegen die Wand, ist es benommen.',
   automaton:

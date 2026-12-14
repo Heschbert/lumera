@@ -5,6 +5,7 @@ import { ANTI_GATE, JUDGE, genAnti } from '../../src/world/antike.js';
 import { EPOCHS, applyEpochState, epochOpen } from '../../src/world/epochs.js';
 import { CAPTAIN, HARBOR, SEA_GATE, genSea } from '../../src/world/sea.js';
 import { genOver } from '../../src/world/overworld.js';
+import { CITY_GATE, LINA, TERMINAL, genCity } from '../../src/world/city.js';
 import { ELEC_GATE, NORA, OPERATOR, genElec } from '../../src/world/elec.js';
 import { ENGINEER, LOCO, STEAM_GATE, genSteam } from '../../src/world/steam.js';
 import { FLINTS, STONE_GATE, genStone } from '../../src/world/stone.js';
@@ -256,4 +257,44 @@ test('Elektrizität: Stadt und Bewohner erreichbar, Kraftwerk erst nach dem Anru
   const S2 = newSave();
   S2.flags.steam_end = 1;
   assert.ok(epochOpen('elec', S2) && !epochOpen('elec', newSave()));
+});
+
+test('Moderne: deterministisch, Zeitstrudel, Bauzaun und Fernsehturm', () => {
+  const a = genCity(),
+    b = genCity();
+  assert.deepEqual(a.t, b.t);
+  assert.equal(a.t[at(a, a.start)], VOR);
+  const e = a.ent.find((n) => n.d === 'tv');
+  assert.equal(a.t[e.y * a.w + e.x], EN);
+  for (const [x, y] of CITY_GATE) assert.equal(a.t[y * a.w + x], PALI);
+  assert.equal(a.acts[Math.floor(TERMINAL.x) + ',' + Math.floor(TERMINAL.y)], 'code');
+});
+
+test('Moderne: Stadt und Bewohner erreichbar, Turm erst mit dem Code', () => {
+  const w = genCity();
+  const can = { sword: true, bombs: true };
+  const r = reachable(w, w.start, can);
+  for (const n of w.npcs) assert.ok(near(r, w, n), `Bewohner ${n.id}`);
+  assert.ok(near(r, w, LINA) && near(r, w, TERMINAL), 'Lina und Terminal');
+  for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
+  const tower = w.ent[0];
+  assert.ok(!near(r, w, tower), 'Turm vor dem Code zu');
+  const noBomb = reachable(w, w.start, { sword: true });
+  assert.ok(
+    !near(
+      noBomb,
+      w,
+      w.chests.find((c) => c.id === 'ci:hp'),
+    ),
+    'Felsnische braucht Bomben',
+  );
+  const S = newSave();
+  S.flags.city_code = 1;
+  applyEpochState(w, S);
+  const r2 = reachable(w, w.start, can);
+  assert.ok(near(r2, w, tower), 'Turm nach dem Code erreichbar');
+  for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
+  const S2 = newSave();
+  S2.flags.elec_end = 1;
+  assert.ok(epochOpen('city', S2) && !epochOpen('city', newSave()));
 });
