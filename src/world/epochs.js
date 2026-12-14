@@ -56,6 +56,9 @@ export function npcShown(n, S) {
   return !(n.until && S.flags[n.until]);
 }
 
+/** Brennt das Urfeuer? (Nach Krohs Sabotage erst wieder, wenn die Bärenhöhle befreit ist.) */
+export const fireBurns = (S) => !!S.flags.st_fire && (!S.flags.st_sab || !!S.done.mammoth);
+
 /** Ist die Epoche über den Zeitstrudel erreichbar? */
 export function epochOpen(id, S) {
   if (id === 'over') return true;

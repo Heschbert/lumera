@@ -60,7 +60,7 @@ export const PAL = {
     wt: '#9a8068',
     ac: '#ffb040',
     dark: 0.3,
-    name: 'Mammuthöhle',
+    name: 'Bärenhöhle',
   },
   labyr: {
     f1: '#cdbf9c',

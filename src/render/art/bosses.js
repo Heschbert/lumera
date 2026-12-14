@@ -153,6 +153,65 @@ const DIMMER_B = withRows(DIMMER, 22, [
   '...c...cc...c...cc...c....',
 ]);
 
+// Steinzeit: der Schattenbär (Kroh mit einem Schattenkern), Seitenansicht nach rechts
+const BEAR_PAL = {
+  b: '#3c3240',
+  B: '#17121c',
+  l: '#5e5068',
+  c: '#7a4ad8',
+  C: '#e4d6ff',
+  e: '#c8b8ff',
+  t: '#e8e0d0',
+};
+const BEAR = [
+  '................................',
+  '................................',
+  '...........BBBBBBB..............',
+  '.........BBlllllllBB..BB...BB...',
+  '.......BBllbbbbbbblB.BllBBBllB..',
+  '.....BBllbbbbbbbbbblBlbblllbB...',
+  '....BllbbbbcccbbbbbblbbbbbbbbB..',
+  '...BlbbbbbccCccbbbbbbbbbbbeebB..',
+  '..BbbbbbbbcCCCcbbbbbbbbbbbbbbbBB',
+  '..BbbbbbbbccCccbbbbbbbbbbbbbbbbB',
+  '..BbbbbbbbbcccbbbbbbbbbbbbbbbbbB',
+  '..BbbbbbbbbbbbbbbbbbbbbbbbbbBttB',
+  '...BbbbbbbbbbbbbbbbbbbbbbBBB....',
+  '...BbbbbbbbbbbbbbbbbbbbbB.......',
+  '...BbbbbbbbbbbbbbbbbBbbbB.......',
+  '...BbbbBBbbbbbbbbbbB.BbbB.......',
+  '...BbbB..BbbbBBBbbbB.BbbB.......',
+  '...BbbB..BBBB...BbbB.BttB.......',
+  '...BbbB.........BbbB............',
+  '...BBBB.........BttB............',
+  '................................',
+  '................................',
+];
+const BEAR_B = [
+  '................................',
+  '................................',
+  '...........BBBBBBB..............',
+  '.........BBlllllllBB..BB...BB...',
+  '.......BBllbbbbbbblB.BllBBBllB..',
+  '.....BBllbbbbbbbbbblBlbblllbB...',
+  '....BllbbbbcccbbbbbblbbbbbbbbB..',
+  '...BlbbbbbccCccbbbbbbbbbbbeebB..',
+  '..BbbbbbbbcCCCcbbbbbbbbbbbbbbbBB',
+  '..BbbbbbbbccCccbbbbbbbbbbbbbbbbB',
+  '..BbbbbbbbbcccbbbbbbbbbbbbbbbbbB',
+  '..BbbbbbbbbbbbbbbbbbbbbbbbbbBttB',
+  '...BbbbbbbbbbbbbbbbbbbbbbBBB....',
+  '...BbbbbbbbbbbbbbbbbbbbbB.......',
+  '...BbbbbbbbbbbbbbbbbBbbbB.......',
+  '...BbbbBBbbbbbbbbbbB.BbbB.......',
+  '...BbbB..BbbbBBBbbbB.BbbB.......',
+  '...BBBB..BbbB...BttB.BbbB.......',
+  '.........BbbB........BbbB.......',
+  '.........BBBB........BttB.......',
+  '................................',
+  '................................',
+];
+
 // Steinzeit: Mammut Grollzahn (Seitenansicht nach rechts)
 const MAMMOTH_PAL = {
   b: '#7a4a2a',
@@ -335,6 +394,8 @@ export function defineBosses() {
   defineSprite('dimmer_1', DIMMER_B, DIMMER_PAL, { ay: 18 });
   defineSprite('mammoth_0', MAMMOTH, MAMMOTH_PAL, { ay: 20 });
   defineSprite('mammoth_1', MAMMOTH_B, MAMMOTH_PAL, { ay: 20 });
+  defineSprite('bear_0', BEAR, BEAR_PAL, { ay: 20 });
+  defineSprite('bear_1', BEAR_B, BEAR_PAL, { ay: 20 });
   defineSprite('taurox_0', TAUROX, TAUROX_PAL, { ay: 24 });
   defineSprite('taurox_1', TAUROX_B, TAUROX_PAL, { ay: 24 });
   defineSprite('kraken', KRAKEN, KRAKEN_PAL, { ay: 18 });

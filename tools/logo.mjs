@@ -1,3 +1,5 @@
+/* global document, Buffer, URL */
+/** Erzeugt das App-Logo (icon-512.png, icon-180.png) als Pixelgrafik: node tools/logo.mjs */
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import fs from 'fs';
@@ -144,6 +146,6 @@ async function render(N, scale, file) {
   );
   fs.writeFileSync(file, Buffer.from(url.split(',')[1], 'base64'));
 }
-await render(64, 8, 'icon-512.png');
-await render(60, 3, 'icon-180.png');
+await render(64, 8, new URL('../icon-512.png', import.meta.url).pathname);
+await render(60, 3, new URL('../icon-180.png', import.meta.url).pathname);
 await b.close();

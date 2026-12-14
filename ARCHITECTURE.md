@@ -134,6 +134,12 @@ veränderliche Daten gehören in `game` oder `view`.
   Bewohner erscheinen und verschwinden über `after`/`until`-Flaggen (`npcShown` in
   `world/epochs.js`); `greyLevel` macht Lumera nach der Nacht grau, jede gerettete Epochen-Flamme
   bringt Farbe zurück. Die Steinzeit öffnet sich mit `flags.c0_night`.
+- Kapitel 1 „Das erste Feuer“ in `game/stoneage.js`: Ankunft (`stoneArrive`), Ula heilt,
+  bis `st_lang` reden die Leute unverständlich (`GARBLE`), Lis Zeichenrätsel (`signPuzzle`),
+  drei Materialien (`FLINTS` mit `it`: Feuerstein, Zunder, Trockenholz), Urfeuer, Sabotage
+  (`st_sab`, `fireBurns` in `world/epochs.js`), Schattenbär (Boss-Id bleibt `mammoth`) und danach
+  `krohScene`: Wahl `st_kroh` (hart: `kroh_dead`; mit: `kroh_saved` + `st_drain`, ein Viertel
+  weniger Leben bis `st_end`). Danach die erste Tagebuchseite (`PAGES` in `game/choices.js`).
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,

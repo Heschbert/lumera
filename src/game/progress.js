@@ -219,7 +219,9 @@ export const enemyHpMul = (L) => 1 + (L - 1) * 0.28;
 export function maxLife(S = game.S) {
   const g = gear(S);
   const base = 40 + 4 * (S.lv - 1) + 4 * (S.attr.vit + g.vit - 10) + S.lifeBonus + g.life;
-  return Math.round(base * (1 + lightLife(S)));
+  // Kapitel 1: Wer Krohs Schattenkern mit Licht herauszieht, verliert bis zum Ende des Kapitels ein Viertel
+  const drain = S.flags && S.flags.st_drain && !S.flags.st_end ? 0.75 : 1;
+  return Math.round(base * (1 + lightLife(S)) * drain);
 }
 
 /** Rechnet abgeleitete Werte nach Änderungen an Stufe, Werten oder Boni neu. */

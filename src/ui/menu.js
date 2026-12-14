@@ -61,7 +61,7 @@ import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { devPanel } from './devpanel.js';
-import { TONES, balance, lightLife, lightRebate, shadowDmg } from '../game/choices.js';
+import { PAGES, TONES, balance, lightLife, lightRebate, shadowDmg } from '../game/choices.js';
 import { EPOCHS } from '../world/epochs.js';
 import { el } from './dom.js';
 import { focusOnGoal, goalSpot, mapView } from './mapview.js';
@@ -417,6 +417,11 @@ function diaryPanel() {
         ),
       );
     }
+  }
+  const pages = PAGES.map((t, i) => (game.S.flags['page_' + (i + 1)] ? t : null)).filter(Boolean);
+  if (pages.length) {
+    out.push(el('h3', {}, 'Seiten aus einem fremden Tagebuch'));
+    pages.forEach((t) => out.push(el('div', { class: 'entry page' }, el('p', {}, '„' + t + '“'))));
   }
   return out;
 }

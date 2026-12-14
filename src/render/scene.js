@@ -20,7 +20,7 @@ import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
 import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, VOR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
-import { greyLevel } from '../world/epochs.js';
+import { fireBurns, greyLevel } from '../world/epochs.js';
 import { addHens } from './hens.js';
 
 /** BEIZ: blinkende Tanzfläche und kreisende Scheinwerfer. */
@@ -200,7 +200,7 @@ function drawWorld() {
     const fl = w.lm.find((l) => l.k === 'firepit');
     const fx = (fl.x + 1) * TS,
       fy = (fl.y + 1) * TS + 4;
-    if (game.S.flags.st_fire) {
+    if (fireBurns(game.S)) {
       drawFlameFx(fx, fy - 4, 1.6, '#ffb040');
       for (let k = 0; k < 3; k++) {
         const ph = (game.tm * 0.6 + k / 3) % 1;

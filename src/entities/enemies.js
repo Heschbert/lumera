@@ -37,7 +37,7 @@ export const ED = {
   stormwyrm: { hp: 16, sp: 85, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Sturmwurm Vael' },
   // Steinzeit
   saber: { hp: 3, sp: 44, dmg: 2, r: 6, ai: 'scorp' },
-  mammoth: { hp: 16, sp: 32, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Mammut Grollzahn' },
+  mammoth: { hp: 16, sp: 32, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Der Schattenbär' },
   // Antike
   boar: { hp: 3, sp: 46, dmg: 1, r: 6, ai: 'scorp' },
   taurox: { hp: 18, sp: 40, dmg: 2, r: 12, boss: 1, ai: 'warden', name: 'Stierkoloss Taurox' },
@@ -596,8 +596,8 @@ export function hazard(x, y, k, warn, o = {}) {
 }
 
 /** Farben der Frost-Angriffe; das Mammut wirft stattdessen Steine und Staub. */
-const ic = (e) => (e.t === 'mammoth' ? '#c89a60' : e.t === 'dynamo' ? '#fff070' : '#bfe6ff');
-const dust = (e) => (e.t === 'mammoth' ? '#d8c8a8' : e.t === 'dynamo' ? '#fff6c0' : '#d8f4ff');
+const ic = (e) => (e.t === 'mammoth' ? '#8a70c8' : e.t === 'dynamo' ? '#fff070' : '#bfe6ff');
+const dust = (e) => (e.t === 'mammoth' ? '#a8a0b8' : e.t === 'dynamo' ? '#fff6c0' : '#d8f4ff');
 
 /** Wird aufgerufen, wenn die Warnzeit einer Bodengefahr endet. */
 export function strike(s) {

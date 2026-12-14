@@ -345,3 +345,4 @@ body.talk #bH{display:none}
 #menu .entry p{font-size:13px;color:#b8c2da}
 #menu .entry .out{color:#dfe6f5;font-style:italic;margin-top:3px}
 #menu .entry .out.open{color:#7d88a6}
+#menu .entry.page{border-left-color:#c8b8ff;font-style:italic}

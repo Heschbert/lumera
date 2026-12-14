@@ -491,6 +491,53 @@ try {
     expect(r.f.c0_night && r.f.c0_grey && r.ch === 2 && !r.night, 'Nacht nicht sauber beendet');
   });
 
+  await step('Kapitel 1: Ula, Lis Zeichen, Bruk und die Wahl über Kroh', async () => {
+    const drain = async (n = 40) => {
+      for (let i = 0; i < n; i++) {
+        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(120);
+      }
+    };
+    const talk = (id) =>
+      page.evaluate(async (id) => {
+        const m = await import('/src/game/npcs.js');
+        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
+      }, id);
+    await page.waitForTimeout(1800);
+    await drain();
+    await talk('ula0');
+    await drain();
+    await talk('li');
+    for (let i = 0; i < 3; i++) {
+      await drain();
+      await page.click(`#dlg .ch button >> nth=${i}`);
+      await page.waitForTimeout(200);
+    }
+    await drain();
+    await talk('bruk');
+    await drain();
+    const mid = await page.evaluate(() => window.__dbg.S.flags);
+    expect(mid.st_ula && mid.st_lang, 'Ula oder Lis Zeichen fehlen');
+    const max0 = await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.S.flags.st_sab = 1;
+      (await import('/src/game/stoneage.js')).krohScene(() => (window.__krohDone = 1));
+      return d.S.max;
+    });
+    await drain();
+    await page.click('#dlg .ch button.tone-mit');
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => {
+      const d = window.__dbg;
+      return { done: window.__krohDone, f: d.S.flags, ch: d.S.story.ch.st_kroh, max: d.S.max };
+    });
+    expect(r.done === 1 && r.ch === 1, 'Kroh-Wahl nicht abgeschlossen');
+    expect(r.f.kroh_saved && r.f.st_drain && r.f.page_1, 'Folgen der Wahl fehlen');
+    expect(r.max < max0, 'Kraftverlust nach der Rettung fehlt');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

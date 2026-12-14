@@ -55,7 +55,7 @@ export const PLACE = {
   bog: 'Moorgrund',
   ruin: 'Ruinenhalle',
   sky: 'Himmelsstiege',
-  mammoth: 'Mammuthöhle',
+  mammoth: 'Bärenhöhle',
   labyr: 'Labyrinth',
   nebel: 'Nebelgrotte',
   mine: 'Zeche',

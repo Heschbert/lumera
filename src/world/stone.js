@@ -2,7 +2,7 @@
  * Epoche 1: die Steinzeit. Eine kompakte Oberwelt (60 × 46 Kacheln):
  * im Süden das Ur-Dorf von Häuptling Bruk mit dem Feuerplatz und dem
  * Zeitstrudel, im Westen der Urwald, im Osten die Säbelzahn-Steppe und
- * hinter einer Felsenge mit Palisade im Norden die Mammuthöhle.
+ * hinter einer Felsenge mit Palisade im Norden die Bärenhöhle.
  */
 import { rng } from '../core/rng.js';
 import { BO, BU, DG, EN, FL, G, LM, PA, PALI, RO, SA, SG, TR, VOR, WA } from './tiles.js';
@@ -16,11 +16,11 @@ export const STONE_GATE = [
   [30, 16],
   [31, 16],
 ];
-/** Feuerstein-Truhen (für die Aufgabe und den Richtungspfeil). */
+/** Was das Urfeuer braucht: Feuerstein, Zunder und Trockenholz (Aufgabe und Richtungspfeil). */
 export const FLINTS = [
-  { id: 'st:f1', x: 9.5, y: 30.5 },
-  { id: 'st:f2', x: 52.5, y: 24.5 },
-  { id: 'st:f3', x: 14.5, y: 40.5 },
+  { id: 'st:f1', x: 9.5, y: 30.5, it: 'flint' },
+  { id: 'st:f2', x: 52.5, y: 24.5, it: 'tinder' },
+  { id: 'st:f3', x: 14.5, y: 40.5, it: 'wood' },
 ];
 /** Sicherer Bereich: das Ur-Dorf (Gegner bleiben draußen). */
 export const STONE_SAFE = { x0: 19, y0: 21, x1: 42, y1: 44 };
@@ -172,7 +172,7 @@ export function genStone() {
   // ---------- Bewohner, Truhen, Schilder ----------
   w.ent = [{ x: 30, y: 6, d: 'mammoth' }];
   w.chests = [
-    ...FLINTS.map((f) => ({ ...f, it: 'flint' })),
+    ...FLINTS.map((f) => ({ ...f })),
     { id: 'st:hp', x: 52.5, y: 6.5, it: 'hp' },
     { id: 'st:s', x: 4.5, y: 21.5, it: 's30' },
   ];
@@ -182,6 +182,27 @@ export function genStone() {
   rect(5, 34, 14, 34, (x, y) => gnd(x, y, DG));
   w.npcs = [
     { id: 'bruk', x: 31.8, y: 33.8, name: 'Bruk', col: '#7a4a2a', hair: '#c9c3b5' },
+    // Kapitel 1: Ula findet Lio am Strudel und wohnt dann im Dorf; Kroh der Jäger
+    { id: 'ula0', x: 28.5, y: 39.4, name: 'Ula', col: '#5a6a3a', hair: '#e8e0d0', until: 'st_ula' },
+    { id: 'ula', x: 27.5, y: 33.2, name: 'Ula', col: '#5a6a3a', hair: '#e8e0d0', after: 'st_ula' },
+    {
+      id: 'kroh',
+      x: 37.5,
+      y: 35.5,
+      name: 'Kroh',
+      col: '#3a3030',
+      hair: '#1a1410',
+      until: 'st_sab',
+    },
+    {
+      id: 'krohw',
+      x: 28.2,
+      y: 31.9,
+      name: 'Kroh',
+      col: '#3a3030',
+      hair: '#9a9a9a',
+      after: 'kroh_saved',
+    },
     { id: 'ma', x: 24.5, y: 30.7, name: 'Ma', col: '#9a6a3a', hair: '#3a2210' },
     { id: 'hada', x: 36.5, y: 30.7, name: 'Hada', col: '#6a4a3a', hair: '#d8502a' },
     { id: 'li', x: 33.5, y: 25.7, name: 'Li', col: '#8a7a4a', hair: '#e0b050' },

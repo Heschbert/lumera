@@ -105,3 +105,20 @@ test('Kapitel 0: Figuren wechseln mit der Nacht, Lumera wird grau', async () => 
   S.flags.st_end = S.flags.ant_end = 1;
   assert.ok(Math.abs(greyLevel(S) - 0.5) < 1e-9);
 });
+
+test('Kapitel 1: Krohs Entscheidung kostet Leben bis zum Ende des Kapitels', async () => {
+  const S = fresh();
+  const { maxLife: ml } = await import('../../src/game/progress.js');
+  const { fireBurns } = await import('../../src/world/epochs.js');
+  const full = ml(S);
+  S.flags.st_drain = 1;
+  assert.equal(ml(S), Math.round(full * 0.75));
+  S.flags.st_end = 1;
+  assert.equal(ml(S), full);
+  S.flags.st_fire = 1;
+  assert.equal(fireBurns(S), true);
+  S.flags.st_sab = 1;
+  assert.equal(fireBurns(S), false);
+  S.done.mammoth = true;
+  assert.equal(fireBurns(S), true);
+});

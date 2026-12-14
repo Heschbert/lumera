@@ -1,4 +1,5 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
+import { krohScene } from './stoneage.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -137,6 +138,7 @@ export function gotFlame() {
 
 /** Feuer einer Epoche (z. B. das Urfeuer der Steinzeit): kein Lumera-Leuchtfeuer. */
 function gotEpochFire(id, n) {
+  if (id === 'mammoth' && !game.S.flags.st_kroh) return krohScene(() => gotEpochFire(id, n));
   game.S.done[id] = true;
   const loot = collectBossLoot();
   game.S.hp = game.S.max;
@@ -144,8 +146,8 @@ function gotEpochFire(id, n) {
   store();
   const next = {
     mammoth: [
-      'Das Urfeuer brennt! Zum ersten Mal haben die Menschen ihr eigenes Licht.',
-      'Häuptling Bruk wartet am Feuerplatz. Und der Zeitstrudel im Süden flackert unruhig …',
+      'Tief in der Höhle glimmt noch Glut. Du trägst sie zurück ins Dorf – das Urfeuer brennt wieder.',
+      'Häuptling Bruk wartet am Feuerplatz.',
     ],
     labyr: [
       'Die Ewige Flamme lodert auf! Ihr Licht dringt bis in die hintersten Gänge des Labyrinths.',

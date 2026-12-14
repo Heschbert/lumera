@@ -44,10 +44,9 @@ const ITEM = {
     'Seltsamer Leuchtkasten',
     'Klein, flach, schwarz. Er macht „Pling“. Gehört bestimmt dem Türsteher vor der BEIZ.',
   ],
-  flint: [
-    'Feuerstein',
-    'Schlägt man zwei davon aneinander, sprühen Funken. Bruk braucht drei für das Feuer.',
-  ],
+  flint: ['Feuerstein', 'Schlägt man ihn gegen deine Klinge, sprühen Funken.'],
+  tinder: ['Zunder', 'Trockenes Gras und Baumschwamm. Fängt schon beim kleinsten Funken.'],
+  wood: ['Trockenholz', 'Das einzige trockene Holz weit und breit. Es knackt, wenn man es biegt.'],
   s100: ['100 Funken', 'Eine Schatztruhe voller Funken!'],
   s20: ['20 Funken', 'Funken sind die Währung von Lumera.'],
   s30: ['30 Funken', 'Funken sind die Währung von Lumera.'],
@@ -85,7 +84,7 @@ export function giveItem(it, done) {
     if (it !== 'glove') game.S.sel = it;
   }
   if (it === 'lens') extra = [`|Linsen: ${game.S.lenses}/4`];
-  if (it === 'flint') extra = [`|Feuersteine: ${flints(game.S)}/3`];
+  if (['flint', 'tinder', 'wood'].includes(it)) extra = [`|Für das Urfeuer: ${flints(game.S)}/3`];
   game.P.hold = { it, t: 1.4 };
   say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);
 }

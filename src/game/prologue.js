@@ -15,6 +15,7 @@ import { choose, consequence } from './choices.js';
 import { transition, travel } from './flow.js';
 import { pick } from './house.js';
 import { flamesSaved } from '../world/epochs.js';
+import { stoneArrive } from './stoneage.js';
 import { burst } from '../entities/combat.js';
 
 /** Alle drei Heiligtümer erkundet? Dann bricht die Nacht herein. */
@@ -259,6 +260,7 @@ function endNight() {
   game.flash = 1;
   store();
   travel('stone');
+  setTimeout(stoneArrive, 1600);
 }
 
 /** Lumera nach der Nacht: Ysolde hält die Wache am Leuchtturm. */

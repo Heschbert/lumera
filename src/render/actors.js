@@ -721,10 +721,11 @@ export function drawEnemy(e) {
         cx.translate(sh, 0);
         const walk = e.st === 'walk' || e.st === 'charge' || e.st === 'spin';
         const left = Math.cos(e.st === 'charge' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) < 0;
-        drawSprite(walk && Math.floor(a * 5) % 2 ? 'mammoth_1' : 'mammoth_0', 0, 14, {
+        // Der Schattenbär: Kroh, vom Schattenkern verschlungen (Spielwerte des alten Mammuts)
+        drawSprite(walk && Math.floor(a * 5) % 2 ? 'bear_1' : 'bear_0', 0, 14, {
           flash,
           flip: left,
-          swap: e.st === 'stun' ? { b: '#8a7a6a', l: '#a89a8a' } : null,
+          swap: e.st === 'stun' ? { b: '#6a6270', l: '#8a8292', c: '#9a90b0' } : null,
           swapKey: e.st === 'stun' ? 'stun' : '',
         });
         if (e.st === 'stun') {

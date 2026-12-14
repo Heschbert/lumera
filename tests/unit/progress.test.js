@@ -194,9 +194,9 @@ test('Hauptgeschichte: Kapitel, Kurzziel und Kartenort für jeden Schritt', () =
   S.flags.ep_stone = 1;
   mp = mainProgress(S);
   assert.equal(mp.ch, 1);
-  assert.equal(mp.cur.short, 'Zu Häuptling Bruk');
+  assert.equal(mp.cur.short, 'Zu Ula');
   assert.equal(curProgress(S, 'over').cur.short, 'Zum Zeitstrudel');
-  assert.equal(curProgress(S, 'stone').cur.short, 'Zu Häuptling Bruk');
+  assert.equal(curProgress(S, 'stone').cur.short, 'Zu Ula');
   for (const f of ['st_end', 'ant_end', 'sea_end', 'steam_end', 'elec_end', 'city_end'])
     S.flags[f] = 1;
   S.flags.ep_space = 1;

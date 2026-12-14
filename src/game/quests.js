@@ -163,19 +163,31 @@ export const QUESTS = [
   },
   {
     id: 'stone',
-    title: 'Das Urfeuer (Steinzeit)',
+    title: 'Das erste Feuer (Steinzeit)',
     ep: 'stone',
     start: (S) => S.flags.ep_stone,
     steps: [
       {
-        text: 'Sprich mit Häuptling Bruk am Feuerplatz im Ur-Dorf.',
+        text: 'Folge der Heilerin Ula, die dich am Zeitstrudel gefunden hat.',
+        short: 'Zu Ula',
+        at: [28.5, 39.4],
+        done: (S) => S.flags.st_ula || S.flags.st_met,
+      },
+      {
+        text: 'Niemand versteht dich. Lerne die Zeichen des Stammes an Lis Felswand.',
+        short: 'Zeichen lernen bei Li',
+        at: [33.5, 25.7],
+        done: (S) => S.flags.st_lang || S.flags.st_met,
+      },
+      {
+        text: 'Sprich mit Häuptling Bruk am Feuerplatz.',
         short: 'Zu Häuptling Bruk',
         at: [31.8, 33.8],
         done: (S) => S.flags.st_met,
       },
       {
-        text: 'Finde drei Feuersteine: im Urwald (Westen), in der Steppe (Osten) und in einer Felsnische im Südwesten.',
-        short: (S) => `Feuersteine ${flints(S)}/3`,
+        text: 'Finde Feuerstein (Urwald, Westen), Zunder (Steppe, Osten) und Trockenholz (Felsnische, Südwesten).',
+        short: (S) => `Fürs Urfeuer ${flints(S)}/3`,
         at: (S) => {
           const f = FLINTS.find((q) => !S.opened[q.id]);
           return f ? [f.x, f.y] : null;
@@ -183,19 +195,25 @@ export const QUESTS = [
         done: (S) => flints(S) >= 3,
       },
       {
-        text: 'Entfache am Feuerplatz das Feuer (A am Feuer).',
-        short: 'Feuer entfachen',
+        text: 'Entfache am Feuerplatz das Urfeuer (A am Feuer).',
+        short: 'Urfeuer entfachen',
         at: [30, 32.4],
         done: (S) => S.flags.st_fire,
       },
       {
-        text: 'Bezwinge das Mammut in der Mammuthöhle (Norden, hinter der Palisade).',
-        short: 'Mammut in der Mammuthöhle',
+        text: 'Sprich mit Bruk am Feuer.',
+        short: 'Zu Bruk ans Feuer',
+        at: [31.8, 33.8],
+        done: (S) => S.flags.st_sab || S.done.mammoth,
+      },
+      {
+        text: 'Folge Krohs Spuren in die Bärenhöhle (Norden, hinter der Palisade).',
+        short: 'Kroh in der Bärenhöhle',
         at: 'mammoth',
         done: (S) => S.done.mammoth,
       },
       {
-        text: 'Erzähl Häuptling Bruk von deinem Sieg.',
+        text: 'Bring Bruk die Nachricht: Das Urfeuer brennt wieder.',
         short: 'Zurück zu Bruk',
         at: [31.8, 33.8],
         done: (S) => S.flags.st_end,
