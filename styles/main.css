@@ -245,3 +245,39 @@ textarea.devsave {
 #mini .lfuel .vfill{background:linear-gradient(90deg,#1a80a0,#40e0ff)}
 #mini .lfast{color:#ff8a6a}
 #mini .lthrust{touch-action:none;user-select:none;-webkit-user-select:none}
+#bH{width:40px;height:40px;font-size:14px;right:calc(181px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom));background:radial-gradient(circle at 50% 60%,#d8283a 0 45%,rgba(30,35,55,.8) 47%)}
+#bH.dim{opacity:.35}
+body.talk #bH{display:none}
+#menu .invtop{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+#menu .doll{display:grid;grid-template-columns:repeat(3,52px);grid-template-areas:"ring1 head amulet" "weapon body off" "hands belt feet" ". ring2 .";gap:6px}
+#menu .doll .s-head{grid-area:head}
+#menu .doll .s-amulet{grid-area:amulet}
+#menu .doll .s-weapon{grid-area:weapon}
+#menu .doll .s-body{grid-area:body}
+#menu .doll .s-off{grid-area:off}
+#menu .doll .s-hands{grid-area:hands}
+#menu .doll .s-belt{grid-area:belt}
+#menu .doll .s-feet{grid-area:feet}
+#menu .doll .s-ring1{grid-area:ring1}
+#menu .doll .s-ring2{grid-area:ring2}
+#menu .cell{position:relative;width:52px;height:52px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:8px;cursor:pointer}
+#menu .cell span{position:absolute;bottom:1px;font-size:9px;color:#8a93aa}
+#menu .cell.empty{cursor:default;opacity:.5}
+#menu .cell.r1{border-color:#7aa4ff}
+#menu .cell.r2{border-color:#ffd84a}
+#menu .cell.r3{border-color:#5ae06a}
+#menu .cell.r4{border-color:#e8a040;box-shadow:0 0 8px rgba(232,160,64,.5)}
+#menu .cell.sel{background:rgba(255,255,255,.2);outline:2px solid #fff}
+#menu .bag{display:grid;grid-template-columns:repeat(auto-fill,52px);gap:6px}
+#menu .idetail{flex:1;min-width:200px;background:rgba(0,0,0,.25);border-radius:10px;padding:10px}
+#menu .idetail h4{margin:10px 0 4px;font-size:13px;color:#b8c2da}
+#menu .iname{font-size:16px}
+#menu .iname.r0{color:#e8e8e8}
+#menu .iname.r1{color:#7aa4ff}
+#menu .iname.r2{color:#ffd84a}
+#menu .iname.r3{color:#5ae06a}
+#menu .iname.r4{color:#e8a040}
+#menu .mod{font-size:13px;color:#9cc0ff;padding:1px 0}
+#menu .mod.up{color:#6ae07a}
+#menu .mod.down{color:#ff7a6a}
+#menu .iact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}

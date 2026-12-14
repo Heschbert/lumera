@@ -5,6 +5,7 @@
  */
 import { game } from '../core/state.js';
 import { DIFFICULTIES, settings } from '../core/settings.js';
+import { gear } from './loot.js';
 
 /** Talente: Kosten in Lichtsplittern. */
 export const TALENTS = [
@@ -100,7 +101,14 @@ export const stat = {
 export const ARMOR_DEF = [0, 12, 30];
 
 /** Ausweichchance aus Geschick (höchstens 20 %). */
-export const dodgeChance = (S = game.S) => Math.min(0.2, Math.max(0, (S.attr.dex - 10) * 0.004));
+export const dodgeChance = (S = game.S) =>
+  Math.min(0.2, Math.max(0, (attrOf('dex', S) - 10) * 0.004));
+
+/** Grundwert samt Boni der Ausrüstung. */
+export const attrOf = (id, S = game.S) => S.attr[id] + gear(S)[id];
+
+/** Gesamte Abwehr aus Schmied-Rüstung und Ausrüstung. */
+export const defense = (S = game.S) => (ARMOR_DEF[S.armor] || 0) + gear(S).def;
 
 /**
  * Schaden eines Treffers in Lebenspunkten. `dmg` ist die Grundstärke des
@@ -112,8 +120,9 @@ export function damageTaken(dmg, roll = Math.random()) {
   if (roll < dodgeChance(S)) return 0;
   const L = areaLevel();
   let pts = dmg * 6 * (1 + (L - 1) * 0.1) * DIFFICULTIES[settings.diff].dmg;
-  const def = ARMOR_DEF[S.armor] || 0;
-  pts *= 50 / (50 + def);
+  // Abwehr wirkt relativ zur Gebietsstufe: in späten Zeiten braucht man mehr davon
+  const def = defense(S);
+  pts *= 1 - def / (def + 50 + 10 * L);
   return Math.max(1, Math.round(pts));
 }
 
@@ -203,11 +212,12 @@ export function areaLevel(w = game.world) {
 }
 
 /** Lebenskraft-Faktor der Gegner auf Stufe L. */
-export const enemyHpMul = (L) => 1 + (L - 1) * 0.18;
+export const enemyHpMul = (L) => 1 + (L - 1) * 0.28;
 
 /** Maximales Leben aus Stufe, Ausdauer und gefundenen Lebenskristallen. */
 export function maxLife(S = game.S) {
-  return Math.round(40 + 4 * (S.lv - 1) + 4 * (S.attr.vit - 10) + S.lifeBonus);
+  const g = gear(S);
+  return Math.round(40 + 4 * (S.lv - 1) + 4 * (S.attr.vit + g.vit - 10) + S.lifeBonus + g.life);
 }
 
 /** Rechnet abgeleitete Werte nach Änderungen an Stufe, Werten oder Boni neu. */
@@ -218,7 +228,7 @@ export function refreshStats(S = game.S) {
 
 /** Heilt einen Anteil des maximalen Lebens (Geist verstärkt Heilung). */
 export function heal(frac, S = game.S) {
-  const amt = Math.round(S.max * frac * (1 + (S.attr.spi - 10) * 0.03));
+  const amt = Math.round(S.max * frac * (1 + (attrOf('spi', S) - 10) * 0.03));
   S.hp = Math.min(S.max, S.hp + Math.max(1, amt));
 }
 
@@ -232,10 +242,11 @@ export function addLife(n, S = game.S) {
 /** Schadensfaktor des Helden je nach Waffe. */
 export function power(src, S = game.S) {
   const lvm = 1 + (S.lv - 1) * 0.05;
-  const a = S.attr;
-  if (src === 'sword') return lvm * (1 + (a.str - 10) * 0.03);
-  if (src === 'arrow' || src === 'rock') return lvm * (1 + (a.dex - 10) * 0.03);
-  return lvm * (1 + (a.spi - 10) * 0.03);
+  const g = gear(S);
+  const a = (id) => 1 + (S.attr[id] + g[id] - 10) * 0.03;
+  if (src === 'sword') return lvm * a('str') * (1 + g.dmg / 100);
+  if (src === 'arrow' || src === 'rock') return lvm * a('dex') * (1 + g.rng / 100);
+  return lvm * a('spi') * (1 + g.tool / 100);
 }
 
 /** Erfahrung für einen besiegten Gegner mit Grund-Lebenskraft `base`. */

@@ -5,6 +5,7 @@ import { ARCHER_SWAPS, KNIGHT_SWAPS, SLIME_SWAPS } from './art/enemies.js';
 import { BOSS_SWAPS } from './art/bosses.js';
 import { NPC_BODY, npcSwap } from './art/people.js';
 import { drawHeart, drawItemIcon } from './hero.js';
+import { RARITY } from '../game/loot.js';
 import { OUTLINE, dirFromAngle, drawSprite, facingSprite } from './sprites.js';
 import { cx, view } from './view.js';
 import { dlg } from '../ui/dialog.js';
@@ -1196,6 +1197,36 @@ export function drawPick(p) {
     cx.lineTo(3, -2.5);
     cx.lineTo(3, 2.5);
     cx.fill();
+  } else if (p.k === 'loot') {
+    // Beutel in der Farbe der Seltenheit; seltene Stücke werfen einen Lichtstrahl
+    const col = RARITY[p.it.r].col;
+    if (p.it.r >= 2) {
+      cx.fillStyle = col;
+      cx.globalAlpha = 0.25 + Math.sin(p.t * 4) * 0.1;
+      cx.fillRect(-2, -40, 4, 40);
+      cx.globalAlpha = 1;
+    }
+    cx.fillStyle = '#5a3a20';
+    cx.beginPath();
+    cx.ellipse(0, 1, 5, 4, 0, 0, 7);
+    cx.fill();
+    cx.fillRect(-2, -5, 4, 3);
+    cx.strokeStyle = col;
+    cx.lineWidth = 1.5;
+    cx.beginPath();
+    cx.ellipse(0, 1, 5, 4, 0, 0, 7);
+    cx.stroke();
+    cx.fillStyle = col;
+    cx.fillRect(-3, -3, 6, 1.5);
+  } else if (p.k === 'potion') {
+    cx.fillStyle = '#e8ecf4';
+    cx.fillRect(-1.5, -6, 3, 3);
+    cx.fillStyle = '#d8283a';
+    cx.beginPath();
+    cx.arc(0, 0, 3.8, 0, 7);
+    cx.fill();
+    cx.fillStyle = 'rgba(255,255,255,.6)';
+    cx.fillRect(-2, -2, 1.5, 1.5);
   } else if (p.k === 'hc') {
     cx.scale(1.4, 1.4);
     drawHeart(cx, 0, 0, 1, 1);

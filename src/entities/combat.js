@@ -1,5 +1,6 @@
 /** Kampf: Treffer, Schaden, Rückstoß, Tod, Explosionen und Partikel-Effekte. */
-import { damageTaken, gainXp, power, stat, xpFor } from '../game/progress.js';
+import { areaLevel, damageTaken, gainXp, power, stat, xpFor } from '../game/progress.js';
+import { gear, rollItem } from '../game/loot.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
@@ -108,7 +109,12 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
     return;
   }
   dmg *= power(src);
+  const g = gear();
+  const crit = Math.random() < g.crit / 100;
+  if (crit) dmg *= 2;
   e.hp -= dmg;
+  if (g.ls && game.S.hp < game.S.max)
+    game.S.hp = Math.min(game.S.max, game.S.hp + Math.max(1, Math.round((dmg * 10 * g.ls) / 100)));
   e.inv = e.boss ? 0.3 : 0.2;
   const a = Math.atan2(e.y - fy, e.x - fx);
   if (!e.boss) {
@@ -139,8 +145,8 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   floatTxt(
     e.x + (Math.random() - 0.5) * 6,
     e.y - e.r - 4,
-    String(Math.max(1, Math.round(dmg * 10))),
-    kb > 1 ? '#ffb24a' : '#fff',
+    String(Math.max(1, Math.round(dmg * 10))) + (crit ? '!' : ''),
+    crit ? '#ff7a3a' : kb > 1 ? '#ffb24a' : '#fff',
   );
   game.shake = Math.max(game.shake, e.boss ? 0.14 : 0.08 * kb);
   if (e.boss && e.hp > 0 && ++e.hits % 3 === 0 && game.S.hp < game.S.max)
@@ -172,6 +178,7 @@ function killEnemy(e) {
     0.7,
     e.boss ? 3 : 2,
   );
+  dropLoot(e);
   if (e.boss) {
     bossDefeated(e);
     return;
@@ -185,6 +192,27 @@ function killEnemy(e) {
   else if (r < 0.7 && game.S.items.bow) game.pick.push({ k: 'arrow', x: e.x, y: e.y, t: 0 });
   if (game.boss && game.boss.ai === 'dimmer' && game.S.arrows < 3 && game.S.items.bow)
     game.pick.push({ k: 'arrow', x: e.x, y: e.y, t: 0 });
+}
+
+/**
+ * Beute: Normale Gegner lassen manchmal Ausrüstung oder einen Heiltrank fallen,
+ * Bosse immer zwei Teile, eines davon mindestens selten.
+ */
+function dropLoot(e) {
+  const luck = gear().luck / 100;
+  const lv = areaLevel();
+  const at = (i) => ({ x: e.x + (i - 0.5) * 18, y: e.y + 6 });
+  if (e.boss) {
+    [rollItem(lv, { min: 2, boost: 0.3 + luck }), rollItem(lv, { min: 1, boost: luck })].forEach(
+      (it, i) => game.pick.push({ k: 'loot', it, ...at(i), t: 0 }),
+    );
+    game.pick.push({ k: 'potion', x: e.x, y: e.y - 10, t: 0 });
+    return;
+  }
+  const r = Math.random();
+  if (r < 0.09 * (1 + luck) * (1 + stat.dropBonus()))
+    game.pick.push({ k: 'loot', it: rollItem(lv, { boost: luck * 0.3 }), x: e.x, y: e.y, t: 0 });
+  else if (r > 0.94) game.pick.push({ k: 'potion', x: e.x, y: e.y, t: 0 });
 }
 
 /** Erfahrung für einen besiegten Gegner; bei einem Stufenaufstieg gibt es eine Feier. */

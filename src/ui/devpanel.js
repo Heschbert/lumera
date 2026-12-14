@@ -9,7 +9,8 @@ import { saveSettings, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { enterWorld } from '../game/flow.js';
 import { genDungeonFull } from '../game/rooms.js';
-import { addLife, gainXp, xpNext } from '../game/progress.js';
+import { addLife, areaLevel, gainXp, xpNext } from '../game/progress.js';
+import { addToBag, potMax, rollItem } from '../game/loot.js';
 import { setTile } from '../render/chunks.js';
 import { PLACE } from '../render/hud.js';
 import { BKD, CR, FO, GT, LK, QD } from '../world/tiles.js';
@@ -114,6 +115,14 @@ export function devPanel(h) {
       act('Leben voll', () => void (S.hp = S.max)),
       act('+10 Leben', () => addLife(10)),
       act('Stufe +1', () => gainXp(xpNext(S.lv) - S.xp)),
+    ),
+    row(
+      'Beute',
+      act('6 Teile', () => {
+        for (let i = 0; i < 6; i++) addToBag(rollItem(Math.max(1, areaLevel()), { boost: 0.5 }));
+      }),
+      act('Einzigartig', () => addToBag(rollItem(Math.max(1, areaLevel()), { r: 4 }))),
+      act('Tränke voll', () => void (S.pots = potMax())),
     ),
     row(
       'Vorräte',

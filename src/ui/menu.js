@@ -10,18 +10,36 @@ import { BUTTON_SIZES, DIFFICULTIES, saveSettings, settings } from '../core/sett
 import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
 import {
-  ARMOR_DEF,
   ATTRS,
   TALENTS,
   areaLevel,
+  attrOf,
+  defense,
   dodgeChance,
   learnTalent,
   nextUpgrade,
   power,
+  refreshStats,
   spendPoint,
   xpNext,
 } from '../game/progress.js';
 import { goHome } from '../game/flow.js';
+import {
+  BAG_SIZE,
+  KIND_NAME,
+  MODS,
+  RARITY,
+  SLOTS,
+  compare,
+  equip,
+  gear,
+  potMax,
+  salvage,
+  salvageValue,
+  slotFor,
+  unequip,
+} from '../game/loot.js';
+import { itemIcon } from './itemicon.js';
 import { restartRoom } from '../game/rooms.js';
 import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
@@ -49,7 +67,7 @@ const TABS = [
   ['journey', 'Reise'],
   ['map', 'Karte'],
   ['quests', 'Aufgaben'],
-  ['gear', 'Ausrüstung'],
+  ['gear', 'Inventar'],
   ['talents', 'Talente'],
   ['options', 'Optionen'],
 ];
@@ -263,11 +281,17 @@ function charPanel() {
   const row = (label, value) =>
     el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, value));
   const next = xpNext(S.lv);
+  const g = gear();
   const attrs = ATTRS.map((a) =>
     el(
       'div',
       { class: 'talent' },
-      el('div', {}, el('b', {}, `${a.name}: ${S.attr[a.id]}`), el('p', {}, a.desc)),
+      el(
+        'div',
+        {},
+        el('b', {}, `${a.name}: ${attrOf(a.id)}` + (g[a.id] ? ` (+${g[a.id]})` : '')),
+        el('p', {}, a.desc),
+      ),
       S.pts > 0
         ? el(
             'button',
@@ -307,15 +331,148 @@ function charPanel() {
     row('Schwertschaden', pct(power('sword'))),
     row('Pfeile und Würfe', pct(power('arrow'))),
     row('Bomben, Haken, Wendeflügel', pct(power('bomb'))),
-    row('Abwehr', String(ARMOR_DEF[S.armor] || 0)),
+    row('Abwehr', String(defense())),
     row('Ausweichen', pct(dodgeChance())),
+    g.crit ? row('Kritische Treffer', g.crit + ' %') : null,
+    g.ls ? row('Lebensraub', g.ls + ' %') : null,
+    g.spd ? row('Lauftempo', '+' + g.spd + ' %') : null,
+    g.luck ? row('Bessere Beute', '+' + g.luck + ' %') : null,
+    g.regen ? row('Erholung', `+${g.regen} Leben alle 5 s`) : null,
     row('Gefahr hier', `Gebietsstufe ${L}` + (L > S.lv + 2 ? ' – vorsichtig!' : '')),
   ];
 }
 
+/** Ausgewähltes Teil im Inventar: { from: 'eq'|'inv', key: Platz oder Nummer }. */
+let picked = null;
+
+/** Eigenschaften eines Teils als Zeilen. */
+function modLines(it) {
+  return Object.entries(it.m).map(([k, v]) => el('div', { class: 'mod' }, MODS[k].txt(v)));
+}
+
+/** Zeilen „besser/schlechter“ gegenüber dem angelegten Teil. */
+function compareLines(it, other) {
+  if (!other) return [el('p', { class: 'hint' }, 'Der Platz ist frei.')];
+  const diff = compare(it, other);
+  if (!diff.length) return [el('p', { class: 'hint' }, 'Gleich stark wie das angelegte Teil.')];
+  return diff.map(([k, d]) =>
+    el(
+      'div',
+      { class: d > 0 ? 'mod up' : 'mod down' },
+      (d > 0 ? '▲ ' : '▼ ') + MODS[k].txt(Math.abs(d)).replace(/^\+/, ''),
+    ),
+  );
+}
+
+/** Kasten mit Name, Werten, Vergleich und Knöpfen zum gewählten Teil. */
+function itemDetail() {
+  const S = game.S;
+  if (!picked) return el('p', { class: 'hint idetail' }, 'Tippe auf ein Teil, um es anzusehen.');
+  const it = picked.from === 'eq' ? S.eq[picked.key] : S.inv.find((x) => x.u === picked.key);
+  if (!it) {
+    picked = null;
+    return itemDetail();
+  }
+  const name = el('b', { class: 'iname r' + it.r }, it.n);
+  const head = el(
+    'div',
+    {},
+    name,
+    el('p', { class: 'hint' }, `${RARITY[it.r].name} · ${KIND_NAME[it.s]} · Stufe ${it.lv}`),
+  );
+  const act = (label, f) =>
+    el(
+      'button',
+      {
+        onclick: () => {
+          f();
+          refreshStats();
+          store();
+          show('gear');
+        },
+      },
+      label,
+    );
+  const parts = [head, ...modLines(it)];
+  if (picked.from === 'inv') {
+    parts.push(el('h4', {}, 'Im Vergleich'), ...compareLines(it, S.eq[slotFor(it)]));
+    const v = salvageValue(it);
+    parts.push(
+      el(
+        'div',
+        { class: 'iact' },
+        act('Anlegen', () => {
+          equip(it.u);
+          picked = { from: 'eq', key: Object.keys(S.eq).find((k) => S.eq[k]?.u === it.u) };
+        }),
+        act(`Zerlegen (+${v.sparks} Funken${v.ore ? `, +${v.ore} Erz` : ''})`, () => {
+          salvage(it.u);
+          picked = null;
+        }),
+      ),
+    );
+  } else {
+    const full = S.inv.length >= BAG_SIZE;
+    parts.push(
+      el(
+        'div',
+        { class: 'iact' },
+        full
+          ? el('p', { class: 'hint' }, 'Der Rucksack ist voll.')
+          : act('Ablegen', () => {
+              unequip(picked.key);
+              picked = { from: 'inv', key: it.u };
+            }),
+      ),
+    );
+  }
+  return el('div', { class: 'idetail' }, ...parts);
+}
+
+/** Ein Feld mit Symbol; leer zeigt es die Art blass. */
+function cell(it, sel, onclick, kind, label) {
+  const c = el(
+    'div',
+    { class: 'cell' + (it ? ' r' + it.r : '') + (sel ? ' sel' : ''), onclick },
+    itemIcon(it, 2, kind),
+  );
+  if (label && !it) c.append(el('span', {}, label));
+  return c;
+}
+
+/** Inventar: Puppe mit zehn Plätzen, Rucksack, Werkzeuge und Vorräte. */
 function gearPanel() {
   const S = game.S;
-  const items = ITEM_NAMES.filter((n) => S.items[n]).map((n) =>
+  const pick = (from, key) => () => {
+    picked = picked && picked.from === from && picked.key === key ? null : { from, key };
+    show('gear');
+  };
+  const doll = el(
+    'div',
+    { class: 'doll' },
+    ...SLOTS.map(([slot, label, kind]) => {
+      const c = cell(
+        S.eq[slot],
+        picked?.from === 'eq' && picked.key === slot,
+        pick('eq', slot),
+        kind,
+        label,
+      );
+      c.classList.add('s-' + slot);
+      return c;
+    }),
+  );
+  const bag = el(
+    'div',
+    { class: 'bag' },
+    ...Array.from({ length: BAG_SIZE }, (_, i) => {
+      const it = S.inv[i];
+      return it
+        ? cell(it, picked?.from === 'inv' && picked.key === it.u, pick('inv', it.u))
+        : el('div', { class: 'cell empty' });
+    }),
+  );
+  const tools = ITEM_NAMES.filter((n) => S.items[n]).map((n) =>
     el('div', { class: 'item' }, icon('icon_' + n), el('span', {}, ITEM_LABEL[n])),
   );
   const row = (label, value) =>
@@ -327,22 +484,28 @@ function gearPanel() {
       : 'Höchste Stufe';
   };
   return [
-    el('h3', {}, 'Gegenstände'),
+    el('h3', {}, 'Ausrüstung'),
+    el('div', { class: 'invtop' }, doll, itemDetail()),
+    el('h3', {}, `Rucksack (${S.inv.length}/${BAG_SIZE})`),
+    bag,
+    el('h3', {}, 'Werkzeuge'),
     el(
       'div',
       { class: 'items' },
-      ...(items.length ? items : [el('p', {}, 'Noch nichts gefunden.')]),
+      ...(tools.length ? tools : [el('p', {}, 'Noch nichts gefunden.')]),
     ),
-    el('h3', {}, 'Ausrüstung'),
-    row('Schwert', SWORD_NAME[S.swordLv]),
+    row('Schwert (Schmied)', SWORD_NAME[S.swordLv]),
     el('p', { class: 'hint' }, up('sword')),
-    row('Rüstung', ARMOR_NAME[S.armor]),
+    row('Rüstung (Schmied)', ARMOR_NAME[S.armor]),
     el('p', { class: 'hint' }, up('armor')),
     el('h3', {}, 'Vorräte'),
-    row('Leben', `${Math.ceil(S.hp)} / ${S.max}`),
+    row('Heiltränke (Taste H)', `${S.pots} / ${potMax()}`),
+    row('Bomben', String(S.bombs)),
+    row('Pfeile', String(S.arrows)),
     row('Funken', String(S.sparks)),
     row('Gluterz', String(S.ore)),
     row('Lichtsplitter', String(S.shards)),
+    el('h3', {}, 'Besonderes'),
     row('Linsen', `${S.lenses}/4`),
     ...(S.trade > 0 && S.trade < TRADE_ITEMS.length
       ? [row('Tauschgegenstand', TRADE_ITEMS[S.trade])]

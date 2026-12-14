@@ -18,6 +18,7 @@ addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyX' || e.code === 'KeyK') inp.bp = 1;
   if (e.code === 'KeyQ' || e.code === 'KeyL') inp.cp = 1;
+  if (e.code === 'KeyH') inp.hp = 1;
   if (e.code === 'Tab') {
     inp.sp = 1;
     e.preventDefault();
@@ -146,12 +147,16 @@ btn('bS', () => (inp.sp = 1));
 
 btn('bM', () => (inp.mp = 1));
 
+btn('bH', () => (inp.hp = 1));
+
 btn('bU', () => {
   game.music = !game.music;
   document.getElementById('bU').style.opacity = game.music ? 1 : 0.4;
 });
 
-const touchUI = ['joy', 'bA', 'bR', 'bB', 'bS', 'bM', 'bU'].map((i) => document.getElementById(i));
+const touchUI = ['joy', 'bA', 'bR', 'bB', 'bS', 'bM', 'bU', 'bH'].map((i) =>
+  document.getElementById(i),
+);
 
 export function showTouch(v) {
   touchUI.forEach((e) => e.classList.toggle('hide', !v));

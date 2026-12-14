@@ -1,6 +1,7 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
 import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
 import { heal, stat } from './progress.js';
+import { addToBag, gear, potMax, RARITY } from './loot.js';
 import { hintTick } from './hints.js';
 import { goalTick } from '../ui/goal.js';
 import { secretsTick } from './secrets.js';
@@ -8,7 +9,7 @@ import { playSong, sfx, tone } from '../audio/audio.js';
 import { RH, RW, SPD, TS } from '../core/config.js';
 import { USABLE, store } from '../core/save.js';
 import { game } from '../core/state.js';
-import { burst, explode, hitEnemy, hurtPlayer } from '../entities/combat.js';
+import { burst, explode, floatTxt, hitEnemy, hurtPlayer } from '../entities/combat.js';
 import { strike, updEnemy } from '../entities/enemies.js';
 import { move, tileAt } from '../entities/physics.js';
 import {
@@ -71,7 +72,40 @@ function pickNth(n) {
 }
 
 /** Aufsammelbares, das nicht nach einiger Zeit verschwindet. */
-const KEEP_PICKS = new Set(['hc', 'flame', 'lens', 'ore', 'shard', 'hp']);
+const KEEP_PICKS = new Set(['hc', 'flame', 'lens', 'ore', 'shard', 'hp', 'loot']);
+
+/** Größe des Trank-Gürtels: 4, mit angelegtem Gürtel 8. */
+
+/** Heiltrank trinken (Taste H oder der rote Knopf). */
+function drinkPotion() {
+  const S = game.S;
+  if (S.pots <= 0) return floatTxt(game.P.x, game.P.y - 22, 'Keine Tränke', '#ffb0b0');
+  if (S.hp >= S.max) return floatTxt(game.P.x, game.P.y - 22, 'Leben ist voll', '#ffb0b0');
+  S.pots--;
+  heal(0.45);
+  sfx.heart();
+  burst(game.P.x, game.P.y, '#ff6a7a', 14, 60);
+}
+
+let potShown = -1;
+const bH = document.getElementById('bH');
+/** Trankzahl auf dem Knopf aktuell halten. */
+function potButton() {
+  if (!bH || potShown === game.S.pots) return;
+  potShown = game.S.pots;
+  bH.textContent = String(potShown);
+  bH.classList.toggle('dim', potShown === 0);
+}
+
+let regenT = 0;
+/** Lebensregeneration der Ausrüstung: alle 5 Sekunden. */
+function regenTick(dt) {
+  regenT += dt;
+  if (regenT < 5) return;
+  regenT = 0;
+  const r = gear().regen;
+  if (r && game.S.hp < game.S.max) game.S.hp = Math.min(game.S.max, game.S.hp + r);
+}
 
 export function update(dt) {
   refreshItemUI();
@@ -208,6 +242,12 @@ export function update(dt) {
     inp.cp = 0;
     swapItem();
   }
+  if (inp.hp) {
+    inp.hp = 0;
+    drinkPotion();
+  }
+  potButton();
+  regenTick(dt);
   if (inp.pick) {
     pickNth(inp.pick);
     inp.pick = 0;
@@ -265,6 +305,7 @@ export function update(dt) {
     const mv = (Math.abs(ix) > 0.12 || Math.abs(iy) > 0.12) && !game.fadeDir,
       sp =
         SPD *
+        (1 + gear().spd / 100) *
         (game.P.swim ? 0.75 : 1) *
         (game.P.atk > 0 || game.P.spin > 0 ? 0.3 : game.P.charge > 0.12 ? 0.55 : 1);
     // Auf Eis reagiert der Held träge und rutscht nach.
@@ -575,6 +616,25 @@ export function update(dt) {
         sfx.pick();
       } else if (p.k === 'arrow') {
         game.S.arrows = Math.min(stat.maxArrows(), game.S.arrows + 5);
+        sfx.pick();
+      } else if (p.k === 'loot') {
+        if (!addToBag(p.it)) {
+          p.got = 0;
+          p.t = 0.31;
+          if (!p.full) floatTxt(p.x, p.y - 12, 'Rucksack voll!', '#ffb0b0');
+          p.full = 1;
+          continue;
+        }
+        floatTxt(p.x, p.y - 12, p.it.n, RARITY[p.it.r].col);
+        sfx.pick();
+      } else if (p.k === 'potion') {
+        if (game.S.pots >= potMax()) {
+          p.got = 0;
+          p.t = 0.31;
+          continue;
+        }
+        game.S.pots++;
+        floatTxt(p.x, p.y - 12, 'Heiltrank', '#ff8a9a');
         sfx.pick();
       } else if (p.k === 'hc') {
         game.S.flags['hc_' + game.world.id] = true;

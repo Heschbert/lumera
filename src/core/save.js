@@ -8,6 +8,7 @@
  */
 import { game } from './state.js';
 import { maxLife } from '../game/progress.js';
+import { BAG_SIZE, SLOTS as EQ_SLOTS, sanitizeItem } from '../game/loot.js';
 
 export const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
@@ -82,6 +83,10 @@ export function newSave() {
     pts: 0, // noch nicht verteilte Wertepunkte
     attr: { str: 10, dex: 10, vit: 10, spi: 10 },
     lifeBonus: 0, // dauerhaft mehr Leben durch Lebenskräuter und -kristalle
+    // Ausrüstung und Rucksack (siehe game/loot.js)
+    eq: Object.fromEntries(EQ_SLOTS.map(([k]) => [k, null])),
+    inv: [],
+    pots: 0, // Heiltränke im Gürtel
   };
 }
 
@@ -240,6 +245,24 @@ export function sanitizeSave(input) {
   if (isObj(s.attr))
     for (const k of Object.keys(out.attr)) out.attr[k] = int(s.attr[k], 10, 300, 10);
   out.lifeBonus = int(s.lifeBonus, 0, 500, 0);
+  out.pots = int(s.pots, 0, 20, 0);
+  const seen = new Set();
+  const fresh = (x) => {
+    const it = sanitizeItem(x);
+    if (!it || seen.has(it.u)) return null;
+    seen.add(it.u);
+    return it;
+  };
+  if (isObj(s.eq))
+    for (const [slot, , kind] of EQ_SLOTS) {
+      const it = fresh(s.eq[slot]);
+      out.eq[slot] = it && it.s === kind ? it : null;
+    }
+  if (Array.isArray(s.inv))
+    for (const x of s.inv.slice(0, BAG_SIZE)) {
+      const it = fresh(x);
+      if (it) out.inv.push(it);
+    }
   out.max = maxLife(out);
   out.hp = int(s.hp, 1, out.max, out.max);
 

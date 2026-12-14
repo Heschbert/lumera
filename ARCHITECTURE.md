@@ -100,6 +100,13 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Fortschritt, Aufgaben, Einstellungen
 
+- `game/loot.js`: Ausrüstung und Beute im Stil von Diablo. Zehn Plätze (`SLOTS`, in
+  `S.eq`), Rucksack mit 40 Feldern (`S.inv`), fünf Seltenheiten (`RARITY`), Eigenschaften
+  (`MODS`, mit Obergrenzen) und Grundnamen je Epoche. `rollItem` würfelt ein Teil, `gear`
+  summiert die angelegten Teile, `equip`/`unequip`/`salvage` verändern den Spielstand,
+  `sanitizeItem` prüft Teile aus dem Speicher. Heiltränke liegen in `S.pots` (`potMax`).
+  Gegner lassen Beute in `entities/combat.js` (`dropLoot`) fallen; das Menü zeigt sie im
+  Reiter Inventar, Symbole kommen aus `ui/itemicon.js`.
 - `game/progress.js`: Stufen und Erfahrung (`gainXp`, `xpNext`, bis Stufe 50), vier
   Grundwerte (`S.attr`: Stärke, Geschick, Ausdauer, Geist; 5 Punkte je Stufe), Leben in
   Punkten (`maxLife`, `refreshStats`, `heal`, `addLife`; `S.max` ist abgeleitet),

@@ -155,6 +155,16 @@ export function helpScreen(back = title) {
           {},
           'Die rote Kugel oben links ist dein Leben. Herzen von Gegnern, Essen und Ysolde heilen dich. Lebenskristalle und Ausdauer erhöhen das Maximum.',
         ),
+        el(
+          'li',
+          {},
+          'Heiltränke fallen von Gegnern. Trinken mit dem roten Knopf oder Taste H. Mit Gürtel trägst du 8 statt 4.',
+        ),
+        el(
+          'li',
+          {},
+          'Gegner lassen Ausrüstung fallen: weiß ist normal, blau magisch, gelb selten, orange einzigartig. Anlegen, vergleichen und zerlegen im Menü → Inventar.',
+        ),
         el('li', {}, 'Mit der Rolle bist du kurz unverwundbar – auch gegen Bossangriffe.'),
         el(
           'li',
