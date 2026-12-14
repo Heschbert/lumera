@@ -306,3 +306,9 @@ body.talk #bH{display:none}
 #menu .tabs .home.armed{background:#e86a50;border-color:#ffb0a0;color:#fff}
 #menu .panel{margin:0;width:auto;flex:1;min-width:0}
 @media (max-width:560px){#menu{flex-direction:column}#menu .tabs{flex-direction:row;width:auto;overflow-x:auto}#menu .tabs button{width:auto}#menu .tabs .gap{display:none}}
+#menu .tabs{gap:3px}
+#menu .tabs button{min-height:30px;padding:2px 12px;font-size:13px}
+#menu .tabs .close,#menu .tabs .home{min-height:34px}
+/* Kleine iPhones (z. B. SE quer: 667×375) */
+@media (max-height:360px){#menu .tabs{gap:2px}#menu .tabs button{min-height:26px;font-size:12px;padding:1px 10px}#menu .tabs .close,#menu .tabs .home{min-height:30px}#menu .tabs .gap{min-height:4px}}
+@media (max-width:760px){#screen.title{gap:12px}#screen .titleL{flex:0 1 38%;min-width:0}#screen #resume{max-width:100%;padding:8px 12px}#screen #resume small{white-space:normal;text-align:center;font-size:11px}#screen .titleR{flex:1 1 62%;min-width:0}#screen .slotrow{width:100%}#screen button.slot{width:auto;flex:1;gap:8px;padding:6px 10px}#screen button.slot small{font-size:11px}#screen .slotrow button.del{flex:none;width:58px;font-size:11px;padding:4px}#screen .slotrow .spacer{width:58px}#screen .num{width:24px;height:24px;font-size:13px}}
