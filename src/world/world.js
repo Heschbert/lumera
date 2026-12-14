@@ -107,6 +107,15 @@ export const PAL = {
     dark: 0.38,
     name: 'Fernsehturm',
   },
+  reactor: {
+    f1: '#2a3050',
+    f2: '#262c4a',
+    w: '#0e1020',
+    wt: '#5a6aa0',
+    ac: '#40e0ff',
+    dark: 0.4,
+    name: 'Sternenreaktor',
+  },
   frost: {
     f1: '#a8c8dc',
     f2: '#9fc0d6',

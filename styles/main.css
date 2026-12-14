@@ -233,3 +233,15 @@ textarea.devsave {
 #mini .chit{color:#5ae05a;min-width:30px}
 #mini .cnear{color:#f0d040;min-width:30px}
 #mini .ckeys{display:flex;flex-wrap:wrap;justify-content:center;width:min(310px,90vw);margin:0 auto}
+#mini .minibox.lander{border-color:#40e0ff;box-shadow:0 0 24px rgba(64,224,255,.4);background:#0c1020}
+#mini .lsky{position:relative;width:min(240px,60vw);height:130px;margin:0 auto 4px;border:1px solid #40e0ff;border-radius:6px;overflow:hidden;background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 45% 60%,#cfe 0 1px,transparent 2px),linear-gradient(#050814,#141a30)}
+#mini .lpad{position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(#a0a0a8,#6a6a74)}
+#mini .lpad::after{content:"";position:absolute;left:40%;width:20%;top:0;height:3px;background:#ffd040}
+#mini .lship{position:absolute;left:calc(50% - 11px);top:0;width:22px;height:18px;border-radius:10px 10px 3px 3px;background:linear-gradient(#e8ecf4,#9aa4b8);border-bottom:3px solid #40e0ff}
+#mini .lship.crash{background:linear-gradient(#ff8a5a,#5a2a1a);border-bottom-color:#d83a2a}
+#mini .lflame{position:absolute;left:6px;top:20px;width:10px;height:0;border-radius:0 0 50% 50%;background:linear-gradient(#fff,#40e0ff,transparent)}
+#mini .lship.burn .lflame{height:14px}
+#mini .lfuel{border-color:#40e0ff}
+#mini .lfuel .vfill{background:linear-gradient(90deg,#1a80a0,#40e0ff)}
+#mini .lfast{color:#ff8a6a}
+#mini .lthrust{touch-action:none;user-select:none;-webkit-user-select:none}

@@ -90,7 +90,7 @@ function talkLina() {
       'Lina|Ich habe Glitchs Programm in einen alten Taschenrechner gesperrt. Er rechnet jetzt Matheaufgaben für Jonas. Er hasst es.',
       'Lina|Hier, 160 Funken und ein Lichtsplitter. Er war im Turm und hat in allen Farben geschimmert.',
       'Lina|Weißt du, wovon ich träume? Von Städten auf dem Mond. Von Schiffen zwischen den Sternen. Irgendwann …',
-      '|Du hast die Moderne gemeistert! Der Zeitstrudel kann dich weitertragen – ganz weit in die Zukunft, zu den Sternen.',
+      '|Du hast die Moderne gemeistert! Der Zeitstrudel kann dich weitertragen – jetzt ganz weit in die Zukunft, zu den Sternen.',
     ]);
   }
   say([

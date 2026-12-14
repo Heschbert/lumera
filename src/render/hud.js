@@ -16,6 +16,8 @@ import {
   PLK,
   RL,
   RD,
+  MN,
+  MT,
   BO,
   BU,
   CL,
@@ -58,6 +60,7 @@ export const PLACE = {
   mine: 'Zeche',
   plant: 'Kraftwerk',
   tv: 'Fernsehturm',
+  reactor: 'Sternenreaktor',
 };
 
 export function drawHUD() {
@@ -320,6 +323,8 @@ export function buildMini() {
     [PLK]: [168, 112, 62],
     [RL]: [110, 100, 92],
     [RD]: [70, 72, 80],
+    [MN]: [160, 158, 168],
+    [MT]: [120, 130, 150],
   };
   for (let i = 0; i < game.over.w * game.over.h; i++) {
     const c = C[game.over.t[i]] || C[game.over.g[i]] || [100, 170, 80];

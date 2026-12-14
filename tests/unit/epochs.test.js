@@ -8,6 +8,7 @@ import { genOver } from '../../src/world/overworld.js';
 import { CITY_GATE, LINA, TERMINAL, genCity } from '../../src/world/city.js';
 import { ELEC_GATE, NORA, OPERATOR, genElec } from '../../src/world/elec.js';
 import { ENGINEER, LOCO, STEAM_GATE, genSteam } from '../../src/world/steam.js';
+import { PILOT, SOLA, SPACE_GATE, genSpace } from '../../src/world/space.js';
 import { FLINTS, STONE_GATE, genStone } from '../../src/world/stone.js';
 import { BO, BU, EN, PALI, SOLID, VOR, WA } from '../../src/world/tiles.js';
 
@@ -297,4 +298,43 @@ test('Moderne: Stadt und Bewohner erreichbar, Turm erst mit dem Code', () => {
   const S2 = newSave();
   S2.flags.elec_end = 1;
   assert.ok(epochOpen('city', S2) && !epochOpen('city', newSave()));
+});
+
+test('Zukunft: deterministisch, Zeitstrudel, Luftschleuse und Reaktor', () => {
+  const a = genSpace(),
+    b = genSpace();
+  assert.deepEqual(a.t, b.t);
+  assert.equal(a.t[at(a, a.start)], VOR);
+  const e = a.ent.find((n) => n.d === 'reactor');
+  assert.equal(a.t[e.y * a.w + e.x], EN);
+  for (const [x, y] of SPACE_GATE) assert.equal(a.t[y * a.w + x], PALI);
+});
+
+test('Zukunft: Station und Besatzung erreichbar, Reaktor erst nach der Landung', () => {
+  const w = genSpace();
+  const can = { sword: true, bombs: true };
+  const r = reachable(w, w.start, can);
+  for (const n of w.npcs) assert.ok(near(r, w, n), `Besatzung ${n.id}`);
+  assert.ok(near(r, w, SOLA) && near(r, w, PILOT), 'Sola und Juri');
+  for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
+  const reactor = w.ent[0];
+  assert.ok(!near(r, w, reactor), 'Reaktor vor der Landung zu');
+  const noBomb = reachable(w, w.start, { sword: true });
+  assert.ok(
+    !near(
+      noBomb,
+      w,
+      w.chests.find((c) => c.id === 'sp:hp'),
+    ),
+    'Felsnische braucht Bomben',
+  );
+  const S = newSave();
+  S.flags.space_land = 1;
+  applyEpochState(w, S);
+  const r2 = reachable(w, w.start, can);
+  assert.ok(near(r2, w, reactor), 'Reaktor nach der Landung erreichbar');
+  for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
+  const S2 = newSave();
+  S2.flags.city_end = 1;
+  assert.ok(epochOpen('space', S2) && !epochOpen('space', newSave()));
 });

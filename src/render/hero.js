@@ -270,6 +270,18 @@ const ERA_LOOK = {
     p: '#3a5a8a',
     f: '#f4f4f4',
   },
+  // Zukunft: weißer Raumanzug mit cyanfarbenen Streifen
+  space: {
+    t: '#e8ecf4',
+    T: '#b8c0d0',
+    u: '#ffffff',
+    o: '#40e0ff',
+    O: '#1a80a0',
+    b: '#5a6478',
+    y: '#40e0ff',
+    p: '#d8dce8',
+    f: '#5a6478',
+  },
 };
 
 export function drawItemIcon(it, s) {

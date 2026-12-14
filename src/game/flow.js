@@ -165,6 +165,10 @@ function gotEpochFire(id, n) {
       'Die Neonflamme flackert pink und blau! Alle Bildschirme der Stadt zeigen wieder klare Bilder.',
       'Programmiererin Lina wartet an der Hauptstraße in Lumen City.',
     ],
+    reactor: [
+      'Die Sternenflamme strahlt so hell wie tausend Sonnen – und doch tut sie den Augen nicht weh.',
+      'Kommandantin Sola wartet im Atrium der Mondstation.',
+    ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
   game.P.hold = { it: 'flame', t: 2 };
   say(

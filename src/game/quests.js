@@ -4,6 +4,7 @@ import { CAPTAIN, HARBOR } from '../world/sea.js';
 import { ENGINEER, LOCO } from '../world/steam.js';
 import { NORA, OPERATOR } from '../world/elec.js';
 import { LINA, TERMINAL } from '../world/city.js';
+import { PILOT, SOLA } from '../world/space.js';
 import { FLINTS } from '../world/stone.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
@@ -402,6 +403,45 @@ export const QUESTS = [
         short: 'Zurück zu Lina',
         at: [LINA.x, LINA.y],
         done: (S) => S.flags.city_end,
+      },
+    ],
+  },
+  {
+    id: 'space',
+    title: 'Die Sternenflamme (Zukunft)',
+    ep: 'space',
+    prev: 'city',
+    start: (S) => S.flags.city_end,
+    steps: [
+      {
+        text: 'Reise mit dem Zeitstrudel weiter in die ferne Zukunft.',
+        short: 'Durch den Zeitstrudel',
+        at: [30.5, 41.5],
+        done: (S) => S.flags.ep_space,
+      },
+      {
+        text: 'Sprich mit Kommandantin Sola im Atrium der Mondstation.',
+        short: 'Zu Kommandantin Sola',
+        at: [SOLA.x, SOLA.y],
+        done: (S) => S.flags.space_met,
+      },
+      {
+        text: 'Lande den Versorgungslander am Landeplatz – Pilot Juri gibt dir die Fernsteuerung.',
+        short: 'Lander sanft landen',
+        at: [PILOT.x, PILOT.y],
+        done: (S) => S.flags.space_land,
+      },
+      {
+        text: 'Besiege den Schattenstern im Sternenreaktor (Norden, hinter der Luftschleuse).',
+        short: 'Schattenstern im Reaktor',
+        at: 'reactor',
+        done: (S) => S.done.reactor,
+      },
+      {
+        text: 'Bring die Sternenflamme zu Sola.',
+        short: 'Zurück zu Sola',
+        at: [SOLA.x, SOLA.y],
+        done: (S) => S.flags.space_end,
       },
     ],
   },

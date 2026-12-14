@@ -364,6 +364,91 @@ function drawWorld() {
       }
     }
   }
+  if (w.id === 'space') {
+    // Mondstation: Hologramm-Planet, Baken, gelandeter Lander, Reaktorglühen
+    const S = game.S;
+    for (const l of w.lm) {
+      const px = l.x * TS,
+        py = l.y * TS;
+      if (l.k === 'hologram') {
+        const hx = px + 16,
+          hy = py + 4 + Math.sin(game.tm * 2) * 1.5,
+          r = 9;
+        cx.fillStyle = 'rgba(64,224,255,.18)';
+        cx.beginPath();
+        cx.moveTo(hx - 7, py + 22);
+        cx.lineTo(hx + 7, py + 22);
+        cx.lineTo(hx + r, hy);
+        cx.lineTo(hx - r, hy);
+        cx.closePath();
+        cx.fill();
+        cx.fillStyle = 'rgba(80,160,255,.55)';
+        cx.beginPath();
+        cx.arc(hx, hy, r, 0, 7);
+        cx.fill();
+        // Kontinente wandern über die Kugel
+        cx.save();
+        cx.beginPath();
+        cx.arc(hx, hy, r, 0, 7);
+        cx.clip();
+        cx.fillStyle = 'rgba(120,255,170,.7)';
+        for (let k = 0; k < 3; k++) {
+          const ox = ((game.tm * 6 + k * 9) % 27) - 13.5;
+          cx.fillRect(hx + ox - 2, hy - 5 + k * 4, 5 + k, 2.5);
+        }
+        cx.restore();
+        cx.strokeStyle = 'rgba(160,240,255,.8)';
+        cx.lineWidth = 0.8;
+        cx.beginPath();
+        cx.ellipse(hx, hy, r + 4, 2.5, -0.2, 0, 7);
+        cx.stroke();
+        lights.push([hx, hy, 40]);
+      }
+      if (l.k === 'beacon') {
+        const on = Math.floor(game.tm * 2 + l.x) % 3 === 0;
+        cx.fillStyle = on ? '#ff4060' : '#5a2030';
+        cx.beginPath();
+        cx.arc(px + 8, py - 10, 2, 0, 7);
+        cx.fill();
+        if (on) lights.push([px + 8, py - 10, 22]);
+      }
+      if (l.k === 'reactor') {
+        const ok = S.done.reactor,
+          pulse = 0.5 + Math.sin(game.tm * (ok ? 2 : 9)) * 0.3;
+        cx.fillStyle = ok ? `rgba(120,240,255,${pulse})` : `rgba(160,80,255,${pulse})`;
+        cx.beginPath();
+        cx.arc(px + 3.5 * TS, py + 2, 6, 0, 7);
+        cx.fill();
+        lights.push([px + 3.5 * TS, py + 2, ok ? 70 : 40]);
+      }
+    }
+    if (S.flags.space_land) {
+      // der Versorgungslander auf dem Landeplatz
+      const lx = 42 * TS + 8,
+        ly = 31 * TS + 8;
+      cx.fillStyle = 'rgba(0,0,0,.25)';
+      cx.beginPath();
+      cx.ellipse(lx, ly + 10, 18, 4, 0, 0, 7);
+      cx.fill();
+      cx.strokeStyle = '#8a94a8';
+      cx.lineWidth = 2;
+      cx.beginPath();
+      cx.moveTo(lx - 10, ly);
+      cx.lineTo(lx - 15, ly + 10);
+      cx.moveTo(lx + 10, ly);
+      cx.lineTo(lx + 15, ly + 10);
+      cx.stroke();
+      cx.fillStyle = '#e8ecf4';
+      cx.beginPath();
+      cx.roundRect(lx - 12, ly - 14, 24, 16, [10, 10, 3, 3]);
+      cx.fill();
+      cx.fillStyle = '#1a3050';
+      cx.fillRect(lx - 6, ly - 10, 12, 5);
+      cx.fillStyle = '#40e0ff';
+      cx.fillRect(lx - 12, ly, 24, 2);
+      lights.push([lx, ly - 6, 30]);
+    }
+  }
   if (w.id === 'over') {
     // waterfall
     const fx = 66 * TS,

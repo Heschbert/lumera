@@ -54,6 +54,8 @@ export const ED = {
   // Moderne
   drone: { hp: 2, sp: 62, dmg: 1, r: 5, fly: 1, ai: 'bat' },
   glitch: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Störgeist Glitch' },
+  // Zukunft
+  umbra: { hp: 20, sp: 80, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Schattenstern Umbra' },
 };
 
 /** Lebenskraft der Bosse je Schwierigkeit (Entspannt: weniger). */

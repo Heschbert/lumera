@@ -32,6 +32,8 @@ export const SLIME_SWAPS = {
   plant: { g: '#6ac8ff', G: '#2a7ad0', d: '#163a6a', l: '#d0f0ff' },
   city: { g: '#a0e060', G: '#5aa030', d: '#2a5a18', l: '#e0ffc0' },
   tv: { g: '#a0e060', G: '#5aa030', d: '#2a5a18', l: '#e0ffc0' },
+  space: { g: '#b070e0', G: '#7040a8', d: '#381a60', l: '#e8c8ff' },
+  reactor: { g: '#b070e0', G: '#7040a8', d: '#381a60', l: '#e8c8ff' },
 };
 
 const SLIME = [
@@ -114,6 +116,8 @@ export const KNIGHT_SWAPS = {
   plant: { a: '#9aa0b0', A: '#5a6070', L: '#e0e4f0', r: '#ffc030', R: '#b07a10' },
   city: { a: '#e8ecf4', A: '#9aa0ac', L: '#ffffff', r: '#ff40c0', R: '#a02080' },
   tv: { a: '#e8ecf4', A: '#9aa0ac', L: '#ffffff', r: '#ff40c0', R: '#a02080' },
+  space: { a: '#f0f4fa', A: '#9aa4b8', L: '#ffffff', r: '#40e0ff', R: '#1a80a0' },
+  reactor: { a: '#f0f4fa', A: '#9aa4b8', L: '#ffffff', r: '#40e0ff', R: '#1a80a0' },
 };
 const KNIGHT_DOWN = [
   '.......rr.......',

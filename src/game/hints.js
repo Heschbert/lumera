@@ -35,6 +35,8 @@ const BOSS_TIPS = {
     'Schnaubt der Stier, stürmt er gleich los. Weich zur Seite aus und schlag zu, wenn er steht.',
   kraken:
     'Die Krake schwimmt hin und her und spuckt Tinte. Bleib in Bewegung und triff sie, wenn sie dir nah kommt.',
+  umbra:
+    'Der Schattenstern versteckt sich als Schatten. Leuchtet der Ring auf, stürzt er herab – weg da! Danach ist er kurz verwundbar.',
   glitch:
     'Der Störgeist schwebt hin und her und schießt pinke Kugeln. Weich aus, schlag die Drohnen weg und triff ihn, wenn er nah ist.',
   dynamo:

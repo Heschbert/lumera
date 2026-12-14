@@ -15,6 +15,8 @@ import {
   PLK,
   RL,
   RD,
+  MN,
+  MT,
   CL,
   CR,
   CRY,
@@ -174,6 +176,8 @@ export function drawGround(w, g, gid, x, y) {
     [PLK]: ['#a8703e', '#a06a3a'],
     [RL]: ['#8a8278', '#837b70'],
     [RD]: ['#4a4c54', '#474950'],
+    [MN]: ['#a8a6b0', '#a2a0aa'],
+    [MT]: ['#7a8498', '#768094'],
   }[gid] || ['#5ccf4c', '#55c646'];
   const m = (Math.sin(x * 0.3) + Math.cos(y * 0.27)) * 0.5;
   shade(g, px, py, TS, TS, h < 0.5 ? base[0] : base[1]);
@@ -269,6 +273,43 @@ export function drawGround(w, g, gid, x, y) {
     else if (hz && up && !dn) g.fillRect(px + 2, py - 0.5, 8, 1.5);
     else if (hz && !up && !dn) g.fillRect(px + 2, py + 7, 8, 2);
     else if (!hz) g.fillRect(px + 7, py + 2, 2, 8);
+  }
+  if (gid === MN) {
+    // Mondstaub mit kleinen Kratern und Fußabdrücken
+    if (h < 0.22) {
+      const r = 2 + h2 * 3;
+      g.fillStyle = 'rgba(60,58,72,.35)';
+      g.beginPath();
+      g.arc(px + 4 + h2 * 8, py + 4 + h * 30, r, 0, 7);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.18)';
+      g.beginPath();
+      g.arc(px + 4 + h2 * 8 + 0.6, py + 4 + h * 30 + 0.8, r - 0.8, 0.2, 2.6);
+      g.fill();
+    }
+    g.fillStyle = 'rgba(40,38,50,.25)';
+    for (let k = 0; k < 4; k++)
+      g.fillRect(px + hash(x * 9 + k, y) * 15, py + hash(y * 7 + k, x) * 15, 1, 1);
+  }
+  if (gid === MT) {
+    // Metallplatten mit Nieten und Leuchtstreifen
+    g.fillStyle = 'rgba(30,36,50,.45)';
+    g.fillRect(px, py, TS, 0.8);
+    g.fillRect(px, py, 0.8, TS);
+    g.fillStyle = 'rgba(255,255,255,.12)';
+    g.fillRect(px + 1, py + 1, TS - 2, 0.8);
+    g.fillStyle = '#c8d0e0';
+    for (const [a, b] of [
+      [2, 2],
+      [13, 2],
+      [2, 13],
+      [13, 13],
+    ])
+      g.fillRect(px + a, py + b, 1, 1);
+    if ((x + y * 3) % 7 === 0) {
+      g.fillStyle = 'rgba(64,224,255,.55)';
+      g.fillRect(px + 4, py + 7, 8, 1.5);
+    }
   }
   if (gid === MAR) {
     // Marmorplatten: große helle Platten mit feinen Fugen und Adern
@@ -419,6 +460,25 @@ export function drawObj(w, g, t, x, y) {
         }
         g.fillStyle = 'rgba(0,0,0,.25)';
         g.fillRect(px, py + 6, 16, 1);
+        break;
+      }
+      if (w.id === 'space') {
+        // Luftschleuse: Schiebetür aus Stahl mit Warnstreifen und Lampe
+        sh();
+        g.fillStyle = '#5a6478';
+        g.fillRect(px, py - 10, 16, 24);
+        g.fillStyle = '#9aa4b8';
+        g.fillRect(px + 1, py - 8, 14, 20);
+        g.fillStyle = '#7a8498';
+        g.fillRect(px + 7.5, py - 8, 1, 20);
+        for (let k = 0; k < 4; k++) {
+          g.fillStyle = k % 2 ? '#1a1a20' : '#f0c020';
+          g.fillRect(px + k * 4, py + 9, 4, 3);
+        }
+        if (x === 30) {
+          g.fillStyle = '#ff3a3a';
+          g.fillRect(px + 6, py - 13, 4, 3);
+        }
         break;
       }
       if (w.id === 'city') {
@@ -1284,6 +1344,7 @@ export function drawLandmark(g, l) {
   if (STEAM[l.k]) STEAM[l.k](g, l.x * TS, l.y * TS);
   if (ELEC[l.k]) ELEC[l.k](g, l.x * TS, l.y * TS);
   if (CITY[l.k]) CITY[l.k](g, l.x * TS, l.y * TS);
+  if (SPACE[l.k]) SPACE[l.k](g, l.x * TS, l.y * TS);
   if (l.k.startsWith('in_') && INTERIOR[l.k.slice(3)])
     INTERIOR[l.k.slice(3)](g, l.x * TS, l.y * TS, l.pw * TS, l.ph * TS);
   if (l.w) drawHall(g, l);
@@ -3672,6 +3733,294 @@ const CITY = {
     g.fillRect(ex - 3, ey, TS + 6, H - 2 * TS);
     g.fillStyle = '#e05a8a';
     g.fillRect(ex - 5, ey - 4, TS + 10, 3);
+  },
+};
+
+/** Wahrzeichen der Zukunft (Mondstation Lumen). */
+const SPACE = {
+  /** Sternwarte: Kuppel mit Spalt und Teleskop (4×4). */
+  observatory(g, px, py) {
+    const W = 4 * TS,
+      H = 4 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#c8d0e0';
+    g.fillRect(px + 4, py + 24, W - 8, H - 24);
+    g.fillStyle = '#e8ecf4';
+    g.beginPath();
+    g.arc(px + W / 2, py + 26, W / 2 - 4, Math.PI, 0);
+    g.fill();
+    g.fillStyle = '#9aa4b8';
+    g.beginPath();
+    g.arc(px + W / 2 + 6, py + 26, W / 2 - 10, Math.PI * 1.1, Math.PI * 1.9);
+    g.fill();
+    g.fillStyle = '#1a2038';
+    g.fillRect(px + W / 2 - 3, py + 2, 6, 24);
+    g.fillStyle = '#5a6478';
+    g.save();
+    g.translate(px + W / 2, py + 14);
+    g.rotate(-0.6);
+    g.fillRect(-2, -14, 5, 16);
+    g.restore();
+    g.fillStyle = '#40e0ff';
+    g.fillRect(px + 6, py + 36, W - 12, 2);
+    g.fillStyle = '#1a2038';
+    g.beginPath();
+    g.roundRect(px + W / 2 - 6, py + H - 16, 12, 16, [6, 6, 0, 0]);
+    g.fill();
+  },
+  /** Kommandozentrale mit Glasfront und Antennen (6×4). */
+  command(g, px, py) {
+    const W = 6 * TS,
+      H = 4 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#d8dce8';
+    g.beginPath();
+    g.roundRect(px + 2, py + 2, W - 4, H - 2, [14, 14, 2, 2]);
+    g.fill();
+    g.fillStyle = '#b8c0d0';
+    g.fillRect(px + 2, py + H - 10, W - 4, 10);
+    g.fillStyle = '#1a3050';
+    g.beginPath();
+    g.roundRect(px + 10, py + 10, W - 20, 18, 8);
+    g.fill();
+    g.fillStyle = 'rgba(64,224,255,.35)';
+    g.fillRect(px + 14, py + 13, W - 28, 3);
+    g.fillStyle = '#1a2038';
+    g.fillRect(px + W / 2 - 8, py + H - 20, 16, 20);
+    g.fillStyle = '#40e0ff';
+    g.fillRect(px + W / 2 - 8, py + H - 22, 16, 2);
+    g.strokeStyle = '#9aa4b8';
+    g.lineWidth = 1.4;
+    g.beginPath();
+    g.moveTo(px + 12, py + 4);
+    g.lineTo(px + 12, py - 16);
+    g.moveTo(px + W - 14, py + 4);
+    g.lineTo(px + W - 14, py - 10);
+    g.stroke();
+    g.fillStyle = '#e8ecf4';
+    g.beginPath();
+    g.ellipse(px + W - 14, py - 12, 7, 3, -0.3, 0, Math.PI);
+    g.fill();
+  },
+  /** Sockel des Hologramms; den Planeten malt scene.js (2×2). */
+  hologram(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 4, py + 26, 24, 5);
+    g.fillStyle = '#5a6478';
+    g.beginPath();
+    g.ellipse(px + 16, py + 24, 13, 5, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#8a94a8';
+    g.beginPath();
+    g.ellipse(px + 16, py + 22, 11, 4, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#40e0ff';
+    g.beginPath();
+    g.ellipse(px + 16, py + 22, 7, 2.4, 0, 0, 7);
+    g.fill();
+  },
+  /** Versorgungsautomat des Quartiermeisters (2×2). */
+  supply(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + 27, 28, 5);
+    g.fillStyle = '#d8dce8';
+    g.beginPath();
+    g.roundRect(px + 3, py - 4, 26, 34, 4);
+    g.fill();
+    g.fillStyle = '#1a2038';
+    g.fillRect(px + 6, py, 20, 14);
+    g.fillStyle = '#ffd040';
+    g.fillRect(px + 8, py + 2, 4, 4);
+    g.fillStyle = '#e05a8a';
+    g.fillRect(px + 14, py + 2, 4, 4);
+    g.fillStyle = '#40e0ff';
+    g.fillRect(px + 20, py + 2, 4, 4);
+    g.fillRect(px + 8, py + 8, 16, 3);
+    g.fillStyle = '#5a6478';
+    g.fillRect(px + 8, py + 18, 16, 6);
+  },
+  /** Steuerkonsole mit Bildschirmen (2×2). */
+  console(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + 27, 28, 5);
+    g.fillStyle = '#8a94a8';
+    g.fillRect(px + 2, py + 12, 28, 18);
+    g.fillStyle = '#1a2038';
+    g.fillRect(px + 3, py - 2, 12, 12);
+    g.fillRect(px + 17, py - 2, 12, 12);
+    g.fillStyle = '#5ae05a';
+    g.fillRect(px + 5, py + 2, 8, 1);
+    g.fillRect(px + 5, py + 5, 5, 1);
+    g.fillStyle = '#40e0ff';
+    g.beginPath();
+    g.arc(px + 23, py + 4, 4, 0, 7);
+    g.stroke();
+    for (let k = 0; k < 6; k++) {
+      g.fillStyle = ['#e05a8a', '#ffd040', '#5ae05a'][k % 3];
+      g.fillRect(px + 5 + k * 4, py + 16, 2, 2);
+    }
+  },
+  /** Wohnmodul: Kuppel mit Bullaugen (3×3). */
+  habitat(g, px, py) {
+    const W = 3 * TS,
+      H = 3 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#e8ecf4';
+    g.beginPath();
+    g.arc(px + W / 2, py + H - 6, W / 2 - 1, Math.PI, 0);
+    g.fill();
+    g.fillRect(px + 1, py + H - 8, W - 2, 8);
+    g.fillStyle = '#b8c0d0';
+    g.fillRect(px + 1, py + H - 4, W - 2, 4);
+    g.strokeStyle = 'rgba(90,100,120,.4)';
+    g.lineWidth = 0.8;
+    g.beginPath();
+    g.arc(px + W / 2, py + H - 6, W / 2 - 8, Math.PI, 0);
+    g.stroke();
+    g.fillStyle = '#1a3050';
+    for (const [ox, oy] of [
+      [10, 22],
+      [W - 10, 22],
+    ]) {
+      g.beginPath();
+      g.arc(px + ox, py + oy, 3.5, 0, 7);
+      g.fill();
+    }
+    g.fillStyle = '#1a2038';
+    g.beginPath();
+    g.roundRect(px + W / 2 - 5, py + H - 14, 10, 14, [5, 5, 0, 0]);
+    g.fill();
+    g.fillStyle = '#40e0ff';
+    g.fillRect(px + W / 2 - 5, py + H - 16, 10, 1.5);
+  },
+  /** Leuchtbake (1 Kachel); das Blinken malt scene.js. */
+  beacon(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 4, py + 13, 8, 3);
+    g.fillStyle = '#8a94a8';
+    g.fillRect(px + 6, py - 6, 4, 20);
+    g.fillStyle = '#d8dce8';
+    g.fillRect(px + 5, py - 9, 6, 4);
+  },
+  /** Solarpaneele (2×1). */
+  solar(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + 13, 28, 3);
+    g.fillStyle = '#8a94a8';
+    g.fillRect(px + 15, py + 4, 2, 10);
+    g.fillStyle = '#1a3070';
+    g.beginPath();
+    g.moveTo(px, py + 6);
+    g.lineTo(px + 4, py - 4);
+    g.lineTo(px + 32, py - 4);
+    g.lineTo(px + 28, py + 6);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = 'rgba(140,180,255,.6)';
+    g.lineWidth = 0.6;
+    g.beginPath();
+    for (let k = 1; k < 6; k++) {
+      g.moveTo(px + k * 5.3 + 1, py + 6);
+      g.lineTo(px + k * 5.3 + 4, py - 4);
+    }
+    g.moveTo(px + 2, py + 1);
+    g.lineTo(px + 30, py + 1);
+    g.stroke();
+  },
+  /** Rakete auf der Startrampe (3×3, ragt hoch hinaus). */
+  rocket(g, px, py) {
+    const cx0 = px + 1.5 * TS;
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.fillRect(px + 2, py + 42, 44, 6);
+    g.fillStyle = '#5a6478';
+    g.fillRect(px + 2, py + 36, 44, 8);
+    g.fillStyle = '#e8ecf4';
+    g.beginPath();
+    g.moveTo(cx0 - 9, py + 36);
+    g.lineTo(cx0 - 9, py - 30);
+    g.quadraticCurveTo(cx0, py - 60, cx0 + 9, py - 30);
+    g.lineTo(cx0 + 9, py + 36);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#c8d0e0';
+    g.fillRect(cx0 + 3, py - 30, 6, 66);
+    g.fillStyle = '#d83a3a';
+    g.beginPath();
+    g.moveTo(cx0 - 9, py + 20);
+    g.lineTo(cx0 - 18, py + 38);
+    g.lineTo(cx0 - 9, py + 36);
+    g.closePath();
+    g.moveTo(cx0 + 9, py + 20);
+    g.lineTo(cx0 + 18, py + 38);
+    g.lineTo(cx0 + 9, py + 36);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#1a3050';
+    g.beginPath();
+    g.arc(cx0, py - 18, 4.5, 0, 7);
+    g.fill();
+    g.fillStyle = '#40e0ff';
+    g.beginPath();
+    g.arc(cx0 - 1, py - 19, 1.8, 0, 7);
+    g.fill();
+    g.fillStyle = '#e05a8a';
+    g.fillRect(cx0 - 9, py + 2, 18, 3);
+  },
+  /** Krater (2×2). */
+  crater(g, px, py) {
+    g.fillStyle = '#86848e';
+    g.beginPath();
+    g.ellipse(px + 16, py + 17, 15, 12, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#5a5866';
+    g.beginPath();
+    g.ellipse(px + 16, py + 18, 11, 8, 0, 0, 7);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,.25)';
+    g.beginPath();
+    g.ellipse(px + 18, py + 21, 8, 4, 0, 0, Math.PI);
+    g.fill();
+  },
+  /** Sternenreaktor: Kuppelbau mit Energieringen und Schleusentor (7×4). */
+  reactor(g, px, py) {
+    const W = 7 * TS,
+      H = 4 * TS,
+      cx0 = px + W / 2;
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 5);
+    g.fillStyle = '#c8d0e0';
+    g.fillRect(px, py + 16, W, H - 16);
+    g.fillStyle = '#e8ecf4';
+    g.beginPath();
+    g.arc(cx0, py + 18, 34, Math.PI, 0);
+    g.fill();
+    g.strokeStyle = '#40e0ff';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.ellipse(cx0, py + 4, 40, 8, 0, Math.PI * 1.05, Math.PI * 1.95);
+    g.stroke();
+    g.beginPath();
+    g.ellipse(cx0, py - 4, 30, 6, 0, Math.PI * 1.05, Math.PI * 1.95);
+    g.stroke();
+    g.fillStyle = '#9aa4b8';
+    g.fillRect(px, py + 16, W, 3);
+    for (const sx of [px + 6, px + W - 22]) {
+      g.fillStyle = '#1a3050';
+      g.beginPath();
+      g.roundRect(sx, py + 24, 16, 14, 4);
+      g.fill();
+    }
+    const ex = px + 3 * TS,
+      ey = py + 2 * TS;
+    g.fillStyle = '#0a0c18';
+    g.fillRect(ex - 3, ey, TS + 6, H - 2 * TS);
+    for (let k = 0; k < 6; k++) {
+      g.fillStyle = k % 2 ? '#1a1a20' : '#f0c020';
+      g.fillRect(ex - 5 + k * ((TS + 10) / 6), ey - 4, (TS + 10) / 6, 3);
+    }
   },
 };
 

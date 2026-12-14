@@ -291,6 +291,37 @@ export function drawNPC(n) {
       cx.fillRect(5.5, -5.5, 1.6, 3);
     }
   }
+  if (game.world.id === 'space' && n.id !== 'brick') {
+    if (n.id === 'robbi') {
+      // Robbi: Roboterkopf mit Antenne und Leuchtaugen
+      cx.fillStyle = '#c8ccd8';
+      cx.beginPath();
+      cx.roundRect(-6, -13, 12, 10, 3);
+      cx.fill();
+      cx.fillStyle = '#1a2038';
+      cx.fillRect(-4.5, -10, 9, 4);
+      cx.fillStyle = '#40e0ff';
+      cx.fillRect(-3.5, -9, 2, 2);
+      cx.fillRect(1.5, -9, 2, 2);
+      cx.fillStyle = '#8a94a8';
+      cx.fillRect(-0.5, -17, 1, 4);
+      cx.fillStyle = Math.floor(game.tm * 3) % 2 ? '#ff4060' : '#ffd040';
+      cx.fillRect(-1, -18, 2, 2);
+    } else {
+      // Zukunft: Anzugkragen und Funk-Headset
+      cx.fillStyle = '#d8dce8';
+      cx.fillRect(-5, -3, 10, 1.5);
+      cx.fillStyle = '#40e0ff';
+      cx.fillRect(-1, -3, 2, 1.5);
+      cx.fillStyle = '#5a6478';
+      cx.fillRect(-6, -8, 1.5, 4);
+      cx.fillRect(-5.5, -4.5, 3, 1);
+      if (n.id === 'sola') {
+        cx.fillStyle = '#ffd040';
+        cx.fillRect(2.5, -1, 2, 2);
+      }
+    }
+  }
   cx.restore();
   if (n.id === 'mavi') {
     cx.fillStyle = '#ffd24a';
@@ -898,6 +929,42 @@ export function drawEnemy(e) {
           cx.arc(0, -6, 18 + k * 6 + ((a * 30) % 6), a * 4 + k, a * 4 + k + 2);
           cx.stroke();
         }
+      }
+      if (e.t === 'umbra') {
+        // Schattenstern: schwarze Kugel mit violetter Korona und kreisenden Splittern
+        const gl = cx.createRadialGradient(0, -6, 4, 0, -6, 24);
+        gl.addColorStop(0, 'rgba(160,80,255,.55)');
+        gl.addColorStop(1, 'rgba(160,80,255,0)');
+        cx.fillStyle = gl;
+        cx.beginPath();
+        cx.arc(0, -6, 24, 0, 7);
+        cx.fill();
+        cx.fillStyle = OUTLINE;
+        cx.beginPath();
+        cx.arc(0, -6, 12, 0, 7);
+        cx.fill();
+        cx.fillStyle = flash ? '#fff' : '#0a0612';
+        cx.beginPath();
+        cx.arc(0, -6, 11, 0, 7);
+        cx.fill();
+        cx.strokeStyle = '#b070ff';
+        cx.lineWidth = 1;
+        cx.beginPath();
+        cx.arc(0, -6, 11, 0, 7);
+        cx.stroke();
+        cx.fillStyle = '#ff5ae0';
+        cx.fillRect(-5, -9, 3, 2);
+        cx.fillRect(2, -9, 3, 2);
+        for (let k = 0; k < 6; k++) {
+          const q = a * 1.6 + (k / 6) * 6.28;
+          cx.fillStyle = k % 2 ? '#d8b8ff' : '#7a40c8';
+          cx.save();
+          cx.translate(Math.cos(q) * 19, -6 + Math.sin(q) * 7);
+          cx.rotate(q);
+          cx.fillRect(-2, -1, 4, 2);
+          cx.restore();
+        }
+        break;
       }
       drawSprite('wyrm', 0, 6, { flash, swap: BOSS_SWAPS[e.t], swapKey: e.t });
       break;

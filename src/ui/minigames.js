@@ -907,9 +907,129 @@ function codebreak(onWin) {
   });
 }
 
+/**
+ * Mondlandung: Schub halten bremst den Lander, Treibstoff ist knapp.
+ * Aufsetzen mit höchstens 4 m/s gewinnt.
+ */
+function lander(onWin) {
+  const H = 100,
+    G = 4.5,
+    THRUST = 11,
+    BURN = 18,
+    SAFE = 4;
+  const ship = el('div', { class: 'lship' }, el('div', { class: 'lflame' }));
+  const sky = el('div', { class: 'lsky' }, ship, el('div', { class: 'lpad' }));
+  const fuelBar = el('div', { class: 'vfill' });
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    `Halte den Schub-Knopf, um zu bremsen. Setz mit höchstens ${SAFE} m/s auf – und spar Treibstoff!`,
+  );
+  const info = el('p', { class: 'minisparks' }, '');
+  const btn = el('button', { class: 'minimain lthrust' }, 'Start');
+  let h = H,
+    v = 6,
+    fuel = 100,
+    hold = false,
+    raf = 0,
+    state = 'ready',
+    last = performance.now();
+  const show = () => {
+    ship.style.setProperty('top', ((1 - Math.max(0, h) / H) * 82).toFixed(1) + '%');
+    ship.classList.toggle('burn', hold && fuel > 0 && state === 'run');
+    fuelBar.style.setProperty('width', Math.max(0, fuel).toFixed(1) + '%');
+    info.textContent = `Höhe ${Math.max(0, h).toFixed(0)} m · Tempo ${v.toFixed(1)} m/s · Treibstoff ${Math.max(0, fuel).toFixed(0)} %`;
+    info.classList.toggle('lfast', v > SAFE);
+  };
+  const up = (e) => {
+    if (!box) return window.removeEventListener('keyup', up, true);
+    if (e.code === 'Space' || e.code === 'ArrowUp') hold = false;
+  };
+  window.addEventListener('keyup', up, true);
+  const end = (won, text) => {
+    cancelAnimationFrame(raf);
+    state = won ? 'won' : 'lost';
+    hold = false;
+    msg.textContent = text;
+    btn.textContent = won ? 'Weiter' : 'Nochmal';
+    ship.classList.toggle('crash', !won);
+    if (won) {
+      [0, 4, 7, 12, 16].forEach((n, i) =>
+        tone(440 * 2 ** (n / 12), 0.2, 'triangle', 0.05, 0, i * 0.09),
+      );
+      setTimeout(() => state === 'won' && box && main(), 1800);
+    } else tone(90, 0.6, 'sawtooth', 0.05, -60);
+    show();
+  };
+  const loop = () => {
+    if (!box || state !== 'run') return;
+    const now = performance.now(),
+      dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    let a = G;
+    if (hold && fuel > 0) {
+      a -= THRUST;
+      fuel -= BURN * dt;
+    }
+    v += a * dt;
+    h -= v * dt;
+    if (h <= 0) {
+      h = 0;
+      if (v <= SAFE)
+        return end(
+          true,
+          `Sanft aufgesetzt mit ${Math.max(0, v).toFixed(1)} m/s! Der Lander steht sicher.`,
+        );
+      return end(false, `Rumms! Mit ${v.toFixed(1)} m/s viel zu schnell. Nochmal?`);
+    }
+    if (h > H + 20) return end(false, 'Zu viel Schub – der Lander fliegt davon! Nochmal?');
+    show();
+    raf = requestAnimationFrame(loop);
+  };
+  const main = () => {
+    if (state === 'won') {
+      close();
+      onWin();
+      return;
+    }
+    if (state === 'run') return;
+    state = 'run';
+    h = H;
+    v = 6;
+    fuel = 100;
+    hold = false;
+    last = performance.now();
+    ship.classList.remove('crash');
+    btn.textContent = 'Schub (halten)';
+    msg.textContent = 'Der Lander sinkt! Schub halten zum Bremsen.';
+    cancelAnimationFrame(raf);
+    loop();
+  };
+  const press = (on) => (e) => {
+    if (state !== 'run') return;
+    e.preventDefault();
+    hold = on;
+    if (on) tone(70, 0.08, 'sawtooth', 0.03);
+  };
+  btn.addEventListener('pointerdown', press(true));
+  btn.addEventListener('pointerup', press(false));
+  btn.addEventListener('pointerleave', press(false));
+  btn.addEventListener('pointercancel', press(false));
+  btn.addEventListener('click', main);
+  frame('Mondlandung', sky, el('div', { class: 'vbar lfuel' }, fuelBar), msg, info, btn);
+  box.firstChild.classList.add('lander');
+  keys(main, (e) => {
+    if (e.code !== 'Space' && e.code !== 'ArrowUp') return false;
+    if (state === 'run') hold = true;
+    else if (!e.repeat) main();
+    return true;
+  });
+  show();
+}
+
 export function openMinigame(k, onWin) {
   if (box) return;
-  ({ slots, cards, dance, fire, disc, stars, valve, switch: switchboard, code: codebreak })[k](
-    onWin,
-  );
+  ({ slots, cards, dance, fire, disc, stars, valve, switch: switchboard, code: codebreak, lander })[
+    k
+  ](onWin);
 }

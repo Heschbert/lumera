@@ -11,8 +11,9 @@ import { SEA_GATE, genSea } from './sea.js';
 import { STEAM_GATE, genSteam } from './steam.js';
 import { ELEC_GATE, genElec } from './elec.js';
 import { CITY_GATE, genCity } from './city.js';
+import { SPACE_GATE, genSpace } from './space.js';
 import { STONE_GATE, genStone } from './stone.js';
-import { CB, G, MAR } from './tiles.js';
+import { CB, G, MAR, MT } from './tiles.js';
 
 export const EPOCHS = {
   over: { name: 'Mittelalter', place: 'Lumera', gen: genOver },
@@ -22,6 +23,7 @@ export const EPOCHS = {
   steam: { name: 'Industrie', place: 'Lumenstadt', gen: genSteam },
   elec: { name: 'Elektrizität', place: 'Lumina', gen: genElec },
   city: { name: 'Moderne', place: 'Lumen City', gen: genCity },
+  space: { name: 'Zukunft', place: 'Mondstation Lumen', gen: genSpace },
 };
 
 /** Schlüssel-Präfix für erkundete Kartenfelder einer Oberwelt (`S.visited`). */
@@ -36,6 +38,7 @@ export function epochOpen(id, S) {
   if (id === 'steam') return !!S.flags.sea_end;
   if (id === 'elec') return !!S.flags.steam_end;
   if (id === 'city') return !!S.flags.elec_end;
+  if (id === 'space') return !!S.flags.city_end;
   return false;
 }
 
@@ -51,4 +54,5 @@ export function applyEpochState(w, S) {
   if (w.id === 'steam' && S.flags.steam_valve) open(STEAM_GATE, CB);
   if (w.id === 'elec' && S.flags.elec_call) open(ELEC_GATE, CB);
   if (w.id === 'city' && S.flags.city_code) open(CITY_GATE, CB);
+  if (w.id === 'space' && S.flags.space_land) open(SPACE_GATE, MT);
 }

@@ -1014,6 +1014,76 @@ DUN.tv = {
   ],
 };
 
+// Sternenreaktor (Zukunft): Gravitationskammern mit Energieschächten
+const PODS = [
+  '.............',
+  '..S.......S..',
+  '....OO.OO....',
+  '....O...O....',
+  '......$......',
+  '....O...O....',
+  '....OO.OO....',
+  '..S.......S..',
+  '.............',
+];
+const RINGS = [
+  '.............',
+  '.OOO.....OOO.',
+  '.O.........O.',
+  '.............',
+  '.............',
+  '.............',
+  '.O.........O.',
+  '.OOO.....OOO.',
+  '.............',
+];
+DUN.reactor = {
+  gw: 3,
+  gh: 3,
+  st: '1,2',
+  pal: 'reactor',
+  item: 'Sternenflamme',
+  boss: 'umbra',
+  epoch: 'space',
+  rooms: {
+    '1,2': { l: 'torches' },
+    '0,2': { e: ['drone', 'spark', 'bot'], clear: 'key', shut: 1, m: PODS },
+    '2,2': {
+      e: ['spark', 'slime'],
+      chest: 's20',
+      pz: 'plates',
+      pzChest: 'shard',
+      m: [
+        '.............',
+        '..B.......B..',
+        '.............',
+        '....._._.....',
+        '......$......',
+        '.............',
+        '...S.....S...',
+        '......%......',
+        '.............',
+      ],
+    },
+    '1,1': { e: ['bot', 'drone', 'spark'], m: RINGS },
+    '0,1': { e: ['bot', 'slime'], chest: 's30', shut: 1, m: PODS },
+    '0,0': { e: ['spark', 'drone', 'bot'], chest: 'key', l: 'statues' },
+    '2,1': { e: ['slime', 'drone', 'spark'], m: RINGS },
+    '2,0': { chest: 'hp', e: ['bot', 'drone'], l: 'pillars' },
+    '1,0': { boss: 'umbra', l: 'empty' },
+  },
+  doors: [
+    '1,2>0,2:o',
+    '1,2>2,2:o',
+    '1,2>1,1:l',
+    '1,1>0,1:o',
+    '1,1>2,1:o',
+    '0,1>0,0:b',
+    '2,1>2,0:b',
+    '1,1>1,0:l',
+  ],
+};
+
 addWings(DUN);
 
 export function genDungeon(id) {

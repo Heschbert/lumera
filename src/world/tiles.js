@@ -85,6 +85,8 @@ export const MAR = 61; // Marmorpflaster (Boden, Antike)
 export const PLK = 62; // Holzplanken (Boden, Steg im Hafen)
 export const RL = 63; // Schienen auf Schotter (Boden, Industrie)
 export const RD = 64; // Asphaltstraße mit Mittelstreifen (Boden, Moderne)
+export const MN = 65; // Mondstaub (Boden, Zukunft)
+export const MT = 66; // Metallplatten (Boden, Raumstation)
 
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore
