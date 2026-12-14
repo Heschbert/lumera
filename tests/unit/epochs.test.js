@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { newSave, sanitizeSave } from '../../src/core/save.js';
 import { ANTI_GATE, JUDGE, genAnti } from '../../src/world/antike.js';
 import { EPOCHS, applyEpochState, epochOpen } from '../../src/world/epochs.js';
+import { CAPTAIN, HARBOR, SEA_GATE, genSea } from '../../src/world/sea.js';
 import { genOver } from '../../src/world/overworld.js';
 import { FLINTS, STONE_GATE, genStone } from '../../src/world/stone.js';
 import { BO, BU, EN, PALI, SOLID, VOR, WA } from '../../src/world/tiles.js';
@@ -135,4 +136,43 @@ test('Epochen: Antike öffnet sich nach der Steinzeit', () => {
   S.flags.st_end = 1;
   assert.ok(epochOpen('anti', S));
   assert.equal(EPOCHS.anti.gen().id, 'anti');
+});
+
+test('Seefahrt: deterministisch, Zeitstrudel, Schlagbaum und Nebelgrotte', () => {
+  const a = genSea(),
+    b = genSea();
+  assert.deepEqual(a.t, b.t);
+  assert.equal(a.t[at(a, a.start)], VOR);
+  const e = a.ent.find((n) => n.d === 'nebel');
+  assert.equal(a.t[e.y * a.w + e.x], EN);
+  for (const [x, y] of SEA_GATE) assert.equal(a.t[y * a.w + x], PALI);
+});
+
+test('Seefahrt: Hafen und Bewohner erreichbar, Grotte erst mit Seepatent', () => {
+  const w = genSea();
+  const can = { sword: true, bombs: true };
+  const r = reachable(w, w.start, can);
+  for (const n of w.npcs) assert.ok(near(r, w, n), `Bewohner ${n.id}`);
+  assert.ok(near(r, w, CAPTAIN) && near(r, w, HARBOR), 'Kapitänin und Hafenmeister');
+  for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
+  const cave = w.ent[0];
+  assert.ok(!near(r, w, cave), 'Grotte vor der Prüfung zu');
+  const noBomb = reachable(w, w.start, { sword: true });
+  assert.ok(
+    !near(
+      noBomb,
+      w,
+      w.chests.find((c) => c.id === 'se:hp'),
+    ),
+    'Felsnische braucht Bomben',
+  );
+  const S = newSave();
+  S.flags.sea_nav = 1;
+  applyEpochState(w, S);
+  const r2 = reachable(w, w.start, can);
+  assert.ok(near(r2, w, cave), 'Grotte nach der Prüfung erreichbar');
+  for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
+  const S2 = newSave();
+  S2.flags.ant_end = 1;
+  assert.ok(epochOpen('sea', S2) && !epochOpen('sea', newSave()));
 });

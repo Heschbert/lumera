@@ -231,6 +231,24 @@ function drawWorld() {
       lights.push([fx, lb.y * TS + 26, 40]);
     }
   }
+  if (w.id === 'sea' && game.S.done.nebel) {
+    // Leuchtturm: Feuer in der Laterne und kreisender Lichtkegel
+    const fr = w.lm.find((l) => l.k === 'farol');
+    const lx = (fr.x + 1) * TS,
+      ly = fr.y * TS + 2 * TS - 4 - 66 - 7;
+    const ang = game.tm * 0.9;
+    cx.save();
+    cx.globalCompositeOperation = 'lighter';
+    cx.fillStyle = 'rgba(255,230,140,.16)';
+    cx.beginPath();
+    cx.moveTo(lx, ly);
+    cx.arc(lx, ly, 120, ang - 0.18, ang + 0.18);
+    cx.closePath();
+    cx.fill();
+    cx.restore();
+    drawFlameFx(lx, ly + 2, 0.7, '#ffe070');
+    lights.push([lx, ly, 110]);
+  }
   if (w.id === 'over') {
     // waterfall
     const fx = 66 * TS,

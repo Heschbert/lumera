@@ -106,6 +106,48 @@ export function drawNPC(n) {
       for (let k = -4; k <= 4; k += 4) cx.fillRect(k, -16 + Math.abs(k) * 0.35, 1.4, 1.2);
     }
   }
+  if (game.world.id === 'sea' && n.id !== 'brick') {
+    // Seefahrt: Weste, Kragen, Hut je nach Beruf
+    cx.fillStyle = '#f4f1e8';
+    cx.fillRect(-3, -6, 6, 2);
+    cx.fillStyle = 'rgba(0,0,0,.25)';
+    cx.fillRect(-4, -3, 1, 7);
+    cx.fillRect(3, -3, 1, 7);
+    cx.fillStyle = '#e0b050';
+    cx.fillRect(-1, -2, 1, 1);
+    cx.fillRect(-1, 1, 1, 1);
+    if (n.id === 'marena' || n.id === 'ottavio') {
+      // Dreispitz
+      cx.fillStyle = '#1a1a2a';
+      cx.beginPath();
+      cx.moveTo(-8, -14);
+      cx.lineTo(0, -21);
+      cx.lineTo(8, -14);
+      cx.lineTo(0, -16);
+      cx.closePath();
+      cx.fill();
+      cx.fillStyle = '#e0b050';
+      cx.fillRect(-7, -15, 14, 1);
+    } else if (n.id === 'grumo' || n.id === 'pimo') {
+      // Matrosen-Kopftuch
+      cx.fillStyle = '#c03a3a';
+      cx.fillRect(-5, -17, 10, 3);
+      cx.fillRect(4, -15, 3, 2);
+    } else if (n.id === 'leona') {
+      // Schutzbrille auf der Stirn
+      cx.fillStyle = '#8a5a2a';
+      cx.fillRect(-5, -15, 10, 1.4);
+      cx.fillStyle = '#9ad8ff';
+      cx.fillRect(-4, -16, 3, 2.4);
+      cx.fillRect(1, -16, 3, 2.4);
+    } else if (n.id === 'liana' || n.id === 'sabia') {
+      // Barett
+      cx.fillStyle = n.id === 'liana' ? '#3a6a9a' : '#8a3a6a';
+      cx.beginPath();
+      cx.ellipse(0, -16, 6, 2.4, -0.15, 0, 7);
+      cx.fill();
+    }
+  }
   if (n.id === 'mavi') {
     cx.fillStyle = '#ffd24a';
     cx.beginPath();
@@ -289,6 +331,10 @@ export function drawEnemy(e) {
       const sq = e.hop > 0 ? Math.sin(((0.45 - e.hop) / 0.45) * Math.PI) : 0;
       cx.translate(0, -Math.round(sq * 6));
       const squash = e.hop > 0 ? sq < 0.25 : Math.floor(a * 2) % 2 === 1;
+      if (e.t === 'crab') {
+        drawSprite(squash ? 'crab_1' : 'crab_0', 0, 6, { flash });
+        break;
+      }
       const sw = SLIME_SWAPS[reg];
       drawSprite(squash ? 'slime_1' : 'slime_0', 0, 6, { flash, swap: sw, swapKey: sw && reg });
       break;
@@ -435,6 +481,42 @@ export function drawEnemy(e) {
     }
     case 'bog':
     case 'hydra': {
+      if (e.t === 'kraken') {
+        // Tiefenkrake: sechs wogende Arme um den Kopf, darunter Wellen
+        for (let i = 0; i < 6; i++) {
+          const side = i < 3 ? -1 : 1,
+            k = i % 3,
+            ph = a * 2.4 + i * 1.3;
+          const x0 = side * (6 + k * 4),
+            y0 = 2;
+          const x1 = side * (16 + k * 6) + Math.sin(ph) * 4,
+            y1 = -4 + k * 8 + Math.cos(ph) * 4;
+          const x2 = side * (22 + k * 5) + Math.sin(ph + 1) * 6,
+            y2 = 6 + k * 6 + Math.sin(ph * 1.3) * 5;
+          for (const [lw, c] of [
+            [6, OUTLINE],
+            [4, flash ? '#fff' : '#b04a7a'],
+          ]) {
+            cx.strokeStyle = c;
+            cx.lineWidth = lw;
+            cx.lineCap = 'round';
+            cx.beginPath();
+            cx.moveTo(x0, y0);
+            cx.quadraticCurveTo(x1, y1, x2, y2);
+            cx.stroke();
+          }
+          cx.fillStyle = '#f0b0c8';
+          cx.fillRect((x0 + x1) / 2 - 1, (y0 + y1) / 2, 1.6, 1.6);
+          cx.fillRect((x1 + x2) / 2 - 1, (y1 + y2) / 2, 1.6, 1.6);
+        }
+        cx.lineCap = 'butt';
+        drawSprite('kraken', 0, 6 + Math.round(Math.sin(a * 2) * 2), { flash });
+        cx.fillStyle = 'rgba(200,240,255,.5)';
+        cx.beginPath();
+        cx.ellipse(0, 12, 26, 3, 0, 0, 7);
+        cx.fill();
+        break;
+      }
       const hs = BOSS_SWAPS[e.t];
       let sink = 0;
       if (e.ai === 'bog') {

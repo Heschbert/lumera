@@ -119,7 +119,7 @@ function talkThea() {
       'Thea|Der Rat hat beschlossen – ausnahmsweise einstimmig –, dir eine Statue zu errichten. Vorerst ist es eine Zeichnung.',
       'Thea|Nimm diese 80 Drachmen … äh, Funken, und einen Lichtsplitter aus dem Tempelschatz.',
       'Thea|Der Strudel ruft dich weiter. Die Zeit läuft vorwärts, Reisender. Und du mit ihr.',
-      '|Du hast die Antike gemeistert! Der Zeitstrudel bringt dich zurück nach Lumera – weitere Epochen folgen.',
+      '|Du hast die Antike gemeistert! Der Zeitstrudel führt dich jetzt weiter – zur Seefahrt nach Lumenhafen.',
     ]);
   }
   say([

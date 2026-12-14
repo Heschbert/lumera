@@ -136,8 +136,8 @@ veränderliche Daten gehören in `game` oder `view`.
 ## Epochen und Zeitstrudel
 
 - `world/epochs.js` listet die Epochen (`EPOCHS`: Name, Ort, Generator). Lumera ist das
-  Mittelalter (`over`), dazu kommen die Steinzeit (`stone`, `world/stone.js`) und die Antike
-  (`anti`, `world/antike.js`), beide 60 × 46. `epochOpen()` sagt, wann eine Epoche offen ist.
+  Mittelalter (`over`), dazu kommen die Steinzeit (`stone`, `world/stone.js`), die Antike
+  (`anti`, `world/antike.js`) und die Seefahrt (`sea`, `world/sea.js`), alle 60 × 46. `epochOpen()` sagt, wann eine Epoche offen ist.
 - `game.home` ist immer Lumera, `game.over` die Oberwelt der aktuellen Epoche, `game.epw`
   der Zwischenspeicher der übrigen. Oberwelten tragen `ow: true`, `safe` (sicherer Bereich
   ohne Gegner), `home` (Ziel der Heimreise), `vortex` und optional `song`. Allgemeine
@@ -146,12 +146,13 @@ veränderliche Daten gehören in `game` oder `view`.
   Reise → `travel(id)`. Die aktuelle Epoche steht im Spielstand als `S.ep`.
 - Kartenspeicher: `visKey(w)` (`'o:'` für Lumera, `'o_<id>:'` für andere Epochen).
 - Epochen-Dungeons tragen `epoch` in `DUN`; ihr Boss ruft `gotEpochFire()` statt `gotFlame()`.
-- Gespräche je Epoche: `game/stoneage.js` (Steinzeit), `game/antiquity.js` (Antike). Quests mit
+- Gespräche je Epoche: `game/stoneage.js` (Steinzeit), `game/antiquity.js` (Antike),
+  `game/seafaring.js` (Seefahrt). Quests mit
   `ep`-Feld in `game/quests.js`; `prev` nennt die Epoche, in der der Pfeil schon zur nächsten
-  zeigt, sobald deren Aufgabe erledigt ist. Minispiele `fire` und `disc` in `ui/minigames.js`.
+  zeigt, sobald deren Aufgabe erledigt ist. Minispiele `fire`, `disc` und `stars` in `ui/minigames.js`.
 - Kacheln mit Epochen-Variante zeichnet `drawObj(w, …)` je nach `w.id` (z. B. `PALI`:
-  Holzpalisade in der Steinzeit, Bronzetor in der Antike). Bauwerke der Epochen stehen in
-  `render/tileart.js` (`STONE`, `ANTI`); ihre Namen dürfen nicht mit Lumeras kollidieren.
+  Holzpalisade in der Steinzeit, Bronzetor in der Antike, Schlagbaum in der Seefahrt). Bauwerke der Epochen stehen in
+  `render/tileart.js` (`STONE`, `ANTI`, `SEA`); ihre Namen dürfen nicht mit Lumeras kollidieren.
 
 ## Spielstand
 

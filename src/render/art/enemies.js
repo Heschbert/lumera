@@ -22,6 +22,10 @@ export const SLIME_SWAPS = {
   ruin: { g: '#c0a080', G: '#8a6a4a', d: '#4a3a2a', l: '#f0dcc0' },
   stone: { g: '#9a8a5a', G: '#6a5a3a', d: '#3a3020', l: '#d0c090' },
   mammoth: { g: '#9a8a5a', G: '#6a5a3a', d: '#3a3020', l: '#d0c090' },
+  anti: { g: '#a0b050', G: '#6a7a30', d: '#3a4418', l: '#d8e090' },
+  labyr: { g: '#a0b050', G: '#6a7a30', d: '#3a4418', l: '#d8e090' },
+  sea: { g: '#40c0b0', G: '#208a80', d: '#104a48', l: '#a0f0e0' },
+  nebel: { g: '#40c0b0', G: '#208a80', d: '#104a48', l: '#a0f0e0' },
 };
 
 const SLIME = [
@@ -190,6 +194,7 @@ export const ARCHER_SWAPS = {
   sky: { c: '#c0a0e0', C: '#7a5aa0', l: '#e8d8ff' },
   bog: { c: '#4a6a3a', C: '#2a4020', l: '#7a9a60' },
   ruin: { c: '#8a5a3a', C: '#5a3a20', l: '#b88a60' },
+  sea: { c: '#b83a3a', C: '#7a2020', l: '#f0f0f0' },
 };
 
 const WISP_PAL = { w: '#e8fff8', c: '#7fe0d0', C: '#2a9a90', e: '#1a1224', g: '#bffff0' };
@@ -380,6 +385,37 @@ const BOAR_B = [
   '.hh.....hh....hh..',
 ];
 
+// Seefahrt: Strandkrabbe
+const CRAB_PAL = {
+  c: '#e0503a',
+  C: '#a02a1a',
+  l: '#ff9a7a',
+  e: '#1a1010',
+  w: '#ffffff',
+};
+const CRAB = [
+  '.CC........CC.',
+  'CllC......CllC',
+  'CccC.w..w.CccC',
+  '.CC..e..e..CC.',
+  '..CCcccccccC..',
+  '.CccllllllccC.',
+  '.CcccccccccccC',
+  '..C.C.CC.C.C..',
+  '.C..C....C..C.',
+];
+const CRAB_B = [
+  '.CC........CC.',
+  'CllC......CllC',
+  'CccC.w..w.CccC',
+  '.CC..e..e..CC.',
+  '..CCcccccccC..',
+  '.CccllllllccC.',
+  '.CcccccccccccC',
+  '.C.C..CC..C.C.',
+  'C..C......C..C',
+];
+
 export function defineEnemies() {
   defineSprite('wisp_0', WISP, WISP_PAL);
   defineSprite('wisp_1', WISP_B, WISP_PAL);
@@ -411,4 +447,6 @@ export function defineEnemies() {
   defineSprite('saber_1', SABER_B, SABER_PAL, { ay: 10 });
   defineSprite('boar_0', BOAR, BOAR_PAL, { ay: 10 });
   defineSprite('boar_1', BOAR_B, BOAR_PAL, { ay: 10 });
+  defineSprite('crab_0', CRAB, CRAB_PAL, { ay: 8 });
+  defineSprite('crab_1', CRAB_B, CRAB_PAL, { ay: 8 });
 }

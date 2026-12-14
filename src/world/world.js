@@ -71,6 +71,15 @@ export const PAL = {
     dark: 0.28,
     name: 'Labyrinth',
   },
+  nebel: {
+    f1: '#5a7a80',
+    f2: '#54727a',
+    w: '#22343c',
+    wt: '#8ab0b8',
+    ac: '#7fe0d0',
+    dark: 0.45,
+    name: 'Nebelgrotte',
+  },
   frost: {
     f1: '#a8c8dc',
     f2: '#9fc0d6',

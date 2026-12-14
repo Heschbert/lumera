@@ -7,13 +7,15 @@
  */
 import { genOver } from './overworld.js';
 import { ANTI_GATE, genAnti } from './antike.js';
+import { SEA_GATE, genSea } from './sea.js';
 import { STONE_GATE, genStone } from './stone.js';
-import { G, MAR } from './tiles.js';
+import { CB, G, MAR } from './tiles.js';
 
 export const EPOCHS = {
   over: { name: 'Mittelalter', place: 'Lumera', gen: genOver },
   stone: { name: 'Steinzeit', place: 'Ur-Lumera', gen: genStone },
   anti: { name: 'Antike', place: 'Lumeria', gen: genAnti },
+  sea: { name: 'Seefahrt', place: 'Lumenhafen', gen: genSea },
 };
 
 /** Schlüssel-Präfix für erkundete Kartenfelder einer Oberwelt (`S.visited`). */
@@ -24,6 +26,7 @@ export function epochOpen(id, S) {
   if (id === 'over') return true;
   if (id === 'stone') return !!S.done.moss;
   if (id === 'anti') return !!S.flags.st_end;
+  if (id === 'sea') return !!S.flags.ant_end;
   return false;
 }
 
@@ -35,4 +38,5 @@ export function applyEpochState(w, S) {
   const open = (gate, g) => gate.forEach(([x, y]) => (w.t[y * w.w + x] = g));
   if (w.id === 'stone' && S.flags.st_fire) open(STONE_GATE, G);
   if (w.id === 'anti' && S.flags.ant_games) open(ANTI_GATE, MAR);
+  if (w.id === 'sea' && S.flags.sea_nav) open(SEA_GATE, CB);
 }

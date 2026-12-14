@@ -13,6 +13,7 @@ import {
   BEA,
   PALI,
   MAR,
+  PLK,
   BO,
   BU,
   CL,
@@ -51,6 +52,7 @@ export const PLACE = {
   sky: 'Himmelsstiege',
   mammoth: 'Mammuthöhle',
   labyr: 'Labyrinth',
+  nebel: 'Nebelgrotte',
 };
 
 export function drawHUD() {
@@ -310,6 +312,7 @@ export function buildMini() {
     [VOR]: [120, 60, 220],
     [PALI]: [140, 100, 60],
     [MAR]: [226, 220, 205],
+    [PLK]: [168, 112, 62],
   };
   for (let i = 0; i < game.over.w * game.over.h; i++) {
     const c = C[game.over.t[i]] || C[game.over.g[i]] || [100, 170, 80];

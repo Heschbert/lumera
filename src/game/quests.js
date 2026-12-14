@@ -1,5 +1,6 @@
 import { RUNES } from '../world/regions.js';
 import { JUDGE } from '../world/antike.js';
+import { CAPTAIN, HARBOR } from '../world/sea.js';
 import { FLINTS } from '../world/stone.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
@@ -242,6 +243,45 @@ export const QUESTS = [
         short: 'Zurück zu Thea',
         at: [31.8, 28.6],
         done: (S) => S.flags.ant_end,
+      },
+    ],
+  },
+  {
+    id: 'sea',
+    title: 'Das Leuchtturmfeuer (Seefahrt)',
+    ep: 'sea',
+    prev: 'anti',
+    start: (S) => S.flags.ant_end,
+    steps: [
+      {
+        text: 'Reise mit dem Zeitstrudel weiter zur Seefahrt.',
+        short: 'Durch den Zeitstrudel',
+        at: [30.5, 41.5],
+        done: (S) => S.flags.ep_sea,
+      },
+      {
+        text: 'Sprich mit Kapitänin Marena am Steg im Hafen.',
+        short: 'Zu Kapitänin Marena',
+        at: [CAPTAIN.x, CAPTAIN.y],
+        done: (S) => S.flags.sea_met,
+      },
+      {
+        text: 'Bestehe beim Hafenmeister Ottavio die Prüfung in Sternennavigation.',
+        short: 'Prüfung beim Hafenmeister',
+        at: [HARBOR.x, HARBOR.y],
+        done: (S) => S.flags.sea_nav,
+      },
+      {
+        text: 'Besiege die Tiefenkrake in der Nebelgrotte (Norden, hinter dem Schlagbaum).',
+        short: 'Krake in der Nebelgrotte',
+        at: 'nebel',
+        done: (S) => S.done.nebel,
+      },
+      {
+        text: 'Bring das Leuchtturmfeuer zu Marena.',
+        short: 'Zurück zu Marena',
+        at: [CAPTAIN.x, CAPTAIN.y],
+        done: (S) => S.flags.sea_end,
       },
     ],
   },

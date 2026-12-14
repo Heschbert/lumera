@@ -734,6 +734,76 @@ DUN.labyr = {
   ],
 };
 
+/** Epoche Seefahrt: die Nebelgrotte der Tiefenkrake (Eingang hinter dem Schlagbaum). */
+const POOLS = [
+  '.............',
+  '.~~~~...~~~~.',
+  '.~~~~...~~~~.',
+  '.............',
+  '......$......',
+  '.............',
+  '.~~~~...~~~~.',
+  '.~~~~...~~~~.',
+  '.............',
+];
+const CHANNEL = [
+  '.....~.~.....',
+  '.....~.~.....',
+  '~~~~.~.~.~~~~',
+  '.............',
+  '.............',
+  '.............',
+  '~~~~.~.~.~~~~',
+  '.....~.~.....',
+  '.....~.~.....',
+];
+DUN.nebel = {
+  gw: 3,
+  gh: 3,
+  st: '1,2',
+  pal: 'nebel',
+  item: 'Leuchtturmfeuer',
+  boss: 'kraken',
+  epoch: 'sea',
+  rooms: {
+    '1,2': { l: 'torches' },
+    '0,2': { e: ['crab', 'crab', 'pirate'], clear: 'key', shut: 1, m: POOLS },
+    '2,2': {
+      e: ['bat', 'crab'],
+      chest: 's20',
+      pz: 'plates',
+      pzChest: 'shard',
+      m: [
+        '.............',
+        '..B.......B..',
+        '.............',
+        '....._._.....',
+        '......$......',
+        '.............',
+        '...S.....S...',
+        '......%......',
+        '.............',
+      ],
+    },
+    '1,1': { e: ['pirate', 'crab', 'bat'], m: CHANNEL },
+    '0,1': { e: ['pirate', 'slime'], chest: 's30', shut: 1, m: POOLS },
+    '0,0': { e: ['bat', 'bat', 'pirate'], chest: 'key', l: 'statues' },
+    '2,1': { e: ['crab', 'crab', 'bat'], m: CHANNEL },
+    '2,0': { chest: 'hp', e: ['pirate', 'bat'], l: 'pillars' },
+    '1,0': { boss: 'kraken', l: 'empty' },
+  },
+  doors: [
+    '1,2>0,2:o',
+    '1,2>2,2:o',
+    '1,2>1,1:l',
+    '1,1>0,1:o',
+    '1,1>2,1:o',
+    '0,1>0,0:b',
+    '2,1>2,0:b',
+    '1,1>1,0:l',
+  ],
+};
+
 addWings(DUN);
 
 export function genDungeon(id) {

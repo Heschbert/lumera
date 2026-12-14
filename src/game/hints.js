@@ -29,6 +29,12 @@ const BOSS_TIPS = {
   stormwyrm:
     'Leuchtet sein Schatten auf, roll zur Seite. Danach steht er eine Weile am Boden – deine Chance.',
   warden: 'Nach dem Ausfallschritt ist der Ritter kurz offen. Weich aus und schlag dann zu.',
+  mammoth:
+    'Schatten am Boden warnen vor Felsbrocken. Rennt das Mammut gegen die Wand, ist es benommen – jetzt zuschlagen!',
+  taurox:
+    'Schnaubt der Stier, stürmt er gleich los. Weich zur Seite aus und schlag zu, wenn er steht.',
+  kraken:
+    'Die Krake schwimmt hin und her und spuckt Tinte. Bleib in Bewegung und triff sie, wenn sie dir nah kommt.',
 };
 
 let roomKey = '';

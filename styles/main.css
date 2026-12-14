@@ -203,3 +203,12 @@ textarea.devsave {
 #mini .powerbar{position:relative;width:min(300px,70vw);height:22px;border:2px solid #e0b050;border-radius:6px;margin:14px auto;background:linear-gradient(90deg,#3a4a6a,#5a6a8a)}
 #mini .sweet{position:absolute;left:77.4%;width:15.2%;top:0;bottom:0;background:linear-gradient(90deg,rgba(224,176,80,.3),#ffd060,rgba(224,176,80,.3))}
 #mini .needle{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}
+#mini .minibox.stars{border-color:#7ab8ff;box-shadow:0 0 24px rgba(122,184,255,.4);background:#0e1630}
+#mini .rose{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:6px;margin:8px auto;place-items:center}
+#mini .cpad{width:58px;height:58px;font-size:20px;border-radius:50%;border-color:#7ab8ff;background:#1a2a50;padding:0}
+#mini .cpad.on{background:#ffe070;color:#1a1a1a;border-color:#fff;box-shadow:0 0 16px #ffe070}
+#mini .cN{grid-column:2;grid-row:1}
+#mini .cW{grid-column:1;grid-row:2}
+#mini .cO{grid-column:3;grid-row:2}
+#mini .cS{grid-column:2;grid-row:3}
+#mini .cstar{grid-column:2;grid-row:2;font-size:30px;color:#ffe070;text-shadow:0 0 10px #ffe070}

@@ -39,9 +39,14 @@ function frame(title, ...body) {
   game.state = 'mini';
 }
 
-/** Leertaste/Enter löst die Hauptaktion aus, Escape schließt. */
-function keys(main) {
+/** Leertaste/Enter löst die Hauptaktion aus, Escape schließt; `other` bekommt alle übrigen Tasten. */
+function keys(main, other) {
   onKey = (e) => {
+    if (other && other(e)) {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      return;
+    }
     if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') {
       // das Spiel selbst soll diese Taste nicht auch noch sehen (z. B. Menü öffnen)
       e.stopImmediatePropagation();
@@ -455,8 +460,116 @@ function disc(onWin) {
   keys(main);
 }
 
-/** Öffnet ein Minispiel: 'slots', 'cards', 'dance', 'fire' oder 'disc' (mit Rückruf bei Erfolg). */
+/**
+ * Sternennavigation (Seefahrt): Die Kompassnadel zeigt eine Folge von
+ * Himmelsrichtungen. Lio wiederholt sie – drei Runden, jede länger.
+ */
+function stars(onWin) {
+  const DIRS = ['N', 'O', 'S', 'W'],
+    NAMES = { N: 'Nord', O: 'Ost', S: 'Süd', W: 'West' },
+    PITCH = { N: 660, O: 550, S: 440, W: 495 },
+    LENS = [3, 4, 5];
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    'Merk dir den Kurs, den die Sterne zeigen, und steuere ihn nach.',
+  );
+  const info = el('p', { class: 'minisparks' }, '');
+  const btn = el('button', { class: 'minimain' }, 'Los!');
+  const pads = {};
+  for (const d of DIRS) pads[d] = el('button', { class: 'cpad c' + d }, d);
+  const rose = el(
+    'div',
+    { class: 'rose' },
+    pads.N,
+    pads.W,
+    el('div', { class: 'cstar' }, '✦'),
+    pads.O,
+    pads.S,
+  );
+  let seq = [],
+    pos = 0,
+    round = 0,
+    state = 'ready';
+  const timers = [];
+  const later = (f, ms) => timers.push(setTimeout(() => box && f(), ms));
+  const flash = (d, ms = 380) => {
+    pads[d].classList.add('on');
+    tone(PITCH[d], ms / 1000, 'triangle', 0.05);
+    later(() => pads[d].classList.remove('on'), ms);
+  };
+  const play = () => {
+    state = 'show';
+    pos = 0;
+    info.textContent = `Runde ${round + 1} von ${LENS.length}`;
+    msg.textContent = 'Beobachte die Sterne …';
+    seq.forEach((d, i) => later(() => flash(d), 600 + i * 620));
+    later(
+      () => {
+        state = 'input';
+        msg.textContent = 'Jetzt du! Steuere den Kurs.';
+      },
+      600 + seq.length * 620,
+    );
+  };
+  const start = () => {
+    round = 0;
+    seq = Array.from({ length: LENS[0] }, () => DIRS[Math.floor(Math.random() * 4)]);
+    btn.textContent = 'Nochmal zeigen';
+    play();
+  };
+  const press = (d) => {
+    if (state !== 'input') return;
+    flash(d, 220);
+    if (d !== seq[pos]) {
+      state = 'lost';
+      msg.textContent = `Falscher Kurs! Richtig wäre ${NAMES[seq[pos]]} gewesen. Das Schiff läuft auf eine Sandbank.`;
+      btn.textContent = 'Neu beginnen';
+      tone(160, 0.4, 'sawtooth', 0.04);
+      return;
+    }
+    pos++;
+    if (pos < seq.length) return;
+    round++;
+    if (round >= LENS.length) {
+      state = 'won';
+      msg.textContent = 'Kurs gehalten! Du kannst nach den Sternen navigieren.';
+      btn.textContent = 'Weiter';
+      [0, 4, 7, 12].forEach((n, i) =>
+        tone(392 * 2 ** (n / 12), 0.18, 'triangle', 0.05, 0, i * 0.09),
+      );
+      later(() => state === 'won' && main(), 1600);
+      return;
+    }
+    state = 'show';
+    msg.textContent = 'Gut gesteuert! Der Kurs wird länger …';
+    while (seq.length < LENS[round]) seq.push(DIRS[Math.floor(Math.random() * 4)]);
+    later(play, 700);
+  };
+  const main = () => {
+    if (state === 'won') {
+      timers.forEach(clearTimeout);
+      close();
+      onWin();
+      return;
+    }
+    if (state === 'ready' || state === 'lost') return start();
+    if (state === 'input') play();
+  };
+  for (const d of DIRS) pads[d].addEventListener('click', () => press(d));
+  btn.addEventListener('click', main);
+  frame('Sternennavigation', rose, msg, info, btn);
+  box.firstChild.classList.add('stars');
+  const ARROWS = { ArrowUp: 'N', ArrowRight: 'O', ArrowDown: 'S', ArrowLeft: 'W' };
+  keys(main, (e) => {
+    if (!ARROWS[e.code]) return false;
+    press(ARROWS[e.code]);
+    return true;
+  });
+}
+
+/** Öffnet ein Minispiel: 'slots', 'cards', 'dance', 'fire', 'disc' oder 'stars' (mit Rückruf bei Erfolg). */
 export function openMinigame(k, onWin) {
   if (box) return;
-  ({ slots, cards, dance, fire, disc })[k](onWin);
+  ({ slots, cards, dance, fire, disc, stars })[k](onWin);
 }

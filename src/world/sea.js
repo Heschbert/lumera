@@ -1,0 +1,213 @@
+/**
+ * Epoche 3: die Seefahrt. Die Hafenstadt Lumenhafen (60 × 46 Kacheln): im
+ * Osten das Meer mit Steg, Galeone und Leuchtturm, in der Mitte der Marktplatz
+ * mit Kontor und Erfinderwerkstatt, im Westen ein Piratenwald. Hinter dem
+ * Schlagbaum im Norden liegt die Nebelgrotte der Tiefenkrake.
+ */
+import { rng } from '../core/rng.js';
+import { BO, BU, CB, DG, EN, FL, G, LM, PALI, PLK, RO, SA, SG, TR, VOR, WA } from './tiles.js';
+import { mkWorld } from './world.js';
+
+export const SEA_W = 60;
+export const SEA_H = 46;
+/** Der Schlagbaum im Pass (öffnet sich mit dem Seepatent). */
+export const SEA_GATE = [
+  [29, 16],
+  [30, 16],
+  [31, 16],
+];
+/** Sicherer Bereich: die Hafenstadt. */
+export const SEA_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
+/** Wo der Hafenmeister steht (für Aufgabe und Pfeil). */
+export const HARBOR = { x: 39.5, y: 31.6 };
+/** Wo die Kapitänin steht. */
+export const CAPTAIN = { x: 46.5, y: 30.6 };
+
+export function genSea() {
+  const W = SEA_W,
+    H = SEA_H,
+    w = mkWorld('sea', W, H, G),
+    R = rng(1492);
+  const I = (x, y) => y * W + x,
+    ok = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  const set = (x, y, t) => ok(x, y) && (w.t[I(x, y)] = t);
+  const gnd = (x, y, g) => {
+    if (!ok(x, y)) return;
+    w.g[I(x, y)] = g;
+    w.t[I(x, y)] = g;
+  };
+  const rect = (a, b, c, d, f) => {
+    for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) if (ok(x, y)) f(x, y);
+  };
+  const lm = (k, x, y, ww = 1, hh = 1) => {
+    rect(x, y, x + ww - 1, y + hh - 1, (a, b) => set(a, b, LM));
+    w.lm.push({ k, x, y });
+  };
+
+  // Grundboden
+  rect(0, 0, W - 1, H - 1, (x, y) => {
+    const n = Math.sin(x * 0.29) + Math.cos(y * 0.33) + Math.sin((x - y) * 0.12);
+    if (n > 1.3) gnd(x, y, FL);
+  });
+  // Westen: Piratenwald
+  rect(2, 19, 15, H - 3, (x, y) => {
+    gnd(x, y, DG);
+    if (R() < 0.45) set(x, y, TR);
+  });
+  // Norden: Nebelküste mit Felsen und Bäumen
+  rect(2, 2, 46, 13, (x, y) => {
+    if (R() < 0.07) set(x, y, RO);
+    else if (R() < 0.08) set(x, y, TR);
+  });
+  // Klippen mit Pass und Schlagbaum
+  rect(2, 14, 46, 18, (x, y) => {
+    if (x >= 29 && x <= 31) return;
+    set(x, y, RO);
+  });
+  rect(29, 13, 31, 19, (x, y) => gnd(x, y, CB));
+  SEA_GATE.forEach(([x, y]) => set(x, y, PALI));
+  // Ränder
+  rect(0, 0, W - 1, H - 1, (x, y) => {
+    if (x < 2 || y < 2 || y >= H - 2) set(x, y, R() < 0.3 ? TR : RO);
+  });
+  // Osten: Strand und offenes Meer
+  const coast = (y) => 47 + Math.round(Math.sin(y * 0.35) * 1.2);
+  rect(40, 0, W - 1, H - 1, (x, y) => {
+    const c = coast(y);
+    if (x >= c) gnd(x, y, WA);
+    else if (x >= c - 3) gnd(x, y, SA);
+  });
+  // die Klippen reichen bis ins Meer (kein Weg am Strand vorbei)
+  rect(40, 14, W - 1, 18, (x, y) => set(x, y, RO));
+
+  // ---------- Hafenstadt Lumenhafen ----------
+  rect(17, 20, 44, 43, (x, y) => {
+    const t = w.t[I(x, y)];
+    if (t === TR || t === RO) gnd(x, y, G);
+  });
+  rect(24, 29, 36, 36, (x, y) => gnd(x, y, CB)); // Marktplatz
+  rect(29, 19, 31, 28, (x, y) => gnd(x, y, CB)); // nach Norden
+  rect(29, 37, 31, 42, (x, y) => gnd(x, y, CB)); // zum Zeitstrudel
+  rect(10, 33, 23, 33, (x, y) => gnd(x, y, CB)); // in den Wald
+  rect(37, 30, 43, 31, (x, y) => gnd(x, y, CB)); // zum Hafen
+  // Steg ins Meer und Galeone
+  rect(42, 29, 55, 30, (x, y) => gnd(x, y, PLK));
+  rect(45, 36, 51, 36, (x, y) => gnd(x, y, PLK));
+  lm('galleon', 48, 24, 7, 4);
+  // Gebäude
+  lm('kontor', 32, 23, 5, 4);
+  lm('workshop', 23, 23, 4, 3);
+  for (const [x, y] of [
+    [19, 28],
+    [19, 37],
+    [38, 37],
+    [19, 22],
+  ])
+    lm('rhouse', x, y, 3, 3);
+  lm('fountain', 29, 32, 2, 2);
+  lm('stall', 25, 30, 2, 2);
+  lm('stall', 34, 30, 2, 2);
+  for (const [x, y] of [
+    [24, 29],
+    [36, 29],
+    [24, 36],
+    [36, 36],
+  ])
+    lm('lamp', x, y);
+  for (const [x, y] of [
+    [41, 27],
+    [42, 32],
+    [27, 36],
+  ])
+    lm('cargo', x, y);
+  lm('cannon', 43, 27);
+  // Leuchtturm auf Felsen am Hafen
+  rect(40, 19, 44, 23, (x, y) => {
+    if (w.t[I(x, y)] !== WA) set(x, y, RO);
+  });
+  lm('farol', 41, 20, 2, 2);
+  [
+    [22, 31],
+    [38, 33],
+    [22, 42],
+    [37, 42],
+  ].forEach(([x, y]) => gnd(x, y, FL));
+  // Zeitstrudel im Süden
+  gnd(30, 41, VOR);
+  w.g[I(30, 41)] = CB;
+
+  // ---------- Geheimnisse ----------
+  // Felsnische im Wald, Eingang mit Felsbrocken (Bomben)
+  rect(11, 38, 15, 42, (x, y) => set(x, y, RO));
+  rect(12, 39, 14, 41, (x, y) => gnd(x, y, DG));
+  set(13, 38, BO);
+  rect(12, 37, 14, 37, (x, y) => gnd(x, y, DG));
+  rect(13, 34, 13, 36, (x, y) => gnd(x, y, PLK));
+  // Lichtung im Wald, von Büschen umringt (Schwert)
+  rect(5, 25, 9, 29, (x, y) => gnd(x, y, G));
+  rect(4, 24, 10, 30, (x, y) => {
+    if (x === 4 || x === 10 || y === 24 || y === 30) set(x, y, BU);
+  });
+
+  // ---------- Norden: Nebelgrotte ----------
+  rect(23, 2, 37, 12, (x, y) => {
+    const t = w.t[I(x, y)];
+    if (t === TR || t === RO) gnd(x, y, G);
+  });
+  lm('seacave', 27, 3, 7, 4);
+  set(30, 6, EN);
+  rect(30, 7, 30, 12, (x, y) => gnd(x, y, PLK));
+  rect(42, 4, 44, 6, (x, y) => gnd(x, y, G));
+
+  // ---------- Bewohner, Truhen, Schilder ----------
+  w.ent = [{ x: 30, y: 6, d: 'nebel' }];
+  w.chests = [
+    { id: 'se:hp', x: 13.5, y: 40.5, it: 'hp' },
+    { id: 'se:s', x: 7.5, y: 27.5, it: 's30' },
+    { id: 'se:o', x: 43.5, y: 5.5, it: 'ore' },
+  ];
+  w.npcs = [
+    { id: 'marena', x: CAPTAIN.x, y: CAPTAIN.y, name: 'Marena', col: '#2a4a8a', hair: '#8a3a1a' },
+    { id: 'ottavio', x: HARBOR.x, y: HARBOR.y, name: 'Ottavio', col: '#5a3a2a', hair: '#c9c3b5' },
+    { id: 'leona', x: 24.5, y: 27.2, name: 'Leona', col: '#6a4a8a', hair: '#e0b050' },
+    { id: 'sabia', x: 25.5, y: 32.2, name: 'Sabia', col: '#c07a2a', hair: '#3a2210' },
+    { id: 'liana', x: 34.5, y: 32.2, name: 'Liana', col: '#3a8a6a', hair: '#e0b050' },
+    { id: 'brannelli', x: 34.5, y: 27.6, name: 'Brannelli', col: '#4a4a5a', hair: '#2a1a10' },
+    { id: 'grumo', x: 43.5, y: 34.5, name: 'Grumo', col: '#e8e8f0', hair: '#7a6a5a' },
+    { id: 'pimo', x: 28.5, y: 35.2, name: 'Pimo', col: '#c84a3a', hair: '#6b3d1c', kid: 1 },
+    { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
+  ];
+  const sign = (x, y, txt) => {
+    set(x, y, SG);
+    w.signs.push({ x, y, txt });
+  };
+  sign(28, 20, 'Hafenamt|SCHLAGBAUM. Durchgang zur Nebelküste nur mit Seepatent!');
+  sign(37, 29, 'Hafenamt|ZUM HAFEN → Heute ankernd: die „Morgenstern“, Kapitänin Marena.');
+  sign(
+    16,
+    32,
+    'Warnung|Im Wald treiben sich Piraten herum. Wertsachen bitte nicht spazieren tragen.',
+  );
+  sign(32, 40, 'Stadtrat|Lumenhafen – Tor zur Welt. Die Welt ist übrigens rund, sagt Liana.');
+  w.spawns = [
+    ['pirate', 8, 21],
+    ['pirate', 12, 35],
+    ['pirate', 6, 41],
+    ['crab', 45, 8],
+    ['crab', 45, 39],
+    ['crab', 44, 42],
+    ['crab', 46, 12],
+    ['slime', 10, 28],
+    ['bat', 21, 8],
+    ['bat', 40, 9],
+    ['pirate', 15, 8],
+    ['pirate', 38, 6],
+  ];
+  w.ow = true;
+  w.safe = SEA_SAFE;
+  w.start = { x: 30.5, y: 41.5 };
+  w.home = { x: 30.5, y: 38.5 };
+  w.vortex = { x: 30, y: 41 };
+  w.song = 'sea';
+  return w;
+}

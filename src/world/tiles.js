@@ -82,6 +82,7 @@ export const CB = 58; // Kopfsteinpflaster (Boden)
 export const VOR = 59; // Zeitstrudel (begehbar, bringt in eine andere Epoche)
 export const PALI = 60; // Palisade (Holzpfähle, öffnet sich durch die Geschichte)
 export const MAR = 61; // Marmorpflaster (Boden, Antike)
+export const PLK = 62; // Holzplanken (Boden, Steg im Hafen)
 
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore

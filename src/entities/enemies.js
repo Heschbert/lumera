@@ -40,6 +40,10 @@ export const ED = {
   // Antike
   boar: { hp: 3, sp: 46, dmg: 1, r: 6, ai: 'scorp' },
   taurox: { hp: 18, sp: 40, dmg: 2, r: 12, boss: 1, ai: 'warden', name: 'Stierkoloss Taurox' },
+  // Seefahrt
+  crab: { hp: 2, sp: 30, dmg: 1, r: 6, ai: 'slime' },
+  pirate: { hp: 3, sp: 34, dmg: 1, r: 6, ai: 'archer', reg: 'sea' },
+  kraken: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Tiefenkrake Ozra' },
 };
 
 /** Lebenskraft der Bosse je Schwierigkeit (Entspannt: weniger). */
@@ -393,7 +397,7 @@ function updEnemyInner(e, dt) {
               k: 'orb',
               life: 3,
               dmg: 1,
-              col: '#7fe0ff',
+              col: e.t === 'kraken' ? '#a050c0' : '#7fe0ff',
             });
           }
         } else {
@@ -406,7 +410,7 @@ function updEnemyInner(e, dt) {
             k: 'orb',
             life: 3,
             dmg: 1,
-            col: '#7fe0ff',
+            col: e.t === 'kraken' ? '#a050c0' : '#7fe0ff',
           });
         }
         sfx.bow();

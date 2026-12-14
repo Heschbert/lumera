@@ -291,6 +291,40 @@ const TAUROX_B = [
   '....kkkkk.......kkkkk.........',
 ];
 
+// Seefahrt: Tiefenkrake Ozra (Kopf und Mantel, die Arme zeichnet actors.js)
+const KRAKEN_PAL = {
+  p: '#b04a7a',
+  P: '#6a2a4a',
+  l: '#e080a8',
+  e: '#ffe040',
+  k: '#1a0a10',
+  s: '#f0b0c8',
+};
+const KRAKEN = [
+  '..........PPPPPPPP..........',
+  '........PPPppppppPPP........',
+  '......PPllllppppppppPP......',
+  '.....PPllllllppppppppPP.....',
+  '....PPllllllllppppppppPP....',
+  '....PpllllllllpppppppppP....',
+  '...PppllllllllppppppppppP...',
+  '...PpppllllllpppppppppppP...',
+  '...PppPppppppppppppppPppP...',
+  '..PPppPPPppppppppppPPPppPP..',
+  '...PpppekePpppppPekeppppP...',
+  '...PpppekepppppppekeppppP...',
+  '...PpppekepppppppekeppppP...',
+  '....PppppppppppppppppppP....',
+  '....PPppppppPPPPppppppPP....',
+  '.....PPppppppPPppppppPP.....',
+  '......PPppppppppppppPP......',
+  '........PPPppppppPPP........',
+  '....pps.psp.spp.pps.psp.....',
+  '....ps..sp..pps..sp..pp.....',
+  '...psp.spp..psp..pps.psp....',
+  '...sp..pp...spp...sp..pp....',
+];
+
 export function defineBosses() {
   defineSprite('golem_0', GOLEM, GOLEM_PAL);
   defineSprite('golem_1', GOLEM_B, GOLEM_PAL);
@@ -303,6 +337,7 @@ export function defineBosses() {
   defineSprite('mammoth_1', MAMMOTH_B, MAMMOTH_PAL, { ay: 20 });
   defineSprite('taurox_0', TAUROX, TAUROX_PAL, { ay: 24 });
   defineSprite('taurox_1', TAUROX_B, TAUROX_PAL, { ay: 24 });
+  defineSprite('kraken', KRAKEN, KRAKEN_PAL, { ay: 18 });
 }
 
 /** Farbvarianten der Bosse aus Kapitel 2 (gleiche Formen, neue Farben). */

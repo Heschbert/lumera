@@ -12,6 +12,7 @@ import {
   CB,
   PALI,
   MAR,
+  PLK,
   CL,
   CR,
   CRY,
@@ -168,6 +169,7 @@ export function drawGround(w, g, gid, x, y) {
     [MU]: ['#5d6b3c', '#566436'],
     [CB]: ['#8a8478', '#857f73'],
     [MAR]: ['#e8e2d4', '#e2dccd'],
+    [PLK]: ['#a8703e', '#a06a3a'],
   }[gid] || ['#5ccf4c', '#55c646'];
   const m = (Math.sin(x * 0.3) + Math.cos(y * 0.27)) * 0.5;
   shade(g, px, py, TS, TS, h < 0.5 ? base[0] : base[1]);
@@ -216,6 +218,16 @@ export function drawGround(w, g, gid, x, y) {
         g.fill();
       }
     }
+  }
+  if (gid === PLK) {
+    // Holzplanken mit Fugen und Nägeln
+    g.fillStyle = 'rgba(60,34,16,.45)';
+    for (let k = 1; k < 4; k++) g.fillRect(px, py + k * 4, TS, 0.8);
+    g.fillStyle = 'rgba(255,220,170,.18)';
+    for (let k = 0; k < 4; k++) g.fillRect(px, py + k * 4 + 1, TS, 0.7);
+    g.fillStyle = '#4a3020';
+    const o = (y % 2) * 8;
+    for (let k = 0; k < 4; k++) g.fillRect(px + ((o + 3) % 16), py + k * 4 + 1.6, 1, 1);
   }
   if (gid === MAR) {
     // Marmorplatten: große helle Platten mit feinen Fugen und Adern
@@ -354,6 +366,20 @@ export function drawObj(w, g, t, x, y) {
   };
   switch (t) {
     case PALI: {
+      if (w.id === 'sea') {
+        // Schlagbaum: rot-weiß gestreifter Balken auf zwei Pfosten
+        sh();
+        g.fillStyle = '#5a3a22';
+        g.fillRect(px + 1, py - 2, 3, 16);
+        g.fillRect(px + 12, py - 2, 3, 16);
+        for (let k = 0; k < 4; k++) {
+          g.fillStyle = (k + x) % 2 ? '#f4f1e8' : '#c83a2a';
+          g.fillRect(px + k * 4, py + 2, 4, 4);
+        }
+        g.fillStyle = 'rgba(0,0,0,.25)';
+        g.fillRect(px, py + 6, 16, 1);
+        break;
+      }
       if (w.id === 'anti') {
         // Bronzetor: dünne Gitterstäbe vor dunklem Durchgang, Querbänder, Emblem
         sh();
@@ -1153,6 +1179,7 @@ export function drawLandmark(g, l) {
   if (VILLAGE[l.k]) VILLAGE[l.k](g, l.x * TS, l.y * TS);
   if (STONE[l.k]) STONE[l.k](g, l.x * TS, l.y * TS);
   if (ANTI[l.k]) ANTI[l.k](g, l.x * TS, l.y * TS);
+  if (SEA[l.k]) SEA[l.k](g, l.x * TS, l.y * TS);
   if (l.k.startsWith('in_') && INTERIOR[l.k.slice(3)])
     INTERIOR[l.k.slice(3)](g, l.x * TS, l.y * TS, l.pw * TS, l.ph * TS);
   if (l.w) drawHall(g, l);
@@ -2223,6 +2250,344 @@ const ANTI = {
       g.fillStyle = '#ffb040';
       g.beginPath();
       g.ellipse(fx + 0.5, py + 27, 2.6, 4, 0, 0, 7);
+      g.fill();
+    }
+  },
+};
+
+/** Bauwerke der Seefahrt (Hafenstadt Lumenhafen und Nebelgrotte). */
+const SEA = {
+  /** Galeone vor Anker (7×4, liegt im Wasser). */
+  galleon(g, px, py) {
+    const W = 7 * TS,
+      H = 4 * TS;
+    // Wasserlinie
+    g.fillStyle = 'rgba(255,255,255,.35)';
+    g.beginPath();
+    g.ellipse(px + W / 2, py + H - 6, W / 2 + 2, 5, 0, 0, 7);
+    g.fill();
+    // Rumpf
+    g.fillStyle = '#5a3418';
+    g.beginPath();
+    g.moveTo(px - 4, py + 26);
+    g.lineTo(px + W + 6, py + 22);
+    g.lineTo(px + W - 8, py + H - 6);
+    g.lineTo(px + 8, py + H - 6);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#7a4a24';
+    g.fillRect(px + 4, py + 30, W - 10, 3);
+    g.fillStyle = '#e0b050';
+    g.fillRect(px + 2, py + 26, W, 1.5);
+    // Kanonenluken
+    g.fillStyle = '#1a1008';
+    for (let k = 0; k < 6; k++) g.fillRect(px + 12 + k * 14, py + 36, 4, 3);
+    // Heckaufbau
+    g.fillStyle = '#6a3e1c';
+    g.fillRect(px - 2, py + 14, 22, 13);
+    g.fillStyle = '#ffd77a';
+    g.fillRect(px + 2, py + 17, 3, 3);
+    g.fillRect(px + 8, py + 17, 3, 3);
+    g.fillRect(px + 14, py + 17, 3, 3);
+    // Masten und Segel
+    for (const [mx, h] of [
+      [40, 52],
+      [76, 44],
+    ]) {
+      g.fillStyle = '#4a2e18';
+      g.fillRect(px + mx, py + 26 - h, 2.5, h);
+      g.fillStyle = '#f6f1e2';
+      g.beginPath();
+      g.moveTo(px + mx - 14, py + 30 - h);
+      g.quadraticCurveTo(px + mx + 1, py + 26 - h + 4, px + mx + 16, py + 30 - h);
+      g.lineTo(px + mx + 14, py + 10 - h / 3);
+      g.quadraticCurveTo(px + mx + 1, py + 16 - h / 3, px + mx - 12, py + 10 - h / 3);
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(0,0,0,.08)';
+      g.fillRect(px + mx + 4, py + 30 - h, 10, h / 2);
+      g.fillStyle = '#c83a2a';
+      g.fillRect(px + mx - 12, py + 18 - h / 1.6, 26, 3);
+    }
+    // Wimpel
+    g.fillStyle = '#c83a2a';
+    g.beginPath();
+    g.moveTo(px + 42, py - 26);
+    g.lineTo(px + 54, py - 23);
+    g.lineTo(px + 42, py - 20);
+    g.fill();
+    // Bugspriet
+    g.strokeStyle = '#4a2e18';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(px + W - 2, py + 22);
+    g.lineTo(px + W + 18, py + 10);
+    g.stroke();
+  },
+  /** Kontor (Handelshaus) mit Giebeln und Wappen (5×4). */
+  kontor(g, px, py) {
+    const W = 5 * TS,
+      H = 4 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#d8b878';
+    g.fillRect(px, py + 10, W, H - 10);
+    g.fillStyle = '#c8a868';
+    g.fillRect(px, py + H - 6, W, 6);
+    // Treppengiebel
+    g.fillStyle = '#b8483a';
+    for (let k = 0; k < 4; k++) g.fillRect(px + k * 6, py + 10 - k * 5, W - k * 12, 5);
+    g.fillStyle = '#d8b878';
+    g.fillRect(px + 30, py - 8, 20, 6);
+    // Fenster in zwei Reihen
+    g.fillStyle = '#2a3a5a';
+    for (let r = 0; r < 2; r++)
+      for (let c = 0; c < 4; c++) {
+        if (r === 1 && (c === 1 || c === 2)) continue;
+        g.fillRect(px + 7 + c * 18, py + 16 + r * 18, 8, 10);
+        g.fillStyle = '#f4f1e8';
+        g.fillRect(px + 7 + c * 18, py + 20 + r * 18, 8, 1);
+        g.fillStyle = '#2a3a5a';
+      }
+    // Tor und Wappen
+    g.fillStyle = '#4a2a14';
+    g.beginPath();
+    g.roundRect(px + W / 2 - 9, py + H - 22, 18, 22, [9, 9, 0, 0]);
+    g.fill();
+    g.fillStyle = '#e0b050';
+    g.beginPath();
+    g.arc(px + W / 2, py + 6, 5, 0, 7);
+    g.fill();
+    g.fillStyle = '#2a4a8a';
+    g.fillRect(px + W / 2 - 1, py + 2, 2, 8);
+  },
+  /** Erfinderwerkstatt mit Windrad und Zahnrad (4×3). */
+  workshop(g, px, py) {
+    const W = 4 * TS,
+      H = 3 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#8a6a4a';
+    g.fillRect(px + 2, py + 12, W - 4, H - 12);
+    g.fillStyle = '#6a4a2a';
+    for (let k = 0; k < 6; k++) g.fillRect(px + 2 + k * 11, py + 12, 1.2, H - 12);
+    g.fillStyle = '#4a5a6a';
+    g.beginPath();
+    g.moveTo(px - 2, py + 14);
+    g.lineTo(px + W / 2, py);
+    g.lineTo(px + W + 2, py + 14);
+    g.closePath();
+    g.fill();
+    // großes Zahnrad an der Wand
+    const gx = px + 14,
+      gy = py + 28;
+    g.fillStyle = '#c8a040';
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      g.fillRect(gx + Math.cos(a) * 7 - 1.5, gy + Math.sin(a) * 7 - 1.5, 3, 3);
+    }
+    g.beginPath();
+    g.arc(gx, gy, 6, 0, 7);
+    g.fill();
+    g.fillStyle = '#6a4a2a';
+    g.beginPath();
+    g.arc(gx, gy, 2, 0, 7);
+    g.fill();
+    // Tür und Fenster mit Bauplan
+    g.fillStyle = '#3a2414';
+    g.fillRect(px + W - 22, py + H - 18, 11, 18);
+    g.fillStyle = '#e8e0c8';
+    g.fillRect(px + 28, py + 18, 8, 7);
+    g.strokeStyle = '#3a6aaa';
+    g.lineWidth = 0.6;
+    g.strokeRect(px + 29, py + 19, 6, 5);
+    // Windrad auf dem Dach
+    g.fillStyle = '#4a2e18';
+    g.fillRect(px + W - 12, py - 14, 2, 16);
+    g.fillStyle = '#f4f1e8';
+    for (const [dx, dy] of [
+      [-8, -1],
+      [2, -1],
+      [-1, -9],
+      [-1, 1],
+    ])
+      g.fillRect(px + W - 11 + dx, py - 15 + dy, dx ? 7 : 2, dx ? 2 : 7);
+  },
+  /** Bürgerhaus der Renaissance: schmal, bunt, mit Erker (3×3). */
+  rhouse(g, px, py) {
+    const W = 3 * TS,
+      H = 3 * TS;
+    const cols = ['#e8c070', '#d88a6a', '#9ac0d8', '#b8d890'];
+    const c = cols[Math.floor((px + py) / 16) % 4];
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = c;
+    g.fillRect(px + 2, py + 6, W - 4, H - 6);
+    g.fillStyle = 'rgba(0,0,0,.12)';
+    g.fillRect(px + 2, py + H - 5, W - 4, 5);
+    // Giebel
+    g.fillStyle = '#8a3a2a';
+    g.beginPath();
+    g.moveTo(px, py + 8);
+    g.lineTo(px + W / 2, py - 10);
+    g.lineTo(px + W, py + 8);
+    g.closePath();
+    g.fill();
+    g.fillStyle = c;
+    g.beginPath();
+    g.arc(px + W / 2, py + 2, 3, 0, 7);
+    g.fill();
+    // Fenster mit Läden
+    for (const [wx, wy] of [
+      [8, 14],
+      [W - 16, 14],
+      [8, 28],
+    ]) {
+      g.fillStyle = '#2a3a5a';
+      g.fillRect(px + wx, py + wy, 7, 8);
+      g.fillStyle = '#3a7a4a';
+      g.fillRect(px + wx - 2, py + wy, 2, 8);
+      g.fillRect(px + wx + 7, py + wy, 2, 8);
+    }
+    g.fillStyle = '#4a2a14';
+    g.fillRect(px + W - 18, py + H - 16, 10, 16);
+    g.fillStyle = '#e0b050';
+    g.fillRect(px + W - 11, py + H - 9, 1.5, 1.5);
+  },
+  /** Fracht: Kiste und Fass (1 Kachel). */
+  cargo(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 1, py + 13, 15, 3);
+    g.fillStyle = '#9a6a3a';
+    g.fillRect(px + 1, py + 2, 9, 12);
+    g.strokeStyle = '#5a3a1a';
+    g.lineWidth = 1;
+    g.strokeRect(px + 1.5, py + 2.5, 8, 11);
+    g.beginPath();
+    g.moveTo(px + 1.5, py + 2.5);
+    g.lineTo(px + 9.5, py + 13.5);
+    g.stroke();
+    g.fillStyle = '#7a4a24';
+    g.beginPath();
+    g.roundRect(px + 9, py + 5, 7, 10, 2);
+    g.fill();
+    g.fillStyle = '#3a2a1a';
+    g.fillRect(px + 9, py + 7, 7, 1);
+    g.fillRect(px + 9, py + 12, 7, 1);
+  },
+  /** Kanone auf Lafette (1 Kachel). */
+  cannon(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px, py + 13, 16, 3);
+    g.fillStyle = '#5a3a1a';
+    g.fillRect(px + 2, py + 8, 10, 5);
+    g.fillStyle = '#3a2a1a';
+    g.beginPath();
+    g.arc(px + 4, py + 13, 2.5, 0, 7);
+    g.arc(px + 10, py + 13, 2.5, 0, 7);
+    g.fill();
+    g.fillStyle = '#3a3a48';
+    g.beginPath();
+    g.roundRect(px + 1, py + 4, 15, 5, 2.5);
+    g.fill();
+    g.fillStyle = '#6a6a7a';
+    g.fillRect(px + 3, py + 5, 10, 1);
+    g.fillStyle = '#111';
+    g.beginPath();
+    g.arc(px + 15.5, py + 6.5, 1.8, 0, 7);
+    g.fill();
+  },
+  /** Leuchtturm rot-weiß, ragt hoch über die Kacheln (2×2). */
+  farol(g, px, py) {
+    const cx0 = px + TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.beginPath();
+    g.ellipse(cx0, py + 2 * TS - 2, 14, 4, 0, 0, 7);
+    g.fill();
+    for (let k = 0; k < 6; k++) {
+      const y0 = py + 2 * TS - 4 - k * 11,
+        hw = 11 - k * 0.8;
+      g.fillStyle = k % 2 ? '#f4f1e8' : '#c83a2a';
+      g.beginPath();
+      g.moveTo(cx0 - hw, y0);
+      g.lineTo(cx0 + hw, y0);
+      g.lineTo(cx0 + hw - 0.8, y0 - 11);
+      g.lineTo(cx0 - hw + 0.8, y0 - 11);
+      g.closePath();
+      g.fill();
+    }
+    const top = py + 2 * TS - 4 - 66;
+    g.fillStyle = '#2a2a3a';
+    g.fillRect(cx0 - 9, top - 2, 18, 3);
+    g.fillStyle = '#3a4a5a';
+    g.fillRect(cx0 - 6, top - 12, 12, 10);
+    g.fillStyle = 'rgba(200,230,255,.5)';
+    g.fillRect(cx0 - 4, top - 10, 8, 7);
+    g.fillStyle = '#c83a2a';
+    g.beginPath();
+    g.moveTo(cx0 - 8, top - 12);
+    g.lineTo(cx0, top - 20);
+    g.lineTo(cx0 + 8, top - 12);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#4a2a14';
+    g.beginPath();
+    g.roundRect(cx0 - 4, py + 2 * TS - 13, 8, 10, [4, 4, 0, 0]);
+    g.fill();
+  },
+  /** Eingang der Nebelgrotte: Klippe mit Höhlenmaul, Seetang und Muscheln (7×4). */
+  seacave(g, px, py) {
+    const W = 7 * TS,
+      H = 4 * TS;
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.fillRect(px + 4, py + H - 4, W - 8, 6);
+    g.fillStyle = '#4a5a68';
+    g.beginPath();
+    g.moveTo(px - 4, py + H);
+    g.lineTo(px + 4, py + 8);
+    g.lineTo(px + 26, py - 10);
+    g.lineTo(px + 58, py - 14);
+    g.lineTo(px + 90, py - 6);
+    g.lineTo(px + W + 4, py + 12);
+    g.lineTo(px + W + 6, py + H);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#6a7a88';
+    g.beginPath();
+    g.moveTo(px + 8, py + H - 4);
+    g.lineTo(px + 14, py + 12);
+    g.lineTo(px + 32, py - 4);
+    g.lineTo(px + 60, py - 8);
+    g.lineTo(px + 84, py);
+    g.lineTo(px + W - 6, py + 16);
+    g.lineTo(px + W - 4, py + H - 4);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#081018';
+    g.beginPath();
+    g.moveTo(px + 3 * TS - 8, py + H);
+    g.quadraticCurveTo(px + 3.5 * TS, py + 14, px + 4 * TS + 8, py + H);
+    g.closePath();
+    g.fill();
+    // Seetang über dem Eingang
+    g.strokeStyle = '#2a7a4a';
+    g.lineWidth = 1.6;
+    for (let k = 0; k < 7; k++) {
+      const x0 = px + 3 * TS - 4 + k * 4;
+      g.beginPath();
+      g.moveTo(x0, py + 22 + (k % 2) * 2);
+      g.quadraticCurveTo(x0 + 2, py + 28, x0, py + 32 + (k % 3) * 3);
+      g.stroke();
+    }
+    // Muscheln
+    g.fillStyle = '#f0d8c8';
+    for (const [mx, my] of [
+      [20, 40],
+      [86, 34],
+      [96, 46],
+    ]) {
+      g.beginPath();
+      g.arc(px + mx, py + my, 3, Math.PI, 0);
       g.fill();
     }
   },

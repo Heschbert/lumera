@@ -222,6 +222,18 @@ const ERA_LOOK = {
     p: '#dca07c',
     f: '#8a5a2a',
   },
+  // Seefahrt: blauer Seemannsrock, weißes Halstuch, Stulpenstiefel
+  sea: {
+    t: '#2a4a8a',
+    T: '#1a2a5a',
+    u: '#4a7ac0',
+    o: '#f4f1e8',
+    O: '#c8c0ac',
+    b: '#5a3a1a',
+    y: '#e0b050',
+    p: '#e8e0cc',
+    f: '#2a1a10',
+  },
 };
 
 export function drawItemIcon(it, s) {

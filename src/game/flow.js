@@ -149,6 +149,10 @@ function gotEpochFire(id, n) {
       'Die Ewige Flamme lodert auf! Ihr Licht dringt bis in die hintersten Gänge des Labyrinths.',
       'Archontin Thea wartet vor dem Tempel auf der Agora.',
     ],
+    nebel: [
+      'Das Feuer lodert auf und vertreibt den Nebel. Bald wird es wieder vom Leuchtturm über das Meer strahlen.',
+      'Kapitänin Marena wartet am Steg im Hafen.',
+    ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
   game.P.hold = { it: 'flame', t: 2 };
   say(
