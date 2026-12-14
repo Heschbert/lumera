@@ -6,12 +6,14 @@
  * `EPOCH_IDS` (core/save.js) und die Aufgabe in game/quests.js.
  */
 import { genOver } from './overworld.js';
+import { ANTI_GATE, genAnti } from './antike.js';
 import { STONE_GATE, genStone } from './stone.js';
-import { G } from './tiles.js';
+import { G, MAR } from './tiles.js';
 
 export const EPOCHS = {
   over: { name: 'Mittelalter', place: 'Lumera', gen: genOver },
   stone: { name: 'Steinzeit', place: 'Ur-Lumera', gen: genStone },
+  anti: { name: 'Antike', place: 'Lumeria', gen: genAnti },
 };
 
 /** Schlüssel-Präfix für erkundete Kartenfelder einer Oberwelt (`S.visited`). */
@@ -21,6 +23,7 @@ export const visKey = (w) => (w.id === 'over' ? 'o:' : 'o_' + w.id + ':');
 export function epochOpen(id, S) {
   if (id === 'over') return true;
   if (id === 'stone') return !!S.done.moss;
+  if (id === 'anti') return !!S.flags.st_end;
   return false;
 }
 
@@ -29,5 +32,7 @@ export function epochOpen(id, S) {
  * gespeichert ist (z. B. die Palisade öffnet sich, sobald das Feuer brennt).
  */
 export function applyEpochState(w, S) {
-  if (w.id === 'stone' && S.flags.st_fire) for (const [x, y] of STONE_GATE) w.t[y * w.w + x] = G;
+  const open = (gate, g) => gate.forEach(([x, y]) => (w.t[y * w.w + x] = g));
+  if (w.id === 'stone' && S.flags.st_fire) open(STONE_GATE, G);
+  if (w.id === 'anti' && S.flags.ant_games) open(ANTI_GATE, MAR);
 }

@@ -1,4 +1,5 @@
 import { RUNES } from '../world/regions.js';
+import { JUDGE } from '../world/antike.js';
 import { FLINTS } from '../world/stone.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
@@ -206,6 +207,45 @@ export const QUESTS = [
     ],
   },
   {
+    id: 'anti',
+    title: 'Die Ewige Flamme (Antike)',
+    ep: 'anti',
+    prev: 'stone',
+    start: (S) => S.flags.st_end,
+    steps: [
+      {
+        text: 'Reise mit dem Zeitstrudel weiter in die Antike.',
+        short: 'Durch den Zeitstrudel',
+        at: [30.5, 41.5],
+        done: (S) => S.flags.ep_anti,
+      },
+      {
+        text: 'Sprich mit Archontin Thea vor dem Tempel auf der Agora.',
+        short: 'Zu Archontin Thea',
+        at: [31.8, 28.6],
+        done: (S) => S.flags.ant_met,
+      },
+      {
+        text: 'Gewinne den Diskuswurf im Stadion im Osten (sprich mit Kampfrichter Nikandros).',
+        short: 'Diskuswurf im Stadion',
+        at: [JUDGE.x, JUDGE.y],
+        done: (S) => S.flags.ant_games,
+      },
+      {
+        text: 'Bezwinge den Stierkoloss im Labyrinth (Norden, hinter dem Bronzetor).',
+        short: 'Taurox im Labyrinth',
+        at: 'labyr',
+        done: (S) => S.done.labyr,
+      },
+      {
+        text: 'Bring die Ewige Flamme zu Thea.',
+        short: 'Zurück zu Thea',
+        at: [31.8, 28.6],
+        done: (S) => S.flags.ant_end,
+      },
+    ],
+  },
+  {
     id: 'kids',
     title: 'Verirrte Kinder',
     start: (S) => S.flags.kidsAsked,
@@ -295,6 +335,7 @@ export function questStatus(S) {
       title: q.title,
       main: !!q.main,
       ep: q.ep || null,
+      prev: q.prev || null,
       steps,
       current: cur,
       finished: cur < 0,
@@ -317,7 +358,10 @@ export const CHAPTERS = ['Die drei Flammen', 'Das Schattensiegel', 'Der Verlösc
  */
 export function curProgress(S, ep = 'over') {
   if (ep === 'over') return mainProgress(S);
-  const q = questStatus(S).find((x) => x.ep === ep);
+  const all = questStatus(S);
+  // Ist die Aufgabe dieser Epoche erledigt, zeigt der Pfeil schon zur nächsten.
+  let q = all.find((x) => x.ep === ep);
+  if (!q || q.finished) q = all.find((x) => x.prev === ep && !x.finished) || q;
   if (!q) return { steps: [], done: 0, total: 0, cur: null, ch: 0 };
   const cur = q.finished ? null : q.steps[q.current];
   return {

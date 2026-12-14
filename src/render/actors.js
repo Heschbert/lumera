@@ -83,6 +83,29 @@ export function drawNPC(n) {
       for (let k = -3; k <= 3; k += 2) cx.fillRect(k, -6 + Math.abs(k) * 0.3, 1, 2);
     }
   }
+  if (game.world.id === 'anti' && n.id !== 'brick') {
+    // Antike: Toga über der linken Schulter, goldene Fibel, Lorbeer für Würdenträger
+    cx.fillStyle = '#f4f1e8';
+    cx.beginPath();
+    cx.moveTo(-5, -5);
+    cx.lineTo(-1, -6);
+    cx.lineTo(5, 2);
+    cx.lineTo(5, 5);
+    cx.lineTo(1, 5);
+    cx.closePath();
+    cx.fill();
+    cx.fillStyle = 'rgba(0,0,0,.12)';
+    cx.fillRect(1, 0, 3, 1);
+    cx.fillRect(-1, -3, 3, 1);
+    cx.fillStyle = '#e0b050';
+    cx.fillRect(-4, -6, 2, 2);
+    if (n.id === 'thea' || n.id === 'sophron' || n.id === 'judge' || n.id === 'gruon') {
+      cx.fillStyle = '#4a9a3a';
+      for (let k = -5; k <= 5; k += 2) cx.fillRect(k - 0.5, -15 + Math.abs(k) * 0.35, 2, 1.6);
+      cx.fillStyle = '#7ac050';
+      for (let k = -4; k <= 4; k += 4) cx.fillRect(k, -16 + Math.abs(k) * 0.35, 1.4, 1.2);
+    }
+  }
   if (n.id === 'mavi') {
     cx.fillStyle = '#ffd24a';
     cx.beginPath();
@@ -297,6 +320,14 @@ export function drawEnemy(e) {
       break;
     }
     case 'warden': {
+      if (e.t === 'taurox') {
+        // Stierkoloss: stampft, schaut zum Helden, zittert vor dem Ansturm
+        const left = Math.cos(e.st === 'lunge' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) < 0;
+        if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 60) * 1.5), 0);
+        const walk = e.st !== 'wind' && Math.floor(a * (e.st === 'lunge' ? 12 : 5)) % 2;
+        drawSprite(walk ? 'taurox_1' : 'taurox_0', 0, 12, { flash, flip: left });
+        break;
+      }
       const moving = e.st !== 'wind';
       const spr = facingSprite('knight', faceDir, moving ? Math.floor(a * 5) : null);
       const sw = KNIGHT_SWAPS[e.reg || reg];
@@ -317,6 +348,17 @@ export function drawEnemy(e) {
           0;
         if (e.st === 'wind') cx.translate(0, 1);
         drawSprite(Math.floor(a * (e.st === 'dash' ? 14 : 5)) % 2 ? 'saber_1' : 'saber_0', 0, 6, {
+          flash,
+          flip: left,
+        });
+        break;
+      }
+      if (e.t === 'boar') {
+        const left =
+          Math.cos(e.st === 'dash' || e.st === 'wind' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) <
+          0;
+        if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 50)), 0);
+        drawSprite(Math.floor(a * (e.st === 'dash' ? 14 : 5)) % 2 ? 'boar_1' : 'boar_0', 0, 6, {
           flash,
           flip: left,
         });

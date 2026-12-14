@@ -11,6 +11,7 @@ import {
   CA,
   CB,
   PALI,
+  MAR,
   CL,
   CR,
   CRY,
@@ -166,6 +167,7 @@ export function drawGround(w, g, gid, x, y) {
     [CL]: ['#f4f1ff', '#ebe6fb'],
     [MU]: ['#5d6b3c', '#566436'],
     [CB]: ['#8a8478', '#857f73'],
+    [MAR]: ['#e8e2d4', '#e2dccd'],
   }[gid] || ['#5ccf4c', '#55c646'];
   const m = (Math.sin(x * 0.3) + Math.cos(y * 0.27)) * 0.5;
   shade(g, px, py, TS, TS, h < 0.5 ? base[0] : base[1]);
@@ -214,6 +216,19 @@ export function drawGround(w, g, gid, x, y) {
         g.fill();
       }
     }
+  }
+  if (gid === MAR) {
+    // Marmorplatten: große helle Platten mit feinen Fugen und Adern
+    g.fillStyle = 'rgba(120,110,95,.35)';
+    if ((x + y) % 2 === 0) g.fillRect(px, py, TS, 0.8);
+    g.fillRect(px + ((y % 2) * TS) / 2, py, 0.8, TS);
+    g.strokeStyle = 'rgba(150,140,160,.35)';
+    g.lineWidth = 0.6;
+    g.beginPath();
+    const a = hash(x * 3, y * 5) * 12;
+    g.moveTo(px + a, py + 2);
+    g.quadraticCurveTo(px + 8, py + 8, px + 14 - a / 2, py + 14);
+    g.stroke();
   }
   if (gid === CB) {
     // Kopfsteinpflaster: versetzte Reihen heller und dunkler Steine
@@ -339,6 +354,42 @@ export function drawObj(w, g, t, x, y) {
   };
   switch (t) {
     case PALI: {
+      if (w.id === 'anti') {
+        // Bronzetor: dünne Gitterstäbe vor dunklem Durchgang, Querbänder, Emblem
+        sh();
+        g.fillStyle = '#1e1812';
+        g.fillRect(px, py - 6, 16, 20);
+        for (let k = 0; k < 5; k++) {
+          const x0 = px + 0.5 + k * 3.4;
+          g.fillStyle = '#a87428';
+          g.fillRect(x0, py - 8, 2, 22);
+          g.fillStyle = '#f6d27a';
+          g.fillRect(x0, py - 8, 0.7, 22);
+          g.fillStyle = '#e8b850';
+          g.beginPath();
+          g.moveTo(x0 - 0.6, py - 8);
+          g.lineTo(x0 + 1, py - 12);
+          g.lineTo(x0 + 2.6, py - 8);
+          g.fill();
+        }
+        g.fillStyle = '#c8902e';
+        g.fillRect(px, py - 2, 16, 2);
+        g.fillRect(px, py + 9, 16, 2);
+        g.fillStyle = '#f6d27a';
+        g.fillRect(px, py - 2, 16, 0.6);
+        g.fillRect(px, py + 9, 16, 0.6);
+        if ((x + y) % 3 === 1) {
+          g.fillStyle = '#e8b850';
+          g.beginPath();
+          g.arc(px + 8, py + 4, 3.2, 0, 7);
+          g.fill();
+          g.fillStyle = '#8a5a1a';
+          g.beginPath();
+          g.arc(px + 8, py + 4, 1.6, 0, 7);
+          g.fill();
+        }
+        break;
+      }
       // Palisade aus angespitzten Holzpfählen
       sh();
       for (let k = 0; k < 4; k++) {
@@ -1101,6 +1152,7 @@ export function drawLandmark(g, l) {
   }
   if (VILLAGE[l.k]) VILLAGE[l.k](g, l.x * TS, l.y * TS);
   if (STONE[l.k]) STONE[l.k](g, l.x * TS, l.y * TS);
+  if (ANTI[l.k]) ANTI[l.k](g, l.x * TS, l.y * TS);
   if (l.k.startsWith('in_') && INTERIOR[l.k.slice(3)])
     INTERIOR[l.k.slice(3)](g, l.x * TS, l.y * TS, l.pw * TS, l.ph * TS);
   if (l.w) drawHall(g, l);
@@ -1914,6 +1966,265 @@ const STONE = {
     g.moveTo(sx + 6, sy + 5);
     g.quadraticCurveTo(sx + 22, sy + 16, sx + 18, sy - 2);
     g.stroke();
+  },
+};
+
+/** Bauwerke der Antike (Polis Lumeria und Labyrinth). */
+const ANTI = {
+  /** Tempel mit Giebel und sechs Säulen (7×4). */
+  parthenon(g, px, py) {
+    const W = 7 * TS,
+      H = 4 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 5);
+    // Stufen
+    for (let k = 0; k < 3; k++) {
+      g.fillStyle = k % 2 ? '#d8d2c2' : '#ece6d8';
+      g.fillRect(px - 2 + k * 2, py + H - 6 - k * 4, W + 4 - k * 4, 4);
+    }
+    // Cella (dunkler Innenraum)
+    g.fillStyle = '#6a5e50';
+    g.fillRect(px + 8, py + 6, W - 16, H - 18);
+    g.fillStyle = '#ffcf60';
+    g.globalAlpha = 0.5;
+    g.fillRect(px + W / 2 - 4, py + 22, 8, 10);
+    g.globalAlpha = 1;
+    // Säulen
+    for (let k = 0; k < 6; k++) {
+      const x0 = px + 5 + k * ((W - 16) / 5);
+      g.fillStyle = '#f4f0e6';
+      g.fillRect(x0, py + 4, 6, H - 16);
+      g.fillStyle = '#cfc8b6';
+      g.fillRect(x0 + 4, py + 4, 2, H - 16);
+      g.fillRect(x0 + 2, py + 6, 0.8, H - 20);
+      g.fillStyle = '#e4ddcc';
+      g.fillRect(x0 - 1, py + 2, 8, 3);
+      g.fillRect(x0 - 1, py + H - 13, 8, 2);
+    }
+    // Gebälk und Giebel
+    g.fillStyle = '#e8e2d2';
+    g.fillRect(px - 2, py - 3, W + 4, 6);
+    g.fillStyle = '#c84a3a';
+    g.fillRect(px - 2, py + 1, W + 4, 1.5);
+    g.fillStyle = '#f4f0e6';
+    g.beginPath();
+    g.moveTo(px - 4, py - 3);
+    g.lineTo(px + W / 2, py - 20);
+    g.lineTo(px + W + 4, py - 3);
+    g.closePath();
+    g.fill();
+    g.fillStyle = '#d6cfbd';
+    g.beginPath();
+    g.moveTo(px + 6, py - 5);
+    g.lineTo(px + W / 2, py - 15);
+    g.lineTo(px + W - 6, py - 5);
+    g.closePath();
+    g.fill();
+    // goldene Sonne im Giebel
+    g.fillStyle = '#e0b040';
+    g.beginPath();
+    g.arc(px + W / 2, py - 9, 3, 0, 7);
+    g.fill();
+  },
+  /** Wohnhaus mit weißen Wänden und rotem Ziegeldach (4×3). */
+  domus(g, px, py) {
+    const W = 4 * TS,
+      H = 3 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 4);
+    g.fillStyle = '#f2ece0';
+    g.fillRect(px + 2, py + 14, W - 4, H - 15);
+    g.fillStyle = '#ddd5c4';
+    g.fillRect(px + 2, py + H - 5, W - 4, 4);
+    // Dach
+    g.fillStyle = '#b84a2e';
+    g.beginPath();
+    g.moveTo(px - 2, py + 16);
+    g.lineTo(px + 8, py + 2);
+    g.lineTo(px + W - 8, py + 2);
+    g.lineTo(px + W + 2, py + 16);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = '#8a3420';
+    g.lineWidth = 1;
+    for (let k = 0; k < 7; k++) {
+      g.beginPath();
+      g.moveTo(px + 6 + k * 9, py + 3);
+      g.lineTo(px + 1 + k * 10, py + 15);
+      g.stroke();
+    }
+    g.fillStyle = '#d8643e';
+    g.fillRect(px + 8, py + 1, W - 16, 2);
+    // Tür und Fenster
+    g.fillStyle = '#5a3a22';
+    g.beginPath();
+    g.roundRect(px + W / 2 - 5, py + H - 17, 10, 16, [5, 5, 0, 0]);
+    g.fill();
+    g.fillStyle = '#3a4a6a';
+    g.fillRect(px + 8, py + 22, 6, 5);
+    g.fillRect(px + W - 14, py + 22, 6, 5);
+    // Blumenkübel
+    g.fillStyle = '#c8603a';
+    g.fillRect(px + 4, py + H - 7, 5, 5);
+    g.fillStyle = '#e04a7a';
+    g.fillRect(px + 4, py + H - 10, 2, 2);
+    g.fillRect(px + 7, py + H - 9, 2, 2);
+  },
+  /** Bronzestatue auf Sockel (1 Kachel, ragt hoch). */
+  statue(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px - 1, py + 13, 18, 4);
+    g.fillStyle = '#e8e2d2';
+    g.fillRect(px - 1, py + 4, 18, 11);
+    g.fillStyle = '#c8c0ae';
+    g.fillRect(px - 1, py + 12, 18, 3);
+    g.fillStyle = '#4a8a7a';
+    g.fillRect(px + 5, py - 8, 6, 12);
+    g.fillRect(px + 3, py - 7, 2, 7);
+    g.fillRect(px + 11, py - 16, 2, 10);
+    g.beginPath();
+    g.arc(px + 8, py - 11, 3.4, 0, 7);
+    g.fill();
+    g.fillStyle = '#7ac0a8';
+    g.fillRect(px + 6, py - 7, 1.5, 9);
+    g.fillStyle = '#ffcf60';
+    g.beginPath();
+    g.arc(px + 12, py - 18, 2.4, 0, 7);
+    g.fill();
+  },
+  /** Einzelne Säule (1 Kachel). */
+  column(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.beginPath();
+    g.ellipse(px + 8, py + 14, 7, 2.4, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#dcd5c4';
+    g.fillRect(px + 2, py + 11, 12, 4);
+    g.fillStyle = '#f4f0e6';
+    g.fillRect(px + 4, py - 10, 8, 22);
+    g.fillStyle = '#cfc8b6';
+    g.fillRect(px + 10, py - 10, 2, 22);
+    g.fillRect(px + 6.5, py - 8, 0.8, 18);
+    g.fillStyle = '#e8e2d2';
+    g.fillRect(px + 2, py - 13, 12, 3);
+  },
+  /** Bemalte Amphore (1 Kachel). */
+  amphora(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.beginPath();
+    g.ellipse(px + 8, py + 14, 5, 2, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#c8642e';
+    g.beginPath();
+    g.ellipse(px + 8, py + 6, 5, 7, 0, 0, 7);
+    g.fill();
+    g.fillRect(px + 6, py - 4, 4, 5);
+    g.fillRect(px + 5, py - 5, 6, 1.5);
+    g.fillRect(px + 6.5, py + 12, 3, 2);
+    g.strokeStyle = '#c8642e';
+    g.lineWidth = 1.2;
+    g.beginPath();
+    g.arc(px + 4, py, 2, 1.5, 4.7);
+    g.arc(px + 12, py, 2, -1.6, 1.6);
+    g.stroke();
+    g.fillStyle = '#2a1a10';
+    g.fillRect(px + 3.5, py + 4, 9, 3);
+    g.fillStyle = '#c8642e';
+    g.fillRect(px + 5, py + 4.6, 1.4, 1.8);
+    g.fillRect(px + 8, py + 4.6, 1.4, 1.8);
+    g.fillRect(px + 11, py + 4.6, 1, 1.8);
+  },
+  /** Zypresse (1 Kachel, schlank und hoch). */
+  cypress(g, px, py) {
+    g.fillStyle = 'rgba(0,0,0,.22)';
+    g.beginPath();
+    g.ellipse(px + 8, py + 14, 6, 2.4, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#5a3c22';
+    g.fillRect(px + 7, py + 9, 2, 6);
+    g.fillStyle = '#1f6a3a';
+    g.beginPath();
+    g.ellipse(px + 8, py - 2, 5, 13, 0, 0, 7);
+    g.fill();
+    g.fillStyle = '#2f8a4a';
+    g.beginPath();
+    g.ellipse(px + 6.5, py - 4, 2.6, 10, 0, 0, 7);
+    g.fill();
+  },
+  /** Zuschauertribüne am Stadion (9×1). */
+  stand(g, px, py) {
+    const W = 9 * TS;
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(px, py + 13, W, 4);
+    for (let k = 0; k < 3; k++) {
+      g.fillStyle = k % 2 ? '#d8d2c2' : '#ece6d8';
+      g.fillRect(px, py - 10 + k * 8, W, 8);
+    }
+    // Zuschauer
+    const cols = ['#c8402a', '#3a7ac0', '#e0b050', '#f2efe6', '#6a9a3a'];
+    for (let k = 0; k < 20; k++) {
+      const x0 = px + 4 + k * 7 + (k % 2) * 2;
+      const y0 = py - 13 + (k % 3) * 8;
+      g.fillStyle = cols[k % 5];
+      g.fillRect(x0, y0 + 2, 4, 4);
+      g.fillStyle = '#e8b890';
+      g.beginPath();
+      g.arc(x0 + 2, y0, 2, 0, 7);
+      g.fill();
+    }
+  },
+  /** Eingang zum Labyrinth: Torbau mit Stierhörnern (9×4). */
+  labyrinth(g, px, py) {
+    const W = 9 * TS,
+      H = 4 * TS;
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.fillRect(px + 2, py + H - 3, W - 4, 5);
+    g.fillStyle = '#b8a888';
+    g.fillRect(px, py - 4, W, H + 2);
+    // Mäander-Fries
+    g.fillStyle = '#8a7a5a';
+    g.fillRect(px, py - 4, W, 7);
+    g.fillStyle = '#e0d4b4';
+    for (let k = 0; k < W / 8; k++) {
+      const x0 = px + k * 8;
+      g.fillRect(x0 + 1, py - 3, 5, 1);
+      g.fillRect(x0 + 5, py - 3, 1, 4);
+      g.fillRect(x0 + 2, py, 4, 1);
+      g.fillRect(x0 + 2, py - 2, 1, 2);
+    }
+    // Quadermauer
+    g.fillStyle = 'rgba(80,64,40,.35)';
+    for (let r = 0; r < 6; r++)
+      for (let c = 0; c < 9; c++) g.fillRect(px + c * 16 + (r % 2) * 8, py + 5 + r * 9, 15, 0.8);
+    // dunkles Tor
+    g.fillStyle = '#120c08';
+    g.beginPath();
+    g.roundRect(px + 4 * TS - 4, py + 22, TS + 8, H - 22, [10, 10, 0, 0]);
+    g.fill();
+    // Stierhörner über dem Tor
+    g.strokeStyle = '#f0e6d0';
+    g.lineWidth = 3.5;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(px + W / 2 - 4, py + 16);
+    g.quadraticCurveTo(px + W / 2 - 22, py + 14, px + W / 2 - 20, py - 2);
+    g.moveTo(px + W / 2 + 4, py + 16);
+    g.quadraticCurveTo(px + W / 2 + 22, py + 14, px + W / 2 + 20, py - 2);
+    g.stroke();
+    g.lineCap = 'butt';
+    g.fillStyle = '#8a4a2a';
+    g.beginPath();
+    g.arc(px + W / 2, py + 15, 5, 0, 7);
+    g.fill();
+    // Fackeln
+    for (const fx of [px + 3 * TS - 2, px + 6 * TS + 2]) {
+      g.fillStyle = '#5a3a22';
+      g.fillRect(fx - 1, py + 30, 3, 10);
+      g.fillStyle = '#ffb040';
+      g.beginPath();
+      g.ellipse(fx + 0.5, py + 27, 2.6, 4, 0, 0, 7);
+      g.fill();
+    }
   },
 };
 

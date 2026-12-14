@@ -145,15 +145,25 @@ function gotEpochFire(id, n) {
       'Das Urfeuer brennt! Zum ersten Mal haben die Menschen ihr eigenes Licht.',
       'Häuptling Bruk wartet am Feuerplatz. Und der Zeitstrudel im Süden flackert unruhig …',
     ],
+    labyr: [
+      'Die Ewige Flamme lodert auf! Ihr Licht dringt bis in die hintersten Gänge des Labyrinths.',
+      'Archontin Thea wartet vor dem Tempel auf der Agora.',
+    ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
   game.P.hold = { it: 'flame', t: 2 };
-  say(['|Du hast das ' + n + ' entfacht!', ...loot, ...next.map((t) => '|' + t)], () =>
-    transition(() => {
-      const en = game.over.ent.find((e) => e.d === id);
-      enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
-      showBanner(n);
-      store();
-    }),
+  say(
+    [
+      '|Du hast ' + (/Flamme$/.test(n) ? 'die ' : 'das ') + n + ' entfacht!',
+      ...loot,
+      ...next.map((t) => '|' + t),
+    ],
+    () =>
+      transition(() => {
+        const en = game.over.ent.find((e) => e.d === id);
+        enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
+        showBanner(n);
+        store();
+      }),
   );
 }
 

@@ -343,6 +343,43 @@ const SABER_B = [
   '.OO.....OO....OO..',
 ];
 
+// Antike: Wildschwein (Seitenansicht nach rechts)
+const BOAR_PAL = {
+  h: '#2a1a10',
+  d: '#4a2e1e',
+  b: '#6e4a32',
+  l: '#9a7a5a',
+  t: '#f4ecd8',
+  e: '#140c08',
+  s: '#c08070',
+};
+const BOAR = [
+  '....hhhhhhh.......',
+  '..hhbbbbbbbhh..dd.',
+  '.hbbbbbbbbbbbbbbd.',
+  'hbbbbbbbbbbbbbebbb',
+  '.bbbbbbbbbbbbbbbss',
+  'dbbbbbbbbbbbbbbtsd',
+  'dbbllllllllllbbt..',
+  '.dbllllllllllbd...',
+  '..dd.dd...dd.dd...',
+  '..dd.dd...dd.dd...',
+  '..hh.hh...hh.hh...',
+];
+const BOAR_B = [
+  '....hhhhhhh.......',
+  '..hhbbbbbbbhh..dd.',
+  '.hbbbbbbbbbbbbbbd.',
+  'hbbbbbbbbbbbbbebbb',
+  '.bbbbbbbbbbbbbbbss',
+  'dbbbbbbbbbbbbbbtsd',
+  'dbbllllllllllbbt..',
+  '.dbllllllllllbd...',
+  '...dd.dd.dd.dd....',
+  '..dd...ddd...dd...',
+  '.hh.....hh....hh..',
+];
+
 export function defineEnemies() {
   defineSprite('wisp_0', WISP, WISP_PAL);
   defineSprite('wisp_1', WISP_B, WISP_PAL);
@@ -372,4 +409,6 @@ export function defineEnemies() {
   defineSprite('scorp_1', SCORP_B, SCORP_PAL, { ay: 13 });
   defineSprite('saber_0', SABER, SABER_PAL, { ay: 10 });
   defineSprite('saber_1', SABER_B, SABER_PAL, { ay: 10 });
+  defineSprite('boar_0', BOAR, BOAR_PAL, { ay: 10 });
+  defineSprite('boar_1', BOAR_B, BOAR_PAL, { ay: 10 });
 }

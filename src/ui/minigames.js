@@ -362,8 +362,101 @@ function fire(onWin) {
   keys(main);
 }
 
-/** Öffnet ein Minispiel: 'slots', 'cards', 'dance' oder 'fire' (mit Rückruf bei Erfolg). */
+/**
+ * Diskuswurf (Antike): Ein Zeiger pendelt über die Kraftleiste. Im richtigen
+ * Moment werfen – je näher am goldenen Bereich, desto weiter fliegt die
+ * Scheibe. Drei Würfe; der beste muss den Rekord von Gruon schlagen.
+ */
+function disc(onWin) {
+  const RECORD = 66,
+    SWEET = 0.85;
+  const needle = el('div', { class: 'needle' });
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    `Drei Würfe. Halte im goldenen Bereich an! Rekord von Gruon: ${RECORD} m.`,
+  );
+  const info = el('p', { class: 'minisparks' }, '');
+  const btn = el('button', { class: 'minimain' }, 'Los!');
+  let pos = 0,
+    dir = 1,
+    raf = 0,
+    state = 'ready',
+    tries = 0,
+    best = 0,
+    last = performance.now();
+  const show = () => needle.style.setProperty('left', (pos * 100).toFixed(1) + '%');
+  const loop = () => {
+    if (!box || state !== 'run') return;
+    const now = performance.now(),
+      dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    pos += dir * dt * (1.05 + tries * 0.15);
+    if (pos >= 1) ((pos = 1), (dir = -1));
+    if (pos <= 0) ((pos = 0), (dir = 1));
+    show();
+    raf = requestAnimationFrame(loop);
+  };
+  const main = () => {
+    if (state === 'won') {
+      close();
+      onWin();
+      return;
+    }
+    if (state !== 'run') {
+      if (state === 'lost') ((tries = 0), (best = 0));
+      state = 'run';
+      pos = 0;
+      dir = 1;
+      last = performance.now();
+      btn.textContent = 'Werfen!';
+      msg.textContent = `Wurf ${tries + 1} von 3 – jetzt!`;
+      cancelAnimationFrame(raf);
+      loop();
+      return;
+    }
+    cancelAnimationFrame(raf);
+    tries++;
+    const m = Math.round(28 + 46 * Math.max(0, 1 - Math.abs(pos - SWEET) / 0.5));
+    best = Math.max(best, m);
+    tone(300 + m * 6, 0.12, 'triangle', 0.05);
+    info.textContent = `Bester Wurf: ${best} m`;
+    if (best > RECORD) {
+      state = 'won';
+      [0, 4, 7, 12].forEach((n, i) =>
+        tone(392 * 2 ** (n / 12), 0.18, 'triangle', 0.05, 0, i * 0.09),
+      );
+      msg.textContent = `${m} m! Neuer Rekord! Die Menge jubelt!`;
+      btn.textContent = 'Weiter';
+      setTimeout(() => state === 'won' && box && main(), 1600);
+      return;
+    }
+    if (tries >= 3) {
+      state = 'lost';
+      msg.textContent = `${m} m. Knapp daneben ist auch vorbei. Nochmal von vorn?`;
+      btn.textContent = 'Nochmal';
+      return;
+    }
+    state = 'pause';
+    msg.textContent =
+      m >= RECORD - 6 ? `${m} m – fast! Noch ein Wurf.` : `${m} m. Da geht noch was!`;
+    btn.textContent = 'Nächster Wurf';
+  };
+  btn.addEventListener('click', main);
+  frame(
+    'Diskuswurf',
+    el('div', { class: 'powerbar' }, el('div', { class: 'sweet' }), needle),
+    msg,
+    info,
+    btn,
+  );
+  box.firstChild.classList.add('disc');
+  show();
+  keys(main);
+}
+
+/** Öffnet ein Minispiel: 'slots', 'cards', 'dance', 'fire' oder 'disc' (mit Rückruf bei Erfolg). */
 export function openMinigame(k, onWin) {
   if (box) return;
-  ({ slots, cards, dance, fire })[k](onWin);
+  ({ slots, cards, dance, fire, disc })[k](onWin);
 }

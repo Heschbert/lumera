@@ -230,7 +230,7 @@ const SONGS = {
     bass: [48, 48, 45, 45, 41, 41, 43, 43],
     w: 'triangle',
   },
-  // BEIZ: Club-Musik mit Bassdrum auf jedem Schlag
+  // Steinzeit: Trommeln und einfache Melodie
   stone: {
     bpm: 96,
     kick: true,
@@ -257,6 +257,32 @@ const SONGS = {
     bass: [38, 38, 36, 38],
     w: 'triangle',
   },
+  // Antike: Leier-Melodie in Moll
+  anti: {
+    bpm: 104,
+    mel: [
+      [69, 2],
+      [71, 1],
+      [72, 1],
+      [76, 2],
+      [74, 1],
+      [72, 1],
+      [71, 2],
+      [69, 2],
+      [64, 4],
+      [65, 2],
+      [68, 1],
+      [69, 1],
+      [71, 2],
+      [72, 1],
+      [71, 1],
+      [68, 2],
+      [69, 6],
+    ],
+    bass: [45, 45, 41, 40],
+    w: 'triangle',
+  },
+  // BEIZ: Club-Musik mit Bassdrum auf jedem Schlag
   club: {
     bpm: 124,
     kick: true,

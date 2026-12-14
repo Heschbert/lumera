@@ -37,6 +37,9 @@ export const ED = {
   // Steinzeit
   saber: { hp: 3, sp: 44, dmg: 2, r: 6, ai: 'scorp' },
   mammoth: { hp: 16, sp: 32, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Mammut Grollzahn' },
+  // Antike
+  boar: { hp: 3, sp: 46, dmg: 1, r: 6, ai: 'scorp' },
+  taurox: { hp: 18, sp: 40, dmg: 2, r: 12, boss: 1, ai: 'warden', name: 'Stierkoloss Taurox' },
 };
 
 /** Lebenskraft der Bosse je Schwierigkeit (Entspannt: weniger). */
@@ -464,7 +467,8 @@ function updEnemyInner(e, dt) {
             });
           }
           if (e.boss && e.hp < e.max / 2 && game.ents.length < 4) {
-            game.ents.push(mkEnemy('knight', e.x - 30, e.y), mkEnemy('knight', e.x + 30, e.y));
+            const m = e.t === 'taurox' ? 'boar' : 'knight';
+            game.ents.push(mkEnemy(m, e.x - 30, e.y), mkEnemy(m, e.x + 30, e.y));
             burst(e.x, e.y, '#ffb24a', 20, 80);
           }
         }

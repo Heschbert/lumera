@@ -213,6 +213,84 @@ const MAMMOTH_B = [
   'BBBBB......BBBBB.BBBBBBBBB......',
 ];
 
+// Antike: Stierkoloss Taurox (von vorn, Doppelaxt rechts)
+const TAUROX_PAL = {
+  f: '#7a3a22',
+  F: '#4a2010',
+  h: '#f0e6d0',
+  H: '#b8a88e',
+  e: '#ff4020',
+  n: '#c88070',
+  N: '#5a2a1a',
+  g: '#e0b050',
+  G: '#9a6a20',
+  s: '#a05a36',
+  c: '#ece4d4',
+  C: '#b4aa98',
+  a: '#d0d8e0',
+  A: '#6a7488',
+  w: '#6a4424',
+  k: '#1a0a06',
+};
+const TAUROX = [
+  '..H....................H......',
+  '..hH..................Hh......',
+  '..hhH......FFFF......Hhh......',
+  '...hhh...FFffffFF...hhh.......',
+  '....hhhhFFffffffffhhhh...aa...',
+  '......FffffffffffffF....aAAa..',
+  '......FfeffffffffefF...aAAAAa.',
+  '......FffffffffffffF...aAAAAa.',
+  '.......FfffnnnnfffF....aAwwAa.',
+  '........FfnNnnNnfF......aAwAa.',
+  '.........FnnnnnnF........wwa..',
+  '....FFFFFFfggggfFFFFFF...ww...',
+  '...FffffffggGGggfffffffF.ww...',
+  '..FffsssffffggffffsssffFfww...',
+  '..FfsssssffffffffsssssfFsww...',
+  '..FfssfssffffffffssfssfFsws...',
+  '..FffFffffssffssffffFffFsw....',
+  '..FfF.FfffssffssfffF.FfFww....',
+  '..Fss.FffffffffffffF..sssw....',
+  '..sss.FFffffffffffFF...ssw....',
+  '......GgggggggggggggG.....w...',
+  '......CcccccccccccccC.....w...',
+  '......CccccCccCcccccC.........',
+  '.......FffF....FffF...........',
+  '.......FffF....FffF...........',
+  '.......FffF....FffF...........',
+  '......kkkkk....kkkkk..........',
+];
+const TAUROX_B = [
+  '..H....................H......',
+  '..hH..................Hh......',
+  '..hhH......FFFF......Hhh......',
+  '...hhh...FFffffFF...hhh.......',
+  '....hhhhFFffffffffhhhh...aa...',
+  '......FffffffffffffF....aAAa..',
+  '......FfeffffffffefF...aAAAAa.',
+  '......FffffffffffffF...aAAAAa.',
+  '.......FfffnnnnfffF....aAwwAa.',
+  '........FfnNnnNnfF......aAwAa.',
+  '.........FnnnnnnF........wwa..',
+  '....FFFFFFfggggfFFFFFF...ww...',
+  '...FffffffggGGggfffffffF.ww...',
+  '..FffsssffffggffffsssffFfww...',
+  '..FfsssssffffffffsssssfFsww...',
+  '..FfssfssffffffffssfssfFsws...',
+  '..FffFffffssffssffffFffFsw....',
+  '..FfF.FfffssffssfffF.FfFww....',
+  '..Fss.FffffffffffffF..sssw....',
+  '..sss.FFffffffffffFF...ssw....',
+  '......GgggggggggggggG.....w...',
+  '......CcccccccccccccC.....w...',
+  '......CccccCccCcccccC.........',
+  '......FffF......FffF..........',
+  '.....FffF........FffF.........',
+  '.....FffF........FffF.........',
+  '....kkkkk.......kkkkk.........',
+];
+
 export function defineBosses() {
   defineSprite('golem_0', GOLEM, GOLEM_PAL);
   defineSprite('golem_1', GOLEM_B, GOLEM_PAL);
@@ -223,6 +301,8 @@ export function defineBosses() {
   defineSprite('dimmer_1', DIMMER_B, DIMMER_PAL, { ay: 18 });
   defineSprite('mammoth_0', MAMMOTH, MAMMOTH_PAL, { ay: 20 });
   defineSprite('mammoth_1', MAMMOTH_B, MAMMOTH_PAL, { ay: 20 });
+  defineSprite('taurox_0', TAUROX, TAUROX_PAL, { ay: 24 });
+  defineSprite('taurox_1', TAUROX_B, TAUROX_PAL, { ay: 24 });
 }
 
 /** Farbvarianten der Bosse aus Kapitel 2 (gleiche Formen, neue Farben). */

@@ -210,6 +210,18 @@ const ERA_LOOK = {
     p: '#5a3a22',
     f: '#3a2414',
   },
+  // Antike: weiße Toga mit rotem Saum, goldener Gürtel, Sandalen
+  anti: {
+    t: '#f2efe6',
+    T: '#c8c0ac',
+    u: '#ffffff',
+    o: '#c8402a',
+    O: '#8a2418',
+    b: '#d8a040',
+    y: '#fff0a0',
+    p: '#dca07c',
+    f: '#8a5a2a',
+  },
 };
 
 export function drawItemIcon(it, s) {

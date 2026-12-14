@@ -115,7 +115,7 @@ function talkBruk() {
       'Bruk|Ganzer Stamm singt heute. Li malt dich an Wand. Gru trägt dich auf Schultern. Na gut, Gru ist müde.',
       'Bruk|Hier: 50 Funken und ein Lichtsplitter. Wir haben sie im Mammutbauch gefunden. Frag nicht.',
       'Bruk|Der Strudel im Süden flackert. Vielleicht ruft dich die nächste Zeit. Geh, wenn du bereit bist, Fremder.',
-      '|Du hast die Steinzeit gemeistert! Mehr Epochen warten bald hinter dem Zeitstrudel.',
+      '|Du hast die Steinzeit gemeistert! Der Zeitstrudel im Süden führt dich jetzt weiter – in die Antike.',
     ]);
   }
   say([

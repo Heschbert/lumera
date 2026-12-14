@@ -216,6 +216,21 @@ function drawWorld() {
       }
     }
   }
+  if (w.id === 'anti') {
+    // Ewige Flamme im Tempel und Fackeln am Labyrinth
+    const tp = w.lm.find((l) => l.k === 'parthenon');
+    const tx = tp.x * TS + 3.5 * TS,
+      ty = tp.y * TS + 30;
+    if (game.S.done.labyr) {
+      drawFlameFx(tx, ty, 1.3, '#ffcf60');
+      lights.push([tx, ty, 80]);
+    }
+    const lb = w.lm.find((l) => l.k === 'labyrinth');
+    for (const fx of [lb.x * TS + 3 * TS - 2, lb.x * TS + 6 * TS + 2]) {
+      drawFlameFx(fx + 0.5, lb.y * TS + 26, 0.6, '#ffb040');
+      lights.push([fx, lb.y * TS + 26, 40]);
+    }
+  }
   if (w.id === 'over') {
     // waterfall
     const fx = 66 * TS,

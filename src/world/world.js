@@ -62,6 +62,15 @@ export const PAL = {
     dark: 0.3,
     name: 'Mammuthöhle',
   },
+  labyr: {
+    f1: '#cdbf9c',
+    f2: '#c5b794',
+    w: '#6a5a3a',
+    wt: '#e0d0a8',
+    ac: '#ffb040',
+    dark: 0.28,
+    name: 'Labyrinth',
+  },
   frost: {
     f1: '#a8c8dc',
     f2: '#9fc0d6',

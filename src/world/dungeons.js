@@ -664,6 +664,76 @@ DUN.mammoth = {
   ],
 };
 
+/** Epoche Antike: das Labyrinth des Stierkolosses (Eingang hinter dem Bronzetor). */
+const MAZE_A = [
+  '.....#.#.....',
+  '.###.#.#.###.',
+  '.#.....#...#.',
+  '.#.###.###.#.',
+  '......$......',
+  '.#.###.###.#.',
+  '.#...#.#...#.',
+  '.###.#.#.###.',
+  '.....#.#.....',
+];
+const MAZE_B = [
+  '..#.......#..',
+  '..#.##.##.#..',
+  '..#.#...#.#..',
+  '.##.#.#.#.##.',
+  '.............',
+  '.##.#.#.#.##.',
+  '..#.#...#.#..',
+  '..#.##.##.#..',
+  '..#.......#..',
+];
+DUN.labyr = {
+  gw: 3,
+  gh: 3,
+  st: '1,2',
+  pal: 'labyr',
+  item: 'Ewige Flamme',
+  boss: 'taurox',
+  epoch: 'anti',
+  rooms: {
+    '1,2': { l: 'pillars' },
+    '0,2': { e: ['boar', 'boar'], clear: 'key', shut: 1, l: 'statues' },
+    '2,2': {
+      e: ['bat', 'bat'],
+      chest: 's20',
+      pz: 'plates',
+      pzChest: 'shard',
+      m: [
+        '.............',
+        '..B.......B..',
+        '.............',
+        '....._._.....',
+        '......$......',
+        '.............',
+        '...S.....S...',
+        '......%......',
+        '.............',
+      ],
+    },
+    '1,1': { e: ['boar', 'slime', 'bat'], m: MAZE_B },
+    '0,1': { e: ['boar', 'slime'], chest: 's30', shut: 1, m: MAZE_A },
+    '0,0': { e: ['bat', 'bat', 'boar'], chest: 'key', l: 'statues' },
+    '2,1': { e: ['slime', 'slime', 'bat'], m: MAZE_A },
+    '2,0': { chest: 'hp', e: ['boar', 'bat'], l: 'pillars' },
+    '1,0': { boss: 'taurox', l: 'pillars' },
+  },
+  doors: [
+    '1,2>0,2:o',
+    '1,2>2,2:o',
+    '1,2>1,1:l',
+    '1,1>0,1:o',
+    '1,1>2,1:o',
+    '0,1>0,0:b',
+    '2,1>2,0:b',
+    '1,1>1,0:l',
+  ],
+};
+
 addWings(DUN);
 
 export function genDungeon(id) {

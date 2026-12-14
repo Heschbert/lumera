@@ -198,6 +198,7 @@ const ITEMS_BEFORE = {
   ruin: ['sword', 'bombs', 'fins', 'hook', 'lantern'],
   sky: ['sword', 'bombs', 'fins', 'hook', 'lantern', 'glove'],
   mammoth: ['sword', 'bombs'],
+  labyr: ['sword', 'bombs'],
 };
 /** Alle Werkzeuge (für Höhlen, die man zu jeder Zeit wieder besuchen kann). */
 const ALL_TOOLS = ['sword', 'bombs', 'fins', 'bow', 'hook', 'lantern', 'glove', 'boomerang'];

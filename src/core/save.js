@@ -29,7 +29,7 @@ export const ITEM_NAMES = [
 export const USABLE = ['bombs', 'bow', 'hook', 'lantern', 'boomerang'];
 
 /** Oberwelten der Epochen (siehe world/epochs.js). */
-export const EPOCH_IDS = ['over', 'stone'];
+export const EPOCH_IDS = ['over', 'stone', 'anti'];
 
 export const slotKey = (n) => (n === 1 ? SAVE_KEY : `${SAVE_KEY}-s${n}`);
 const MAX_TILE_ID = 63;
