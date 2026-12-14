@@ -124,7 +124,9 @@ veränderliche Daten gehören in `game` oder `view`.
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
-- `ui/menu.js`: Pausemenü mit Reitern (Reise, Karte, Aufgaben, Ausrüstung, Talente, Optionen).
+- `ui/menu.js`: Pausemenü mit Reitern in einer Seitenleiste (Held mit Talenten, Inventar,
+  Begleiter, Aufgaben, Karte, Reise, Optionen); darunter Weiterspielen und Hauptmenü
+  (zweimal tippen: speichert und kehrt zum Titel zurück).
   Solange es offen ist, trägt `body` die Klasse `inmenu` und die Touch-Tasten sind ausgeblendet.
 - `game/runes.js`: Runensteine vor den Linsen-Hallen. Orte in `world/regions.js` (`RUNES`),
   Zustand nur in Flags (`rune_<d>_<x>_<y>`, `runes_<d>`); `applyRunes()` setzt die Kacheln

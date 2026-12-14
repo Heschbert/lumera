@@ -89,11 +89,13 @@ export function newSave() {
     inv: [],
     pots: 0, // Heiltränke im Gürtel
     comp: newComp(), // Begleiter (siehe game/companions.js)
+    saved: 0, // Zeitpunkt des letzten Speicherns (ms), für die Spielstand-Übersicht
   };
 }
 
 export function store() {
   try {
+    game.S.saved = Date.now();
     localStorage.setItem(slotKey(game.slot || 1), JSON.stringify(game.S));
   } catch {
     /* Speicher voll oder privat-Modus: Spiel läuft ohne Speichern weiter. */
@@ -114,7 +116,9 @@ export function load(slot = 1) {
 /** Kurzinfo für die Speicherplatz-Auswahl, oder null bei leerem Platz. */
 export function slotInfo(slot) {
   const s = load(slot);
-  return s && { flames: s.flames, lenses: s.lenses, time: s.time, max: s.max, lv: s.lv, ep: s.ep };
+  if (!s) return null;
+  const comp = s.comp.act;
+  return { time: s.time, lv: s.lv, ep: s.ep, saved: s.saved, comp };
 }
 
 export function clearSave(slot = game.slot || 1) {
@@ -226,6 +230,7 @@ export function sanitizeSave(input) {
   out.flames = int(s.flames, 0, 3, 0);
   out.deaths = int(s.deaths, 0, 1e6, 0);
   out.time = num(s.time, 0, 1e8, 0);
+  out.saved = num(s.saved, 0, 1e14, 0);
   for (const it of ITEM_NAMES) out.items[it] = s.items[it] === true;
   out.sel = USABLE.includes(s.sel) ? s.sel : 'bombs';
   out.ore = int(s.ore, 0, 99, 0);

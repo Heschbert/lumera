@@ -267,9 +267,9 @@ function star5(x, y, r) {
 const arrow = { ang: null, a: 0, star: 0, tm: 0 };
 
 /**
- * Ruhiger Richtungspfeil: ein kleiner Pfeil kreist in festem Abstand um Lio
- * und dreht sich gedämpft zum Ziel. Ist das Ziel im Bild, steht dort ein
- * stiller Stern. Alles blendet weich ein und aus, nichts hüpft oder pulsiert.
+ * Ruhiger Richtungspfeil: Liegt das Ziel außerhalb des Bildes, wandert ein
+ * kleiner Pfeil auf einer Ellipse am Bildrand entlang und zeigt dorthin. Ist das Ziel im Bild,
+ * steht dort ein stiller Stern. Alles blendet weich ein und aus.
  */
 function drawGoalArrow(u) {
   const dt = Math.min(0.1, Math.max(0, game.tm - arrow.tm));
@@ -316,16 +316,26 @@ function drawGoalArrow(u) {
     star5(gx, gy - 20 * u, 6 * u);
   }
   if (arrow.a > 0.02) {
-    const R = 30 * u;
+    // Auf einer Ellipse am Bildrand: so bleiben die Ecken (Lebensanzeige,
+    // Knöpfe) frei, und der Pfeil wandert ruhig mit der Richtung mit.
+    const c = Math.cos(arrow.ang),
+      s = Math.sin(arrow.ang);
+    const rx = cv.width / 2 - 40 * u,
+      ry = cv.height / 2 - 46 * u;
     cx.globalAlpha = arrow.a * 0.85;
-    cx.translate(px + Math.cos(arrow.ang) * R, py + Math.sin(arrow.ang) * R);
-    cx.rotate(arrow.ang);
-    cx.fillStyle = '#ffd77a';
+    cx.translate(cv.width / 2 + c * rx, cv.height / 2 + s * ry);
+    // kleine Scheibe mit Stern als Zeichen für „Ziel“
+    cx.fillStyle = 'rgba(20,16,30,.6)';
     cx.beginPath();
-    cx.moveTo(8 * u, 0);
-    cx.lineTo(-5 * u, -6 * u);
-    cx.lineTo(-2 * u, 0);
-    cx.lineTo(-5 * u, 6 * u);
+    cx.arc(0, 0, 14 * u, 0, 7);
+    cx.fill();
+    cx.fillStyle = '#ffd77a';
+    star5(0, 0, 6 * u);
+    cx.rotate(arrow.ang);
+    cx.beginPath();
+    cx.moveTo(23 * u, 0);
+    cx.lineTo(15 * u, -7 * u);
+    cx.lineTo(15 * u, 7 * u);
     cx.closePath();
     cx.fill();
     cx.stroke();

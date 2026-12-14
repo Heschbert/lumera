@@ -15,6 +15,8 @@ import { say } from './dialog.js';
 import { el } from './dom.js';
 import { genOver } from '../world/overworld.js';
 import { applySaved } from '../world/world.js';
+import { EPOCHS } from '../world/epochs.js';
+import { COMPANIONS } from '../game/companions.js';
 
 const scr = document.getElementById('screen');
 
@@ -32,41 +34,59 @@ export function hideScreen() {
   setTimeout(readLayout, 30);
 }
 
-/** Namen und Farben der drei Speicherplätze (statt „Platz 1/2/3“). */
-const SLOT_NAMES = [
-  ['Morgenrot', '#ff9a6a'],
-  ['Mittagsglut', '#ffd24a'],
-  ['Sternenwacht', '#8ab4ff'],
-];
+/** „zuletzt gespielt“ als kurzer, verständlicher Text. */
+function whenText(ms) {
+  if (!ms) return '';
+  const d = new Date(ms),
+    now = new Date();
+  const time = d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(now) - day(d)) / 864e5);
+  if (diff === 0) return `heute, ${time} Uhr`;
+  if (diff === 1) return `gestern, ${time} Uhr`;
+  return d.toLocaleDateString('de-DE');
+}
 
-/** Info-Zeile eines Spielstands: Zahlen in gut lesbarer Schrift. */
-function slotLine(info) {
-  const parts = [
-    `Flammen ${info.flames}/3`,
-    info.lenses ? `Linsen ${info.lenses}/4` : '',
-    `Stufe ${info.lv} · Leben ${info.max}`,
-    fmtTime(info.time),
-  ].filter(Boolean);
-  return el('small', {}, parts.join('  ·  '));
+/** Wo Lio gerade ist: Epoche oder Lumera. */
+function placeText(info) {
+  const ep = EPOCHS[info.ep] || EPOCHS.over;
+  return info.ep === 'over' || !EPOCHS[info.ep] ? 'Lumera' : ep.name;
+}
+
+/** Stufe und Begleiter: „Stufe 7 · mit Fenn“. */
+function detailText(info) {
+  const c = COMPANIONS[info.comp];
+  return `Stufe ${info.lv}` + (c ? ` · mit ${c.name}` : '');
+}
+
+/** Kurzform für „Weiterspielen“. */
+const whereText = (info) => `${placeText(info)} · ${detailText(info)}`;
+
+/** Spielstand starten: laden oder neu beginnen. */
+function playSlot(n) {
+  audio();
+  game.slot = n;
+  const info = slotInfo(n);
+  if (info) {
+    game.S = load(n);
+    startGame(true);
+  } else {
+    game.S = newSave();
+    startIntro();
+  }
 }
 
 export function title() {
   game.state = 'title';
-  const slots = [];
-  for (let n = 1; n <= SLOTS; n++) {
-    const info = slotInfo(n);
-    const [name, col] = SLOT_NAMES[n - 1] || [`Chronik ${n}`, '#fff'];
-    const pick = () => {
-      audio();
-      game.slot = n;
-      if (info) {
-        game.S = load(n);
-        startGame(true);
-      } else {
-        game.S = newSave();
-        startIntro();
-      }
-    };
+  const infos = [];
+  for (let n = 1; n <= SLOTS; n++) infos.push(slotInfo(n));
+  // Zuletzt gespielter Stand für „Weiterspielen“
+  let last = 0;
+  infos.forEach((info, i) => {
+    if (info && (!last || (info.saved || 0) > (infos[last - 1].saved || 0))) last = i + 1;
+  });
+  const rows = infos.map((info, i) => {
+    const n = i + 1;
     let armed = false;
     const del =
       info &&
@@ -78,7 +98,7 @@ export function title() {
             ev.stopPropagation();
             if (!armed) {
               armed = true;
-              del.textContent = 'Löschen?';
+              del.textContent = 'Wirklich löschen?';
               del.classList.add('armed');
               return;
             }
@@ -86,38 +106,47 @@ export function title() {
             title();
           },
         },
-        '✕',
+        'Löschen',
       );
-    const gem = el('span', { class: 'gem' + (info ? '' : ' off') });
-    gem.style.setProperty('--c', col);
-    slots.push(
+    return el(
+      'div',
+      { class: 'slotrow' },
       el(
-        'div',
-        { class: 'slotrow' },
+        'button',
+        { id: 'slot' + n, class: 'slot' + (info ? '' : ' sec empty'), onclick: () => playSlot(n) },
+        el('span', { class: 'num' }, String(n)),
         el(
-          'button',
-          { id: 'slot' + n, class: 'slot' + (info ? '' : ' sec'), onclick: pick },
-          gem,
-          el(
-            'span',
-            { class: 'st' },
-            el('b', {}, name),
-            info ? slotLine(info) : el('small', {}, 'Neues Abenteuer beginnen'),
-          ),
+          'span',
+          { class: 'st' },
+          ...(info
+            ? [
+                el('b', {}, placeText(info)),
+                el('small', {}, detailText(info) + ` · Spielzeit ${fmtTime(info.time)}`),
+                info.saved ? el('small', {}, `Zuletzt gespielt ${whenText(info.saved)}`) : null,
+              ]
+            : [el('b', {}, '+ Neues Spiel'), el('small', {}, 'Freier Spielstand')]),
         ),
-        del || el('span', { class: 'spacer' }),
       ),
+      del || el('span', { class: 'spacer' }),
     );
-  }
+  });
   screen(
     el(
       'div',
       { class: 'titleL' },
       el('h1', {}, 'LUMERA'),
       el('h2', {}, 'Die drei Leuchtfeuer'),
+      last
+        ? el(
+            'button',
+            { id: 'resume', onclick: () => playSlot(last) },
+            '▶ Weiterspielen',
+            el('small', {}, `Spielstand ${last} · ${whereText(infos[last - 1])}`),
+          )
+        : null,
       el('button', { id: 'help', class: 'sec mini', onclick: () => helpScreen() }, '? Hilfe'),
     ),
-    el('div', { class: 'titleR slots' }, ...slots),
+    el('div', { class: 'titleR slots' }, el('h3', {}, 'Spielstände'), ...rows),
   );
   scr.classList.add('title');
 }

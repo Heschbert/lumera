@@ -1,6 +1,6 @@
 /**
- * Pausemenü mit Reitern: Reise (Überblick), Karte, Aufgaben, Ausrüstung,
- * Talente, Optionen. Alles DOM über el(), also ohne HTML-Strings; die Karte ist
+ * Pausemenü mit Reitern in einer Seitenleiste: Held, Inventar, Begleiter,
+ * Aufgaben, Karte, Reise, Optionen; darunter Weiterspielen und Hauptmenü. Alles DOM über el(), also ohne HTML-Strings; die Karte ist
  * ein eigenes Canvas aus ui/mapview.js.
  */
 import { setVolumes } from '../audio/audio.js';
@@ -78,20 +78,21 @@ export const ITEM_LABEL = {
 const SWORD_NAME = ['', 'Lehrlingsklinge', 'Lichtklinge', 'Leuchtfeuerklinge'];
 const ARMOR_NAME = ['Reisekleidung', 'Lederwams', 'Schuppenpanzer'];
 
+/** Reiter in der Seitenleiste, nach Wichtigkeit geordnet. */
 const TABS = [
-  ['char', 'Charakter'],
-  ['journey', 'Reise'],
-  ['map', 'Karte'],
-  ['quests', 'Aufgaben'],
+  ['char', 'Held'],
   ['gear', 'Inventar'],
   ['comp', 'Begleiter'],
-  ['talents', 'Talente'],
+  ['quests', 'Aufgaben'],
+  ['map', 'Karte'],
+  ['journey', 'Reise'],
   ['options', 'Optionen'],
 ];
 
 let root = null;
 let panel = null;
 let tabBar = null;
+let homeBtn = null;
 let current = 'char';
 let onClose = () => {};
 let onTitle = () => {};
@@ -356,6 +357,8 @@ function charPanel() {
     g.luck ? row('Bessere Beute', '+' + g.luck + ' %') : null,
     g.regen ? row('Erholung', `+${g.regen} Leben alle 5 s`) : null,
     row('Gefahr hier', `Gebietsstufe ${L}` + (L > S.lv + 2 ? ' – vorsichtig!' : '')),
+    el('h3', {}, 'Talente'),
+    ...talentsPanel(),
   ];
 }
 
@@ -709,7 +712,7 @@ function talentsPanel() {
                 if (err) msg.textContent = err;
                 else {
                   store();
-                  show('talents');
+                  show('char');
                 }
               },
             },
@@ -781,22 +784,6 @@ function optionsPanel() {
     choice('Zielanzeige', { on: 'An', off: 'Aus' }, settings.goal ? 'on' : 'off', (k) => {
       settings.goal = k === 'on';
     }),
-    el(
-      'div',
-      { class: 'opt' },
-      el('span', {}, `Speicherplatz ${game.slot}`),
-      el(
-        'button',
-        {
-          onclick: () => {
-            store();
-            close();
-            onTitle();
-          },
-        },
-        'Speichern & zum Titel',
-      ),
-    ),
     versionLine(),
     ...(settings.dev
       ? devPanel({
@@ -847,7 +834,6 @@ function show(tab) {
     quests: questsPanel,
     gear: gearPanel,
     comp: compPanel,
-    talents: talentsPanel,
     options: optionsPanel,
   }[tab];
   panel.replaceChildren(...build().filter(Boolean));
@@ -859,6 +845,24 @@ function show(tab) {
 export function initMenu(h) {
   onClose = h.onClose;
   onTitle = h.onTitle;
+  // Zweimal tippen: erst nachfragen, dann speichern und zum Hauptmenü
+  homeBtn = el(
+    'button',
+    {
+      class: 'home',
+      onclick: () => {
+        if (!homeBtn.classList.contains('armed')) {
+          homeBtn.classList.add('armed');
+          homeBtn.textContent = 'Speichern & beenden?';
+          return;
+        }
+        store();
+        close();
+        onTitle();
+      },
+    },
+    '⌂ Hauptmenü',
+  );
   tabBar = el(
     'div',
     { class: 'tabs' },
@@ -867,7 +871,9 @@ export function initMenu(h) {
       b.dataset.tab = id;
       return b;
     }),
-    el('button', { class: 'close', onclick: () => onClose() }, 'Weiter ▶'),
+    el('div', { class: 'gap' }),
+    el('button', { class: 'close', onclick: () => onClose() }, '▶ Weiterspielen'),
+    homeBtn,
   );
   panel = el('div', { class: 'panel' });
   root = el('div', { id: 'menu', class: 'hide' }, tabBar, panel);
@@ -875,6 +881,8 @@ export function initMenu(h) {
 }
 
 export function openMenu(tab = current) {
+  homeBtn.classList.remove('armed');
+  homeBtn.textContent = '⌂ Hauptmenü';
   root.classList.remove('hide');
   document.body.classList.add('inmenu');
   show(tab);

@@ -453,7 +453,7 @@ try {
     await page.reload();
     await page.waitForSelector('#slot1');
     expect(
-      (await page.textContent('#slot1')).includes('Neues Abenteuer'),
+      (await page.textContent('#slot1')).includes('Neues Spiel'),
       'ungültiger Spielstand wurde angeboten',
     );
   });
