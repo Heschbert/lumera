@@ -281,6 +281,8 @@ export function sanitizeSave(input) {
   out.opened = cleanMap(s.opened, flagValue);
   out.cleared = cleanMap(s.cleared, flagValue);
   out.flags = cleanMap(s.flags, flagValue);
+  // Spielstände von vor Kapitel 0: wer schon in der Steinzeit war, hat die Nacht hinter sich
+  if (out.flags.ep_stone && !out.flags.c0_night) out.flags.c0_night = out.flags.c0_grey = 1;
   out.visited = cleanMap(s.visited, flagValue);
   out.keys = cleanMap(s.keys, smallInt);
 

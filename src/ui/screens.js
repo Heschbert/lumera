@@ -183,7 +183,7 @@ export function helpScreen(back = title) {
         el(
           'li',
           {},
-          'Die rote Kugel oben links ist dein Leben. Herzen von Gegnern, Essen und Ysolde heilen dich. Lebenskristalle und Ausdauer erhöhen das Maximum.',
+          'Die rote Kugel oben links ist dein Leben. Herzen von Gegnern, Essen und eine Rast am Leuchtturm heilen dich. Lebenskristalle und Ausdauer erhöhen das Maximum.',
         ),
         el(
           'li',
@@ -216,16 +216,16 @@ export function helpScreen(back = title) {
 
 function startIntro() {
   const pages = [
-    'Vor langer Zeit hüteten drei Leuchtfeuer das Land Lumera: die Moosflamme, die Sandflamme und die Gezeitenflamme.',
-    'Solange sie brannten, blieb der Schatten jenseits der Berge. Die Felder blühten, die Flüsse sangen.',
-    'Doch in einer mondlosen Nacht stieg der Verlöscher aus dem Aschenturm. Er raubte die Flammen und versiegelte sie in drei alten Heiligtümern.',
-    'Seitdem verblassen die Farben der Welt, jeden Tag ein wenig mehr.',
-    'Du bist Lio, Lehrling der Leuchtturmwärterin Ysolde. Heute Nacht hat dich das letzte Glimmen des Leuchtturms geweckt …',
+    'Lumera ist ein kleines Dorf an einer Bucht. Über den Klippen steht ein alter Leuchtturm, und sein Feuer ist noch nie erloschen.',
+    'Meister Aldren hütet es seit über vierzig Jahren. Er hat dich aufgenommen, als du klein warst – dich und deine Schwester Mira.',
+    'Du bist Lio, fünfzehn Jahre alt, Aldrens Lehrling. Heute bekommst du deine erste Klinge.',
+    'Die Fischer sagen, das Meer habe graue Flecken bekommen. Aldren sagt, das seien nur Algen.',
+    'Er lügt nicht oft. Aber diesmal hat er dabei nicht gelächelt.',
   ];
   let i = 0;
   const show = () => {
     screen(
-      el('h2', { class: 'chapter' }, i === 0 ? 'Prolog' : '\u00a0'),
+      el('h2', { class: 'chapter' }, i === 0 ? 'Kapitel 0 · Die Nacht der Leere' : '\u00a0'),
       el('p', { class: 'story' }, pages[i]),
       el(
         'button',
@@ -264,52 +264,30 @@ function startGame(cont) {
     setTimeout(
       () =>
         say([
-          '|Der Leuchtturm über dir ist dunkel. Ysolde wartet gleich neben dir.',
-          '|Bewege dich mit dem Joystick links. Drücke A, um mit Ysolde zu sprechen.',
+          '|Ein heller Morgen am Leuchtturm. Meister Aldren wartet gleich neben dir.',
+          '|Bewege dich mit dem Joystick links. Drücke A, um mit Aldren zu sprechen.',
         ]),
       600,
     );
   else showBanner('Willkommen zurück');
 }
 
+/** Der Verlöscher ist besiegt (Nebenaufgabe „Das Schattensiegel“): kein Spielende mehr. */
 export function ending() {
-  game.state = 'end';
   playSong('vil');
   say(
     [
       '|Der Verlöscher sinkt zu Boden. Die Schatten fallen von ihm ab – zurück bleibt ein alter Mann in einem verblichenen Wärtermantel.',
       'Aldo|Das Licht … ich wollte nie wieder, dass jemand im Dunkeln steht, weil ich versagt habe. Also nahm ich es allen.',
-      'Aldo|Du hast es zurückgebracht, Lio. Besser, als ich es je konnte.',
-      '|Aus dem Staub steigen die Lichter der Flammen und Linsen auf – grün, golden, blau und strahlend weiß.',
-      '|Sie ziehen über das ganze Land, bis zum alten Leuchtturm im Westen, und entzünden ihn neu.',
-      'Ysolde|Lio … du hast es geschafft. Sieh nur, wie hell Lumera wieder leuchtet.',
-      'Ysolde|Der Leuchtturm braucht einen neuen Wächter. Ich kenne niemanden, der besser dafür geeignet wäre.',
+      'Aldo|Ein Fremder in einem Kapuzenmantel hat mir gezeigt, wie. Er hat gesagt, die Dunkelheit sei gnädiger.',
+      'Aldo|Du trägst Aldrens Amulett. Dann ist er … ja. Ich verstehe. Geh weiter, Junge. Hol sie dir alle zurück.',
+      '|Aus dem Staub steigen die Lichter der Flammen und Linsen auf und ziehen hinüber zum Leuchtturm.',
+      '|Für einen Moment flackert das Leuchtfeuer. Dann wird es wieder dunkel. Die Leere sitzt tiefer, als ein Siegel reicht.',
     ],
     () => {
       game.S.flames = 3;
       store();
-      const S = game.S;
-      screen(
-        el('h1', {}, 'Ende'),
-        el('h2', {}, 'Lumera leuchtet wieder'),
-        el(
-          'p',
-          {},
-          `Spielzeit: ${fmtTime(S.time)} · Gefallen: ${S.deaths}× · Stufe ${S.lv} · Leben ${S.max} · Funken: ${S.sparks}`,
-        ),
-        el('p', { class: 'small' }, 'Danke fürs Spielen!'),
-        el(
-          'button',
-          {
-            id: 'again',
-            onclick: () => {
-              clearSave();
-              title();
-            },
-          },
-          'Zum Titel',
-        ),
-      );
+      showBanner('Das Schattensiegel ist gebrochen');
     },
   );
 }

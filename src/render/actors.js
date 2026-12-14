@@ -25,6 +25,8 @@ export function drawNPC(n) {
     cx.fill();
   }
   cx.scale(s, s);
+  if (n.id === 'aldren' && game.aldrenDown) cx.rotate(Math.PI / 2);
+  if (n.id === 'mirag') cx.globalAlpha = 0.8;
   // Tänzer in der BEIZ wippen im Takt
   const dancer = game.world.club && DANCERS.has(n.id);
   const b = dancer
@@ -368,14 +370,25 @@ export function drawNPC(n) {
     cx.fillRect(-7, -10, 3, 4);
     cx.fillRect(4, -10, 3, 4);
   }
-  if (n.id === 'ysolde') {
+  if (n.id === 'morrhan') {
+    // Kapuze und zwei fahle Augen
+    cx.fillStyle = '#15111e';
+    cx.beginPath();
+    cx.moveTo(-7, -4);
+    cx.quadraticCurveTo(0, -20, 7, -4);
+    cx.fill();
+    cx.fillStyle = '#c8b8ff';
+    cx.fillRect(-3, -9, 1.6, 1.4);
+    cx.fillRect(1.4, -9, 1.6, 1.4);
+  }
+  if (n.id === 'ysolde' || (n.id === 'aldren' && !game.aldrenDown)) {
     cx.strokeStyle = '#8a5a32';
     cx.lineWidth = 1.5;
     cx.beginPath();
     cx.moveTo(7, -8);
     cx.lineTo(7, 8);
     cx.stroke();
-    cx.fillStyle = '#ffd77a';
+    cx.fillStyle = n.id === 'aldren' && game.S.flags.c0_grey ? '#555' : '#ffd77a';
     cx.beginPath();
     cx.arc(7, -9, 2, 0, 7);
     cx.fill();

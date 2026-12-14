@@ -15,6 +15,7 @@ import { talkElec } from './twenties.js';
 import { talkCity } from './modern.js';
 import { talkSpace } from './future.js';
 import { talkStone } from './stoneage.js';
+import { talkPrologue, talkYsolde } from './prologue.js';
 
 export function talk(n) {
   if (game.world.id === 'stone' && talkStone(n)) return;
@@ -24,60 +25,20 @@ export function talk(n) {
   if (game.world.id === 'elec' && talkElec(n)) return;
   if (game.world.id === 'city' && talkCity(n)) return;
   if (game.world.id === 'space' && talkSpace(n)) return;
-  const f = game.S.flags,
-    fl = game.S.flames;
+  const f = game.S.flags;
   if (n.id === 'cat') return talkCat(n);
   if (talkHouse(n)) return;
   if (n.id === 'bushspirit') return say(['Buschgeist|Schnipp-schnapp!']);
   const xmas = n.id === 'ysolde' && game.S.items.sword && decemberLine();
   if (xmas) return say([xmas]);
   if (talkStory(n) || talkVillageExtra(n)) return;
-  if (n.id === 'ysolde') {
-    if (!game.S.items.sword) {
-      say(
-        [
-          'Ysolde|Lio! Endlich bist du wach. Siehst du es? Der Leuchtturm ist erloschen – das letzte Licht von Lumera.',
-          'Ysolde|Der Verlöscher hat die drei Leuchtfeuer geraubt und in den alten Heiligtümern versiegelt. Ohne sie verblasst die Welt.',
-          'Ysolde|Ich bin zu alt für diese Reise. Aber du trägst die Glut in dir, das spüre ich schon lange.',
-          'Ysolde|Nimm diese Klinge. Sie wurde in der Glut des ersten Feuers geschmiedet.',
-        ],
-        () => {
-          game.S.items.sword = true;
-          game.P.hold = { it: 'sword', t: 1.4 };
-          sfx.chest();
-          say(
-            [
-              '|Du erhältst: die Glutklinge!',
-              '|Drücke A, um zuzuschlagen – mehrmals schnell hintereinander für eine Kombo. Halte A gedrückt und lass los für einen Rundumschlag.',
-              '|Mit „Rolle“ weichst du blitzschnell aus und bist dabei unverwundbar. Mit A sprichst du auch mit Leuten und öffnest Truhen.',
-              'Ysolde|Die Moosflamme ruht im Moostempel, tief im Moosforst im Nordwesten. Folge dem Pfad hinter dem Dorf.',
-              'Ysolde|Und Lio… komm zurück, wenn du verletzt bist. Bei mir kannst du dich ausruhen.',
-            ],
-            () => store(),
-          );
-        },
-      );
-      return;
-    }
-    game.S.hp = game.S.max;
-    store();
-    sfx.heart();
-    const h =
-      ysoldeHint() ||
-      [
-        'Der Moosforst liegt im Nordwesten. Pass auf dich auf.',
-        'Ich spüre die Moosflamme! Sieh nur, das Grün kehrt zurück. Brann weiß sicher, wohin es als Nächstes geht.',
-        'Zwei Flammen brennen wieder. Die Gezeitenflamme soll in einem Schrein inmitten eines Sees im Nordosten ruhen.',
-        'Alle drei Flammen… Der Aschenturm im Norden wartet. Ich glaube an dich, Lio.',
-      ][Math.min(fl, 3)];
-    say(['Ysolde|' + h, '|Dein Leben ist wieder voll. Dein Fortschritt wurde gespeichert.']);
-    return;
-  }
+  if (talkPrologue(n)) return;
+  if (n.id === 'ysolde') return talkYsolde(ysoldeHint());
   if (n.id === 'brann') {
     let t;
     if (!game.S.items.sword)
       t = [
-        'Brann|Lio? Ysolde hat nach dir gerufen. Geh erst zu ihr, unten beim Leuchtturm im Westen.',
+        'Brann|Lio? Meister Aldren hat nach dir gerufen. Geh erst zu ihm, unten beim Leuchtturm im Westen.',
       ];
     else if (!game.S.done.moss)
       t = [

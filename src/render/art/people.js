@@ -93,6 +93,10 @@ const ELDER = [
 /** Welche Vorlage jeder Bewohner nutzt. */
 export const NPC_BODY = {
   ysolde: 'npc_long',
+  aldren: 'npc_elder',
+  mira: 'npc_long',
+  mirag: 'npc_long',
+  morrhan: 'npc_elder',
   brann: 'npc_elder',
   mavi: 'npc_long',
   pim: 'npc_plain',

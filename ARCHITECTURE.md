@@ -128,6 +128,12 @@ veränderliche Daten gehören in `game` oder `view`.
   Gebietsstufe/Abwehr/Ausweichen (`damageTaken`) und Heldenschaden (`power`). Dazu Talente
   (Lichtsplitter) und Schmied-Stufen (Gluterz + Funken). Spielwerte wie Rollen-Abklingzeit,
   Aufsammel-Radius oder Vorratsgrenzen kommen **nur** über `stat.*` – nie fest im Code.
+- `game/prologue.js`: Kapitel 0 in Lumera. Gespräche mit Aldren, Mira (bunt und grau) und
+  Ysolde, die Zwischensequenz „Die Nacht der Leere“ (`nightOfVoid`: Dunkelheit über
+  `game.night`, Entscheidung mit Ton, Aldren fällt, Mira wird grau, `travel('stone')`).
+  Bewohner erscheinen und verschwinden über `after`/`until`-Flaggen (`npcShown` in
+  `world/epochs.js`); `greyLevel` macht Lumera nach der Nacht grau, jede gerettete Epochen-Flamme
+  bringt Farbe zurück. Die Steinzeit öffnet sich mit `flags.c0_night`.
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,

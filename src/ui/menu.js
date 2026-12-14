@@ -156,7 +156,7 @@ function journeyPanel() {
     ? el(
         'div',
         { class: 'nowbox' },
-        el('small', {}, `Kapitel ${mp.ch + 1} von ${CHAPTERS.length} · ${CHAPTERS[mp.ch]}`),
+        el('small', {}, `Kapitel ${mp.ch} von ${CHAPTERS.length - 1} · ${CHAPTERS[mp.ch]}`),
         el('b', {}, '★ ' + mp.cur.text),
         goalSpot()
           ? el(
@@ -220,7 +220,7 @@ function journeyPanel() {
           'span',
           {},
           (state === 'done' ? '✓ ' : state === 'cur' ? '▶ ' : '🔒 ') +
-            `Kapitel ${i + 1}: ${state === 'lock' ? '???' : name}`,
+            `Kapitel ${i}: ${state === 'lock' ? '???' : name}`,
         ),
         el('span', { class: 'cnt' }, `${steps.filter((st) => st.done).length}/${steps.length}`),
       ),

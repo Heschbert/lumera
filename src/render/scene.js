@@ -20,6 +20,7 @@ import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
 import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, VOR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
+import { greyLevel } from '../world/epochs.js';
 import { addHens } from './hens.js';
 
 /** BEIZ: blinkende Tanzfläche und kreisende Scheinwerfer. */
@@ -183,7 +184,7 @@ function drawWorld() {
             );
         }
       } else if (t === VOR) {
-        if (w.id !== 'over' || game.S.done.moss) {
+        if (w.id !== 'over' || game.S.flags.c0_night) {
           drawVortex(x * TS + 8, y * TS + 8);
           lights.push([x * TS + 8, y * TS + 8, 60]);
         }
@@ -880,7 +881,15 @@ export function render() {
   game.cam.x = savedCam.x;
   game.cam.y = savedCam.y;
   cx.setTransform(1, 0, 0, 1, 0, 0);
-  // desaturation by lost flames
+  // Lumera nach der Nacht der Leere: Farben verblassen, jede gerettete Flamme bringt sie zurück
+  const grey = game.world.id === 'over' ? greyLevel(game.S) : 0;
+  if (grey > 0) {
+    cx.save();
+    cx.globalCompositeOperation = 'saturation';
+    cx.fillStyle = `rgba(0,0,0,${grey})`;
+    cx.fillRect(0, 0, cx.canvas.width, cx.canvas.height);
+    cx.restore();
+  }
   // lighting
   const dk = darkness();
   const dark = dk.a;

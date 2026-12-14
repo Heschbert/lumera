@@ -5,6 +5,7 @@
  * Fortschritt steht nur im Spielstand (S.flags, S.trade, S.kills, S.beacons,
  * S.lenses); Sichtbarkeit und Ort der Bewohner werden daraus abgeleitet.
  */
+import { npcShown } from '../world/epochs.js';
 import { collectBossLoot } from './rooms.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
@@ -36,8 +37,7 @@ export function syncNpcs(w = game.over) {
 }
 
 /** Bewohner, die gerade in der Welt stehen. */
-export const visibleNpcs = (w = game.world) =>
-  w.npcs.filter((n) => !n.hidden && !(n.comp && game.S.comp.have[n.comp]));
+export const visibleNpcs = (w = game.world) => w.npcs.filter((n) => npcShown(n, game.S));
 
 // ---------- Tauschkette ----------
 

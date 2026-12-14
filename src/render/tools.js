@@ -21,8 +21,8 @@ export function darkness() {
   const w = game.world,
     lantern = game.S.items.lantern;
   if (w.ow) {
-    const n = nightFactor();
-    return { a: n * 0.5, r: lantern ? 96 : 70 };
+    const n = Math.max(nightFactor() * 0.5, game.night * 0.72);
+    return { a: n, r: lantern ? 96 : 70 };
   }
   if (game.room && game.room.def.dark) return { a: 0.95, r: lantern ? 82 : 30 };
   if (w.cave) return { a: 0.55, r: lantern ? 90 : 60 };

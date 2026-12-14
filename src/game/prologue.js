@@ -1,0 +1,287 @@
+/**
+ * Kapitel 0: Lumera. Lio lernt bei Meister Aldren, Mira folgt ihm überall hin.
+ * Graue Flecken führen in die drei Heiligtümer; danach kommt die Nacht der Leere:
+ * Morrhan greift den Leuchtturm an, Aldren stirbt, Mira wird grau, und das
+ * Amulett der Glut reißt Lio an den Anfang der Zeit.
+ *
+ * Flaggen: amulet (Amulett erhalten), c0_stranger (Fremder auf den Klippen),
+ * c0_grey (Mira ist grau), c0_night (die Nacht ist vorbei, Lumera halb grau).
+ */
+import { sfx } from '../audio/audio.js';
+import { store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { ask, say } from '../ui/dialog.js';
+import { choose, consequence } from './choices.js';
+import { transition, travel } from './flow.js';
+import { pick } from './house.js';
+import { flamesSaved } from '../world/epochs.js';
+import { burst } from '../entities/combat.js';
+
+/** Alle drei Heiligtümer erkundet? Dann bricht die Nacht herein. */
+const shrinesDone = (S) => S.done.moss && S.done.dune && S.done.tide;
+
+function rest(lines) {
+  const S = game.S;
+  S.hp = S.max;
+  store();
+  sfx.heart();
+  say([...lines, '|Dein Leben ist wieder voll. Dein Fortschritt wurde gespeichert.']);
+}
+
+/** Gespräche des Kapitels. Gibt true zurück, wenn die Figur hierher gehört. */
+export function talkPrologue(n) {
+  if (n.id === 'aldren') return (talkAldren(), true);
+  if (n.id === 'mira') return (talkMira(), true);
+  if (n.id === 'mirag') return (talkMiraGrey(), true);
+  if (n.id === 'morrhan')
+    return (say(['|Die Gestalt rührt sich nicht. Sie sieht nur aufs Licht.']), true);
+  return false;
+}
+
+function talkAldren() {
+  const S = game.S;
+  if (!S.items.sword) {
+    say(
+      [
+        'Aldren|Da bist du ja. Mira hat schon dreimal gefragt, ob du noch schläfst.',
+        'Aldren|Fünfzehn Jahre. Als ich dich aus dem Boot gezogen habe, warst du kleiner als die Laterne hier.',
+        'Aldren|Ein Leuchtturmwärter muss mehr können als Öl nachfüllen. Er muss das Licht auch verteidigen können.',
+        'Aldren|Hier. Die Klinge habe ich bei Hadra schmieden lassen. Und das hier … trägst du ab heute immer.',
+      ],
+      () => {
+        S.items.sword = true;
+        S.flags.amulet = 1;
+        game.P.hold = { it: 'sword', t: 1.4 };
+        sfx.chest();
+        say(
+          [
+            '|Du erhältst: die Glutklinge und das Amulett der Glut.',
+            '|Das Amulett ist warm, als hätte es eben noch in einer Hand gelegen. In seiner Mitte flackert ein winziges Licht.',
+            '|Drücke A, um zuzuschlagen – mehrmals schnell hintereinander für eine Kombo. Halte A gedrückt und lass los für einen Rundumschlag.',
+            '|Mit „Rolle“ weichst du blitzschnell aus und bist dabei unverwundbar. Mit A sprichst du auch mit Leuten und öffnest Truhen.',
+            'Aldren|Die Fischer reden von grauen Flecken im Meer. Und im Moosforst sollen Bäume verblassen, einfach so.',
+            'Aldren|Ich will wissen, was da los ist. Sieh im alten Moostempel nach, am Ende des Waldpfads im Nordwesten.',
+            'Aldren|Und Lio – wenn du verletzt bist, komm zurück. Hier am Leuchtturm kannst du dich ausruhen.',
+          ],
+          () => store(),
+        );
+      },
+    );
+    return;
+  }
+  if (shrinesDone(S)) {
+    ask(
+      'Aldren',
+      'Drei Heiligtümer, und überall derselbe graue Staub. Das ist kein Zufall. Bleib heute Nacht hier am Leuchtturm, ja?',
+      ['Ich bleibe', 'Später'],
+      (k) => {
+        if (k === 0) nightOfVoid();
+        else say(['Aldren|Gut. Aber sei vor Einbruch der Nacht zurück.']);
+      },
+    );
+    return;
+  }
+  const hint = !S.done.moss
+    ? 'Der Moostempel liegt am Ende des Waldpfads im Nordwesten. Pass auf dich auf.'
+    : !S.done.dune
+      ? 'Grauer Staub, sagst du? Im Moostempel? … Sieh im Dünengewölbe im Osten nach. Die Felsen dorthin bekommst du mit Bomben weg.'
+      : 'Wieder Staub. Bleibt noch der Gezeitenschrein im See im Nordosten. Mit den Flossen kommst du hin.';
+  rest([
+    'Aldren|' + hint,
+    pick('aldren', [
+      'Aldren|Mira hat heute wieder Muscheln gezählt. Laut. Alle zwei.',
+      'Aldren|Das Feuer da oben brennt seit vierzig Jahren. Es wird nicht ausgehen, solange ich atme.',
+      'Aldren|Du hältst die Klinge schon besser. Nur nicht so, als wolltest du jemanden damit umarmen.',
+      'Aldren|Wenn die Leute nach dem Amulett fragen: Es ist ein altes Familienstück. Mehr müssen sie nicht wissen.',
+    ]),
+  ]);
+}
+
+function talkMira() {
+  const S = game.S;
+  const lines = !S.items.sword
+    ? [
+        'Mira|Endlich! Aldren hat was für dich. Ich darf nicht sagen, was. Es ist ein Schwert.',
+        'Mira|… Ups.',
+      ]
+    : [
+        pick('mira', [
+          'Mira|Ich sammle Muscheln für eine Kette. Sieben brauche ich. Zwei hab ich schon!',
+          'Mira|Wenn ich groß bin, hüte ich das Leuchtfeuer. Du darfst mir die Leiter halten.',
+          'Mira|Bringst du mir was mit? Egal was. Nur keine Schnecke. Doch, eine Schnecke.',
+          'Mira|Aldren sagt, ich soll nicht auf die Klippen. Ich war nur ein bisschen auf den Klippen.',
+          'Mira|Das Meer hat heute so komische graue Stellen. Wie Löcher in einem Bild.',
+        ]),
+      ];
+  say(lines);
+}
+
+/** Mira nach der Nacht: grau, stumm, mit jeder geretteten Flamme ein Stück mehr da. */
+function talkMiraGrey() {
+  const n = flamesSaved(game.S);
+  const L = [
+    [
+      '|Mira steht am Fuß des Leuchtturms und schaut aufs Meer. Sie bemerkt dich nicht.',
+      'Mira|… Wer bist du? Du riechst nach Rauch.',
+    ],
+    ['Mira|Ich habe von einem Feuer geträumt. In einer Höhle. Es war warm.'],
+    ['Mira|Da war ein Junge, der mir Muscheln gebracht hat. Ich weiß nicht mehr, wie er aussah.'],
+    ['Mira|Das Meer … ich mag das Meer. Glaube ich. Mochte ich das Meer?'],
+    ['Mira|Du kommst immer wieder. Warum kommst du immer wieder?'],
+    ['Mira|Leuchtturm. Laterne. Leiter. Ich übe Wörter. Die mit L kommen zuerst zurück.'],
+    ['Mira|L … Li … Ich hatte einen Bruder. Er hat mir die Leiter gehalten.'],
+    [
+      'Mira|Lio. Du bist Lio.',
+      '|Sie sieht dich an, und für einen Atemzug ist ihr Blick wieder ganz da.',
+    ],
+  ];
+  say(L[Math.min(n, L.length - 1)]);
+}
+
+/** Die Nacht der Leere: Zwischensequenz mit einer Entscheidung, danach in die Steinzeit. */
+export function nightOfVoid() {
+  const S = game.S;
+  transition(() => {
+    game.night = 1;
+    S.flags.c0_stranger = 1;
+    game.P.x = 34.5 * 16;
+    game.P.y = 63.6 * 16;
+    setTimeout(nightTalk, 600);
+  });
+}
+
+function nightTalk() {
+  say(
+    [
+      '|Die Nacht ist still. Zu still. Über dir knistert das Leuchtfeuer, sonst nichts.',
+      'Mira|Lio … Lio, wach auf. Da steht jemand auf den Klippen.',
+      '|Eine Gestalt in einem langen Kapuzenmantel. Wo sie steht, ist das Gras grau geworden.',
+      'Aldren|Bleibt hinter mir, ihr beiden.',
+      'Aldren|Wer bist du? Was willst du an meinem Leuchtturm?',
+      'Fremder|Dein Leuchtturm. Dein Feuer. Ihr klammert euch an eure kleinen Flammen, als könnten sie die Nacht aufhalten.',
+      'Fremder|… Dieses Amulett. Am Hals des Jungen.',
+      'Fremder|Der Orden der Glut. Ich dachte, ihr wärt längst ausgestorben.',
+      'Aldren|Lio. Was auch gleich passiert – lass das Amulett nicht los.',
+      '|Der Fremde hebt die Hand. Grauer Staub wirbelt auf und kriecht über den Boden – direkt auf Mira zu.',
+    ],
+    () =>
+      ask(
+        '',
+        'Der Staub ist schnell. Du hast nur einen Augenblick.',
+        [
+          { t: 'Mira wegreißen', tone: 'mit' },
+          { t: 'Auf den Fremden losgehen', tone: 'hart' },
+          { t: 'Nach Aldren rufen', tone: 'ehrlich' },
+        ],
+        nightChoice,
+      ),
+  );
+}
+
+const NIGHT_PICK = [
+  {
+    k: 'Du hast versucht, Mira wegzuziehen.',
+    line: '|Du packst Miras Hand und ziehst. Für einen Herzschlag glaubst du, du hättest es geschafft.',
+    light: 1,
+  },
+  {
+    k: 'Du bist auf den Fremden losgegangen.',
+    line: '|Du rennst los, die Klinge erhoben. Der Fremde sieht dich nicht einmal an. Eine Welle aus Kälte wirft dich zu Boden.',
+    shadow: 1,
+  },
+  {
+    k: 'Du hast nach Aldren gerufen.',
+    line: '|„ALDREN!“ Er ist schon da, bevor du seinen Namen zu Ende gerufen hast.',
+  },
+];
+
+function nightChoice(k) {
+  const S = game.S,
+    p = NIGHT_PICK[k];
+  choose('c0_night', k, {
+    t: 'In der Nacht der Leere stand ein Fremder auf den Klippen. Der Staub kroch auf Mira zu.',
+    k: p.k,
+    tone: ['mit', 'hart', 'ehrlich'][k],
+    light: p.light || 0,
+    shadow: p.shadow || 0,
+  });
+  say([p.line, 'Aldren|Weg von den Kindern!'], () => {
+    game.flash = 0.6;
+    game.shake = 0.6;
+    sfx.flame();
+    burst(30.5 * 16, 60.5 * 16, '#6a6478', 30, 70, 1.2, 2.5);
+    say(
+      [
+        '|Aldren reißt die Laterne hoch. Ihr Licht schneidet durch den Staub wie ein Messer.',
+        'Fremder|Mutig. Aber Licht ist genau das, wovon sie sich nährt.',
+        '|Der Staub schließt sich um Aldren. Die Laterne flackert … und erlischt.',
+      ],
+      () => {
+        S.flags.c0_grey = 1;
+        game.aldrenDown = 1;
+        // Grauer Staub über Aldren und Mira
+        for (const [x, y] of [
+          [33.5, 62.5],
+          [35.8, 62.6],
+        ])
+          burst(x * 16, y * 16, '#9a9aa4', 40, 40, 1.4, 2.5, -20);
+        sfx.boss();
+        say(
+          [
+            '|Hinter dir ein leiser Laut. Mira steht ganz still. Ihre Haare, ihre Hände, ihr Kleid – alles wird grau.',
+            'Mira|Lio …? Ich … wie … wie heiße ich?',
+            'Fremder|Eine Flamme weniger.',
+            '|Dann ist er fort, als hätte es ihn nie gegeben.',
+            '|Aldren liegt am Fuß des Leuchtturms. Sein Atem geht flach.',
+            'Aldren|Lio. Hör zu. Das Amulett … es ist älter als dieses Dorf. Älter als alles hier.',
+            'Aldren|Er wird zu den anderen Feuern gehen. Zu allen. Bis zum allerersten.',
+            'Aldren|Halt es fest. Und lauf nicht weg … vor dem, was kommt.',
+            '|Aldrens Hand wird schwer in deiner. Das Amulett an deinem Hals wird glühend heiß.',
+            '|Die Luft reißt auf wie Stoff. Ein Strudel aus Licht und Schwärze öffnet sich – und zieht dich hinein.',
+          ],
+          endNight,
+        );
+      },
+    );
+  });
+}
+
+function endNight() {
+  const S = game.S;
+  S.flags.c0_night = 1;
+  delete S.flags.c0_stranger;
+  consequence(
+    'c0_night',
+    'Aldren ist tot. Mira ist grau geworden und hat ihren Namen vergessen. Das Amulett hat dich an den Anfang der Zeit geworfen.',
+  );
+  game.night = 0;
+  game.aldrenDown = 0;
+  game.flash = 1;
+  store();
+  travel('stone');
+}
+
+/** Lumera nach der Nacht: Ysolde hält die Wache am Leuchtturm. */
+export function talkYsolde(hint) {
+  const S = game.S;
+  if (!S.flags.ys_met) {
+    S.flags.ys_met = 1;
+    return rest([
+      'Ysolde|Lio. Du lebst. Den Sternen sei Dank.',
+      'Ysolde|Ich bin Ysolde. Aldren und ich haben vor vierzig Jahren zusammen hier oben das Feuer gehütet.',
+      'Ysolde|Wir haben ihn am Kliff begraben. Mit Blick aufs Meer, so wie er es wollte.',
+      'Ysolde|Ich bleibe bei Mira. Und ich halte die Laterne an, bis das Leuchtfeuer wieder brennt.',
+      'Ysolde|Was immer dich fortgerissen hat – es bringt dich auch zurück. Komm her, wenn du Ruhe brauchst.',
+    ]);
+  }
+  rest([
+    'Ysolde|' +
+      (hint ||
+        pick('ysolde_after', [
+          'Mira hat heute aufs Meer gezeigt. Einfach so. Das hat sie lange nicht getan.',
+          'Die Leute im Dorf vergessen Dinge. Kleine Dinge. Erst den Namen ihres Hundes, dann den der Nachbarn.',
+          'Am Aschenturm im Norden sammelt sich Schatten. Brann weiß mehr darüber.',
+          'Jede Flamme, die du rettest, bringt ein bisschen Farbe zurück. Ich sehe es an den Blumen.',
+        ])),
+  ]);
+}

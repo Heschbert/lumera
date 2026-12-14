@@ -238,17 +238,18 @@ export function useVortex() {
   });
 }
 
-/** Einmaliger Hinweis in Lumera, sobald sich der Zeitstrudel geöffnet hat. */
+/** Einmaliger Hinweis bei der ersten Rückkehr nach Lumera nach der Nacht der Leere. */
 function vortexNews() {
   const S = game.S;
-  if (!S.done.moss || S.flags.vortexSeen) return;
+  if (!S.flags.c0_night || S.flags.vortexSeen) return;
   S.flags.vortexSeen = 1;
   store();
   setTimeout(
     () =>
       say([
-        '|Am westlichen Rand des Dorfes flackert seit Kurzem etwas: ein Strudel aus Licht und Dunkelheit, mitten in der Luft.',
-        '|Die Leute nennen ihn den Zeitstrudel. Wer hineingeht, soll in einer ganz anderen Zeit herauskommen …',
+        '|Lumera ist nicht mehr, wie du es verlassen hast. Die Farben sind blass, als hätte jemand Asche darüber gestreut.',
+        '|Am Leuchtturm steht Mira. Ysolde, eine alte Freundin von Aldren, hält dort jetzt die Wache.',
+        '|Der Zeitstrudel am Westrand des Dorfes ist geblieben. Er bringt dich zurück, wann immer du willst.',
       ]),
     900,
   );

@@ -1,8 +1,9 @@
 # Lumera – Die acht Flammen
 
 Ein Action-Adventure mit Draufsicht für das Smartphone (und den Desktop-Browser).
-Als Lio erkundest du die Welt Lumera, löst Dungeons mit Werkzeugen und Rätseln,
-bringst die drei gestohlenen Leuchtfeuer zurück – und findest heraus, wer der Verlöscher wirklich ist.
+Als Lio, Lehrling des Leuchtturmwärters von Lumera, verlierst du in einer Nacht alles: Die Leere
+löscht das Leuchtfeuer, Meister Aldren stirbt, deine Schwester Mira wird grau. Das Amulett der Glut
+reißt dich an den Anfang der Zeit – und du folgst der Spur der Leere durch acht Epochen.
 
 **Spielen:** https://heschbert.github.io/lumera/
 

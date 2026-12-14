@@ -6,6 +6,8 @@ export const game = {
   music: true,
   hs: 0,
   flash: 0,
+  night: 0, // Nacht der Leere (Kapitel 0): erzwungene Dunkelheit
+  aldrenDown: 0, // Aldren liegt am Boden (Zwischensequenz)
   clouds: null,
   state: 'title',
   world: null,

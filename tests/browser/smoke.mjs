@@ -151,6 +151,7 @@ try {
         d.useItem();
         await new Promise((r) => setTimeout(r, 400));
       }
+      d.S.flags.wish = true; // keine zufällige Sternschnuppe, die später Dialoge öffnet
       d.S.time += 300; // Nacht
       await new Promise((r) => setTimeout(r, 300));
     });
@@ -465,6 +466,29 @@ try {
       return st.ch.smoke_test === 0 && st.light >= 1 && shown;
     });
     expect(ok, 'Entscheidung nicht gespeichert');
+  });
+
+  await step('Kapitel 0: Die Nacht der Leere führt in die Steinzeit', async () => {
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      if (d.world.id !== 'over') d.travel('over');
+      await new Promise((r) => setTimeout(r, 1200));
+      const pr = await import('/src/game/prologue.js');
+      pr.nightOfVoid();
+    });
+    for (let i = 0; i < 80; i++) {
+      const w = await page.evaluate(() => window.__dbg.world.id);
+      if (w === 'stone') break;
+      if (await page.isVisible('#dlg .ch button')) await page.click('#dlg .ch button >> nth=2');
+      else await page.keyboard.press('Enter');
+      await page.waitForTimeout(150);
+    }
+    const r = await page.evaluate(() => {
+      const d = window.__dbg;
+      return { w: d.world.id, f: d.S.flags, ch: d.S.story.ch.c0_night, night: d.game.night };
+    });
+    expect(r.w === 'stone', 'nicht in der Steinzeit: ' + r.w);
+    expect(r.f.c0_night && r.f.c0_grey && r.ch === 2 && !r.night, 'Nacht nicht sauber beendet');
   });
 
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {

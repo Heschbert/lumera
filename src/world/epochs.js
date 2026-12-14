@@ -29,10 +29,37 @@ export const EPOCHS = {
 /** Schlüssel-Präfix für erkundete Kartenfelder einer Oberwelt (`S.visited`). */
 export const visKey = (w) => (w.id === 'over' ? 'o:' : 'o_' + w.id + ':');
 
+/** Flaggen der geretteten Flammen in den Epochen (Steinzeit bis Zukunft). */
+export const EPOCH_ENDS = [
+  'st_end',
+  'ant_end',
+  'sea_end',
+  'steam_end',
+  'elec_end',
+  'city_end',
+  'space_end',
+];
+
+/** Wie viele Epochen-Flammen Lio schon gerettet hat. */
+export const flamesSaved = (S) => EPOCH_ENDS.filter((f) => S.flags[f]).length;
+
+/** Wie grau Lumera ist (0 = bunt): nach der Nacht der Leere, mit jeder Flamme weniger. */
+export function greyLevel(S) {
+  if (!S.flags.c0_night) return 0;
+  return Math.max(0, 0.7 - flamesSaved(S) * 0.1);
+}
+
+/** Steht ein Bewohner gerade in der Welt? (`after`/`until`: Flaggen der Geschichte) */
+export function npcShown(n, S) {
+  if (n.hidden || (n.comp && S.comp.have[n.comp])) return false;
+  if (n.after && !S.flags[n.after]) return false;
+  return !(n.until && S.flags[n.until]);
+}
+
 /** Ist die Epoche über den Zeitstrudel erreichbar? */
 export function epochOpen(id, S) {
   if (id === 'over') return true;
-  if (id === 'stone') return !!S.done.moss;
+  if (id === 'stone') return !!S.flags.c0_night;
   if (id === 'anti') return !!S.flags.st_end;
   if (id === 'sea') return !!S.flags.ant_end;
   if (id === 'steam') return !!S.flags.sea_end;

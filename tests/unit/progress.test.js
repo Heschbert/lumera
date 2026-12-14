@@ -18,7 +18,7 @@ import {
   xpFor,
   xpNext,
 } from '../../src/game/progress.js';
-import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../../src/game/quests.js';
+import { CHAPTERS, QUESTS, curProgress, mainProgress, questStatus } from '../../src/game/quests.js';
 
 const fresh = () => {
   game.S = newSave();
@@ -175,7 +175,7 @@ test('Hauptgeschichte: Kapitel, Kurzziel und Kartenort für jeden Schritt', () =
   let mp = mainProgress(S);
   assert.equal(mp.done, 0);
   assert.equal(mp.ch, 0);
-  assert.deepEqual(mp.cur.at, [31.5, 58.5]);
+  assert.deepEqual(mp.cur.at, [33.5, 62.5]);
   for (const st of mp.steps) {
     assert.ok(st.short.length <= 30, 'Kurzziel zu lang: ' + st.short);
     assert.ok(st.ch >= 0 && st.ch < CHAPTERS.length);
@@ -184,13 +184,23 @@ test('Hauptgeschichte: Kapitel, Kurzziel und Kartenort für jeden Schritt', () =
   S.items.sword = true;
   Object.assign(S.done, { moss: 1, dune: 1, tide: 1 });
   mp = mainProgress(S);
-  assert.equal(mp.ch, 1);
-  assert.equal(mp.cur.at, 'ash');
-  Object.assign(S.done, { frost: 1, bog: 1, ruin: 1, sky: 1, ash: 1 });
-  Object.assign(S.flags, { gate: 1, sealSeen: 1, sealBroken: 1 });
+  assert.equal(mp.ch, 0);
+  assert.equal(mp.cur.short, 'Zurück zu Aldren');
+  // Nach der Nacht der Leere: Kapitel 1, erst zum Zeitstrudel, dann die Steinzeit-Aufgabe
+  S.flags.c0_night = 1;
   mp = mainProgress(S);
-  assert.equal(mp.cur, null);
-  assert.equal(mp.done, mp.total);
+  assert.equal(mp.ch, 1);
+  assert.deepEqual(mp.cur.at, [28.5, 66.5]);
+  S.flags.ep_stone = 1;
+  mp = mainProgress(S);
+  assert.equal(mp.ch, 1);
+  assert.equal(mp.cur.short, 'Zu Häuptling Bruk');
+  assert.equal(curProgress(S, 'over').cur.short, 'Zum Zeitstrudel');
+  assert.equal(curProgress(S, 'stone').cur.short, 'Zu Häuptling Bruk');
+  for (const f of ['st_end', 'ant_end', 'sea_end', 'steam_end', 'elec_end', 'city_end'])
+    S.flags[f] = 1;
+  S.flags.ep_space = 1;
+  assert.equal(mainProgress(S).ch, 7);
 });
 
 test('Versionsnummer im Spiel stimmt mit package.json überein', async () => {

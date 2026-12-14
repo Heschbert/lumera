@@ -82,3 +82,26 @@ test('Tagebuch übersteht Speichern und wird bereinigt', () => {
   assert.deepEqual(s2.story.mem.fenn, { hart: 1 });
   assert.deepEqual(sanitizeSave({ ...S, story: null }).story.log, []);
 });
+
+test('Kapitel 0: Figuren wechseln mit der Nacht, Lumera wird grau', async () => {
+  const S = fresh();
+  const { genOver } = await import('../../src/world/overworld.js');
+  const { epochOpen, greyLevel, npcShown } = await import('../../src/world/epochs.js');
+  const w = genOver();
+  const ids = () => w.npcs.filter((n) => npcShown(n, S)).map((n) => n.id);
+  assert.ok(ids().includes('aldren') && ids().includes('mira'));
+  assert.ok(!ids().includes('ysolde') && !ids().includes('morrhan'));
+  assert.equal(epochOpen('stone', S), false);
+  S.done.moss = true;
+  assert.equal(epochOpen('stone', S), false);
+  S.flags.c0_stranger = 1;
+  assert.ok(ids().includes('morrhan'));
+  S.flags.c0_grey = 1;
+  assert.ok(ids().includes('mirag') && !ids().includes('mira'));
+  S.flags.c0_night = 1;
+  assert.ok(ids().includes('ysolde') && !ids().includes('aldren') && !ids().includes('morrhan'));
+  assert.equal(epochOpen('stone', S), true);
+  assert.equal(greyLevel(S), 0.7);
+  S.flags.st_end = S.flags.ant_end = 1;
+  assert.ok(Math.abs(greyLevel(S) - 0.5) < 1e-9);
+});

@@ -29,119 +29,121 @@ export const flints = (S) => FLINTS.filter((f) => S.opened[f.id]).length;
 export const QUESTS = [
   {
     id: 'main',
-    title: 'Die drei Leuchtfeuer',
+    title: 'Die Nacht der Leere',
     main: true,
     start: () => true,
     steps: [
       {
-        text: 'Sprich mit Ysolde am Leuchtturm.',
-        short: 'Zu Ysolde am Leuchtturm',
+        text: 'Sprich mit Meister Aldren am Leuchtturm.',
+        short: 'Zu Meister Aldren',
         ch: 0,
-        at: [31.5, 58.5],
+        at: [33.5, 62.5],
         done: (S) => S.items.sword,
       },
       {
-        text: 'Befreie die Moosflamme im Moostempel (Nordwesten).',
-        short: 'Moosflamme im Moostempel',
+        text: 'Im Moosforst verblassen die Bäume. Sieh im Moostempel nach (Nordwesten).',
+        short: 'Moostempel erkunden',
         ch: 0,
         at: 'moss',
         done: (S) => S.done.moss,
       },
       {
-        text: 'Sprenge die Felsen östlich des Dorfes und befreie die Sandflamme.',
-        short: 'Sandflamme im Dünengewölbe',
+        text: 'Sprenge die Felsen östlich des Dorfes und erkunde das Dünengewölbe.',
+        short: 'Dünengewölbe erkunden',
         ch: 0,
         at: 'dune',
         done: (S) => S.done.dune,
       },
       {
-        text: 'Überquere den Fluss und befreie die Gezeitenflamme.',
-        short: 'Gezeitenflamme im Schrein',
+        text: 'Überquere den Fluss und erkunde den Gezeitenschrein im See.',
+        short: 'Gezeitenschrein erkunden',
         ch: 0,
         at: 'tide',
         done: (S) => S.done.tide,
       },
       {
+        text: 'Kehre zu Meister Aldren am Leuchtturm zurück.',
+        short: 'Zurück zu Aldren',
+        ch: 0,
+        at: [33.5, 62.5],
+        done: (S) => S.flags.c0_night,
+      },
+    ],
+  },
+  {
+    id: 'seal',
+    title: 'Das Schattensiegel',
+    start: (S) => !!S.flags.c0_night,
+    steps: [
+      {
         text: 'Wecke die Augen am Aschentor im Norden.',
         short: 'Aschentor im Norden öffnen',
-        ch: 1,
         at: 'ash',
         done: (S) => S.flags.gate,
       },
       {
         text: 'Erkunde den Aschenturm.',
         short: 'Aschenturm erkunden',
-        ch: 1,
         at: 'ash',
         done: (S) => S.flags.sealSeen,
       },
       {
         text: 'Entzünde die drei Runensteine im Eisgebirge (mit A), um das Siegel zu lösen.',
         short: 'Runensteine im Eisgebirge',
-        ch: 1,
         at: 'rune:frost',
         done: (S) => runesDone(S, 'frost'),
       },
       {
         text: 'Hole die Linse aus der Frostfeste (Eisgebirge, hinter dem See).',
         short: 'Linse in der Frostfeste',
-        ch: 1,
         at: 'frost',
         done: (S) => S.done.frost,
       },
       {
         text: 'Entzünde die drei Runensteine im Moor (mit A), um das Siegel zu lösen.',
         short: 'Runensteine im Moor',
-        ch: 1,
         at: 'rune:bog',
         done: (S) => runesDone(S, 'bog'),
       },
       {
         text: 'Hole die Linse aus dem Moorgrund (mit dem Enterhaken).',
         short: 'Linse im Moorgrund',
-        ch: 1,
         at: 'bog',
         done: (S) => S.done.bog,
       },
       {
         text: 'Entzünde die drei Runensteine in der Ruinenstadt (mit A), um das Siegel zu lösen.',
         short: 'Runensteine in den Ruinen',
-        ch: 1,
         at: 'rune:ruin',
         done: (S) => runesDone(S, 'ruin'),
       },
       {
         text: 'Hole die Linse aus der Ruinenhalle (Laterne verbrennt das Gestrüpp).',
         short: 'Linse in der Ruinenhalle',
-        ch: 1,
         at: 'ruin',
         done: (S) => S.done.ruin,
       },
       {
         text: 'Entzünde die drei Runensteine auf der Wolkenhöhe (mit A), um das Siegel zu lösen.',
         short: 'Runensteine Wolkenhöhe',
-        ch: 1,
         at: 'rune:sky',
         done: (S) => runesDone(S, 'sky'),
       },
       {
         text: 'Hole die Linse aus der Himmelsstiege (Kraftreif hebt die Steine).',
         short: 'Linse in der Himmelsstiege',
-        ch: 1,
         at: 'sky',
         done: (S) => S.done.sky,
       },
       {
         text: 'Brich das Schattensiegel im Aschenturm.',
         short: 'Schattensiegel brechen',
-        ch: 2,
         at: 'ash',
         done: (S) => S.flags.sealBroken,
       },
       {
         text: 'Stelle dich dem Verlöscher.',
         short: 'Den Verlöscher besiegen',
-        ch: 2,
         at: 'ash',
         done: (S) => S.done.ash,
       },
@@ -157,17 +159,6 @@ export const QUESTS = [
       { text: 'Bring das Moorlicht zu Quill in der Ruinenstadt.', done: (S) => S.trade >= 4 },
       { text: 'Bring die Sternkarte zu Nel auf der Wolkenhöhe.', done: (S) => S.trade >= 5 },
       { text: 'Bring die Wolkenfeder zu Ysolde.', done: (S) => S.trade >= 6 },
-    ],
-  },
-  {
-    id: 'vortex',
-    title: 'Der Zeitstrudel',
-    start: (S) => S.done.moss,
-    steps: [
-      {
-        text: 'Untersuche den Zeitstrudel am westlichen Rand des Dorfes.',
-        done: (S) => S.flags.ep_stone,
-      },
     ],
   },
   {
@@ -550,14 +541,50 @@ export function currentGoal(S) {
 }
 
 /** Kapitel der Hauptgeschichte. */
-export const CHAPTERS = ['Die drei Flammen', 'Das Schattensiegel', 'Der Verlöscher'];
+export const CHAPTERS = [
+  'Die Nacht der Leere',
+  'Das erste Feuer',
+  'Die Orakelflamme',
+  'Die Sturmlaterne',
+  'Das Glutherz',
+  'Die Funkenflamme',
+  'Die Neonflamme',
+  'Die Sternenflamme',
+];
+
+/** Aufgaben der Kapitel 1–7, in Reihenfolge der Epochen. */
+const EPOCH_QUESTS = ['stone', 'anti', 'sea', 'steam', 'elec', 'city', 'space'];
+/** Flagge, mit der das Kapitel der jeweiligen Epoche abgeschlossen ist. */
+const EPOCH_DONE = [
+  'st_end',
+  'ant_end',
+  'sea_end',
+  'steam_end',
+  'elec_end',
+  'city_end',
+  'space_end',
+];
 
 /**
  * Ziel für Anzeige und Richtungspfeil in der aktuellen Epoche: in Lumera die
  * Hauptgeschichte, sonst die Aufgabe der Epoche.
  */
 export function curProgress(S, ep = 'over') {
-  if (ep === 'over') return mainProgress(S);
+  if (ep === 'over') {
+    const m = mainProgress(S);
+    // Nach Kapitel 0 geht es in Lumera immer zum Zeitstrudel
+    if (m.ch > 0 && m.cur)
+      return {
+        ...m,
+        cur: {
+          ...m.cur,
+          text: `Reise mit dem Zeitstrudel weiter: ${CHAPTERS[m.ch]}.`,
+          short: 'Zum Zeitstrudel',
+          at: [28.5, 66.5],
+        },
+      };
+    return m;
+  }
   const all = questStatus(S);
   // Ist die Aufgabe dieser Epoche erledigt, zeigt der Pfeil schon zur nächsten.
   let q = all.find((x) => x.ep === ep);
@@ -575,8 +602,36 @@ export function curProgress(S, ep = 'over') {
 
 /** Aktueller Hauptschritt mit Kapitel und Fortschritt, oder null, wenn alles geschafft ist. */
 export function mainProgress(S) {
-  const m = questStatus(S).find((q) => q.main);
-  const done = m.steps.filter((st) => st.done).length;
-  const cur = m.finished ? null : m.steps[m.current];
-  return { steps: m.steps, done, total: m.steps.length, cur, ch: cur ? cur.ch : CHAPTERS.length };
+  const all = questStatus(S);
+  const main = all.find((q) => q.main);
+  const pack = (steps, ch) => {
+    const cur = steps.find((st) => !st.done) || null;
+    const done = steps.filter((st) => st.done).length;
+    return { steps, done, total: steps.length, cur, ch: cur ? ch : CHAPTERS.length };
+  };
+  if (!main.finished) return pack(main.steps, 0);
+  // Nach Kapitel 0 führt die Aufgabe der nächsten Epoche die Hauptgeschichte weiter
+  for (let i = 0; i < EPOCH_QUESTS.length; i++) {
+    const q = all.find((x) => x.id === EPOCH_QUESTS[i]);
+    if (S.flags[EPOCH_DONE[i]] || (q && q.finished)) continue;
+    const ch = i + 1;
+    if (!q)
+      return pack(
+        [
+          {
+            text: `Reise mit dem Zeitstrudel weiter: ${CHAPTERS[ch]}.`,
+            short: 'Zum Zeitstrudel',
+            ch,
+            at: [28.5, 66.5],
+            done: false,
+          },
+        ],
+        ch,
+      );
+    return pack(
+      q.steps.map((st) => ({ ...st, ch })),
+      ch,
+    );
+  }
+  return pack([], CHAPTERS.length);
 }
