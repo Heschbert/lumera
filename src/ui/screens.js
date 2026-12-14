@@ -135,7 +135,7 @@ export function title() {
       'div',
       { class: 'titleL' },
       el('h1', {}, 'LUMERA'),
-      el('h2', {}, 'Die drei Leuchtfeuer'),
+      el('h2', {}, 'Die acht Flammen'),
       last
         ? el(
             'button',

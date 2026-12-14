@@ -1,4 +1,4 @@
-# Lumera – Die drei Leuchtfeuer
+# Lumera – Die acht Flammen
 
 Ein Action-Adventure mit Draufsicht für das Smartphone (und den Desktop-Browser).
 Als Lio erkundest du die Welt Lumera, löst Dungeons mit Werkzeugen und Rätseln,
