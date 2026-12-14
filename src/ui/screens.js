@@ -1,6 +1,6 @@
 /** Vollbild-Bildschirme: Titel, Prolog, Ende und Titel-Hintergrund. */
 import { audio, playSong } from '../audio/audio.js';
-import { TS } from '../core/config.js';
+import { APP_VERSION, TS } from '../core/config.js';
 import { SLOTS, clearSave, load, newSave, slotInfo, store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
@@ -146,6 +146,7 @@ export function title() {
         : null,
       el('button', { id: 'help', class: 'sec mini', onclick: () => helpScreen() }, '? Hilfe'),
     ),
+    el('p', { id: 'ver', class: 'ver' }, `Version ${APP_VERSION}`),
     el('div', { class: 'titleR slots' }, el('h3', {}, 'Spielstände'), ...rows),
   );
   scr.classList.add('title');

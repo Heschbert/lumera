@@ -93,6 +93,7 @@ let root = null;
 let panel = null;
 let tabBar = null;
 let homeBtn = null;
+const heldBadge = el('span', { class: 'badge-n hide' });
 let current = 'char';
 let onClose = () => {};
 let onTitle = () => {};
@@ -293,6 +294,50 @@ function questsPanel() {
 /** Prozent-Text für einen Schadensfaktor. */
 const pct = (f) => Math.round(f * 100) + ' %';
 
+/** Günstigstes Talent, das Lio noch nicht hat (oder null). */
+const nextTalent = (S) =>
+  TALENTS.filter((t) => !S.talents[t.id]).sort((a, b) => a.cost - b.cost)[0] || null;
+
+/** Wie viel Lio gerade verteilen kann (Zahl für das Abzeichen am Reiter). */
+function spendable(S = game.S) {
+  const t = nextTalent(S);
+  return S.pts + (t && S.shards >= t.cost ? 1 : 0);
+}
+
+/** Kasten oben im Reiter Held: was steht zum Ausgeben bereit? */
+function budgetBox() {
+  const S = game.S;
+  const t = nextTalent(S);
+  const chip = (on, big, label, sub) =>
+    el(
+      'div',
+      { class: 'chip' + (on ? ' on' : '') },
+      el('b', {}, big),
+      el('span', {}, label),
+      el('small', {}, sub),
+    );
+  return el(
+    'div',
+    { class: 'budget' },
+    chip(
+      S.pts > 0,
+      String(S.pts),
+      S.pts === 1 ? 'Punkt frei' : 'Punkte frei',
+      S.pts > 0 ? 'Mit +1 bei den Grundwerten' : 'Nächste Stufe: 5 neue',
+    ),
+    chip(
+      !!t && S.shards >= t.cost,
+      String(S.shards),
+      'Lichtsplitter',
+      !t
+        ? 'Alle Talente gelernt'
+        : S.shards >= t.cost
+          ? 'Reicht für ein Talent'
+          : `Nächstes Talent ab ${t.cost}`,
+    ),
+  );
+}
+
 /** Charakter: Stufe, Erfahrung, Grundwerte zum Verteilen und was sie bewirken. */
 function charPanel() {
   const S = game.S;
@@ -329,6 +374,7 @@ function charPanel() {
   const L = areaLevel();
   return [
     el('h3', {}, `Lio · Stufe ${S.lv}`),
+    budgetBox(),
     S.lv < 50 ? bar(S.xp / next) : bar(1),
     el(
       'p',
@@ -826,6 +872,10 @@ export function applySettings() {
 function show(tab) {
   current = tab;
   for (const b of tabBar.children) b.classList.toggle('on', b.dataset.tab === tab);
+  // Abzeichen am Reiter Held: es gibt etwas zu verteilen
+  const n = spendable();
+  heldBadge.textContent = n > 0 ? String(game.S.pts || '!') : '';
+  heldBadge.classList.toggle('hide', n <= 0);
   panel.classList.toggle('mapmode', tab === 'map');
   const build = {
     char: charPanel,
@@ -868,6 +918,7 @@ export function initMenu(h) {
     { class: 'tabs' },
     ...TABS.map(([id, name]) => {
       const b = el('button', { onclick: () => show(id) }, name);
+      if (id === 'char') b.append(heldBadge);
       b.dataset.tab = id;
       return b;
     }),

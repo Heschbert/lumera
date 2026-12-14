@@ -312,3 +312,14 @@ body.talk #bH{display:none}
 /* Kleine iPhones (z. B. SE quer: 667×375) */
 @media (max-height:360px){#menu .tabs{gap:2px}#menu .tabs button{min-height:26px;font-size:12px;padding:1px 10px}#menu .tabs .close,#menu .tabs .home{min-height:30px}#menu .tabs .gap{min-height:4px}}
 @media (max-width:760px){#screen.title{gap:12px}#screen .titleL{flex:0 1 38%;min-width:0}#screen #resume{max-width:100%;padding:8px 12px}#screen #resume small{white-space:normal;text-align:center;font-size:11px}#screen .titleR{flex:1 1 62%;min-width:0}#screen .slotrow{width:100%}#screen button.slot{width:auto;flex:1;gap:8px;padding:6px 10px}#screen button.slot small{font-size:11px}#screen .slotrow button.del{flex:none;width:58px;font-size:11px;padding:4px}#screen .slotrow .spacer{width:58px}#screen .num{width:24px;height:24px;font-size:13px}}
+#screen .ver{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));margin:0;font:700 12px Nunito,sans-serif;color:rgba(255,255,255,.75);text-shadow:0 1px 2px #000}
+#menu .budget{display:flex;gap:8px;margin:6px 0 8px}
+#menu .chip{flex:1;display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;background:rgba(255,255,255,.05);border:2px solid rgba(255,255,255,.12);border-radius:10px;padding:6px 10px}
+#menu .chip b{grid-row:span 2;font-size:24px;color:#9aa6c4}
+#menu .chip span{font-weight:700}
+#menu .chip small{font-size:12px;color:#9aa6c4}
+#menu .chip.on{border-color:#ffd77a;background:rgba(255,215,122,.12)}
+#menu .chip.on b{color:#ffd77a}
+#menu .tabs .badge-n{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:9px;background:#e8503a;color:#fff;font-size:11px;line-height:18px;text-align:center}
+#menu .tabs .badge-n.hide{display:none}
+#menu .chip{padding:4px 10px}#menu .chip b{font-size:22px}
