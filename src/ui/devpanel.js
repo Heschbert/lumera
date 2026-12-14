@@ -1,13 +1,15 @@
 /**
  * Testmodus (in den Optionen: fünfmal auf die Versionszeile tippen).
  * Zum Ausprobieren und zum Retten festgefahrener Spielstände: Schlüssel,
- * Werkzeuge, Vorräte, Türen öffnen, Dungeon zurücksetzen, Schnellreise und
+ * Werkzeuge, Vorräte, Türen öffnen, Dungeon zurücksetzen, Reisen in jede Epoche,
+ * Schnellreise und
  * Spielstand sichern/einspielen.
  */
 import { ITEM_NAMES, sanitizeSave, slotKey, store } from '../core/save.js';
 import { saveSettings, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
-import { enterWorld } from '../game/flow.js';
+import { enterWorld, travel } from '../game/flow.js';
+import { EPOCHS } from '../world/epochs.js';
 import { genDungeonFull } from '../game/rooms.js';
 import { addLife, areaLevel, gainXp, xpNext } from '../game/progress.js';
 import { addToBag, potMax, rollItem } from '../game/loot.js';
@@ -141,6 +143,26 @@ export function devPanel(h) {
         S.ore = Math.min(99, S.ore + 5);
         S.shards = Math.min(99, S.shards + 5);
       }),
+    ),
+    el(
+      'div',
+      { class: 'opt dev' },
+      el('span', {}, 'In eine Epoche reisen'),
+      el(
+        'div',
+        { class: 'seg wrap' },
+        ...Object.entries(EPOCHS).map(([id, ep]) =>
+          act(
+            ep.name,
+            () => {
+              h.close();
+              travel(id);
+              return false;
+            },
+            !(game.over && game.over.id === id && game.world === game.over),
+          ),
+        ),
+      ),
     ),
     el(
       'div',
