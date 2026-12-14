@@ -9,6 +9,7 @@ import { genOver } from './overworld.js';
 import { ANTI_GATE, genAnti } from './antike.js';
 import { SEA_GATE, genSea } from './sea.js';
 import { STEAM_GATE, genSteam } from './steam.js';
+import { ELEC_GATE, genElec } from './elec.js';
 import { STONE_GATE, genStone } from './stone.js';
 import { CB, G, MAR } from './tiles.js';
 
@@ -18,6 +19,7 @@ export const EPOCHS = {
   anti: { name: 'Antike', place: 'Lumeria', gen: genAnti },
   sea: { name: 'Seefahrt', place: 'Lumenhafen', gen: genSea },
   steam: { name: 'Industrie', place: 'Lumenstadt', gen: genSteam },
+  elec: { name: 'Elektrizität', place: 'Lumina', gen: genElec },
 };
 
 /** Schlüssel-Präfix für erkundete Kartenfelder einer Oberwelt (`S.visited`). */
@@ -30,6 +32,7 @@ export function epochOpen(id, S) {
   if (id === 'anti') return !!S.flags.st_end;
   if (id === 'sea') return !!S.flags.ant_end;
   if (id === 'steam') return !!S.flags.sea_end;
+  if (id === 'elec') return !!S.flags.steam_end;
   return false;
 }
 
@@ -43,4 +46,5 @@ export function applyEpochState(w, S) {
   if (w.id === 'anti' && S.flags.ant_games) open(ANTI_GATE, MAR);
   if (w.id === 'sea' && S.flags.sea_nav) open(SEA_GATE, CB);
   if (w.id === 'steam' && S.flags.steam_valve) open(STEAM_GATE, CB);
+  if (w.id === 'elec' && S.flags.elec_call) open(ELEC_GATE, CB);
 }

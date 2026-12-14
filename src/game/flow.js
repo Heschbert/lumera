@@ -157,11 +157,15 @@ function gotEpochFire(id, n) {
       'Das Kesselfeuer faucht und glüht! Durch die Rohre der Zeche schießt heißer Dampf.',
       'Ingenieurin Hedda wartet am Bahnsteig in Lumenstadt.',
     ],
+    plant: [
+      'Die Funkenflamme knistert! Die Turbinen surren an, in den Leitungen summt der Strom.',
+      'Ingenieurin Nora wartet an der Straßenbahn in Lumina.',
+    ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
   game.P.hold = { it: 'flame', t: 2 };
   say(
     [
-      '|Du hast ' + (/Flamme$/.test(n) ? 'die ' : 'das ') + n + ' entfacht!',
+      '|Du hast ' + (/flamme$/i.test(n) ? 'die ' : 'das ') + n + ' entfacht!',
       ...loot,
       ...next.map((t) => '|' + t),
     ],

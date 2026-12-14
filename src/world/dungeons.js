@@ -874,6 +874,76 @@ DUN.mine = {
   ],
 };
 
+// Kraftwerk (Zwanziger): Hallen mit Spulen und Kabelschächten
+const COILS = [
+  '.............',
+  '.S.S.....S.S.',
+  '.............',
+  '.S.S.....S.S.',
+  '......$......',
+  '.S.S.....S.S.',
+  '.............',
+  '.S.S.....S.S.',
+  '.............',
+];
+const CABLES = [
+  '.............',
+  '.OOOO...OOOO.',
+  '.............',
+  '.............',
+  '.............',
+  '.............',
+  '.............',
+  '.OOOO...OOOO.',
+  '.............',
+];
+DUN.plant = {
+  gw: 3,
+  gh: 3,
+  st: '1,2',
+  pal: 'plant',
+  item: 'Funkenflamme',
+  boss: 'dynamo',
+  epoch: 'elec',
+  rooms: {
+    '1,2': { l: 'torches' },
+    '0,2': { e: ['spark', 'spark', 'bot'], clear: 'key', shut: 1, m: COILS },
+    '2,2': {
+      e: ['spark', 'rat'],
+      chest: 's20',
+      pz: 'plates',
+      pzChest: 'shard',
+      m: [
+        '.............',
+        '..B.......B..',
+        '.............',
+        '....._._.....',
+        '......$......',
+        '.............',
+        '...S.....S...',
+        '......%......',
+        '.............',
+      ],
+    },
+    '1,1': { e: ['bot', 'spark', 'spark'], m: CABLES },
+    '0,1': { e: ['bot', 'rat'], chest: 's30', shut: 1, m: COILS },
+    '0,0': { e: ['spark', 'spark', 'bot'], chest: 'key', l: 'statues' },
+    '2,1': { e: ['rat', 'spark', 'spark'], m: CABLES },
+    '2,0': { chest: 'hp', e: ['bot', 'spark'], l: 'pillars' },
+    '1,0': { boss: 'dynamo', l: 'empty' },
+  },
+  doors: [
+    '1,2>0,2:o',
+    '1,2>2,2:o',
+    '1,2>1,1:l',
+    '1,1>0,1:o',
+    '1,1>2,1:o',
+    '0,1>0,0:b',
+    '2,1>2,0:b',
+    '1,1>1,0:l',
+  ],
+};
+
 addWings(DUN);
 
 export function genDungeon(id) {

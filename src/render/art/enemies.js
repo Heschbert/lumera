@@ -28,6 +28,8 @@ export const SLIME_SWAPS = {
   nebel: { g: '#40c0b0', G: '#208a80', d: '#104a48', l: '#a0f0e0' },
   steam: { g: '#8a9a50', G: '#5a6a30', d: '#2e3818', l: '#c8d890' },
   mine: { g: '#8a9a50', G: '#5a6a30', d: '#2e3818', l: '#c8d890' },
+  elec: { g: '#6ac8ff', G: '#2a7ad0', d: '#163a6a', l: '#d0f0ff' },
+  plant: { g: '#6ac8ff', G: '#2a7ad0', d: '#163a6a', l: '#d0f0ff' },
 };
 
 const SLIME = [
@@ -106,6 +108,8 @@ export const KNIGHT_SWAPS = {
   ruin: { a: '#a0603a', A: '#6a3a1e', L: '#d89a6a', r: '#4a4a4a', R: '#2a2a2a' },
   steam: { a: '#c8963a', A: '#8a5e20', L: '#f0d080', r: '#5a5a64', R: '#34343c' },
   mine: { a: '#c8963a', A: '#8a5e20', L: '#f0d080', r: '#5a5a64', R: '#34343c' },
+  elec: { a: '#9aa0b0', A: '#5a6070', L: '#e0e4f0', r: '#ffc030', R: '#b07a10' },
+  plant: { a: '#9aa0b0', A: '#5a6070', L: '#e0e4f0', r: '#ffc030', R: '#b07a10' },
 };
 const KNIGHT_DOWN = [
   '.......rr.......',

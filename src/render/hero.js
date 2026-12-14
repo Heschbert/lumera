@@ -246,6 +246,18 @@ const ERA_LOOK = {
     p: '#6a6a74',
     f: '#2a1a10',
   },
+  // Zwanziger: Tweedjacke, gestreifte Krawatte, Knickerbocker
+  elec: {
+    t: '#8a7a5a',
+    T: '#5a4e38',
+    u: '#f4f1e8',
+    o: '#2a4a8a',
+    O: '#1a2a5a',
+    b: '#3a2a1a',
+    y: '#e0b050',
+    p: '#6a5a44',
+    f: '#1a1010',
+  },
 };
 
 export function drawItemIcon(it, s) {

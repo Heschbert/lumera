@@ -106,6 +106,9 @@ export function drawNPC(n) {
       for (let k = -4; k <= 4; k += 4) cx.fillRect(k, -16 + Math.abs(k) * 0.35, 1.4, 1.2);
     }
   }
+  // Epochen-Kleidung: Koordinaten relativ zum Kopf (Haaransatz bei -10)
+  cx.save();
+  cx.translate(0, 5);
   if (game.world.id === 'sea' && n.id !== 'brick') {
     // Seefahrt: Weste, Kragen, Hut je nach Beruf
     cx.fillStyle = '#f4f1e8';
@@ -202,6 +205,55 @@ export function drawNPC(n) {
       cx.fillRect(4.5, -2, 2, 2);
     }
   }
+  if (game.world.id === 'elec' && n.id !== 'brick') {
+    // Zwanziger: Krawatte oder Perlenkette, Hüte je nach Person
+    const lady = ['nora', 'frieda', 'hanne', 'lotte', 'paula'].includes(n.id);
+    if (lady) {
+      cx.fillStyle = '#f4f1e8';
+      for (let k = -2; k <= 2; k++) cx.fillRect(k * 1.4 - 0.5, -5 + Math.abs(k) * -0.4, 1, 1);
+    } else {
+      cx.fillStyle = '#f4f1e8';
+      cx.fillRect(-2, -6, 4, 2);
+      cx.fillStyle = '#8a2a3a';
+      cx.fillRect(-0.5, -5, 1.4, 6);
+    }
+    if (n.id === 'max' || n.id === 'emil' || n.id === 'kurt') {
+      // Melone, Schirmmütze oder Hut mit Krempe
+      cx.fillStyle = n.id === 'emil' ? '#2a3a5a' : '#2a2a30';
+      cx.beginPath();
+      cx.ellipse(0, -16, 5, 3.5, 0, Math.PI, 0);
+      cx.fill();
+      cx.fillRect(n.id === 'emil' ? 0 : -6, -16, n.id === 'emil' ? 7 : 12, 1.4);
+      if (n.id === 'emil') {
+        cx.fillStyle = '#e0b050';
+        cx.fillRect(-1, -18, 2, 1.4);
+      }
+    } else if (n.id === 'lotte') {
+      // Stirnband mit Feder
+      cx.fillStyle = '#1a1a20';
+      cx.fillRect(-5, -15, 10, 1.6);
+      cx.fillStyle = '#f0e0a0';
+      cx.fillRect(3, -21, 1.4, 6);
+    } else if (n.id === 'frieda' || n.id === 'nora') {
+      // Glockenhut bzw. Kopfhörer der Telefonistin
+      if (n.id === 'nora') {
+        cx.fillStyle = '#3a5a7a';
+        cx.beginPath();
+        cx.ellipse(0, -15, 6, 4, 0, Math.PI, 0);
+        cx.fill();
+      } else {
+        cx.strokeStyle = '#2a2a30';
+        cx.lineWidth = 1.2;
+        cx.beginPath();
+        cx.arc(0, -13, 6, Math.PI, 0);
+        cx.stroke();
+        cx.fillStyle = '#2a2a30';
+        cx.fillRect(-7, -13, 2.4, 4);
+        cx.fillRect(4.6, -13, 2.4, 4);
+      }
+    }
+  }
+  cx.restore();
   if (n.id === 'mavi') {
     cx.fillStyle = '#ffd24a';
     cx.beginPath();
@@ -399,6 +451,37 @@ export function drawEnemy(e) {
       break;
     }
     case 'bat': {
+      if (e.t === 'spark') {
+        // Funke: zuckende gelbe Kugel mit kleinen Blitzen
+        cx.translate(0, Math.round(Math.sin(a * 6) * 2 - 4));
+        cx.save();
+        cx.globalCompositeOperation = 'lighter';
+        cx.fillStyle = 'rgba(255,240,120,.3)';
+        cx.beginPath();
+        cx.arc(0, 0, 8, 0, 7);
+        cx.fill();
+        cx.restore();
+        cx.fillStyle = flash ? '#fff' : '#ffe040';
+        cx.beginPath();
+        cx.arc(0, 0, 4, 0, 7);
+        cx.fill();
+        cx.fillStyle = '#fff';
+        cx.fillRect(-1, -2, 2, 2);
+        cx.strokeStyle = '#fff6a0';
+        cx.lineWidth = 1;
+        cx.beginPath();
+        for (let k = 0; k < 3; k++) {
+          const q = a * 9 + k * 2.1;
+          cx.moveTo(Math.cos(q) * 4, Math.sin(q) * 4);
+          cx.lineTo(Math.cos(q + 0.4) * 7, Math.sin(q + 0.4) * 7);
+          cx.lineTo(Math.cos(q - 0.2) * 9, Math.sin(q - 0.2) * 9);
+        }
+        cx.stroke();
+        cx.fillStyle = '#1a1010';
+        cx.fillRect(-2, 0, 1, 1);
+        cx.fillRect(1, 0, 1, 1);
+        break;
+      }
       cx.translate(0, Math.round(Math.sin(a * 6) * 2 - 4));
       drawSprite(Math.floor(a * 12) % 2 ? 'bat_1' : 'bat_0', 0, 2, { flash });
       break;
@@ -473,6 +556,36 @@ export function drawEnemy(e) {
       break;
     }
     case 'frost':
+      if (e.t === 'dynamo') {
+        if (e.st === 'spin') cx.translate(Math.round(Math.sin(a * 30) * 2), 0);
+        if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 60) * 1.5), 0);
+        const walk = e.st === 'walk' || e.st === 'charge' || e.st === 'spin';
+        const stun = e.st === 'stun';
+        drawSprite(walk && Math.floor(a * 5) % 2 ? 'dynamo_1' : 'dynamo_0', 0, 14, {
+          flash,
+          swap: stun ? { b: '#6a7080', B: '#4a5060', y: '#888888', Y: '#666666' } : null,
+          swapKey: stun ? 'stun' : '',
+        });
+        if (!stun && Math.floor(a * 8) % 3 === 0) {
+          // Lichtbogen zwischen den Antennen
+          cx.strokeStyle = '#fff6a0';
+          cx.lineWidth = 1;
+          cx.beginPath();
+          cx.moveTo(-8, -7);
+          for (let k = 1; k < 5; k++)
+            cx.lineTo(-8 + k * 3.2, -9 - ((k * 7 + Math.floor(a * 20)) % 5));
+          cx.lineTo(7, -7);
+          cx.stroke();
+        }
+        if (stun) {
+          cx.fillStyle = '#fff';
+          for (let k = 0; k < 3; k++) {
+            const aa = a * 5 + k * 2.1;
+            cx.fillRect(Math.cos(aa) * 10 - 1, -12 + Math.sin(aa) * 3, 2, 2);
+          }
+        }
+        break;
+      }
       if (e.t === 'mammoth') {
         if (e.st === 'spin') cx.translate(Math.round(Math.sin(a * 30) * 2), 0);
         const sh = e.st === 'wind' ? Math.round(Math.sin(a * 60) * 1.5) : 0;

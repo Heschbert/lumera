@@ -5,6 +5,7 @@ import { ANTI_GATE, JUDGE, genAnti } from '../../src/world/antike.js';
 import { EPOCHS, applyEpochState, epochOpen } from '../../src/world/epochs.js';
 import { CAPTAIN, HARBOR, SEA_GATE, genSea } from '../../src/world/sea.js';
 import { genOver } from '../../src/world/overworld.js';
+import { ELEC_GATE, NORA, OPERATOR, genElec } from '../../src/world/elec.js';
 import { ENGINEER, LOCO, STEAM_GATE, genSteam } from '../../src/world/steam.js';
 import { FLINTS, STONE_GATE, genStone } from '../../src/world/stone.js';
 import { BO, BU, EN, PALI, SOLID, VOR, WA } from '../../src/world/tiles.js';
@@ -216,4 +217,43 @@ test('Industrie: Stadt und Bewohner erreichbar, Zeche erst mit Dampf', () => {
   const S2 = newSave();
   S2.flags.sea_end = 1;
   assert.ok(epochOpen('steam', S2) && !epochOpen('steam', newSave()));
+});
+
+test('Elektrizität: deterministisch, Zeitstrudel, Schranke und Kraftwerk', () => {
+  const a = genElec(),
+    b = genElec();
+  assert.deepEqual(a.t, b.t);
+  assert.equal(a.t[at(a, a.start)], VOR);
+  const e = a.ent.find((n) => n.d === 'plant');
+  assert.equal(a.t[e.y * a.w + e.x], EN);
+  for (const [x, y] of ELEC_GATE) assert.equal(a.t[y * a.w + x], PALI);
+});
+
+test('Elektrizität: Stadt und Bewohner erreichbar, Kraftwerk erst nach dem Anruf', () => {
+  const w = genElec();
+  const can = { sword: true, bombs: true };
+  const r = reachable(w, w.start, can);
+  for (const n of w.npcs) assert.ok(near(r, w, n), `Bewohner ${n.id}`);
+  assert.ok(near(r, w, NORA) && near(r, w, OPERATOR), 'Nora und Frieda');
+  for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
+  const plant = w.ent[0];
+  assert.ok(!near(r, w, plant), 'Kraftwerk vor dem Anruf zu');
+  const noBomb = reachable(w, w.start, { sword: true });
+  assert.ok(
+    !near(
+      noBomb,
+      w,
+      w.chests.find((c) => c.id === 'el:hp'),
+    ),
+    'Felsnische braucht Bomben',
+  );
+  const S = newSave();
+  S.flags.elec_call = 1;
+  applyEpochState(w, S);
+  const r2 = reachable(w, w.start, can);
+  assert.ok(near(r2, w, plant), 'Kraftwerk nach dem Anruf erreichbar');
+  for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
+  const S2 = newSave();
+  S2.flags.steam_end = 1;
+  assert.ok(epochOpen('elec', S2) && !epochOpen('elec', newSave()));
 });

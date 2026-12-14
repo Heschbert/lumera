@@ -683,7 +683,115 @@ function valve(onWin) {
   keys(main);
 }
 
+/**
+ * Telefonvermittlung (Zwanziger): Am Klappenschrank leuchtet eine Lampe auf –
+ * Lio steckt schnell den Stöpsel in die passende Buchse. Zwölf Anrufe, jeder
+ * etwas eiliger; drei verpasste Anrufe und die Leitung bricht zusammen.
+ */
+function switchboard(onWin) {
+  const N = 6,
+    CALLS = 12,
+    MISS = 3;
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    'Leuchtet eine Lampe, tippe schnell auf ihre Buchse (oder Taste 1–6).',
+  );
+  const info = el('p', { class: 'minisparks' }, '');
+  const btn = el('button', { class: 'minimain' }, 'Schicht beginnen');
+  const jacks = [];
+  let state = 'ready',
+    cur = -1,
+    hits = 0,
+    miss = 0,
+    timer = 0;
+  const show = () => {
+    jacks.forEach((j, i) => j.classList.toggle('on', i === cur));
+    info.textContent =
+      state === 'ready' ? '' : `Durchgestellt: ${hits}/${CALLS} · Verpasst: ${miss}/${MISS}`;
+  };
+  const stop = () => {
+    clearTimeout(timer);
+    cur = -1;
+  };
+  const next = () => {
+    if (!box || state !== 'run') return;
+    let n;
+    do n = Math.floor(Math.random() * N);
+    while (n === cur);
+    cur = n;
+    tone(880, 0.08, 'square', 0.03);
+    tone(880, 0.08, 'square', 0.03, 0, 0.12);
+    show();
+    timer = setTimeout(() => answer(-1), Math.max(850, 1700 - hits * 70));
+  };
+  const finish = () => {
+    if (hits >= CALLS) {
+      state = 'won';
+      msg.textContent = '„Danke, Fräulein vom Amt!“ – Alle Anrufe durchgestellt!';
+      btn.textContent = 'Weiter';
+      [0, 4, 7, 12].forEach((k, i) =>
+        tone(523 * 2 ** (k / 12), 0.15, 'triangle', 0.05, 0, i * 0.09),
+      );
+      setTimeout(() => state === 'won' && box && main(), 1600);
+    } else if (miss >= MISS) {
+      state = 'lost';
+      msg.textContent = 'Zu viele Anrufer haben aufgelegt. Frieda seufzt. Nochmal?';
+      btn.textContent = 'Nochmal';
+    }
+  };
+  const answer = (i) => {
+    if (state !== 'run' || cur < 0) return;
+    clearTimeout(timer);
+    if (i === cur) {
+      hits++;
+      tone(660, 0.06, 'triangle', 0.05);
+      msg.textContent = ['Verbunden!', 'Bitte sprechen!', 'Sie sind verbunden.'][hits % 3];
+    } else {
+      miss++;
+      tone(140, 0.2, 'sawtooth', 0.04);
+      msg.textContent = i < 0 ? 'Aufgelegt! Zu langsam.' : 'Falsche Buchse!';
+    }
+    cur = -1;
+    show();
+    finish();
+    if (state === 'run') timer = setTimeout(next, 350);
+  };
+  const main = () => {
+    if (state === 'won') {
+      stop();
+      close();
+      onWin();
+      return;
+    }
+    if (state === 'run') return;
+    state = 'run';
+    hits = 0;
+    miss = 0;
+    btn.textContent = 'Läuft …';
+    msg.textContent = 'Es klingelt!';
+    show();
+    timer = setTimeout(next, 600);
+  };
+  for (let i = 0; i < N; i++) {
+    const j = el('button', { class: 'jack', onclick: () => answer(i) }, String(i + 1));
+    jacks.push(j);
+  }
+  btn.addEventListener('click', main);
+  frame('Fernmeldeamt', el('div', { class: 'board' }, ...jacks), msg, info, btn);
+  box.firstChild.classList.add('switch');
+  show();
+  keys(main, (e) => {
+    const m = /^Digit([1-6])$/.exec(e.code) || /^Numpad([1-6])$/.exec(e.code);
+    if (!m) return false;
+    answer(+m[1] - 1);
+    return true;
+  });
+  // Fenster zu: Zeitgeber anhalten
+  box.querySelector('.miniclose').addEventListener('click', stop);
+}
+
 export function openMinigame(k, onWin) {
   if (box) return;
-  ({ slots, cards, dance, fire, disc, stars, valve })[k](onWin);
+  ({ slots, cards, dance, fire, disc, stars, valve, switch: switchboard })[k](onWin);
 }

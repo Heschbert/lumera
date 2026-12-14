@@ -2,6 +2,7 @@ import { RUNES } from '../world/regions.js';
 import { JUDGE } from '../world/antike.js';
 import { CAPTAIN, HARBOR } from '../world/sea.js';
 import { ENGINEER, LOCO } from '../world/steam.js';
+import { NORA, OPERATOR } from '../world/elec.js';
 import { FLINTS } from '../world/stone.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
@@ -322,6 +323,45 @@ export const QUESTS = [
         short: 'Zurück zu Hedda',
         at: [ENGINEER.x, ENGINEER.y],
         done: (S) => S.flags.steam_end,
+      },
+    ],
+  },
+  {
+    id: 'elec',
+    title: 'Die Funkenflamme (Elektrizität)',
+    ep: 'elec',
+    prev: 'steam',
+    start: (S) => S.flags.steam_end,
+    steps: [
+      {
+        text: 'Reise mit dem Zeitstrudel weiter in die Zeit von Strom und Glühbirnen.',
+        short: 'Durch den Zeitstrudel',
+        at: [30.5, 41.5],
+        done: (S) => S.flags.ep_elec,
+      },
+      {
+        text: 'Sprich mit der Ingenieurin Nora an der Straßenbahn.',
+        short: 'Zu Ingenieurin Nora',
+        at: [NORA.x, NORA.y],
+        done: (S) => S.flags.elec_met,
+      },
+      {
+        text: 'Hilf Frieda im Fernmeldeamt, alle Anrufe durchzustellen.',
+        short: 'Telefonvermittlung',
+        at: [OPERATOR.x, OPERATOR.y],
+        done: (S) => S.flags.elec_call,
+      },
+      {
+        text: 'Besiege das Dynamo-Ungetüm im Kraftwerk (Norden, hinter der Schranke).',
+        short: 'Ungetüm im Kraftwerk',
+        at: 'plant',
+        done: (S) => S.done.plant,
+      },
+      {
+        text: 'Bring die Funkenflamme zu Nora.',
+        short: 'Zurück zu Nora',
+        at: [NORA.x, NORA.y],
+        done: (S) => S.flags.elec_end,
       },
     ],
   },

@@ -90,7 +90,7 @@ function talkHedda() {
       'Hedda|Otto weint vor Freude. Er versucht es zu verbergen. Es gelingt ihm nicht.',
       'Hedda|Hier, 120 Funken und ein Lichtsplitter. Den habe ich in einem alten Kessel gefunden. Er hat geleuchtet, also war er nicht von uns.',
       'Hedda|Ich baue jetzt etwas mit Draht und Blitzen. Elektrizität nennen sie es. Wenn du wiederkommst, leuchtet die ganze Stadt.',
-      '|Du hast die Industrie gemeistert! Der Zeitstrudel kann dich weitertragen – bald in die Zeit von Strom und Glühbirnen.',
+      '|Du hast die Industrie gemeistert! Der Zeitstrudel kann dich weitertragen – jetzt in die Zeit von Strom und Glühbirnen.',
     ]);
   }
   say([

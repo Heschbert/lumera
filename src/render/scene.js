@@ -285,6 +285,33 @@ function drawWorld() {
     }
     for (const l of w.lm) if (l.k === 'gaslamp') lights.push([l.x * TS + 8, l.y * TS - 11, 40]);
   }
+  if (w.id === 'elec') {
+    // Lumina: Laternen und Kinoreklame leuchten erst mit Strom, Funkturm blinkt
+    const on = game.S.done.plant;
+    for (const l of w.lm) {
+      if (l.k === 'elamp' && on) {
+        cx.fillStyle = 'rgba(255,240,170,.9)';
+        cx.beginPath();
+        cx.ellipse(l.x * TS + 12, l.y * TS - 13, 3, 2, 0, 0, Math.PI);
+        cx.fill();
+        lights.push([l.x * TS + 12, l.y * TS - 10, 46]);
+      }
+      if (l.k === 'cinema' && on) {
+        for (let k = 0; k < 15; k++) {
+          cx.fillStyle = (k + Math.floor(game.tm * 6)) % 3 ? '#fff6c0' : '#ffb040';
+          cx.fillRect(l.x * TS + 6 + k * 6, l.y * TS + 29.5, 2, 2);
+        }
+        lights.push([l.x * TS + 3 * TS, l.y * TS + 30, 70]);
+      }
+      if (l.k === 'radiotower' && (on ? Math.floor(game.tm * 2) % 2 : 0)) {
+        cx.fillStyle = '#ff4030';
+        cx.beginPath();
+        cx.arc(l.x * TS + TS, l.y * TS - 71, 2, 0, 7);
+        cx.fill();
+        lights.push([l.x * TS + TS, l.y * TS - 71, 24]);
+      }
+    }
+  }
   if (w.id === 'over') {
     // waterfall
     const fx = 66 * TS,

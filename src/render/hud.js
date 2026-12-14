@@ -55,6 +55,7 @@ export const PLACE = {
   labyr: 'Labyrinth',
   nebel: 'Nebelgrotte',
   mine: 'Zeche',
+  plant: 'Kraftwerk',
 };
 
 export function drawHUD() {

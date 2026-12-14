@@ -340,6 +340,8 @@ export function defineBosses() {
   defineSprite('kraken', KRAKEN, KRAKEN_PAL, { ay: 18 });
   defineSprite('automaton_0', AUTO, AUTO_PAL, { ay: 20 });
   defineSprite('automaton_1', AUTO_B, AUTO_PAL, { ay: 20 });
+  defineSprite('dynamo_0', DYN, DYN_PAL, { ay: 22 });
+  defineSprite('dynamo_1', DYN_B, DYN_PAL, { ay: 22 });
 }
 
 /** Farbvarianten der Bosse aus Kapitel 2 (gleiche Formen, neue Farben). */
@@ -405,6 +407,74 @@ const AUTO_B = [
   '......bbbBd.....bbbBd.....',
   '......bbBBd.....bbBBd.....',
   '.....BBBBdd....BBBBdd.....',
+];
+
+/** Dynamo-Ungetüm (Elektrizität): Kupferspule mit Glühbirnenkopf. */
+const DYN_PAL = {
+  c: '#c8743a',
+  C: '#8a4a20',
+  l: '#f0b070',
+  i: '#4a4e5a',
+  I: '#2a2c34',
+  g: '#9aa0b0',
+  y: '#fff070',
+  Y: '#ffc030',
+  w: '#ffffff',
+  k: '#141018',
+  b: '#6ac8ff',
+  B: '#2a7ad0',
+};
+const DYN = [
+  '.....y..............y.....',
+  '....yYy............yYy....',
+  '.....g..............g.....',
+  '.....g....bbbbbb....g.....',
+  '.....g...bwwbbbbB...g.....',
+  '.....g..bwbbyybbbB..g.....',
+  '.....ig.bbbyYYybbB.gi.....',
+  '.....iigbbbbyybbbBgii.....',
+  '.....iiiBbbbbbbbBBiii.....',
+  '......iiiIIIIIIIIiii......',
+  '...iiiiicccccccccciiiii...',
+  '..igggiclCCcCCcCCcliggI...',
+  '.igIIgiclcCCcCCcCclciIgi..',
+  '.igggicccccccccccccciggi..',
+  '.iIIIicCCcCCcCCcCCcciIIi..',
+  '..iii.clcccccccccclc.iii..',
+  '..yY..cCCcCCcCCcCCcC..Yy..',
+  '......cccccccccccccC......',
+  '......IIIiiiIIiiiIII......',
+  '.......iiIIk..kIIii.......',
+  '.......ggIk....kIgg.......',
+  '.......iiIk....kIii.......',
+  '......IIIIk....kIIII......',
+  '......kkkkk....kkkkk......',
+];
+const DYN_B = [
+  '.....y..............y.....',
+  '....yYy............yYy....',
+  '.....g..............g.....',
+  '.....g....bbbbbb....g.....',
+  '.....g...bwwbbbbB...g.....',
+  '.....g..bwbbyybbbB..g.....',
+  '.....ig.bbbyYYybbB.gi.....',
+  '.....iigbbbbyybbbBgii.....',
+  '.....iiiBbbbbbbbBBiii.....',
+  '......iiiIIIIIIIIiii......',
+  '...iiiiicccccccccciiiii...',
+  '..igggiclCCcCCcCCcliggI...',
+  '.igIIgiclcCCcCCcCclciIgi..',
+  '.igggicccccccccccccciggi..',
+  '.iIIIicCCcCCcCCcCCcciIIi..',
+  '..iii.clcccccccccclc.iii..',
+  '..yY..cCCcCCcCCcCCcC..Yy..',
+  '......cccccccccccccC......',
+  '......IIIiiiIIiiiIII......',
+  '......iiIIk....kIIii......',
+  '......ggIk......kIgg......',
+  '......iiIk......kIii......',
+  '.....IIIIk......kIIII.....',
+  '.....kkkkk......kkkkk.....',
 ];
 
 export const BOSS_SWAPS = {

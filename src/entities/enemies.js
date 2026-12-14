@@ -48,6 +48,9 @@ export const ED = {
   rat: { hp: 2, sp: 40, dmg: 1, r: 6, ai: 'slime' },
   bot: { hp: 4, sp: 38, dmg: 2, r: 6, ai: 'knight', reg: 'steam' },
   automaton: { hp: 18, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'golem', name: 'Dampfkoloss Ferrox' },
+  // Elektrizität
+  spark: { hp: 1, sp: 60, dmg: 1, r: 5, fly: 1, ai: 'bat' },
+  dynamo: { hp: 18, sp: 34, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Dynamo-Ungetüm Ampera' },
 };
 
 /** Lebenskraft der Bosse je Schwierigkeit (Entspannt: weniger). */
@@ -557,6 +560,8 @@ function updEnemyInner(e, dt) {
  */
 export function hazard(x, y, k, warn, o = {}) {
   const rock = !!(game.boss && game.boss.t === 'mammoth');
+  // das Dynamo-Ungetüm schleudert Blitze statt Eis
+  if (game.boss && game.boss.t === 'dynamo') k = 'bolt';
   game.shots.push({
     x,
     y,
@@ -574,8 +579,8 @@ export function hazard(x, y, k, warn, o = {}) {
 }
 
 /** Farben der Frost-Angriffe; das Mammut wirft stattdessen Steine und Staub. */
-const ic = (e) => (e.t === 'mammoth' ? '#c89a60' : '#bfe6ff');
-const dust = (e) => (e.t === 'mammoth' ? '#d8c8a8' : '#d8f4ff');
+const ic = (e) => (e.t === 'mammoth' ? '#c89a60' : e.t === 'dynamo' ? '#fff070' : '#bfe6ff');
+const dust = (e) => (e.t === 'mammoth' ? '#d8c8a8' : e.t === 'dynamo' ? '#fff6c0' : '#d8f4ff');
 
 /** Wird aufgerufen, wenn die Warnzeit einer Bodengefahr endet. */
 export function strike(s) {
@@ -656,7 +661,11 @@ const BOSS_AI = {
       floatTxt(
         e.x,
         e.y - 26,
-        e.t === 'mammoth' ? 'Das Mammut trompetet!' : 'Der Koloss tobt!',
+        e.t === 'mammoth'
+          ? 'Das Mammut trompetet!'
+          : e.t === 'dynamo'
+            ? 'Das Ungetüm knistert!'
+            : 'Der Koloss tobt!',
         ic(e),
       );
       burst(e.x, e.y, dust(e), 24, 100);

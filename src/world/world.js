@@ -89,6 +89,15 @@ export const PAL = {
     dark: 0.42,
     name: 'Zeche',
   },
+  plant: {
+    f1: '#8a8a94',
+    f2: '#84848e',
+    w: '#34343e',
+    wt: '#b0b0c0',
+    ac: '#fff070',
+    dark: 0.4,
+    name: 'Kraftwerk',
+  },
   frost: {
     f1: '#a8c8dc',
     f2: '#9fc0d6',
