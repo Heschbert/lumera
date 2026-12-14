@@ -401,7 +401,7 @@ try {
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));
-      return raw && raw.v === 5 && raw.items.sword === true;
+      return raw && raw.v === 6 && raw.items.sword === true && raw.lv >= 1;
     });
     expect(ok, 'Spielstand fehlt oder ist unvollständig');
   });
