@@ -14,6 +14,7 @@ export const game = {
   epw: {}, // bereits erzeugte Oberwelten anderer Epochen
   P: null,
   ents: [],
+  comp: null, // aktiver Begleiter in der Welt (entities/companion.js)
   shots: [],
   parts: [],
   pick: [],

@@ -11,6 +11,7 @@ import { enterWorld } from '../game/flow.js';
 import { genDungeonFull } from '../game/rooms.js';
 import { addLife, areaLevel, gainXp, xpNext } from '../game/progress.js';
 import { addToBag, potMax, rollItem } from '../game/loot.js';
+import { COMP_IDS, addBond, joinCompanion } from '../game/companions.js';
 import { setTile } from '../render/chunks.js';
 import { PLACE } from '../render/hud.js';
 import { BKD, CR, FO, GT, LK, QD } from '../world/tiles.js';
@@ -123,6 +124,11 @@ export function devPanel(h) {
       }),
       act('Einzigartig', () => addToBag(rollItem(Math.max(1, areaLevel()), { r: 4 }))),
       act('Tränke voll', () => void (S.pots = potMax())),
+    ),
+    row(
+      'Begleiter',
+      act('Alle aufnehmen', () => COMP_IDS.forEach((id) => joinCompanion(id))),
+      act('Bindung +50', () => S.comp.act && addBond(S.comp.act, 50)),
     ),
     row(
       'Vorräte',

@@ -10,6 +10,7 @@ import { bossDefeated, genDungeonFull } from '../game/rooms.js';
 import { setTile } from '../render/chunks.js';
 import { hideScreen, screen } from '../ui/screens.js';
 import { fireAt } from '../game/tools.js';
+import { compKill } from './companion.js';
 import { BO, BU, CR, DRY, FO, TOU } from '../world/tiles.js';
 
 export function burst(x, y, col, n = 10, sp = 60, life = 0.5, sz = 2, gr = 0) {
@@ -108,12 +109,15 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
     }
     return;
   }
-  dmg *= power(src);
+  // Begleiter bringen ihren Schaden fertig mit; Lios Werte gelten nur für Lio.
+  const own = src !== 'comp';
+  if (own) dmg *= power(src);
   const g = gear();
-  const crit = Math.random() < g.crit / 100;
+  const crit = own && Math.random() < g.crit / 100;
   if (crit) dmg *= 2;
   e.hp -= dmg;
-  if (g.ls && game.S.hp < game.S.max)
+  e.lastSrc = src;
+  if (own && g.ls && game.S.hp < game.S.max)
     game.S.hp = Math.min(game.S.max, game.S.hp + Math.max(1, Math.round((dmg * 10 * g.ls) / 100)));
   e.inv = e.boss ? 0.3 : 0.2;
   const a = Math.atan2(e.y - fy, e.x - fx);
@@ -146,7 +150,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
     e.x + (Math.random() - 0.5) * 6,
     e.y - e.r - 4,
     String(Math.max(1, Math.round(dmg * 10))) + (crit ? '!' : ''),
-    crit ? '#ff7a3a' : kb > 1 ? '#ffb24a' : '#fff',
+    crit ? '#ff7a3a' : !own ? '#9ad0ff' : kb > 1 ? '#ffb24a' : '#fff',
   );
   game.shake = Math.max(game.shake, e.boss ? 0.14 : 0.08 * kb);
   if (e.boss && e.hp > 0 && ++e.hits % 3 === 0 && game.S.hp < game.S.max)
@@ -163,6 +167,7 @@ function killEnemy(e) {
   game.S.kills = (game.S.kills || 0) + 1;
   if (e.t === 'warden') game.S.flags.wardenDown = 1;
   rewardXp(e);
+  compKill(e.lastSrc === 'comp');
   sfx.enemyDie();
   game.hs = Math.max(game.hs, 0.1);
   game.flash = 0.12;

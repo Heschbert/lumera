@@ -36,7 +36,8 @@ export function syncNpcs(w = game.over) {
 }
 
 /** Bewohner, die gerade in der Welt stehen. */
-export const visibleNpcs = (w = game.world) => w.npcs.filter((n) => !n.hidden);
+export const visibleNpcs = (w = game.world) =>
+  w.npcs.filter((n) => !n.hidden && !(n.comp && game.S.comp.have[n.comp]));
 
 // ---------- Tauschkette ----------
 

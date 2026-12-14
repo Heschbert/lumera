@@ -413,6 +413,33 @@ try {
     expect((await page.evaluate(() => window.__dbg.world.id)) === 'over', 'nicht in der Oberwelt');
   });
 
+  await step('Begleiter: alle sieben laufen mit, kämpfen und fallen aus', async () => {
+    const res = await page.evaluate(async () => {
+      const d = window.__dbg;
+      const c = await import('/src/game/companions.js');
+      const en = await import('/src/entities/enemies.js');
+      if (!d.world.ow) d.travel('over');
+      const out = [];
+      for (const id of c.COMP_IDS) {
+        c.joinCompanion(id);
+        c.setActive(id);
+        for (let i = 0; i < 2; i++) {
+          const e = en.mkEnemy('slime', d.P.x + 30 + i * 8, d.P.y);
+          e.stun = 99;
+          d.game.ents.push(e);
+        }
+        await new Promise((r) => setTimeout(r, 700));
+        out.push(!!d.game.comp && d.game.comp.id === id);
+      }
+      d.game.comp.hp = 0;
+      d.game.comp.down = 1;
+      await new Promise((r) => setTimeout(r, 1300));
+      return { out, up: d.game.comp.down <= 0 && d.game.comp.hp > 0 };
+    });
+    expect(res.out.every(Boolean), 'Begleiter nicht erzeugt: ' + res.out.join());
+    expect(res.up, 'Begleiter steht nicht wieder auf');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

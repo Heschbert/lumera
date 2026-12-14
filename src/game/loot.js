@@ -255,6 +255,8 @@ const nextUid = () => {
   if (S) {
     for (const it of S.inv || []) used.add(it.u);
     for (const it of Object.values(S.eq || {})) if (it) used.add(it.u);
+    for (const c of Object.values(S.comp?.have || {}))
+      for (const it of Object.values(c.eq || {})) if (it) used.add(it.u);
   }
   do uid = (uid + 1) % 1e9;
   while (used.has(uid));

@@ -11,6 +11,7 @@ import { USABLE, store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst, explode, floatTxt, hitEnemy, hurtPlayer } from '../entities/combat.js';
 import { strike, updEnemy } from '../entities/enemies.js';
+import { updCompanion } from '../entities/companion.js';
 import { move, tileAt } from '../entities/physics.js';
 import {
   attack,
@@ -483,6 +484,7 @@ export function update(dt) {
     updEnemy(e, dt);
   }
   game.ents = game.ents.filter((e) => e.hp > 0 || e.dead > 0);
+  updCompanion(dt);
   roomTick();
   // shots
   for (const s of game.shots) {

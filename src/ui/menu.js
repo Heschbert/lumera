@@ -40,6 +40,22 @@ import {
   unequip,
 } from '../game/loot.js';
 import { itemIcon } from './itemicon.js';
+import {
+  BOND_AT,
+  BOND_MAX,
+  COMPANIONS,
+  COMP_IDS,
+  COMP_SLOTS,
+  SPECIAL_AT,
+  bondLevel,
+  canSwitch,
+  compEquip,
+  compStats,
+  compUnequip,
+  setActive,
+  setHeart,
+  talkLine,
+} from '../game/companions.js';
 import { restartRoom } from '../game/rooms.js';
 import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
@@ -68,6 +84,7 @@ const TABS = [
   ['map', 'Karte'],
   ['quests', 'Aufgaben'],
   ['gear', 'Inventar'],
+  ['comp', 'Begleiter'],
   ['talents', 'Talente'],
   ['options', 'Optionen'],
 ];
@@ -513,6 +530,166 @@ function gearPanel() {
   ];
 }
 
+/** Ausgewählter Ausrüstungsplatz eines Begleiters: { id, slot } oder null. */
+let compPick = null;
+/** Zuletzt gesagte Zeile im Begleiter-Reiter. */
+let compSaid = null;
+
+/** Karte eines Begleiters mit Werten, Bindung, Fähigkeiten und Ausrüstung. */
+function compCard(id) {
+  const S = game.S;
+  const d = COMPANIONS[id];
+  const c = S.comp.have[id];
+  const active = S.comp.act === id;
+  const heart = S.comp.heart === id;
+  const st = compStats(id);
+  const bl = bondLevel(c.bond);
+  const nextAt = BOND_AT[Math.min(BOND_MAX, bl + 1)];
+  const redo = () => {
+    store();
+    show('comp');
+  };
+  const btn = (label, f, on = true) =>
+    on
+      ? el(
+          'button',
+          {
+            onclick: () => {
+              f();
+              redo();
+            },
+          },
+          label,
+        )
+      : null;
+  const sw = canSwitch();
+  const slots = COMP_SLOTS.map(([slot, label, kinds]) => {
+    const it = c.eq[slot];
+    const sel = compPick && compPick.id === id && compPick.slot === slot;
+    return cell(
+      it,
+      sel,
+      () => {
+        compPick = sel ? null : { id, slot };
+        show('comp');
+      },
+      kinds[0],
+      label,
+    );
+  });
+  let picker = null;
+  if (compPick && compPick.id === id) {
+    const [slot, label, kinds] = COMP_SLOTS.find((x) => x[0] === compPick.slot);
+    const fit = S.inv.filter((x) => kinds.includes(x.s));
+    const cur = c.eq[slot];
+    picker = el(
+      'div',
+      { class: 'idetail' },
+      cur ? el('b', { class: 'iname r' + cur.r }, cur.n) : el('b', {}, `${label}: frei`),
+      ...(cur ? modLines(cur) : []),
+      cur ? btn('Ablegen', () => compUnequip(id, slot), S.inv.length < BAG_SIZE) : null,
+      el('h4', {}, fit.length ? 'Aus dem Rucksack anlegen:' : 'Nichts Passendes im Rucksack.'),
+      el(
+        'div',
+        { class: 'bag' },
+        ...fit.map((it) =>
+          cell(it, false, () => {
+            compEquip(id, slot, it.u);
+            redo();
+          }),
+        ),
+      ),
+    );
+  }
+  return el(
+    'div',
+    { class: 'comp' + (active ? ' on' : '') },
+    el(
+      'div',
+      { class: 'chead' },
+      el('b', {}, (heart ? '♥ ' : '') + d.name),
+      el('span', { class: 'hint' }, ` ${d.role} aus der ${d.epName} · Stufe ${S.lv}`),
+    ),
+    el(
+      'p',
+      { class: 'hint' },
+      `Bindung ${'♥'.repeat(bl)}${'♡'.repeat(BOND_MAX - bl)}` +
+        (bl < BOND_MAX ? ` (${Math.floor(c.bond)} / ${nextAt})` : ' – tief verbunden'),
+    ),
+    bar(bl < BOND_MAX ? (c.bond - BOND_AT[bl]) / (nextAt - BOND_AT[bl]) : 1),
+    el(
+      'div',
+      { class: 'stat' },
+      el('span', {}, 'Leben · Schaden · Abwehr'),
+      el('b', {}, `${st.max} · ${Math.round(st.dmg * 10)} · ${st.def}`),
+    ),
+    el('div', { class: 'mod' }, 'Kampf: ' + d.fight),
+    el('div', { class: 'mod' }, 'Unterwegs: ' + d.outside),
+    el(
+      'div',
+      { class: bl >= SPECIAL_AT ? 'mod up' : 'mod locked' },
+      (bl >= SPECIAL_AT ? 'Spezial: ' : `Ab Bindung ${SPECIAL_AT}: `) + d.special,
+    ),
+    compSaid && compSaid.id === id
+      ? el(
+          'p',
+          { class: 'said' },
+          compSaid.line.replace(/^[^|]*\|/, '„') + (compSaid.line.includes('|') ? '“' : ''),
+        )
+      : null,
+    el('div', { class: 'cslots' }, ...slots),
+    picker,
+    el(
+      'div',
+      { class: 'iact' },
+      active
+        ? btn('Ins Lager schicken', () => setActive(''), sw)
+        : btn('Mitnehmen', () => setActive(id), sw),
+      btn('Reden', () => {
+        const r = talkLine(id);
+        compSaid = { id, line: r.line };
+      }),
+      heart
+        ? btn('Kein Gefährte des Herzens', () => setHeart(''))
+        : btn('♥ Gefährte des Herzens', () => setHeart(id)),
+    ),
+  );
+}
+
+/** Begleiter: wer mitkommt, wer im Lager wartet, wen Lio noch treffen wird. */
+function compPanel() {
+  const S = game.S;
+  const have = COMP_IDS.filter((id) => S.comp.have[id]);
+  const missing = COMP_IDS.filter((id) => !S.comp.have[id]);
+  return [
+    el('h3', {}, 'Begleiter'),
+    el(
+      'p',
+      { class: 'hint' },
+      'Einer läuft mit, die anderen warten im Lager. Begleiter steigen mit Lio auf, fallen im Kampf nur kurz aus und werden mit gemeinsamen Kämpfen und Gesprächen vertrauter. Der Gefährte des Herzens ist stärker, lernt schneller und spielt am Ende eine wichtige Rolle.',
+    ),
+    canSwitch()
+      ? null
+      : el(
+          'p',
+          { class: 'hint warn' },
+          'In Verliesen und Bosskämpfen kann nicht gewechselt werden.',
+        ),
+    ...(have.length
+      ? have.map(compCard)
+      : [el('p', {}, 'Noch niemand. Vielleicht braucht in der Steinzeit jemand deine Hilfe …')]),
+    el('h3', {}, 'Noch nicht getroffen'),
+    ...missing.map((id) =>
+      el(
+        'div',
+        { class: 'stat' },
+        el('span', {}, '???'),
+        el('b', {}, `${COMPANIONS[id].role} · ${COMPANIONS[id].epName}`),
+      ),
+    ),
+  ];
+}
+
 function talentsPanel() {
   const S = game.S;
   const msg = el('p', { class: 'hint' }, `Du hast ${S.shards} Lichtsplitter.`);
@@ -669,6 +846,7 @@ function show(tab) {
     map: () => [mapView()],
     quests: questsPanel,
     gear: gearPanel,
+    comp: compPanel,
     talents: talentsPanel,
     options: optionsPanel,
   }[tab];

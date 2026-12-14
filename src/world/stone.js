@@ -188,6 +188,8 @@ export function genStone() {
     { id: 'gru', x: 24.5, y: 37.7, name: 'Gru', col: '#5a4a3a', hair: '#7a6a5a' },
     { id: 'pi', x: 27.5, y: 36.5, name: 'Pi', col: '#a0703a', hair: '#6b3d1c', kid: 1 },
     { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
+    // Fenn, ein Wolfswelpe in einer Falle (wird Begleiter, siehe game/companions.js)
+    { id: 'fennpup', x: 42.5, y: 38.5, name: 'Wolfswelpe', wolf: 1, comp: 'fenn' },
   ];
   const sign = (x, y, txt) => {
     set(x, y, SG);

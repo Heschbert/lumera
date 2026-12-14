@@ -154,7 +154,27 @@ const SPRITE_BUSH = [
 ];
 const BUSH_PAL = { L: '#2f8a3a', l: '#6fd06a', w: '#ffffff', e: '#1d2a3a' };
 
+/** Fenn, der Wolfswelpe (seitlich, nach rechts, zwei Laufbilder). */
+const WOLF = [
+  '...........G.G..',
+  '...........ggg..',
+  'G.........ggegg.',
+  'gG.......gggwwgn',
+  '.gggggggggggww..',
+  '..gggggggggg....',
+  '..gwwwwwwwgg....',
+  '..gg.gg..gg.gg..',
+  '..gg.g....g..g..',
+  '..G..G....G..G..',
+];
+const WOLF_B = WOLF.map((r, i) =>
+  i === 8 ? '...g..g...g.g...' : i === 9 ? '...G..G...G.G...' : r,
+);
+const WOLF_PAL = { g: '#8a8a94', G: '#55555f', w: '#d8d8e0', e: '#1a1a20', n: '#2a2a30' };
+
 export function definePeople() {
+  defineSprite('wolf_0', WOLF, WOLF_PAL);
+  defineSprite('wolf_1', WOLF_B, WOLF_PAL);
   defineSprite('cat_0', CAT, CAT_PAL);
   defineSprite('cat_1', CAT_B, CAT_PAL);
   defineSprite('bushspirit', SPRITE_BUSH, BUSH_PAL);

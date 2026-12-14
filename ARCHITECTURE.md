@@ -107,6 +107,12 @@ veränderliche Daten gehören in `game` oder `view`.
   `sanitizeItem` prüft Teile aus dem Speicher. Heiltränke liegen in `S.pots` (`potMax`).
   Gegner lassen Beute in `entities/combat.js` (`dropLoot`) fallen; das Menü zeigt sie im
   Reiter Inventar, Symbole kommen aus `ui/itemicon.js`.
+- `game/companions.js`: Begleiter (sieben, einer pro Epoche). Daten (`COMPANIONS`),
+  Spielstand `S.comp` (`have`, `act`, `heart`), Werte (`compStats`), Bindung (`addBond`,
+  `bondLevel`, Spezialfähigkeit ab Stufe 3), drei Ausrüstungsplätze (`compEquip`) und
+  Gespräche (`talkLine`). `entities/companion.js` steuert den aktiven Begleiter in der Welt
+  (`game.comp`: folgen, angreifen, ausfallen, Fenn wittert Truhen), `render/companion.js`
+  zeichnet ihn. Fenn findet Lio in der Steinzeit (`fennpup` in `world/stone.js`).
 - `game/progress.js`: Stufen und Erfahrung (`gainXp`, `xpNext`, bis Stufe 50), vier
   Grundwerte (`S.attr`: Stärke, Geschick, Ausdauer, Geist; 5 Punkte je Stufe), Leben in
   Punkten (`maxLife`, `refreshStats`, `heal`, `addLife`; `S.max` ist abgeleitet),

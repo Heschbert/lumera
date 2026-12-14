@@ -14,6 +14,7 @@ import { G } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { flints } from './quests.js';
+import { joinCompanion } from './companions.js';
 
 const LINES = {
   hada: [
@@ -50,6 +51,7 @@ const LINES = {
 
 /** Gespräche der Steinzeit. Liefert true, wenn hier geantwortet wurde. */
 export function talkStone(n) {
+  if (n.id === 'fennpup') return (talkFenn(), true);
   if (n.id === 'bruk') return (talkBruk(), true);
   if (n.id === 'ma') return (talkMa(), true);
   if (LINES[n.id]) {
@@ -165,6 +167,26 @@ function talkMa() {
     ]),
     opts,
     (k) => acts[k](),
+  );
+}
+
+/** Der Wolfswelpe in der Schlingfalle. */
+function talkFenn() {
+  ask(
+    '',
+    'Ein Wolfswelpe hängt mit der Pfote in einer Schlingfalle. Er knurrt, aber er zittert mehr, als er knurrt.',
+    ['Falle vorsichtig öffnen', 'Weitergehen'],
+    (k) => {
+      if (k !== 0) return say(['Der Welpe sieht dir nach. Er knurrt nicht mehr. Er winselt.']);
+      joinCompanion('fenn');
+      store();
+      sfx.secret();
+      say([
+        'Du lockerst die Schlinge. Der Welpe beißt dich in den Finger, nicht fest. Dann leckt er die Stelle.',
+        'Er humpelt ein paar Schritte, bleibt stehen und schaut, ob du mitkommst.',
+        'Fenn begleitet dich jetzt. Im Menü unter „Begleiter“ siehst du, was er kann.',
+      ]);
+    },
   );
 }
 

@@ -41,6 +41,22 @@ export function drawNPC(n) {
     cx.restore();
     return;
   }
+  if (n.wolf) {
+    // Fenn in der Schlingfalle: zappelt, Seil zum Pflock
+    cx.strokeStyle = '#a08050';
+    cx.lineWidth = 1;
+    cx.beginPath();
+    cx.moveTo(-10, 6);
+    cx.lineTo(-3, 2);
+    cx.stroke();
+    cx.fillStyle = '#6a4a2a';
+    cx.fillRect(-12, 3, 3, 5);
+    drawSprite(Math.floor(game.tm * 4) % 2 ? 'wolf_1' : 'wolf_0', 0, 8, {
+      flip: Math.floor(game.tm * 0.7) % 2 === 1,
+    });
+    cx.restore();
+    return;
+  }
   if (n.id === 'bushspirit') {
     drawSprite('bushspirit', 0, 4 + Math.sin(game.tm * 5) * 2);
     cx.restore();

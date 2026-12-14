@@ -165,6 +165,11 @@ export function helpScreen(back = title) {
           {},
           'Gegner lassen Ausrüstung fallen: weiß ist normal, blau magisch, gelb selten, orange einzigartig. Anlegen, vergleichen und zerlegen im Menü → Inventar.',
         ),
+        el(
+          'li',
+          {},
+          'Begleiter kämpfen mit dir, fallen nur kurz aus und werden mit der Zeit vertrauter. Wer mitkommt, wählst du im Menü → Begleiter.',
+        ),
         el('li', {}, 'Mit der Rolle bist du kurz unverwundbar – auch gegen Bossangriffe.'),
         el(
           'li',

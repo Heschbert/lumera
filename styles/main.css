@@ -281,3 +281,10 @@ body.talk #bH{display:none}
 #menu .mod.up{color:#6ae07a}
 #menu .mod.down{color:#ff7a6a}
 #menu .iact{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#menu .comp{background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.08);border-radius:12px;padding:10px;margin:8px 0}
+#menu .comp.on{border-color:#6ad08a}
+#menu .chead b{font-size:16px}
+#menu .cslots{display:flex;gap:6px;margin:8px 0}
+#menu .mod.locked{color:#7a8296}
+#menu .said{font-style:italic;color:#ffe0a0;margin:6px 0}
+#menu .hint.warn{color:#ffb0a0}

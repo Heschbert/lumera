@@ -7,6 +7,7 @@ import { inVillage, mkEnemy } from '../entities/enemies.js';
 import { checkGate, collectBossLoot, updRoom } from './rooms.js';
 import { repairKeys } from './repair.js';
 import { resetTools } from './tools.js';
+import { spawnCompanion } from './companions.js';
 import { syncNpcs } from './story.js';
 import { buildLayer } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
@@ -31,6 +32,7 @@ export function enterWorld(w, x, y, dir) {
   game.room = null;
   game.shutTiles = null;
   resetTools();
+  spawnCompanion();
   if (w.ow) {
     if (w.id === 'over') syncNpcs(w);
     (w.spawns || []).forEach(([t, sx, sy]) => {

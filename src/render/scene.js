@@ -1,4 +1,5 @@
 /** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
+import { drawCompanion } from './companion.js';
 import { drawSecrets } from '../game/secrets.js';
 import { RH, RW, TS } from '../core/config.js';
 import { hash } from '../core/rng.js';
@@ -601,6 +602,8 @@ function drawWorld() {
       },
     ]),
   );
+  if (game.comp)
+    list.push([game.comp.y, () => outlined(drawCompanion, game.comp.x, game.comp.y - 4, 22, 24)]);
   list.push([
     game.P.y,
     () => {
