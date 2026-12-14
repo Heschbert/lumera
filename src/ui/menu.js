@@ -1,6 +1,6 @@
 /**
  * Pausemenü mit Reitern in einer Seitenleiste: Held, Inventar, Begleiter,
- * Aufgaben, Karte, Reise, Optionen; darunter Weiterspielen und Hauptmenü. Alles DOM über el(), also ohne HTML-Strings; die Karte ist
+ * Aufgaben, Tagebuch, Karte, Reise, Optionen; darunter Weiterspielen und Hauptmenü. Alles DOM über el(), also ohne HTML-Strings; die Karte ist
  * ein eigenes Canvas aus ui/mapview.js.
  */
 import { setVolumes } from '../audio/audio.js';
@@ -61,6 +61,8 @@ import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { devPanel } from './devpanel.js';
+import { TONES, balance, lightLife, lightRebate, shadowDmg } from '../game/choices.js';
+import { EPOCHS } from '../world/epochs.js';
 import { el } from './dom.js';
 import { focusOnGoal, goalSpot, mapView } from './mapview.js';
 import { hideHint } from './toast.js';
@@ -84,6 +86,7 @@ const TABS = [
   ['gear', 'Inventar'],
   ['comp', 'Begleiter'],
   ['quests', 'Aufgaben'],
+  ['diary', 'Tagebuch'],
   ['map', 'Karte'],
   ['journey', 'Reise'],
   ['options', 'Optionen'],
@@ -338,6 +341,86 @@ function budgetBox() {
   );
 }
 
+const LEAN_TEXT = {
+  gleich: 'Die Waage steht ruhig. Noch hat dich nichts in eine Richtung gezogen.',
+  licht: 'Die Waage neigt sich zum Licht. Menschen vertrauen dir schneller.',
+  schatten: 'Die Waage neigt sich zum Schatten. Man macht dir Platz – aus Angst.',
+};
+
+/** Waage zwischen Licht und Schatten; `small` für die Kurzfassung im Reiter Held. */
+function scaleBox(small) {
+  const b = balance();
+  const knob = el('i', { class: 'knob' });
+  // Links Licht, rechts Schatten; erst ab 10 Punkten Ausschlag bis an den Rand
+  const swing = (b.light - b.shadow) / Math.max(10, b.light + b.shadow);
+  knob.style.left = `${Math.round(50 - swing * 46)}%`;
+  const fx = [];
+  if (b.light)
+    fx.push(
+      `+${Math.round(lightLife() * 100)} % Leben, ${Math.round(lightRebate() * 100)} % Nachlass`,
+    );
+  if (b.shadow) fx.push(`+${Math.round(shadowDmg() * 100)} % Schaden`);
+  return el(
+    'div',
+    { class: 'scale' + (small ? ' small' : '') + ' ' + b.lean },
+    el(
+      'div',
+      { class: 'ends' },
+      el('span', { class: 'l' }, `☀ Licht ${b.light}`),
+      el('span', { class: 's' }, `Schatten ${b.shadow} ☾`),
+    ),
+    el('div', { class: 'beam' }, knob),
+    el('small', {}, small ? fx.join(' · ') || 'Noch keine Wirkung' : LEAN_TEXT[b.lean]),
+  );
+}
+
+/** Tagebuch: Waage und alle Entscheidungen, nach Epochen geordnet. */
+function diaryPanel() {
+  const st = game.S.story;
+  const out = [el('h3', {}, 'Die Waage'), scaleBox(false)];
+  out.push(
+    el(
+      'p',
+      { class: 'hint' },
+      `Licht: +${Math.round(lightLife() * 100)} % Leben und ${Math.round(lightRebate() * 100)} % Nachlass bei Händlern. ` +
+        `Schatten: +${Math.round(shadowDmg() * 100)} % Schaden.`,
+    ),
+  );
+  out.push(el('h3', {}, 'Entscheidungen'));
+  if (!st.log.length)
+    out.push(
+      el(
+        'p',
+        { class: 'hint' },
+        'Noch nichts entschieden. Wenn du wählen musst, schreibt Lio es hier auf – und später auch, was daraus wurde.',
+      ),
+    );
+  const groups = [];
+  for (const e of st.log) {
+    let g = groups.find((x) => x.ep === e.ep);
+    if (!g) groups.push((g = { ep: e.ep, list: [] }));
+    g.list.push(e);
+  }
+  for (const g of groups) {
+    out.push(el('div', { class: 'epname' }, EPOCHS[g.ep]?.name || 'Unterwegs'));
+    for (const e of g.list) {
+      const tone = TONES[e.tone];
+      out.push(
+        el(
+          'div',
+          { class: 'entry' + (e.tone ? ' tone-' + e.tone : '') },
+          el('p', {}, e.t),
+          el('b', {}, (tone ? tone.sym + ' ' : '') + e.k),
+          e.out
+            ? el('p', { class: 'out' }, '→ ' + e.out)
+            : el('p', { class: 'out open' }, '→ Was daraus wird, zeigt sich noch.'),
+        ),
+      );
+    }
+  }
+  return out;
+}
+
 /** Charakter: Stufe, Erfahrung, Grundwerte zum Verteilen und was sie bewirken. */
 function charPanel() {
   const S = game.S;
@@ -382,6 +465,7 @@ function charPanel() {
       S.lv < 50 ? `Erfahrung ${S.xp} / ${next}` : 'Höchste Stufe erreicht',
     ),
     row('Leben', `${Math.ceil(S.hp)} / ${S.max}`),
+    scaleBox(true),
     el('h3', {}, 'Grundwerte'),
     el(
       'p',
@@ -880,6 +964,7 @@ function show(tab) {
   const build = {
     char: charPanel,
     journey: journeyPanel,
+    diary: diaryPanel,
     map: () => [mapView()],
     quests: questsPanel,
     gear: gearPanel,

@@ -323,3 +323,25 @@ body.talk #bH{display:none}
 #menu .tabs .badge-n{display:inline-block;margin-left:6px;min-width:18px;padding:0 5px;border-radius:9px;background:#e8503a;color:#fff;font-size:11px;line-height:18px;text-align:center}
 #menu .tabs .badge-n.hide{display:none}
 #menu .chip{padding:4px 10px}#menu .chip b{font-size:22px}
+#dlg .ch button i{font-style:normal;font-weight:700;margin-right:2px}
+#dlg .ch button.tone-mit i{color:#2f8a4e}
+#dlg .ch button.tone-hart i{color:#b2322e}
+#dlg .ch button.tone-ehrlich i{color:#2c5fae}
+#dlg .ch button.tone-still i{color:#6b6b7b}
+#menu .scale{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 12px;margin:6px 0}
+#menu .scale .ends{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+#menu .scale .ends .l{color:#ffd77a}
+#menu .scale .ends .s{color:#b89cff}
+#menu .scale .beam{position:relative;height:10px;margin:6px 4px;border-radius:6px;background:linear-gradient(90deg,#ffd77a,#6d6a80 50%,#7a4fd0)}
+#menu .scale .knob{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid #1b2036;box-shadow:0 0 6px #fff8}
+#menu .scale small{display:block;color:#b8c2da;font-size:13px}
+#menu .scale.small{padding:6px 10px}
+#menu .epname{font-weight:700;color:#9ad0ff;margin:10px 0 4px;border-bottom:1px solid rgba(154,208,255,.3)}
+#menu .entry{background:rgba(255,255,255,.05);border-left:4px solid #6d6a80;border-radius:8px;padding:6px 10px;margin:6px 0}
+#menu .entry.tone-mit{border-left-color:#5fcf86}
+#menu .entry.tone-hart{border-left-color:#e05a52}
+#menu .entry.tone-ehrlich{border-left-color:#6a9cf0}
+#menu .entry.tone-still{border-left-color:#9a9aaa}
+#menu .entry p{font-size:13px;color:#b8c2da}
+#menu .entry .out{color:#dfe6f5;font-style:italic;margin-top:3px}
+#menu .entry .out.open{color:#7d88a6}

@@ -6,6 +6,7 @@
 import { game } from '../core/state.js';
 import { DIFFICULTIES, settings } from '../core/settings.js';
 import { gear } from './loot.js';
+import { lightLife, shadowDmg } from './choices.js';
 
 /** Talente: Kosten in Lichtsplittern. */
 export const TALENTS = [
@@ -217,7 +218,8 @@ export const enemyHpMul = (L) => 1 + (L - 1) * 0.28;
 /** Maximales Leben aus Stufe, Ausdauer und gefundenen Lebenskristallen. */
 export function maxLife(S = game.S) {
   const g = gear(S);
-  return Math.round(40 + 4 * (S.lv - 1) + 4 * (S.attr.vit + g.vit - 10) + S.lifeBonus + g.life);
+  const base = 40 + 4 * (S.lv - 1) + 4 * (S.attr.vit + g.vit - 10) + S.lifeBonus + g.life;
+  return Math.round(base * (1 + lightLife(S)));
 }
 
 /** Rechnet abgeleitete Werte nach Änderungen an Stufe, Werten oder Boni neu. */
@@ -241,7 +243,7 @@ export function addLife(n, S = game.S) {
 
 /** Schadensfaktor des Helden je nach Waffe. */
 export function power(src, S = game.S) {
-  const lvm = 1 + (S.lv - 1) * 0.05;
+  const lvm = (1 + (S.lv - 1) * 0.05) * (1 + shadowDmg(S));
   const g = gear(S);
   const a = (id) => 1 + (S.attr[id] + g[id] - 10) * 0.03;
   if (src === 'sword') return lvm * a('str') * (1 + g.dmg / 100);

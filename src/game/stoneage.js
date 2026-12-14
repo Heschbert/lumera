@@ -5,6 +5,7 @@
  */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
+import { choose, chosen, consequence, price } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -137,9 +138,9 @@ function talkMa() {
     opts = [],
     acts = [];
   const trade = (c, fn) => () => {
-    if (S.sparks < c)
+    if (S.sparks < price(c))
       return say(['Ma|Zu wenig glitzernde Steinchen. Ma tauscht nicht für Lächeln.']);
-    S.sparks -= c;
+    S.sparks -= price(c);
     fn();
     sfx.pick();
     store();
@@ -172,12 +173,35 @@ function talkMa() {
 
 /** Der Wolfswelpe in der Schlingfalle. */
 function talkFenn() {
+  const back = chosen('st_fenn') === 1;
   ask(
     '',
-    'Ein Wolfswelpe hängt mit der Pfote in einer Schlingfalle. Er knurrt, aber er zittert mehr, als er knurrt.',
-    ['Falle vorsichtig öffnen', 'Weitergehen'],
+    back
+      ? 'Der Welpe hängt noch immer in der Schlinge. Er knurrt nicht mehr. Er hebt nur kurz den Kopf.'
+      : 'Ein Wolfswelpe hängt mit der Pfote in einer Schlingfalle. Er knurrt, aber er zittert mehr, als er knurrt.',
+    [
+      { t: 'Falle vorsichtig öffnen', tone: 'mit' },
+      { t: 'Weitergehen', tone: 'hart' },
+    ],
     (k) => {
-      if (k !== 0) return say(['Der Welpe sieht dir nach. Er knurrt nicht mehr. Er winselt.']);
+      const first = choose('st_fenn', k, {
+        t: 'Ein Wolfswelpe hing in einer Schlingfalle.',
+        k: k === 0 ? 'Du hast die Falle geöffnet.' : 'Du bist weitergegangen.',
+        tone: k === 0 ? 'mit' : 'hart',
+        light: k === 0 ? 1 : 0,
+        shadow: k === 0 ? 0 : 1,
+      });
+      if (k !== 0) {
+        if (first) consequence('st_fenn', 'Der Welpe blieb allein in der Falle zurück.');
+        store();
+        return say(['Der Welpe sieht dir nach. Er knurrt nicht mehr. Er winselt.']);
+      }
+      consequence(
+        'st_fenn',
+        first
+          ? 'Fenn folgt dir seitdem. Er hat dir den Biss nie übel genommen, du ihm auch nicht.'
+          : 'Du bist umgekehrt. Fenn hat es dir nicht nachgetragen, aber er weiß es noch.',
+      );
       joinCompanion('fenn');
       store();
       sfx.secret();

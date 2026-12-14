@@ -4,6 +4,7 @@
  */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
+import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -150,8 +151,9 @@ function talkSabia() {
     opts = [],
     acts = [];
   const buy = (c, fn) => () => {
-    if (S.sparks < c) return say(['Sabia|Zu wenig, mein Lieber. Pfeffer ist teurer als Gold!']);
-    S.sparks -= c;
+    if (S.sparks < price(c))
+      return say(['Sabia|Zu wenig, mein Lieber. Pfeffer ist teurer als Gold!']);
+    S.sparks -= price(c);
     fn();
     sfx.pick();
     store();

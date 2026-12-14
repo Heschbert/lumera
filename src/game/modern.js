@@ -4,6 +4,7 @@
  */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
+import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -144,9 +145,9 @@ function talkKemal() {
     opts = [],
     acts = [];
   const buy = (c, fn) => () => {
-    if (S.sparks < c)
+    if (S.sparks < price(c))
       return say(['Kemal|Tut mir leid, Kartenzahlung geht gerade nicht. Und bar reicht es nicht.']);
-    S.sparks -= c;
+    S.sparks -= price(c);
     fn();
     sfx.pick();
     store();

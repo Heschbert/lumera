@@ -440,6 +440,33 @@ try {
     expect(res.up, 'Begleiter steht nicht wieder auf');
   });
 
+  await step('Entscheidung mit Ton landet im Tagebuch', async () => {
+    const res = await page.evaluate(async () => {
+      const dlg = await import('/src/ui/dialog.js');
+      const ch = await import('/src/game/choices.js');
+      let got = -1;
+      dlg.ask('', 'Test?', [{ t: 'Helfen', tone: 'mit' }, 'Nein'], (k) => {
+        got = k;
+        ch.choose('smoke_test', k, { t: 'Test', k: 'Geholfen', tone: 'mit', light: 1 });
+      });
+      return got;
+    });
+    expect(res === -1, 'Auswahl ohne Tippen');
+    await page.waitForSelector('#dlg .ch button.tone-mit', { timeout: 4000 });
+    await page.click('#dlg .ch button.tone-mit');
+    const ok = await page.evaluate(async () => {
+      const st = window.__dbg.S.story;
+      const m = await import('/src/ui/menu.js');
+      m.openMenu('diary');
+      const shown = [...document.querySelectorAll('#menu .entry')].some((x) =>
+        x.textContent.includes('Geholfen'),
+      );
+      m.close();
+      return st.ch.smoke_test === 0 && st.light >= 1 && shown;
+    });
+    expect(ok, 'Entscheidung nicht gespeichert');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

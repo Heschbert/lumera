@@ -5,6 +5,7 @@
  */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
+import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -138,9 +139,9 @@ function talkMara() {
     opts = [],
     acts = [];
   const buy = (c, fn) => () => {
-    if (S.sparks < c)
+    if (S.sparks < price(c))
       return say(['Mara|Das reicht nicht, mein Freund. Auf der Agora wird nicht angeschrieben.']);
-    S.sparks -= c;
+    S.sparks -= price(c);
     fn();
     sfx.pick();
     store();

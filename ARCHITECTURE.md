@@ -113,6 +113,14 @@ veränderliche Daten gehören in `game` oder `view`.
   Gespräche (`talkLine`). `entities/companion.js` steuert den aktiven Begleiter in der Welt
   (`game.comp`: folgen, angreifen, ausfallen, Fenn wittert Truhen), `render/companion.js`
   zeichnet ihn. Fenn findet Lio in der Steinzeit (`fennpup` in `world/stone.js`).
+- `game/choices.js`: Entscheidungen und Tagebuch. `S.story` hält die Waage (`light`,
+  `shadow`), die getroffene Wahl je Entscheidung (`ch`), wie Figuren Lios Ton in Erinnerung
+  haben (`mem`) und das Tagebuch (`log`). `choose(id, k, {t, k, tone, light, shadow, npc})`
+  hält eine Wahl einmalig fest, `consequence(id, text)` trägt nach, was daraus wurde.
+  Licht gibt mehr Leben (`lightLife`, in `maxLife`) und Nachlass bei Händlern (`price`),
+  Schatten mehr Schaden (`shadowDmg`, in `power`). Auswahlknöpfe mit Ton: `ask()` in
+  `ui/dialog.js` nimmt Optionen als `{ t, tone }` (`ehrlich`, `mit`, `hart`, `still`).
+  Das Menü zeigt alles im Reiter Tagebuch, die Waage auch im Reiter Held.
 - `game/progress.js`: Stufen und Erfahrung (`gainXp`, `xpNext`, bis Stufe 50), vier
   Grundwerte (`S.attr`: Stärke, Geschick, Ausdauer, Geist; 5 Punkte je Stufe), Leben in
   Punkten (`maxLife`, `refreshStats`, `heal`, `addLife`; `S.max` ist abgeleitet),

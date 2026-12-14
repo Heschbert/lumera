@@ -1,6 +1,7 @@
 /** Gegenstände: Truhen, Belohnungen und Laden. */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
+import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
 import { addLife } from './progress.js';
@@ -96,8 +97,8 @@ export function openChest(c) {
 }
 
 export function buy(c, fn) {
-  if (game.S.sparks >= c) {
-    game.S.sparks -= c;
+  if (game.S.sparks >= price(c)) {
+    game.S.sparks -= price(c);
     fn();
     sfx.pick();
     store();

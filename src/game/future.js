@@ -4,6 +4,7 @@
  */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
+import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -152,9 +153,9 @@ function talkZed() {
     opts = [],
     acts = [];
   const buy = (c, fn) => () => {
-    if (S.sparks < c)
+    if (S.sparks < price(c))
       return say(['Zed|Nicht genug Funken. Auf dem Mond gibt es leider keinen Kredit.']);
-    S.sparks -= c;
+    S.sparks -= price(c);
     fn();
     sfx.pick();
     store();

@@ -1,5 +1,6 @@
 /** Dialogfenster: Texte seitenweise anzeigen, Auswahlfragen. */
 import { sfx } from '../audio/audio.js';
+import { TONES } from '../game/choices.js';
 
 const dEl = document.getElementById('dlg'),
   dWho = dEl.querySelector('.who'),
@@ -56,8 +57,16 @@ function pageEnd() {
   if (dlg.opts && dlg.i === dlg.pages.length - 1) {
     if (!dCh.childElementCount) {
       dlg.opts.forEach((o, k) => {
+        // Option als Text oder als { t, tone } mit Zeichen für den Antwortton
         const b = document.createElement('button');
-        b.textContent = o;
+        const tone = typeof o === 'object' && TONES[o.tone];
+        if (tone) {
+          const i = document.createElement('i');
+          i.textContent = tone.sym;
+          i.title = tone.name;
+          b.append(i, ' ' + o.t);
+          b.classList.add('tone-' + o.tone);
+        } else b.textContent = typeof o === 'object' ? o.t : o;
         b.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
           e.preventDefault();

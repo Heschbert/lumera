@@ -10,6 +10,7 @@ import { game } from './state.js';
 import { maxLife } from '../game/progress.js';
 import { BAG_SIZE, SLOTS as EQ_SLOTS, sanitizeItem } from '../game/loot.js';
 import { newComp, sanitizeComp } from '../game/companions.js';
+import { newStory, sanitizeStory } from '../game/choices.js';
 
 export const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
@@ -89,6 +90,7 @@ export function newSave() {
     inv: [],
     pots: 0, // Heiltränke im Gürtel
     comp: newComp(), // Begleiter (siehe game/companions.js)
+    story: newStory(), // Entscheidungen, Waage, Tagebuch (siehe game/choices.js)
     saved: 0, // Zeitpunkt des letzten Speicherns (ms), für die Spielstand-Übersicht
   };
 }
@@ -271,6 +273,7 @@ export function sanitizeSave(input) {
       if (it) out.inv.push(it);
     }
   out.comp = sanitizeComp(s.comp, fresh);
+  out.story = sanitizeStory(s.story);
   out.max = maxLife(out);
   out.hp = int(s.hp, 1, out.max, out.max);
 
