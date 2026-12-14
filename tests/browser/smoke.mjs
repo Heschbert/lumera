@@ -57,6 +57,21 @@ async function step(name, fn) {
   } catch (e) {
     failed++;
     console.log('FAIL ' + name + '\n     ' + e.message);
+    // Zustand zur Fehlersuche (z. B. auf langsamen CI-Rechnern)
+    const info = await page
+      .evaluate(() => {
+        const d = window.__dbg;
+        const dlg = document.querySelector('#dlg');
+        return JSON.stringify({
+          body: document.body.className,
+          state: d?.game.state,
+          world: d?.world.id,
+          hp: d && [d.S.hp, d.S.max, d.S.lv],
+          dlg: dlg && !dlg.classList.contains('hide') ? dlg.innerText.slice(0, 120) : '',
+        });
+      })
+      .catch(() => '');
+    if (info) console.log('     Zustand: ' + info);
   }
 }
 const expect = (cond, msg) => {
