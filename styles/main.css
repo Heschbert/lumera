@@ -212,3 +212,10 @@ textarea.devsave {
 #mini .cO{grid-column:3;grid-row:2}
 #mini .cS{grid-column:2;grid-row:3}
 #mini .cstar{grid-column:2;grid-row:2;font-size:30px;color:#ffe070;text-shadow:0 0 10px #ffe070}
+#mini .minibox.valve{border-color:#c8963a;box-shadow:0 0 24px rgba(200,150,58,.4);background:#241c16}
+#mini .gauge{background:linear-gradient(90deg,#3a3430,#5a504a);border-color:#c8963a}
+#mini .gauge .zone{position:absolute;left:45%;width:25%;top:0;bottom:0;background:linear-gradient(90deg,rgba(90,200,90,.35),#5ac85a,rgba(90,200,90,.35))}
+#mini .gauge .danger{position:absolute;left:95%;right:0;top:0;bottom:0;background:#d83a2a}
+#mini .needle.hot{background:#ff8a5a;box-shadow:0 0 8px #ff5a2a}
+#mini .vbar{width:min(300px,70vw);height:8px;margin:4px auto 10px;border:1px solid #c8963a;border-radius:4px;background:#1a1410;overflow:hidden}
+#mini .vfill{height:100%;width:0;background:linear-gradient(90deg,#c8963a,#ffd060)}

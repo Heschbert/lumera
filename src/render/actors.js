@@ -148,6 +148,60 @@ export function drawNPC(n) {
       cx.fill();
     }
   }
+  if (game.world.id === 'steam' && n.id !== 'brick') {
+    // Industrie: Hemdkragen, Hosenträger, Hut je nach Beruf
+    cx.fillStyle = '#f4f1e8';
+    cx.fillRect(-3, -6, 6, 2);
+    cx.fillStyle = 'rgba(30,20,10,.55)';
+    cx.fillRect(-3, -4, 1, 8);
+    cx.fillRect(2, -4, 1, 8);
+    if (n.id === 'otto' || n.id === 'marlene') {
+      // Zylinder
+      cx.fillStyle = '#1a1a22';
+      cx.fillRect(-7, -15, 14, 2);
+      cx.fillRect(-4.5, -23, 9, 8);
+      cx.fillStyle = n.id === 'otto' ? '#c8302a' : '#8a3a8a';
+      cx.fillRect(-4.5, -17, 9, 1.5);
+    } else if (n.id === 'gruber' || n.id === 'fritz') {
+      // Schiebermütze
+      cx.fillStyle = n.id === 'gruber' ? '#3a3a40' : '#6a5a40';
+      cx.beginPath();
+      cx.ellipse(0, -16, 6, 3, 0, Math.PI, 0);
+      cx.fill();
+      cx.fillRect(-1, -16, 8, 1.6);
+      if (n.id === 'gruber') {
+        // Grubenlampe
+        cx.fillStyle = '#ffd060';
+        cx.fillRect(-1, -19, 2, 2);
+      }
+    } else if (n.id === 'hedda') {
+      // Schutzbrille auf der Stirn
+      cx.fillStyle = '#5a3a1a';
+      cx.fillRect(-5, -15, 10, 1.4);
+      cx.fillStyle = '#c8963a';
+      cx.fillRect(-4.5, -16.2, 3.4, 3);
+      cx.fillRect(1.1, -16.2, 3.4, 3);
+      cx.fillStyle = '#9ad8ff';
+      cx.fillRect(-4, -15.7, 2.4, 2);
+      cx.fillRect(1.6, -15.7, 2.4, 2);
+    } else if (n.id === 'sabine') {
+      // Haube
+      cx.fillStyle = '#f4f1e8';
+      cx.beginPath();
+      cx.ellipse(0, -16, 6, 3, 0, Math.PI, 0);
+      cx.fill();
+    } else if (n.id === 'lili') {
+      // Barett und Kamera
+      cx.fillStyle = '#3a6a6a';
+      cx.beginPath();
+      cx.ellipse(0, -16, 6, 2.4, -0.15, 0, 7);
+      cx.fill();
+      cx.fillStyle = '#2a2018';
+      cx.fillRect(3, -3, 5, 4);
+      cx.fillStyle = '#8ab0c8';
+      cx.fillRect(4.5, -2, 2, 2);
+    }
+  }
   if (n.id === 'mavi') {
     cx.fillStyle = '#ffd24a';
     cx.beginPath();
@@ -335,6 +389,11 @@ export function drawEnemy(e) {
         drawSprite(squash ? 'crab_1' : 'crab_0', 0, 6, { flash });
         break;
       }
+      if (e.t === 'rat') {
+        const left = Math.cos(Math.atan2(P.y - e.y, P.x - e.x)) < 0;
+        drawSprite(squash ? 'rat_1' : 'rat_0', 0, 6, { flash, flip: !left });
+        break;
+      }
       const sw = SLIME_SWAPS[reg];
       drawSprite(squash ? 'slime_1' : 'slime_0', 0, 6, { flash, swap: sw, swapKey: sw && reg });
       break;
@@ -442,6 +501,31 @@ export function drawEnemy(e) {
       cx.translate(sh, 0);
       const walk = e.st === 'walk' || e.st === 'charge' || e.st === 'spin';
       const stun = e.st === 'stun';
+      if (e.t === 'automaton') {
+        // Dampfkoloss: zischt Dampf aus dem Schlot
+        const left = Math.cos(Math.atan2(P.y - e.y, P.x - e.x)) < 0;
+        drawSprite(walk && Math.floor(a * 5) % 2 ? 'automaton_1' : 'automaton_0', 0, 12, {
+          flash,
+          flip: left,
+          swap: stun ? { e: '#555555', E: '#777777' } : null,
+          swapKey: stun ? 'stun' : '',
+        });
+        cx.fillStyle = 'rgba(235,235,240,.55)';
+        for (let k = 0; k < 3; k++) {
+          const q = (a * 0.9 + k / 3) % 1;
+          cx.beginPath();
+          cx.arc((left ? 3 : -3) + Math.sin(q * 6 + k) * 2, -12 - q * 14, 2 + q * 3, 0, 7);
+          cx.fill();
+        }
+        if (stun) {
+          cx.fillStyle = '#fff';
+          for (let k = 0; k < 3; k++) {
+            const aa = a * 5 + k * 2.1;
+            cx.fillRect(Math.cos(aa) * 10 - 1, -12 + Math.sin(aa) * 3, 2, 2);
+          }
+        }
+        break;
+      }
       const bs = BOSS_SWAPS[e.t];
       drawSprite(walk && Math.floor(a * 5) % 2 ? 'golem_1' : 'golem_0', 0, 12, {
         flash,

@@ -5,6 +5,7 @@ import { ANTI_GATE, JUDGE, genAnti } from '../../src/world/antike.js';
 import { EPOCHS, applyEpochState, epochOpen } from '../../src/world/epochs.js';
 import { CAPTAIN, HARBOR, SEA_GATE, genSea } from '../../src/world/sea.js';
 import { genOver } from '../../src/world/overworld.js';
+import { ENGINEER, LOCO, STEAM_GATE, genSteam } from '../../src/world/steam.js';
 import { FLINTS, STONE_GATE, genStone } from '../../src/world/stone.js';
 import { BO, BU, EN, PALI, SOLID, VOR, WA } from '../../src/world/tiles.js';
 
@@ -175,4 +176,44 @@ test('Seefahrt: Hafen und Bewohner erreichbar, Grotte erst mit Seepatent', () =>
   const S2 = newSave();
   S2.flags.ant_end = 1;
   assert.ok(epochOpen('sea', S2) && !epochOpen('sea', newSave()));
+});
+
+test('Industrie: deterministisch, Zeitstrudel, Eisentor und Zeche', () => {
+  const a = genSteam(),
+    b = genSteam();
+  assert.deepEqual(a.t, b.t);
+  assert.equal(a.t[at(a, a.start)], VOR);
+  const e = a.ent.find((n) => n.d === 'mine');
+  assert.equal(a.t[e.y * a.w + e.x], EN);
+  for (const [x, y] of STEAM_GATE) assert.equal(a.t[y * a.w + x], PALI);
+  assert.equal(a.acts[Math.floor(LOCO.x) + ',27'], 'valve');
+});
+
+test('Industrie: Stadt und Bewohner erreichbar, Zeche erst mit Dampf', () => {
+  const w = genSteam();
+  const can = { sword: true, bombs: true };
+  const r = reachable(w, w.start, can);
+  for (const n of w.npcs) assert.ok(near(r, w, n), `Bewohner ${n.id}`);
+  assert.ok(near(r, w, ENGINEER) && near(r, w, LOCO), 'Ingenieurin und Lok');
+  for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
+  const mine = w.ent[0];
+  assert.ok(!near(r, w, mine), 'Zeche vor dem Ventil zu');
+  const noBomb = reachable(w, w.start, { sword: true });
+  assert.ok(
+    !near(
+      noBomb,
+      w,
+      w.chests.find((c) => c.id === 'sm:hp'),
+    ),
+    'Felsnische braucht Bomben',
+  );
+  const S = newSave();
+  S.flags.steam_valve = 1;
+  applyEpochState(w, S);
+  const r2 = reachable(w, w.start, can);
+  assert.ok(near(r2, w, mine), 'Zeche nach dem Ventil erreichbar');
+  for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
+  const S2 = newSave();
+  S2.flags.sea_end = 1;
+  assert.ok(epochOpen('steam', S2) && !epochOpen('steam', newSave()));
 });

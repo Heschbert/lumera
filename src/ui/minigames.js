@@ -569,7 +569,121 @@ function stars(onWin) {
 }
 
 /** Öffnet ein Minispiel: 'slots', 'cards', 'dance', 'fire', 'disc' oder 'stars' (mit Rückruf bei Erfolg). */
+/**
+ * Druckventil (Industrie): Lio pumpt Dampf in den Kessel. Die Nadel fällt
+ * ständig und springt manchmal; sie muss lange genug im grünen Bereich
+ * bleiben. Über 95 % pfeift das Sicherheitsventil – dann von vorn.
+ */
+function valve(onWin) {
+  const LO = 45,
+    HI = 70,
+    BURST = 95,
+    NEED = 8,
+    LIMIT = 25;
+  const needle = el('div', { class: 'needle' });
+  const fill = el('div', { class: 'vfill' });
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    `Pumpe Dampf in den Kessel und halte die Nadel im grünen Bereich, bis die Lok anfährt. Nicht über ${BURST} %!`,
+  );
+  const info = el('p', { class: 'minisparks' }, '');
+  const btn = el('button', { class: 'minimain' }, 'Anheizen!');
+  let p = 0,
+    ok = 0,
+    t = 0,
+    gust = 2,
+    raf = 0,
+    state = 'ready',
+    last = performance.now();
+  const show = () => {
+    needle.style.setProperty('left', Math.min(100, p).toFixed(1) + '%');
+    fill.style.setProperty('width', Math.min(100, (ok / NEED) * 100).toFixed(1) + '%');
+    info.textContent =
+      state === 'run'
+        ? `Druck ${Math.round(p)} % · Zeit ${Math.max(0, LIMIT - t).toFixed(0)} s`
+        : '';
+  };
+  const end = (won, text) => {
+    cancelAnimationFrame(raf);
+    state = won ? 'won' : 'lost';
+    msg.textContent = text;
+    btn.textContent = won ? 'Weiter' : 'Nochmal';
+    if (won) {
+      [0, 4, 7, 12].forEach((n, i) => tone(330 * 2 ** (n / 12), 0.18, 'square', 0.04, 0, i * 0.09));
+      setTimeout(() => state === 'won' && box && main(), 1800);
+    } else tone(1400, 0.5, 'sawtooth', 0.04);
+    show();
+  };
+  const loop = () => {
+    if (!box || state !== 'run') return;
+    const now = performance.now(),
+      dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    t += dt;
+    p = Math.max(0, p - 14 * dt);
+    gust -= dt;
+    if (gust <= 0) {
+      // der Kessel zischt: Druck springt nach oben oder fällt durch ein Leck
+      const up = Math.random() < 0.5;
+      p = Math.max(0, p + (up ? 9 : -12));
+      msg.textContent = up
+        ? 'Pfffft! Der Druck springt nach oben!'
+        : 'Zisch! Ein Leck – der Druck fällt!';
+      gust = 1.6 + Math.random() * 1.6;
+    }
+    if (p >= LO && p <= HI) ok += dt;
+    needle.classList.toggle('hot', p > HI);
+    if (p >= BURST)
+      return end(false, 'Überdruck! Das Sicherheitsventil pfeift und lässt alles ab. Nochmal?');
+    if (ok >= NEED) return end(true, 'Tschuff, tschuff! Die Lok fährt an!');
+    if (t >= LIMIT) return end(false, 'Zu langsam – der Kessel ist wieder kalt. Nochmal?');
+    show();
+    raf = requestAnimationFrame(loop);
+  };
+  const main = () => {
+    if (state === 'won') {
+      close();
+      onWin();
+      return;
+    }
+    if (state !== 'run') {
+      state = 'run';
+      p = 20;
+      ok = 0;
+      t = 0;
+      gust = 2;
+      last = performance.now();
+      btn.textContent = 'Pumpen!';
+      msg.textContent = 'Pumpen! Grün halten!';
+      cancelAnimationFrame(raf);
+      loop();
+      return;
+    }
+    p += 9;
+    tone(180 + p * 4, 0.06, 'square', 0.03);
+  };
+  btn.addEventListener('click', main);
+  frame(
+    'Druckventil',
+    el(
+      'div',
+      { class: 'powerbar gauge' },
+      el('div', { class: 'zone' }),
+      el('div', { class: 'danger' }),
+      needle,
+    ),
+    el('div', { class: 'vbar' }, fill),
+    msg,
+    info,
+    btn,
+  );
+  box.firstChild.classList.add('valve');
+  show();
+  keys(main);
+}
+
 export function openMinigame(k, onWin) {
   if (box) return;
-  ({ slots, cards, dance, fire, disc, stars })[k](onWin);
+  ({ slots, cards, dance, fire, disc, stars, valve })[k](onWin);
 }

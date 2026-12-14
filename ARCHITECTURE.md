@@ -137,7 +137,8 @@ veränderliche Daten gehören in `game` oder `view`.
 
 - `world/epochs.js` listet die Epochen (`EPOCHS`: Name, Ort, Generator). Lumera ist das
   Mittelalter (`over`), dazu kommen die Steinzeit (`stone`, `world/stone.js`), die Antike
-  (`anti`, `world/antike.js`) und die Seefahrt (`sea`, `world/sea.js`), alle 60 × 46. `epochOpen()` sagt, wann eine Epoche offen ist.
+  (`anti`, `world/antike.js`), die Seefahrt (`sea`, `world/sea.js`) und die Industrie
+  (`steam`, `world/steam.js`), alle 60 × 46. `epochOpen()` sagt, wann eine Epoche offen ist.
 - `game.home` ist immer Lumera, `game.over` die Oberwelt der aktuellen Epoche, `game.epw`
   der Zwischenspeicher der übrigen. Oberwelten tragen `ow: true`, `safe` (sicherer Bereich
   ohne Gegner), `home` (Ziel der Heimreise), `vortex` und optional `song`. Allgemeine
@@ -147,12 +148,15 @@ veränderliche Daten gehören in `game` oder `view`.
 - Kartenspeicher: `visKey(w)` (`'o:'` für Lumera, `'o_<id>:'` für andere Epochen).
 - Epochen-Dungeons tragen `epoch` in `DUN`; ihr Boss ruft `gotEpochFire()` statt `gotFlame()`.
 - Gespräche je Epoche: `game/stoneage.js` (Steinzeit), `game/antiquity.js` (Antike),
-  `game/seafaring.js` (Seefahrt). Quests mit
+  `game/seafaring.js` (Seefahrt), `game/industry.js` (Industrie). Quests mit
   `ep`-Feld in `game/quests.js`; `prev` nennt die Epoche, in der der Pfeil schon zur nächsten
-  zeigt, sobald deren Aufgabe erledigt ist. Minispiele `fire`, `disc` und `stars` in `ui/minigames.js`.
+  zeigt, sobald deren Aufgabe erledigt ist. Minispiele `fire`, `disc`, `stars` und `valve` in `ui/minigames.js`.
+- Benutzbare Bauwerke: `w.acts` ordnet Kacheln (`'x,y'`) einer Handlung zu, die
+  `useProp()` in `game/house.js` ausführt (Urfeuer `fire`, Druckventil der Lok `valve`).
 - Kacheln mit Epochen-Variante zeichnet `drawObj(w, …)` je nach `w.id` (z. B. `PALI`:
-  Holzpalisade in der Steinzeit, Bronzetor in der Antike, Schlagbaum in der Seefahrt). Bauwerke der Epochen stehen in
-  `render/tileart.js` (`STONE`, `ANTI`, `SEA`); ihre Namen dürfen nicht mit Lumeras kollidieren.
+  Holzpalisade in der Steinzeit, Bronzetor in der Antike, Schlagbaum in der Seefahrt, Eisentor in der Industrie). Das Gleis
+  `RL` (63) liegt quer oder längs, je nach Nachbarkacheln. Bauwerke der Epochen stehen in
+  `render/tileart.js` (`STONE`, `ANTI`, `SEA`, `STEAM`); ihre Namen dürfen nicht mit Lumeras kollidieren.
 
 ## Spielstand
 

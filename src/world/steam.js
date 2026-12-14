@@ -1,0 +1,209 @@
+/**
+ * Epoche 4: Dampf und Industrie. Die Fabrikstadt Lumenstadt (60 × 46
+ * Kacheln): in der Mitte der Platz mit Uhrturm, im Norden Fabrik und Bahnhof
+ * an den Gleisen, im Osten Kanal und Kohlenhof, im Westen der Stadtpark.
+ * Hinter dem Eisentor im Norden liegt die Zeche mit dem Dampfkoloss.
+ */
+import { rng } from '../core/rng.js';
+import { AS, BO, BU, CB, DG, EN, FL, G, LM, PALI, PLK, RL, RO, SG, TR, VOR, WA } from './tiles.js';
+import { mkWorld } from './world.js';
+
+export const STEAM_W = 60;
+export const STEAM_H = 46;
+/** Das Eisentor im Pass (öffnet sich, wenn die Lok wieder unter Dampf steht). */
+export const STEAM_GATE = [
+  [29, 16],
+  [30, 16],
+  [31, 16],
+];
+/** Sicherer Bereich: die Fabrikstadt. */
+export const STEAM_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
+/** Wo die Ingenieurin steht (für Aufgabe und Pfeil). */
+export const ENGINEER = { x: 33.5, y: 28.8 };
+/** Die Lokomotive am Bahnsteig (Druckventil). */
+export const LOCO = { x: 39.5, y: 28.8 };
+
+export function genSteam() {
+  const W = STEAM_W,
+    H = STEAM_H,
+    w = mkWorld('steam', W, H, G),
+    R = rng(1830);
+  const I = (x, y) => y * W + x,
+    ok = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+  const set = (x, y, t) => ok(x, y) && (w.t[I(x, y)] = t);
+  const gnd = (x, y, g) => {
+    if (!ok(x, y)) return;
+    w.g[I(x, y)] = g;
+    w.t[I(x, y)] = g;
+  };
+  const rect = (a, b, c, d, f) => {
+    for (let y = b; y <= d; y++) for (let x = a; x <= c; x++) if (ok(x, y)) f(x, y);
+  };
+  const lm = (k, x, y, ww = 1, hh = 1) => {
+    rect(x, y, x + ww - 1, y + hh - 1, (a, b) => set(a, b, LM));
+    w.lm.push({ k, x, y });
+  };
+
+  // Grundboden
+  rect(0, 0, W - 1, H - 1, (x, y) => {
+    const n = Math.sin(x * 0.31) + Math.cos(y * 0.29) + Math.sin((x + y) * 0.13);
+    if (n > 1.4) gnd(x, y, FL);
+  });
+  // Westen: Stadtpark mit Wäldchen
+  rect(2, 19, 15, H - 3, (x, y) => {
+    gnd(x, y, DG);
+    if (R() < 0.4) set(x, y, TR);
+  });
+  // Norden: Halde und Hügel mit Felsen
+  rect(2, 2, 57, 13, (x, y) => {
+    if (R() < 0.1) set(x, y, RO);
+    else if (R() < 0.06) set(x, y, TR);
+  });
+  // Klippen mit Pass und Eisentor
+  rect(2, 14, 57, 18, (x, y) => {
+    if (x >= 29 && x <= 31) return;
+    set(x, y, RO);
+  });
+  rect(29, 13, 31, 19, (x, y) => gnd(x, y, CB));
+  STEAM_GATE.forEach(([x, y]) => set(x, y, PALI));
+  // Ränder
+  rect(0, 0, W - 1, H - 1, (x, y) => {
+    if (x < 2 || x >= W - 2 || y < 2 || y >= H - 2) set(x, y, R() < 0.3 ? TR : RO);
+  });
+  // Osten: Kanal und Kohlenhof
+  rect(47, 19, 48, H - 3, (x, y) => gnd(x, y, WA));
+  rect(49, 19, W - 3, H - 3, (x, y) => {
+    gnd(x, y, AS);
+    if (R() < 0.08) set(x, y, RO);
+  });
+
+  // ---------- Fabrikstadt Lumenstadt ----------
+  rect(17, 20, 45, 43, (x, y) => {
+    const t = w.t[I(x, y)];
+    if (t === TR || t === RO) gnd(x, y, G);
+  });
+  rect(24, 29, 36, 36, (x, y) => gnd(x, y, CB)); // Platz
+  rect(29, 19, 31, 28, (x, y) => gnd(x, y, CB)); // nach Norden
+  rect(29, 37, 31, 42, (x, y) => gnd(x, y, CB)); // zum Zeitstrudel
+  rect(10, 33, 23, 33, (x, y) => gnd(x, y, CB)); // in den Park
+  rect(37, 31, 46, 32, (x, y) => gnd(x, y, CB)); // zum Kanal
+  rect(47, 31, 48, 32, (x, y) => gnd(x, y, PLK)); // Brücke
+  rect(32, 28, 44, 28, (x, y) => gnd(x, y, CB)); // Bahnsteig
+  // Gleise quer durch die Stadt bis in den Kohlenhof
+  rect(18, 26, 46, 27, (x, y) => gnd(x, y, RL));
+  rect(47, 26, 48, 27, (x, y) => gnd(x, y, RL));
+  rect(49, 26, 56, 27, (x, y) => gnd(x, y, RL));
+  // Gebäude
+  lm('factory', 19, 20, 6, 4);
+  lm('station', 37, 22, 6, 3);
+  lm('loco', 37, 26, 4, 2);
+  lm('clocktower', 29, 32, 2, 2);
+  lm('stall', 25, 30, 2, 2);
+  lm('stall', 34, 30, 2, 2);
+  for (const [x, y] of [
+    [19, 30],
+    [19, 37],
+    [38, 37],
+    [42, 37],
+  ])
+    lm('brickhouse', x, y, 3, 3);
+  for (const [x, y] of [
+    [24, 29],
+    [36, 29],
+    [24, 36],
+    [36, 36],
+    [32, 22],
+  ])
+    lm('gaslamp', x, y);
+  for (const [x, y] of [
+    [51, 23],
+    [54, 29],
+    [52, 36],
+  ])
+    lm('coal', x, y, 2, 2);
+  lm('crane', 50, 32, 2, 2);
+  [
+    [22, 35],
+    [38, 34],
+    [22, 42],
+    [37, 42],
+  ].forEach(([x, y]) => gnd(x, y, FL));
+  // Zeitstrudel im Süden
+  gnd(30, 41, VOR);
+  w.g[I(30, 41)] = CB;
+
+  // ---------- Geheimnisse ----------
+  // Felsnische im Park, Eingang mit Felsbrocken (Bomben)
+  rect(11, 38, 15, 42, (x, y) => set(x, y, RO));
+  rect(12, 39, 14, 41, (x, y) => gnd(x, y, DG));
+  set(13, 38, BO);
+  rect(12, 37, 14, 37, (x, y) => gnd(x, y, DG));
+  rect(13, 34, 13, 36, (x, y) => gnd(x, y, CB));
+  // Lichtung im Park, von Büschen umringt (Schwert)
+  rect(5, 25, 9, 29, (x, y) => gnd(x, y, G));
+  rect(4, 24, 10, 30, (x, y) => {
+    if (x === 4 || x === 10 || y === 24 || y === 30) set(x, y, BU);
+  });
+
+  // ---------- Norden: Zeche ----------
+  rect(23, 2, 37, 12, (x, y) => {
+    const t = w.t[I(x, y)];
+    if (t === TR || t === RO) gnd(x, y, G);
+  });
+  lm('minegate', 27, 3, 7, 4);
+  set(30, 6, EN);
+  rect(30, 7, 30, 12, (x, y) => gnd(x, y, RL));
+  rect(42, 4, 44, 6, (x, y) => gnd(x, y, G));
+
+  // ---------- Bewohner, Truhen, Schilder ----------
+  w.ent = [{ x: 30, y: 6, d: 'mine' }];
+  w.acts = {};
+  for (let y = 26; y <= 27; y++) for (let x = 37; x <= 40; x++) w.acts[x + ',' + y] = 'valve';
+  w.chests = [
+    { id: 'sm:hp', x: 13.5, y: 40.5, it: 'hp' },
+    { id: 'sm:s', x: 7.5, y: 27.5, it: 's30' },
+    { id: 'sm:o', x: 43.5, y: 5.5, it: 'ore' },
+  ];
+  w.npcs = [
+    { id: 'hedda', x: ENGINEER.x, y: ENGINEER.y, name: 'Hedda', col: '#6a4a2a', hair: '#c8642a' },
+    { id: 'otto', x: 42.5, y: 29.6, name: 'Otto', col: '#2a3a5a', hair: '#c9c3b5' },
+    { id: 'marlene', x: 22.5, y: 24.8, name: 'Marlene', col: '#4a2a4a', hair: '#2a1a10' },
+    { id: 'sabine', x: 25.5, y: 32.2, name: 'Sabine', col: '#8a5a3a', hair: '#e0b050' },
+    { id: 'lili', x: 34.5, y: 32.2, name: 'Lili', col: '#3a6a6a', hair: '#3a2210' },
+    { id: 'gruber', x: 45.5, y: 33.6, name: 'Gruber', col: '#4a4a4a', hair: '#2a1a10' },
+    { id: 'fritz', x: 28.5, y: 35.2, name: 'Fritz', col: '#8a6a3a', hair: '#6b3d1c', kid: 1 },
+    { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
+  ];
+  const sign = (x, y, txt) => {
+    set(x, y, SG);
+    w.signs.push({ x, y, txt });
+  };
+  sign(28, 20, 'Zechenverwaltung|EISENTOR. Öffnet nur, wenn der Kohlenzug fährt.');
+  sign(36, 28, 'Bahnhof Lumenstadt|Abfahrt: sobald der Kessel Druck hat. Ankunft: irgendwann.');
+  sign(
+    16,
+    32,
+    'Stadtpark|Bitte den Rasen nicht betreten. Die Ratten halten sich leider nicht daran.',
+  );
+  sign(32, 40, 'Magistrat|Lumenstadt – die Stadt, die niemals stillsteht. Außer sonntags.');
+  w.spawns = [
+    ['rat', 8, 21],
+    ['rat', 12, 35],
+    ['rat', 6, 41],
+    ['bot', 52, 21],
+    ['bot', 54, 40],
+    ['rat', 51, 34],
+    ['slime', 10, 28],
+    ['bat', 21, 8],
+    ['bat', 40, 9],
+    ['bot', 15, 8],
+    ['bot', 46, 6],
+  ];
+  w.ow = true;
+  w.safe = STEAM_SAFE;
+  w.start = { x: 30.5, y: 41.5 };
+  w.home = { x: 30.5, y: 38.5 };
+  w.vortex = { x: 30, y: 41 };
+  w.song = 'steam';
+  return w;
+}

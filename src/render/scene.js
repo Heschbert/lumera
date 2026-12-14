@@ -249,6 +249,42 @@ function drawWorld() {
     drawFlameFx(lx, ly + 2, 0.7, '#ffe070');
     lights.push([lx, ly, 110]);
   }
+  if (w.id === 'steam') {
+    // Lumenstadt: Uhrzeiger, Dampf aus Lok und Fabrik, Gaslaternen
+    const S = game.S;
+    const puff = (x, y, rate, k0, col) => {
+      for (let k = 0; k < 4; k++) {
+        const ph = (game.tm * rate + k / 4 + k0) % 1;
+        cx.fillStyle = col.replace('A', (0.5 * (1 - ph)).toFixed(2));
+        cx.beginPath();
+        cx.arc(x + Math.sin(ph * 4 + k) * 4 + ph * 10, y - ph * 34, 3 + ph * 7, 0, 7);
+        cx.fill();
+      }
+    };
+    const ct = w.lm.find((l) => l.k === 'clocktower');
+    const cxp = (ct.x + 1) * TS,
+      cyp = ct.y * TS - 22;
+    cx.strokeStyle = '#1a1a22';
+    cx.lineWidth = 1;
+    cx.beginPath();
+    const ah = game.tm * 0.05,
+      am = game.tm * 0.6;
+    cx.moveTo(cxp, cyp);
+    cx.lineTo(cxp + Math.sin(ah) * 3.5, cyp - Math.cos(ah) * 3.5);
+    cx.moveTo(cxp, cyp);
+    cx.lineTo(cxp + Math.sin(am) * 5.5, cyp - Math.cos(am) * 5.5);
+    cx.stroke();
+    const lo = w.lm.find((l) => l.k === 'loco');
+    if (S.flags.steam_valve) puff(lo.x * TS + 11, lo.y * TS - 14, 0.8, 0, 'rgba(240,240,245,A)');
+    const fa = w.lm.find((l) => l.k === 'factory');
+    if (S.done.mine) {
+      puff(fa.x * TS + 15, fa.y * TS - 44, 0.35, 0, 'rgba(60,56,62,A)');
+      puff(fa.x * TS + 6 * TS - 17, fa.y * TS - 44, 0.35, 0.5, 'rgba(60,56,62,A)');
+      cx.fillStyle = `rgba(255,190,90,${0.55 + Math.sin(game.tm * 3) * 0.1})`;
+      for (let k = 0; k < 6; k++) cx.fillRect(fa.x * TS + 5 + k * 15, fa.y * TS + 27, 9, 9);
+    }
+    for (const l of w.lm) if (l.k === 'gaslamp') lights.push([l.x * TS + 8, l.y * TS - 11, 40]);
+  }
   if (w.id === 'over') {
     // waterfall
     const fx = 66 * TS,

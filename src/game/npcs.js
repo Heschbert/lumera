@@ -10,12 +10,14 @@ import { talkStory, talkVillageExtra, ysoldeHint } from './story.js';
 import { pick, talkHouse } from './house.js';
 import { talkAnti } from './antiquity.js';
 import { talkSea } from './seafaring.js';
+import { talkSteam } from './industry.js';
 import { talkStone } from './stoneage.js';
 
 export function talk(n) {
   if (game.world.id === 'stone' && talkStone(n)) return;
   if (game.world.id === 'anti' && talkAnti(n)) return;
   if (game.world.id === 'sea' && talkSea(n)) return;
+  if (game.world.id === 'steam' && talkSteam(n)) return;
   const f = game.S.flags,
     fl = game.S.flames;
   if (n.id === 'cat') return talkCat(n);

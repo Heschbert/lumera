@@ -312,6 +312,33 @@ const SONGS = {
     bass: [48, 43, 45, 43],
     w: 'square',
   },
+  // Industrie: stampfender Maschinentakt
+  steam: {
+    bpm: 112,
+    kick: true,
+    mel: [
+      [62, 1],
+      [65, 1],
+      [69, 1],
+      [65, 1],
+      [67, 2],
+      [65, 1],
+      [64, 1],
+      [62, 2],
+      [0, 1],
+      [69, 1],
+      [70, 1],
+      [69, 1],
+      [67, 1],
+      [65, 1],
+      [64, 2],
+      [62, 1],
+      [61, 1],
+      [62, 4],
+    ],
+    bass: [38, 38, 34, 33],
+    w: 'square',
+  },
   // BEIZ: Club-Musik mit Bassdrum auf jedem Schlag
   club: {
     bpm: 124,

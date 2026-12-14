@@ -1,6 +1,7 @@
 import { RUNES } from '../world/regions.js';
 import { JUDGE } from '../world/antike.js';
 import { CAPTAIN, HARBOR } from '../world/sea.js';
+import { ENGINEER, LOCO } from '../world/steam.js';
 import { FLINTS } from '../world/stone.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
@@ -282,6 +283,45 @@ export const QUESTS = [
         short: 'Zurück zu Marena',
         at: [CAPTAIN.x, CAPTAIN.y],
         done: (S) => S.flags.sea_end,
+      },
+    ],
+  },
+  {
+    id: 'steam',
+    title: 'Das Kesselfeuer (Industrie)',
+    ep: 'steam',
+    prev: 'sea',
+    start: (S) => S.flags.sea_end,
+    steps: [
+      {
+        text: 'Reise mit dem Zeitstrudel weiter in die Zeit von Dampf und Maschinen.',
+        short: 'Durch den Zeitstrudel',
+        at: [30.5, 41.5],
+        done: (S) => S.flags.ep_steam,
+      },
+      {
+        text: 'Sprich mit der Ingenieurin Hedda am Bahnsteig.',
+        short: 'Zu Ingenieurin Hedda',
+        at: [ENGINEER.x, ENGINEER.y],
+        done: (S) => S.flags.steam_met,
+      },
+      {
+        text: 'Bring die Dampflok am Bahnhof auf Druck – halte die Nadel im grünen Bereich.',
+        short: 'Dampflok auf Druck bringen',
+        at: [LOCO.x, LOCO.y],
+        done: (S) => S.flags.steam_valve,
+      },
+      {
+        text: 'Besiege den Dampfkoloss in der Zeche (Norden, hinter dem Eisentor).',
+        short: 'Dampfkoloss in der Zeche',
+        at: 'mine',
+        done: (S) => S.done.mine,
+      },
+      {
+        text: 'Bring das Kesselfeuer zu Hedda.',
+        short: 'Zurück zu Hedda',
+        at: [ENGINEER.x, ENGINEER.y],
+        done: (S) => S.flags.steam_end,
       },
     ],
   },

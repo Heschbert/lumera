@@ -338,9 +338,75 @@ export function defineBosses() {
   defineSprite('taurox_0', TAUROX, TAUROX_PAL, { ay: 24 });
   defineSprite('taurox_1', TAUROX_B, TAUROX_PAL, { ay: 24 });
   defineSprite('kraken', KRAKEN, KRAKEN_PAL, { ay: 18 });
+  defineSprite('automaton_0', AUTO, AUTO_PAL, { ay: 20 });
+  defineSprite('automaton_1', AUTO_B, AUTO_PAL, { ay: 20 });
 }
 
 /** Farbvarianten der Bosse aus Kapitel 2 (gleiche Formen, neue Farben). */
+/** Dampfkoloss (Industrie): Messing-Automat mit Kesselbauch. */
+const AUTO_PAL = {
+  b: '#c8963a',
+  B: '#8a5e20',
+  d: '#4a3418',
+  l: '#f0d080',
+  i: '#5a5a64',
+  I: '#34343c',
+  g: '#a0a0b0',
+  e: '#ff6a20',
+  E: '#ffd060',
+  r: '#b04a2a',
+  s: '#e8e8f0',
+  k: '#1a1418',
+};
+const AUTO = [
+  '...........ii.............',
+  '...........II.....s.......',
+  '..........bbbb...s........',
+  '........bblllbbbI.........',
+  '.......blbbbbbbbbB........',
+  '.......bbkkkkkkkkB........',
+  '.......bbkEekkeEkB........',
+  '.......bbkkkkkkkkB........',
+  '.......BbbbbbbbbbBd.......',
+  '..iii...BBBBBBBBBd...iii..',
+  '.igggi.bbbllbbbbbbB.iggIi.',
+  'igIIgibblbbbrrrrbbbbigIIgi',
+  'iggggiblbbbrEEEErbbbBiggIi',
+  '.iIIibbbbbbrEeeErbbbBBiIi.',
+  '..bbbBbbbbbrrrrrrbbbBBBd..',
+  '..bbBdBbbbbbbbbbbbbbBdBBd.',
+  '..BBd.BbgbgbgbgbgbbBd.BBd.',
+  '..ii..BBBBBBBBBBBBBBd..ii.',
+  '..II...iiIIdd..iiIIdd..II.',
+  '.......bbbBd...bbbBd......',
+  '.......bbBBd...bbBBd......',
+  '......BBBBdd..BBBBdd......',
+];
+const AUTO_B = [
+  '...........ii.............',
+  '...........II.....s.......',
+  '..........bbbb...s........',
+  '........bblllbbbI.........',
+  '.......blbbbbbbbbB........',
+  '.......bbkkkkkkkkB........',
+  '.......bbkEekkeEkB........',
+  '.......bbkkkkkkkkB........',
+  '.......BbbbbbbbbbBd.......',
+  '..iii...BBBBBBBBBd...iii..',
+  '.igggi.bbbllbbbbbbB.iggIi.',
+  'igIIgibblbbbrrrrbbbbigIIgi',
+  'iggggiblbbbrEEEErbbbBiggIi',
+  '.iIIibbbbbbrEeeErbbbBBiIi.',
+  '..bbbBbbbbbrrrrrrbbbBBBd..',
+  '..bbBdBbbbbbbbbbbbbbBdBBd.',
+  '..BBd.BbgbgbgbgbgbbBd.BBd.',
+  '..ii..BBBBBBBBBBBBBBd..ii.',
+  '..II...iiIId....iiIIdd....',
+  '......bbbBd.....bbbBd.....',
+  '......bbBBd.....bbBBd.....',
+  '.....BBBBdd....BBBBdd.....',
+];
+
 export const BOSS_SWAPS = {
   frostgolem: {
     r: '#9ab8d0',

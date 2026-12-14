@@ -804,6 +804,76 @@ DUN.nebel = {
   ],
 };
 
+// Zeche (Industrie): Stollen mit Schächten und Loren-Gleisen
+const SHAFTS = [
+  '.............',
+  '.OO..S.S..OO.',
+  '.OO.......OO.',
+  '.............',
+  '......$......',
+  '.............',
+  '.OO.......OO.',
+  '.OO..S.S..OO.',
+  '.............',
+];
+const GALLERY = [
+  '.............',
+  '.S...S.S...S.',
+  '.............',
+  '..OOO...OOO..',
+  '.............',
+  '..OOO...OOO..',
+  '.............',
+  '.S...S.S...S.',
+  '.............',
+];
+DUN.mine = {
+  gw: 3,
+  gh: 3,
+  st: '1,2',
+  pal: 'mine',
+  item: 'Kesselfeuer',
+  boss: 'automaton',
+  epoch: 'steam',
+  rooms: {
+    '1,2': { l: 'torches' },
+    '0,2': { e: ['rat', 'rat', 'bot'], clear: 'key', shut: 1, m: SHAFTS },
+    '2,2': {
+      e: ['bat', 'rat'],
+      chest: 's20',
+      pz: 'plates',
+      pzChest: 'shard',
+      m: [
+        '.............',
+        '..B.......B..',
+        '.............',
+        '....._._.....',
+        '......$......',
+        '.............',
+        '...S.....S...',
+        '......%......',
+        '.............',
+      ],
+    },
+    '1,1': { e: ['bot', 'rat', 'bat'], m: GALLERY },
+    '0,1': { e: ['bot', 'rat'], chest: 's30', shut: 1, m: SHAFTS },
+    '0,0': { e: ['bat', 'bat', 'bot'], chest: 'key', l: 'statues' },
+    '2,1': { e: ['rat', 'rat', 'bat'], m: GALLERY },
+    '2,0': { chest: 'hp', e: ['bot', 'bat'], l: 'pillars' },
+    '1,0': { boss: 'automaton', l: 'empty' },
+  },
+  doors: [
+    '1,2>0,2:o',
+    '1,2>2,2:o',
+    '1,2>1,1:l',
+    '1,1>0,1:o',
+    '1,1>2,1:o',
+    '0,1>0,0:b',
+    '2,1>2,0:b',
+    '1,1>1,0:l',
+  ],
+};
+
 addWings(DUN);
 
 export function genDungeon(id) {

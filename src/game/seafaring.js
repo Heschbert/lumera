@@ -92,7 +92,7 @@ function talkMarena() {
       'Marena|Heute Nacht laufen wir aus. Wer weiß, welche Länder hinter dem Meer warten.',
       'Marena|Nimm 100 Dukaten … äh, Funken, und einen Lichtsplitter aus unserer Schatztruhe. Den haben wir ehrlich gefunden. Fast.',
       'Marena|Und wenn dich der Wirbel weiterträgt: Grüß die Zukunft von mir. Sag ihr, wir haben es versucht.',
-      '|Du hast die Seefahrt gemeistert! Der Zeitstrudel führt dich weiter – bald in die Zeit von Dampf und Maschinen.',
+      '|Du hast die Seefahrt gemeistert! Der Zeitstrudel führt dich jetzt weiter – in die Zeit von Dampf und Maschinen.',
     ]);
   }
   say([

@@ -153,6 +153,10 @@ function gotEpochFire(id, n) {
       'Das Feuer lodert auf und vertreibt den Nebel. Bald wird es wieder vom Leuchtturm über das Meer strahlen.',
       'Kapitänin Marena wartet am Steg im Hafen.',
     ],
+    mine: [
+      'Das Kesselfeuer faucht und glüht! Durch die Rohre der Zeche schießt heißer Dampf.',
+      'Ingenieurin Hedda wartet am Bahnsteig in Lumenstadt.',
+    ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
   game.P.hold = { it: 'flame', t: 2 };
   say(

@@ -234,6 +234,18 @@ const ERA_LOOK = {
     p: '#e8e0cc',
     f: '#2a1a10',
   },
+  // Industrie: braune Weste, rotes Halstuch, graue Hose, Schnürstiefel
+  steam: {
+    t: '#6a4a2a',
+    T: '#4a3018',
+    u: '#e8e0cc',
+    o: '#c8302a',
+    O: '#8a1a14',
+    b: '#3a2a1a',
+    y: '#c8963a',
+    p: '#6a6a74',
+    f: '#2a1a10',
+  },
 };
 
 export function drawItemIcon(it, s) {

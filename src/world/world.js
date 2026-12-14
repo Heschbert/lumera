@@ -80,6 +80,15 @@ export const PAL = {
     dark: 0.45,
     name: 'Nebelgrotte',
   },
+  mine: {
+    f1: '#6a625c',
+    f2: '#645c56',
+    w: '#2a2420',
+    wt: '#8a7a6a',
+    ac: '#ffb040',
+    dark: 0.42,
+    name: 'Zeche',
+  },
   frost: {
     f1: '#a8c8dc',
     f2: '#9fc0d6',

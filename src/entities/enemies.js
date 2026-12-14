@@ -44,6 +44,10 @@ export const ED = {
   crab: { hp: 2, sp: 30, dmg: 1, r: 6, ai: 'slime' },
   pirate: { hp: 3, sp: 34, dmg: 1, r: 6, ai: 'archer', reg: 'sea' },
   kraken: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Tiefenkrake Ozra' },
+  // Industrie
+  rat: { hp: 2, sp: 40, dmg: 1, r: 6, ai: 'slime' },
+  bot: { hp: 4, sp: 38, dmg: 2, r: 6, ai: 'knight', reg: 'steam' },
+  automaton: { hp: 18, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'golem', name: 'Dampfkoloss Ferrox' },
 };
 
 /** Lebenskraft der Bosse je Schwierigkeit (Entspannt: weniger). */
@@ -295,7 +299,8 @@ function updEnemyInner(e, dt) {
         }
       } else if (e.st === 'charge') {
         const r = move(e, Math.cos(e.dir) * 170 * dt, Math.sin(e.dir) * 170 * dt);
-        if (Math.random() < 0.5) burst(e.x, e.y + 10, '#8a7a5a', 1, 30, 0.4);
+        if (Math.random() < 0.5)
+          burst(e.x, e.y + 10, e.t === 'automaton' ? '#e8e8f0' : '#8a7a5a', 1, 30, 0.4);
         if (r.hitX || r.hitY || e.tt <= 0) {
           e.st = 'stun';
           e.tt = 1.2;
@@ -322,7 +327,8 @@ function updEnemyInner(e, dt) {
       }
       if (e.hp <= 8 && !e.split) {
         e.split = 1;
-        game.ents.push(mkEnemy('slime', e.x - 20, e.y), mkEnemy('slime', e.x + 20, e.y));
+        const m = e.t === 'automaton' ? 'rat' : 'slime';
+        game.ents.push(mkEnemy(m, e.x - 20, e.y), mkEnemy(m, e.x + 20, e.y));
       }
       break;
     }

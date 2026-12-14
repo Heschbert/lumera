@@ -35,6 +35,8 @@ const BOSS_TIPS = {
     'Schnaubt der Stier, stürmt er gleich los. Weich zur Seite aus und schlag zu, wenn er steht.',
   kraken:
     'Die Krake schwimmt hin und her und spuckt Tinte. Bleib in Bewegung und triff sie, wenn sie dir nah kommt.',
+  automaton:
+    'Zischt der Koloss, rollt er gleich los. Weich aus – kracht er gegen die Wand, steht er still. Jetzt zuschlagen!',
 };
 
 let roomKey = '';

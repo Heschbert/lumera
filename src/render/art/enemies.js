@@ -26,6 +26,8 @@ export const SLIME_SWAPS = {
   labyr: { g: '#a0b050', G: '#6a7a30', d: '#3a4418', l: '#d8e090' },
   sea: { g: '#40c0b0', G: '#208a80', d: '#104a48', l: '#a0f0e0' },
   nebel: { g: '#40c0b0', G: '#208a80', d: '#104a48', l: '#a0f0e0' },
+  steam: { g: '#8a9a50', G: '#5a6a30', d: '#2e3818', l: '#c8d890' },
+  mine: { g: '#8a9a50', G: '#5a6a30', d: '#2e3818', l: '#c8d890' },
 };
 
 const SLIME = [
@@ -102,6 +104,8 @@ export const KNIGHT_SWAPS = {
   sky: { a: '#e8d8a0', A: '#b0985a', L: '#fff8d8', r: '#b070e0', R: '#6a3aa0' },
   bog: { a: '#6a7a4a', A: '#3e4a2a', L: '#a0b078', r: '#d0a030', R: '#8a6a18' },
   ruin: { a: '#a0603a', A: '#6a3a1e', L: '#d89a6a', r: '#4a4a4a', R: '#2a2a2a' },
+  steam: { a: '#c8963a', A: '#8a5e20', L: '#f0d080', r: '#5a5a64', R: '#34343c' },
+  mine: { a: '#c8963a', A: '#8a5e20', L: '#f0d080', r: '#5a5a64', R: '#34343c' },
 };
 const KNIGHT_DOWN = [
   '.......rr.......',
@@ -393,6 +397,39 @@ const CRAB_PAL = {
   e: '#1a1010',
   w: '#ffffff',
 };
+/** Ratte (Industrie). */
+const RAT_PAL = {
+  f: '#7a6a60',
+  F: '#4a3e38',
+  l: '#a89890',
+  e: '#ff3020',
+  n: '#e8a0a0',
+  t: '#d89090',
+  w: '#f0f0f0',
+};
+const RAT = [
+  '..............',
+  '.....ll.......',
+  '....lffFF.....',
+  '.nfefffffFF...',
+  'nffffffffffF..',
+  '.FfffffffffFtt',
+  '..FFFFFFFFF..t',
+  '..F.F...F.F..t',
+  '..............',
+];
+const RAT_B = [
+  '..............',
+  '.....ll.......',
+  '....lffFF.....',
+  '.nfefffffFF...',
+  'nffffffffffF..',
+  '.FfffffffffFtt',
+  '..FFFFFFFFF.t.',
+  '.F...F.F...F..',
+  '..............',
+];
+
 const CRAB = [
   '.CC........CC.',
   'CllC......CllC',
@@ -449,4 +486,6 @@ export function defineEnemies() {
   defineSprite('boar_1', BOAR_B, BOAR_PAL, { ay: 10 });
   defineSprite('crab_0', CRAB, CRAB_PAL, { ay: 8 });
   defineSprite('crab_1', CRAB_B, CRAB_PAL, { ay: 8 });
+  defineSprite('rat_0', RAT, RAT_PAL, { ay: 8 });
+  defineSprite('rat_1', RAT_B, RAT_PAL, { ay: 8 });
 }
