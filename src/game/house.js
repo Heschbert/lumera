@@ -11,6 +11,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { stoneFire } from './stoneage.js';
 import { steamValve } from './industry.js';
 import { cityTerminal } from './modern.js';
+import { heal } from './progress.js';
 
 const last = {};
 /** Zufälliger Eintrag, aber nie derselbe wie beim letzten Mal für diesen Schlüssel. */
@@ -161,13 +162,13 @@ export function talkHouse(n) {
 function talkBar() {
   const S = game.S,
     f = S.flags;
-  const drink = (cost, heal, secs, line) => () => {
+  const drink = (cost, amt, secs, line) => () => {
     const free = f.vip === 1;
     if (!free && S.sparks < cost)
       return say(['Rocco|Anschreiben gibt’s nicht. Erst Funken, dann Glas.']);
     if (free) f.vip = 2;
     else S.sparks -= cost;
-    S.hp = Math.min(S.max, S.hp + heal);
+    heal(amt / 10);
     game.tipsy = Math.max(game.tipsy, secs);
     sfx.pick();
     store();
@@ -185,7 +186,7 @@ function talkBar() {
     ['Funkelmet – 5', 'Moorbräu – 12', 'Neonfizz – 20', 'Nichts'],
     (k) =>
       [
-        drink(5, 4, 10, '|Süß wie Honig, warm wie ein Leuchtfeuer. Zwei Herzen gehen auf.'),
+        drink(5, 4, 10, '|Süß wie Honig, warm wie ein Leuchtfeuer. Das tut gut.'),
         drink(12, 40, 20, '|Dunkel wie der Moorgrund. Die Welt fängt an zu schaukeln.'),
         drink(
           20,
@@ -263,10 +264,10 @@ function talkGreta() {
     if (k) return;
     if (S.sparks < 3) return say(['Greta|Drei Funken. Für dich auch nicht zwei.']);
     S.sparks -= 3;
-    S.hp = Math.min(S.max, S.hp + 2);
+    heal(0.2);
     sfx.pick();
     store();
-    say(['|Knackig! Ein Herz geht auf.']);
+    say(['|Knackig und frisch. Das tut gut.']);
   });
 }
 
@@ -280,16 +281,14 @@ export function useProp(kind) {
     S.hp = S.max;
     store();
     sfx.secret();
-    say([
-      '|Du legst dich kurz hin … und wachst ausgeruht auf. Alle Herzen voll, Spiel gespeichert.',
-    ]);
+    say(['|Du legst dich kurz hin … und wachst ausgeruht auf. Leben voll, Spiel gespeichert.']);
     return true;
   }
   if (kind === 'stove') {
     if (S.hp >= S.max) return (say(['|Die Suppe riecht gut. Du bist aber gerade satt.']), true);
-    S.hp = Math.min(S.max, S.hp + 4);
+    heal(0.35);
     sfx.pick();
-    say(['|Kartoffelsuppe mit zu viel Pfeffer. Zwei Herzen gehen auf.']);
+    say(['|Kartoffelsuppe mit zu viel Pfeffer. Das wärmt richtig.']);
     return true;
   }
   if (kind === 'slots') return (openMinigame('slots'), true);

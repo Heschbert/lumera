@@ -110,7 +110,8 @@ export function hintTick(dt) {
   // Bosskampf
   if (game.boss && game.boss.hp > 0) {
     bossT += dt;
-    if (game.S.hp < hurtSeen - 4 || bossT > BOSS_WAIT) hint('boss', BOSS_TIPS[game.boss.t]);
+    if (game.S.hp < hurtSeen - game.S.max * 0.3 || bossT > BOSS_WAIT)
+      hint('boss', BOSS_TIPS[game.boss.t]);
   }
   // Hauptaufgabe: lange kein Fortschritt
   const g = currentGoal(game.S) || '';

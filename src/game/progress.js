@@ -1,6 +1,6 @@
 /**
- * Fortschritt ohne Levelsystem: Ausrüstung beim Schmied und Talente aus
- * Lichtsplittern. Alle davon abhängigen Spielwerte werden hier berechnet –
+ * Fortschritt: Stufen und Erfahrung, vier Grundwerte, Ausrüstung beim Schmied
+ * und Talente aus Lichtsplittern. Alle davon abhängigen Spielwerte werden hier berechnet –
  * der restliche Code fragt nur `stat.*` ab statt Zahlen fest einzubauen.
  */
 import { game } from '../core/state.js';
@@ -39,7 +39,12 @@ export const TALENTS = [
     cost: 1,
   },
   { id: 'quiver', name: 'Großer Köcher', desc: 'Du kannst 99 statt 60 Pfeile tragen.', cost: 1 },
-  { id: 'heartBloom', name: 'Herzblüte', desc: 'Aufgesammelte Herzen heilen doppelt.', cost: 2 },
+  {
+    id: 'heartBloom',
+    name: 'Herzblüte',
+    desc: 'Aufgesammelte Herzen heilen doppelt so viel Leben.',
+    cost: 2,
+  },
   { id: 'luck', name: 'Glückskind', desc: 'Besiegte Gegner lassen öfter etwas fallen.', cost: 1 },
 ];
 
@@ -62,13 +67,13 @@ export const SMITH = {
       ore: 2,
       sparks: 80,
       name: 'Lederwams',
-      desc: 'Starke Treffer kosten nur noch ein halbes Herz.',
+      desc: 'Abwehr 12: Treffer kosten etwa ein Fünftel weniger Leben.',
     },
     {
       ore: 4,
       sparks: 160,
       name: 'Schuppenpanzer',
-      desc: 'Zusätzlich wehrt jeder vierte Treffer ganz ab.',
+      desc: 'Abwehr 30: Treffer kosten fast die Hälfte weniger Leben.',
     },
   ],
 };
@@ -81,7 +86,8 @@ export const stat = {
   magnet: () => (has('magnet') ? 56 : 28),
   maxBombs: () => (has('bombBag') ? 50 : 30),
   maxArrows: () => (has('quiver') ? 99 : 60),
-  heartHeal: () => (has('heartBloom') ? 4 : 2),
+  /** Anteil des maximalen Lebens, den ein aufgesammeltes Herz heilt. */
+  heartHeal: () => (has('heartBloom') ? 0.4 : 0.2),
   dropBonus: () => (has('luck') ? 0.25 : 0),
   /** Zusätzlicher Schwertschaden durch Schmiedestufe. */
   swordBonus: () => (game.S ? game.S.swordLv - 1 : 0),
@@ -90,19 +96,25 @@ export const stat = {
   finisher: () => has('finisher'),
 };
 
-let armorHits = 0;
-let carry = 0;
-/** Schaden nach Rüstung und Schwierigkeit (in halben Herzen). */
-export function damageTaken(dmg) {
+/** Rüstungswert je Schmiedestufe. Er senkt jeden Treffer um Abwehr / (Abwehr + 50). */
+export const ARMOR_DEF = [0, 12, 30];
+
+/** Ausweichchance aus Geschick (höchstens 20 %). */
+export const dodgeChance = (S = game.S) => Math.min(0.2, Math.max(0, (S.attr.dex - 10) * 0.004));
+
+/**
+ * Schaden eines Treffers in Lebenspunkten. `dmg` ist die Grundstärke des
+ * Angreifers (1–3); sie wächst mit der Gebietsstufe und sinkt durch Abwehr.
+ */
+export function damageTaken(dmg, roll = Math.random()) {
   const S = game.S;
-  if (S.armor >= 2 && ++armorHits % 4 === 0) return 0;
-  if (S.armor >= 1 && dmg >= 2) dmg -= 1;
-  const k = DIFFICULTIES[settings.diff].dmg;
-  // Bruchteile werden über einen Merker fair verteilt statt immer abgerundet.
-  carry += dmg * k;
-  const out = Math.floor(carry);
-  carry -= out;
-  return dmg > 0 && out === 0 && k >= 1 ? 1 : out;
+  if (dmg <= 0) return 0;
+  if (roll < dodgeChance(S)) return 0;
+  const L = areaLevel();
+  let pts = dmg * 6 * (1 + (L - 1) * 0.1) * DIFFICULTIES[settings.diff].dmg;
+  const def = ARMOR_DEF[S.armor] || 0;
+  pts *= 50 / (50 + def);
+  return Math.max(1, Math.round(pts));
 }
 
 /** Talent kaufen. @returns {string|null} Fehlertext oder null bei Erfolg */
@@ -134,14 +146,136 @@ export function buyUpgrade(kind) {
   return null;
 }
 
-/** Herzteil gefunden: bei 4 Teilen gibt es ein neues Herz. @returns {boolean} neues Herz? */
-export function addHeartPiece() {
-  game.S.hpieces++;
-  if (game.S.hpieces >= 4) {
-    game.S.hpieces = 0;
-    game.S.max += 2;
-    game.S.hp = game.S.max;
-    return true;
+// ---------- Stufen und Grundwerte ----------
+
+export const MAX_LV = 50;
+/** Wertepunkte je Stufenaufstieg. */
+export const PTS_PER_LV = 5;
+
+/** Die vier Grundwerte. Startwert ist jeweils 10. */
+export const ATTRS = [
+  { id: 'str', name: 'Stärke', desc: 'Schwertschaden +3 % je Punkt über 10.' },
+  { id: 'dex', name: 'Geschick', desc: 'Pfeil- und Wurfschaden +3 %, Ausweichen +0,4 % je Punkt.' },
+  { id: 'vit', name: 'Ausdauer', desc: '+4 maximales Leben je Punkt über 10.' },
+  {
+    id: 'spi',
+    name: 'Geist',
+    desc: 'Schaden von Bomben, Haken und Wendeflügel +3 %, Heilung +3 %.',
+  },
+];
+
+/** Erfahrung, die von Stufe `lv` zur nächsten nötig ist. */
+export const xpNext = (lv) => Math.round(25 * lv ** 1.5 + 25);
+
+/** Stufe der Gebiete: Gegner werden mit ihr stärker und geben mehr Erfahrung. */
+const AREA_LV = {
+  over: 2,
+  moss: 1,
+  dune: 2,
+  tide: 3,
+  ash: 4,
+  frost: 5,
+  bog: 6,
+  ruin: 7,
+  sky: 8,
+  stone: 9,
+  mammoth: 11,
+  anti: 12,
+  labyr: 14,
+  sea: 15,
+  nebel: 17,
+  steam: 18,
+  mine: 20,
+  elec: 21,
+  plant: 23,
+  city: 24,
+  tv: 26,
+  space: 27,
+  reactor: 29,
+};
+
+/** Stufe des Gebiets, in dem Lio gerade ist (Höhlen und Häuser: wie ihre Oberwelt). */
+export function areaLevel(w = game.world) {
+  if (!w) return 1;
+  if (AREA_LV[w.id]) return AREA_LV[w.id];
+  if (/^c_/.test(w.id)) return 4;
+  return game.over && game.over !== w ? areaLevel(game.over) : 1;
+}
+
+/** Lebenskraft-Faktor der Gegner auf Stufe L. */
+export const enemyHpMul = (L) => 1 + (L - 1) * 0.18;
+
+/** Maximales Leben aus Stufe, Ausdauer und gefundenen Lebenskristallen. */
+export function maxLife(S = game.S) {
+  return Math.round(40 + 4 * (S.lv - 1) + 4 * (S.attr.vit - 10) + S.lifeBonus);
+}
+
+/** Rechnet abgeleitete Werte nach Änderungen an Stufe, Werten oder Boni neu. */
+export function refreshStats(S = game.S) {
+  S.max = maxLife(S);
+  S.hp = Math.min(S.hp, S.max);
+}
+
+/** Heilt einen Anteil des maximalen Lebens (Geist verstärkt Heilung). */
+export function heal(frac, S = game.S) {
+  const amt = Math.round(S.max * frac * (1 + (S.attr.spi - 10) * 0.03));
+  S.hp = Math.min(S.max, S.hp + Math.max(1, amt));
+}
+
+/** Erhöht das maximale Leben dauerhaft (Lebenskräuter und -kristalle). */
+export function addLife(n, S = game.S) {
+  S.lifeBonus = Math.min(500, S.lifeBonus + n);
+  refreshStats(S);
+  S.hp = S.max;
+}
+
+/** Schadensfaktor des Helden je nach Waffe. */
+export function power(src, S = game.S) {
+  const lvm = 1 + (S.lv - 1) * 0.05;
+  const a = S.attr;
+  if (src === 'sword') return lvm * (1 + (a.str - 10) * 0.03);
+  if (src === 'arrow' || src === 'rock') return lvm * (1 + (a.dex - 10) * 0.03);
+  return lvm * (1 + (a.spi - 10) * 0.03);
+}
+
+/** Erfahrung für einen besiegten Gegner mit Grund-Lebenskraft `base`. */
+export function xpFor(base, boss, L = areaLevel(), lv = game.S.lv) {
+  let xp = (base * 3 + 3) * (1 + (L - 1) * 0.3) * (boss ? 6 : 1);
+  // Wer unter der Gebietsstufe ist, holt schneller auf; wer weit darüber ist, lernt wenig.
+  const diff = L - lv;
+  if (diff > 0) xp *= 1 + 0.2 * Math.min(diff, 5);
+  else if (diff < -3) xp *= Math.max(0.2, 1 + 0.15 * (diff + 3));
+  return Math.max(1, Math.round(xp));
+}
+
+/**
+ * Erfahrung gutschreiben.
+ * @returns {number} Anzahl Stufenaufstiege
+ */
+export function gainXp(n, S = game.S) {
+  if (S.lv >= MAX_LV) return 0;
+  S.xp += n;
+  let ups = 0;
+  while (S.lv < MAX_LV && S.xp >= xpNext(S.lv)) {
+    S.xp -= xpNext(S.lv);
+    S.lv++;
+    S.pts += PTS_PER_LV;
+    ups++;
   }
-  return false;
+  if (S.lv >= MAX_LV) S.xp = 0;
+  if (ups) {
+    refreshStats(S);
+    S.hp = S.max;
+  }
+  return ups;
+}
+
+/** Einen Wertepunkt verteilen. @returns {boolean} */
+export function spendPoint(id, S = game.S) {
+  if (S.pts <= 0 || !ATTRS.some((a) => a.id === id)) return false;
+  S.pts--;
+  S.attr[id]++;
+  refreshStats(S);
+  if (id === 'vit') S.hp = Math.min(S.max, S.hp + 4);
+  return true;
 }

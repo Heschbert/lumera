@@ -1,7 +1,8 @@
 /** Anzeige: Herzen, Vorräte, Flammen, Bossleiste; Kartenbild für ui/mapview.js. */
 import { game } from '../core/state.js';
 import { ED } from '../entities/enemies.js';
-import { drawHeart, drawItemIcon } from './hero.js';
+import { drawItemIcon } from './hero.js';
+import { xpNext } from '../game/progress.js';
 import { TS } from '../core/config.js';
 import { settings } from '../core/settings.js';
 import { goalSpotCached } from '../game/goal.js';
@@ -63,6 +64,56 @@ export const PLACE = {
   reactor: 'Sternenreaktor',
 };
 
+/**
+ * Lebenskugel mit Zahl, Stufe und Erfahrungsbalken oben links. Die Kugel leert
+ * sich von oben nach unten; unter einem Viertel pulsiert sie.
+ */
+function drawLifeOrb(u) {
+  const S = game.S,
+    r = 12 * u,
+    ox = 6 * u,
+    oy = 12 * u;
+  const f = Math.max(0, Math.min(1, S.hp / S.max));
+  const low = f < 0.25 ? 0.5 + Math.sin(game.tm * 8) * 0.5 : 0;
+  cx.save();
+  cx.fillStyle = '#2a0c10';
+  cx.beginPath();
+  cx.arc(ox, oy, r, 0, 7);
+  cx.fill();
+  cx.clip();
+  const g = cx.createLinearGradient(0, oy - r, 0, oy + r);
+  g.addColorStop(0, low ? '#ff6a6a' : '#ff4a4a');
+  g.addColorStop(1, '#8a0c18');
+  cx.fillStyle = g;
+  cx.fillRect(ox - r, oy + r - 2 * r * f, 2 * r, 2 * r * f);
+  cx.fillStyle = 'rgba(255,255,255,.35)';
+  cx.beginPath();
+  cx.ellipse(ox - 4 * u, oy - 5 * u, 4 * u, 2.5 * u, -0.5, 0, 7);
+  cx.fill();
+  cx.restore();
+  const lv = game.lvUpAt !== undefined && game.tm - game.lvUpAt < 2.5;
+  cx.strokeStyle = lv ? '#ffe680' : low ? `rgba(255,90,90,${0.5 + low * 0.5})` : '#c8a050';
+  cx.lineWidth = (lv ? 2.5 : 1.5) * u;
+  cx.beginPath();
+  cx.arc(ox, oy, r, 0, 7);
+  cx.stroke();
+  cx.textBaseline = 'middle';
+  cx.textAlign = 'left';
+  cx.font = `700 ${13 * u}px "Pixelify Sans"`;
+  cx.fillStyle = '#fff';
+  const life = `${Math.ceil(S.hp)} / ${S.max}`;
+  cx.fillText(life, 24 * u, 7 * u);
+  cx.font = `700 ${10 * u}px "Pixelify Sans"`;
+  cx.fillStyle = lv ? '#ffe680' : '#bfe6ff';
+  cx.fillText(`Stufe ${S.lv}` + (S.pts ? `  +${S.pts}` : ''), 100 * u, 7 * u);
+  // Erfahrungsbalken
+  const xf = S.lv >= 50 ? 1 : Math.min(1, S.xp / xpNext(S.lv));
+  cx.fillStyle = 'rgba(255,255,255,.15)';
+  cx.fillRect(24 * u, 17 * u, 136 * u, 4 * u);
+  cx.fillStyle = '#5ab4ff';
+  cx.fillRect(24 * u, 17 * u, 136 * u * xf, 4 * u);
+}
+
 export function drawHUD() {
   if (game.state === 'title' || game.state === 'end') return;
   const u = DPR * Math.max(1, Math.min(1.4, innerHeight / 390));
@@ -72,12 +123,9 @@ export function drawHUD() {
   cx.translate(left, pad + hudT * DPR);
   cx.fillStyle = 'rgba(12,14,26,.55)';
   cx.beginPath();
-  cx.roundRect(-8 * u, -6 * u, Math.max(150, (game.S.max / 2) * 17 + 20) * u, 58 * u, 12 * u);
+  cx.roundRect(-8 * u, -6 * u, 176 * u, 58 * u, 12 * u);
   cx.fill();
-  for (let i = 0; i < game.S.max / 2; i++) {
-    const f = Math.max(0, Math.min(1, (game.S.hp - i * 2) / 2));
-    drawHeart(cx, (8 + i * 17) * u, 10 * u, 1.45 * u, f >= 1 ? 1 : f > 0 ? 0.5 : 0);
-  }
+  drawLifeOrb(u);
   cx.font = `700 ${13 * u}px "Pixelify Sans"`;
   cx.textBaseline = 'middle';
   cx.textAlign = 'left';

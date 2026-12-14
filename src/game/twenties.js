@@ -11,7 +11,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { ELEC_GATE } from '../world/elec.js';
 import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
-import { stat } from './progress.js';
+import { heal, stat } from './progress.js';
 
 const LINES = {
   max: [
@@ -166,8 +166,8 @@ function talkHanne() {
       ]),
     ]);
   };
-  opts.push('Limonade und Brezel (2 Herzen) – 5');
-  acts.push(buy(5, () => (S.hp = Math.min(S.max, S.hp + 4))));
+  opts.push('Limonade und Brezel (heilt viel) – 5');
+  acts.push(buy(5, () => heal(0.35)));
   if (S.items.bombs) {
     opts.push('5 Knallkörper – 15');
     acts.push(buy(15, () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5))));

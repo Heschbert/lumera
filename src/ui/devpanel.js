@@ -9,6 +9,7 @@ import { saveSettings, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { enterWorld } from '../game/flow.js';
 import { genDungeonFull } from '../game/rooms.js';
+import { addLife, gainXp, xpNext } from '../game/progress.js';
 import { setTile } from '../render/chunks.js';
 import { PLACE } from '../render/hud.js';
 import { BKD, CR, FO, GT, LK, QD } from '../world/tiles.js';
@@ -111,10 +112,8 @@ export function devPanel(h) {
       'Ausrüstung',
       act('Alle Werkzeuge', () => ITEM_NAMES.forEach((n) => (S.items[n] = true))),
       act('Leben voll', () => void (S.hp = S.max)),
-      act('+1 Herz', () => {
-        S.max = Math.min(40, S.max + 2);
-        S.hp = S.max;
-      }),
+      act('+10 Leben', () => addLife(10)),
+      act('Stufe +1', () => gainXp(xpNext(S.lv) - S.xp)),
     ),
     row(
       'Vorräte',

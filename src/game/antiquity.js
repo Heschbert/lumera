@@ -12,7 +12,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { ANTI_GATE } from '../world/antike.js';
 import { MAR } from '../world/tiles.js';
 import { pick } from './house.js';
-import { stat } from './progress.js';
+import { heal, stat } from './progress.js';
 
 const LINES = {
   brannos: [
@@ -151,8 +151,8 @@ function talkMara() {
       ]),
     ]);
   };
-  opts.push('Oliven und Brot (2 Herzen) – 5');
-  acts.push(buy(5, () => (S.hp = Math.min(S.max, S.hp + 4))));
+  opts.push('Oliven und Brot (heilt viel) – 5');
+  acts.push(buy(5, () => heal(0.35)));
   if (S.items.bombs) {
     opts.push('5 Tonbomben – 15');
     acts.push(buy(15, () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5))));

@@ -11,7 +11,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { SPACE_GATE } from '../world/space.js';
 import { MT } from '../world/tiles.js';
 import { pick } from './house.js';
-import { stat } from './progress.js';
+import { heal, stat } from './progress.js';
 
 const LINES = {
   ari: [
@@ -165,8 +165,8 @@ function talkZed() {
       ]),
     ]);
   };
-  opts.push('Astronautennahrung (2 Herzen) – 5');
-  acts.push(buy(5, () => (S.hp = Math.min(S.max, S.hp + 4))));
+  opts.push('Astronautennahrung (heilt viel) – 5');
+  acts.push(buy(5, () => heal(0.35)));
   if (S.items.bombs) {
     opts.push('5 Plasmaladungen – 15');
     acts.push(buy(15, () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5))));

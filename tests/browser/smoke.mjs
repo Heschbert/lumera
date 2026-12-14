@@ -250,19 +250,14 @@ try {
         { k: 'shard', x: 0, y: 0, t: 0 },
       );
       const lines = rooms.collectBossLoot();
-      const fake = { max: 6, hp: 6, done: { moss: true, dune: true }, opened: {}, flags: {} };
-      const fixed = rooms.repairLostHearts(fake, null);
       return {
         dMax: S.max - max0,
         dOre: S.ore - ore0,
         dSh: S.shards - sh0,
         lines: lines.length,
-        fixed,
-        fakeMax: fake.max,
       };
     });
-    expect(r.dMax === 2 && r.dOre === 2 && r.dSh === 1 && r.lines === 1, JSON.stringify(r));
-    expect(r.fixed === 2 && r.fakeMax === 10, 'Reparatur: ' + JSON.stringify(r));
+    expect(r.dMax === 15 && r.dOre === 2 && r.dSh === 1 && r.lines === 1, JSON.stringify(r));
   });
 
   await step('Werkzeugleiste: öffnen, wählen, B-Taste zeigt Vorrat', async () => {

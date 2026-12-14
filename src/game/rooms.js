@@ -8,10 +8,11 @@ import { ED, mkEnemy } from '../entities/enemies.js';
 import { showBanner } from './flow.js';
 import { buildLayer, setTile } from '../render/chunks.js';
 import { ending } from '../ui/screens.js';
-import { DUN, genDungeon } from '../world/dungeons.js';
+import { genDungeon } from '../world/dungeons.js';
 import { resetBlocks } from './tools.js';
 import { AS, FO, GT, SOLID } from '../world/tiles.js';
 import { applySaved } from '../world/world.js';
+import { addLife } from './progress.js';
 
 export function genDungeonFull(id) {
   const w = genDungeon(id);
@@ -200,9 +201,9 @@ export function collectBossLoot() {
   for (const p of game.pick) {
     if (p.got) continue;
     if (p.k === 'hc') {
-      S.max = Math.min(40, S.max + 2);
+      addLife(15);
       S.flags['hc_' + game.world.id] = true;
-      names.push('Herzcontainer (+1 Herz)');
+      names.push('Lebenskristall (+15 Leben)');
     } else if (p.k === 'ore') {
       S.ore += 2;
       names.push('Gluterz');
@@ -213,35 +214,6 @@ export function collectBossLoot() {
     p.got = 1;
   }
   return names.length ? ['|Unterwegs eingesteckt: ' + names.join(', ') + '.'] : [];
-}
-
-/**
- * Reparatur für Spielstände von vor dem Fix: Wer die Flamme/Linse vor dem
- * Herzcontainer genommen hatte, verlor ihn. Aus besiegten Bossen, geöffneten
- * Herz-Truhen und dem gekauften Herz ergibt sich eine sichere Untergrenze.
- * @returns {number} wiederhergestellte Herzen
- */
-export function repairLostHearts(S = game.S, over = game.home) {
-  let min = 6;
-  for (const [id, d] of Object.entries(DUN)) {
-    if (d.boss && d.boss !== 'dimmer' && S.done[id]) {
-      min += 2;
-      S.flags['hc_' + id] = true;
-    }
-    for (const [k, r] of Object.entries(d.rooms)) {
-      if (r.chest === 'heart' && S.opened[id + ':' + k]) min += 2;
-      if (r.pzChest === 'heart' && S.opened[id + ':' + k + ':pz']) min += 2;
-      if (r.clear === 'heart' && S.opened[id + ':' + k + ':c']) min += 2;
-    }
-  }
-  if (over) for (const c of over.chests) if (c.it === 'heart' && S.opened[c.id]) min += 2;
-  if (S.flags.shopHeart) min += 2;
-  min = Math.min(40, min);
-  if (S.max >= min) return 0;
-  const n = (min - S.max) / 2;
-  S.max = min;
-  S.hp = S.max;
-  return n;
 }
 
 /**

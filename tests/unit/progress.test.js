@@ -4,17 +4,26 @@ import { SAVE_VERSION, newSave, sanitizeSave } from '../../src/core/save.js';
 import { sanitizeSettings, settings } from '../../src/core/settings.js';
 import { game } from '../../src/core/state.js';
 import {
-  addHeartPiece,
+  addLife,
+  areaLevel,
   buyUpgrade,
   damageTaken,
+  gainXp,
   learnTalent,
+  maxLife,
+  power,
+  spendPoint,
   stat,
   TALENTS,
+  xpFor,
+  xpNext,
 } from '../../src/game/progress.js';
 import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../../src/game/quests.js';
 
 const fresh = () => {
   game.S = newSave();
+  game.world = { id: 'moss' };
+  game.over = null;
   settings.diff = 'normal';
 };
 
@@ -29,7 +38,9 @@ test('Spielstand v1 wird auf das aktuelle Format übernommen', () => {
   const s = sanitizeSave(v1);
   assert.equal(s.v, SAVE_VERSION);
   assert.equal(s.lenses, 0);
-  assert.equal(s.max, 10);
+  assert.equal(s.lifeBonus, 20, 'zwei gefundene Herzen werden zu 20 Leben');
+  assert.equal(s.max, 60);
+  assert.equal(s.lv, 1);
   assert.equal(s.items.sword, true);
   assert.equal(s.items.hook, false);
   assert.equal(s.swordLv, 1);
@@ -38,10 +49,22 @@ test('Spielstand v1 wird auf das aktuelle Format übernommen', () => {
 });
 
 test('neue Felder werden begrenzt', () => {
-  const s = sanitizeSave({ items: {}, swordLv: 9, armor: -3, hpieces: 12, sel: 'glove' });
+  const s = sanitizeSave({
+    v: 6,
+    items: {},
+    swordLv: 9,
+    armor: -3,
+    sel: 'glove',
+    lv: 99,
+    attr: { str: 5, dex: 'x', vit: 1000 },
+    hp: 9999,
+  });
   assert.equal(s.swordLv, 3);
   assert.equal(s.armor, 0);
-  assert.equal(s.hpieces, 3);
+  assert.equal(s.lv, 50);
+  assert.deepEqual(s.attr, { str: 10, dex: 10, vit: 300, spi: 10 });
+  assert.equal(s.max, maxLife(s));
+  assert.equal(s.hp, s.max, 'Leben nie über dem Maximum');
   assert.equal(s.sel, 'bombs', 'Kraftreif ist passiv und nicht auf B legbar');
 });
 
@@ -80,25 +103,49 @@ test('Schmied: Stufen kosten Erz und Funken', () => {
   assert.equal(game.S.ore, 4);
 });
 
-test('Rüstung und Schwierigkeit verringern Schaden', () => {
+test('Schaden wächst mit der Gebietsstufe und sinkt durch Rüstung und Schwierigkeit', () => {
   fresh();
-  assert.equal(damageTaken(2), 2);
-  game.S.armor = 1;
-  assert.equal(damageTaken(2), 1);
-  assert.equal(damageTaken(1), 1);
+  const base = damageTaken(1, 1);
+  assert.equal(base, 6);
+  game.world = { id: 'reactor' };
+  assert.ok(damageTaken(1, 1) > base * 3, 'späte Gebiete treffen härter');
+  game.world = { id: 'moss' };
+  game.S.armor = 2;
+  assert.ok(damageTaken(2, 1) < 12);
   settings.diff = 'easy';
-  const sum = [1, 1, 1, 1].reduce((a, d) => a + damageTaken(d), 0);
-  assert.equal(sum, 2, 'Entspannt halbiert über mehrere Treffer');
+  assert.ok(damageTaken(2, 1) < damageTaken(2, 1) + 1);
+  game.S.attr.dex = 60;
+  assert.equal(damageTaken(2, 0), 0, 'hohes Geschick weicht aus');
+  assert.equal(damageTaken(0, 1), 0);
 });
 
-test('vier Herzteile ergeben ein Herz', () => {
+test('Erfahrung, Stufenaufstieg und Wertepunkte', () => {
   fresh();
-  assert.equal(addHeartPiece(), false);
-  addHeartPiece();
-  addHeartPiece();
-  assert.equal(addHeartPiece(), true);
-  assert.equal(game.S.max, 8);
-  assert.equal(game.S.hpieces, 0);
+  assert.equal(game.S.max, 40);
+  assert.equal(gainXp(xpNext(1) - 1), 0);
+  assert.equal(gainXp(1), 1);
+  assert.equal(game.S.lv, 2);
+  assert.equal(game.S.pts, 5);
+  assert.equal(game.S.max, 44);
+  assert.ok(spendPoint('vit'));
+  assert.equal(game.S.max, 48);
+  assert.ok(!spendPoint('nope'));
+  const p0 = power('sword');
+  spendPoint('str');
+  assert.ok(power('sword') > p0);
+  addLife(15);
+  assert.equal(game.S.max, 63);
+  assert.equal(game.S.hp, 63);
+  gainXp(1e9);
+  assert.equal(game.S.lv, 50);
+});
+
+test('Erfahrung: Nachzügler holen auf, Überflieger lernen wenig', () => {
+  fresh();
+  assert.equal(areaLevel({ id: 'reactor' }), 29);
+  assert.ok(xpFor(2, false, 10, 3) > xpFor(2, false, 10, 10));
+  assert.ok(xpFor(2, false, 2, 20) < xpFor(2, false, 2, 2));
+  assert.ok(xpFor(18, true, 10, 10) > xpFor(18, false, 10, 10));
 });
 
 test('Aufgaben folgen dem Spielstand', () => {

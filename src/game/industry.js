@@ -11,7 +11,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { STEAM_GATE } from '../world/steam.js';
 import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
-import { stat } from './progress.js';
+import { heal, stat } from './progress.js';
 
 const LINES = {
   otto: [
@@ -158,8 +158,8 @@ function talkSabine() {
       ]),
     ]);
   };
-  opts.push('Brot und heiße Suppe (2 Herzen) – 5');
-  acts.push(buy(5, () => (S.hp = Math.min(S.max, S.hp + 4))));
+  opts.push('Brot und heiße Suppe (heilt viel) – 5');
+  acts.push(buy(5, () => heal(0.35)));
   if (S.items.bombs) {
     opts.push('5 Sprengpatronen – 15');
     acts.push(buy(15, () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5))));

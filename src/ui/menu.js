@@ -9,7 +9,18 @@ import { APP_VERSION } from '../core/config.js';
 import { BUTTON_SIZES, DIFFICULTIES, saveSettings, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
-import { TALENTS, learnTalent, nextUpgrade } from '../game/progress.js';
+import {
+  ARMOR_DEF,
+  ATTRS,
+  TALENTS,
+  areaLevel,
+  dodgeChance,
+  learnTalent,
+  nextUpgrade,
+  power,
+  spendPoint,
+  xpNext,
+} from '../game/progress.js';
 import { goHome } from '../game/flow.js';
 import { restartRoom } from '../game/rooms.js';
 import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
@@ -34,6 +45,7 @@ const SWORD_NAME = ['', 'Lehrlingsklinge', 'Lichtklinge', 'Leuchtfeuerklinge'];
 const ARMOR_NAME = ['Reisekleidung', 'Lederwams', 'Schuppenpanzer'];
 
 const TABS = [
+  ['char', 'Charakter'],
   ['journey', 'Reise'],
   ['map', 'Karte'],
   ['quests', 'Aufgaben'],
@@ -45,7 +57,7 @@ const TABS = [
 let root = null;
 let panel = null;
 let tabBar = null;
-let current = 'journey';
+let current = 'char';
 let onClose = () => {};
 let onTitle = () => {};
 
@@ -242,6 +254,65 @@ function questsPanel() {
   );
 }
 
+/** Prozent-Text für einen Schadensfaktor. */
+const pct = (f) => Math.round(f * 100) + ' %';
+
+/** Charakter: Stufe, Erfahrung, Grundwerte zum Verteilen und was sie bewirken. */
+function charPanel() {
+  const S = game.S;
+  const row = (label, value) =>
+    el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, value));
+  const next = xpNext(S.lv);
+  const attrs = ATTRS.map((a) =>
+    el(
+      'div',
+      { class: 'talent' },
+      el('div', {}, el('b', {}, `${a.name}: ${S.attr[a.id]}`), el('p', {}, a.desc)),
+      S.pts > 0
+        ? el(
+            'button',
+            {
+              onclick: () => {
+                if (spendPoint(a.id)) {
+                  store();
+                  show('char');
+                }
+              },
+            },
+            '+1',
+          )
+        : el('span', { class: 'badge' }, String(S.attr[a.id])),
+    ),
+  );
+  const L = areaLevel();
+  return [
+    el('h3', {}, `Lio · Stufe ${S.lv}`),
+    S.lv < 50 ? bar(S.xp / next) : bar(1),
+    el(
+      'p',
+      { class: 'hint' },
+      S.lv < 50 ? `Erfahrung ${S.xp} / ${next}` : 'Höchste Stufe erreicht',
+    ),
+    row('Leben', `${Math.ceil(S.hp)} / ${S.max}`),
+    el('h3', {}, 'Grundwerte'),
+    el(
+      'p',
+      { class: 'hint' },
+      S.pts > 0
+        ? `Du hast ${S.pts} freie ${S.pts === 1 ? 'Punkt' : 'Punkte'}. Tippe auf +1, um sie zu verteilen.`
+        : 'Mit jeder Stufe bekommst du 5 Punkte zum Verteilen.',
+    ),
+    ...attrs,
+    el('h3', {}, 'Kampfwerte'),
+    row('Schwertschaden', pct(power('sword'))),
+    row('Pfeile und Würfe', pct(power('arrow'))),
+    row('Bomben, Haken, Wendeflügel', pct(power('bomb'))),
+    row('Abwehr', String(ARMOR_DEF[S.armor] || 0)),
+    row('Ausweichen', pct(dodgeChance())),
+    row('Gefahr hier', `Gebietsstufe ${L}` + (L > S.lv + 2 ? ' – vorsichtig!' : '')),
+  ];
+}
+
 function gearPanel() {
   const S = game.S;
   const items = ITEM_NAMES.filter((n) => S.items[n]).map((n) =>
@@ -268,7 +339,7 @@ function gearPanel() {
     row('Rüstung', ARMOR_NAME[S.armor]),
     el('p', { class: 'hint' }, up('armor')),
     el('h3', {}, 'Vorräte'),
-    row('Herzen', `${S.max / 2}  (Herzteile ${S.hpieces}/4)`),
+    row('Leben', `${Math.ceil(S.hp)} / ${S.max}`),
     row('Funken', String(S.sparks)),
     row('Gluterz', String(S.ore)),
     row('Lichtsplitter', String(S.shards)),
@@ -430,6 +501,7 @@ function show(tab) {
   for (const b of tabBar.children) b.classList.toggle('on', b.dataset.tab === tab);
   panel.classList.toggle('mapmode', tab === 'map');
   const build = {
+    char: charPanel,
     journey: journeyPanel,
     map: () => [mapView()],
     quests: questsPanel,

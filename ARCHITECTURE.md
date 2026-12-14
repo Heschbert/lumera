@@ -100,8 +100,12 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Fortschritt, Aufgaben, Einstellungen
 
-- `game/progress.js`: Talente (Lichtsplitter), Schmied-Stufen (Gluterz + Funken),
-  Herzteile und Schaden nach Rüstung/Schwierigkeit. Spielwerte wie Rollen-Abklingzeit,
+- `game/progress.js`: Stufen und Erfahrung (`gainXp`, `xpNext`, bis Stufe 50), vier
+  Grundwerte (`S.attr`: Stärke, Geschick, Ausdauer, Geist; 5 Punkte je Stufe), Leben in
+  Punkten (`maxLife`, `refreshStats`, `heal`, `addLife`; `S.max` ist abgeleitet),
+  Gebietsstufen (`areaLevel`) für Gegnerstärke und Erfahrung, Schaden nach
+  Gebietsstufe/Abwehr/Ausweichen (`damageTaken`) und Heldenschaden (`power`). Dazu Talente
+  (Lichtsplitter) und Schmied-Stufen (Gluterz + Funken). Spielwerte wie Rollen-Abklingzeit,
   Aufsammel-Radius oder Vorratsgrenzen kommen **nur** über `stat.*` – nie fest im Code.
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
@@ -114,7 +118,7 @@ veränderliche Daten gehören in `game` oder `view`.
   beim Laden. Wer eine Halle schon betreten hat, findet das Siegel offen.
 - `ui/mapview.js`: zoombare Karte als eigenes Canvas im Menü (ziehen, zwei Finger, Mausrad,
   Doppeltipp, +/−). Das Ziel der Hauptgeschichte ist ein Stern.
-- `ui/goal.js`: Zielanzeige unter den Herzen. Die Hauptschritte in `game/quests.js` haben dafür
+- `ui/goal.js`: Zielanzeige unter der Lebenskugel. Die Hauptschritte in `game/quests.js` haben dafür
   `short` (Kurztext), `ch` (Kapitel aus `CHAPTERS`) und `at` (Dungeon-Id oder Feld [x,y]);
   `mainProgress(S)` liefert den aktuellen Stand.
 - `game/hints.js` + `ui/toast.js`: Tipps, wenn man in einem Rätselraum, Bosskampf oder

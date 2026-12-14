@@ -3,7 +3,7 @@ import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
-import { addHeartPiece } from './progress.js';
+import { addLife } from './progress.js';
 import { flints } from './quests.js';
 
 const ITEM = {
@@ -14,8 +14,8 @@ const ITEM = {
     'Glutbogen',
     'Pfeile treffen Gegner aus der Ferne und wecken steinerne Augen. Wähle ihn mit ⇄, schieß mit B.',
   ],
-  heart: ['Herzcontainer', 'Deine maximale Lebenskraft steigt um ein Herz!'],
-  hp: ['Herzteil', 'Sammle vier Herzteile für ein neues Herz.'],
+  heart: ['Lebenskristall', 'Dein maximales Leben steigt dauerhaft um 15!'],
+  hp: ['Lebenskraut', 'Dein maximales Leben steigt dauerhaft um 5.'],
   ore: ['Gluterz', 'Erz für die Schmiedin Hadra im Dorf. Sie macht daraus bessere Ausrüstung.'],
   shard: [
     'Lichtsplitter',
@@ -70,10 +70,8 @@ export function giveItem(it, done) {
     game.S.arrows = 25;
     game.S.sel = 'bow';
   }
-  if (it === 'heart') {
-    game.S.max += 2;
-    game.S.hp = game.S.max;
-  }
+  if (it === 'heart') addLife(15);
+  if (it === 'hp') addLife(5);
   if (/^s\d+$/.test(it)) game.S.sparks += +it.slice(1);
   if (it === 'ore') game.S.ore += 2;
   if (it === 'bkey') game.S.bkeys[game.world.id] = 1;
@@ -81,14 +79,6 @@ export function giveItem(it, done) {
   if (it === 'shard') game.S.shards += 1;
   if (it === 'phone') game.S.flags.phone = 1;
   let extra = [];
-  if (it === 'hp') {
-    const full = addHeartPiece();
-    extra = [
-      full
-        ? '|Vier Teile fügen sich zusammen – du hast ein neues Herz!'
-        : `|Herzteile: ${game.S.hpieces}/4`,
-    ];
-  }
   if (['hook', 'lantern', 'glove', 'boomerang'].includes(it)) {
     game.S.items[it] = true;
     if (it !== 'glove') game.S.sel = it;

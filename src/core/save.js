@@ -7,12 +7,13 @@
  * und Wertebereich. Unbekannte Felder fallen weg.
  */
 import { game } from './state.js';
+import { maxLife } from '../game/progress.js';
 
 export const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -41,8 +42,8 @@ export const OVER_W = 150;
 export function newSave() {
   return {
     v: SAVE_VERSION,
-    hp: 6,
-    max: 6,
+    hp: 40,
+    max: 40, // abgeleitet: maxLife() aus Stufe, Ausdauer und Lebenskristallen
     sparks: 0,
     bombs: 0,
     arrows: 0,
@@ -60,7 +61,6 @@ export function newSave() {
     time: 0,
     pos: null,
     // seit v2
-    hpieces: 0, // Herzteile (4 = neues Herz)
     ore: 0, // Erz für den Schmied
     shards: 0, // Lichtsplitter für Talente
     swordLv: 1,
@@ -76,6 +76,12 @@ export function newSave() {
     pets: 0, // wie oft Mika gestreichelt wurde
     // Epochen
     ep: 'over', // Oberwelt, in der Lio gerade unterwegs ist
+    // seit v6: Stufen und Grundwerte
+    lv: 1,
+    xp: 0,
+    pts: 0, // noch nicht verteilte Wertepunkte
+    attr: { str: 10, dex: 10, vit: 10, spi: 10 },
+    lifeBonus: 0, // dauerhaft mehr Leben durch Lebenskräuter und -kristalle
   };
 }
 
@@ -101,7 +107,7 @@ export function load(slot = 1) {
 /** Kurzinfo für die Speicherplatz-Auswahl, oder null bei leerem Platz. */
 export function slotInfo(slot) {
   const s = load(slot);
-  return s && { flames: s.flames, lenses: s.lenses, time: s.time, max: s.max };
+  return s && { flames: s.flames, lenses: s.lenses, time: s.time, max: s.max, lv: s.lv, ep: s.ep };
 }
 
 export function clearSave(slot = game.slot || 1) {
@@ -177,6 +183,12 @@ function migrate(s) {
     }
     s = { ...s, keys };
   }
+  // v5 → v6: Herzen werden zu Lebenspunkten. Gefundene Herzcontainer und -teile
+  // bleiben als Lebensbonus erhalten (ein Herz = 10 Leben).
+  if (typeof s.v !== 'number' || s.v < 6) {
+    const hearts = (num(s.max, 6, 40, 6) - 6) / 2 + int(s.hpieces, 0, 3, 0) / 4;
+    s = { ...s, lifeBonus: Math.round(hearts * 10), hp: undefined };
+  }
   return s;
 }
 
@@ -201,9 +213,6 @@ export function sanitizeSave(input) {
   const s = migrate(input);
   const out = newSave();
 
-  out.max = int(s.max, 6, 40, 6);
-  out.max -= out.max % 2;
-  out.hp = int(s.hp, 1, out.max, out.max);
   out.sparks = int(s.sparks, 0, 9999, 0);
   out.bombs = int(s.bombs, 0, 30, 0);
   out.arrows = int(s.arrows, 0, 60, 0);
@@ -212,7 +221,6 @@ export function sanitizeSave(input) {
   out.time = num(s.time, 0, 1e8, 0);
   for (const it of ITEM_NAMES) out.items[it] = s.items[it] === true;
   out.sel = USABLE.includes(s.sel) ? s.sel : 'bombs';
-  out.hpieces = int(s.hpieces, 0, 3, 0);
   out.ore = int(s.ore, 0, 99, 0);
   out.shards = int(s.shards, 0, 99, 0);
   out.swordLv = int(s.swordLv, 1, 3, 1);
@@ -226,6 +234,14 @@ export function sanitizeSave(input) {
   out.bushes = int(s.bushes, 0, 1e6, 0);
   out.pets = int(s.pets, 0, 1e6, 0);
   out.ep = EPOCH_IDS.includes(s.ep) ? s.ep : 'over';
+  out.lv = int(s.lv, 1, 50, 1);
+  out.xp = int(s.xp, 0, 1e7, 0);
+  out.pts = int(s.pts, 0, 250, 0);
+  if (isObj(s.attr))
+    for (const k of Object.keys(out.attr)) out.attr[k] = int(s.attr[k], 10, 300, 10);
+  out.lifeBonus = int(s.lifeBonus, 0, 500, 0);
+  out.max = maxLife(out);
+  out.hp = int(s.hp, 1, out.max, out.max);
 
   out.done = cleanMap(s.done, flagValue);
   out.opened = cleanMap(s.opened, flagValue);

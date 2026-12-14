@@ -1,6 +1,6 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
 import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
-import { stat } from './progress.js';
+import { heal, stat } from './progress.js';
 import { hintTick } from './hints.js';
 import { goalTick } from '../ui/goal.js';
 import { secretsTick } from './secrets.js';
@@ -568,7 +568,7 @@ export function update(dt) {
         game.S.sparks += p.v;
         sfx.pick();
       } else if (p.k === 'heart') {
-        game.S.hp = Math.min(game.S.max, game.S.hp + stat.heartHeal());
+        heal(stat.heartHeal());
         sfx.heart();
       } else if (p.k === 'bomb') {
         game.S.bombs = Math.min(stat.maxBombs(), game.S.bombs + 3);

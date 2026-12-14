@@ -10,7 +10,19 @@ test('neuer Spielstand ist gültig und bleibt beim Prüfen gleich', () => {
 
 test('Spielstand übersteht JSON-Rundreise mit Fortschritt', () => {
   const s = newSave();
-  Object.assign(s, { hp: 9, max: 10, sparks: 42, flames: 2, sel: 'bow', time: 123.5 });
+  Object.assign(s, {
+    hp: 37,
+    lv: 4,
+    xp: 12,
+    pts: 3,
+    lifeBonus: 15,
+    sparks: 42,
+    flames: 2,
+    sel: 'bow',
+    time: 123.5,
+  });
+  s.attr.vit = 12;
+  s.max = 40 + 12 + 8 + 15;
   s.items.sword = s.items.bow = true;
   s.done.moss = true;
   s.keys.moss = 1;
@@ -37,8 +49,8 @@ test('Werte werden auf gültige Bereiche begrenzt', () => {
     flames: 7,
     sel: '<img onerror=alert(1)>',
   });
-  assert.equal(s.max, 6);
-  assert.equal(s.hp, 6);
+  assert.equal(s.max, 40, 'Maximum kommt aus den Werten, nicht aus dem Spielstand');
+  assert.equal(s.hp, 40);
   assert.equal(s.sparks, 0);
   assert.equal(s.bombs, 0);
   assert.equal(s.flames, 3);

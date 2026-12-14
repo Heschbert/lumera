@@ -1,5 +1,5 @@
 /** Kampf: Treffer, Schaden, Rückstoß, Tod, Explosionen und Partikel-Effekte. */
-import { damageTaken, stat } from '../game/progress.js';
+import { damageTaken, gainXp, power, stat, xpFor } from '../game/progress.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
@@ -63,7 +63,7 @@ function die() {
   setTimeout(() => {
     const revive = () => {
       hideScreen();
-      game.S.hp = Math.max(6, Math.floor(game.S.max / 2) * 2);
+      game.S.hp = Math.ceil(game.S.max / 2);
       if (!game.world.ow && !game.world.inside) {
         const w = genDungeonFull(game.world.id);
         enterWorld(w, w.start.x, w.start.y, 1);
@@ -107,6 +107,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
     }
     return;
   }
+  dmg *= power(src);
   e.hp -= dmg;
   e.inv = e.boss ? 0.3 : 0.2;
   const a = Math.atan2(e.y - fy, e.x - fx);
@@ -138,7 +139,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   floatTxt(
     e.x + (Math.random() - 0.5) * 6,
     e.y - e.r - 4,
-    String(dmg),
+    String(Math.max(1, Math.round(dmg * 10))),
     kb > 1 ? '#ffb24a' : '#fff',
   );
   game.shake = Math.max(game.shake, e.boss ? 0.14 : 0.08 * kb);
@@ -155,6 +156,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
 function killEnemy(e) {
   game.S.kills = (game.S.kills || 0) + 1;
   if (e.t === 'warden') game.S.flags.wardenDown = 1;
+  rewardXp(e);
   sfx.enemyDie();
   game.hs = Math.max(game.hs, 0.1);
   game.flash = 0.12;
@@ -183,6 +185,19 @@ function killEnemy(e) {
   else if (r < 0.7 && game.S.items.bow) game.pick.push({ k: 'arrow', x: e.x, y: e.y, t: 0 });
   if (game.boss && game.boss.ai === 'dimmer' && game.S.arrows < 3 && game.S.items.bow)
     game.pick.push({ k: 'arrow', x: e.x, y: e.y, t: 0 });
+}
+
+/** Erfahrung für einen besiegten Gegner; bei einem Stufenaufstieg gibt es eine Feier. */
+function rewardXp(e) {
+  const xp = xpFor(e.base || 1, e.boss);
+  floatTxt(e.x, e.y - e.r - 14, `+${xp} EP`, '#9ad8ff');
+  const ups = gainXp(xp);
+  if (!ups) return;
+  sfx.secret();
+  game.flash = 0.3;
+  burst(game.P.x, game.P.y, '#ffe680', 30, 120, 0.8, 3);
+  floatTxt(game.P.x, game.P.y - 26, `Stufe ${game.S.lv}!`, '#ffe680');
+  game.lvUpAt = game.tm;
 }
 
 export function explode(b) {

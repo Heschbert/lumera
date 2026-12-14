@@ -5,6 +5,7 @@ import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { burst, floatTxt, hurtPlayer } from './combat.js';
 import { move } from './physics.js';
+import { areaLevel, enemyHpMul } from '../game/progress.js';
 import { VW } from '../render/view.js';
 
 export const ED = {
@@ -63,7 +64,10 @@ const BOSS_HP = { easy: 0.7, normal: 1, hard: 1.3 };
 
 export function mkEnemy(t, x, y) {
   const d = ED[t];
-  const hp = d.boss ? Math.max(6, Math.round(d.hp * (BOSS_HP[settings.diff] || 1))) : d.hp;
+  const base = d.boss ? Math.max(6, Math.round(d.hp * (BOSS_HP[settings.diff] || 1))) : d.hp;
+  // Gegner wachsen mit der Stufe des Gebiets (siehe game/progress.js)
+  const lv = areaLevel();
+  const hp = base * enemyHpMul(lv);
   return {
     t,
     ai: d.ai || t,
@@ -75,6 +79,9 @@ export function mkEnemy(t, x, y) {
     h: d.r * 2 - 2,
     hp,
     max: hp,
+    base: d.hp,
+    lv,
+    hm: enemyHpMul(lv),
     sp: d.sp,
     dmg: d.dmg,
     r: d.r,
@@ -333,7 +340,7 @@ function updEnemyInner(e, dt) {
           e.tt = 2 + Math.random();
         }
       }
-      if (e.hp <= 8 && !e.split) {
+      if (e.hp / e.hm <= 8 && !e.split) {
         e.split = 1;
         const m = e.t === 'automaton' ? 'rat' : 'slime';
         game.ents.push(mkEnemy(m, e.x - 20, e.y), mkEnemy(m, e.x + 20, e.y));
@@ -369,7 +376,7 @@ function updEnemyInner(e, dt) {
           e.tt = 2.2;
           game.shake = 0.3;
           sfx.door();
-          const n = e.hp < 8 ? 12 : 8;
+          const n = e.hp / e.hm < 8 ? 12 : 8;
           for (let i = 0; i < n; i++) {
             const a = (i / n) * 6.28;
             game.shots.push({
@@ -397,7 +404,7 @@ function updEnemyInner(e, dt) {
       e.y = game.room.y * RH * TS + 3 * TS;
       e.cool -= dt;
       if (e.cool <= 0) {
-        e.cool = e.hp < 10 ? 0.9 : 1.3;
+        e.cool = e.hp / e.hm < 10 ? 0.9 : 1.3;
         e.shotN = (e.shotN || 0) + 1;
         // Glitch ruft ab und zu eine Drohne zu Hilfe
         if (e.t === 'glitch' && e.shotN % 6 === 0 && game.ents.length < 4) {
@@ -520,10 +527,10 @@ function updEnemyInner(e, dt) {
           if (Math.hypot(e.x - game.P.x, e.y - game.P.y) < 50) {
             e.x = rx + RW * TS - e.x + rx;
           }
-          e.tt = e.hp < 13 ? 2 : 2.8;
+          e.tt = e.hp / e.hm < 13 ? 2 : 2.8;
           e.tele = (e.tele || 0) + 1;
           burst(e.x, e.y, '#8a6aff', 16, 90);
-          const n = e.hp < 13 ? 7 : 3;
+          const n = e.hp / e.hm < 13 ? 7 : 3;
           for (let i = 0; i < n; i++) {
             const a = ang + (i - (n - 1) / 2) * 0.32;
             game.shots.push({
@@ -537,7 +544,7 @@ function updEnemyInner(e, dt) {
               col: '#b06aff',
             });
           }
-          if (e.hp < 13 && e.tele % 2 === 0 && game.ents.length < 5) {
+          if (e.hp / e.hm < 13 && e.tele % 2 === 0 && game.ents.length < 5) {
             game.ents.push(mkEnemy('bat', e.x - 16, e.y), mkEnemy('bat', e.x + 16, e.y));
           }
           if (game.S.items.bow && game.S.arrows < 2 && !game.pick.some((p) => p.k === 'arrow'))

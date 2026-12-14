@@ -5,7 +5,6 @@ import { SLOTS, clearSave, load, newSave, slotInfo, store } from '../core/save.j
 import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
 import { enterWorld, epochWorld, showBanner } from '../game/flow.js';
-import { repairLostHearts } from '../game/rooms.js';
 import { applyRunes } from '../game/runes.js';
 import { resetGoal } from './goal.js';
 import { showTouch } from '../input/input.js';
@@ -45,7 +44,7 @@ function slotLine(info) {
   const parts = [
     `Flammen ${info.flames}/3`,
     info.lenses ? `Linsen ${info.lenses}/4` : '',
-    `Herzen ${info.max / 2}`,
+    `Stufe ${info.lv} · Leben ${info.max}`,
     fmtTime(info.time),
   ].filter(Boolean);
   return el('small', {}, parts.join('  ·  '));
@@ -151,7 +150,11 @@ export function helpScreen(back = title) {
           {},
           'Blöcke schiebst du, indem du dagegen läufst oder davor A drückst. Steckt einer fest, verlass kurz den Raum.',
         ),
-        el('li', {}, 'Volle Herzen gibt es bei Ysolde. Vier Herzteile ergeben ein neues Herz.'),
+        el(
+          'li',
+          {},
+          'Die rote Kugel oben links ist dein Leben. Herzen von Gegnern, Essen und Ysolde heilen dich. Lebenskristalle und Ausdauer erhöhen das Maximum.',
+        ),
         el('li', {}, 'Mit der Rolle bist du kurz unverwundbar – auch gegen Bossangriffe.'),
         el(
           'li',
@@ -212,17 +215,6 @@ function startGame(cont) {
   game.state = 'play';
   const p = cont && game.S.pos ? game.S.pos : game.over.start;
   enterWorld(game.over, p.x, p.y, 0);
-  const fixed = cont ? repairLostHearts() : 0;
-  if (fixed) {
-    store();
-    setTimeout(
-      () =>
-        say([
-          `|Ein verlorener Herzcontainer hat zu dir zurückgefunden! (+${fixed} ${fixed > 1 ? 'Herzen' : 'Herz'})`,
-        ]),
-      700,
-    );
-  }
   if (!cont)
     setTimeout(
       () =>
@@ -258,7 +250,7 @@ export function ending() {
         el(
           'p',
           {},
-          `Spielzeit: ${fmtTime(S.time)} · Gefallen: ${S.deaths}× · Herzen: ${S.max / 2} · Funken: ${S.sparks}`,
+          `Spielzeit: ${fmtTime(S.time)} · Gefallen: ${S.deaths}× · Stufe ${S.lv} · Leben ${S.max} · Funken: ${S.sparks}`,
         ),
         el('p', { class: 'small' }, 'Danke fürs Spielen!'),
         el(

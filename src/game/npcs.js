@@ -1,6 +1,6 @@
 /** Gespräche mit den Bewohnern von Lumera. */
 import { decemberLine, talkCat } from './secrets.js';
-import { buyUpgrade, nextUpgrade, stat } from './progress.js';
+import { addLife, buyUpgrade, nextUpgrade, stat } from './progress.js';
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -70,7 +70,7 @@ export function talk(n) {
         'Zwei Flammen brennen wieder. Die Gezeitenflamme soll in einem Schrein inmitten eines Sees im Nordosten ruhen.',
         'Alle drei Flammen… Der Aschenturm im Norden wartet. Ich glaube an dich, Lio.',
       ][Math.min(fl, 3)];
-    say(['Ysolde|' + h, '|Deine Herzen sind wieder voll. Dein Fortschritt wurde gespeichert.']);
+    say(['Ysolde|' + h, '|Dein Leben ist wieder voll. Dein Fortschritt wurde gespeichert.']);
     return;
   }
   if (n.id === 'brann') {
@@ -132,12 +132,11 @@ export function talk(n) {
       );
     }
     if (!f.shopHeart) {
-      opts.push('Herzcontainer – 150');
+      opts.push('Lebenskristall (+15 Leben) – 150');
       acts.push(() =>
         buy(150, () => {
           f.shopHeart = 1;
-          game.S.max += 2;
-          game.S.hp = game.S.max;
+          addLife(15);
         }),
       );
     }
@@ -268,7 +267,7 @@ function talkSmith() {
   );
 }
 
-/** Ulf will Armdrücken: Wer stärker ist (Schwert, Herzen), hat bessere Chancen. */
+/** Ulf will Armdrücken: Wer stärker ist (Schwert, Stärke, Stufe), hat bessere Chancen. */
 function armWrestle() {
   const S = game.S;
   ask(
@@ -277,7 +276,7 @@ function armWrestle() {
     ['Los geht’s!', 'Lieber nicht'],
     (k) => {
       if (k) return say(['Ulf|Kluge Entscheidung. Meine Arme sind wie Baumstämme.']);
-      const power = 0.25 + (S.swordLv - 1) * 0.15 + (S.max - 6) * 0.02;
+      const power = 0.25 + (S.swordLv - 1) * 0.15 + (S.attr.str - 10) * 0.02 + (S.lv - 1) * 0.01;
       if (Math.random() < Math.min(0.85, power)) {
         S.flags.ulfBeaten = (S.flags.ulfBeaten || 0) + 1;
         store();

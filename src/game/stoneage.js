@@ -12,7 +12,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { STONE_GATE } from '../world/stone.js';
 import { G } from '../world/tiles.js';
 import { pick } from './house.js';
-import { stat } from './progress.js';
+import { heal, stat } from './progress.js';
 import { flints } from './quests.js';
 
 const LINES = {
@@ -145,8 +145,8 @@ function talkMa() {
       pick('ma_thx', ['Ma|Guter Tausch! Ma ist zufrieden.', 'Ma|Ugh! Ma hat wieder gewonnen.']),
     ]);
   };
-  opts.push('Beeren (2 Herzen) – 5');
-  acts.push(trade(5, () => (S.hp = Math.min(S.max, S.hp + 4))));
+  opts.push('Beeren (heilt viel) – 5');
+  acts.push(trade(5, () => heal(0.35)));
   if (S.items.bombs) {
     opts.push('5 Feuertöpfe – 15');
     acts.push(trade(15, () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5))));
