@@ -378,6 +378,24 @@ export function drawNPC(n) {
     cx.fillRect(-3, -9, 1.6, 1.4);
     cx.fillRect(1.4, -9, 1.6, 1.4);
   }
+  if (n.id === 'emil' || n.id === 'auto1') {
+    // Blechplatten und graue Augen: ein Mensch, der zur Maschine wurde
+    cx.fillStyle = '#9aa0aa';
+    cx.fillRect(-6, -4, 12, 3);
+    cx.fillRect(-5, 2, 3, 4);
+    cx.fillStyle = '#d8dce8';
+    cx.fillRect(-3, -9, 1.6, 1.4);
+    cx.fillRect(1.4, -9, 1.6, 1.4);
+  }
+  if (n.id === 'stahl') {
+    // Zylinder und eiserne Hände
+    cx.fillStyle = '#0a0a10';
+    cx.fillRect(-5, -19, 10, 6);
+    cx.fillRect(-7, -14, 14, 1.5);
+    cx.fillStyle = '#8a8a94';
+    cx.fillRect(-8, 1, 3, 3);
+    cx.fillRect(5, 1, 3, 3);
+  }
   if (n.id === 'varga') {
     // Zweispitz der Admiralin, goldene Epauletten, violette Kern-Augen
     cx.fillStyle = '#1a1a24';

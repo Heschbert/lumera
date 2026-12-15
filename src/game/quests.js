@@ -7,9 +7,12 @@ import { LINA, TERMINAL } from '../world/city.js';
 import { PILOT, SOLA } from '../world/space.js';
 import { FLINTS } from '../world/stone.js';
 import { MAP_PARTS } from '../world/sea.js';
+import { FORTY } from '../world/steam.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
 export const flints = (S) => FLINTS.filter((f) => S.opened[f.id]).length;
+/** Gefundene Blätter der Liste der Vierzig (Industrie). */
+export const fortyFound = (S) => FORTY.filter((m) => S.opened[m.id]).length;
 /** Gefundene Teile der Ordenskarte (Seefahrt). */
 export const mapParts = (S) => MAP_PARTS.filter((m) => S.opened[m.id]).length;
 
@@ -330,7 +333,7 @@ export const QUESTS = [
   },
   {
     id: 'steam',
-    title: 'Das Kesselfeuer (Industrie)',
+    title: 'Das Glutherz (Industrie)',
     ep: 'steam',
     prev: 'sea',
     start: (S) => S.flags.sea_end,
@@ -342,28 +345,51 @@ export const QUESTS = [
         done: (S) => S.flags.ep_steam,
       },
       {
-        text: 'Sprich mit der Ingenieurin Hedda am Bahnsteig.',
-        short: 'Zu Ingenieurin Hedda',
+        text: 'Versteck dich vor der Wache. Die Erfinderin Hanna hilft dir.',
+        short: 'Zu Hanna',
         at: [ENGINEER.x, ENGINEER.y],
-        done: (S) => S.flags.steam_met,
+        done: (S) => S.flags.steam_hid,
       },
       {
-        text: 'Bring die Dampflok am Bahnhof auf Druck – halte die Nadel im grünen Bereich.',
-        short: 'Dampflok auf Druck bringen',
+        text: 'Frag die Zeugen nach dem Jungen mit deinem Gesicht: Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof.',
+        short: (S) =>
+          `Zeugen ${['otto', 'marlene', 'gruber'].filter((k) => S.flags['steam_w_' + k]).length}/3`,
+        at: (S) => {
+          const w = { otto: [42.5, 29.6], marlene: [22.5, 24.8], gruber: [45.5, 33.6] };
+          const k = Object.keys(w).find((id) => !S.flags['steam_w_' + id]);
+          return k ? w[k] : null;
+        },
+        done: (S) => S.flags.steam_wit,
+      },
+      {
+        text: 'Bring die Lok am Bahnhof auf Druck. Der Kohlenzug zieht das Eisentor auf.',
+        short: 'Lok auf Druck bringen',
         at: [LOCO.x, LOCO.y],
         done: (S) => S.flags.steam_valve,
       },
       {
-        text: 'Besiege den Dampfkoloss in der Zeche (Norden, hinter dem Eisentor).',
-        short: 'Dampfkoloss in der Zeche',
+        text: 'Geh durch die Zeche unter die Fabrik bis zum Hochofen. Dort wartet der Große Automat.',
+        short: 'Zum Hochofen',
         at: 'mine',
         done: (S) => S.done.mine,
       },
       {
-        text: 'Bring das Kesselfeuer zu Hedda.',
-        short: 'Zurück zu Hedda',
+        text: 'Kehr zu Hanna zurück.',
+        short: 'Zurück zu Hanna',
         at: [ENGINEER.x, ENGINEER.y],
         done: (S) => S.flags.steam_end,
+      },
+    ],
+  },
+  {
+    id: 'forty',
+    title: 'Die Liste der Vierzig',
+    start: (S) => !!S.flags.steam_hid,
+    steps: [
+      {
+        text: 'Sammle die Namen der vierzig Toten: ein altes Extrablatt im Zeitungsstapel hinterm Rathaus, die Kreuze auf dem Armenfriedhof im Stadtpark und die Liste im Gewerkschaftshaus im Südosten. Fritz weiß mehr.',
+        short: (S) => `Liste der Vierzig ${fortyFound(S)}/3`,
+        done: (S) => fortyFound(S) >= 3,
       },
     ],
   },

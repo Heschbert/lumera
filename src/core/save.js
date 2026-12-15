@@ -290,6 +290,9 @@ export function sanitizeSave(input) {
   if ((out.flags.sea_nav || out.done.nebel) && !out.flags.sea_map)
     out.flags.sea_met = out.flags.sea_map = 1;
   if (out.done.nebel && !out.flags.sea_varga) out.flags.sea_varga = out.flags.varga_alive = 1;
+  if ((out.flags.steam_valve || out.done.mine) && !out.flags.steam_wit)
+    out.flags.steam_hid = out.flags.steam_wit = 1;
+  if (out.done.mine) out.flags.steam_stahl = 1;
   out.visited = cleanMap(s.visited, flagValue);
   out.keys = cleanMap(s.keys, smallInt);
 

@@ -832,7 +832,7 @@ DUN.mine = {
   gh: 3,
   st: '1,2',
   pal: 'mine',
-  item: 'Kesselfeuer',
+  item: 'Glutherz',
   boss: 'automaton',
   epoch: 'steam',
   rooms: {

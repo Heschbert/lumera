@@ -151,3 +151,15 @@ test('Kapitel 3: Wer geht, kommt nicht zurück; alte Spielstände öffnen die Gr
   const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
   assert.ok(f.sea_met && f.sea_map && !f.sea_varga);
 });
+
+test('Kapitel 4: Liste der Vierzig zählt, alte Spielstände überspringen die Zeugen', async () => {
+  const S = fresh();
+  const { fortyFound } = await import('../../src/game/quests.js');
+  assert.equal(fortyFound(S), 0);
+  for (const id of ['sm:l1', 'sm:l2', 'sm:l3']) S.opened[id] = 1;
+  assert.equal(fortyFound(S), 3);
+  const old = newSave();
+  old.flags.steam_valve = 1;
+  const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
+  assert.ok(f.steam_hid && f.steam_wit && !f.steam_stahl);
+});

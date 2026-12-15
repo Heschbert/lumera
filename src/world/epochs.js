@@ -20,7 +20,7 @@ export const EPOCHS = {
   stone: { name: 'Steinzeit', place: 'Ur-Lumera', gen: genStone },
   anti: { name: 'Antike', place: 'Aurelia', gen: genAnti },
   sea: { name: 'Seefahrt', place: 'Kap Weißwind', gen: genSea },
-  steam: { name: 'Industrie', place: 'Lumenstadt', gen: genSteam },
+  steam: { name: 'Industrie', place: 'Rußheim', gen: genSteam },
   elec: { name: 'Elektrizität', place: 'Lumina', gen: genElec },
   city: { name: 'Moderne', place: 'Lumen City', gen: genCity },
   space: { name: 'Zukunft', place: 'Mondstation Lumen', gen: genSpace },

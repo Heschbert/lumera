@@ -154,6 +154,12 @@ veränderliche Daten gehören in `game` oder `view`.
   später `jonte_gone`). Nach dem Schattenkraken `krakenScene` (Seite 3), bei Maren `seaFinale`: Maren
   kommt mit; war Talia verletzt und Nerea nicht frei (`sea_sister`), geht Talia für immer
   (`leaveCompanion` setzt `gone_<id>`, `joinCompanion` lehnt danach ab).
+- Kapitel 4 „Das Glutherz“ in `game/industry.js` (Rußheim): `steamArrive` (Wachmann, Hanna versteckt
+  Lio, `steam_hid`, Kessel kommt mit), drei Zeugen (`WITNESS`, `steam_w_<id>` → `steam_wit`, erster Teil
+  der Schatten-Mission), danach Lok und Eisentor wie bisher. Nebenaufgabe „Liste der Vierzig“: drei
+  Truhen `FORTY` in `world/steam.js`, Zähler `fortyFound` in `game/quests.js`. Nur mit allen drei
+  Blättern bietet `stahlScene` das Vorlesen an (`stahl_freed`: Automaten werden Menschen; sonst
+  `stahl_dead`). Hannas Vater Emil bleibt in jedem Fall ein Automat.
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,

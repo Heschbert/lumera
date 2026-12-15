@@ -1,8 +1,8 @@
 /**
- * Epoche 4: Dampf und Industrie. Die Fabrikstadt Lumenstadt (60 × 46
+ * Epoche 4: Dampf und Industrie. Die Fabrikstadt Rußheim (60 × 46
  * Kacheln): in der Mitte der Platz mit Uhrturm, im Norden Fabrik und Bahnhof
  * an den Gleisen, im Osten Kanal und Kohlenhof, im Westen der Stadtpark.
- * Hinter dem Eisentor im Norden liegt die Zeche mit dem Dampfkoloss.
+ * Hinter dem Eisentor im Norden führt die Zeche unter die Fabrik bis zum Hochofen.
  */
 import { rng } from '../core/rng.js';
 import { AS, BO, BU, CB, DG, EN, FL, G, LM, PALI, PLK, RL, RO, SG, TR, VOR, WA } from './tiles.js';
@@ -20,6 +20,12 @@ export const STEAM_GATE = [
 export const STEAM_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo die Ingenieurin steht (für Aufgabe und Pfeil). */
 export const ENGINEER = { x: 33.5, y: 28.8 };
+/** Die drei Blätter der Liste der Vierzig: Zeitungsstapel, Armenfriedhof, Gewerkschaftshaus. */
+export const FORTY = [
+  { id: 'sm:l1', x: 20.5, y: 33.5, it: 'list1' },
+  { id: 'sm:l2', x: 3.5, y: 33.5, it: 'list2' },
+  { id: 'sm:l3', x: 43.5, y: 40.5, it: 'list3' },
+];
 /** Die Lokomotive am Bahnsteig (Druckventil). */
 export const LOCO = { x: 39.5, y: 28.8 };
 
@@ -163,9 +169,39 @@ export function genSteam() {
     { id: 'sm:hp', x: 13.5, y: 40.5, it: 'hp' },
     { id: 'sm:s', x: 7.5, y: 27.5, it: 's30' },
     { id: 'sm:o', x: 43.5, y: 5.5, it: 'ore' },
+    ...FORTY.map((m) => ({ ...m })),
   ];
   w.npcs = [
-    { id: 'hedda', x: ENGINEER.x, y: ENGINEER.y, name: 'Hedda', col: '#6a4a2a', hair: '#c8642a' },
+    { id: 'hedda', x: ENGINEER.x, y: ENGINEER.y, name: 'Hanna', col: '#6a4a2a', hair: '#c8642a' },
+    { id: 'wache', x: 40.5, y: 28.6, name: 'Wachmann', col: '#2a2a4a', hair: '#3a2a1a' },
+    { id: 'emil', x: 24.5, y: 24.6, name: 'Emil', col: '#7a7a84', hair: '#9a9aa0' },
+    {
+      id: 'auto1',
+      x: 46.5,
+      y: 30.6,
+      name: 'Automat',
+      col: '#7a7a84',
+      hair: '#5a5a64',
+      until: 'stahl_freed',
+    },
+    {
+      id: 'arbeiter',
+      x: 46.5,
+      y: 30.6,
+      name: 'Arbeiter',
+      col: '#5a4a3a',
+      hair: '#3a2a1a',
+      after: 'stahl_freed',
+    },
+    {
+      id: 'stahl',
+      x: 17.5,
+      y: 24.6,
+      name: 'Baron Stahl',
+      col: '#1a1a24',
+      hair: '#c9c3b5',
+      until: 'steam_stahl',
+    },
     { id: 'otto', x: 42.5, y: 29.6, name: 'Otto', col: '#2a3a5a', hair: '#c9c3b5' },
     { id: 'marlene', x: 22.5, y: 24.8, name: 'Marlene', col: '#4a2a4a', hair: '#2a1a10' },
     { id: 'sabine', x: 25.5, y: 32.2, name: 'Sabine', col: '#8a5a3a', hair: '#e0b050' },
@@ -179,13 +215,17 @@ export function genSteam() {
     w.signs.push({ x, y, txt });
   };
   sign(28, 20, 'Zechenverwaltung|EISENTOR. Öffnet nur, wenn der Kohlenzug fährt.');
-  sign(36, 28, 'Bahnhof Lumenstadt|Abfahrt: sobald der Kessel Druck hat. Ankunft: irgendwann.');
+  sign(36, 28, 'Bahnhof Rußheim|Abfahrt: sobald der Kessel Druck hat. Ankunft: irgendwann.');
   sign(
     16,
     32,
     'Stadtpark|Bitte den Rasen nicht betreten. Die Ratten halten sich leider nicht daran.',
   );
-  sign(32, 40, 'Magistrat|Lumenstadt – die Stadt, die niemals stillsteht. Außer sonntags.');
+  sign(
+    32,
+    40,
+    'Magistrat|Rußheim – die Stadt, die niemals stillsteht. Auch nicht sonntags. Anordnung des Barons.',
+  );
   w.spawns = [
     ['rat', 8, 21],
     ['rat', 12, 35],

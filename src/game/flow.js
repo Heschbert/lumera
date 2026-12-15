@@ -2,6 +2,7 @@
 import { krohScene } from './stoneage.js';
 import { antArrive, pytheraScene } from './antiquity.js';
 import { krakenScene, seaArrive } from './seafaring.js';
+import { stahlScene, steamArrive } from './industry.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -143,6 +144,7 @@ function gotEpochFire(id, n) {
   if (id === 'mammoth' && !game.S.flags.st_kroh) return krohScene(() => gotEpochFire(id, n));
   if (id === 'labyr' && !game.S.flags.an_pyth) return pytheraScene(() => gotEpochFire(id, n));
   if (id === 'nebel' && !game.S.flags.page_3) return krakenScene(() => gotEpochFire(id, n));
+  if (id === 'mine' && !game.S.flags.steam_stahl) return stahlScene(() => gotEpochFire(id, n));
   game.S.done[id] = true;
   const loot = collectBossLoot();
   game.S.hp = game.S.max;
@@ -162,8 +164,8 @@ function gotEpochFire(id, n) {
       'Maren wartet am Steg im Hafen.',
     ],
     mine: [
-      'Das Kesselfeuer faucht und glüht! Durch die Rohre der Zeche schießt heißer Dampf.',
-      'Ingenieurin Hedda wartet am Bahnsteig in Lumenstadt.',
+      'Das Glutherz im Hochofen glüht wieder rot statt grau. Zum ersten Mal seit Monaten steht die Fabrik still.',
+      'Hanna wartet in ihrer Werkstatt am Bahnhof.',
     ],
     plant: [
       'Die Funkenflamme knistert! Die Turbinen surren an, in den Leitungen summt der Strom.',
@@ -225,6 +227,7 @@ export function travel(id) {
     showBanner(EPOCHS[id].name);
     if (id === 'anti') setTimeout(antArrive, 1600);
     if (id === 'sea') setTimeout(seaArrive, 1600);
+    if (id === 'steam') setTimeout(steamArrive, 1600);
   });
 }
 

@@ -26,6 +26,8 @@ export const MAX_LOG = 200;
 export const PAGES = [
   'Tag 1. Nova hat heute zum ersten Mal den Reaktor gesehen. Sie sagt, er sieht aus wie ein gefangener Stern. Ich habe ihr nicht gesagt, wie recht sie hat. – E. M.',
   'Tag 40. Nova schläft nicht mehr in ihrem Zimmer. Sie liegt unter dem Kontrollpult und sagt, sie will hören, wenn der Stern aufwacht. Ich lasse sie. – E. M.',
+  'Tag 112. Der Rat will den Start verschieben. Ich habe die Messwerte geglättet. Nur ein bisschen. Nova hat am Starttag Geburtstag, und ich habe es ihr versprochen. – E. M.',
+  'Tag 140. Nova fragt, warum ich nachts nicht schlafe. Ich sage, der Stern singt. Sie sagt, sie hört ihn auch. Das macht mir Angst. – E. M.',
 ];
 const CAP = 99;
 

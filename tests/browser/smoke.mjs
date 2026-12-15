@@ -660,6 +660,54 @@ try {
     expect(r.f.sea_end && r.comp.maren && r.comp.talia, 'Ende der Seefahrt stimmt nicht');
   });
 
+  await step('Kapitel 4: Hanna, die Zeugen und die Liste der Vierzig', async () => {
+    const drain = async (n = 60) => {
+      for (let i = 0; i < n; i++) {
+        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(110);
+      }
+    };
+    const talk = (id) =>
+      page.evaluate(async (id) => {
+        const m = await import('/src/game/npcs.js');
+        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
+      }, id);
+    await page.evaluate(() => window.__dbg.travel('steam'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await page.waitForTimeout(900);
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    for (const id of ['otto', 'marlene', 'gruber']) {
+      await talk(id);
+      await drain();
+    }
+    const mid = await page.evaluate(() => ({
+      f: window.__dbg.S.flags,
+      kessel: !!window.__dbg.S.comp.have.kessel,
+    }));
+    expect(mid.f.steam_hid && mid.f.steam_wit && mid.kessel, 'Hanna, Zeugen oder Kessel fehlen');
+    await page.evaluate(async () => {
+      for (const id of ['sm:l1', 'sm:l2', 'sm:l3']) window.__dbg.S.opened[id] = 1;
+      (await import('/src/game/industry.js')).stahlScene(() => (window.__stDone = 1));
+    });
+    await drain();
+    await page.click('#dlg .ch button.tone-mit');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => {
+      window.__dbg.S.flags.steam_valve = 1;
+      window.__dbg.S.done.mine = true;
+    });
+    await talk('hedda');
+    await drain();
+    const r = await page.evaluate(() => ({ done: window.__stDone, f: window.__dbg.S.flags }));
+    expect(r.done === 1 && r.f.stahl_freed && r.f.page_4, 'Stahls Entscheidung fehlt');
+    expect(r.f.steam_end, 'Ende der Industrie fehlt');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

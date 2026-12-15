@@ -5,7 +5,7 @@ import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
 import { addLife } from './progress.js';
-import { flints, mapParts } from './quests.js';
+import { flints, fortyFound, mapParts } from './quests.js';
 
 const ITEM = {
   key: ['Kleiner Schlüssel', 'Öffnet eine verschlossene Tür in diesem Heiligtum.'],
@@ -58,6 +58,18 @@ const ITEM = {
     'Kartenteil (Perlentaucher-Bucht)',
     'In eine Muschel gerollt. Jemand wollte, dass es gefunden wird.',
   ],
+  list1: [
+    'Liste der Vierzig (Zeitung)',
+    'Ein vergilbtes Extrablatt: „Kesselunglück bei Stahl – vierzig Tote“. Darunter die ersten Namen.',
+  ],
+  list2: [
+    'Liste der Vierzig (Friedhof)',
+    'Namen von schlichten Holzkreuzen, abgeschrieben mit Kohle auf Packpapier.',
+  ],
+  list3: [
+    'Liste der Vierzig (Gewerkschaft)',
+    'Die Mitgliederliste der Gewerkschaft. Vierzig Namen sind schwarz umrandet.',
+  ],
   wood: ['Trockenholz', 'Das einzige trockene Holz weit und breit. Es knackt, wenn man es biegt.'],
   s100: ['100 Funken', 'Eine Schatztruhe voller Funken!'],
   s20: ['20 Funken', 'Funken sind die Währung von Lumera.'],
@@ -97,6 +109,7 @@ export function giveItem(it, done) {
   }
   if (it === 'lens') extra = [`|Linsen: ${game.S.lenses}/4`];
   if (['flint', 'tinder', 'wood'].includes(it)) extra = [`|Für das Urfeuer: ${flints(game.S)}/3`];
+  if (/^list\d$/.test(it)) extra = [`|Blätter der Liste: ${fortyFound(game.S)}/3`];
   if (/^map\d$/.test(it)) extra = [`|Teile der Ordenskarte: ${mapParts(game.S)}/3`];
   game.P.hold = { it, t: 1.4 };
   say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);

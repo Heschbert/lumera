@@ -48,7 +48,7 @@ export const ED = {
   // Industrie
   rat: { hp: 2, sp: 40, dmg: 1, r: 6, ai: 'slime' },
   bot: { hp: 4, sp: 38, dmg: 2, r: 6, ai: 'knight' },
-  automaton: { hp: 18, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'golem', name: 'Dampfkoloss Ferrox' },
+  automaton: { hp: 18, sp: 34, dmg: 2, r: 13, boss: 1, ai: 'golem', name: 'Der Große Automat' },
   // Elektrizität
   spark: { hp: 1, sp: 60, dmg: 1, r: 5, fly: 1, ai: 'bat' },
   dynamo: { hp: 18, sp: 34, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Dynamo-Ungetüm Ampera' },
