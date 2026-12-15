@@ -734,7 +734,7 @@ DUN.labyr = {
   ],
 };
 
-/** Epoche Seefahrt: die Nebelgrotte der Tiefenkrake (Eingang hinter dem Schlagbaum). */
+/** Epoche Seefahrt: die Nebelgrotte mit Vargas Flaggschiff und dem Schattenkraken (hinter dem Schlagbaum). */
 const POOLS = [
   '.............',
   '.~~~~...~~~~.',
@@ -762,7 +762,7 @@ DUN.nebel = {
   gh: 3,
   st: '1,2',
   pal: 'nebel',
-  item: 'Leuchtturmfeuer',
+  item: 'Sturmlaterne',
   boss: 'kraken',
   epoch: 'sea',
   rooms: {

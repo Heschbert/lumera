@@ -1,18 +1,23 @@
 /**
- * Seefahrt: Gespräche in der Hafenstadt Lumenhafen, Sabias Gewürzstand,
- * Leonas Erfindungen und die Navigationsprüfung beim Hafenmeister.
+ * Kapitel 3 „Die Sturmlaterne“ in Kap Weißwind: Lio heuert bei der Schmugglerin
+ * Maren an, sammelt drei Teile einer Ordenskarte, Brick liest sie, und vor der
+ * Nebelgrotte wartet Admiralin Varga mit ihrem Schattenkern. Dazu Talias
+ * Schwester, Sabias Gewürzstand, Leonas Erfindungen und die Navigationsprüfung.
  */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
-import { price } from './choices.js';
+import { choose, consequence, price } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
 import { SEA_GATE } from '../world/sea.js';
+import { mapParts } from './quests.js';
 import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
+import { addBond, joinCompanion, leaveCompanion } from './companions.js';
+import { diaryPage } from './stoneage.js';
 
 const LINES = {
   brannelli: [
@@ -37,8 +42,8 @@ const LINES = {
     'Pimo|Die Piraten im Wald sind gar nicht so gefährlich. Nur ein bisschen. Und ziemlich laut.',
   ],
   brick: [
-    'Brick|Endlich Menschen mit Hüten, die so tun, als wären sie wichtig. Ich fühle mich fast wie zu Hause.',
-    'Brick|Ein Kontor ist wie ein Club: Wer rein will, muss jemanden kennen. Oder Pfeffer haben.',
+    'Brick|Schiffskoch. Ja, wirklich. Die Suppe heißt „Überraschung“. Die Überraschung ist, dass sie essbar ist.',
+    'Brick|Ein Schiff ist wie ein Club: eng, laut, und irgendwer wird immer seekrank.',
     'Brick|Die Piraten wollten mich anheuern. Als Türsteher für ihr Schiff. Schiffe haben keine Türen, hab ich gesagt.',
     'Brick|Leona hat mein Telefon auseinandergenommen. Sie sagt, es sei „Zauberei ohne Zahnräder“.',
   ],
@@ -46,7 +51,11 @@ const LINES = {
 
 /** Gespräche der Seefahrt. Liefert true, wenn hier geantwortet wurde. */
 export function talkSea(n) {
-  if (n.id === 'marena') return (talkMarena(), true);
+  if (n.id === 'marena') return (talkMaren(), true);
+  if (n.id === 'jonte') return (talkJonte(), true);
+  if (n.id === 'varga') return (talkVarga(), true);
+  if (n.id === 'nerea') return (talkNerea(), true);
+  if (n.id === 'brick') return (talkBrick(), true);
   if (n.id === 'ottavio') return (talkOttavio(), true);
   if (n.id === 'sabia') return (talkSabia(), true);
   if (n.id === 'leona') return (talkLeona(), true);
@@ -54,64 +63,304 @@ export function talkSea(n) {
   return false;
 }
 
-function talkMarena() {
+/** Ankunft: grauer Nebel über dem Meer, kein Schiff läuft mehr aus. */
+export function seaArrive() {
+  const f = game.S.flags;
+  if (f.sea_arr) return;
+  f.sea_arr = 1;
+  store();
+  const lines = [
+    '|Möwen. Teer. Ein Hafen voller Schiffe – und keins davon hat die Segel gesetzt.',
+    '|Draußen auf dem Meer liegt eine graue Wand. Kein Nebel, wie du ihn kennst. Er bewegt sich gegen den Wind.',
+    'Grumo|Das Graue Meer. Wer hineinfährt, kommt nicht zurück. Sogar die Admiralin ist mit der ganzen Flotte darin verschwunden.',
+    'Grumo|Nur eine fährt noch raus: Maren, die Schmugglerin. Unten am Steg. Die ist entweder mutig oder verrückt.',
+  ];
+  if (game.S.comp.have.talia && f.talia_hurt)
+    lines.push(
+      'Talia|(Sie starrt auf eine Galeere im Hafen, die Hand auf der verbundenen Schulter.) Lio … da. Auf der Ruderbank. Das ist Nerea. Meine Schwester.',
+    );
+  say(lines);
+}
+
+function talkMaren() {
   const S = game.S,
     f = S.flags;
   if (!f.sea_met) {
     f.sea_met = 1;
     store();
     return say([
-      'Marena|Ein Fremder in seltsamen Kleidern! Kommst du aus dem Wirbel? Dann bist du genau richtig.',
-      'Marena|Ich bin Marena, Kapitänin der „Morgenstern“. Wir wollen hinaus, über den Rand der Karte hinaus.',
-      'Marena|Aber das Leuchtturmfeuer ist erloschen. Die Tiefenkrake Ozra hat es in die Nebelgrotte im Norden gezogen. Ohne Licht laufen die Schiffe auf die Klippen.',
-      'Marena|Der Hafenmeister lässt niemanden durch den Schlagbaum zur Nebelküste – nur wer das Seepatent hat.',
-      'Marena|Geh zu Ottavio am Hafeneingang. Wer nach den Sternen steuern kann, bekommt das Patent.',
+      'Maren|Maren. Kapitänin der „Morgenstern“. Schmugglerin, sagen die Leute. Ich sage: Händlerin ohne Papiere.',
+      'Maren|Du willst ins Graue Meer? Gut. Ich auch. Die Admiralin hat die ganze Flotte hineingeführt, und meine Mannschaft hat Brüder auf diesen Schiffen.',
+      'Maren|Aber ohne Karte finde ich das Flaggschiff nie. Es gibt eine alte Karte, in drei Teile gerissen. Die Fischer erzählen davon.',
+      'Maren|Ein Teil soll beim alten Leuchtturm liegen, einer am Schiffsfriedhof bei den Wracks, einer in der Perlentaucher-Bucht im Süden.',
+      'Maren|Bring sie zu meinem Koch. Er sagt, er kann Karten lesen. Er sagt auch, er kann kochen.',
     ]);
   }
-  if (!f.sea_nav)
+  if (!f.sea_map)
     return say([
-      'Marena|' +
-        pick('marena_nav', [
-          'Ottavio steht am Hafeneingang. Er ist streng, aber gerecht. Und er liebt Formulare.',
-          'Die Sterne lügen nicht. Merk dir den Kurs, dann steuerst du ihn auch.',
-          'Die „Morgenstern“ ist bereit. Nur das Licht fehlt uns noch.',
+      'Maren|' +
+        pick('maren_map', [
+          `Kartenteile: ${mapParts(S)} von 3. Der Nebel wartet nicht ewig.`,
+          'Jonte, mein Erster Maat, hat die Segel schon geflickt. Wir brauchen nur noch den Weg.',
+          'Mein Koch steht beim Steg. Groß, Anzug, Sonnenbrille. Nachts. Frag nicht.',
         ]),
     ]);
   if (!S.done.nebel)
     return say([
-      'Marena|Du hast das Seepatent! Der Schlagbaum im Norden ist offen.',
-      'Marena|In der Nebelgrotte lauert Ozra. Sie spuckt Tinte und schwimmt hin und her. Bleib in Bewegung!',
+      'Maren|Die Karte zeigt in die Nebelgrotte im Norden. Dort liegt das Flaggschiff fest, zwischen den Felsen.',
+      'Maren|Der Schlagbaum ist offen. Geh vor. Ich bringe die „Morgenstern“ so nah ran, wie ich kann.',
     ]);
-  if (!f.sea_end) {
-    f.sea_end = 1;
-    S.sparks = Math.min(9999, S.sparks + 100);
-    S.shards += 1;
-    sfx.secret();
-    store();
-    return say([
-      'Marena|Das Leuchtturmfeuer! Sieh nur – es strahlt bis zum Horizont!',
-      'Marena|Heute Nacht laufen wir aus. Wer weiß, welche Länder hinter dem Meer warten.',
-      'Marena|Nimm 100 Dukaten … äh, Funken, und einen Lichtsplitter aus unserer Schatztruhe. Den haben wir ehrlich gefunden. Fast.',
-      'Marena|Und wenn dich der Wirbel weiterträgt: Grüß die Zukunft von mir. Sag ihr, wir haben es versucht.',
-      '|Du hast die Seefahrt gemeistert! Der Zeitstrudel führt dich jetzt weiter – in die Zeit von Dampf und Maschinen.',
-    ]);
-  }
+  if (!f.sea_end) return seaFinale();
   say([
-    'Marena|' +
-      pick('marena_end', [
-        'Das Licht leuchtet jede Nacht. Die Fischer singen schon Lieder über dich. Schiefe Lieder.',
-        'Liana zeichnet eine neue Karte. Ganz oben steht: „Hier war der Fremde aus dem Wirbel“.',
-        'Eines Tages segeln wir um die ganze Welt. Liana sagt, dann kommen wir von der anderen Seite zurück.',
+    'Maren|' +
+      pick('maren_end', [
+        'Die Sturmlaterne brennt. Die Fischer singen schon Lieder über dich. Schiefe Lieder.',
+        f.jonte_gone
+          ? 'Jonte ist fort. Ich habe ihm nie gesagt, dass er der beste Maat war, den ich je hatte.'
+          : 'Jonte und seine Mutter reden. Stundenlang. Ich glaube, das tut beiden gut.',
       ]),
   ]);
 }
 
+function talkJonte() {
+  const f = game.S.flags;
+  if (!f.sea_jonte) {
+    f.sea_jonte = 1;
+    store();
+    return say([
+      'Jonte|Jonte. Erster Maat. Ich rede nicht viel.',
+      '|An seinem Gürtel hängt ein alter Kompass. In den Deckel ist etwas eingraviert: „Für Jonas. Komm immer heim. – Mama“.',
+      '|„Jonas?“',
+      'Jonte|Hieß ich mal. Bin vor zehn Jahren über Bord gegangen. Maren hat mich rausgefischt. Seitdem bin ich Jonte. Jonas ist ertrunken.',
+    ]);
+  }
+  if (f.sea_varga && f.varga_alive)
+    return say([
+      pick('jonte_mum', [
+        'Jonte|Zehn Jahre. Und sie hat jeden Tag gesucht. Ich wusste das nicht.',
+        'Jonte|Sie nennt mich Jonas. Ich lasse sie.',
+      ]),
+    ]);
+  say([
+    pick('jonte_idle', [
+      'Jonte|Der Nebel riecht nach nichts. Das ist das Schlimmste.',
+      'Jonte|Maren sagt, du hast Glück. Ich sage, du hast Freunde. Das ist besser.',
+    ]),
+  ]);
+}
+
+/** Brick als Schiffskoch: liest die Ordenskarte, als hätte er sie selbst gezeichnet. */
+function talkBrick() {
+  const S = game.S,
+    f = S.flags;
+  if (f.sea_met && !f.sea_map && mapParts(S) >= 3) {
+    f.sea_map = 1;
+    for (const [x, y] of SEA_GATE) setTile(game.over, x, y, CB);
+    sfx.flame();
+    game.shake = 0.2;
+    store();
+    return say([
+      '|Du legst die drei Teile vor Brick auf ein Fass. Sie passen genau aneinander. In der Ecke: eine kleine eingeritzte Flamme.',
+      'Brick|Hm. Nordnordost durch die Klippen, dann an der zweiten Felsnase rechts. Die Strömung zieht nach links, also gegenhalten.',
+      '|„Du liest die Karte, als hättest du sie selbst gezeichnet.“',
+      'Brick|Ich lese viel. Speisekarten, Gästelisten, Karten. Ist alles dasselbe.',
+      '|Unten in der Ecke steht eine Unterschrift. Verblasst, aber lesbar: „B.“ – und eine Jahreszahl, dreihundert Jahre alt.',
+      "Brick|Die Unterschrift? Irgendein B. Gibt viele B's. Bäcker. Bootsleute. Und jetzt raus mit dir, der Schlagbaum ist offen. Ich hab einen Eintopf auf dem Feuer.",
+    ]);
+  }
+  if (f.sea_met && !f.sea_map)
+    return say([
+      `Brick|Kartenteile? Bring mir alle drei. Mit einem halben Ozean kann ich nichts anfangen. (${mapParts(S)}/3)`,
+    ]);
+  say([pick('se_brick', LINES.brick)]);
+}
+
+/** Admiralin Varga vor der Nebelgrotte: Wahrheit oder Schweigen. */
+export function talkVarga() {
+  const S = game.S,
+    f = S.flags;
+  const truth = f.an_truth
+    ? 'Die Wahrheit hat schon einmal viel gekostet. Ich sage sie trotzdem.'
+    : 'Ihr die Wahrheit über Jonte sagen';
+  say(
+    [
+      '|Eine Frau in grauer Uniform steht im Nebel, als hätte sie auf dich gewartet. In ihrer Brust pocht ein schwarzer Kern.',
+      'Varga|Admiralin Varga. Kehr um, Junge. Das Graue Meer gehört mir. Es hat mir versprochen, meinen Sohn zurückzugeben.',
+      'Varga|Zehn Jahre. Jonas war zwölf, als ihn die Welle holte. Der Mann in Schwarz sagt: Füttere das Meer mit Licht, und es gibt ihn frei.',
+      '|Du denkst an den Kompass an Jontes Gürtel. „Für Jonas. Komm immer heim.“',
+    ],
+    () =>
+      ask(
+        '',
+        'Varga zieht den Säbel. Der Kern pocht im Takt ihres Herzens.',
+        [
+          { t: truth, tone: 'ehrlich' },
+          { t: 'Schweigen und kämpfen', tone: 'hart' },
+        ],
+        (k) => {
+          f.sea_varga = 1;
+          choose('sea_varga', k, {
+            t: 'Admiralin Varga trug einen Schattenkern. Sie suchte ihren Sohn im Grauen Meer.',
+            k:
+              k === 0
+                ? 'Du hast ihr die Wahrheit über Jonte gesagt.'
+                : 'Du hast geschwiegen und gekämpft.',
+            tone: k === 0 ? 'ehrlich' : 'hart',
+            light: k === 0 ? (f.an_truth ? 3 : 2) : 0,
+            shadow: k === 1 ? 2 : 0,
+            npc: 'varga',
+          });
+          if (k === 0) {
+            f.varga_alive = 1;
+            consequence(
+              'sea_varga',
+              'Varga hat den Kern freiwillig abgelegt. Jonte musste sich seiner Mutter stellen – und ist an Bord der „Morgenstern“ geblieben.',
+            );
+          } else {
+            f.varga_dead = 1;
+            consequence(
+              'sea_varga',
+              'Varga ist im Kampf gestorben. Als Jonte erfuhr, wer sie war, hat er Marens Schiff verlassen.',
+            );
+          }
+          store();
+          say(
+            k === 0
+              ? [
+                  '|„Dein Sohn lebt. Er heißt jetzt Jonte. Er ist Erster Maat auf der ‚Morgenstern‘. Er trägt deinen Kompass.“',
+                  'Varga|… Lüg nicht. Lüg mich nicht an.',
+                  '|Ihr Säbel zittert. Dann fällt er in den Sand.',
+                  'Varga|Der Kompass. Ich habe ihn ihm zum zwölften Geburtstag geschenkt. Niemand weiß davon. Niemand.',
+                  '|Sie greift sich an die Brust und reißt den Kern heraus. Er zischt, windet sich – und gleitet ins Wasser der Grotte.',
+                  'Varga|Er ist nicht fort. Er ist hinab in die Tiefe. Dort unter meinem Schiff wartet er. Ich kann ihn nicht aufhalten. Du schon.',
+                ]
+              : [
+                  '|Du sagst nichts. Du ziehst das Schwert.',
+                  '|Varga kämpft wie jemand, der nichts mehr zu verlieren hat. Am Ende liegt sie auf den nassen Steinen.',
+                  'Varga|Jonas … ich hab dich gesucht …',
+                  '|Der Kern löst sich aus ihrer Brust und gleitet ins Wasser der Grotte. Tief unten, unter dem Flaggschiff, wartet er.',
+                ],
+          );
+        },
+      ),
+  );
+}
+
+/** Nach dem Schattenkraken: eine Seite aus Elias' Tagebuch. */
+export function krakenScene(done) {
+  diaryPage(
+    3,
+    done,
+    '|In der Kapitänskajüte des Flaggschiffs, zwischen nassen Seekarten, liegt ein trockenes Blatt. Kein Wasser hat es berührt.',
+  );
+}
+
+/** Nerea, Talias Schwester, rudert auf einer Galeere im Hafen. */
+function talkNerea() {
+  const S = game.S;
+  const talia = !!S.comp.have.talia;
+  if (!talia)
+    return say([
+      'Nerea|(Eine junge Frau an der Ruderbank, eine Kette am Fuß.) Geh weiter, Fremder. Hier gibt es nichts zu sehen.',
+    ]);
+  const opts = [`Sie freikaufen (${price(60)} Funken)`];
+  const acts = [
+    () => {
+      if (S.sparks < price(60))
+        return say([
+          'Aufseher|Das reicht nicht. Ruderer sind teuer. Vor allem die, die nicht jammern.',
+        ]);
+      S.sparks -= price(60);
+      freeSister('Du zählst dem Aufseher die Funken in die Hand. Er schließt die Kette auf.');
+    },
+  ];
+  if (S.comp.act === 'talia') {
+    opts.push('Talia die Kette sprengen lassen');
+    acts.push(() =>
+      freeSister(
+        'Talia packt die Kette mit beiden Händen. Ein Ruck, ein Knall – das Glied bricht. Der Aufseher sieht ihren Blick und tritt einen Schritt zurück.',
+      ),
+    );
+  }
+  opts.push('Später');
+  acts.push(() => say(['Nerea|Später. Das sagen alle.']));
+  ask(
+    'Nerea',
+    'Talia? … Talia! Du lebst! Sie haben gesagt, du bist in der Arena gestorben.',
+    opts,
+    (k) => acts[k](),
+  );
+}
+
+function freeSister(how) {
+  const f = game.S.flags;
+  f.sea_sister = 1;
+  addBond('talia', 30);
+  sfx.secret();
+  store();
+  say([
+    '|' + how,
+    'Nerea|Talia …',
+    'Talia|Ich hab dir versprochen, dass ich dich hole. Hat nur ein paar hundert Jahre gedauert. Gefühlt.',
+    'Talia|(Leise zu dir.) Danke, Lio. Das vergesse ich dir nie.',
+    '|Nerea bleibt in Kap Weißwind. Leona braucht jemanden mit starken Armen in der Werkstatt.',
+  ]);
+}
+
+/** Zurück bei Maren: Abschied von Kap Weißwind, Maren kommt mit, vielleicht geht jemand. */
+function seaFinale() {
+  const S = game.S,
+    f = S.flags;
+  f.sea_end = 1;
+  S.sparks = Math.min(9999, S.sparks + 100);
+  S.shards += 1;
+  const lines = [
+    'Maren|Die Sturmlaterne brennt wieder. Der Nebel zieht sich zurück, und eins nach dem anderen tauchen die Schiffe auf.',
+  ];
+  if (f.varga_dead) {
+    f.jonte_gone = 1;
+    lines.push(
+      '|Am Steg steht Jonte mit einem Seesack. Er hat es erfahren. Von wem, sagt er nicht.',
+      'Jonte|Sie hat mich gesucht. Zehn Jahre. Und ich hab mich versteckt, und du hast geschwiegen.',
+      'Jonte|Ich kann nicht mehr auf diesem Schiff sein. Leb wohl, Maren.',
+      '|Er geht. Maren sieht ihm lange nach.',
+    );
+  } else
+    lines.push(
+      '|Am Steg stehen Jonte und Varga. Sie hält seine Hand und lässt sie nicht los.',
+      'Varga|Danke, Lio. Ich schulde dir mehr als ein Schiff.',
+    );
+  lines.push(
+    'Maren|Ich komme mit dir. Irgendwer muss ja wissen, wohin dieser Strudel eigentlich führt. Und ich mag keine Häfen.',
+  );
+  const leaving = S.comp.have.talia && f.talia_hurt && !f.sea_sister;
+  if (leaving)
+    lines.push(
+      'Talia|Lio. Die Galeere mit Nerea ist heute früh ausgelaufen. Ins offene Meer. Ich hab es vom Steg aus gesehen.',
+      'Talia|Du hattest so viel zu tun. Ich weiß. Aber ich kann nicht mitkommen. Ich muss sie finden. Allein.',
+      '|Talia geht den Steg hinunter, ohne sich umzudrehen. Ihr Schild schlägt bei jedem Schritt gegen ihre verletzte Schulter.',
+    );
+  lines.push(
+    'Maren|Nimm 100 Funken und einen Lichtsplitter. Ehrlich verdient. Fast.',
+    '|Kapitel 3 ist abgeschlossen. Der Zeitstrudel führt dich jetzt weiter – in die Zeit von Dampf und Maschinen.',
+  );
+  say(lines, () => {
+    joinCompanion('maren');
+    if (leaving) {
+      leaveCompanion('talia');
+      consequence(
+        'an_truth',
+        'Aufruhr auf der Agora. Talia wurde verletzt. Weil ihre Schwester nicht frei kam, hat sie dich in Kap Weißwind verlassen.',
+      );
+    }
+    sfx.secret();
+    store();
+    say(['|Maren ist jetzt deine Begleiterin. Ihre Harpune trifft auch auf Abstand.']);
+  });
+}
+
 function talkOttavio() {
   const S = game.S;
-  if (!S.flags.sea_met)
-    return say([
-      'Ottavio|Hafenamt Lumenhafen. Ohne Anliegen kein Stempel, ohne Stempel kein Anliegen. Sprich erst mit einer Kapitänin.',
-    ]);
   if (S.flags.sea_nav)
     return say([
       'Ottavio|' +
@@ -122,7 +371,7 @@ function talkOttavio() {
     ]);
   ask(
     'Ottavio',
-    'Navigationsprüfung! Die Sterne zeigen einen Kurs – Nord, Ost, Süd, West. Du steuerst ihn nach. Drei Runden. Bereit?',
+    'Hafenamt Kap Weißwind. Navigationsprüfung fürs Seepatent! Die Sterne zeigen einen Kurs – du steuerst ihn nach. Drei Runden. Bereit?',
     ['Prüfung starten', 'Später'],
     (k) => {
       if (k === 0) openMinigame('stars', navPassed);
@@ -131,17 +380,16 @@ function talkOttavio() {
   );
 }
 
-/** Prüfung bestanden: Seepatent, Schlagbaum öffnen. */
+/** Prüfung bestanden: Seepatent und eine Belohnung vom Hafenamt. */
 export function navPassed() {
   const S = game.S;
   S.flags.sea_nav = 1;
-  for (const [x, y] of SEA_GATE) setTile(game.over, x, y, CB);
+  S.sparks = Math.min(9999, S.sparks + 40);
   sfx.flame();
-  game.shake = 0.2;
   store();
   say([
-    'Ottavio|Bestanden! Hiermit erhältst du das Seepatent von Lumenhafen. Stempel … Stempel … und noch ein Stempel.',
-    'Ottavio|Der Schlagbaum im Norden ist offen. Viel Glück an der Nebelküste – und pass auf die Krake auf.',
+    'Ottavio|Bestanden! Hiermit erhältst du das Seepatent von Kap Weißwind. Stempel … Stempel … und noch ein Stempel.',
+    'Ottavio|Das Hafenamt zahlt Lotsen eine Prämie. 40 Funken. Ordentlich quittiert.',
   ]);
 }
 

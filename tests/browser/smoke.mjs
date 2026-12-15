@@ -609,6 +609,57 @@ try {
     expect(r.ch.an_truth === 1 && r.f.ant_end && !r.f.talia_hurt, 'Ende der Antike stimmt nicht');
   });
 
+  await step('Kapitel 3: Ordenskarte, Varga und Marens Abschied vom Hafen', async () => {
+    const drain = async (n = 50) => {
+      for (let i = 0; i < n; i++) {
+        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(120);
+      }
+    };
+    const talk = (id) =>
+      page.evaluate(async (id) => {
+        const m = await import('/src/game/npcs.js');
+        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
+      }, id);
+    await page.evaluate(() => window.__dbg.travel('sea'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await talk('marena');
+    await drain();
+    await page.evaluate(() => {
+      for (const id of ['se:m1', 'se:m2', 'se:m3']) window.__dbg.S.opened[id] = 1;
+    });
+    await talk('brick');
+    await drain();
+    expect(
+      await page.evaluate(() => window.__dbg.S.flags.sea_map),
+      'Brick hat die Karte nicht gelesen',
+    );
+    await talk('varga');
+    await drain();
+    await page.click('#dlg .ch button.tone-ehrlich');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(async () => {
+      (await import('/src/game/seafaring.js')).krakenScene(() => (window.__krDone = 1));
+    });
+    await drain();
+    await page.evaluate(() => (window.__dbg.S.done.nebel = true));
+    await talk('marena');
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__krDone,
+      f: window.__dbg.S.flags,
+      comp: window.__dbg.S.comp.have,
+    }));
+    expect(r.done === 1 && r.f.page_3, 'Tagebuchseite 3 fehlt');
+    expect(r.f.varga_alive && !r.f.jonte_gone, 'Varga sollte leben');
+    expect(r.f.sea_end && r.comp.maren && r.comp.talia, 'Ende der Seefahrt stimmt nicht');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

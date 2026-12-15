@@ -136,3 +136,18 @@ test('Kapitel 2: Talias Wunde bleibt, alte Spielstände überspringen die neuen 
   assert.ok(f.an_spy && f.an_arena && f.an_council && f.an_oracle && f.an_sealed);
   assert.ok(!f.an_pyth, 'Pytheras Entscheidung steht noch aus');
 });
+
+test('Kapitel 3: Wer geht, kommt nicht zurück; alte Spielstände öffnen die Grotte', async () => {
+  const S = fresh();
+  const { joinCompanion, leaveCompanion } = await import('../../src/game/companions.js');
+  joinCompanion('talia', S);
+  joinCompanion('maren', S);
+  S.comp.heart = 'talia';
+  assert.equal(leaveCompanion('talia', S), true);
+  assert.ok(!S.comp.have.talia && S.comp.heart === '' && S.comp.act === 'maren');
+  assert.equal(joinCompanion('talia', S), false, 'Talia kommt nicht zurück');
+  const old = newSave();
+  old.flags.sea_nav = 1;
+  const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
+  assert.ok(f.sea_met && f.sea_map && !f.sea_varga);
+});

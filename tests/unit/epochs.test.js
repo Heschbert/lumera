@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { newSave, sanitizeSave } from '../../src/core/save.js';
 import { ANTI_GATE, JUDGE, genAnti } from '../../src/world/antike.js';
 import { EPOCHS, applyEpochState, epochOpen } from '../../src/world/epochs.js';
-import { CAPTAIN, HARBOR, SEA_GATE, genSea } from '../../src/world/sea.js';
+import { CAPTAIN, HARBOR, SEA_GATE, genSea, MAP_PARTS } from '../../src/world/sea.js';
 import { genOver } from '../../src/world/overworld.js';
 import { CITY_GATE, LINA, TERMINAL, genCity } from '../../src/world/city.js';
 import { ELEC_GATE, NORA, OPERATOR, genElec } from '../../src/world/elec.js';
@@ -152,15 +152,16 @@ test('Seefahrt: deterministisch, Zeitstrudel, Schlagbaum und Nebelgrotte', () =>
   for (const [x, y] of SEA_GATE) assert.equal(a.t[y * a.w + x], PALI);
 });
 
-test('Seefahrt: Hafen und Bewohner erreichbar, Grotte erst mit Seepatent', () => {
+test('Seefahrt: Hafen, Bewohner und Kartenteile erreichbar, Grotte erst mit der Karte', () => {
   const w = genSea();
   const can = { sword: true, bombs: true };
   const r = reachable(w, w.start, can);
-  for (const n of w.npcs) assert.ok(near(r, w, n), `Bewohner ${n.id}`);
+  for (const n of w.npcs) if (n.id !== 'varga') assert.ok(near(r, w, n), `Bewohner ${n.id}`);
+  for (const m of MAP_PARTS) assert.ok(near(r, w, m), `Kartenteil ${m.id}`);
   assert.ok(near(r, w, CAPTAIN) && near(r, w, HARBOR), 'Kapitänin und Hafenmeister');
   for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
   const cave = w.ent[0];
-  assert.ok(!near(r, w, cave), 'Grotte vor der Prüfung zu');
+  assert.ok(!near(r, w, cave), 'Grotte ohne Karte zu');
   const noBomb = reachable(w, w.start, { sword: true });
   assert.ok(
     !near(
@@ -171,10 +172,18 @@ test('Seefahrt: Hafen und Bewohner erreichbar, Grotte erst mit Seepatent', () =>
     'Felsnische braucht Bomben',
   );
   const S = newSave();
-  S.flags.sea_nav = 1;
+  S.flags.sea_map = 1;
   applyEpochState(w, S);
   const r2 = reachable(w, w.start, can);
-  assert.ok(near(r2, w, cave), 'Grotte nach der Prüfung erreichbar');
+  assert.ok(near(r2, w, cave), 'Grotte mit der Karte erreichbar');
+  assert.ok(
+    near(
+      r2,
+      w,
+      w.npcs.find((n) => n.id === 'varga'),
+    ),
+    'Varga erreichbar',
+  );
   for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
   const S2 = newSave();
   S2.flags.ant_end = 1;

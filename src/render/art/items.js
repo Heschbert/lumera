@@ -192,6 +192,17 @@ const EXTRA = {
     '....MMyyl.',
     '.......l..',
   ],
+  icon_map1: [
+    '..........',
+    '.lllllll..',
+    '.lttlttl..',
+    '.ltNtttll.',
+    '.lttttNtl.',
+    '.ltyttttl.',
+    '..lttNttl.',
+    '..lllllll.',
+    '..........',
+  ],
   icon_tinder: [
     '..........',
     '...Y..y...',
@@ -237,6 +248,7 @@ const ROCK = [
 ];
 
 export function defineItems() {
+  EXTRA.icon_map2 = EXTRA.icon_map3 = EXTRA.icon_map1;
   for (const [n, rows] of Object.entries(EXTRA)) defineSprite(n, rows, P, { ay: rows.length / 2 });
   defineSprite('rock_held', ROCK, P);
   for (const [n, rows] of Object.entries(ICONS)) {

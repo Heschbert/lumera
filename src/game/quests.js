@@ -1,14 +1,17 @@
 import { RUNES } from '../world/regions.js';
 import { JUDGE } from '../world/antike.js';
-import { CAPTAIN, HARBOR } from '../world/sea.js';
+import { CAPTAIN } from '../world/sea.js';
 import { ENGINEER, LOCO } from '../world/steam.js';
 import { NORA, OPERATOR } from '../world/elec.js';
 import { LINA, TERMINAL } from '../world/city.js';
 import { PILOT, SOLA } from '../world/space.js';
 import { FLINTS } from '../world/stone.js';
+import { MAP_PARTS } from '../world/sea.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
 export const flints = (S) => FLINTS.filter((f) => S.opened[f.id]).length;
+/** Gefundene Teile der Ordenskarte (Seefahrt). */
+export const mapParts = (S) => MAP_PARTS.filter((m) => S.opened[m.id]).length;
 
 /**
  * Aufgaben (Questlog). Rein datengetrieben: Jede Aufgabe beschreibt, wann sie
@@ -273,7 +276,7 @@ export const QUESTS = [
   },
   {
     id: 'sea',
-    title: 'Das Leuchtturmfeuer (Seefahrt)',
+    title: 'Die Sturmlaterne (Seefahrt)',
     ep: 'sea',
     prev: 'anti',
     start: (S) => S.flags.ant_end,
@@ -285,26 +288,41 @@ export const QUESTS = [
         done: (S) => S.flags.ep_sea,
       },
       {
-        text: 'Sprich mit Kapitänin Marena am Steg im Hafen.',
-        short: 'Zu Kapitänin Marena',
+        text: 'Heuere bei der Schmugglerin Maren am Steg an. Sie ist die Einzige, die noch hinausfährt.',
+        short: 'Zu Maren am Steg',
         at: [CAPTAIN.x, CAPTAIN.y],
         done: (S) => S.flags.sea_met,
       },
       {
-        text: 'Bestehe beim Hafenmeister Ottavio die Prüfung in Sternennavigation.',
-        short: 'Prüfung beim Hafenmeister',
-        at: [HARBOR.x, HARBOR.y],
-        done: (S) => S.flags.sea_nav,
+        text: 'Finde die drei Teile der Ordenskarte: am alten Leuchtturm, am Schiffsfriedhof und in der Perlentaucher-Bucht.',
+        short: (S) => `Ordenskarte ${mapParts(S)}/3`,
+        at: (S) => {
+          const m = MAP_PARTS.find((q) => !S.opened[q.id]);
+          return m ? [m.x, m.y] : null;
+        },
+        done: (S) => mapParts(S) >= 3,
       },
       {
-        text: 'Besiege die Tiefenkrake in der Nebelgrotte (Norden, hinter dem Schlagbaum).',
-        short: 'Krake in der Nebelgrotte',
+        text: 'Bring die Kartenteile zu Marens Schiffskoch am Steg.',
+        short: 'Zum Schiffskoch',
+        at: [44.5, 31.6],
+        done: (S) => S.flags.sea_map,
+      },
+      {
+        text: 'Folge der Karte durch den Schlagbaum im Norden zur Nebelgrotte. Jemand wartet dort.',
+        short: 'Zur Nebelgrotte',
+        at: [30.5, 9.6],
+        done: (S) => S.flags.sea_varga,
+      },
+      {
+        text: 'Besiege den Schattenkraken unter dem Flaggschiff in der Nebelgrotte.',
+        short: 'Der Schattenkraken',
         at: 'nebel',
         done: (S) => S.done.nebel,
       },
       {
-        text: 'Bring das Leuchtturmfeuer zu Marena.',
-        short: 'Zurück zu Marena',
+        text: 'Kehr zu Maren an den Steg zurück.',
+        short: 'Zurück zu Maren',
         at: [CAPTAIN.x, CAPTAIN.y],
         done: (S) => S.flags.sea_end,
       },

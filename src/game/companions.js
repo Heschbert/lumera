@@ -196,9 +196,20 @@ export function compStats(id, S = game.S) {
 
 /** Begleiter neu aufnehmen. Ist noch keiner aktiv, läuft er sofort mit. */
 export function joinCompanion(id, S = game.S) {
-  if (!COMPANIONS[id] || S.comp.have[id]) return false;
+  if (!COMPANIONS[id] || S.comp.have[id] || S.flags['gone_' + id]) return false;
   S.comp.have[id] = { bond: 0, eq: { weapon: null, body: null, trinket: null }, talk: 0 };
   if (!S.comp.act) S.comp.act = id;
+  spawnCompanion();
+  return true;
+}
+
+/** Ein Begleiter verlässt Lio für immer (Folge einer Entscheidung). */
+export function leaveCompanion(id, S = game.S) {
+  if (!S.comp.have[id]) return false;
+  delete S.comp.have[id];
+  if (S.comp.heart === id) S.comp.heart = '';
+  if (S.comp.act === id) S.comp.act = Object.keys(S.comp.have)[0] || '';
+  S.flags['gone_' + id] = 1;
   spawnCompanion();
   return true;
 }

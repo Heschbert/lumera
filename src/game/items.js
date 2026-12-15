@@ -5,7 +5,7 @@ import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
 import { addLife } from './progress.js';
-import { flints } from './quests.js';
+import { flints, mapParts } from './quests.js';
 
 const ITEM = {
   key: ['Kleiner Schlüssel', 'Öffnet eine verschlossene Tür in diesem Heiligtum.'],
@@ -46,6 +46,18 @@ const ITEM = {
   ],
   flint: ['Feuerstein', 'Schlägt man ihn gegen deine Klinge, sprühen Funken.'],
   tinder: ['Zunder', 'Trockenes Gras und Baumschwamm. Fängt schon beim kleinsten Funken.'],
+  map1: [
+    'Kartenteil (Leuchtturm)',
+    'Ein Stück alter Seekarte, an den Rändern verkohlt. In der Ecke: eine kleine Flamme.',
+  ],
+  map2: [
+    'Kartenteil (Schiffsfriedhof)',
+    'Aus einem Wrack geborgen. Die Tinte ist nach Jahrhunderten noch schwarz.',
+  ],
+  map3: [
+    'Kartenteil (Perlentaucher-Bucht)',
+    'In eine Muschel gerollt. Jemand wollte, dass es gefunden wird.',
+  ],
   wood: ['Trockenholz', 'Das einzige trockene Holz weit und breit. Es knackt, wenn man es biegt.'],
   s100: ['100 Funken', 'Eine Schatztruhe voller Funken!'],
   s20: ['20 Funken', 'Funken sind die Währung von Lumera.'],
@@ -85,6 +97,7 @@ export function giveItem(it, done) {
   }
   if (it === 'lens') extra = [`|Linsen: ${game.S.lenses}/4`];
   if (['flint', 'tinder', 'wood'].includes(it)) extra = [`|Für das Urfeuer: ${flints(game.S)}/3`];
+  if (/^map\d$/.test(it)) extra = [`|Teile der Ordenskarte: ${mapParts(game.S)}/3`];
   game.P.hold = { it, t: 1.4 };
   say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);
 }

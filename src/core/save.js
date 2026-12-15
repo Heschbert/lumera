@@ -287,6 +287,9 @@ export function sanitizeSave(input) {
     for (const k of ['an_spy', 'an_arena', 'an_council', 'an_talia', 'an_oracle']) out.flags[k] = 1;
   if ((out.flags.ant_games || out.done.labyr) && !out.flags.an_sealed) out.flags.an_sealed = 1;
   if (out.done.labyr) out.flags.an_pyth = 1;
+  if ((out.flags.sea_nav || out.done.nebel) && !out.flags.sea_map)
+    out.flags.sea_met = out.flags.sea_map = 1;
+  if (out.done.nebel && !out.flags.sea_varga) out.flags.sea_varga = out.flags.varga_alive = 1;
   out.visited = cleanMap(s.visited, flagValue);
   out.keys = cleanMap(s.keys, smallInt);
 

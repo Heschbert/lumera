@@ -147,6 +147,13 @@ veränderliche Daten gehören in `game` oder `view`.
   Bronzekoloss im Tempelberg (Verlies `labyr`), danach `pytheraScene` (Wahl `an_pyth`; Zuhören gibt
   `an_proph`, den zweiten Teil der Prophezeiung) und bei Thea `an_truth` (Wahrheit: `talia_hurt`,
   Talia hat dauerhaft 20 % weniger Leben). Tagebuchseiten kommen über `diaryPage` aus `game/stoneage.js`.
+- Kapitel 3 „Die Sturmlaterne“ in `game/seafaring.js` (Kap Weißwind): `seaArrive`, Maren (`sea_met`),
+  drei Kartenteile als Truhen (`MAP_PARTS` in `world/sea.js`, `mapParts` in `game/quests.js`), Brick
+  liest die Karte (`sea_map` öffnet den Schlagbaum). Vor der Nebelgrotte hält `update.js` Lio auf, bis
+  `talkVarga` entschieden ist (`sea_varga`: Wahrheit → `varga_alive`, Schweigen → `varga_dead` und
+  später `jonte_gone`). Nach dem Schattenkraken `krakenScene` (Seite 3), bei Maren `seaFinale`: Maren
+  kommt mit; war Talia verletzt und Nerea nicht frei (`sea_sister`), geht Talia für immer
+  (`leaveCompanion` setzt `gone_<id>`, `joinCompanion` lehnt danach ab).
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,

@@ -59,6 +59,7 @@ import {
 import { visKey } from '../world/epochs.js';
 import { gotLens } from './story.js';
 import { arenaTick } from './antiquity.js';
+import { talkVarga } from './seafaring.js';
 
 /** Geworfener Stein zerbricht in Splitter. */
 function shatter(s) {
@@ -435,6 +436,12 @@ export function update(dt) {
       en = game.over.ent.find((e) => e.x === tx && e.y === ty);
     if (en) {
       if (en.d === 'ash' && !game.S.flags.gate) return;
+      if (en.d === 'nebel' && !game.S.flags.sea_varga) {
+        // Admiralin Varga versperrt die Grotte, bis Lio mit ihr gesprochen hat
+        game.P.y += TS * 0.7;
+        if (!dlg) talkVarga();
+        return;
+      }
       game.lastDun = en;
       game.S.pos = { x: en.x + 0.5, y: en.y + 1.6 };
       store();

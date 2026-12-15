@@ -1,8 +1,8 @@
 /**
- * Epoche 3: die Seefahrt. Die Hafenstadt Lumenhafen (60 × 46 Kacheln): im
+ * Epoche 3: die Seefahrt. Die Hafenstadt Kap Weißwind (60 × 46 Kacheln): im
  * Osten das Meer mit Steg, Galeone und Leuchtturm, in der Mitte der Marktplatz
  * mit Kontor und Erfinderwerkstatt, im Westen ein Piratenwald. Hinter dem
- * Schlagbaum im Norden liegt die Nebelgrotte der Tiefenkrake.
+ * Schlagbaum im Norden liegt die Nebelgrotte mit Vargas Flaggschiff.
  */
 import { rng } from '../core/rng.js';
 import { BO, BU, CB, DG, EN, FL, G, LM, PALI, PLK, RO, SA, SG, TR, VOR, WA } from './tiles.js';
@@ -10,7 +10,7 @@ import { mkWorld } from './world.js';
 
 export const SEA_W = 60;
 export const SEA_H = 46;
-/** Der Schlagbaum im Pass (öffnet sich mit dem Seepatent). */
+/** Der Schlagbaum im Pass (öffnet sich, sobald Brick die Ordenskarte gelesen hat). */
 export const SEA_GATE = [
   [29, 16],
   [30, 16],
@@ -20,6 +20,12 @@ export const SEA_GATE = [
 export const SEA_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo der Hafenmeister steht (für Aufgabe und Pfeil). */
 export const HARBOR = { x: 39.5, y: 31.6 };
+/** Die drei Teile der Ordenskarte: Leuchtturm, Schiffsfriedhof, Perlentaucher-Bucht. */
+export const MAP_PARTS = [
+  { id: 'se:m1', x: 42.5, y: 24.5, it: 'map1' },
+  { id: 'se:m2', x: 45.5, y: 27.5, it: 'map2' },
+  { id: 'se:m3', x: 46.5, y: 41.5, it: 'map3' },
+];
 /** Wo die Kapitänin steht. */
 export const CAPTAIN = { x: 46.5, y: 30.6 };
 
@@ -80,7 +86,7 @@ export function genSea() {
   // die Klippen reichen bis ins Meer (kein Weg am Strand vorbei)
   rect(40, 14, W - 1, 18, (x, y) => set(x, y, RO));
 
-  // ---------- Hafenstadt Lumenhafen ----------
+  // ---------- Hafenstadt Kap Weißwind ----------
   rect(17, 20, 44, 43, (x, y) => {
     const t = w.t[I(x, y)];
     if (t === TR || t === RO) gnd(x, y, G);
@@ -165,9 +171,46 @@ export function genSea() {
     { id: 'se:hp', x: 13.5, y: 40.5, it: 'hp' },
     { id: 'se:s', x: 7.5, y: 27.5, it: 's30' },
     { id: 'se:o', x: 43.5, y: 5.5, it: 'ore' },
+    ...MAP_PARTS.map((m) => ({ ...m })),
   ];
   w.npcs = [
-    { id: 'marena', x: CAPTAIN.x, y: CAPTAIN.y, name: 'Marena', col: '#2a4a8a', hair: '#8a3a1a' },
+    {
+      id: 'marena',
+      x: CAPTAIN.x,
+      y: CAPTAIN.y,
+      name: 'Maren',
+      col: '#2a5a7a',
+      hair: '#c08a3a',
+      until: 'sea_end',
+    },
+    {
+      id: 'jonte',
+      x: 48.5,
+      y: 29.6,
+      name: 'Jonte',
+      col: '#4a5a6a',
+      hair: '#2a1a10',
+      until: 'jonte_gone',
+    },
+    {
+      id: 'varga',
+      x: 30.5,
+      y: 8.6,
+      name: 'Varga',
+      col: '#6a6a74',
+      hair: '#d8d8d8',
+      after: 'sea_map',
+      until: 'sea_varga',
+    },
+    {
+      id: 'nerea',
+      x: 41.5,
+      y: 33.6,
+      name: 'Nerea',
+      col: '#8a6a4a',
+      hair: '#2a1c12',
+      until: 'sea_sister',
+    },
     { id: 'ottavio', x: HARBOR.x, y: HARBOR.y, name: 'Ottavio', col: '#5a3a2a', hair: '#c9c3b5' },
     { id: 'leona', x: 24.5, y: 27.2, name: 'Leona', col: '#6a4a8a', hair: '#e0b050' },
     { id: 'sabia', x: 25.5, y: 32.2, name: 'Sabia', col: '#c07a2a', hair: '#3a2210' },
@@ -175,20 +218,24 @@ export function genSea() {
     { id: 'brannelli', x: 34.5, y: 27.6, name: 'Brannelli', col: '#4a4a5a', hair: '#2a1a10' },
     { id: 'grumo', x: 43.5, y: 34.5, name: 'Grumo', col: '#e8e8f0', hair: '#7a6a5a' },
     { id: 'pimo', x: 28.5, y: 35.2, name: 'Pimo', col: '#c84a3a', hair: '#6b3d1c', kid: 1 },
-    { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
+    { id: 'brick', x: 44.5, y: 31.6, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
   const sign = (x, y, txt) => {
     set(x, y, SG);
     w.signs.push({ x, y, txt });
   };
-  sign(28, 20, 'Hafenamt|SCHLAGBAUM. Durchgang zur Nebelküste nur mit Seepatent!');
-  sign(37, 29, 'Hafenamt|ZUM HAFEN → Heute ankernd: die „Morgenstern“, Kapitänin Marena.');
+  sign(28, 20, 'Hafenamt|SCHLAGBAUM. Wegen des Grauen Meeres geschlossen. – Der Hafenmeister');
+  sign(
+    37,
+    29,
+    'Hafenamt|ZUM HAFEN → Alle Ausfahrten gesperrt. Bis auf Weiteres. Ausnahmen: keine.',
+  );
   sign(
     16,
     32,
     'Warnung|Im Wald treiben sich Piraten herum. Wertsachen bitte nicht spazieren tragen.',
   );
-  sign(32, 40, 'Stadtrat|Lumenhafen – Tor zur Welt. Die Welt ist übrigens rund, sagt Liana.');
+  sign(32, 40, 'Stadtrat|Kap Weißwind – Tor zur Welt. Die Welt ist übrigens rund, sagt Liana.');
   w.spawns = [
     ['pirate', 8, 21],
     ['pirate', 12, 35],

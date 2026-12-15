@@ -1,6 +1,7 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
 import { krohScene } from './stoneage.js';
 import { antArrive, pytheraScene } from './antiquity.js';
+import { krakenScene, seaArrive } from './seafaring.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -141,6 +142,7 @@ export function gotFlame() {
 function gotEpochFire(id, n) {
   if (id === 'mammoth' && !game.S.flags.st_kroh) return krohScene(() => gotEpochFire(id, n));
   if (id === 'labyr' && !game.S.flags.an_pyth) return pytheraScene(() => gotEpochFire(id, n));
+  if (id === 'nebel' && !game.S.flags.page_3) return krakenScene(() => gotEpochFire(id, n));
   game.S.done[id] = true;
   const loot = collectBossLoot();
   game.S.hp = game.S.max;
@@ -156,8 +158,8 @@ function gotEpochFire(id, n) {
       'Archontin Thea wartet vor dem Tempel. Das Volk will wissen, was mit dem Orakel geschehen ist.',
     ],
     nebel: [
-      'Das Feuer lodert auf und vertreibt den Nebel. Bald wird es wieder vom Leuchtturm über das Meer strahlen.',
-      'Kapitänin Marena wartet am Steg im Hafen.',
+      'Die Sturmlaterne im Bug des Flaggschiffs lodert golden auf. Draußen reißt der graue Nebel auf.',
+      'Maren wartet am Steg im Hafen.',
     ],
     mine: [
       'Das Kesselfeuer faucht und glüht! Durch die Rohre der Zeche schießt heißer Dampf.',
@@ -222,6 +224,7 @@ export function travel(id) {
     store();
     showBanner(EPOCHS[id].name);
     if (id === 'anti') setTimeout(antArrive, 1600);
+    if (id === 'sea') setTimeout(seaArrive, 1600);
   });
 }
 

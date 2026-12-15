@@ -378,6 +378,36 @@ export function drawNPC(n) {
     cx.fillRect(-3, -9, 1.6, 1.4);
     cx.fillRect(1.4, -9, 1.6, 1.4);
   }
+  if (n.id === 'varga') {
+    // Zweispitz der Admiralin, goldene Epauletten, violette Kern-Augen
+    cx.fillStyle = '#1a1a24';
+    cx.fillRect(-7, -15, 14, 3);
+    cx.fillRect(-3, -17, 6, 2);
+    cx.fillStyle = '#ffd24a';
+    cx.fillRect(-6, -3, 2.5, 1.5);
+    cx.fillRect(3.5, -3, 2.5, 1.5);
+    cx.fillStyle = '#c070ff';
+    cx.fillRect(-3, -9, 1.6, 1.4);
+    cx.fillRect(1.4, -9, 1.6, 1.4);
+  }
+  if (n.id === 'marena') {
+    // Kopftuch und Harpune
+    cx.fillStyle = '#a83a2a';
+    cx.fillRect(-5, -14, 10, 2.5);
+    cx.strokeStyle = '#8a6a4a';
+    cx.lineWidth = 1.2;
+    cx.beginPath();
+    cx.moveTo(7, 8);
+    cx.lineTo(7, -10);
+    cx.stroke();
+    cx.fillStyle = '#c8c8d0';
+    cx.fillRect(6, -13, 2, 3);
+  }
+  if (n.id === 'nerea') {
+    // Kette am Fuß
+    cx.fillStyle = '#8a8a94';
+    cx.fillRect(-4, 7, 8, 1.5);
+  }
   if (n.id === 'talia0') {
     // Rundschild am Arm
     cx.fillStyle = '#b08a3a';

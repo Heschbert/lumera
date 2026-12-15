@@ -44,7 +44,7 @@ export const ED = {
   // Seefahrt
   crab: { hp: 2, sp: 30, dmg: 1, r: 6, ai: 'slime' },
   pirate: { hp: 3, sp: 34, dmg: 1, r: 6, ai: 'archer', reg: 'sea' },
-  kraken: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Tiefenkrake Ozra' },
+  kraken: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Der Schattenkraken' },
   // Industrie
   rat: { hp: 2, sp: 40, dmg: 1, r: 6, ai: 'slime' },
   bot: { hp: 4, sp: 38, dmg: 2, r: 6, ai: 'knight' },
