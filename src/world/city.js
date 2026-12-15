@@ -162,6 +162,7 @@ export function genCity() {
     { id: 'ci:hp', x: 13.5, y: 40.5, it: 'hp' },
     { id: 'ci:s', x: 7.5, y: 27.5, it: 's30' },
     { id: 'ci:o', x: 43.5, y: 5.5, it: 'ore' },
+    { id: 'ci:shell', x: 56.5, y: 40.5, it: 'shell' }, // Miras Muschel
   ];
   w.npcs = [
     { id: 'lina', x: LINA.x, y: LINA.y, name: 'Lina', col: '#4a3a6a', hair: '#2a1a10' },

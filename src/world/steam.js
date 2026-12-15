@@ -169,6 +169,7 @@ export function genSteam() {
     { id: 'sm:hp', x: 13.5, y: 40.5, it: 'hp' },
     { id: 'sm:s', x: 7.5, y: 27.5, it: 's30' },
     { id: 'sm:o', x: 43.5, y: 5.5, it: 'ore' },
+    { id: 'sm:shell', x: 55.5, y: 42.5, it: 'shell' }, // Miras Muschel
     ...FORTY.map((m) => ({ ...m })),
   ];
   w.npcs = [

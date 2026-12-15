@@ -187,6 +187,11 @@ veränderliche Daten gehören in `game` oder `view`.
   `endings()` in `game/choices.js` (dunkel, normal, bestes; `bearers()` zählt gerettete und
   zerschlagene Schattenträger). Normales Ende: der Herzbegleiter geht in den Reaktor
   (`leaveCompanion`), ohne ihn Mira (`mira_gone`). Bei Sola: `epilogue`, dann zurück nach Lumera.
+- Miras Muschelkette: eine Truhe mit `it: 'shell'` pro Epoche (IDs `SHELLS` in `game/quests.js`,
+  `shellsFound()`). Die graue Mira (`talkMiraGrey` in `game/prologue.js`) nimmt neue Muscheln
+  (`mira_shells`), bei sieben ist die Kette fertig (`mira_chain`). Sie gibt nach der ersten Flamme auch
+  Tagebuchseite 8 (Lumera). Mit Kette erinnert sie sich im besten Ende an ihren Namen; ist sie im
+  normalen Ende in den Riss gegangen, kehrt sie zurück (`mira_back`).
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,

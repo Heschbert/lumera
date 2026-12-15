@@ -15,7 +15,8 @@ import { choose, consequence } from './choices.js';
 import { transition, travel } from './flow.js';
 import { pick } from './house.js';
 import { flamesSaved } from '../world/epochs.js';
-import { stoneArrive } from './stoneage.js';
+import { diaryPage, stoneArrive } from './stoneage.js';
+import { shellsFound } from './quests.js';
 import { burst } from '../entities/combat.js';
 
 /** Alle drei Heiligtümer erkundet? Dann bricht die Nacht herein. */
@@ -90,7 +91,7 @@ function talkAldren() {
   rest([
     'Aldren|' + hint,
     pick('aldren', [
-      'Aldren|Mira hat heute wieder Muscheln gezählt. Laut. Alle zwei.',
+      'Aldren|Mira hat heute wieder Muscheln gezählt. Laut. Es sind immer noch keine ganzen dabei.',
       'Aldren|Das Feuer da oben brennt seit vierzig Jahren. Es wird nicht ausgehen, solange ich atme.',
       'Aldren|Du hältst die Klinge schon besser. Nur nicht so, als wolltest du jemanden damit umarmen.',
       'Aldren|Wenn die Leute nach dem Amulett fragen: Es ist ein altes Familienstück. Mehr müssen sie nicht wissen.',
@@ -107,7 +108,7 @@ function talkMira() {
       ]
     : [
         pick('mira', [
-          'Mira|Ich sammle Muscheln für eine Kette. Sieben brauche ich. Zwei hab ich schon!',
+          'Mira|Ich sammle Muscheln für eine Kette. Sieben brauche ich. Aber hier am Strand gibt es nur kaputte.',
           'Mira|Wenn ich groß bin, hüte ich das Leuchtfeuer. Du darfst mir die Leiter halten.',
           'Mira|Bringst du mir was mit? Egal was. Nur keine Schnecke. Doch, eine Schnecke.',
           'Mira|Aldren sagt, ich soll nicht auf die Klippen. Ich war nur ein bisschen auf den Klippen.',
@@ -119,7 +120,9 @@ function talkMira() {
 
 /** Mira nach der Nacht: grau, stumm, mit jeder geretteten Flamme ein Stück mehr da. */
 function talkMiraGrey() {
-  const n = flamesSaved(game.S);
+  const S = game.S,
+    f = S.flags,
+    n = flamesSaved(S);
   const L = [
     [
       '|Mira steht am Fuß des Leuchtturms und schaut aufs Meer. Sie bemerkt dich nicht.',
@@ -136,7 +139,58 @@ function talkMiraGrey() {
       '|Sie sieht dich an, und für einen Atemzug ist ihr Blick wieder ganz da.',
     ],
   ];
-  say(L[Math.min(n, L.length - 1)]);
+  const lines = [...L[Math.min(n, L.length - 1)], ...giveShells(S)];
+  // Seite 8: Mira hat sie auf den Klippen gefunden, wo der Fremde stand
+  if (n >= 1 && !f.page_8)
+    return say(lines, () =>
+      diaryPage(
+        8,
+        () =>
+          say([
+            f.mira_shells
+              ? 'Mira|Wenn du noch mehr Muscheln findest … bringst du sie mir?'
+              : 'Mira|Da waren auch Muscheln. Früher. Ich wollte sieben. Für eine Kette.',
+          ]),
+        'Mira|Das hier lag auf den Klippen. Da, wo der Mann stand. Es riecht nach nichts. Willst du es haben?',
+      ),
+    );
+  say(lines);
+}
+
+/** Was Mira zu jeder neuen Muschel sagt (Nebenaufgabe „Miras Muschelkette“). */
+const SHELL_TALK = [
+  'Mira|Eine Muschel. … Ich hatte mal eine Kette. Oder wollte eine.',
+  'Mira|Zwei. Sie klingen, wenn sie aneinanderstoßen. Das Geräusch kenne ich.',
+  'Mira|Die hier ist warm. Als hätte sie in der Sonne gelegen. Vor tausend Jahren.',
+  'Mira|Ich fädle sie auf. Meine Finger wissen noch, wie das geht. Mein Kopf nicht.',
+  'Mira|Die riecht nach Rauch und Öl. Wo warst du nur?',
+  'Mira|Noch eine. Dann ist die Kette voll. Dann … dann weiß ich es wieder. Glaube ich.',
+];
+
+/** Lio gibt Mira alle Muscheln, die er seit dem letzten Besuch gefunden hat. */
+function giveShells(S) {
+  const f = S.flags,
+    have = shellsFound(S),
+    had = f.mira_shells || 0;
+  if (have <= had) return [];
+  f.mira_shells = have;
+  const out = [
+    have - had > 1
+      ? `|Du gibst Mira ${have - had} Muscheln. Sie fädelt sie auf eine Schnur.`
+      : '|Du gibst Mira eine Muschel. Sie fädelt sie auf eine Schnur.',
+  ];
+  if (have < 7) out.push(SHELL_TALK[have - 1], `|Muscheln an Miras Kette: ${have}/7`);
+  else {
+    f.mira_chain = 1;
+    sfx.secret();
+    out.push(
+      'Mira|Sieben.',
+      '|Mira knotet die Kette zu und legt sie sich um den Hals. Für einen Atemzug ist ein Hauch Farbe in ihrem Gesicht.',
+      'Mira|Da ist ein Name. Ganz vorne in meinem Kopf. Ich komme nur nicht dran. Noch nicht.',
+    );
+  }
+  store();
+  return out;
 }
 
 /** Die Nacht der Leere: Zwischensequenz mit einer Entscheidung, danach in die Steinzeit. */

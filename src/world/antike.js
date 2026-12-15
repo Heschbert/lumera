@@ -188,6 +188,7 @@ export function genAnti() {
     { id: 'an:hp', x: 48.5, y: 40.5, it: 'hp' },
     { id: 'an:s', x: 7.5, y: 28.5, it: 's30' },
     { id: 'an:o', x: 53.5, y: 5.5, it: 'ore' },
+    { id: 'an:shell', x: 3.5, y: 21.5, it: 'shell' }, // Miras Muschel
   ];
   rect(52, 4, 54, 6, (x, y) => gnd(x, y, G));
   w.npcs = [

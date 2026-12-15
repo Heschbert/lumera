@@ -15,6 +15,9 @@ export const flints = (S) => FLINTS.filter((f) => S.opened[f.id]).length;
 export const fortyFound = (S) => FORTY.filter((m) => S.opened[m.id]).length;
 /** Hinweise auf Eddas verschwundenen Bruder (Elektrizität). */
 export const broHints = (S) => ['el_h1', 'el_h2', 'el_h3'].filter((f) => S.flags[f]).length;
+/** Miras sieben Muscheln, eine pro Epoche (Truhen-IDs). */
+export const SHELLS = ['st', 'an', 'se', 'sm', 'el', 'ci', 'sp'].map((p) => p + ':shell');
+export const shellsFound = (S) => SHELLS.filter((id) => S.opened[id]).length;
 /** Gefundene Teile der Ordenskarte (Seefahrt). */
 export const mapParts = (S) => MAP_PARTS.filter((m) => S.opened[m.id]).length;
 
@@ -557,6 +560,23 @@ export const QUESTS = [
         short: 'Zurück zu Sola',
         at: [SOLA.x, SOLA.y],
         done: (S) => S.flags.space_end,
+      },
+    ],
+  },
+  {
+    id: 'shells',
+    title: 'Miras Muschelkette',
+    start: (S) => shellsFound(S) > 0 || !!S.flags.page_8,
+    steps: [
+      {
+        text: 'Mira wollte sich eine Kette aus sieben Muscheln fädeln. In jeder Zeit liegt eine, meist in einem stillen, abgelegenen Winkel. Bring sie Mira an den Leuchtturm.',
+        short: (S) => `Muscheln ${shellsFound(S)}/7`,
+        done: (S) => shellsFound(S) >= 7,
+      },
+      {
+        text: 'Bring Mira die letzte Muschel an den Leuchtturm in Lumera.',
+        short: 'Kette zu Mira bringen',
+        done: (S) => S.flags.mira_chain,
       },
     ],
   },

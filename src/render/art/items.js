@@ -203,6 +203,16 @@ const EXTRA = {
     '..lllllll.',
     '..........',
   ],
+  icon_shell: [
+    '....nn....',
+    '..ntltln..',
+    '.ntltltln.',
+    'ntltltltln',
+    'ntltltltln',
+    '.nltltltn.',
+    '..nnnnnn..',
+    '...NNNN...',
+  ],
   icon_tinder: [
     '..........',
     '...Y..y...',

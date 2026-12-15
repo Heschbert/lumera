@@ -155,6 +155,7 @@ export function genSpace() {
     { id: 'sp:hp', x: 13.5, y: 40.5, it: 'hp' },
     { id: 'sp:s', x: 7.5, y: 27.5, it: 's30' },
     { id: 'sp:o', x: 43.5, y: 5.5, it: 'ore' },
+    { id: 'sp:shell', x: 56.5, y: 42.5, it: 'shell' }, // Miras Muschel
   ];
   w.npcs = [
     { id: 'sola', x: SOLA.x, y: SOLA.y, name: 'Sola', col: '#e8ecf4', hair: '#1a1010' },

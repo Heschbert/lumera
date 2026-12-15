@@ -22,7 +22,7 @@ export const TONES = {
 
 export const MAX_LOG = 200;
 
-/** Seiten aus Elias Morrs Tagebuch, eine pro Epoche (Flagge `page_N`). */
+/** Seiten aus Elias Morrs Tagebuch, eine pro Welt (Flagge `page_N`); Seite 8 liegt in Lumera. */
 export const PAGES = [
   'Tag 1. Nova hat heute zum ersten Mal den Reaktor gesehen. Sie sagt, er sieht aus wie ein gefangener Stern. Ich habe ihr nicht gesagt, wie recht sie hat. – E. M.',
   'Tag 40. Nova schläft nicht mehr in ihrem Zimmer. Sie liegt unter dem Kontrollpult und sagt, sie will hören, wenn der Stern aufwacht. Ich lasse sie. – E. M.',
@@ -31,6 +31,7 @@ export const PAGES = [
   'Tag 151. Nova hat heute meinen Namen vergessen. Nur für eine Minute. Sie hat mich angesehen wie einen Fremden. Dann hat sie gelacht und gesagt, es war ein Witz. Es war keiner. – E. M.',
   'Tag 160. Ein Mann mit Sonnenbrille stand heute vor dem Labor. Er hat gesagt: „Sie werden es tun, Elias. Und ein Junge wird es wieder geradebiegen.“ Dann war er weg. Niemand sonst hat ihn gesehen. – E. M.',
   'Tag 199. Morgen ist der Start. Nova hat mir ein Bild gemalt: der Reaktor als Sonne, und wir zwei davor. Ich habe es über das Pult gehängt. Was soll schon schiefgehen. – E. M.',
+  'Ohne Datum. In der Leere gibt es keine Tage. Heute stand ich auf Klippen über einem Dorf mit einem Leuchtturm. Ein Mädchen hat Muscheln gesammelt, so wie Nova früher Sterne. Ich habe ihr das Licht genommen. Ich weiß nicht mehr, warum. – E.',
 ];
 const CAP = 99;
 

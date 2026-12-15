@@ -174,6 +174,7 @@ export function genElec() {
     { id: 'el:hp', x: 13.5, y: 40.5, it: 'hp' },
     { id: 'el:s', x: 7.5, y: 27.5, it: 's30' },
     { id: 'el:o', x: 43.5, y: 5.5, it: 'ore' },
+    { id: 'el:shell', x: 56.5, y: 42.5, it: 'shell' }, // Miras Muschel
   ];
   w.npcs = [
     {

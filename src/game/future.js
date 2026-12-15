@@ -433,6 +433,12 @@ function endNormal(done) {
         : [
             '|Ein graues Mädchen steht plötzlich neben dir. Staub rieselt von ihren Haaren. Mira. Sie ist dir gefolgt, durch alle Zeiten.',
             'Mira|Ich weiß nicht mehr, wie ich heiße. Aber ich weiß, dass du mein Bruder bist. Das reicht.',
+            ...(f.mira_chain
+              ? [
+                  '|Sie fasst an die Muschelkette an ihrem Hals.',
+                  'Mira|Ich hab meine Kette. Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.',
+                ]
+              : []),
             '|Bevor du sie festhalten kannst, geht sie in den Riss.',
           ]),
       '|Als du sie wieder öffnest, ist der Riss geschlossen. Morrhan liegt still am Boden. Das gesprungene Medaillon in seiner Hand.',
@@ -470,6 +476,9 @@ function epilogue() {
   sfx.secret();
   game.flash = 0.6;
   store();
+  // Miras sieben Muscheln: Wer in den Riss ging, findet an der Kette entlang zurück
+  if (f.mira_gone && f.mira_chain) f.mira_back = 1;
+  store();
   const b = bearers(S);
   const lines = [
     f.end_dark
@@ -481,7 +490,9 @@ function epilogue() {
   if (f.end_best)
     lines.push(
       '|Lumera ist bunt. Kein grauer Fleck mehr, nirgends. Der Leuchtturm brennt, als hätte er nie aufgehört.',
-      '|Mira sitzt am Strand und fädelt Muscheln auf eine Kette. Sie dreht sich um und ruft deinen Namen. Und dann ihren eigenen, nur um ihn zu hören.',
+      f.mira_chain
+        ? '|Mira sitzt am Strand, die Muschelkette um den Hals. Sie dreht sich um und ruft deinen Namen. Und dann ihren eigenen, nur um ihn zu hören.'
+        : '|Mira sitzt am Strand. Die Farbe ist zurück in ihrem Gesicht. Sie lächelt dich an, freundlich, wie man eine Fremde anlächelt. Ihren Namen weiß sie nicht mehr. Deinen auch nicht.',
       '|Meister Aldren fehlt. Brick fehlt. Das bleibt.',
       '|Deine Begleiter sind in ihre Zeiten zurückgekehrt. Manchmal glaubst du, Fenn bellen zu hören. Oder Kessel pfeifen.',
     );
@@ -494,9 +505,13 @@ function epilogue() {
   else
     lines.push(
       '|Lumera bekommt seine Farben langsam zurück. Straße um Straße. Ein paar graue Flecken bleiben.',
-      f.mira_gone
-        ? '|Am Strand liegt eine halbe Muschelkette. Niemand traut sich, sie wegzuräumen.'
-        : '|Mira sitzt am Strand. Sie ist grau und still, aber sie lächelt, wenn du kommst.',
+      f.mira_back
+        ? '|Eines Morgens glimmen sieben Muscheln im Zeitstrudel. Und dann stolpert Mira heraus, grau und zitternd. Sie hat den Weg an ihrer Kette entlang gefunden. Sie sagt deinen Namen. Ihren eigenen noch nicht.'
+        : f.mira_gone
+          ? '|Am Strand liegt eine halbe Muschelkette. Niemand traut sich, sie wegzuräumen.'
+          : f.mira_chain
+            ? '|Mira sitzt am Strand und dreht die Muscheln ihrer Kette zwischen den Fingern. Sie ist grau und still. Manchmal flüstert sie deinen Namen.'
+            : '|Mira sitzt am Strand. Sie ist grau und still, aber sie lächelt, wenn du kommst.',
       '|Der Zeitstrudel bleibt offen. Irgendwo darin ist ein Platz leer, der einmal neben dir war.',
     );
   lines.push(

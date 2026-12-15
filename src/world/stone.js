@@ -175,6 +175,7 @@ export function genStone() {
     ...FLINTS.map((f) => ({ ...f })),
     { id: 'st:hp', x: 52.5, y: 6.5, it: 'hp' },
     { id: 'st:s', x: 4.5, y: 21.5, it: 's30' },
+    { id: 'st:shell', x: 56.5, y: 20.5, it: 'shell' }, // Miras Muschel
   ];
   rect(51, 5, 53, 7, (x, y) => gnd(x, y, G));
   rect(3, 20, 5, 22, (x, y) => gnd(x, y, DG));

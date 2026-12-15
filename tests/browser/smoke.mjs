@@ -877,6 +877,40 @@ try {
     expect(r.done === 1 && r.f.sp_final && r.f.end_normal, 'Ende fehlt');
   });
 
+  await step('Miras Muscheln und Tagebuchseite 8', async () => {
+    const drain = async (n = 80) => {
+      for (let i = 0; i < n; i++) {
+        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(100);
+      }
+    };
+    await page.evaluate(() => {
+      for (const k of ['st', 'an', 'se', 'sm', 'el', 'ci', 'sp'])
+        delete window.__dbg.S.opened[k + ':shell'];
+      Object.assign(window.__dbg.S.flags, {
+        mira_shells: 0,
+        mira_chain: 0,
+        page_8: 0,
+        mira_gone: 0,
+      });
+      window.__dbg.travel('over');
+    });
+    await page.waitForTimeout(2500);
+    await drain();
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      for (const k of ['st', 'an', 'se', 'sm', 'el', 'ci', 'sp']) d.S.opened[k + ':shell'] = 1;
+      const m = await import('/src/game/npcs.js');
+      m.talk(d.world.npcs.find((n) => n.id === 'mirag'));
+    });
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    const f = await page.evaluate(() => window.__dbg.S.flags);
+    expect(f.mira_shells === 7 && f.mira_chain && f.page_8, 'Muschelkette oder Seite 8 fehlt');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

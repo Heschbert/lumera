@@ -5,7 +5,7 @@ import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
 import { addLife } from './progress.js';
-import { flints, fortyFound, mapParts } from './quests.js';
+import { flints, fortyFound, mapParts, shellsFound } from './quests.js';
 
 const ITEM = {
   key: ['Kleiner Schlüssel', 'Öffnet eine verschlossene Tür in diesem Heiligtum.'],
@@ -70,6 +70,10 @@ const ITEM = {
     'Liste der Vierzig (Gewerkschaft)',
     'Die Mitgliederliste der Gewerkschaft. Vierzig Namen sind schwarz umrandet.',
   ],
+  shell: [
+    'Muschel',
+    'Klein, gerippt, mit einem Schimmer wie Perlmutt. Wie kommt eine Muschel hierher? Mira wollte sieben für ihre Kette.',
+  ],
   wood: ['Trockenholz', 'Das einzige trockene Holz weit und breit. Es knackt, wenn man es biegt.'],
   s100: ['100 Funken', 'Eine Schatztruhe voller Funken!'],
   s20: ['20 Funken', 'Funken sind die Währung von Lumera.'],
@@ -110,6 +114,7 @@ export function giveItem(it, done) {
   if (it === 'lens') extra = [`|Linsen: ${game.S.lenses}/4`];
   if (['flint', 'tinder', 'wood'].includes(it)) extra = [`|Für das Urfeuer: ${flints(game.S)}/3`];
   if (/^list\d$/.test(it)) extra = [`|Blätter der Liste: ${fortyFound(game.S)}/3`];
+  if (it === 'shell') extra = [`|Muscheln für Miras Kette: ${shellsFound(game.S)}/7`];
   if (/^map\d$/.test(it)) extra = [`|Teile der Ordenskarte: ${mapParts(game.S)}/3`];
   game.P.hold = { it, t: 1.4 };
   say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);

@@ -11,6 +11,7 @@ import { ENGINEER, LOCO, STEAM_GATE, genSteam } from '../../src/world/steam.js';
 import { GREENHOUSE, PILOT, SOLA, SPACE_GATE, genSpace } from '../../src/world/space.js';
 import { FLINTS, STONE_GATE, genStone } from '../../src/world/stone.js';
 import { BO, BU, EN, PALI, SOLID, VOR, WA } from '../../src/world/tiles.js';
+import { SHELLS } from '../../src/game/quests.js';
 
 const passable = (t, can) =>
   t === BU ? can.sword : t === BO ? can.bombs : t === WA ? can.fins : !SOLID.has(t);
@@ -348,4 +349,16 @@ test('Zukunft: Station, Gewächshaus und Besatzung erreichbar, Reaktor erst nach
   const S2 = newSave();
   S2.flags.city_end = 1;
   assert.ok(epochOpen('space', S2) && !epochOpen('space', newSave()));
+});
+
+test('Miras Muscheln: eine pro Epoche, ohne Werkzeuge vom Zeitstrudel aus erreichbar', () => {
+  const worlds = [genStone(), genAnti(), genSea(), genSteam(), genElec(), genCity(), genSpace()];
+  for (const id of SHELLS) {
+    const hits = worlds.flatMap((w) => w.chests.filter((c) => c.id === id).map((c) => [w, c]));
+    assert.equal(hits.length, 1, id);
+    const [w, c] = hits[0];
+    assert.equal(c.it, 'shell');
+    assert.ok(!SOLID.has(w.t[at(w, c)]), id + ' liegt in einer Wand');
+    assert.ok(near(reachable(w, w.start, { sword: true }), w, c), id + ' nicht erreichbar');
+  }
 });

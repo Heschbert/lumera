@@ -171,6 +171,7 @@ export function genSea() {
     { id: 'se:hp', x: 13.5, y: 40.5, it: 'hp' },
     { id: 'se:s', x: 7.5, y: 27.5, it: 's30' },
     { id: 'se:o', x: 43.5, y: 5.5, it: 'ore' },
+    { id: 'se:shell', x: 7.5, y: 34.5, it: 'shell' }, // Miras Muschel
     ...MAP_PARTS.map((m) => ({ ...m })),
   ];
   w.npcs = [

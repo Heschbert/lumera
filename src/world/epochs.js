@@ -54,6 +54,8 @@ export function npcShown(n, S) {
   if (n.hidden || (n.comp && S.comp.have[n.comp])) return false;
   // Brick ist im Fernsehturm gestorben und fehlt danach in allen Welten
   if (n.id === 'brick' && S.flags.brick_dead) return false;
+  // Mira ist im normalen Ende in den Riss gegangen; mit ihrer Kette findet sie zurück
+  if (n.id === 'mirag' && S.flags.mira_gone && !S.flags.mira_back) return false;
   if (n.after && !S.flags[n.after]) return false;
   return !(n.until && S.flags[n.until]);
 }
