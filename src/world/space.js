@@ -2,7 +2,8 @@
  * Epoche 7: die Zukunft. Die Mondstation Lumen (60 × 46 Kacheln): in der
  * Mitte das Atrium mit Hologramm, im Norden Sternwarte und Kommandozentrale,
  * im Osten Landeplatz und Rakete, im Westen die Gewächshaus-Kuppel.
- * Hinter der Luftschleuse im Norden liegt der Sternenreaktor mit Umbra.
+ * Hinter der Luftschleuse im Norden liegt der Sternenreaktor mit Umbra und
+ * Morrhan. Kapitel 7 spielt am Tag vor dem Unfall: Nova und Elias leben.
  */
 import { rng } from '../core/rng.js';
 import { BO, BU, DG, EN, LM, MN, MT, PALI, RO, SG, TR, VOR } from './tiles.js';
@@ -24,6 +25,10 @@ export const SOLA = { x: 33.5, y: 28.8 };
 export const PILOT = { x: 42.5, y: 28.6 };
 /** Mitte des Landeplatzes (dort steht der Lander nach der Landung). */
 export const PAD = { x: 42, y: 31 };
+/** Wo Lio im Gewächshaus landet. */
+export const GREENHOUSE = { x: 12.5, y: 33.5 };
+/** Elias Morr im Atrium, neben Nova. */
+export const ELIAS = { x: 26.5, y: 35.4 };
 
 export function genSpace() {
   const W = SPACE_W,
@@ -159,20 +164,25 @@ export function genSpace() {
     { id: 'zed', x: 25.5, y: 32.6, name: 'Zed', col: '#4a6a8a', hair: '#3a2210' },
     { id: 'flora', x: 17.5, y: 34.6, name: 'Flora', col: '#3a8a4a', hair: '#c8642a' },
     { id: 'nova', x: 28.5, y: 35.2, name: 'Nova', col: '#8a4ac8', hair: '#e0b050', kid: 1 },
+    { id: 'elias', x: ELIAS.x, y: ELIAS.y, name: 'Elias', col: '#e8ecf4', hair: '#6a5a4a' },
     { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
   const sign = (x, y, txt) => {
     set(x, y, SG);
     w.signs.push({ x, y, txt });
   };
-  sign(28, 20, 'Luftschleuse R-1|Zum Sternenreaktor. Öffnet nur mit voller Energie.');
+  sign(28, 20, 'Luftschleuse R-1|Zum Sternenreaktor. Öffnung nur auf Befehl der Kommandantin.');
   sign(38, 29, 'Landeplatz|Bitte Abstand halten. Landungen können ruckelig sein.');
   sign(
     16,
     32,
     'Gewächshaus-Kuppel|Hier wachsen Äpfel auf dem Mond. Bitte nicht die Kuppel anstechen.',
   );
-  sign(32, 40, 'Mondstation Lumen|Willkommen im Jahr 2185! Bitte Helm bereithalten.');
+  sign(
+    32,
+    40,
+    'Mondstation Lumen|Willkommen! Morgen: feierlicher Start des Sternenreaktors. Alle sind eingeladen.',
+  );
   w.spawns = [
     ['slime', 8, 21],
     ['slime', 12, 35],

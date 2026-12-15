@@ -9,7 +9,7 @@
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
-import { choose, consequence, price } from './choices.js';
+import { bearers, choose, consequence, price } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
@@ -73,8 +73,7 @@ export function talkElec(n) {
 }
 
 /** Wie viele Schattenkerne hat Lio bisher zerschlagen? */
-export const coresBroken = (S = game.S) =>
-  ['kroh_dead', 'pyth_dead', 'varga_dead', 'stahl_dead'].filter((f) => S.flags[f]).length;
+export const coresBroken = (S = game.S) => bearers(S).broken;
 
 /** Ankunft: die große Eröffnungsfeier. Die ganze Stadt leuchtet zum ersten Mal. */
 export function elecArrive() {

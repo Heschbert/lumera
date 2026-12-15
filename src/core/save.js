@@ -301,6 +301,10 @@ export function sanitizeSave(input) {
   if (out.flags.city_code || out.done.tv)
     out.flags.ci_arr = out.flags.ci_museum = out.flags.ci_brick = 1;
   if (out.done.tv) out.flags.ci_sven = 1;
+  // Kapitel 7 neu: gelandeter Lander oder Reaktor überspringen Ankunft und Beweise
+  if (out.flags.space_land || out.done.reactor)
+    out.flags.sp_arr = out.flags.sp_elias = out.flags.sp_robbi = out.flags.sp_sola = 1;
+  if (out.done.reactor) out.flags.sp_final = out.flags.end_normal = 1;
   out.visited = cleanMap(s.visited, flagValue);
   out.keys = cleanMap(s.keys, smallInt);
 

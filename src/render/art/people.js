@@ -96,6 +96,7 @@ export const NPC_BODY = {
   aldren: 'npc_elder',
   theo: 'npc_elder',
   kurator: 'npc_elder',
+  elias: 'npc_plain',
   mira: 'npc_long',
   talia0: 'npc_long',
   marena: 'npc_long',

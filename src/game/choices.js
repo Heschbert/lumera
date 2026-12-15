@@ -30,8 +30,47 @@ export const PAGES = [
   'Tag 140. Nova fragt, warum ich nachts nicht schlafe. Ich sage, der Stern singt. Sie sagt, sie hört ihn auch. Das macht mir Angst. – E. M.',
   'Tag 151. Nova hat heute meinen Namen vergessen. Nur für eine Minute. Sie hat mich angesehen wie einen Fremden. Dann hat sie gelacht und gesagt, es war ein Witz. Es war keiner. – E. M.',
   'Tag 160. Ein Mann mit Sonnenbrille stand heute vor dem Labor. Er hat gesagt: „Sie werden es tun, Elias. Und ein Junge wird es wieder geradebiegen.“ Dann war er weg. Niemand sonst hat ihn gesehen. – E. M.',
+  'Tag 199. Morgen ist der Start. Nova hat mir ein Bild gemalt: der Reaktor als Sonne, und wir zwei davor. Ich habe es über das Pult gehängt. Was soll schon schiefgehen. – E. M.',
 ];
 const CAP = 99;
+
+/** Die sechs Schattenträger vor Morrhan: gerettet (`saved`) oder zerschlagen (`dead`). */
+const BEARERS = [
+  ['kroh_saved', 'kroh_dead'],
+  ['pyth_saved', 'pyth_dead'],
+  ['varga_alive', 'varga_dead'],
+  ['stahl_freed', 'stahl_dead'],
+  ['edda_saved', 'edda_dead'],
+  ['sven_saved', 'sven_dead'],
+];
+
+/** Wie viele Schattenträger hat Lio gerettet, wie viele Kerne zerschlagen? */
+export function bearers(S = game.S) {
+  const f = S.flags;
+  return {
+    saved: BEARERS.filter(([s]) => f[s]).length,
+    broken: BEARERS.filter(([, d]) => f[d]).length,
+  };
+}
+
+/** Hat Lio alle Seiten aus Elias' Tagebuch? */
+export const allPages = (S = game.S) => PAGES.every((_, i) => S.flags['page_' + (i + 1)]);
+
+/**
+ * Welche Enden stehen offen? (Story-Bibel, „Die drei Enden“)
+ * dunkel: fünf oder mehr Kerne zerschlagen und den Schatten vernichtet;
+ * bestes: ganze Prophezeiung, alle Tagebuchseiten, Schatten nicht vernichtet, fünf gerettet;
+ * normal: immer.
+ */
+export function endings(S = game.S) {
+  const f = S.flags,
+    b = bearers(S);
+  return {
+    dark: !f.no_dark_end && !!f.shade_dead && b.broken >= 5,
+    best: !!f.an_proph && allPages(S) && !f.shade_dead && b.saved >= 5,
+    normal: true,
+  };
+}
 
 export const newStory = () => ({ light: 0, shadow: 0, ch: {}, mem: {}, log: [] });
 

@@ -205,3 +205,29 @@ test('Kapitel 6: Brick fehlt nach seinem Tod überall, alte Spielstände übersp
   const { sanitizeItem } = await import('../../src/game/loot.js');
   assert.deepEqual(sanitizeItem(glasses), glasses, 'Sonnenbrille ohne Werte bleibt erhalten');
 });
+
+test('Kapitel 7: Enden hängen an Lios Entscheidungen', async () => {
+  const S = fresh();
+  const { endings, bearers, PAGES } = await import('../../src/game/choices.js');
+  assert.deepEqual(endings(S), { dark: false, best: false, normal: true });
+  for (const f of [
+    'kroh_saved',
+    'pyth_saved',
+    'varga_alive',
+    'stahl_freed',
+    'edda_saved',
+    'an_proph',
+  ])
+    S.flags[f] = 1;
+  PAGES.forEach((_, i) => (S.flags['page_' + (i + 1)] = 1));
+  assert.equal(bearers(S).saved, 5);
+  assert.ok(endings(S).best, 'bestes Ende offen');
+  S.flags.shade_dead = 1;
+  assert.ok(!endings(S).best, 'vernichteter Schatten verhindert das beste Ende');
+  const D = fresh();
+  for (const f of ['kroh_dead', 'pyth_dead', 'varga_dead', 'stahl_dead', 'edda_dead', 'shade_dead'])
+    D.flags[f] = 1;
+  assert.ok(endings(D).dark, 'dunkles Ende offen');
+  D.flags.no_dark_end = 1;
+  assert.ok(!endings(D).dark, 'Umarmung schließt das dunkle Ende aus');
+});

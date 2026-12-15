@@ -822,6 +822,61 @@ try {
     expect(r.f.city_end, 'Ende der Moderne fehlt');
   });
 
+  await step('Kapitel 7: Elias, Robbi, Sola, Morrhan und ein Ende', async () => {
+    const drain = async (n = 80) => {
+      for (let i = 0; i < n; i++) {
+        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(100);
+      }
+    };
+    const talk = (id) =>
+      page.evaluate(async (id) => {
+        const m = await import('/src/game/npcs.js');
+        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
+      }, id);
+    await page.evaluate(() => window.__dbg.travel('space'));
+    await page.waitForTimeout(3600);
+    await drain();
+    await page.waitForTimeout(300);
+    await drain();
+    for (const id of ['elias', 'nova', 'robbi', 'sola']) {
+      await talk(id);
+      await drain();
+      await page.waitForTimeout(200);
+      await drain();
+    }
+    const mid = await page.evaluate(() => window.__dbg.S.flags);
+    expect(mid.sp_elias && mid.page_7 && mid.sp_robbi && mid.sp_sola, 'Vorgeschichte fehlt');
+    await page.evaluate(() => window.__dbg.enterDun('reactor'));
+    await page.waitForTimeout(900);
+    await page.evaluate(async () => {
+      window.__dbg.game.ents = [];
+      window.__dbg.game.boss = null;
+      (await import('/src/game/future.js')).morrhanFight(() => (window.__morDone = 1));
+    });
+    await drain();
+    await page.click('#dlg .ch button.tone-hart');
+    await page.waitForTimeout(200);
+    await drain();
+    for (let k = 0; k < 2; k++) {
+      await page.evaluate(() => {
+        const m = window.__dbg.game.mor;
+        if (m) {
+          m.e.hp = 0;
+          m.e.dead = 0.3;
+        }
+      });
+      await page.waitForTimeout(400);
+      await drain();
+    }
+    await page.click('#dlg .ch button.tone-ehrlich');
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({ done: window.__morDone, f: window.__dbg.S.flags }));
+    expect(r.done === 1 && r.f.sp_final && r.f.end_normal, 'Ende fehlt');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

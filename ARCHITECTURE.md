@@ -178,6 +178,15 @@ veränderliche Daten gehören in `game` oder `view`.
   allen Welten (`npcShown`), die BEIZ steht offen (`beizIn`), und Lio bekommt Bricks Splitter und
   „Bricks Sonnenbrille“ (Kopfteil ohne Werte, in `render/hero.js` sichtbar, Figuren reagieren
   darauf). Nebenaufgabe „Bricks Club“: Bodo in der BEIZ (`brick_club`).
+- Kapitel 7 „Die Sternenflamme“ (Finale) in `game/future.js` (Mondstation, am Tag vor dem Unfall):
+  `spaceArrive` (Landung im Gewächshaus `GREENHOUSE`, Sola), Elias Morr (`sp_elias`), Nova gibt
+  Tagebuchseite 7, Robbi kommt mit (`sp_robbi`, mit Glitchs Persönlichkeit bei `sven_saved`),
+  `convinceSola` mit den Tagebuchseiten öffnet die Schleuse (`sp_sola`; die Mondlandung ist jetzt
+  Nebenaufgabe). Im Reaktor nach Umbra: `morrhanFight` und `morrhanTick` (Gegnertyp `morrhan`, zwei
+  Phasen, mit `morrhan_weak` eine). Danach `endingChoice`: welche Enden offen sind, sagt
+  `endings()` in `game/choices.js` (dunkel, normal, bestes; `bearers()` zählt gerettete und
+  zerschlagene Schattenträger). Normales Ende: der Herzbegleiter geht in den Reaktor
+  (`leaveCompanion`), ohne ihn Mira (`mira_gone`). Bei Sola: `epilogue`, dann zurück nach Lumera.
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,

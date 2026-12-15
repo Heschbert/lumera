@@ -5,6 +5,7 @@ import { krakenScene, seaArrive } from './seafaring.js';
 import { stahlScene, steamArrive } from './industry.js';
 import { eddaScene, elecArrive } from './twenties.js';
 import { cityArrive, svenScene } from './modern.js';
+import { morrhanFight, spaceArrive } from './future.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -149,6 +150,7 @@ function gotEpochFire(id, n) {
   if (id === 'mine' && !game.S.flags.steam_stahl) return stahlScene(() => gotEpochFire(id, n));
   if (id === 'plant' && !game.S.flags.el_edda) return eddaScene(() => gotEpochFire(id, n));
   if (id === 'tv' && !game.S.flags.ci_sven) return svenScene(() => gotEpochFire(id, n));
+  if (id === 'reactor' && !game.S.flags.sp_final) return morrhanFight(() => gotEpochFire(id, n));
   game.S.done[id] = true;
   const loot = collectBossLoot();
   game.S.hp = game.S.max;
@@ -180,7 +182,7 @@ function gotEpochFire(id, n) {
       'Lina wartet an der Hauptstraße in Lumen City.',
     ],
     reactor: [
-      'Die Sternenflamme strahlt so hell wie tausend Sonnen – und doch tut sie den Augen nicht weh.',
+      'Die Sternenflamme brennt ruhig im Reaktor. Der Countdown ist verstummt.',
       'Kommandantin Sola wartet im Atrium der Mondstation.',
     ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
@@ -234,6 +236,7 @@ export function travel(id) {
     if (id === 'steam') setTimeout(steamArrive, 1600);
     if (id === 'elec') setTimeout(elecArrive, 1600);
     if (id === 'city') setTimeout(cityArrive, 1600);
+    if (id === 'space') setTimeout(spaceArrive, 1600);
   });
 }
 

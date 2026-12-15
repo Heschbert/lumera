@@ -565,7 +565,27 @@ const SHADE_LOOK = {
   f: '#0a0a10',
 };
 
-function drawShade(e, faceDir, flash) {
+/** Morrhan: grauer Bart, schwarzer Mantel, violette Augen. */
+const MORRHAN_LOOK = {
+  h: '#8a8a94',
+  H: '#b8b8c0',
+  k: '#5a5a64',
+  s: '#c8b8a8',
+  S: '#a08a7a',
+  e: '#b04aff',
+  w: '#e8c0ff',
+  o: '#3a1a4a',
+  O: '#22102c',
+  t: '#1a1420',
+  T: '#0e0a12',
+  u: '#3a2a4a',
+  b: '#5a2a6a',
+  y: '#b04aff',
+  p: '#141018',
+  f: '#0a0a10',
+};
+
+function drawShade(e, faceDir, flash, look = SHADE_LOOK, key = 'shade') {
   const moving = e.st !== 'wind';
   cx.save();
   cx.globalCompositeOperation = 'lighter';
@@ -576,7 +596,7 @@ function drawShade(e, faceDir, flash) {
   cx.restore();
   if (e.st === 'wind') cx.translate(Math.round(Math.sin(e.anim * 60)), 0);
   const spr = facingSprite('hero', faceDir, moving ? Math.floor(e.anim * 7) : null);
-  drawSprite(spr.name, 0, 8, { flip: spr.flip, flash, swap: SHADE_LOOK, swapKey: 'shade' });
+  drawSprite(spr.name, 0, 8, { flip: spr.flip, flash, swap: look, swapKey: key });
   if (Math.random() < 0.3)
     game.parts.push({
       x: e.x + (Math.random() - 0.5) * 10,
@@ -751,6 +771,10 @@ export function drawEnemy(e) {
       break;
     }
     case 'warden': {
+      if (e.t === 'morrhan') {
+        drawShade(e, faceDir, flash, MORRHAN_LOOK, 'morrhan');
+        break;
+      }
       if (e.t === 'taurox') {
         // Stierkoloss: stampft, schaut zum Helden, zittert vor dem Ansturm
         const left = Math.cos(e.st === 'lunge' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) < 0;

@@ -60,6 +60,7 @@ import { visKey } from '../world/epochs.js';
 import { gotLens } from './story.js';
 import { arenaTick } from './antiquity.js';
 import { shadeTick } from './twenties.js';
+import { morrhanTick } from './future.js';
 import { talkVarga } from './seafaring.js';
 
 /** Geworfener Stein zerbricht in Splitter. */
@@ -497,6 +498,7 @@ export function update(dt) {
   roomTick();
   arenaTick();
   shadeTick();
+  morrhanTick();
   // shots
   for (const s of game.shots) {
     if (s.warn > 0) {

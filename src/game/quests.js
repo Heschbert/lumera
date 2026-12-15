@@ -4,7 +4,7 @@ import { CAPTAIN } from '../world/sea.js';
 import { ENGINEER, LOCO } from '../world/steam.js';
 import { NORA, RADIO, SUBSTATION, THEO } from '../world/elec.js';
 import { BRICK, LINA, MUSEUM, TERMINAL } from '../world/city.js';
-import { PILOT, SOLA } from '../world/space.js';
+import { ELIAS, PILOT, SOLA } from '../world/space.js';
 import { FLINTS } from '../world/stone.js';
 import { MAP_PARTS } from '../world/sea.js';
 import { FORTY } from '../world/steam.js';
@@ -517,7 +517,7 @@ export const QUESTS = [
   },
   {
     id: 'space',
-    title: 'Die Sternenflamme (Zukunft)',
+    title: 'Die Sternenflamme (Zukunft, Finale)',
     ep: 'space',
     prev: 'city',
     start: (S) => S.flags.city_end,
@@ -529,28 +529,47 @@ export const QUESTS = [
         done: (S) => S.flags.ep_space,
       },
       {
-        text: 'Sprich mit Kommandantin Sola im Atrium der Mondstation.',
-        short: 'Zu Kommandantin Sola',
+        text: 'Sprich mit Dr. Elias Morr im Atrium, neben seiner Tochter Nova.',
+        short: 'Zu Elias und Nova',
+        at: [ELIAS.x, ELIAS.y],
+        done: (S) => S.flags.sp_elias,
+      },
+      {
+        text: 'Robbi, der Serviceroboter, hat etwas aufgezeichnet. Sprich mit ihm.',
+        short: 'Zu Robbi',
+        at: [27.5, 28.6],
+        done: (S) => S.flags.sp_robbi,
+      },
+      {
+        text: 'Zeig Kommandantin Sola die Seiten aus dem Tagebuch von Elias.',
+        short: 'Sola überzeugen',
         at: [SOLA.x, SOLA.y],
-        done: (S) => S.flags.space_met,
+        done: (S) => S.flags.sp_sola,
       },
       {
-        text: 'Lande den Versorgungslander am Landeplatz – Pilot Juri gibt dir die Fernsteuerung.',
-        short: 'Lander sanft landen',
-        at: [PILOT.x, PILOT.y],
-        done: (S) => S.flags.space_land,
-      },
-      {
-        text: 'Besiege den Schattenstern im Sternenreaktor (Norden, hinter der Luftschleuse).',
-        short: 'Schattenstern im Reaktor',
+        text: 'Halte Morrhan im Sternenreaktor auf (Norden, hinter der Luftschleuse).',
+        short: 'Morrhan im Reaktor',
         at: 'reactor',
         done: (S) => S.done.reactor,
       },
       {
-        text: 'Bring die Sternenflamme zu Sola.',
+        text: 'Kehr zu Sola zurück.',
         short: 'Zurück zu Sola',
         at: [SOLA.x, SOLA.y],
         done: (S) => S.flags.space_end,
+      },
+    ],
+  },
+  {
+    id: 'lander',
+    title: 'Mondlandung',
+    start: (S) => !!S.flags.sp_arr,
+    steps: [
+      {
+        text: 'Pilot Juri am Landeplatz braucht Hilfe: Der Autopilot des Versorgungslanders ist ausgefallen.',
+        short: 'Lander sanft landen',
+        at: [PILOT.x, PILOT.y],
+        done: (S) => S.flags.space_land,
       },
     ],
   },

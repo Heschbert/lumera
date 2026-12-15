@@ -86,5 +86,5 @@ export function applyEpochState(w, S) {
   if (w.id === 'steam' && S.flags.steam_valve) open(STEAM_GATE, CB);
   if (w.id === 'elec' && S.flags.el_shade) open(ELEC_GATE, CB);
   if (w.id === 'city' && S.flags.city_code) open(CITY_GATE, CB);
-  if (w.id === 'space' && S.flags.space_land) open(SPACE_GATE, MT);
+  if (w.id === 'space' && S.flags.sp_sola) open(SPACE_GATE, MT);
 }

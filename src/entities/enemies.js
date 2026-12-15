@@ -53,6 +53,7 @@ export const ED = {
   spark: { hp: 1, sp: 60, dmg: 1, r: 5, fly: 1, ai: 'bat' },
   dynamo: { hp: 18, sp: 34, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Der Dynamo' },
   shade: { hp: 14, sp: 48, dmg: 2, r: 7, ai: 'knight', name: 'Der dunkle Lio' },
+  morrhan: { hp: 16, sp: 40, dmg: 2, r: 9, ai: 'warden', scale: 1.3, name: 'Morrhan' },
   // Moderne
   drone: { hp: 2, sp: 62, dmg: 1, r: 5, fly: 1, ai: 'bat' },
   glitch: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Störgeist Glitch' },

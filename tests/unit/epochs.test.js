@@ -8,7 +8,7 @@ import { genOver } from '../../src/world/overworld.js';
 import { CITY_GATE, LINA, TERMINAL, genCity } from '../../src/world/city.js';
 import { ELEC_GATE, NORA, OPERATOR, SUBSTATION, THEO, genElec } from '../../src/world/elec.js';
 import { ENGINEER, LOCO, STEAM_GATE, genSteam } from '../../src/world/steam.js';
-import { PILOT, SOLA, SPACE_GATE, genSpace } from '../../src/world/space.js';
+import { GREENHOUSE, PILOT, SOLA, SPACE_GATE, genSpace } from '../../src/world/space.js';
 import { FLINTS, STONE_GATE, genStone } from '../../src/world/stone.js';
 import { BO, BU, EN, PALI, SOLID, VOR, WA } from '../../src/world/tiles.js';
 
@@ -320,15 +320,16 @@ test('Zukunft: deterministisch, Zeitstrudel, Luftschleuse und Reaktor', () => {
   for (const [x, y] of SPACE_GATE) assert.equal(a.t[y * a.w + x], PALI);
 });
 
-test('Zukunft: Station und Besatzung erreichbar, Reaktor erst nach der Landung', () => {
+test('Zukunft: Station, Gewächshaus und Besatzung erreichbar, Reaktor erst nach Solas Befehl', () => {
   const w = genSpace();
   const can = { sword: true, bombs: true };
   const r = reachable(w, w.start, can);
   for (const n of w.npcs) assert.ok(near(r, w, n), `Besatzung ${n.id}`);
   assert.ok(near(r, w, SOLA) && near(r, w, PILOT), 'Sola und Juri');
+  assert.ok(near(r, w, GREENHOUSE), 'Landeplatz im Gewächshaus');
   for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
   const reactor = w.ent[0];
-  assert.ok(!near(r, w, reactor), 'Reaktor vor der Landung zu');
+  assert.ok(!near(r, w, reactor), 'Reaktor vor Solas Befehl zu');
   const noBomb = reachable(w, w.start, { sword: true });
   assert.ok(
     !near(
@@ -339,10 +340,10 @@ test('Zukunft: Station und Besatzung erreichbar, Reaktor erst nach der Landung',
     'Felsnische braucht Bomben',
   );
   const S = newSave();
-  S.flags.space_land = 1;
+  S.flags.sp_sola = 1;
   applyEpochState(w, S);
   const r2 = reachable(w, w.start, can);
-  assert.ok(near(r2, w, reactor), 'Reaktor nach der Landung erreichbar');
+  assert.ok(near(r2, w, reactor), 'Reaktor nach Solas Befehl erreichbar');
   for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
   const S2 = newSave();
   S2.flags.city_end = 1;
