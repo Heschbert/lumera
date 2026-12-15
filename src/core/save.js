@@ -7,7 +7,7 @@
  * und Wertebereich. Unbekannte Felder fallen weg.
  */
 import { game } from './state.js';
-import { maxLife } from '../game/progress.js';
+import { TALENTS, maxLife } from '../game/progress.js';
 import { BAG_SIZE, SLOTS as EQ_SLOTS, sanitizeItem } from '../game/loot.js';
 import { newComp, sanitizeComp } from '../game/companions.js';
 import { newStory, sanitizeStory } from '../game/choices.js';
@@ -16,7 +16,7 @@ export const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -65,10 +65,12 @@ export function newSave() {
     pos: null,
     // seit v2
     ore: 0, // Erz für den Schmied
-    shards: 0, // Lichtsplitter für Talente
+    shards: 0, // gefundene Lichtsplitter (je einer ein Talentpunkt)
     swordLv: 1,
     armor: 0,
-    talents: {},
+    talents: {}, // seit v7: Rang je Talent (game/progress.js)
+    skill: null, // Fähigkeit auf der Lichtkugel
+    lp: 999, // Licht (wird auf das Höchste begrenzt)
     // seit v3
     bkeys: {}, // große Schlüssel je Dungeon
     lenses: 0, // Leuchtturm-Linsen (Kapitel 2)
@@ -202,8 +204,29 @@ function migrate(s) {
     const hearts = (num(s.max, 6, 40, 6) - 6) / 2 + int(s.hpieces, 0, 3, 0) / 4;
     s = { ...s, lifeBonus: Math.round(hearts * 10), hp: undefined };
   }
+  // v6 → v7: Talentbaum. Früher kosteten Talente Lichtsplitter; jetzt gibt jeder
+  // Splitter einen Talentpunkt. Gelernte Talente bleiben auf Rang 1, die
+  // ausgegebenen Splitter kommen zurück in den Vorrat.
+  if (typeof s.v !== 'number' || s.v < 7) {
+    const talents = isObj(s.talents) ? s.talents : {};
+    let back = 0;
+    for (const [id, cost] of Object.entries(OLD_TALENT_COST)) if (talents[id]) back += cost;
+    s = { ...s, shards: int(s.shards, 0, 99, 0) + back };
+  }
   return s;
 }
+
+/** Was die Talente bis Spielstand-Version 6 in Lichtsplittern kosteten. */
+const OLD_TALENT_COST = {
+  swiftRoll: 1,
+  magnet: 1,
+  quickSpin: 2,
+  finisher: 2,
+  bombBag: 1,
+  quiver: 1,
+  heartBloom: 2,
+  luck: 1,
+};
 
 /** Dungeon → [Raum der früheren Großschlüssel-Truhe, Kampfraum im Flügel]. */
 const OLD_BKEY_CHESTS = {
@@ -239,7 +262,16 @@ export function sanitizeSave(input) {
   out.shards = int(s.shards, 0, 99, 0);
   out.swordLv = int(s.swordLv, 1, 3, 1);
   out.armor = int(s.armor, 0, 2, 0);
-  out.talents = cleanMap(s.talents, flagValue);
+  out.talents = cleanMap(s.talents, (v) => Number.isInteger(v) && v >= 1 && v <= 99);
+  for (const k of Object.keys(out.talents)) {
+    const t = TALENTS.find((x) => x.id === k);
+    if (!t) delete out.talents[k];
+    else out.talents[k] = Math.min(t.max, out.talents[k]);
+  }
+  out.skill = TALENTS.some((t) => t.skill && t.id === s.skill && out.talents[t.id])
+    ? s.skill
+    : null;
+  out.lp = num(s.lp, 0, 999, 999);
   out.bkeys = cleanMap(s.bkeys, flagValue);
   out.beacons = cleanMap(s.beacons, flagValue);
   out.lenses = int(s.lenses, 0, 4, 0);

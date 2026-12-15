@@ -1,5 +1,5 @@
 /**
- * Pausemenü mit Reitern in einer Seitenleiste: Held, Inventar, Begleiter,
+ * Pausemenü mit Reitern in einer Seitenleiste: Held, Inventar, Talente, Begleiter,
  * Aufgaben, Tagebuch, Karte, Reise, Optionen; darunter Weiterspielen und Hauptmenü. Alles DOM über el(), also ohne HTML-Strings; die Karte ist
  * ein eigenes Canvas aus ui/mapview.js.
  */
@@ -11,12 +11,20 @@ import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
 import {
   ATTRS,
+  BRANCHES,
   TALENTS,
   areaLevel,
   attrOf,
   defense,
   dodgeChance,
   learnTalent,
+  knownSkills,
+  maxLight,
+  rank,
+  skillCost,
+  talentBlock,
+  talentFree,
+  talentTotal,
   nextUpgrade,
   power,
   refreshStats,
@@ -86,6 +94,7 @@ const ARMOR_NAME = ['Reisekleidung', 'Lederwams', 'Schuppenpanzer'];
 const TABS = [
   ['char', 'Held'],
   ['gear', 'Inventar'],
+  ['talents', 'Talente'],
   ['comp', 'Begleiter'],
   ['quests', 'Aufgaben'],
   ['diary', 'Tagebuch'],
@@ -100,6 +109,7 @@ let panel = null;
 let tabBar = null;
 let homeBtn = null;
 const heldBadge = el('span', { class: 'badge-n hide' });
+const talBadge = el('span', { class: 'badge-n hide' });
 let current = 'char';
 let onClose = () => {};
 let onTitle = () => {};
@@ -300,20 +310,13 @@ function questsPanel() {
 /** Prozent-Text für einen Schadensfaktor. */
 const pct = (f) => Math.round(f * 100) + ' %';
 
-/** Günstigstes Talent, das Lio noch nicht hat (oder null). */
-const nextTalent = (S) =>
-  TALENTS.filter((t) => !S.talents[t.id]).sort((a, b) => a.cost - b.cost)[0] || null;
-
 /** Wie viel Lio gerade verteilen kann (Zahl für das Abzeichen am Reiter). */
-function spendable(S = game.S) {
-  const t = nextTalent(S);
-  return S.pts + (t && S.shards >= t.cost ? 1 : 0);
-}
+const spendable = (S = game.S) => S.pts;
 
 /** Kasten oben im Reiter Held: was steht zum Ausgeben bereit? */
 function budgetBox() {
   const S = game.S;
-  const t = nextTalent(S);
+  const tp = talentFree(S);
   const chip = (on, big, label, sub) =>
     el(
       'div',
@@ -332,14 +335,10 @@ function budgetBox() {
       S.pts > 0 ? 'Mit +1 bei den Grundwerten' : 'Nächste Stufe: 5 neue',
     ),
     chip(
-      !!t && S.shards >= t.cost,
-      String(S.shards),
-      'Lichtsplitter',
-      !t
-        ? 'Alle Talente gelernt'
-        : S.shards >= t.cost
-          ? 'Reicht für ein Talent'
-          : `Nächstes Talent ab ${t.cost}`,
+      tp > 0,
+      String(tp),
+      tp === 1 ? 'Talentpunkt' : 'Talentpunkte',
+      tp > 0 ? 'Im Reiter Talente' : 'Nächste Stufe: 1 neuer',
     ),
   );
 }
@@ -494,9 +493,8 @@ function charPanel() {
     g.spd ? row('Lauftempo', '+' + g.spd + ' %') : null,
     g.luck ? row('Bessere Beute', '+' + g.luck + ' %') : null,
     g.regen ? row('Erholung', `+${g.regen} Leben alle 5 s`) : null,
+    row('Licht', String(maxLight())),
     row('Gefahr hier', `Gebietsstufe ${L}` + (L > S.lv + 2 ? ' – vorsichtig!' : '')),
-    el('h3', {}, 'Talente'),
-    ...talentsPanel(),
   ];
 }
 
@@ -831,34 +829,185 @@ function compPanel() {
   ];
 }
 
+/** Gewählter Zweig und gewähltes Talent im Reiter Talente. */
+let talBranch = 'blade';
+let talPick = null;
+
+/**
+ * Reiter Talente: drei Zweige zum Umschalten, darin der Baum als Raster
+ * (Zeile = Stufe im Baum). Antippen zeigt oben Beschreibung und Lernen-Knopf.
+ */
 function talentsPanel() {
   const S = game.S;
-  const msg = el('p', { class: 'hint' }, `Du hast ${S.shards} Lichtsplitter.`);
-  const list = TALENTS.map((t) => {
-    const have = !!S.talents[t.id];
-    return el(
+  const free = talentFree(S);
+  const t = TALENTS.find((x) => x.id === talPick && x.br === talBranch) || null;
+  const seg = el(
+    'div',
+    { class: 'seg tbr' },
+    ...BRANCHES.map((b) => {
+      const n = TALENTS.filter((x) => x.br === b.id).reduce((m, x) => m + rank(x.id), 0);
+      return el(
+        'button',
+        {
+          class: b.id === talBranch ? 'on' : '',
+          onclick: () => {
+            talBranch = b.id;
+            talPick = null;
+            show('talents');
+          },
+        },
+        `${b.name} · ${n}`,
+      );
+    }),
+  );
+  const info = t ? talentInfo(t) : el('p', { class: 'hint' }, branchHint());
+  const rows = [0, 1, 2, 3].map((row) =>
+    el(
       'div',
-      { class: 'talent' + (have ? ' have' : '') },
-      el('div', {}, el('b', {}, t.name), el('p', {}, t.desc)),
-      have
-        ? el('span', { class: 'badge' }, 'gelernt')
-        : el(
+      { class: 'trow' },
+      ...TALENTS.filter((x) => x.br === talBranch && x.row === row).map((x) => {
+        const r = rank(x.id);
+        const blocked = talentBlock(x.id);
+        const open = !blocked || r > 0 || /Talentpunkt/.test(blocked);
+        return el(
+          'button',
+          {
+            class:
+              'tnode' +
+              (r ? ' have' : '') +
+              (open ? '' : ' locked') +
+              (x.skill ? ' skill' : '') +
+              (x.id === talPick ? ' sel' : '') +
+              (!blocked ? ' can' : ''),
+            data: { t: x.id },
+            onclick: () => {
+              talPick = x.id;
+              show('talents');
+            },
+          },
+          el('b', {}, x.name),
+          el(
+            'small',
+            {},
+            `${r} / ${x.max}` + (!blocked ? '  +' : x.req && !open ? ` · ab Stufe ${x.lv}` : ''),
+          ),
+        );
+      }),
+    ),
+  );
+  return [
+    el(
+      'p',
+      { class: 'hint' },
+      `Talentpunkte: ${free} frei von ${talentTotal(S)}. Einen gibt es je Stufe und je Lichtsplitter.`,
+    ),
+    seg,
+    info,
+    el('div', { class: 'tree' }, ...rows),
+    skillsBox(),
+  ];
+}
+
+const branchHint = () =>
+  ({
+    blade: 'Klinge: Schwert, Rundumschlag, Rolle und Abwehr. Tippe ein Talent an.',
+    hunt: 'Jäger: Bogen, Bomben, Haken und Beute. Tippe ein Talent an.',
+    light:
+      'Lichtträger: Fähigkeiten für die blaue Lichtkugel unten rechts. Sie kosten Licht, das langsam nachfließt.',
+  })[talBranch];
+
+/** Kasten mit Beschreibung des gewählten Talents und dem Lernen-Knopf. */
+function talentInfo(t) {
+  const r = rank(t.id);
+  const err = talentBlock(t.id);
+  const msg = el('p', { class: 'hint' }, err || '');
+  return el(
+    'div',
+    { class: 'tinfo' },
+    el('b', {}, `${t.name} · Rang ${r} / ${t.max}`),
+    r ? el('p', {}, 'Jetzt: ' + t.desc(r)) : null,
+    r < t.max ? el('p', {}, (r ? 'Nächster Rang: ' : '') + t.desc(r + 1)) : null,
+    err && r < t.max ? msg : null,
+    el(
+      'div',
+      { class: 'row' },
+      r < t.max
+        ? el(
             'button',
             {
+              class: err ? 'dim' : '',
+              data: { learn: t.id },
               onclick: () => {
-                const err = learnTalent(t.id);
-                if (err) msg.textContent = err;
+                const e = learnTalent(t.id);
+                if (e) msg.textContent = e;
                 else {
                   store();
-                  show('char');
+                  show('talents');
                 }
               },
             },
-            `Lernen · ${t.cost} ✦`,
-          ),
-    );
-  });
-  return [msg, ...list];
+            r ? 'Rang +1' : 'Lernen',
+          )
+        : null,
+      t.skill && r && game.S.skill !== t.id
+        ? el(
+            'button',
+            {
+              onclick: () => {
+                game.S.skill = t.id;
+                store();
+                show('talents');
+              },
+            },
+            'Auf die Lichtkugel',
+          )
+        : null,
+      t.skill && r && game.S.skill === t.id
+        ? el('span', { class: 'badge' }, 'auf der Lichtkugel')
+        : null,
+    ),
+  );
+}
+
+/** Gelernte Fähigkeiten und was auf der Lichtkugel liegt. */
+function skillsBox() {
+  const ks = knownSkills();
+  if (!ks.length) return null;
+  return el(
+    'div',
+    {},
+    el('h3', {}, 'Lichtkugel'),
+    el(
+      'p',
+      { class: 'hint' },
+      'Tippe die blaue Kugel unten rechts (Tastatur: F), um die gewählte Fähigkeit zu wirken.',
+    ),
+    ...ks.map((k) =>
+      el(
+        'div',
+        { class: 'talent' + (game.S.skill === k.id ? ' have' : '') },
+        el(
+          'div',
+          {},
+          el('b', {}, k.name),
+          el('p', {}, `${skillCost(k.id)} Licht · Rang ${rank(k.id)}`),
+        ),
+        game.S.skill === k.id
+          ? el('span', { class: 'badge' }, 'gewählt')
+          : el(
+              'button',
+              {
+                onclick: () => {
+                  game.S.skill = k.id;
+                  store();
+                  show('talents');
+                },
+              },
+              'Wählen',
+            ),
+      ),
+    ),
+  );
 }
 
 function choice(label, options, value, onPick) {
@@ -969,6 +1118,9 @@ function show(tab) {
   const n = spendable();
   heldBadge.textContent = n > 0 ? String(game.S.pts || '!') : '';
   heldBadge.classList.toggle('hide', n <= 0);
+  const tp = talentFree();
+  talBadge.textContent = tp > 0 ? String(tp) : '';
+  talBadge.classList.toggle('hide', tp <= 0);
   panel.classList.toggle('mapmode', tab === 'map');
   const build = {
     char: charPanel,
@@ -977,6 +1129,7 @@ function show(tab) {
     map: () => [mapView()],
     quests: questsPanel,
     gear: gearPanel,
+    talents: talentsPanel,
     comp: compPanel,
     options: optionsPanel,
     report: () => reportPanel({ refresh: () => show('report') }),
@@ -1014,6 +1167,7 @@ export function initMenu(h) {
     ...TABS.filter(([id]) => id !== 'report' || DEBUG || settings.dev).map(([id, name]) => {
       const b = el('button', { onclick: () => show(id) }, name);
       if (id === 'char') b.append(heldBadge);
+      if (id === 'talents') b.append(talBadge);
       b.dataset.tab = id;
       return b;
     }),

@@ -8,47 +8,223 @@ import { DIFFICULTIES, settings } from '../core/settings.js';
 import { gear } from './loot.js';
 import { lightLife, shadowDmg } from './choices.js';
 
-/** Talente: Kosten in Lichtsplittern. */
+/**
+ * Talentbaum in drei Zweigen. Jeder Rang kostet einen Talentpunkt; Punkte gibt es
+ * einen je Stufenaufstieg und einen je Lichtsplitter. `req` ist das Talent darüber
+ * im Baum (mindestens Rang 1), `lv` die nötige Stufe, `row` die Zeile im Zweig.
+ * Fähigkeiten (`skill`) liegen auf der blauen Lichtkugel und kosten Licht.
+ */
+export const BRANCHES = [
+  { id: 'blade', name: 'Klinge', desc: 'Nahkampf, Rolle und Abwehr' },
+  { id: 'hunt', name: 'Jäger', desc: 'Bogen, Bomben und Werkzeuge' },
+  { id: 'light', name: 'Lichtträger', desc: 'Licht-Magie und Heilung' },
+];
+
 export const TALENTS = [
+  // Klinge
   {
-    id: 'swiftRoll',
-    name: 'Flinke Rolle',
-    desc: 'Die Rolle ist schneller wieder bereit.',
-    cost: 1,
+    id: 'edge',
+    br: 'blade',
+    row: 0,
+    max: 5,
+    lv: 1,
+    name: 'Scharfe Klinge',
+    desc: (r) => `Schwertschaden +${5 * r} %.`,
   },
   {
-    id: 'magnet',
-    name: 'Funkenmagnet',
-    desc: 'Funken und Herzen fliegen dir von weiter her zu.',
-    cost: 1,
+    id: 'swiftRoll',
+    br: 'blade',
+    row: 0,
+    max: 3,
+    lv: 1,
+    name: 'Flinke Rolle',
+    desc: (r) => `Die Rolle ist nach ${rollCd(r)} s wieder bereit.`,
   },
   {
     id: 'quickSpin',
+    br: 'blade',
+    row: 1,
+    max: 3,
+    lv: 4,
+    req: 'edge',
     name: 'Wirbelwind',
-    desc: 'Der Rundumschlag lädt deutlich schneller.',
-    cost: 2,
+    desc: (r) => `Der Rundumschlag lädt in ${spinT(r)} s.`,
+  },
+  {
+    id: 'guard',
+    br: 'blade',
+    row: 1,
+    max: 5,
+    lv: 4,
+    req: 'swiftRoll',
+    name: 'Eiserne Haut',
+    desc: (r) => `Abwehr +${4 * r}.`,
   },
   {
     id: 'finisher',
+    br: 'blade',
+    row: 2,
+    max: 3,
+    lv: 8,
+    req: 'quickSpin',
     name: 'Schlussstreich',
-    desc: 'Der dritte Kombo-Schlag trifft deutlich härter.',
-    cost: 2,
+    desc: (r) => `Der dritte Kombo-Schlag trifft mit Stärke ${3 + r} statt 3.`,
+  },
+  {
+    id: 'storm',
+    br: 'blade',
+    row: 3,
+    max: 3,
+    lv: 14,
+    req: 'finisher',
+    name: 'Klingensturm',
+    desc: (r) => `Der Rundumschlag macht ${20 * r} % mehr Schaden.`,
+  },
+  // Jäger
+  {
+    id: 'aim',
+    br: 'hunt',
+    row: 0,
+    max: 5,
+    lv: 1,
+    name: 'Ruhige Hand',
+    desc: (r) => `Pfeil- und Wurfschaden +${5 * r} %.`,
+  },
+  {
+    id: 'magnet',
+    br: 'hunt',
+    row: 0,
+    max: 2,
+    lv: 1,
+    name: 'Funkenmagnet',
+    desc: (r) => `Funken und Herzen fliegen dir aus ${28 + 14 * r} statt 28 Schritt zu.`,
+  },
+  {
+    id: 'quiver',
+    br: 'hunt',
+    row: 1,
+    max: 3,
+    lv: 4,
+    req: 'aim',
+    name: 'Großer Köcher',
+    desc: (r) => `Du trägst bis zu ${QUIVER[r]} Pfeile.`,
   },
   {
     id: 'bombBag',
+    br: 'hunt',
+    row: 1,
+    max: 3,
+    lv: 4,
+    req: 'magnet',
     name: 'Große Bombentasche',
-    desc: 'Du kannst 50 statt 30 Bomben tragen.',
-    cost: 1,
+    desc: (r) => `Du trägst bis zu ${BOMBS[r]} Bomben.`,
   },
-  { id: 'quiver', name: 'Großer Köcher', desc: 'Du kannst 99 statt 60 Pfeile tragen.', cost: 1 },
+  {
+    id: 'luck',
+    br: 'hunt',
+    row: 2,
+    max: 3,
+    lv: 8,
+    req: 'quiver',
+    name: 'Glückskind',
+    desc: (r) => `Gegner lassen ${LUCK[r] * 100} % öfter etwas fallen.`,
+  },
+  {
+    id: 'tinker',
+    br: 'hunt',
+    row: 2,
+    max: 5,
+    lv: 8,
+    req: 'bombBag',
+    name: 'Werkmeister',
+    desc: (r) => `Bomben, Haken und Wendeflügel +${5 * r} % Schaden.`,
+  },
+  {
+    id: 'instinct',
+    br: 'hunt',
+    row: 3,
+    max: 3,
+    lv: 14,
+    req: 'luck',
+    name: 'Jagdinstinkt',
+    desc: (r) => `+${3 * r} % kritische Treffer.`,
+  },
+  // Lichtträger
+  {
+    id: 'bolt',
+    br: 'light',
+    row: 0,
+    max: 5,
+    lv: 1,
+    skill: 1,
+    name: 'Lichtschlag',
+    desc: (r) =>
+      `Fähigkeit: Ein Lichtring um dich trifft alle Gegner mit Stärke ${boltDmg(r)}. Kostet ${SKILL_COST.bolt} Licht.`,
+  },
+  {
+    id: 'well',
+    br: 'light',
+    row: 0,
+    max: 5,
+    lv: 1,
+    name: 'Lichtquell',
+    desc: (r) => `+${4 * r} Licht, es füllt sich ${15 * r} % schneller nach.`,
+  },
   {
     id: 'heartBloom',
+    br: 'light',
+    row: 1,
+    max: 2,
+    lv: 4,
+    req: 'bolt',
     name: 'Herzblüte',
-    desc: 'Aufgesammelte Herzen heilen doppelt so viel Leben.',
-    cost: 2,
+    desc: (r) => `Herzen heilen ${HEART[r] * 100} % statt 20 % deines Lebens.`,
   },
-  { id: 'luck', name: 'Glückskind', desc: 'Besiegte Gegner lassen öfter etwas fallen.', cost: 1 },
+  {
+    id: 'mend',
+    br: 'light',
+    row: 1,
+    max: 5,
+    lv: 4,
+    req: 'well',
+    skill: 1,
+    name: 'Heilung',
+    desc: (r) => `Fähigkeit: Heilt ${10 + 5 * r} % deines Lebens. Kostet ${SKILL_COST.mend} Licht.`,
+  },
+  {
+    id: 'lantern',
+    br: 'light',
+    row: 2,
+    max: 3,
+    lv: 8,
+    req: 'mend',
+    skill: 1,
+    name: 'Laterne',
+    desc: (r) =>
+      `Fähigkeit: Ein Lichtkreis für ${4 + 2 * r} s. Gegner darin erstarren ${1 + 0.5 * r} s. Kostet ${SKILL_COST.lantern} Licht.`,
+  },
+  {
+    id: 'sunheart',
+    br: 'light',
+    row: 3,
+    max: 3,
+    lv: 14,
+    req: 'lantern',
+    name: 'Sonnenherz',
+    desc: (r) => `Fähigkeiten kosten ${10 * r} % weniger Licht.`,
+  },
 ];
+
+const rollCd = (r) => [0.5, 0.43, 0.37, 0.3][r];
+const spinT = (r) => [0.55, 0.49, 0.44, 0.38][r];
+const QUIVER = [60, 73, 86, 99];
+const BOMBS = [30, 37, 44, 50];
+const LUCK = [0, 0.1, 0.18, 0.25];
+const HEART = [0.2, 0.3, 0.4];
+const boltDmg = (r) => (2 + 0.6 * (r - 1)).toFixed(1).replace('.', ',');
+
+/** Licht-Kosten der Fähigkeiten (vor Sonnenherz). */
+export const SKILL_COST = { bolt: 6, mend: 10, lantern: 8 };
 
 /** Schmied-Stufen: was die nächste Stufe kostet. */
 export const SMITH = {
@@ -80,23 +256,102 @@ export const SMITH = {
   ],
 };
 
-const has = (id) => !!game.S?.talents[id];
+/** Rang eines Talents (0 = nicht gelernt). */
+export const rank = (id, S = game.S) => (S && S.talents[id]) || 0;
 
 export const stat = {
-  rollCooldown: () => (has('swiftRoll') ? 0.3 : 0.5),
-  spinCharge: () => (has('quickSpin') ? 0.38 : 0.55),
-  magnet: () => (has('magnet') ? 56 : 28),
-  maxBombs: () => (has('bombBag') ? 50 : 30),
-  maxArrows: () => (has('quiver') ? 99 : 60),
+  rollCooldown: () => rollCd(rank('swiftRoll')),
+  spinCharge: () => spinT(rank('quickSpin')),
+  magnet: () => 28 + 14 * rank('magnet'),
+  maxBombs: () => BOMBS[rank('bombBag')],
+  maxArrows: () => QUIVER[rank('quiver')],
   /** Anteil des maximalen Lebens, den ein aufgesammeltes Herz heilt. */
-  heartHeal: () => (has('heartBloom') ? 0.4 : 0.2),
-  dropBonus: () => (has('luck') ? 0.25 : 0),
+  heartHeal: () => HEART[rank('heartBloom')],
+  dropBonus: () => LUCK[rank('luck')],
   /** Zusätzlicher Schwertschaden durch Schmiedestufe. */
   swordBonus: () => (game.S ? game.S.swordLv - 1 : 0),
   /** Reichweiten-Faktor des Schwerts. */
   swordReach: () => (game.S?.swordLv >= 3 ? 1.15 : 1),
-  finisher: () => has('finisher'),
+  /** Stärke des dritten Kombo-Schlags. */
+  finisher: () => 3 + rank('finisher'),
+  /** Schadensfaktor des Rundumschlags. */
+  spinMul: () => 1 + 0.2 * rank('storm'),
+  /** Kritische Treffer in Prozent aus Talenten. */
+  crit: () => 3 * rank('instinct'),
+  /** Abwehr aus Talenten. */
+  guard: () => 4 * rank('guard'),
 };
+
+// ---------- Talentpunkte ----------
+
+/** Alle bisher erhaltenen Talentpunkte: einer je Stufenaufstieg, einer je Lichtsplitter. */
+export const talentTotal = (S = game.S) => S.lv - 1 + S.shards;
+/** Ausgegebene Talentpunkte. */
+export const talentSpent = (S = game.S) => TALENTS.reduce((n, t) => n + (S.talents[t.id] || 0), 0);
+/** Noch freie Talentpunkte. */
+export const talentFree = (S = game.S) => Math.max(0, talentTotal(S) - talentSpent(S));
+
+/**
+ * Warum ein Talent gerade nicht steigen kann, oder null.
+ * @returns {string|null}
+ */
+export function talentBlock(id, S = game.S) {
+  const t = TALENTS.find((x) => x.id === id);
+  if (!t) return 'Unbekanntes Talent.';
+  const r = rank(id, S);
+  if (r >= t.max) return 'Schon voll ausgebaut.';
+  if (S.lv < t.lv) return `Erst ab Stufe ${t.lv}.`;
+  if (t.req && !rank(t.req, S))
+    return `Braucht zuerst „${TALENTS.find((x) => x.id === t.req).name}“.`;
+  if (talentFree(S) <= 0) return 'Kein Talentpunkt frei. Mit jeder Stufe gibt es einen.';
+  return null;
+}
+
+/** Talent um einen Rang steigern. @returns {string|null} Fehlertext oder null bei Erfolg */
+export function learnTalent(id, S = game.S) {
+  const err = talentBlock(id, S);
+  if (err) return err;
+  S.talents[id] = rank(id, S) + 1;
+  const t = TALENTS.find((x) => x.id === id);
+  // Die erste gelernte Fähigkeit kommt gleich auf die Lichtkugel
+  if (t.skill && !S.skill) S.skill = id;
+  refreshStats(S);
+  return null;
+}
+
+/** Funken für das Neuverteilen beim Orakel: 10 je ausgegebenem Punkt, mindestens 20. */
+export const resetCost = (S = game.S) => Math.max(20, 10 * talentSpent(S));
+
+/** Alle Talente zurücksetzen (die Punkte bleiben). @returns {string|null} */
+export function resetTalents(S = game.S) {
+  if (!talentSpent(S)) return 'Du hast noch keine Talente gelernt.';
+  const c = resetCost(S);
+  if (S.sparks < c) return `Dafür brauchst du ${c} Funken.`;
+  S.sparks -= c;
+  S.talents = {};
+  S.skill = null;
+  refreshStats(S);
+  return null;
+}
+
+// ---------- Licht (blaue Kugel) ----------
+
+/** Höchstes Licht: wächst mit Stufe, Geist und Lichtquell. */
+export const maxLight = (S = game.S) =>
+  Math.round(20 + (S.lv - 1) + 2 * Math.max(0, attrOf('spi', S) - 10) + 4 * rank('well', S));
+
+/** Licht, das je Sekunde nachfließt. */
+export const lightRegen = (S = game.S) => maxLight(S) * 0.035 * (1 + 0.15 * rank('well', S));
+
+/** Was eine Fähigkeit gerade kostet. */
+export const skillCost = (id, S = game.S) =>
+  Math.max(1, Math.round(SKILL_COST[id] * (1 - 0.1 * rank('sunheart', S))));
+
+/** Gelernte Fähigkeiten in Baumreihenfolge. */
+export const knownSkills = (S = game.S) => TALENTS.filter((t) => t.skill && rank(t.id, S));
+
+/** Stärke des Lichtschlags. */
+export const boltPower = (S = game.S) => 2 + 0.6 * (rank('bolt', S) - 1);
 
 /** Rüstungswert je Schmiedestufe. Er senkt jeden Treffer um Abwehr / (Abwehr + 50). */
 export const ARMOR_DEF = [0, 12, 30];
@@ -109,7 +364,8 @@ export const dodgeChance = (S = game.S) =>
 export const attrOf = (id, S = game.S) => S.attr[id] + gear(S)[id];
 
 /** Gesamte Abwehr aus Schmied-Rüstung und Ausrüstung. */
-export const defense = (S = game.S) => (ARMOR_DEF[S.armor] || 0) + gear(S).def;
+export const defense = (S = game.S) =>
+  (ARMOR_DEF[S.armor] || 0) + gear(S).def + 4 * rank('guard', S);
 
 /**
  * Schaden eines Treffers in Lebenspunkten. `dmg` ist die Grundstärke des
@@ -125,16 +381,6 @@ export function damageTaken(dmg, roll = Math.random()) {
   const def = defense(S);
   pts *= 1 - def / (def + 50 + 10 * L);
   return Math.max(1, Math.round(pts));
-}
-
-/** Talent kaufen. @returns {string|null} Fehlertext oder null bei Erfolg */
-export function learnTalent(id) {
-  const t = TALENTS.find((x) => x.id === id);
-  if (!t || has(id)) return 'Schon gelernt.';
-  if (game.S.shards < t.cost) return `Dafür brauchst du ${t.cost} Lichtsplitter.`;
-  game.S.shards -= t.cost;
-  game.S.talents[id] = 1;
-  return null;
 }
 
 /** Nächste Schmiedestufe für 'sword' oder 'armor', oder null. */
@@ -248,9 +494,11 @@ export function power(src, S = game.S) {
   const lvm = (1 + (S.lv - 1) * 0.05) * (1 + shadowDmg(S));
   const g = gear(S);
   const a = (id) => 1 + (S.attr[id] + g[id] - 10) * 0.03;
-  if (src === 'sword') return lvm * a('str') * (1 + g.dmg / 100);
-  if (src === 'arrow' || src === 'rock') return lvm * a('dex') * (1 + g.rng / 100);
-  return lvm * a('spi') * (1 + g.tool / 100);
+  const t = (id) => 0.05 * rank(id, S);
+  if (src === 'sword') return lvm * a('str') * (1 + g.dmg / 100 + t('edge'));
+  if (src === 'arrow' || src === 'rock') return lvm * a('dex') * (1 + g.rng / 100 + t('aim'));
+  if (src === 'light') return lvm * a('spi');
+  return lvm * a('spi') * (1 + g.tool / 100 + t('tinker'));
 }
 
 /** Erfahrung für einen besiegten Gegner mit Grund-Lebenskraft `base`. */

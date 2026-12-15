@@ -2,7 +2,7 @@
 import { audio } from '../audio/audio.js';
 import { game } from '../core/state.js';
 
-export const inp = { x: 0, y: 0, a: 0, b: 0, ap: 0, bp: 0, sp: 0, cp: 0, pick: 0, mp: 0 };
+export const inp = { x: 0, y: 0, a: 0, b: 0, ap: 0, bp: 0, sp: 0, cp: 0, pick: 0, mp: 0, lp: 0 };
 
 const keys = {};
 
@@ -25,6 +25,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyX' || e.code === 'KeyK') inp.bp = 1;
   if (e.code === 'KeyQ' || e.code === 'KeyL') inp.cp = 1;
   if (e.code === 'KeyH') inp.hp = 1;
+  if (e.code === 'KeyF') inp.lp = 1;
   if (e.code === 'Tab') {
     inp.sp = 1;
     e.preventDefault();
@@ -155,12 +156,14 @@ btn('bM', () => (inp.mp = 1));
 
 btn('bH', () => (inp.hp = 1));
 
+btn('bL', () => (inp.lp = 1));
+
 btn('bU', () => {
   game.music = !game.music;
   document.getElementById('bU').style.opacity = game.music ? 1 : 0.4;
 });
 
-const touchUI = ['joy', 'bA', 'bR', 'bB', 'bS', 'bM', 'bU', 'bH'].map((i) =>
+const touchUI = ['joy', 'bA', 'bR', 'bB', 'bS', 'bM', 'bU', 'bH', 'bL'].map((i) =>
   document.getElementById(i),
 );
 

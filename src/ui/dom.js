@@ -6,13 +6,14 @@
 
 /**
  * @param {string} tag
- * @param {{class?: string, id?: string, onclick?: (ev: Event) => void}} [props]
+ * @param {{class?: string, id?: string, data?: Record<string, string>, onclick?: (ev: Event) => void}} [props]
  * @param {...(Node|string|null|false)} children
  */
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   if (props.class) node.className = props.class;
   if (props.id) node.id = props.id;
+  if (props.data) Object.assign(node.dataset, props.data);
   if (props.onclick) node.addEventListener('click', props.onclick);
   for (const c of children) {
     if (c === null || c === false || c === undefined) continue;

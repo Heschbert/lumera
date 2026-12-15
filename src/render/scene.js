@@ -697,8 +697,8 @@ function drawWorld() {
       cx.restore();
       continue;
     }
-    if (p.col === 'ring') {
-      cx.strokeStyle = `rgba(255,220,150,${a})`;
+    if (p.col === 'ring' || p.col === 'lring') {
+      cx.strokeStyle = p.col === 'ring' ? `rgba(255,220,150,${a})` : `rgba(190,228,255,${a})`;
       cx.lineWidth = 3 * a;
       cx.beginPath();
       cx.arc(p.x, p.y, p.sz * (1 - a) + 4, 0, 7);
@@ -921,7 +921,7 @@ export function render() {
     });
     game.bombsA.forEach((b) => L(b.x, b.y, 20));
     game.parts.forEach((p) => {
-      if (p.col === 'ring') L(p.x, p.y, 60);
+      if (p.col === 'ring' || p.col === 'lring') L(p.x, p.y, 60);
     });
     cx.drawImage(lightC, 0, 0);
   }

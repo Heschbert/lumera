@@ -9,7 +9,14 @@ import {
   buyUpgrade,
   damageTaken,
   gainXp,
+  BRANCHES,
+  SKILL_COST,
   learnTalent,
+  maxLight,
+  rank,
+  resetTalents,
+  skillCost,
+  talentFree,
   maxLife,
   power,
   spendPoint,
@@ -79,16 +86,67 @@ test('Einstellungen werden geprüft', () => {
   assert.equal(sanitizeSettings({ dev: true }).dev, true);
 });
 
-test('Talente kosten Splitter und wirken', () => {
+test('Talentbaum: Punkte je Stufe und Splitter, Voraussetzungen, Ränge', () => {
   fresh();
-  assert.equal(stat.maxBombs(), 30);
-  assert.ok(learnTalent('bombBag'), 'ohne Splitter nicht lernbar');
-  game.S.shards = 3;
-  assert.equal(learnTalent('bombBag'), null);
-  assert.equal(game.S.shards, 2);
+  assert.equal(talentFree(), 0);
+  assert.ok(learnTalent('edge'), 'ohne Punkt nicht lernbar');
+  game.S.shards = 1;
+  assert.equal(talentFree(), 1, 'ein Splitter = ein Punkt');
+  assert.equal(learnTalent('edge'), null);
+  assert.equal(rank('edge'), 1);
+  assert.ok(power('sword') > 1.04, 'Scharfe Klinge wirkt');
+  gainXp(100000);
+  assert.equal(talentFree(), game.S.lv - 1, 'ein Punkt je Stufenaufstieg');
+  assert.match(learnTalent('finisher'), /Braucht/, 'erst das Talent darüber');
+  assert.match(learnTalent('bombBag'), /Funkenmagnet/);
+  assert.equal(learnTalent('magnet'), null);
+  for (let i = 0; i < 3; i++) assert.equal(learnTalent('bombBag'), null);
+  assert.equal(rank('bombBag'), 3);
   assert.equal(stat.maxBombs(), 50);
-  assert.ok(learnTalent('bombBag'), 'nicht doppelt');
+  assert.match(learnTalent('bombBag'), /voll/);
+  game.S.lv = 3;
+  assert.match(learnTalent('storm'), /Stufe 14/);
   assert.equal(new Set(TALENTS.map((t) => t.id)).size, TALENTS.length, 'eindeutige IDs');
+  for (const t of TALENTS) {
+    assert.ok(
+      BRANCHES.some((b) => b.id === t.br),
+      t.id,
+    );
+    if (t.req) assert.ok(TALENTS.find((x) => x.id === t.req).row < t.row, t.id);
+    assert.equal(typeof t.desc(1), 'string');
+  }
+});
+
+test('Lichtkugel: Fähigkeiten kosten Licht, Zurücksetzen kostet Funken', () => {
+  fresh();
+  game.S.shards = 5;
+  assert.equal(learnTalent('bolt'), null);
+  assert.equal(game.S.skill, 'bolt', 'erste Fähigkeit liegt gleich auf der Kugel');
+  assert.equal(skillCost('bolt'), SKILL_COST.bolt);
+  assert.equal(maxLight(), 20);
+  game.S.sparks = 5;
+  assert.ok(resetTalents(), 'zu wenig Funken');
+  game.S.sparks = 100;
+  assert.equal(resetTalents(), null);
+  assert.equal(game.S.sparks, 80);
+  assert.equal(game.S.skill, null);
+  assert.equal(talentFree(), 5, 'Punkte bleiben erhalten');
+});
+
+test('Spielstand v6: Talente bleiben, Splitter kommen zurück', () => {
+  const s = sanitizeSave({
+    v: 6,
+    items: {},
+    shards: 1,
+    talents: { quickSpin: 1, luck: 1, foo: 1 },
+  });
+  assert.deepEqual(s.talents, { quickSpin: 1, luck: 1 });
+  assert.equal(s.shards, 4, '1 übrig + 2 + 1 zurück');
+  assert.equal(s.skill, null);
+  const t = sanitizeSave({ v: 7, items: {}, talents: { bolt: 9 }, skill: 'bolt', lp: -4 });
+  assert.equal(t.talents.bolt, 5, 'Rang höchstens das Maximum');
+  assert.equal(t.skill, 'bolt');
+  assert.equal(t.lp, 0);
 });
 
 test('Schmied: Stufen kosten Erz und Funken', () => {

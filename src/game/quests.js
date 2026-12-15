@@ -637,16 +637,16 @@ export const QUESTS = [
   },
   {
     id: 'shards',
-    title: 'Splitter alten Lichts',
-    start: (S) => S.shards > 0 || Object.keys(S.talents).length > 0,
+    title: 'Der Talentbaum',
+    start: (S) => S.shards > 0 || S.lv > 1 || Object.keys(S.talents).length > 0,
     steps: [
       {
         text: 'Lerne ein Talent im Menü unter „Talente“.',
         done: (S) => Object.keys(S.talents).length > 0,
       },
       {
-        text: 'Lerne vier Talente.',
-        done: (S) => Object.keys(S.talents).length >= 4,
+        text: 'Verteile fünf Talentpunkte.',
+        done: (S) => Object.values(S.talents).reduce((n, r) => n + r, 0) >= 5,
       },
     ],
   },

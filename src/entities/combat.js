@@ -113,7 +113,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   const own = src !== 'comp';
   if (own) dmg *= power(src);
   const g = gear();
-  const crit = own && Math.random() < g.crit / 100;
+  const crit = own && Math.random() < (g.crit + stat.crit()) / 100;
   if (crit) dmg *= 2;
   e.hp -= dmg;
   e.lastSrc = src;

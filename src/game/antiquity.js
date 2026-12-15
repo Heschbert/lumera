@@ -14,7 +14,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { ANTI_GATE } from '../world/antike.js';
 import { MAR } from '../world/tiles.js';
 import { pick } from './house.js';
-import { heal, stat } from './progress.js';
+import { heal, resetCost, resetTalents, stat, talentSpent } from './progress.js';
 import { TS } from '../core/config.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
@@ -84,6 +84,8 @@ export function talkAnti(n) {
   if (n.id === 'talia0') return (talkTalia(), true);
   if (n.id === 'pythera') return (talkPythera(), true);
   if (n.id === 'kleon') return (talkKleon(), true);
+  // Nach Pytheras Weggang spielt Pimon Orakel – und kann tatsächlich Talente neu ordnen
+  if (n.id === 'pimon' && f.an_sealed && talentSpent(S)) return (oracleReset('Pimon'), true);
   if (n.id === 'brick' && f.an_sealed && !f.an_brick) {
     f.an_brick = 1;
     store();
@@ -324,12 +326,35 @@ function talkPythera() {
       'Pythera|Geh ins Archiv beim Tempel der Agora. Frag Kleon nach dem Orden der Glut. Sieh dir an, wer dich hierher gebracht hat.',
     ]);
   }
+  if (talentSpent(game.S)) return oracleReset('Pythera');
   say([
     pick('pyth_wait', [
       'Pythera|Das Archiv. Kleon. Geh.',
       'Pythera|Ich sehe dich im Archiv. Ich sehe dich nicht im Archiv. Beides ist wahr. Geh hin.',
     ]),
   ]);
+}
+
+/** Das Orakel ordnet Lios Talente neu: alle Punkte zurück, gegen Funken. */
+function oracleReset(who) {
+  const c = resetCost();
+  const tx =
+    who === 'Pimon'
+      ? `Ich bin jetzt das Orakel! Ich sehe … deine Talente. Soll ich sie durcheinanderwirbeln? Kostet ${c} Funken. Für Honigkuchen.`
+      : `Ich sehe jeden Weg, den du hättest gehen können. Willst du einen anderen? Es kostet ${c} Funken.`;
+  ask(who, tx, ['Neu ordnen', 'Nein'], (k) => {
+    if (k !== 0) return say([`${who}|Dann bleibt es, wie es ist.`]);
+    const err = resetTalents();
+    if (err) return say([`${who}|${err}`]);
+    store();
+    sfx.secret();
+    burst(game.P.x, game.P.y, '#cfe8ff', 24, 90);
+    say([
+      who === 'Pimon'
+        ? 'Pimon|Uuuund … weg! Hat geklappt? Hat geklappt! Ich sag es keinem, wie.'
+        : 'Pythera|Es ist getan. Deine Punkte warten auf dich. Verteile sie im Menü unter Talente.',
+    ]);
+  });
 }
 
 /** Kleon im Tempelarchiv: das Bild des Ordensgründers, dann versiegelt Pythera den Tempel. */

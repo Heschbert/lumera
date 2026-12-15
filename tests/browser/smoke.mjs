@@ -911,6 +911,46 @@ try {
     expect(f.mira_shells === 7 && f.mira_chain && f.page_8, 'Muschelkette oder Seite 8 fehlt');
   });
 
+  await step('Talentbaum: Lichtschlag lernen und mit der Lichtkugel wirken', async () => {
+    await page.evaluate(() => {
+      const d = window.__dbg;
+      d.enterOver(40, 62);
+      d.game.state = 'play';
+      Object.assign(d.S, { lv: 6, shards: 0, talents: {}, skill: null });
+    });
+    await page.waitForTimeout(200);
+    expect(!(await page.isVisible('#bL')), 'Lichtkugel ohne Fähigkeit sichtbar');
+    await page.click('#bM');
+    await page.waitForTimeout(200);
+    await page.click('#menu .tabs [data-tab="talents"]');
+    await page.waitForTimeout(150);
+    await page.click('#menu .tbr button:nth-child(3)');
+    await page.click('#menu .tnode[data-t="bolt"]');
+    await page.click('#menu [data-learn="bolt"]');
+    await page.waitForTimeout(150);
+    const t = await page.evaluate(() => [window.__dbg.S.talents.bolt, window.__dbg.S.skill]);
+    expect(t[0] === 1 && t[1] === 'bolt', 'Lichtschlag nicht gelernt: ' + JSON.stringify(t));
+    await page.click('#menu .tabs .close');
+    await page.waitForTimeout(200);
+    expect(await page.isVisible('#bL'), 'Lichtkugel fehlt');
+    const r = await page.evaluate(async () => {
+      const d = window.__dbg;
+      const { mkEnemy } = await import('/src/entities/enemies.js');
+      const e = mkEnemy('knight', d.game.P.x + 20, d.game.P.y);
+      e.hp = 50;
+      d.game.ents.push(e);
+      d.S.lp = 999;
+      return { hp: e.hp, i: d.game.ents.length - 1 };
+    });
+    await page.click('#bL');
+    await page.waitForTimeout(250);
+    const after = await page.evaluate(
+      (i) => ({ hp: window.__dbg.game.ents[i]?.hp ?? -1, lp: window.__dbg.S.lp }),
+      r.i,
+    );
+    expect(after.hp < r.hp, 'Lichtschlag trifft nicht: ' + JSON.stringify([r, after]));
+  });
+
   await step('Debug: Fehler melden – Tippen im Textfeld steuert nicht das Spiel', async () => {
     await page.evaluate(async () => (await import('/src/ui/menu.js')).openMenu('report'));
     await page.waitForTimeout(200);
@@ -930,7 +970,7 @@ try {
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));
-      return raw && raw.v === 6 && raw.items.sword === true && raw.lv >= 1;
+      return raw && raw.v === 7 && raw.items.sword === true && raw.lv >= 1;
     });
     expect(ok, 'Spielstand fehlt oder ist unvollständig');
   });

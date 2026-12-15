@@ -184,7 +184,7 @@ export function attack(ix, iy) {
     game.P.a1 = a + 0.15;
   }
   game.P.reach = (c === 2 ? 20 : 15.5) * stat.swordReach();
-  game.P.dmg = (c === 2 ? (stat.finisher() ? 5 : 3) : 2) + stat.swordBonus();
+  game.P.dmg = (c === 2 ? stat.finisher() : 2) + stat.swordBonus();
   game.P.kb = c === 2 ? 1.8 : 1;
   const lv = c === 2 ? 170 : 90;
   game.P.lx = Math.cos(a) * lv;
@@ -201,7 +201,7 @@ export function spinAttack() {
   game.P.atk = 0;
   game.P.hitSet = new Set();
   game.P.trail = [];
-  game.P.dmg = 3 + stat.swordBonus();
+  game.P.dmg = (3 + stat.swordBonus()) * stat.spinMul();
   game.P.kb = 1.6;
   [0, 0.05, 0.1].forEach((d, i) => tone(500 + i * 200, 0.12, 'triangle', 0.04, 300, d));
   noise(0.25, 0.08, 2500);

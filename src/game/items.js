@@ -20,7 +20,7 @@ const ITEM = {
   ore: ['Gluterz', 'Erz für die Schmiedin Hadra im Dorf. Sie macht daraus bessere Ausrüstung.'],
   shard: [
     'Lichtsplitter',
-    'Ein Splitter alten Leuchtfeuers. Im Menü unter „Talente“ lernst du damit neue Fähigkeiten.',
+    'Ein Splitter alten Leuchtfeuers. Er gibt dir einen Talentpunkt – verteile ihn im Menü unter „Talente“.',
   ],
   hook: [
     'Enterhaken',

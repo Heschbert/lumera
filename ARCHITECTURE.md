@@ -125,8 +125,17 @@ veränderliche Daten gehören in `game` oder `view`.
   Grundwerte (`S.attr`: Stärke, Geschick, Ausdauer, Geist; 5 Punkte je Stufe), Leben in
   Punkten (`maxLife`, `refreshStats`, `heal`, `addLife`; `S.max` ist abgeleitet),
   Gebietsstufen (`areaLevel`) für Gegnerstärke und Erfahrung, Schaden nach
-  Gebietsstufe/Abwehr/Ausweichen (`damageTaken`) und Heldenschaden (`power`). Dazu Talente
-  (Lichtsplitter) und Schmied-Stufen (Gluterz + Funken). Spielwerte wie Rollen-Abklingzeit,
+  Gebietsstufe/Abwehr/Ausweichen (`damageTaken`) und Heldenschaden (`power`). Dazu Schmied-Stufen
+  (Gluterz + Funken) und der Talentbaum: `BRANCHES` (Klinge, Jäger, Lichtträger) und `TALENTS` mit
+  Rängen (`S.talents[id]`, `max`), Zeile `row`, Voraussetzung `req` und Mindeststufe `lv`.
+  Talentpunkte werden abgeleitet (`talentTotal` = Stufe − 1 + gefundene Lichtsplitter `S.shards`,
+  `talentFree`, `talentBlock`, `learnTalent`); Zurücksetzen gegen Funken (`resetTalents`) bei Pythera
+  bzw. nach `an_sealed` bei Pimon (`oracleReset` in `game/antiquity.js`). Fähigkeiten (`skill: 1`)
+  liegen auf der blauen Lichtkugel (`S.skill`) und kosten Licht (`S.lp`, `maxLight`, `lightRegen`,
+  `skillCost`). Gewirkt wird in `game/skills.js` (`castSkill`: Lichtschlag, Heilung, Laterne;
+  `lightTick`), Knopf `#bL` bzw. Taste F; die Laterne vergrößert den Lichtkreis (`darkness` in
+  `render/tools.js`). Menü-Reiter „Talente“ (`talentsPanel` in `ui/menu.js`). Spielstand v7 gibt
+  früher für Talente ausgegebene Splitter zurück. Spielwerte wie Rollen-Abklingzeit,
   Aufsammel-Radius oder Vorratsgrenzen kommen **nur** über `stat.*` – nie fest im Code.
 - `game/prologue.js`: Kapitel 0 in Lumera. Gespräche mit Aldren, Mira (bunt und grau) und
   Ysolde, die Zwischensequenz „Die Nacht der Leere“ (`nightOfVoid`: Dunkelheit über

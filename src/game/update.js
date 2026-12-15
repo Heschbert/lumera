@@ -1,6 +1,7 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
 import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
-import { heal, stat } from './progress.js';
+import { heal, maxLight, skillCost, stat } from './progress.js';
+import { castSkill, lightTick } from './skills.js';
 import { addToBag, gear, potMax, RARITY } from './loot.js';
 import { hintTick } from './hints.js';
 import { goalTick } from '../ui/goal.js';
@@ -102,6 +103,23 @@ function potButton() {
   bH.classList.toggle('dim', potShown === 0);
 }
 
+let lightShown = '';
+const bL = document.getElementById('bL');
+/** Blaue Lichtkugel: Füllstand und Name der Fähigkeit auf dem Knopf. */
+function lightButton() {
+  if (!bL) return;
+  const S = game.S;
+  const f = S.skill ? Math.max(0, Math.min(1, S.lp / maxLight(S))) : 0;
+  const key = (S.skill || '') + Math.round(f * 40) + (S.lp >= skillCost(S.skill || 'bolt'));
+  if (key === lightShown) return;
+  lightShown = key;
+  bL.classList.toggle('off', !S.skill);
+  bL.classList.toggle('dim', !!S.skill && S.lp < skillCost(S.skill));
+  bL.style.setProperty('--f', String(f));
+  bL.lastChild.textContent = SKILL_LABEL[S.skill] || '';
+}
+const SKILL_LABEL = { bolt: 'Schlag', mend: 'Heilen', lantern: 'Laterne' };
+
 let regenT = 0;
 /** Lebensregeneration der Ausrüstung: alle 5 Sekunden. */
 function regenTick(dt) {
@@ -121,7 +139,7 @@ export function update(dt) {
       pickNth(inp.pick);
       closeWheel();
     }
-    inp.ap = inp.bp = inp.sp = inp.cp = inp.mp = inp.rp = inp.pick = 0;
+    inp.ap = inp.bp = inp.lp = inp.sp = inp.cp = inp.mp = inp.rp = inp.pick = 0;
     inp.ah = 0;
     return;
   }
@@ -140,7 +158,7 @@ export function update(dt) {
     }
   }
   if (game.state === 'map') {
-    inp.ap = inp.bp = inp.sp = inp.cp = inp.pick = 0;
+    inp.ap = inp.bp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
     return;
   }
   if (game.fadeDir) {
@@ -162,12 +180,12 @@ export function update(dt) {
       inp.ap = 0;
       dlgAdvance();
     }
-    inp.bp = inp.sp = inp.cp = inp.pick = 0;
+    inp.bp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
     if (game.P.hold) game.P.hold.t -= dt;
     return;
   }
   if (game.state !== 'play') {
-    inp.ap = inp.bp = inp.sp = inp.cp = inp.pick = 0;
+    inp.ap = inp.bp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
     return;
   }
   if (game.P.hold) {
@@ -187,7 +205,7 @@ export function update(dt) {
   }
   if (game.hs > 0) {
     game.hs -= dt;
-    inp.bp = inp.sp = inp.cp = inp.pick = 0;
+    inp.bp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
     return;
   }
   game.P.cT = Math.max(0, game.P.cT - dt);
@@ -251,7 +269,13 @@ export function update(dt) {
     inp.hp = 0;
     drinkPotion();
   }
+  if (inp.lp) {
+    inp.lp = 0;
+    if (!game.P.carry) castSkill();
+  }
   potButton();
+  lightTick(dt);
+  lightButton();
   regenTick(dt);
   if (inp.pick) {
     pickNth(inp.pick);
