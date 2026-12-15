@@ -25,9 +25,10 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
   Gibt Commit, CI-Ergebnis und die geänderten Spieldateien aus.
 - Artifact (claude.ai) aktualisieren: nur wenn der Nutzer es will; `publish_files` mit den Dateien
   aus der `files`-Zeile von `release.sh`.
-- Fehlerberichte des Nutzers: `gh api 'repos/Heschbert/lumera/issues?labels=bug&state=open'`.
-  Spielstand darin (`lumera-save:1:…`) im Testmodus unter „Einfügen & laden“ oder mit
-  `unpackSave` aus `src/core/pack.js` lesen.
+- Fehlerberichte des Nutzers (das Label `bug` fehlt oft, daher nach dem Titel filtern):
+  `gh api 'repos/Heschbert/lumera/issues?state=open' --jq '.[]|select(.title|startswith("[Bug]"))|"#\(.number) \(.title)"'`.
+  Spielstand darin (`lumera-save:1:…`) in eine Datei schreiben und mit `node tools/play.mjs --save datei`
+  laden (Achtung: der Testmodus gibt alle Werkzeuge, für Werkzeug-Fehler per `eval` wegnehmen).
 
 ## Muster für ein Kapitel (siehe auch ARCHITECTURE.md, „Epochen“)
 - Welt: `src/world/<epoche>.js` (Orte als Konstanten, NPCs mit `after`/`until`-Flaggen, Truhen).

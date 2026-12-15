@@ -34,6 +34,8 @@ function blocked(e, x, y) {
     )) {
       const nx = n.x * TS,
         ny = n.y * TS;
+      // Steckt Lio schon darin (z. B. eine Truhe erscheint genau auf ihm), darf er hinauslaufen.
+      if (Math.abs(nx - e.x) < hw + 6 && Math.abs(ny - e.y) < hh + 6) continue;
       if (Math.abs(nx - x) < hw + 6 && Math.abs(ny - y) < hh + 6) return true;
     }
   } else if (game.room) {

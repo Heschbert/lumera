@@ -665,14 +665,15 @@ DUN.mammoth = {
 };
 
 /** Epoche Antike: der Tempelberg mit dem Bronzekoloss (Eingang hinter dem Bronzetor). */
+// Die Truhe ($) steht in einer Nische, nicht auf der Kreuzung: dort versperrte sie den einzigen Weg.
 const MAZE_A = [
   '.....#.#.....',
   '.###.#.#.###.',
   '.#.....#...#.',
   '.#.###.###.#.',
-  '......$......',
+  '.............',
   '.#.###.###.#.',
-  '.#...#.#...#.',
+  '.#...#.#.$.#.',
   '.###.#.#.###.',
   '.....#.#.....',
 ];

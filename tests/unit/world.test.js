@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { genOver } from '../../src/world/overworld.js';
 import { RUNES } from '../../src/world/regions.js';
+import { RH, RW } from '../../src/core/config.js';
 import { DUN, ROOM_CHARS, genDungeon } from '../../src/world/dungeons.js';
 import {
+  BLK,
   BO,
   BU,
   CV,
@@ -325,3 +327,57 @@ for (const id of Object.keys(DUN)) {
       assert.ok(solvable(DUN[id], ITEMS_BEFORE[id]));
     });
 }
+
+test('Truhen versperren in keinem Dungeonraum den Weg zwischen den Türen', () => {
+  for (const id of Object.keys(DUN)) {
+    const w = genDungeon(id);
+    for (const k of Object.keys(DUN[id].rooms)) {
+      const [rx, ry] = k.split(',').map(Number),
+        ox = rx * RW,
+        oy = ry * RH;
+      const inRoom = (x, y) => x >= ox && x < ox + RW && y >= oy && y < oy + RH;
+      const doorT = new Set();
+      for (const d of w.doors)
+        for (const [x, y] of d.tiles) if (inRoom(x, y)) doorT.add(x + ',' + y);
+      const chestT = new Set(
+        w.chests
+          .map((c) => [Math.floor(c.x), Math.floor(c.y)])
+          .filter(([x, y]) => inRoom(x, y))
+          .map(([x, y]) => x + ',' + y),
+      );
+      const pass = (x, y, chests) => {
+        const key = x + ',' + y;
+        if (!inRoom(x, y)) return false;
+        if (doorT.has(key)) return true;
+        if (chests && chestT.has(key)) return false;
+        const t = w.t[y * w.w + x];
+        return t === BLK || t === WA || !SOLID.has(t);
+      };
+      const reach = (chests) => {
+        const st = [...doorT][0];
+        const seen = new Set(st ? [st] : []);
+        const q = st ? [st.split(',').map(Number)] : [];
+        while (q.length) {
+          const [x, y] = q.pop();
+          for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ]) {
+            const nk = x + dx + ',' + (y + dy);
+            if (!seen.has(nk) && pass(x + dx, y + dy, chests)) {
+              seen.add(nk);
+              q.push([x + dx, y + dy]);
+            }
+          }
+        }
+        return seen;
+      };
+      const free = reach(false),
+        withChests = reach(true);
+      const cut = [...free].filter((t) => !withChests.has(t) && !chestT.has(t));
+      assert.equal(cut.length, 0, `${id} ${k}: Truhe schneidet ${cut.length} Felder ab`);
+    }
+  }
+});

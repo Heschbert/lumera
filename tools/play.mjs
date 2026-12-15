@@ -3,9 +3,10 @@
  *
  *   node tools/play.mjs [--dev ip|se] [--flags '{"st_end":1}'] [--world space]
  *        [--do 'talk:elias talk:nova choose:tone-mit dun:reactor wait:900 eval:<js> a'] [--shot name]
- *        [--watch 'sp_*,page_8']
+ *        [--watch 'sp_*,page_8'] [--save datei]
  *
- * Startet ein neues Spiel in der Debug-Version (Intro übersprungen), setzt Flaggen,
+ * Startet ein neues Spiel in der Debug-Version (Intro übersprungen) oder lädt mit
+ * --save einen Spielstand aus einer Datei (z. B. `lumera-save:1:…` aus einem Fehlerbericht), setzt Flaggen,
  * reist in eine Welt und führt die Schritte aus. Dialoge werden automatisch
  * weitergetippt, bis eine Auswahl erscheint. Ausgabe: Ort, beobachtete oder neue
  * Flaggen, gesehene Dialogzeilen (mit --lines) und Fehler. Screenshot nur mit --shot
@@ -85,10 +86,19 @@ try {
   await p.goto(base);
   await p.waitForSelector('#slot1');
   await p.evaluate(() => localStorage.clear());
+  if (args.save) {
+    const text = await readFile(args.save, 'utf8');
+    const ok = await p.evaluate(async (t) => {
+      const m = await import('/src/core/save.js');
+      const S = await m.importText(t.trim());
+      return !!S && m.writeSlot(1, S);
+    }, text);
+    if (!ok) throw new Error('Spielstand unlesbar: ' + args.save);
+  }
   await p.reload();
   await p.waitForSelector('#slot1');
   await p.tap('#slot1');
-  for (let i = 0; i < 5; i++) await p.tap('#nx').catch(() => {});
+  for (let i = 0; i < 5; i++) await p.tap('#nx', { timeout: 800 }).catch(() => {});
   await p.waitForTimeout(1200);
   await drain();
   const before = await p.evaluate(() => ({ ...window.__dbg.S.flags }));

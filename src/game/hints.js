@@ -54,9 +54,36 @@ let goalShown = '';
 let bossT = 0;
 let hurtSeen = 0;
 
+/** Sekunden, bis der Tipp kommt, wenn für das Rätsel ein Werkzeug fehlt. */
+const TOOL_WAIT = 6;
+
+const TOOL_NAME = {
+  bow: 'den Bogen',
+  boomerang: 'den Wendeflügel',
+  hook: 'den Haken',
+  lantern: 'die Laterne',
+};
+
+/**
+ * Fehlt für das Rätsel ein Werkzeug (`pzNeed`), sagt dieser Tipp welches – und ob
+ * es noch ungeöffnet in einer Truhe dieses Ortes liegt. Sonst null.
+ */
+function toolTip(def) {
+  if (!def.pzNeed) return null;
+  const need = def.pzNeed.split('|');
+  if (need.some((t) => game.S.items[t])) return null;
+  const w = game.world;
+  const here = need.find((t) => w.chests.some((c) => c.it === t && !game.S.opened[c.id]));
+  if (here)
+    return `Hier brauchst du ${TOOL_NAME[here]}. ${here === 'lantern' ? 'Sie' : 'Er'} liegt in einer Truhe hier in diesem Ort – schau in die Räume, in denen du noch nicht warst, und komm dann zurück.`;
+  return `Hier brauchst du ${need.map((t) => TOOL_NAME[t] || t).join(' oder ')}. Das findest du erst später – komm dann wieder.`;
+}
+
 /** Tipp für das Rätsel im aktuellen Raum (oder null). */
 function puzzleTip(def) {
   const it = game.S.items;
+  const tool = toolTip(def);
+  if (tool) return tool;
   if (def.pz === 'plates')
     return 'Auf jede Druckplatte gehört ein Block. Lauf gegen einen Block oder drück A davor. Steckt einer fest: Raum kurz verlassen, dann springen alle zurück.';
   if (def.pz === 'torches')
@@ -98,7 +125,7 @@ export function hintTick(dt) {
     !game.S.cleared[w.id + ':' + game.room.k + ':pz'] &&
     !puzzleSolved(game.room.k)
   ) {
-    if (roomT > PUZZLE_WAIT) hint('pz', puzzleTip(def));
+    if (roomT > (toolTip(def) ? TOOL_WAIT : PUZZLE_WAIT)) hint('pz', puzzleTip(def));
     if (def.pz === 'plates' && game.P.pushFail >= 3)
       hint(
         'stuck',
