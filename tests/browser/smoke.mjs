@@ -771,6 +771,57 @@ try {
     expect(r.f.elec_end, 'Ende der Elektrizität fehlt');
   });
 
+  await step('Kapitel 6: Kira, Museum, Bricks Geheimnis, Sven und Bricks Opfer', async () => {
+    const drain = async (n = 80) => {
+      for (let i = 0; i < n; i++) {
+        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(100);
+      }
+    };
+    const talk = (id) =>
+      page.evaluate(async (id) => {
+        const m = await import('/src/game/npcs.js');
+        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
+      }, id);
+    await page.evaluate(() => window.__dbg.travel('city'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    await talk('kurator');
+    await drain();
+    await talk('brick');
+    await drain();
+    const mid = await page.evaluate(() => ({
+      f: window.__dbg.S.flags,
+      kira: !!window.__dbg.S.comp.have.kira,
+    }));
+    expect(mid.kira && mid.f.ci_museum && mid.f.ci_brick, 'Kira, Museum oder Brick fehlen');
+    await page.evaluate(async () =>
+      (await import('/src/game/modern.js')).svenScene(() => (window.__svDone = 1)),
+    );
+    await drain();
+    await page.click('#dlg .ch button.tone-mit');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => {
+      window.__dbg.S.flags.city_code = 1;
+      window.__dbg.S.done.tv = true;
+    });
+    await talk('lina');
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__svDone,
+      f: window.__dbg.S.flags,
+      head: window.__dbg.S.eq.head && window.__dbg.S.eq.head.n,
+      inv: window.__dbg.S.inv.some((it) => it.n === 'Bricks Sonnenbrille'),
+    }));
+    expect(r.done === 1 && r.f.sven_saved && r.f.page_6, 'Svens Entscheidung fehlt');
+    expect(r.f.brick_dead && (r.head === 'Bricks Sonnenbrille' || r.inv), 'Bricks Abschied fehlt');
+    expect(r.f.city_end, 'Ende der Moderne fehlt');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

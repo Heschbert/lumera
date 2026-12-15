@@ -29,6 +29,7 @@ export const PAGES = [
   'Tag 112. Der Rat will den Start verschieben. Ich habe die Messwerte geglättet. Nur ein bisschen. Nova hat am Starttag Geburtstag, und ich habe es ihr versprochen. – E. M.',
   'Tag 140. Nova fragt, warum ich nachts nicht schlafe. Ich sage, der Stern singt. Sie sagt, sie hört ihn auch. Das macht mir Angst. – E. M.',
   'Tag 151. Nova hat heute meinen Namen vergessen. Nur für eine Minute. Sie hat mich angesehen wie einen Fremden. Dann hat sie gelacht und gesagt, es war ein Witz. Es war keiner. – E. M.',
+  'Tag 160. Ein Mann mit Sonnenbrille stand heute vor dem Labor. Er hat gesagt: „Sie werden es tun, Elias. Und ein Junge wird es wieder geradebiegen.“ Dann war er weg. Niemand sonst hat ihn gesehen. – E. M.',
 ];
 const CAP = 99;
 

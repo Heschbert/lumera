@@ -170,6 +170,14 @@ veränderliche Daten gehören in `game` oder `view`.
   zerschlagen (`edda_dead`) oder Idas Signal (`edda_saved`, Lampen leuchten danach weiter).
   Nebenaufgaben: Eddas Bruder Theo (Hinweise `el_h1`–`el_h3`, `broHints`, `el_bro`), Friedas
   Klappenschrank (jetzt Hinweis statt Schranke) und Kessels Elektromotor (`kessel_motor`, ×1,2).
+- Kapitel 6 „Neonnacht“ in `game/modern.js` (Lumen City): `cityArrive` (Kira rettet Lio vor einer
+  Drohne und kommt mit), Kurator vor dem Stadtmuseum (`MUSEUM`, Ausstellung je nach früheren
+  Entscheidungen, `ci_museum`), Bricks Geheimnis (`ci_brick`: er ist Bricius), danach Terminal und
+  Fernsehturm. `svenScene` nach Glitch: zerschlagen (`sven_dead`) oder mit Kira umschreiben
+  (`sven_saved`), dann `brickScene`: Brick stirbt (`brick_dead`, fester Verlust). Er fehlt danach in
+  allen Welten (`npcShown`), die BEIZ steht offen (`beizIn`), und Lio bekommt Bricks Splitter und
+  „Bricks Sonnenbrille“ (Kopfteil ohne Werte, in `render/hero.js` sichtbar, Figuren reagieren
+  darauf). Nebenaufgabe „Bricks Club“: Bodo in der BEIZ (`brick_club`).
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,

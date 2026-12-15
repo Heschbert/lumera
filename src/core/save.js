@@ -297,6 +297,10 @@ export function sanitizeSave(input) {
   if (out.flags.elec_call || out.done.plant)
     out.flags.el_arr = out.flags.el_ida = out.flags.el_shade_talk = out.flags.el_shade = 1;
   if (out.done.plant) out.flags.el_edda = 1;
+  // Kapitel 6 neu: geknackter Bauzaun oder Fernsehturm überspringen Kira, Museum und Brick
+  if (out.flags.city_code || out.done.tv)
+    out.flags.ci_arr = out.flags.ci_museum = out.flags.ci_brick = 1;
+  if (out.done.tv) out.flags.ci_sven = 1;
   out.visited = cleanMap(s.visited, flagValue);
   out.keys = cleanMap(s.keys, smallInt);
 

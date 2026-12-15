@@ -4,6 +4,7 @@ import { antArrive, pytheraScene } from './antiquity.js';
 import { krakenScene, seaArrive } from './seafaring.js';
 import { stahlScene, steamArrive } from './industry.js';
 import { eddaScene, elecArrive } from './twenties.js';
+import { cityArrive, svenScene } from './modern.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -147,6 +148,7 @@ function gotEpochFire(id, n) {
   if (id === 'nebel' && !game.S.flags.page_3) return krakenScene(() => gotEpochFire(id, n));
   if (id === 'mine' && !game.S.flags.steam_stahl) return stahlScene(() => gotEpochFire(id, n));
   if (id === 'plant' && !game.S.flags.el_edda) return eddaScene(() => gotEpochFire(id, n));
+  if (id === 'tv' && !game.S.flags.ci_sven) return svenScene(() => gotEpochFire(id, n));
   game.S.done[id] = true;
   const loot = collectBossLoot();
   game.S.hp = game.S.max;
@@ -174,8 +176,8 @@ function gotEpochFire(id, n) {
       'Kurt wartet am Funkturm.',
     ],
     tv: [
-      'Die Neonflamme flackert pink und blau! Alle Bildschirme der Stadt zeigen wieder klare Bilder.',
-      'Programmiererin Lina wartet an der Hauptstraße in Lumen City.',
+      'Die Neonflamme brennt wieder. Aber im Turm ist es still. Viel zu still ohne Bricks schlechte Witze.',
+      'Lina wartet an der Hauptstraße in Lumen City.',
     ],
     reactor: [
       'Die Sternenflamme strahlt so hell wie tausend Sonnen – und doch tut sie den Augen nicht weh.',
@@ -231,6 +233,7 @@ export function travel(id) {
     if (id === 'sea') setTimeout(seaArrive, 1600);
     if (id === 'steam') setTimeout(steamArrive, 1600);
     if (id === 'elec') setTimeout(elecArrive, 1600);
+    if (id === 'city') setTimeout(cityArrive, 1600);
   });
 }
 

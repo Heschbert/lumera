@@ -1,8 +1,8 @@
 /**
- * Epoche 6: die moderne Stadt. Lumen City (60 × 46 Kacheln): in der Mitte
- * die Fußgängerzone mit Videowand, im Norden Hochhaus und Bürogebäude an
- * der Hauptstraße, im Osten ein Park mit Handymast, im Westen der Stadtwald.
- * Hinter dem Bauzaun im Norden steht der Fernsehturm mit dem Störgeist.
+ * Kapitel 6: Lumen City bei Nacht (60 × 46 Kacheln): in der Mitte die
+ * Fußgängerzone mit Videowand, im Norden Hochhaus und Stadtmuseum an der
+ * Hauptstraße, im Osten ein Park mit Handymast, im Westen der Stadtwald.
+ * Hinter dem Bauzaun im Norden steht der Fernsehturm, in dem Glitch wohnt.
  */
 import { rng } from '../core/rng.js';
 import { BO, BU, CB, DG, EN, FL, G, LM, PALI, RD, RO, SG, TR, VOR } from './tiles.js';
@@ -22,6 +22,10 @@ export const CITY_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 export const LINA = { x: 33.5, y: 28.8 };
 /** Das Terminal am Bauzaun. */
 export const TERMINAL = { x: 32.5, y: 22.5 };
+/** Der Kurator vor dem Stadtmuseum. */
+export const MUSEUM = { x: 40.5, y: 24.6 };
+/** Wo Brick am Zeitstrudel steht. */
+export const BRICK = { x: 33.5, y: 41.4 };
 
 export function genCity() {
   const W = CITY_W,
@@ -167,7 +171,8 @@ export function genCity() {
     { id: 'mia', x: 34.5, y: 32.6, name: 'Mia', col: '#e05a8a', hair: '#e0b050' },
     { id: 'erna', x: 22.5, y: 34.6, name: 'Erna', col: '#8a6a9a', hair: '#e8e8f0' },
     { id: 'jonas', x: 28.5, y: 35.2, name: 'Jonas', col: '#3a8a6a', hair: '#6b3d1c', kid: 1 },
-    { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
+    { id: 'kurator', x: MUSEUM.x, y: MUSEUM.y, name: 'Kurator', col: '#3a3a4a', hair: '#c9c3b5' },
+    { id: 'brick', x: BRICK.x, y: BRICK.y, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
   const sign = (x, y, txt) => {
     set(x, y, SG);
@@ -177,9 +182,10 @@ export function genCity() {
   sign(
     37,
     25,
-    'Lumen City|Willkommen! Freies WLAN in der ganzen Innenstadt. Heute leider nur Rauschen.',
+    'Lumen City|Willkommen! Freies WLAN in der ganzen Innenstadt. Bitte nicht nach oben schauen, da ist nur Himmel.',
   );
   sign(16, 32, 'Stadtwald|Bitte keine Drohnen steigen lassen. Danke.');
+  sign(43, 24, 'Stadtmuseum|Sonderausstellung: „Der Junge mit dem Licht“. Eintritt frei.');
   sign(
     32,
     40,

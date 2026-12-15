@@ -3,7 +3,7 @@ import { JUDGE } from '../world/antike.js';
 import { CAPTAIN } from '../world/sea.js';
 import { ENGINEER, LOCO } from '../world/steam.js';
 import { NORA, RADIO, SUBSTATION, THEO } from '../world/elec.js';
-import { LINA, TERMINAL } from '../world/city.js';
+import { BRICK, LINA, MUSEUM, TERMINAL } from '../world/city.js';
 import { PILOT, SOLA } from '../world/space.js';
 import { FLINTS } from '../world/stone.js';
 import { MAP_PARTS } from '../world/sea.js';
@@ -459,8 +459,20 @@ export const QUESTS = [
     ],
   },
   {
+    id: 'club',
+    title: 'Bricks Club',
+    start: (S) => !!S.flags.brick_dead,
+    steps: [
+      {
+        text: 'Brick wollte immer einen Club eröffnen. Sprich mit Bodo in der BEIZ in Lumera.',
+        short: 'Zu Bodo in die BEIZ',
+        done: (S) => S.flags.brick_club,
+      },
+    ],
+  },
+  {
     id: 'city',
-    title: 'Die Neonflamme (Moderne)',
+    title: 'Neonnacht (Moderne)',
     ep: 'city',
     prev: 'elec',
     start: (S) => S.flags.elec_end,
@@ -472,25 +484,31 @@ export const QUESTS = [
         done: (S) => S.flags.ep_city,
       },
       {
-        text: 'Sprich mit der Programmiererin Lina an der Hauptstraße.',
-        short: 'Zu Programmiererin Lina',
-        at: [LINA.x, LINA.y],
-        done: (S) => S.flags.city_met,
+        text: 'Geh mit Kira ins Stadtmuseum an der Hauptstraße.',
+        short: 'Ins Stadtmuseum',
+        at: [MUSEUM.x, MUSEUM.y],
+        done: (S) => S.flags.ci_museum,
       },
       {
-        text: 'Knacke den Zugangscode am Terminal vor dem Bauzaun.',
+        text: 'Stell Brick am Zeitstrudel zur Rede.',
+        short: 'Brick zur Rede stellen',
+        at: [BRICK.x, BRICK.y],
+        done: (S) => S.flags.ci_brick,
+      },
+      {
+        text: 'Knacke mit Kira den Zugangscode am Terminal vor dem Bauzaun.',
         short: 'Zugangscode knacken',
         at: [TERMINAL.x, TERMINAL.y],
         done: (S) => S.flags.city_code,
       },
       {
-        text: 'Besiege den Störgeist im Fernsehturm (Norden, hinter dem Bauzaun).',
-        short: 'Störgeist im Fernsehturm',
+        text: 'Stell dich Glitch im Fernsehturm (Norden, hinter dem Bauzaun).',
+        short: 'Glitch im Fernsehturm',
         at: 'tv',
         done: (S) => S.done.tv,
       },
       {
-        text: 'Bring die Neonflamme zu Lina.',
+        text: 'Geh zu Lina an der Hauptstraße.',
         short: 'Zurück zu Lina',
         at: [LINA.x, LINA.y],
         done: (S) => S.flags.city_end,

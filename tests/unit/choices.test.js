@@ -181,3 +181,27 @@ test('Kapitel 5: Hinweise auf Theo, Kessels Motor, alte Spielstände überspring
   const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
   assert.ok(f.el_arr && f.el_ida && f.el_shade && !f.el_edda);
 });
+
+test('Kapitel 6: Brick fehlt nach seinem Tod überall, alte Spielstände überspringen das Museum', async () => {
+  const S = fresh();
+  const { npcShown } = await import('../../src/world/epochs.js');
+  const brick = { id: 'brick' };
+  assert.ok(npcShown(brick, S));
+  S.flags.brick_dead = 1;
+  assert.ok(!npcShown(brick, S), 'Brick ist fort');
+  const old = newSave();
+  old.flags.city_code = 1;
+  const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
+  assert.ok(f.ci_arr && f.ci_museum && f.ci_brick && !f.ci_sven);
+  const glasses = {
+    u: 7,
+    s: 'head',
+    b: 'Sonnenbrille',
+    n: 'Bricks Sonnenbrille',
+    lv: 5,
+    r: 4,
+    m: {},
+  };
+  const { sanitizeItem } = await import('../../src/game/loot.js');
+  assert.deepEqual(sanitizeItem(glasses), glasses, 'Sonnenbrille ohne Werte bleibt erhalten');
+});

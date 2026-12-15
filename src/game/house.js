@@ -12,6 +12,7 @@ import { stoneFire } from './stoneage.js';
 import { steamValve } from './industry.js';
 import { cityTerminal } from './modern.js';
 import { heal } from './progress.js';
+import { price } from './choices.js';
 
 const last = {};
 /** Zufälliger Eintrag, aber nie derselbe wie beim letzten Mal für diesen Schlüssel. */
@@ -137,9 +138,47 @@ const LINES = {
   ],
 };
 
+/** Nach Bricks Tod: Lio kann die BEIZ in seinem Namen zum Club machen. */
+function talkBodoClub() {
+  const S = game.S,
+    f = S.flags;
+  if (f.brick_club)
+    return say([
+      'Bodo|' +
+        pick('bodo_club', [
+          'Seit an der Tür „BRICKS“ steht, kommen doppelt so viele Leute. Und alle tragen Sonnenbrillen.',
+          'Ich hab sein Bild über die Bar gehängt. Er schaut streng. Die Gäste benehmen sich jetzt.',
+          'Der DJ spielt jeden Abend um Mitternacht ein Lied für ihn. Ganz laut.',
+        ]),
+    ]);
+  ask(
+    'Bodo',
+    'Brick kommt nicht wieder, oder? Ich hab es an deinem Gesicht gesehen. Er wollte immer einen richtigen Club. Für 100 Funken machen wir die BEIZ zu seinem.',
+    ['In Bricks Namen eröffnen (100)', 'Noch nicht'],
+    (k) => {
+      if (k)
+        return say([
+          'Bodo|Lass dir Zeit. Die Tür bleibt offen. Das hätte er so gewollt. Nein, hätte er nicht. Aber trotzdem.',
+        ]);
+      if (S.sparks < price(100))
+        return say(['Bodo|Hundert. Er hätte gesagt: „Nicht neunzig, nicht bald. Hundert.“']);
+      S.sparks -= price(100);
+      f.brick_club = 1;
+      sfx.secret();
+      store();
+      say([
+        '|Bodo schraubt das alte Schild ab. Darunter malt er mit Neonfarbe: BRICKS.',
+        'Bodo|Und hier, an die Tür: „Dresscode: Sonnenbrille.“ Er hätte gelacht.',
+        '|Die Musik wird lauter. Irgendwo in der Menge hebt jemand ein Glas.',
+      ]);
+    },
+  );
+}
+
 /** Antworten der Bewohner aus diesem Modul. Liefert true, wenn hier geantwortet wurde. */
 export function talkHouse(n) {
   if (n.id === 'brick') return (talkBouncer(), true);
+  if (n.id === 'bodo' && game.S.flags.brick_dead) return (talkBodoClub(), true);
   if (n.id === 'rocco') return (talkBar(), true);
   if (n.id === 'djflux') return (talkDj(), true);
   if (n.id === 'vera') return (useProp('cards'), true);

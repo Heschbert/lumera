@@ -148,6 +148,14 @@ export function drawHero() {
   const spr = facingSprite('hero', d, phase);
   const era = game.over && game.over.id !== 'over' ? ERA_LOOK[game.over.id] : null;
   drawSprite(spr.name, 0, 8, { flip: spr.flip, swap: era, swapKey: era && game.over.id });
+  if (d !== 1 && game.S.eq?.head?.n === 'Bricks Sonnenbrille') {
+    // Bricks Sonnenbrille: schwarze Gläser mit einem Lichtpunkt
+    cx.fillStyle = '#0a0a10';
+    if (d === 0) cx.fillRect(-3, -5, 6, 2);
+    else cx.fillRect(spr.flip ? -5 : 2, -6, 3, 2);
+    cx.fillStyle = 'rgba(255,255,255,.7)';
+    cx.fillRect(d === 0 ? -3 : spr.flip ? -5 : 4, d === 0 ? -5 : -6, 1, 1);
+  }
   if (!atkOn && game.S.items.sword && d === 1) drawSheathedSword(d);
   cx.restore();
   if (p.swim) {

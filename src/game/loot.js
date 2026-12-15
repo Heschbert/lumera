@@ -249,7 +249,7 @@ export function rollRarity(rnd = Math.random, boost = 0, min = 0) {
 }
 
 let uid = 0;
-const nextUid = () => {
+export const nextUid = () => {
   const used = new Set();
   const S = game.S;
   if (S) {

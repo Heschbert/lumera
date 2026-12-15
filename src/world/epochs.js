@@ -52,6 +52,8 @@ export function greyLevel(S) {
 /** Steht ein Bewohner gerade in der Welt? (`after`/`until`: Flaggen der Geschichte) */
 export function npcShown(n, S) {
   if (n.hidden || (n.comp && S.comp.have[n.comp])) return false;
+  // Brick ist im Fernsehturm gestorben und fehlt danach in allen Welten
+  if (n.id === 'brick' && S.flags.brick_dead) return false;
   if (n.after && !S.flags[n.after]) return false;
   return !(n.until && S.flags[n.until]);
 }
