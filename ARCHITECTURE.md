@@ -278,7 +278,12 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Spielstand
 
-`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 4; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel).
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 7; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum).
+Profile: `S.name` (`cleanName`), `slotInfo` liefert den geprüften Stand mit, `writeSlot`/`freeSlot` zum Kopieren,
+`exportText`/`importText` für Dateien (JSON oder gepackter Stand aus einem Fehlerbericht). Im Titel
+(`ui/screens.js`) zeigt jede Karte Bild, Name, Epoche, Stufe, Fortschritt (`progressPct`), Waage und Spielzeit;
+„⋯“ öffnet `profileScreen` (Umbenennen, Kopieren, Als Datei sichern über Teilen/Download, Löschen),
+„Spielstand aus Datei laden“ legt eine Datei in den ersten freien Platz.
 `load()` liest **immer** über `sanitizeSave()`: Typen, Wertebereiche und erlaubte
 Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 `SAVE_VERSION` erhöhen und `migrate()` ergänzen, Test in `tests/unit/save.test.js` dazu.

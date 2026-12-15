@@ -975,6 +975,28 @@ try {
     expect(ok, 'Spielstand fehlt oder ist unvollständig');
   });
 
+  await step('Profile: Karte, umbenennen, kopieren und löschen', async () => {
+    await page.evaluate(async () => {
+      for (const k of ['lumera-v1-s2', 'lumera-v1-s3']) localStorage.removeItem(k);
+      (await import('/src/core/save.js')).store();
+      (await import('/src/ui/screens.js')).title();
+    });
+    await page.waitForSelector('#prof1');
+    await page.click('#prof1');
+    await page.fill('#profName', 'Probe');
+    await page.click('#profRename');
+    await page.click('#profCopy');
+    await page.click('#profBack');
+    await page.waitForSelector('#prof2');
+    const t = (await page.textContent('#slot1')) + '|' + (await page.textContent('#slot2'));
+    expect(t.includes('Probe') && t.includes('(Kopie)') && t.includes('%'), t);
+    await page.click('#prof2');
+    await page.click('#profDel');
+    await page.click('#profDel');
+    await page.waitForSelector('#slot2');
+    expect((await page.textContent('#slot2')).includes('Neues Spiel'), 'Kopie nicht gelöscht');
+  });
+
   await step('Kaputter Spielstand bricht den Titel nicht', async () => {
     await page.evaluate(() => localStorage.setItem('lumera-v1', '{"items":1,"__proto__":{}}'));
     await page.reload();

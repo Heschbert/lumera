@@ -1,6 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newSave, sanitizeSave, SAVE_VERSION } from '../../src/core/save.js';
+import {
+  cleanName,
+  exportText,
+  importText,
+  newSave,
+  sanitizeSave,
+  SAVE_VERSION,
+} from '../../src/core/save.js';
+import { packSave } from '../../src/core/pack.js';
 
 test('neuer Spielstand ist gültig und bleibt beim Prüfen gleich', () => {
   const s = newSave();
@@ -91,4 +99,23 @@ test('v4 → v5: alte Großschlüssel-Truhe geöffnet → ein kleiner Schlüssel
   assert.equal(s.keys.frost, 1);
   assert.equal(s.keys.bog || 0, 0, 'Flügel schon geschafft: nichts dazu');
   assert.equal(sanitizeSave(s).keys.frost, 1, 'nur einmal');
+});
+
+test('Profile: Name wird bereinigt, Datei hin und zurück', async () => {
+  assert.equal(
+    cleanName('  Lio\u0007 der Mutige und noch viel mehr Text  '),
+    'Lio der Mutige und n',
+  );
+  assert.equal(cleanName(42), '');
+  const S = newSave();
+  S.name = 'Testprofil';
+  S.lv = 12;
+  const back = await importText(exportText(S));
+  assert.equal(back.name, 'Testprofil');
+  assert.equal(back.lv, 12);
+  const packed = await importText(await packSave(S));
+  assert.equal(packed.lv, 12, 'gepackter Stand aus einem Fehlerbericht geht auch');
+  assert.equal(await importText('kein Spielstand'), null);
+  assert.equal(await importText('{"items":3}'), null);
+  assert.equal(sanitizeSave({ items: {}, name: { x: 1 } }).name, '');
 });

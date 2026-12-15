@@ -2,7 +2,22 @@
 import { audio, playSong } from '../audio/audio.js';
 import { DEBUG, debugKit } from '../core/debug.js';
 import { APP_VERSION, TS } from '../core/config.js';
-import { SLOTS, clearSave, load, newSave, slotInfo, store } from '../core/save.js';
+import {
+  SLOTS,
+  cleanName,
+  clearSave,
+  exportText,
+  freeSlot,
+  importText,
+  load,
+  newSave,
+  slotInfo,
+  store,
+  writeSlot,
+} from '../core/save.js';
+import { balance } from '../game/choices.js';
+import { CHAPTERS, mainProgress } from '../game/quests.js';
+import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
 import { enterWorld, epochWorld, showBanner } from '../game/flow.js';
@@ -90,49 +105,62 @@ export function title() {
   });
   const rows = infos.map((info, i) => {
     const n = i + 1;
-    let armed = false;
-    const del =
-      info &&
-      el(
-        'button',
-        {
-          class: 'sec del',
-          onclick: (ev) => {
-            ev.stopPropagation();
-            if (!armed) {
-              armed = true;
-              del.textContent = 'Wirklich löschen?';
-              del.classList.add('armed');
-              return;
-            }
-            clearSave(n);
-            title();
-          },
-        },
-        'Löschen',
-      );
     return el(
       'div',
       { class: 'slotrow' },
       el(
         'button',
         { id: 'slot' + n, class: 'slot' + (info ? '' : ' sec empty'), onclick: () => playSlot(n) },
-        el('span', { class: 'num' }, String(n)),
+        info ? heroPic(info.S) : el('span', { class: 'num' }, String(n)),
         el(
           'span',
           { class: 'st' },
           ...(info
             ? [
-                el('b', {}, placeText(info)),
-                el('small', {}, detailText(info) + ` · Spielzeit ${fmtTime(info.time)}`),
-                info.saved ? el('small', {}, `Zuletzt gespielt ${whenText(info.saved)}`) : null,
+                el('b', {}, `${profName(info, n)} · ${placeText(info)}`),
+                el(
+                  'small',
+                  {},
+                  detailText(info) +
+                    ` · ${progressPct(info.S)} % · Spielzeit ${fmtTime(info.time)}`,
+                ),
+                el(
+                  'small',
+                  { class: 'srow' },
+                  scaleBar(info.S),
+                  info.saved ? `Gespeichert ${whenText(info.saved)}` : '',
+                ),
               ]
             : [el('b', {}, '+ Neues Spiel'), el('small', {}, 'Freier Spielstand')]),
         ),
       ),
-      del || el('span', { class: 'spacer' }),
+      info
+        ? el('button', { id: 'prof' + n, class: 'sec more', onclick: () => profileScreen(n) }, '⋯')
+        : el('span', { class: 'spacer' }),
     );
   });
+  const msg = el('p', { class: 'hint fmsg' }, '');
+  const file = fileInput(async (text) => {
+    const S = await importText(text);
+    const n = freeSlot();
+    if (!S) msg.textContent = 'Diese Datei ist kein Lumera-Spielstand.';
+    else if (!n) msg.textContent = 'Alle drei Plätze sind belegt. Lösche zuerst einen.';
+    else if (!writeSlot(n, S)) msg.textContent = 'Speichern ist hier nicht möglich.';
+    else title();
+  });
+  rows.push(
+    el(
+      'div',
+      { class: 'slotrow' },
+      el(
+        'button',
+        { id: 'loadFile', class: 'sec mini', onclick: () => file.click() },
+        'Spielstand aus Datei laden',
+      ),
+      file,
+    ),
+    msg,
+  );
   screen(
     el(
       'div',
@@ -153,6 +181,181 @@ export function title() {
     el('div', { class: 'titleR slots' }, el('h3', {}, 'Spielstände'), ...rows),
   );
   scr.classList.add('title');
+}
+
+/** Name des Profils oder „Profil n“. */
+const profName = (info, n) => info.name || `Profil ${n}`;
+
+/** Fortschritt der Hauptgeschichte in Prozent (Kapitel 0 bis 7). */
+export function progressPct(S) {
+  const m = mainProgress(S);
+  const part = m.cur && m.total ? m.done / m.total : 0;
+  return Math.min(100, Math.round((100 * (m.ch + part)) / CHAPTERS.length));
+}
+
+/** Kleines Bild von Lio für die Profilkarte (ab Stufe 25 mit goldenem Rahmen). */
+function heroPic(S) {
+  const c = document.createElement('canvas');
+  c.className = 'hero';
+  const name = 'hero_down_0';
+  if (!hasSprite(name)) return c;
+  const sp = spriteCanvas(name);
+  c.width = sp.width * 3;
+  c.height = sp.height * 3;
+  const g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.drawImage(sp, 0, 0, c.width, c.height);
+  // Höhere Stufen bekommen einen goldenen Rand im Bild (Stufe 25+)
+  if (S.lv >= 25) c.classList.add('gold');
+  return c;
+}
+
+/** Licht/Schatten-Waage als schmaler Balken. */
+function scaleBar(S) {
+  const b = balance(S);
+  const bar = el('span', { class: 'scale ' + b.lean });
+  const dot = el('i', {});
+  // Mitte = ausgeglichen; links Schatten, rechts Licht
+  dot.style.left = `${Math.round(50 + b.tilt * 45)}%`;
+  bar.append(dot);
+  return bar;
+}
+
+/** Unsichtbares Datei-Feld; ruft `onText` mit dem Inhalt der gewählten Datei auf. */
+function fileInput(onText) {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,.txt,application/json,text/plain';
+  inp.className = 'hide';
+  inp.addEventListener('change', async () => {
+    const f = inp.files && inp.files[0];
+    inp.value = '';
+    if (!f || f.size > 400_000) return onText('');
+    onText(await f.text());
+  });
+  return inp;
+}
+
+/** Spielstand als Datei weitergeben: am iPhone über „Teilen“, sonst als Download. */
+async function saveFile(S, n) {
+  const name = `lumera-${(S.name || 'profil-' + n).replace(/[^\wäöüÄÖÜß-]+/g, '-')}.json`;
+  const blob = new Blob([exportText(S)], { type: 'application/json' });
+  try {
+    const f = new File([blob], name, { type: 'application/json' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) {
+      await navigator.share({ files: [f], title: 'Lumera-Spielstand' });
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/** Profil verwalten: umbenennen, kopieren, als Datei sichern, löschen. */
+function profileScreen(n) {
+  const S = load(n);
+  if (!S) return title();
+  const info = slotInfo(n);
+  const msg = el('p', { class: 'hint' }, '');
+  const nameIn = document.createElement('input');
+  nameIn.type = 'text';
+  nameIn.maxLength = 20;
+  nameIn.placeholder = `Profil ${n}`;
+  nameIn.value = S.name;
+  nameIn.id = 'profName';
+  let armed = false;
+  const del = el(
+    'button',
+    {
+      id: 'profDel',
+      class: 'sec del',
+      onclick: () => {
+        if (!armed) {
+          armed = true;
+          del.textContent = 'Wirklich löschen? Nochmal tippen';
+          del.classList.add('armed');
+          return;
+        }
+        clearSave(n);
+        title();
+      },
+    },
+    'Löschen',
+  );
+  screen(
+    el(
+      'div',
+      { class: 'profile' },
+      el(
+        'div',
+        { class: 'phead' },
+        heroPic(S),
+        el(
+          'div',
+          {},
+          el('h3', {}, profName(info, n)),
+          el('small', {}, `${placeText(info)} · ${detailText(info)} · ${progressPct(S)} %`),
+          el(
+            'small',
+            {},
+            `Spielzeit ${fmtTime(info.time)}` +
+              (S.saved ? ` · gespeichert ${whenText(S.saved)}` : ''),
+          ),
+        ),
+      ),
+      el(
+        'div',
+        { class: 'prow' },
+        nameIn,
+        el(
+          'button',
+          {
+            id: 'profRename',
+            onclick: () => {
+              S.name = cleanName(nameIn.value);
+              writeSlot(n, S);
+              profileScreen(n);
+            },
+          },
+          'Umbenennen',
+        ),
+      ),
+      el(
+        'div',
+        { class: 'prow' },
+        el(
+          'button',
+          {
+            id: 'profCopy',
+            class: 'sec',
+            onclick: () => {
+              const to = freeSlot();
+              if (!to) return (msg.textContent = 'Kein Platz frei zum Kopieren.');
+              const c = { ...S, name: cleanName((S.name || `Profil ${n}`) + ' (Kopie)') };
+              writeSlot(to, c);
+              msg.textContent = `Kopiert nach Platz ${to}.`;
+            },
+          },
+          'Kopieren',
+        ),
+        el(
+          'button',
+          { id: 'profFile', class: 'sec', onclick: () => saveFile(S, n) },
+          'Als Datei sichern',
+        ),
+        del,
+      ),
+      msg,
+      el('button', { id: 'profBack', onclick: () => title() }, '← Zurück'),
+    ),
+  );
 }
 
 /** Hilfe: Steuerung und die wichtigsten Kniffe, eigener Bildschirm. */

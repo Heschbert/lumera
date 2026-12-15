@@ -7,6 +7,7 @@
  * und Wertebereich. Unbekannte Felder fallen weg.
  */
 import { game } from './state.js';
+import { unpackSave } from './pack.js';
 import { TALENTS, maxLife } from '../game/progress.js';
 import { BAG_SIZE, SLOTS as EQ_SLOTS, sanitizeItem } from '../game/loot.js';
 import { newComp, sanitizeComp } from '../game/companions.js';
@@ -94,6 +95,7 @@ export function newSave() {
     comp: newComp(), // Begleiter (siehe game/companions.js)
     story: newStory(), // Entscheidungen, Waage, Tagebuch (siehe game/choices.js)
     saved: 0, // Zeitpunkt des letzten Speicherns (ms), für die Spielstand-Übersicht
+    name: '', // Name des Profils (leer: „Profil 1“ usw.)
   };
 }
 
@@ -122,7 +124,52 @@ export function slotInfo(slot) {
   const s = load(slot);
   if (!s) return null;
   const comp = s.comp.act;
-  return { time: s.time, lv: s.lv, ep: s.ep, saved: s.saved, comp };
+  return { time: s.time, lv: s.lv, ep: s.ep, saved: s.saved, comp, name: s.name, S: s };
+}
+
+/** Profilname bereinigen: keine Steuerzeichen, höchstens 20 Zeichen. */
+export const cleanName = (v) =>
+  typeof v === 'string'
+    ? [...v]
+        .filter((c) => c.charCodeAt(0) >= 32 && c !== '\u007f')
+        .join('')
+        .trim()
+        .slice(0, 20)
+    : '';
+
+/** Rohen Spielstand eines Platzes schreiben (z. B. kopiert oder aus einer Datei). */
+export function writeSlot(slot, S) {
+  try {
+    localStorage.setItem(slotKey(slot), JSON.stringify(S));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Erster freier Speicherplatz, oder 0. */
+export function freeSlot() {
+  for (let n = 1; n <= SLOTS; n++) if (!load(n)) return n;
+  return 0;
+}
+
+/** Spielstand als Datei-Inhalt (lesbares JSON mit Kennung). */
+export const exportText = (S) => JSON.stringify({ lumera: 1, ...S });
+
+/**
+ * Spielstand aus einer Datei lesen: JSON oder ein gepackter Stand aus einem
+ * Fehlerbericht. @returns {ReturnType<typeof newSave>|null}
+ */
+export async function importText(text) {
+  if (typeof text !== 'string' || text.length > 400_000) return null;
+  let raw = null;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    raw = await unpackSave(text);
+  }
+  if (!isObj(raw)) return null;
+  return sanitizeSave(raw);
 }
 
 export function clearSave(slot = game.slot || 1) {
@@ -256,6 +303,7 @@ export function sanitizeSave(input) {
   out.deaths = int(s.deaths, 0, 1e6, 0);
   out.time = num(s.time, 0, 1e8, 0);
   out.saved = num(s.saved, 0, 1e14, 0);
+  out.name = cleanName(s.name);
   for (const it of ITEM_NAMES) out.items[it] = s.items[it] === true;
   out.sel = USABLE.includes(s.sel) ? s.sel : 'bombs';
   out.ore = int(s.ore, 0, 99, 0);
