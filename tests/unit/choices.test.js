@@ -163,3 +163,21 @@ test('Kapitel 4: Liste der Vierzig zählt, alte Spielstände überspringen die Z
   const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
   assert.ok(f.steam_hid && f.steam_wit && !f.steam_stahl);
 });
+
+test('Kapitel 5: Hinweise auf Theo, Kessels Motor, alte Spielstände überspringen den Schatten', async () => {
+  const S = fresh();
+  const { broHints } = await import('../../src/game/quests.js');
+  const { compStats, joinCompanion } = await import('../../src/game/companions.js');
+  assert.equal(broHints(S), 0);
+  S.flags.el_h1 = S.flags.el_h3 = 1;
+  assert.equal(broHints(S), 2);
+  joinCompanion('kessel', S);
+  const before = compStats('kessel', S);
+  S.flags.kessel_motor = 1;
+  const after = compStats('kessel', S);
+  assert.ok(after.dmg > before.dmg && after.max > before.max, 'Motor macht Kessel stärker');
+  const old = newSave();
+  old.flags.elec_call = 1;
+  const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
+  assert.ok(f.el_arr && f.el_ida && f.el_shade && !f.el_edda);
+});

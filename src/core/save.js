@@ -293,6 +293,10 @@ export function sanitizeSave(input) {
   if ((out.flags.steam_valve || out.done.mine) && !out.flags.steam_wit)
     out.flags.steam_hid = out.flags.steam_wit = 1;
   if (out.done.mine) out.flags.steam_stahl = 1;
+  // Kapitel 5 neu: alte Stände mit Telefon-Schranke oder Kraftwerk überspringen die neuen Szenen
+  if (out.flags.elec_call || out.done.plant)
+    out.flags.el_arr = out.flags.el_ida = out.flags.el_shade_talk = out.flags.el_shade = 1;
+  if (out.done.plant) out.flags.el_edda = 1;
   out.visited = cleanMap(s.visited, flagValue);
   out.keys = cleanMap(s.keys, smallInt);
 

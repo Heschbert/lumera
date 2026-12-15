@@ -160,6 +160,16 @@ veränderliche Daten gehören in `game` oder `view`.
   Truhen `FORTY` in `world/steam.js`, Zähler `fortyFound` in `game/quests.js`. Nur mit allen drei
   Blättern bietet `stahlScene` das Vorlesen an (`stahl_freed`: Automaten werden Menschen; sonst
   `stahl_dead`). Hannas Vater Emil bleibt in jedem Fall ein Automat.
+- Kapitel 5 „Funkenflug“ in `game/twenties.js` (Volthafen): `elecArrive` (Eröffnungsfeier von Edda
+  Volt, die Lampen fressen Erinnerungen), Ida am Funkturm (`el_ida`, kommt als Begleiterin mit).
+  `shadeTick` (aus `update.js`) startet im Umspannwerk (`SUBSTATION` in `world/elec.js`) Gespräch und
+  Kampf gegen den dunklen Lio (Gegnertyp `shade`, Leben und Schaden wachsen mit Lio, gezeichnet mit
+  Lios Sprite und `SHADE_LOOK`). Danach: vernichten (`shade_dead`, 5 Attributpunkte), gehen lassen
+  (`morrhan_weak`) oder umarmen (nur bei höchstens zwei zerschlagenen Kernen, `coresBroken`;
+  `no_dark_end`, Schatten-Waage auf 0). `el_shade` öffnet die Schranke. `eddaScene` nach dem Dynamo:
+  zerschlagen (`edda_dead`) oder Idas Signal (`edda_saved`, Lampen leuchten danach weiter).
+  Nebenaufgaben: Eddas Bruder Theo (Hinweise `el_h1`–`el_h3`, `broHints`, `el_bro`), Friedas
+  Klappenschrank (jetzt Hinweis statt Schranke) und Kessels Elektromotor (`kessel_motor`, ×1,2).
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,

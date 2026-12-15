@@ -2,7 +2,7 @@ import { RUNES } from '../world/regions.js';
 import { JUDGE } from '../world/antike.js';
 import { CAPTAIN } from '../world/sea.js';
 import { ENGINEER, LOCO } from '../world/steam.js';
-import { NORA, OPERATOR } from '../world/elec.js';
+import { NORA, RADIO, SUBSTATION, THEO } from '../world/elec.js';
 import { LINA, TERMINAL } from '../world/city.js';
 import { PILOT, SOLA } from '../world/space.js';
 import { FLINTS } from '../world/stone.js';
@@ -13,6 +13,8 @@ import { FORTY } from '../world/steam.js';
 export const flints = (S) => FLINTS.filter((f) => S.opened[f.id]).length;
 /** Gefundene Blätter der Liste der Vierzig (Industrie). */
 export const fortyFound = (S) => FORTY.filter((m) => S.opened[m.id]).length;
+/** Hinweise auf Eddas verschwundenen Bruder (Elektrizität). */
+export const broHints = (S) => ['el_h1', 'el_h2', 'el_h3'].filter((f) => S.flags[f]).length;
 /** Gefundene Teile der Ordenskarte (Seefahrt). */
 export const mapParts = (S) => MAP_PARTS.filter((m) => S.opened[m.id]).length;
 
@@ -394,8 +396,26 @@ export const QUESTS = [
     ],
   },
   {
+    id: 'theo',
+    title: 'Der verschwundene Bruder',
+    start: (S) => !!S.flags.el_arr,
+    steps: [
+      {
+        text: 'Edda Volts kleiner Bruder Theo verschwand vor fünfzig Jahren. Frag Frieda am Klappenschrank, Max am Kino und Hanne am Kiosk.',
+        short: (S) => `Hinweise auf Theo ${broHints(S)}/3`,
+        done: (S) => broHints(S) >= 3,
+      },
+      {
+        text: 'Besuche Theo im Armenviertel am Westrand des Stadtparks.',
+        short: 'Zu Theo ins Armenviertel',
+        at: [THEO.x, THEO.y],
+        done: (S) => S.flags.el_bro,
+      },
+    ],
+  },
+  {
     id: 'elec',
-    title: 'Die Funkenflamme (Elektrizität)',
+    title: 'Funkenflug (Elektrizität)',
     ep: 'elec',
     prev: 'steam',
     start: (S) => S.flags.steam_end,
@@ -407,27 +427,33 @@ export const QUESTS = [
         done: (S) => S.flags.ep_elec,
       },
       {
-        text: 'Sprich mit der Ingenieurin Nora an der Straßenbahn.',
-        short: 'Zu Ingenieurin Nora',
+        text: 'Erlebe die Eröffnungsfeier von Edda Volt auf dem Platz.',
+        short: 'Zur Feier',
         at: [NORA.x, NORA.y],
-        done: (S) => S.flags.elec_met,
+        done: (S) => S.flags.el_arr,
       },
       {
-        text: 'Hilf Frieda im Fernmeldeamt, alle Anrufe durchzustellen.',
-        short: 'Telefonvermittlung',
-        at: [OPERATOR.x, OPERATOR.y],
-        done: (S) => S.flags.elec_call,
+        text: 'Ida, die Funkerin, wartet am Funkturm im Osten.',
+        short: 'Zu Ida am Funkturm',
+        at: [RADIO.x, RADIO.y],
+        done: (S) => S.flags.el_ida,
       },
       {
-        text: 'Besiege das Dynamo-Ungetüm im Kraftwerk (Norden, hinter der Schranke).',
-        short: 'Ungetüm im Kraftwerk',
+        text: 'Um Mitternacht im Umspannwerk zwischen den Strommasten: Stell dich deinem Schatten.',
+        short: 'Ins Umspannwerk',
+        at: [SUBSTATION.x, SUBSTATION.y],
+        done: (S) => S.flags.el_shade,
+      },
+      {
+        text: 'Schalte Eddas Netz ab: Besiege den Dynamo im Kraftwerk (Norden, hinter der Schranke).',
+        short: 'Der Dynamo',
         at: 'plant',
         done: (S) => S.done.plant,
       },
       {
-        text: 'Bring die Funkenflamme zu Nora.',
-        short: 'Zurück zu Nora',
-        at: [NORA.x, NORA.y],
+        text: 'Geh zu Kurt am Funkturm.',
+        short: 'Zurück zu Kurt',
+        at: [45.5, 33.6],
         done: (S) => S.flags.elec_end,
       },
     ],

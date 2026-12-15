@@ -21,7 +21,7 @@ export const EPOCHS = {
   anti: { name: 'Antike', place: 'Aurelia', gen: genAnti },
   sea: { name: 'Seefahrt', place: 'Kap Weißwind', gen: genSea },
   steam: { name: 'Industrie', place: 'Rußheim', gen: genSteam },
-  elec: { name: 'Elektrizität', place: 'Lumina', gen: genElec },
+  elec: { name: 'Elektrizität', place: 'Volthafen', gen: genElec },
   city: { name: 'Moderne', place: 'Lumen City', gen: genCity },
   space: { name: 'Zukunft', place: 'Mondstation Lumen', gen: genSpace },
 };
@@ -82,7 +82,7 @@ export function applyEpochState(w, S) {
   if (w.id === 'anti' && S.flags.an_sealed) open(ANTI_GATE, MAR);
   if (w.id === 'sea' && S.flags.sea_map) open(SEA_GATE, CB);
   if (w.id === 'steam' && S.flags.steam_valve) open(STEAM_GATE, CB);
-  if (w.id === 'elec' && S.flags.elec_call) open(ELEC_GATE, CB);
+  if (w.id === 'elec' && S.flags.el_shade) open(ELEC_GATE, CB);
   if (w.id === 'city' && S.flags.city_code) open(CITY_GATE, CB);
   if (w.id === 'space' && S.flags.space_land) open(SPACE_GATE, MT);
 }

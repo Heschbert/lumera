@@ -1,9 +1,9 @@
 /**
- * Epoche 5: Elektrizität und die Zwanzigerjahre. Die Lichtstadt Lumina
- * (60 × 46 Kacheln): in der Mitte der Platz mit Springbrunnen, im Norden
- * Kino und Fernmeldeamt an der Straßenbahn, im Osten der Funkturm zwischen
- * Strommasten, im Westen der Stadtpark. Hinter der Schranke im Norden liegt
- * das Kraftwerk mit dem Dynamo-Ungetüm.
+ * Kapitel 5: Elektrizität. Volthafen (60 × 46 Kacheln): in der Mitte der
+ * Platz mit Springbrunnen, im Norden Kino und Fernmeldeamt an der
+ * Straßenbahn, im Osten der Funkturm und das Umspannwerk zwischen
+ * Strommasten, im Westen der Stadtpark mit dem Armenviertel. Hinter der
+ * Schranke im Norden liegt das Kraftwerk mit dem Dynamo.
  */
 import { rng } from '../core/rng.js';
 import { BO, BU, CB, DG, EN, FL, G, LM, PALI, RL, RO, SG, TR, VOR } from './tiles.js';
@@ -11,7 +11,7 @@ import { mkWorld } from './world.js';
 
 export const ELEC_W = 60;
 export const ELEC_H = 46;
-/** Die Schranke im Pass (öffnet sich, wenn der Kraftwerkswärter angerufen hat). */
+/** Die Schranke im Pass (öffnet sich nach der Begegnung im Umspannwerk). */
 export const ELEC_GATE = [
   [29, 16],
   [30, 16],
@@ -19,10 +19,16 @@ export const ELEC_GATE = [
 ];
 /** Sicherer Bereich: die Lichtstadt. */
 export const ELEC_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
-/** Wo die Kraftwerksingenieurin steht (für Aufgabe und Pfeil). */
+/** Wo die Erfinderin Edda Volt steht (für Aufgabe und Pfeil). */
 export const NORA = { x: 33.5, y: 28.8 };
 /** Wo die Telefonistin vor dem Fernmeldeamt steht. */
 export const OPERATOR = { x: 39.5, y: 25.6 };
+/** Ida, die Funkerin, am Funkturm. */
+export const RADIO = { x: 50.5, y: 26.8 };
+/** Mitte des Umspannwerks: Hier wartet um Mitternacht der Schatten. */
+export const SUBSTATION = { x: 50.5, y: 35.5 };
+/** Theo, Eddas Bruder, im Armenviertel am Stadtpark. */
+export const THEO = { x: 11.5, y: 32.6 };
 
 export function genElec() {
   const W = ELEC_W,
@@ -130,6 +136,11 @@ export function genElec() {
     [22, 42],
     [37, 42],
   ].forEach(([x, y]) => gnd(x, y, FL));
+  // Umspannwerk zwischen den Masten: freier Platz
+  rect(48, 33, 53, 38, (x, y) => gnd(x, y, CB));
+  rect(48, 32, 53, 32, (x, y) => gnd(x, y, G));
+  // Armenviertel am Parkrand
+  rect(10, 31, 13, 33, (x, y) => gnd(x, y, DG));
   // Zeitstrudel im Süden
   gnd(30, 41, VOR);
   w.g[I(30, 41)] = CB;
@@ -165,7 +176,33 @@ export function genElec() {
     { id: 'el:o', x: 43.5, y: 5.5, it: 'ore' },
   ];
   w.npcs = [
-    { id: 'nora', x: NORA.x, y: NORA.y, name: 'Nora', col: '#2a4a6a', hair: '#1a1010' },
+    {
+      id: 'nora',
+      x: NORA.x,
+      y: NORA.y,
+      name: 'Edda Volt',
+      col: '#2a4a6a',
+      hair: '#1a1010',
+      until: 'edda_dead',
+    },
+    {
+      id: 'ida',
+      x: RADIO.x,
+      y: RADIO.y,
+      name: 'Ida',
+      col: '#4a4a8a',
+      hair: '#e8d8a0',
+      until: 'el_ida',
+    },
+    {
+      id: 'theo',
+      x: THEO.x,
+      y: THEO.y,
+      name: 'Theo',
+      col: '#4a3a2a',
+      hair: '#c9c3b5',
+      after: 'el_hints',
+    },
     { id: 'frieda', x: OPERATOR.x, y: OPERATOR.y, name: 'Frieda', col: '#5a2a4a', hair: '#c8642a' },
     { id: 'max', x: 22.5, y: 24.8, name: 'Max', col: '#1a1a22', hair: '#3a2210' },
     { id: 'hanne', x: 25.5, y: 32.2, name: 'Hanne', col: '#3a6a4a', hair: '#e0b050' },
@@ -179,17 +216,22 @@ export function genElec() {
     set(x, y, SG);
     w.signs.push({ x, y, txt });
   };
-  sign(28, 20, 'Elektrizitätswerk|SCHRANKE. Öffnung nur auf telefonische Anweisung des Wärters.');
+  sign(28, 20, 'Volt-Kraftwerk|SCHRANKE. Zutritt nur für Personal von Edda Volt.');
+  sign(47, 33, 'Umspannwerk|Hochspannung! Lebensgefahr! Nachts bitte erst recht nicht betreten.');
   sign(36, 25, 'Fernmeldeamt|Bitte fassen Sie sich kurz. Hinter Ihnen warten noch 40 Anrufer.');
-  sign(16, 32, 'Stadtpark|Abends Laternen-Promenade. Wenn es Strom gibt.');
-  sign(32, 40, 'Magistrat|Lumina – die Stadt des Lichts. Derzeit leider etwas dunkel.');
+  sign(
+    16,
+    32,
+    'Stadtpark|Abends Laternen-Promenade. Am Westrand: das Armenviertel. Dort brennt kein Licht.',
+  );
+  sign(32, 40, 'Magistrat|Volthafen – die erste Stadt, die niemals dunkel ist. Dank Edda Volt.');
   w.spawns = [
     ['rat', 8, 21],
     ['rat', 12, 35],
     ['spark', 6, 41],
     ['spark', 51, 21],
     ['bot', 54, 31],
-    ['spark', 52, 38],
+    ['spark', 55, 42],
     ['slime', 10, 28],
     ['spark', 21, 8],
     ['bat', 40, 9],

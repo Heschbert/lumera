@@ -226,7 +226,7 @@ export function drawNPC(n) {
   }
   if (game.world.id === 'elec' && n.id !== 'brick') {
     // Zwanziger: Krawatte oder Perlenkette, Hüte je nach Person
-    const lady = ['nora', 'frieda', 'hanne', 'lotte', 'paula'].includes(n.id);
+    const lady = ['nora', 'frieda', 'hanne', 'lotte', 'paula', 'ida'].includes(n.id);
     if (lady) {
       cx.fillStyle = '#f4f1e8';
       for (let k = -2; k <= 2; k++) cx.fillRect(k * 1.4 - 0.5, -5 + Math.abs(k) * -0.4, 1, 1);
@@ -545,6 +545,51 @@ function regionOf(e) {
   return 'moss';
 }
 
+/** Lios Schatten: dasselbe Gesicht, aber aus Dunkelheit und mit schwarzen Augen. */
+const SHADE_LOOK = {
+  h: '#1a1420',
+  H: '#2a2232',
+  k: '#0a0810',
+  s: '#8a8498',
+  S: '#6a6478',
+  e: '#000000',
+  w: '#000000',
+  o: '#3a1a4a',
+  O: '#22102c',
+  t: '#1a1a2a',
+  T: '#0e0e18',
+  u: '#2a2a40',
+  b: '#120a14',
+  y: '#7a3aa0',
+  p: '#141420',
+  f: '#0a0a10',
+};
+
+function drawShade(e, faceDir, flash) {
+  const moving = e.st !== 'wind';
+  cx.save();
+  cx.globalCompositeOperation = 'lighter';
+  cx.fillStyle = `rgba(120,60,180,${0.18 + Math.sin(game.tm * 4) * 0.06})`;
+  cx.beginPath();
+  cx.arc(0, -2, 13, 0, 7);
+  cx.fill();
+  cx.restore();
+  if (e.st === 'wind') cx.translate(Math.round(Math.sin(e.anim * 60)), 0);
+  const spr = facingSprite('hero', faceDir, moving ? Math.floor(e.anim * 7) : null);
+  drawSprite(spr.name, 0, 8, { flip: spr.flip, flash, swap: SHADE_LOOK, swapKey: 'shade' });
+  if (Math.random() < 0.3)
+    game.parts.push({
+      x: e.x + (Math.random() - 0.5) * 10,
+      y: e.y + 4,
+      vx: 0,
+      vy: -18,
+      life: 0.6,
+      ml: 0.6,
+      col: '#2a1a3a',
+      sz: 2,
+    });
+}
+
 export function drawEnemy(e) {
   cx.save();
   cx.translate(e.x, e.y);
@@ -682,6 +727,10 @@ export function drawEnemy(e) {
     }
     case 'knight':
     case 'archer': {
+      if (e.t === 'shade') {
+        drawShade(e, faceDir, flash);
+        break;
+      }
       const moving = e.st !== 'wind';
       const spr = facingSprite(e.ai, faceDir, moving ? Math.floor(a * 6) : null);
       const sw = (e.ai === 'knight' ? KNIGHT_SWAPS : ARCHER_SWAPS)[reg];

@@ -94,6 +94,7 @@ const ELDER = [
 export const NPC_BODY = {
   ysolde: 'npc_long',
   aldren: 'npc_elder',
+  theo: 'npc_elder',
   mira: 'npc_long',
   talia0: 'npc_long',
   marena: 'npc_long',

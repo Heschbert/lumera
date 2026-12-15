@@ -3,6 +3,7 @@ import { krohScene } from './stoneage.js';
 import { antArrive, pytheraScene } from './antiquity.js';
 import { krakenScene, seaArrive } from './seafaring.js';
 import { stahlScene, steamArrive } from './industry.js';
+import { eddaScene, elecArrive } from './twenties.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -145,6 +146,7 @@ function gotEpochFire(id, n) {
   if (id === 'labyr' && !game.S.flags.an_pyth) return pytheraScene(() => gotEpochFire(id, n));
   if (id === 'nebel' && !game.S.flags.page_3) return krakenScene(() => gotEpochFire(id, n));
   if (id === 'mine' && !game.S.flags.steam_stahl) return stahlScene(() => gotEpochFire(id, n));
+  if (id === 'plant' && !game.S.flags.el_edda) return eddaScene(() => gotEpochFire(id, n));
   game.S.done[id] = true;
   const loot = collectBossLoot();
   game.S.hp = game.S.max;
@@ -168,8 +170,8 @@ function gotEpochFire(id, n) {
       'Hanna wartet in ihrer Werkstatt am Bahnhof.',
     ],
     plant: [
-      'Die Funkenflamme knistert! Die Turbinen surren an, in den Leitungen summt der Strom.',
-      'Ingenieurin Nora wartet an der Straßenbahn in Lumina.',
+      'Die Funkenflamme brennt wieder rein. Eddas Netz schweigt, und die Menschen von Volthafen erinnern sich.',
+      'Kurt wartet am Funkturm.',
     ],
     tv: [
       'Die Neonflamme flackert pink und blau! Alle Bildschirme der Stadt zeigen wieder klare Bilder.',
@@ -228,6 +230,7 @@ export function travel(id) {
     if (id === 'anti') setTimeout(antArrive, 1600);
     if (id === 'sea') setTimeout(seaArrive, 1600);
     if (id === 'steam') setTimeout(steamArrive, 1600);
+    if (id === 'elec') setTimeout(elecArrive, 1600);
   });
 }
 

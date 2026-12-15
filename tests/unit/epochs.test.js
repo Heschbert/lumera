@@ -6,7 +6,7 @@ import { EPOCHS, applyEpochState, epochOpen } from '../../src/world/epochs.js';
 import { CAPTAIN, HARBOR, SEA_GATE, genSea, MAP_PARTS } from '../../src/world/sea.js';
 import { genOver } from '../../src/world/overworld.js';
 import { CITY_GATE, LINA, TERMINAL, genCity } from '../../src/world/city.js';
-import { ELEC_GATE, NORA, OPERATOR, genElec } from '../../src/world/elec.js';
+import { ELEC_GATE, NORA, OPERATOR, SUBSTATION, THEO, genElec } from '../../src/world/elec.js';
 import { ENGINEER, LOCO, STEAM_GATE, genSteam } from '../../src/world/steam.js';
 import { PILOT, SOLA, SPACE_GATE, genSpace } from '../../src/world/space.js';
 import { FLINTS, STONE_GATE, genStone } from '../../src/world/stone.js';
@@ -240,15 +240,16 @@ test('Elektrizität: deterministisch, Zeitstrudel, Schranke und Kraftwerk', () =
   for (const [x, y] of ELEC_GATE) assert.equal(a.t[y * a.w + x], PALI);
 });
 
-test('Elektrizität: Stadt und Bewohner erreichbar, Kraftwerk erst nach dem Anruf', () => {
+test('Elektrizität: Stadt, Umspannwerk und Armenviertel erreichbar, Kraftwerk erst nach dem Schatten', () => {
   const w = genElec();
   const can = { sword: true, bombs: true };
   const r = reachable(w, w.start, can);
   for (const n of w.npcs) assert.ok(near(r, w, n), `Bewohner ${n.id}`);
-  assert.ok(near(r, w, NORA) && near(r, w, OPERATOR), 'Nora und Frieda');
+  assert.ok(near(r, w, NORA) && near(r, w, OPERATOR), 'Edda und Frieda');
+  assert.ok(near(r, w, SUBSTATION) && near(r, w, THEO), 'Umspannwerk und Theo');
   for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
   const plant = w.ent[0];
-  assert.ok(!near(r, w, plant), 'Kraftwerk vor dem Anruf zu');
+  assert.ok(!near(r, w, plant), 'Kraftwerk vor dem Schatten zu');
   const noBomb = reachable(w, w.start, { sword: true });
   assert.ok(
     !near(
@@ -259,10 +260,10 @@ test('Elektrizität: Stadt und Bewohner erreichbar, Kraftwerk erst nach dem Anru
     'Felsnische braucht Bomben',
   );
   const S = newSave();
-  S.flags.elec_call = 1;
+  S.flags.el_shade = 1;
   applyEpochState(w, S);
   const r2 = reachable(w, w.start, can);
-  assert.ok(near(r2, w, plant), 'Kraftwerk nach dem Anruf erreichbar');
+  assert.ok(near(r2, w, plant), 'Kraftwerk nach dem Schatten erreichbar');
   for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
   const S2 = newSave();
   S2.flags.steam_end = 1;

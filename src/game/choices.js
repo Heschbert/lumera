@@ -28,6 +28,7 @@ export const PAGES = [
   'Tag 40. Nova schläft nicht mehr in ihrem Zimmer. Sie liegt unter dem Kontrollpult und sagt, sie will hören, wenn der Stern aufwacht. Ich lasse sie. – E. M.',
   'Tag 112. Der Rat will den Start verschieben. Ich habe die Messwerte geglättet. Nur ein bisschen. Nova hat am Starttag Geburtstag, und ich habe es ihr versprochen. – E. M.',
   'Tag 140. Nova fragt, warum ich nachts nicht schlafe. Ich sage, der Stern singt. Sie sagt, sie hört ihn auch. Das macht mir Angst. – E. M.',
+  'Tag 151. Nova hat heute meinen Namen vergessen. Nur für eine Minute. Sie hat mich angesehen wie einen Fremden. Dann hat sie gelacht und gesagt, es war ein Witz. Es war keiner. – E. M.',
 ];
 const CAP = 99;
 

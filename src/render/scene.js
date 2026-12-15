@@ -288,8 +288,8 @@ function drawWorld() {
     for (const l of w.lm) if (l.k === 'gaslamp') lights.push([l.x * TS + 8, l.y * TS - 11, 40]);
   }
   if (w.id === 'elec') {
-    // Lumina: Laternen und Kinoreklame leuchten erst mit Strom, Funkturm blinkt
-    const on = game.S.done.plant;
+    // Volthafen: Eddas Lampen brennen bis zum Kraftwerk, danach nur, wenn sie lebt und neu baut
+    const on = !game.S.done.plant || !!game.S.flags.edda_saved;
     for (const l of w.lm) {
       if (l.k === 'elamp' && on) {
         cx.fillStyle = 'rgba(255,240,170,.9)';

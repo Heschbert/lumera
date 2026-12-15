@@ -708,6 +708,69 @@ try {
     expect(r.f.steam_end, 'Ende der Industrie fehlt');
   });
 
+  await step('Kapitel 5: Feier, Ida, der dunkle Lio und die Wahl über Edda', async () => {
+    const drain = async (n = 60) => {
+      for (let i = 0; i < n; i++) {
+        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(110);
+      }
+    };
+    const talk = (id) =>
+      page.evaluate(async (id) => {
+        const m = await import('/src/game/npcs.js');
+        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
+      }, id);
+    await page.evaluate(() => window.__dbg.travel('elec'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await talk('ida');
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => {
+      const g = window.__dbg.game;
+      g.P.x = 50.5 * 16;
+      g.P.y = 36 * 16;
+    });
+    await page.waitForTimeout(500);
+    await drain();
+    await page.click('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.waitForTimeout(600);
+    const fight = await page.evaluate(() => !!window.__dbg.game.shade?.e);
+    expect(fight, 'Der dunkle Lio erscheint nicht');
+    await page.evaluate(() => {
+      const e = window.__dbg.game.shade.e;
+      e.hp = 0;
+      e.dead = 0.3;
+    });
+    await page.waitForTimeout(400);
+    await drain();
+    await page.click('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(async () =>
+      (await import('/src/game/twenties.js')).eddaScene(() => (window.__edDone = 1)),
+    );
+    await drain();
+    await page.click('#dlg .ch button.tone-mit');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => (window.__dbg.S.done.plant = true));
+    await talk('kurt');
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__edDone,
+      f: window.__dbg.S.flags,
+      ida: !!window.__dbg.S.comp.have.ida,
+    }));
+    expect(r.ida && r.f.el_shade && r.f.morrhan_weak, 'Ida oder der Schatten fehlen');
+    expect(r.done === 1 && r.f.edda_saved && r.f.page_5, 'Eddas Entscheidung fehlt');
+    expect(r.f.elec_end, 'Ende der Elektrizität fehlt');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));
