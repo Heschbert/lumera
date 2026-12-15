@@ -1,4 +1,3 @@
-/* global document, Buffer, URL */
 /** Erzeugt das App-Logo (icon-512.png, icon-180.png) als Pixelgrafik: node tools/logo.mjs */
 import { createRequire } from 'module';
 const { chromium } = createRequire(import.meta.url)('playwright');

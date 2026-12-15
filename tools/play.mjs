@@ -1,0 +1,163 @@
+/**
+ * iPhone-Testlauf mit knapper Ausgabe (für schnelle Prüfungen ohne eigenes Skript).
+ *
+ *   node tools/play.mjs [--dev ip|se] [--flags '{"st_end":1}'] [--world space]
+ *        [--do 'talk:elias talk:nova choose:tone-mit dun:reactor wait:900 eval:<js> a'] [--shot name]
+ *        [--watch 'sp_*,page_8']
+ *
+ * Startet ein neues Spiel in der Debug-Version (Intro übersprungen), setzt Flaggen,
+ * reist in eine Welt und führt die Schritte aus. Dialoge werden automatisch
+ * weitergetippt, bis eine Auswahl erscheint. Ausgabe: Ort, beobachtete oder neue
+ * Flaggen, gesehene Dialogzeilen (mit --lines) und Fehler. Screenshot nur mit --shot
+ * (Pixeldichte 1, nach /tmp/lumera-<name>.png).
+ *
+ * Schritte: talk:<npc-id>, choose:<css-klasse der Antwort, z. B. tone-mit oder Index 0..3>,
+ * dun:<dungeon-id>, travel:<welt>, tp:<x>,<y>, a (A-Taste), wait:<ms>, eval:<js-ausdruck>.
+ */
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium, devices } from 'playwright-core';
+
+const args = {};
+for (let i = 2; i < process.argv.length; i++) {
+  const k = process.argv[i].replace(/^--/, '');
+  const v = process.argv[i + 1];
+  if (v === undefined || v.startsWith('--')) args[k] = true;
+  else ((args[k] = v), i++);
+}
+const DEV = { ip: 'iPhone 13 landscape', se: 'iPhone SE landscape' }[args.dev || 'ip'];
+
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.woff2': 'font/woff2',
+  '.png': 'image/png',
+};
+const server = createServer(async (req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  const file = join(ROOT, path.endsWith('/') ? path + 'index.html' : path);
+  if (!file.startsWith(ROOT)) return res.writeHead(403).end();
+  try {
+    const body = await readFile(file);
+    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
+    res.end(body);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+await new Promise((r) => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/?debug`;
+
+const executablePath =
+  process.env.CHROMIUM_PATH ||
+  (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
+const browser = await chromium.launch({ executablePath });
+const ctx = await browser.newContext({ ...devices[DEV], deviceScaleFactor: 1 });
+const p = await ctx.newPage();
+const errs = [];
+p.on('pageerror', (e) => errs.push(e.message));
+p.on('console', (m) => m.type() === 'error' && errs.push('Konsole: ' + m.text()));
+const lines = [];
+
+/** Dialoge weitertippen, bis keiner mehr offen ist oder eine Auswahl wartet. */
+async function drain(n = 120) {
+  for (let i = 0; i < n; i++) {
+    if (!(await p.isVisible('#dlg'))) return;
+    if (await p.isVisible('#dlg .ch button')) return;
+    await p.waitForTimeout(60);
+    const t = await p.evaluate(() =>
+      document.querySelector('#dlg').innerText.replace(/\s+/g, ' ').replace(' ▼', ''),
+    );
+    // Schreibmaschinen-Effekt: angefangene Zeile durch die vollständige ersetzen
+    const last = lines[lines.length - 1];
+    if (t && last && t.startsWith(last)) lines[lines.length - 1] = t;
+    else if (t && last !== t) lines.push(t);
+    await p.tap('#dlg').catch(() => {});
+  }
+}
+
+try {
+  await p.goto(base);
+  await p.waitForSelector('#slot1');
+  await p.evaluate(() => localStorage.clear());
+  await p.reload();
+  await p.waitForSelector('#slot1');
+  await p.tap('#slot1');
+  for (let i = 0; i < 5; i++) await p.tap('#nx').catch(() => {});
+  await p.waitForTimeout(1200);
+  await drain();
+  const before = await p.evaluate(() => ({ ...window.__dbg.S.flags }));
+  if (args.flags)
+    await p.evaluate((f) => Object.assign(window.__dbg.S.flags, JSON.parse(f)), args.flags);
+  if (args.world) {
+    await p.evaluate((w) => window.__dbg.travel(w), args.world);
+    await p.waitForTimeout(3200);
+    await drain();
+    await p.waitForTimeout(300);
+    await drain();
+  }
+  for (const s of String(args.do || '')
+    .split(/\s+(?=\w+(?::|$))/)
+    .filter(Boolean)) {
+    const [cmd, ...rest] = s.split(':');
+    const v = rest.join(':');
+    if (cmd === 'talk')
+      await p.evaluate(async (id) => {
+        const n = window.__dbg.world.npcs.find((x) => x.id === id);
+        if (!n) throw new Error('NPC fehlt: ' + id);
+        (await import('/src/game/npcs.js')).talk(n);
+      }, v);
+    else if (cmd === 'choose') {
+      const sel = /^\d$/.test(v) ? `#dlg .ch button >> nth=${v}` : `#dlg .ch button.${v}`;
+      lines.push('» ' + (await p.locator(sel).innerText()));
+      await p.tap(sel);
+    } else if (cmd === 'dun') await p.evaluate((d) => window.__dbg.enterDun(d), v);
+    else if (cmd === 'travel') {
+      await p.evaluate((w) => window.__dbg.travel(w), v);
+      await p.waitForTimeout(3000);
+    } else if (cmd === 'tp') await p.evaluate(([x, y]) => window.__dbg.tp(+x, +y), v.split(','));
+    else if (cmd === 'a') await p.tap('#bA');
+    else if (cmd === 'wait') await p.waitForTimeout(+v);
+    else if (cmd === 'eval') console.log('eval  ' + JSON.stringify(await p.evaluate(v)));
+    await p.waitForTimeout(150);
+    await drain();
+  }
+  const r = await p.evaluate(() => {
+    const d = window.__dbg;
+    return {
+      w: d.world.id,
+      x: Math.floor(d.P.x / 16),
+      y: Math.floor(d.P.y / 16),
+      f: { ...d.S.flags },
+    };
+  });
+  console.log(`ort   ${r.w} ${r.x},${r.y}`);
+  const pats = String(args.watch || '')
+    .split(',')
+    .filter(Boolean)
+    .map((w) => new RegExp('^' + w.replace(/\*/g, '.*') + '$'));
+  const shown = Object.entries(r.f).filter(([k, v]) =>
+    pats.length
+      ? pats.some((re) => re.test(k))
+      : v && !before[k] && !(args.flags || '').includes(`"${k}"`),
+  );
+  console.log(
+    'flags ' + (shown.map(([k, v]) => (v === 1 || v === true ? k : `${k}=${v}`)).join(' ') || '-'),
+  );
+  if (args.lines) for (const l of lines) console.log('  | ' + l.slice(0, 160));
+  if (args.shot) {
+    await p.screenshot({ path: `/tmp/lumera-${args.shot}.png` });
+    console.log(`shot  /tmp/lumera-${args.shot}.png`);
+  }
+} catch (e) {
+  errs.push('Ablauf: ' + e.message.split('\n')[0]);
+}
+console.log(errs.length ? 'FEHLER\n  ' + errs.join('\n  ') : 'ok');
+await browser.close();
+server.close();
+process.exit(errs.length ? 1 : 0);

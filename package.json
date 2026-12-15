@@ -10,7 +10,9 @@
     "lint": "eslint . && prettier --check sw.js \"src/**/*.js\" \"tests/**/*.js\" \"tools/**/*.js\"",
     "format": "prettier --write sw.js \"src/**/*.js\" \"tests/**/*.js\" \"tools/**/*.js\"",
     "test": "node --test tests/unit/*.test.js",
-    "test:browser": "node tests/browser/smoke.mjs"
+    "test:browser": "node tests/browser/smoke.mjs",
+    "play": "node tools/play.mjs",
+    "release": "bash tools/release.sh"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
