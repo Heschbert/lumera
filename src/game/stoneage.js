@@ -359,7 +359,11 @@ export function krohScene(done) {
 }
 
 /** Eine Seite aus Elias Morrs Tagebuch (eine pro Epoche). */
-function diaryPage(n, done) {
+export function diaryPage(
+  n,
+  done,
+  intro = '|Im Staub liegt ein Fetzen Papier. Papier – hier, tausende Jahre bevor jemand Papier kennt.',
+) {
   const S = game.S;
   if (S.flags['page_' + n]) return done();
   S.flags['page_' + n] = 1;
@@ -367,7 +371,7 @@ function diaryPage(n, done) {
   sfx.secret();
   say(
     [
-      '|Im Staub liegt ein Fetzen Papier. Papier – hier, tausende Jahre bevor jemand Papier kennt.',
+      intro,
       'Seite|„' + PAGES[n - 1] + '“',
       '|Du steckst die Seite ein. Im Menü unter „Tagebuch“ kannst du sie wieder lesen.',
     ],

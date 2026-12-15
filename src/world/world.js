@@ -69,7 +69,7 @@ export const PAL = {
     wt: '#e0d0a8',
     ac: '#ffb040',
     dark: 0.28,
-    name: 'Labyrinth',
+    name: 'Tempelberg',
   },
   nebel: {
     f1: '#5a7a80',

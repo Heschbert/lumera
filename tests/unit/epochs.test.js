@@ -98,7 +98,7 @@ test('Spielstand: Epoche wird geprüft übernommen', () => {
   assert.equal(sanitizeSave(JSON.parse(JSON.stringify(s))).ep, 'over');
 });
 
-test('Antike: deterministisch, Zeitstrudel, Bronzetor und Labyrinth-Eingang', () => {
+test('Antike: deterministisch, Zeitstrudel, Bronzetor und Eingang zum Tempelberg', () => {
   const a = genAnti(),
     b = genAnti();
   assert.deepEqual(a.t, b.t);
@@ -108,7 +108,7 @@ test('Antike: deterministisch, Zeitstrudel, Bronzetor und Labyrinth-Eingang', ()
   for (const [x, y] of ANTI_GATE) assert.equal(a.t[y * a.w + x], PALI);
 });
 
-test('Antike: Bewohner und Stadion erreichbar, Labyrinth erst nach den Spielen', () => {
+test('Antike: Bewohner und Stadion erreichbar, Tempelberg erst nach dem Archiv', () => {
   const w = genAnti();
   const can = { sword: true, bombs: true };
   const r = reachable(w, w.start, can);
@@ -116,7 +116,7 @@ test('Antike: Bewohner und Stadion erreichbar, Labyrinth erst nach den Spielen',
   assert.ok(near(r, w, JUDGE), 'Kampfrichter');
   for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
   const lab = w.ent[0];
-  assert.ok(!near(r, w, lab), 'Labyrinth vor den Spielen zu');
+  assert.ok(!near(r, w, lab), 'Tempelberg vor dem Archiv zu');
   const noBomb = reachable(w, w.start, { sword: true });
   assert.ok(
     !near(
@@ -127,10 +127,10 @@ test('Antike: Bewohner und Stadion erreichbar, Labyrinth erst nach den Spielen',
     'Grotte braucht Bomben',
   );
   const S = newSave();
-  S.flags.ant_games = 1;
+  S.flags.an_sealed = 1;
   applyEpochState(w, S);
   const r2 = reachable(w, w.start, can);
-  assert.ok(near(r2, w, lab), 'Labyrinth nach den Spielen erreichbar');
+  assert.ok(near(r2, w, lab), 'Tempelberg nach dem Archiv erreichbar');
   for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
 });
 

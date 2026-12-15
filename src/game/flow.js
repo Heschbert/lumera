@@ -1,5 +1,6 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
 import { krohScene } from './stoneage.js';
+import { antArrive, pytheraScene } from './antiquity.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -139,6 +140,7 @@ export function gotFlame() {
 /** Feuer einer Epoche (z. B. das Urfeuer der Steinzeit): kein Lumera-Leuchtfeuer. */
 function gotEpochFire(id, n) {
   if (id === 'mammoth' && !game.S.flags.st_kroh) return krohScene(() => gotEpochFire(id, n));
+  if (id === 'labyr' && !game.S.flags.an_pyth) return pytheraScene(() => gotEpochFire(id, n));
   game.S.done[id] = true;
   const loot = collectBossLoot();
   game.S.hp = game.S.max;
@@ -150,8 +152,8 @@ function gotEpochFire(id, n) {
       'Häuptling Bruk wartet am Feuerplatz.',
     ],
     labyr: [
-      'Die Ewige Flamme lodert auf! Ihr Licht dringt bis in die hintersten Gänge des Labyrinths.',
-      'Archontin Thea wartet vor dem Tempel auf der Agora.',
+      'Die Orakelflamme färbt sich wieder golden. Ihr Licht fällt den Berg hinab bis auf die Agora.',
+      'Archontin Thea wartet vor dem Tempel. Das Volk will wissen, was mit dem Orakel geschehen ist.',
     ],
     nebel: [
       'Das Feuer lodert auf und vertreibt den Nebel. Bald wird es wieder vom Leuchtturm über das Meer strahlen.',
@@ -219,6 +221,7 @@ export function travel(id) {
     game.S.pos = { x: w.vortex.x + 0.5, y: w.vortex.y - 0.6 };
     store();
     showBanner(EPOCHS[id].name);
+    if (id === 'anti') setTimeout(antArrive, 1600);
   });
 }
 

@@ -122,3 +122,17 @@ test('Kapitel 1: Krohs Entscheidung kostet Leben bis zum Ende des Kapitels', asy
   S.done.mammoth = true;
   assert.equal(fireBurns(S), true);
 });
+
+test('Kapitel 2: Talias Wunde bleibt, alte Spielstände überspringen die neuen Szenen', async () => {
+  const S = fresh();
+  const { compStats, joinCompanion } = await import('../../src/game/companions.js');
+  joinCompanion('talia', S);
+  const full = compStats('talia', S).max;
+  S.flags.talia_hurt = 1;
+  assert.equal(compStats('talia', S).max, Math.round(full * 0.8));
+  const old = newSave();
+  old.flags.ant_met = old.flags.ant_games = 1;
+  const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
+  assert.ok(f.an_spy && f.an_arena && f.an_council && f.an_oracle && f.an_sealed);
+  assert.ok(!f.an_pyth, 'Pytheras Entscheidung steht noch aus');
+});

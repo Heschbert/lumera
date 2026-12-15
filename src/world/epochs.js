@@ -18,7 +18,7 @@ import { CB, G, MAR, MT } from './tiles.js';
 export const EPOCHS = {
   over: { name: 'Mittelalter', place: 'Lumera', gen: genOver },
   stone: { name: 'Steinzeit', place: 'Ur-Lumera', gen: genStone },
-  anti: { name: 'Antike', place: 'Lumeria', gen: genAnti },
+  anti: { name: 'Antike', place: 'Aurelia', gen: genAnti },
   sea: { name: 'Seefahrt', place: 'Lumenhafen', gen: genSea },
   steam: { name: 'Industrie', place: 'Lumenstadt', gen: genSteam },
   elec: { name: 'Elektrizität', place: 'Lumina', gen: genElec },
@@ -79,7 +79,7 @@ export function epochOpen(id, S) {
 export function applyEpochState(w, S) {
   const open = (gate, g) => gate.forEach(([x, y]) => (w.t[y * w.w + x] = g));
   if (w.id === 'stone' && S.flags.st_fire) open(STONE_GATE, G);
-  if (w.id === 'anti' && S.flags.ant_games) open(ANTI_GATE, MAR);
+  if (w.id === 'anti' && S.flags.an_sealed) open(ANTI_GATE, MAR);
   if (w.id === 'sea' && S.flags.sea_nav) open(SEA_GATE, CB);
   if (w.id === 'steam' && S.flags.steam_valve) open(STEAM_GATE, CB);
   if (w.id === 'elec' && S.flags.elec_call) open(ELEC_GATE, CB);

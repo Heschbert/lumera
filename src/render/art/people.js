@@ -95,6 +95,8 @@ export const NPC_BODY = {
   ysolde: 'npc_long',
   aldren: 'npc_elder',
   mira: 'npc_long',
+  talia0: 'npc_long',
+  pythera: 'npc_long',
   mirag: 'npc_long',
   morrhan: 'npc_elder',
   brann: 'npc_elder',

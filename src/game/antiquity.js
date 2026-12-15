@@ -1,11 +1,12 @@
 /**
- * Antike: Gespräche in der Polis Lumeria, Maras Markt, Sophrons Rätsel und
- * die Spiele im Stadion. Die Menschen sind die Nachfahren des Ur-Dorfs und
- * die Vorfahren der Leute aus Lumera.
+ * Kapitel 2 „Die Stimme des Orakels“ in der Polis Aurelia: Lio wird als Spion
+ * verhaftet, kämpft in der Arena an Talias Seite, trifft das Orakel Pythera,
+ * findet im Archiv das Bild des Ordensgründers und steigt in den versiegelten
+ * Tempelberg. Dazu Maras Markt, Sophrons Rätsel und der Diskuswurf.
  */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
-import { price } from './choices.js';
+import { choose, consequence, price } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -14,6 +15,12 @@ import { ANTI_GATE } from '../world/antike.js';
 import { MAR } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
+import { TS } from '../core/config.js';
+import { mkEnemy } from '../entities/enemies.js';
+import { burst } from '../entities/combat.js';
+import { joinCompanion } from './companions.js';
+import { enterWorld, showBanner, transition } from './flow.js';
+import { diaryPage } from './stoneage.js';
 
 const LINES = {
   brannos: [
@@ -47,16 +54,51 @@ const LINES = {
     'Brick|Ich wollte die Spiele bewachen. Man sagte mir, Läufer brauchen keinen Türsteher.',
     'Brick|Wieder kein Netz. Aber immerhin fließendes Wasser. Fortschritt.',
   ],
+  kassos: [
+    'Kassos|Ich behalte dich im Auge, Fremder. Spione erkenne ich am Gang.',
+    'Kassos|Der Rat hat dich freigesprochen. Ich nicht.',
+    'Kassos|Seit das Orakel nur noch Untergang sieht, schlafen meine Männer in Rüstung.',
+  ],
 };
+
+const ARENA = { x: 49.5, y: 28.2 };
+const WAVES = [
+  ['knight', 'knight'],
+  ['boar', 'knight', 'archer'],
+  ['knight', 'knight', 'archer'],
+];
+const SPOTS = [
+  [47.5, 23.5],
+  [54.5, 23.5],
+  [51.5, 22.8],
+];
 
 /** Gespräche der Antike. Liefert true, wenn hier geantwortet wurde. */
 export function talkAnti(n) {
-  const S = game.S;
+  const S = game.S,
+    f = S.flags;
   if (n.id === 'thea') return (talkThea(), true);
   if (n.id === 'mara') return (talkMara(), true);
   if (n.id === 'sophron') return (talkSophron(), true);
   if (n.id === 'judge') return (talkJudge(), true);
-  if (n.id === 'gruon' && S.flags.ant_games)
+  if (n.id === 'talia0') return (talkTalia(), true);
+  if (n.id === 'pythera') return (talkPythera(), true);
+  if (n.id === 'kleon') return (talkKleon(), true);
+  if (n.id === 'brick' && f.an_sealed && !f.an_brick) {
+    f.an_brick = 1;
+    store();
+    return (
+      say([
+        '|Du siehst Brick lange an. Die dunkle Brille. Genau wie auf dem Bild im Archiv.',
+        'Brick|Was? Hab ich was im Gesicht?',
+        '|„Das Bild des Gründers. Er trägt deine Brille.“',
+        'Brick|Ach, das. Modeerscheinung. Gab es damals öfter. Hat sich nur nicht durchgesetzt.',
+        'Brick|Und jetzt geh. Der Berg wartet nicht. Und ich hab Pause.',
+      ]),
+      true
+    );
+  }
+  if (n.id === 'gruon' && f.ant_games)
     return (
       say([
         pick('gruon_lost', [
@@ -70,7 +112,7 @@ export function talkAnti(n) {
     return (
       say([
         pick('lia_done', [
-          'Lia|Ich male dich gerade auf eine Amphore – gegen den Stierkoloss! Er ist klein, du bist groß.',
+          'Lia|Ich male dich gerade auf eine Amphore – gegen den Bronzekoloss! Er ist klein, du bist groß.',
           'Lia|Die Vase mit dir ist schon verkauft. Drei Mal. Ich male schnell nach.',
         ]),
       ]),
@@ -80,56 +122,419 @@ export function talkAnti(n) {
   return false;
 }
 
-function talkThea() {
-  const S = game.S,
-    f = S.flags;
-  if (!f.ant_met) {
-    f.ant_met = 1;
+/** Ankunft: Die Stadtwache hält Lio für einen Spion und bringt ihn in die Arena. */
+export function antArrive() {
+  const f = game.S.flags;
+  if (f.an_spy) return;
+  say(
+    [
+      '|Salz in der Luft, Möwen, Marmor in der Sonne. Eine Stadt – größer als alles, was du je gesehen hast.',
+      '|Speere. Plötzlich sind überall Speere.',
+      'Kassos|Keine Bewegung! Aus dem Wirbel gefallen, fremde Kleider, ein Amulett, das leuchtet. Ein Spion!',
+      '|„Ich bin kein Spion. Ich heiße Lio, ich komme aus Lumera …“',
+      'Kassos|Lumera? Nie gehört. Das sagen sie alle. In Aurelia gibt es für Spione nur ein Gericht: die Arena.',
+      'Kassos|Überlebst du, darf der Rat über dich urteilen. Bringt ihn ins Stadion!',
+    ],
+    () => {
+      f.an_spy = 1;
+      store();
+      transition(() => {
+        enterWorld(game.world, ARENA.x, ARENA.y, 1);
+        say([
+          '|Die Wachen stoßen dich in den Sand des Stadions. Auf den Rängen johlen Menschen.',
+          '|Neben dir steht eine Frau mit Rundschild und kurzem Schwert. Sie mustert dich, als wärst du ein Problem.',
+        ]);
+      });
+    },
+  );
+}
+
+/** Talia in der Arena, bevor sie frei ist. */
+function talkTalia() {
+  const f = game.S.flags;
+  if (!f.an_arena) {
+    f.an_tmet = 1;
     store();
     return say([
-      'Thea|Ein Reisender aus dem Wirbel! Willkommen in Lumeria. Ich bin Thea, Archontin des Rates.',
-      'Thea|Du kommst zur rechten Zeit. Die Ewige Flamme in unserem Tempel ist erloschen.',
-      'Thea|Taurox, der Stierkoloss, hat sie ins Labyrinth im Norden geschleppt. Seitdem ist es dunkel in den Herzen.',
-      'Thea|Das Bronzetor zum Labyrinth öffnet der Rat nur dem Sieger der Spiele. So ist das Gesetz – auch wenn es gerade unpraktisch ist.',
-      'Thea|Geh ins Stadion im Osten. Kampfrichter Nikandros erwartet dich. Schlag Gruons Rekord im Diskuswurf!',
-    ]);
-  }
-  if (!f.ant_games)
-    return say([
-      'Thea|' +
-        pick('thea_games', [
-          'Das Stadion liegt im Osten, vorbei an den Marktständen. Pass auf die Wildschweine auf.',
-          'Gruon hält den Rekord: 66 Meter. Ein guter Wurf braucht das richtige Gefühl für den Augenblick.',
-          'Ohne Sieg kein Labyrinth. Ich habe versucht, das Gesetz zu ändern. Der Rat diskutiert noch. Seit drei Tagen.',
-        ]),
-    ]);
-  if (!S.done.labyr)
-    return say([
-      'Thea|Der Sieger der Spiele! Das Bronzetor im Norden steht dir offen.',
-      'Thea|Im Labyrinth verirrt man sich leicht. Halte dich an die Mitte – dort führen die Gänge weiter.',
-      'Thea|Taurox schnaubt, bevor er losstürmt. Dann weich zur Seite aus und schlag zu, wenn er gegen die Wand gekracht ist.',
-    ]);
-  if (!f.ant_end) {
-    f.ant_end = 1;
-    S.sparks = Math.min(9999, S.sparks + 80);
-    S.shards += 1;
-    sfx.secret();
-    store();
-    return say([
-      'Thea|Die Ewige Flamme! Sieh nur, wie sie im Tempel leuchtet. Ganz Lumeria feiert dich.',
-      'Thea|Der Rat hat beschlossen – ausnahmsweise einstimmig –, dir eine Statue zu errichten. Vorerst ist es eine Zeichnung.',
-      'Thea|Nimm diese 80 Drachmen … äh, Funken, und einen Lichtsplitter aus dem Tempelschatz.',
-      'Thea|Der Strudel ruft dich weiter. Die Zeit läuft vorwärts, Reisender. Und du mit ihr.',
-      '|Du hast die Antike gemeistert! Der Zeitstrudel führt dich jetzt weiter – zur Seefahrt nach Lumenhafen.',
+      'Talia|Talia. Gladiatorin. Noch zwölf Kämpfe, dann bin ich frei. Das hat man mir vor vierzig Kämpfen auch gesagt.',
+      'Talia|Du bist der Spion? Du hältst dein Schwert wie einen Besen.',
+      'Talia|Bleib hinter meinem Schild, wenn es eng wird. Und sprich mit Nikandros, wenn du bereit bist. Er gibt das Zeichen.',
     ]);
   }
   say([
+    pick('talia_wait', [
+      'Talia|Du hast gekämpft wie jemand, der etwas zu verlieren hat. Das gefällt mir.',
+      'Talia|Der Rat wartet auf dich. Und ich warte hier. Wie immer.',
+      'Talia|Frei. Ein komisches Wort. Ich weiß nicht mal mehr, wie es sich anfühlt.',
+    ]),
+  ]);
+}
+
+function talkJudge() {
+  const S = game.S,
+    f = S.flags;
+  if (!f.an_arena) {
+    if (game.arena) return say(['Nikandros|Kämpfe! Die Menge will Sand fliegen sehen!']);
+    return ask(
+      'Nikandros',
+      'Spion! Drei Runden gegen die Gladiatoren des Stadions. Überlebst du, urteilt der Rat. Bereit?',
+      ['Kämpfen!', 'Noch nicht'],
+      (k) => {
+        if (k === 0) startArena();
+        else say(['Nikandros|Lange warten die Leute nicht. Und ich auch nicht.']);
+      },
+    );
+  }
+  if (f.ant_games)
+    return say([
+      'Nikandros|' +
+        pick('judge_end', [
+          'Der Sieger der Spiele! Dein Name wird in Marmor gemeißelt. Zurzeit ist er mit Kreide vorgezeichnet.',
+          'Gruon trainiert seit deinem Wurf jeden Tag. Er hat sogar aufgehört, Oliven zu essen. Fast.',
+        ]),
+    ]);
+  ask(
+    'Nikandros',
+    'Du lebst ja noch! Lust auf die friedlichen Spiele? Drei Würfe mit dem Diskus. Wer Gruons 66 Meter übertrifft, gewinnt einen Preis.',
+    ['Werfen!', 'Noch nicht'],
+    (k) => {
+      if (k === 0) openMinigame('disc', gamesWon);
+      else say(['Nikandros|Dann wärm dich auf. Dehnen nicht vergessen!']);
+    },
+  );
+}
+
+/** Die Arena: drei Wellen Gladiatoren im Stadion. */
+export function startArena() {
+  game.arena = { wave: -1, ents: [] };
+  game.shake = 0.3;
+  sfx.door();
+  nextWave();
+}
+
+function nextWave() {
+  const a = game.arena;
+  a.wave++;
+  if (a.wave >= WAVES.length) return arenaWon();
+  a.ents = WAVES[a.wave].map((t, i) => {
+    const [x, y] = SPOTS[i % SPOTS.length];
+    const e = mkEnemy(t, x * TS, y * TS);
+    e.arena = 1;
+    burst(e.x, e.y, '#e8d8a8', 10, 60);
+    return e;
+  });
+  game.ents.push(...a.ents);
+  showBanner('Runde ' + (a.wave + 1) + ' von ' + WAVES.length);
+}
+
+/** Jedes Bild: Ist die Welle besiegt? Bricht ab, wenn Lio fällt oder die Welt wechselt. */
+export function arenaTick() {
+  const a = game.arena;
+  if (!a) return;
+  if (game.state === 'dead' || !game.world || game.world.id !== 'anti') return (game.arena = null);
+  if (a.ents.some((e) => e.hp > 0 && !game.ents.includes(e))) return (game.arena = null);
+  if (a.ents.every((e) => e.hp <= 0)) nextWave();
+}
+
+function arenaWon() {
+  const S = game.S;
+  game.arena = null;
+  S.flags.an_arena = 1;
+  sfx.flame();
+  store();
+  say([
+    '|Der letzte Gladiator sinkt in den Sand. Talia steht neben dir, ihr Schild ist zerbeult.',
+    'Talia|Nicht schlecht für einen Besen.',
+    'Nikandros|Der Spion lebt! Nach dem Gesetz urteilt jetzt der Rat. Geh zur Agora, Archontin Thea erwartet dich vor dem Tempel.',
+  ]);
+}
+
+function talkThea() {
+  const S = game.S,
+    f = S.flags;
+  if (!f.an_arena)
+    return say([
+      'Thea|Du bist der Fremde aus dem Wirbel. Der Rat darf erst urteilen, wenn die Arena gesprochen hat. So ist das Gesetz.',
+    ]);
+  if (!f.an_council) {
+    f.an_council = 1;
+    store();
+    return say(
+      [
+        'Thea|Ich bin Thea, Archontin des Rates. Du hast die Arena überlebt – der Rat erklärt dich für frei.',
+        'Thea|Aber ich will ehrlich sein: Wir haben dich nicht aus Mitleid freigesprochen.',
+        'Thea|Unser Orakel, Pythera, sagt seit Wochen nur noch Untergang voraus. Und es hat noch nie geirrt.',
+        'Thea|Gestern hat sie einen Namen geflüstert. Deinen Namen. Lio.',
+        '|„Darf ich um etwas bitten? Die Gladiatorin Talia hat mir in der Arena das Leben gerettet. Gebt ihr die Freiheit.“',
+        'Thea|… Du bist kaum einen Tag hier und feilschst schon mit dem Rat. Gut. Talia ist frei.',
+      ],
+      () => {
+        joinCompanion('talia');
+        f.an_talia = 1;
+        store();
+        say([
+          'Talia|Frei. Und das erste, was ich mit meiner Freiheit mache, ist, einem Besen hinterherzulaufen. Großartig.',
+          'Talia|Ich komme mit. Irgendwer muss dich ja am Leben halten.',
+          '|Talia ist jetzt deine Begleiterin. Im Menü unter „Begleiter“ kannst du sie ausrüsten.',
+          'Thea|Pythera wartet an der Prachtstraße im Norden, vor dem Weg zum Tempelberg. Geh zu ihr.',
+        ]);
+      },
+    );
+  }
+  if (!S.done.labyr)
+    return say([
+      'Thea|' +
+        pick('thea_wait', [
+          'Pythera wartet im Norden, am Fuß des Tempelbergs.',
+          'Seit die Orakelflamme grau brennt, streiten die Leute auf der Agora, ob sie fliehen sollen.',
+          'Ich habe Angst, Lio. Eine Archontin darf das nicht sagen. Darum sage ich es nur dir.',
+        ]),
+    ]);
+  if (!f.ant_end) return truthChoice();
+  say([
     'Thea|' +
       pick('thea_end', [
-        'Seit die Flamme wieder brennt, diskutiert der Rat viel friedlicher. Nur noch zwei Stunden pro Frage.',
-        'Pimon will jetzt auch ins Labyrinth. Ich habe ihm ein Labyrinth aus Kissen gebaut.',
+        f.an_truth
+          ? 'Die Agora ist ruhiger geworden. Die Leute fragen jetzt selbst, statt ein Orakel zu fragen.'
+          : 'Die Stadt schläft wieder. Manchmal frage ich mich, ob das gut ist.',
+        'Pimon will jetzt Orakel werden. Er sagt mir jeden Morgen das Wetter voraus. Er liegt meistens falsch.',
         'Erzähl mir von deiner Zeit! Gibt es dort einen Rat? Und ist er auch so langsam?',
       ]),
+  ]);
+}
+
+/** Erste Begegnung mit Pythera: Sie kennt Lio, Lumera und Mira. */
+function talkPythera() {
+  const f = game.S.flags;
+  if (!f.an_council)
+    return say([
+      'Pythera|(Sie sieht durch dich hindurch.) Noch nicht. Erst muss der Sand sprechen.',
+    ]);
+  if (!f.an_oracle) {
+    f.an_oracle = 1;
+    store();
+    return say([
+      '|Eine Frau in weißem Gewand. Ihre Augen glimmen violett, wie Morrhans Augen in der Nacht der Leere.',
+      'Pythera|Lio. Lehrling des Leuchtturms. Lumera, die Stadt am Meer, die noch nicht gebaut ist.',
+      'Pythera|Ich sehe ein Mädchen mit Muscheln im Haar. Mira. Sie hat ihren Namen vergessen. Du nicht.',
+      '|„Woher weißt du das?“',
+      'Pythera|Ich sehe alles. Jede Zukunft. Gleichzeitig. Es ist … so laut.',
+      'Pythera|Am Ende musst du geben, was du am meisten liebst – oder …',
+      '|Sie bricht ab und presst die Hände gegen die Schläfen.',
+      'Pythera|Geh ins Archiv beim Tempel der Agora. Frag Kleon nach dem Orden der Glut. Sieh dir an, wer dich hierher gebracht hat.',
+    ]);
+  }
+  say([
+    pick('pyth_wait', [
+      'Pythera|Das Archiv. Kleon. Geh.',
+      'Pythera|Ich sehe dich im Archiv. Ich sehe dich nicht im Archiv. Beides ist wahr. Geh hin.',
+    ]),
+  ]);
+}
+
+/** Kleon im Tempelarchiv: das Bild des Ordensgründers, dann versiegelt Pythera den Tempel. */
+function talkKleon() {
+  const S = game.S,
+    f = S.flags;
+  if (!f.an_oracle)
+    return say([
+      pick('kleon_early', [
+        'Kleon|Das Archiv der Stadt. Schriftrollen, Tafeln, Staub. Vor allem Staub.',
+        'Kleon|Ich hüte das Wissen von dreihundert Jahren. Gelesen hat es niemand.',
+      ]),
+    ]);
+  if (f.an_sealed)
+    return say([
+      pick('kleon_after', [
+        'Kleon|Der Orden der Glut. Gegründet hier, in Aurelia. Und dann verschwunden. Seltsame Leute.',
+        'Kleon|Das Bild? Es hängt seit Gründung des Archivs da. Niemand weiß, wer es gemalt hat.',
+      ]),
+    ]);
+  say(
+    [
+      'Kleon|Der Orden der Glut? Niemand fragt nach dem Orden. Komm mit.',
+      '|Kleon führt dich zwischen Regalen hindurch zu einer Wand. Dort hängt ein verblasstes Bild.',
+      'Kleon|Bricius, Gründer des Ordens. Er schwor, die heiligen Flammen zu hüten, durch alle Zeiten. Dann verschwand er.',
+      '|Der Mann auf dem Bild trägt einen schwarzen Mantel. Und eine dunkle Brille, die es in dieser Zeit nicht geben kann.',
+      '|Du kennst diese Brille.',
+      '|Da bebt der Boden. Staub rieselt von der Decke. Vom Berg her ein Donnern, dann Stille.',
+      'Kleon|Die Orakelflamme … Sieh doch, oben auf dem Berg. Sie ist grau!',
+    ],
+    sealTemple,
+  );
+}
+
+function sealTemple() {
+  const S = game.S,
+    f = S.flags;
+  f.an_sealed = 1;
+  for (const [x, y] of ANTI_GATE) setTile(game.over, x, y, MAR);
+  game.shake = 0.5;
+  sfx.flame();
+  store();
+  const lines = [
+    '|Pythera hat den Tempel versiegelt. Das Bronzetor zum Tempelberg steht offen – niemand bewacht es mehr.',
+  ];
+  if (f.kroh_saved && !f.an_path) {
+    f.an_path = 1;
+    S.shards += 1;
+    S.sparks = Math.min(9999, S.sparks + 40);
+    store();
+    lines.push(
+      '|Am Tor entdeckst du Zeichen im Fels: Bärenpfoten, tief eingeritzt. Krohs Zeichen – seine Nachfahren haben sie hinterlassen.',
+      '|Sie führen zu einer Nische hinter dem Tor. Darin: ein Lichtsplitter und 40 Funken. Und eine geritzte Flamme.',
+    );
+  }
+  say(lines);
+}
+
+/** Nach dem Bronzekoloss: Pythera und ihr Schattenkern. */
+export function pytheraScene(done) {
+  const S = game.S;
+  say(
+    [
+      '|Der Bronzekoloss zerspringt in tausend Scherben. Dahinter kniet Pythera vor der grauen Flamme.',
+      '|In ihrer Brust pocht ein schwarzer Kern. Ihre Augen flackern, als sähe sie hundert Dinge auf einmal.',
+      'Pythera|Ich wollte den Krieg verhindern. Ich habe ihn nicht kommen sehen. Tausende … und ich habe nichts gesehen.',
+      'Pythera|Dann kam der Mann in Schwarz. Er hat mir alle Zukünfte geschenkt. Alle. Ich kann sie nicht mehr abstellen.',
+      'Pythera|Die Prophezeiung … sie ist noch nicht fertig. Hör mir zu. Oder mach, dass es aufhört.',
+    ],
+    () =>
+      ask(
+        '',
+        'Der Kern pocht. Du kannst ihn zerschlagen und ihre Qual beenden – oder ihr zuhören, bis sie fertig ist.',
+        [
+          { t: 'Den Kern zerschlagen', tone: 'hart' },
+          { t: 'Ihr zuhören, bis sie fertig ist', tone: 'still' },
+        ],
+        (k) => {
+          S.flags.an_pyth = 1;
+          choose('an_pyth', k, {
+            t: 'Pythera, das Orakel, trug einen Schattenkern. Sie sah alle Zukünfte auf einmal.',
+            k:
+              k === 0
+                ? 'Du hast den Kern zerschlagen.'
+                : 'Du hast ihr zugehört, bis sie fertig war.',
+            tone: k === 0 ? 'hart' : 'still',
+            shadow: k === 0 ? 2 : 0,
+            light: k === 1 ? 2 : 0,
+            npc: 'pythera',
+          });
+          if (k === 0) {
+            S.flags.pyth_dead = 1;
+            consequence(
+              'an_pyth',
+              'Pythera ist tot. Ihre Prophezeiung ist unvollständig geblieben: „Am Ende musst du geben, was du am meisten liebst …“',
+            );
+          } else {
+            S.flags.pyth_saved = S.flags.an_proph = 1;
+            consequence(
+              'an_pyth',
+              'Pythera lebt. Du kennst die ganze Prophezeiung: „Am Ende musst du geben, was du am meisten liebst – oder nehmen, was nie geschehen durfte.“',
+            );
+          }
+          store();
+          say(
+            k === 0
+              ? [
+                  '|Du schlägst zu. Der Kern zerspringt. Pythera sinkt zur Seite, und zum ersten Mal sieht sie ruhig aus.',
+                  'Pythera|Still … endlich …',
+                  '|Sie atmet nicht mehr. Was sie noch sagen wollte, nimmt sie mit.',
+                ]
+              : [
+                  '|Du setzt dich zu ihr auf den kalten Boden. Der Kern zischt, Schatten kriechen über deine Hände. Du bleibst.',
+                  'Pythera|Am Ende musst du geben, was du am meisten liebst …',
+                  'Pythera|… oder nehmen, was nie geschehen durfte.',
+                  '|Der Kern zerfällt zu Asche. Pythera weint. Dann schläft sie ein, mitten in der grauen Flamme, die langsam wieder golden wird.',
+                ],
+            () =>
+              diaryPage(
+                2,
+                done,
+                '|Zwischen den Scherben des Kolosses liegt ein Blatt Papier, glatt und weiß. In dieser Zeit schreibt man auf Wachs und Pergament.',
+              ),
+          );
+        },
+      ),
+  );
+}
+
+/** Zurück bei Thea: Sagt Lio dem Volk die Wahrheit über das Orakel? */
+function truthChoice() {
+  const S = game.S,
+    f = S.flags;
+  say(
+    [
+      'Thea|Die Orakelflamme brennt wieder. Das Volk jubelt. Aber sie wollen wissen, was mit Pythera geschehen ist.',
+      'Thea|Wenn sie erfahren, dass ihr Orakel einem Fremden in Schwarz gedient hat … dann glaubt niemand mehr an irgendetwas.',
+      'Thea|Du hast es gesehen, Lio. Du entscheidest, was sie hören.',
+    ],
+    () =>
+      ask(
+        'Thea',
+        'Was sagst du dem Volk auf der Agora?',
+        [
+          { t: 'Die Wahrheit über das Orakel', tone: 'ehrlich' },
+          { t: 'Schweigen und Frieden lassen', tone: 'still' },
+        ],
+        (k) => {
+          choose('an_truth', k, {
+            t: 'Das Volk von Aurelia wollte wissen, was mit dem Orakel geschehen war.',
+            k: k === 0 ? 'Du hast ihnen die Wahrheit gesagt.' : 'Du hast geschwiegen.',
+            tone: k === 0 ? 'ehrlich' : 'still',
+            light: k === 0 ? 1 : 0,
+            npc: 'thea',
+          });
+          if (k === 0) {
+            f.an_truth = f.talia_hurt = 1;
+            consequence(
+              'an_truth',
+              'Aufruhr auf der Agora. Talia hat dich mit ihrem Schild gedeckt und wurde schwer verletzt. Sie wird nie mehr ganz so stark sein.',
+            );
+          } else {
+            f.an_silent = 1;
+            consequence(
+              'an_truth',
+              f.pyth_saved
+                ? 'Frieden in Aurelia. Pythera wurde in aller Stille verbannt. Niemand hat erfahren, warum.'
+                : 'Frieden in Aurelia. Niemand hat erfahren, was das Orakel wirklich war.',
+            );
+          }
+          finish(k);
+        },
+      ),
+  );
+}
+
+function finish(k) {
+  const S = game.S,
+    f = S.flags;
+  f.ant_end = 1;
+  S.sparks = Math.min(9999, S.sparks + 80);
+  S.shards += 1;
+  sfx.secret();
+  store();
+  const story =
+    k === 0
+      ? [
+          '|Du stehst auf den Stufen des Tempels und erzählst alles. Vom Mann in Schwarz, vom Kern, von Pythera.',
+          '|Erst Stille. Dann Geschrei. Jemand wirft einen Stein, dann noch einer. Die Menge drängt die Stufen hinauf.',
+          '|Talia reißt den Schild hoch und stellt sich vor dich. Ein Speer trifft sie an der Schulter.',
+          'Talia|Geht … schon. Ist nur eine Schulter. Ich hab noch eine.',
+          '|Als die Wache die Agora räumt, lehnt Talia blass an einer Säule. Die Wunde wird heilen. Ganz verschwinden wird sie nie.',
+        ]
+      : [
+          '|Du sagst dem Volk, das Orakel sei erschöpft und ruhe sich aus. Die Menge jubelt und zieht weiter.',
+          f.pyth_saved
+            ? '|In der Nacht bringt die Wache Pythera aus der Stadt. Ein Boot, kein Abschied. Sie sieht sich nicht um.'
+            : '|Niemand fragt nach. Ein neues Orakel wird gewählt. Es sagt gutes Wetter voraus.',
+          'Talia|Lügen ist manchmal klüger als ehrlich sein. Mir gefällt es trotzdem nicht.',
+        ];
+  say([
+    ...story,
+    'Thea|Nimm diese 80 Funken und einen Lichtsplitter aus dem Tempelschatz. Mehr kann Aurelia dir nicht geben.',
+    'Thea|Der Strudel ruft dich weiter. Möge die Zeit freundlicher zu dir sein als zu uns.',
+    '|Kapitel 2 ist abgeschlossen. Der Zeitstrudel führt dich jetzt weiter zur Seefahrt.',
   ]);
 }
 
@@ -236,42 +641,16 @@ function talkSophron() {
   );
 }
 
-function talkJudge() {
-  const S = game.S;
-  if (!S.flags.ant_met)
-    return say([
-      'Nikandros|Halt! Nur angemeldete Teilnehmer! Lass dich zuerst beim Rat auf der Agora eintragen.',
-    ]);
-  if (S.flags.ant_games)
-    return say([
-      'Nikandros|' +
-        pick('judge_end', [
-          'Der Sieger der Spiele! Dein Name wird in Marmor gemeißelt. Zurzeit ist er mit Kreide vorgezeichnet.',
-          'Gruon trainiert seit deinem Wurf jeden Tag. Er hat sogar aufgehört, Oliven zu essen. Fast.',
-        ]),
-    ]);
-  ask(
-    'Nikandros',
-    'Willkommen im Stadion! Drei Würfe mit dem Diskus. Wer Gruons 66 Meter übertrifft, gewinnt die Spiele. Bereit?',
-    ['Werfen!', 'Noch nicht'],
-    (k) => {
-      if (k === 0) openMinigame('disc', gamesWon);
-      else say(['Nikandros|Dann wärm dich auf. Dehnen nicht vergessen!']);
-    },
-  );
-}
-
-/** Die Spiele sind gewonnen: Bronzetor öffnen, Lorbeer für Lio. */
+/** Die Spiele sind gewonnen: Lorbeer und Funken für Lio. */
 export function gamesWon() {
   const S = game.S;
   S.flags.ant_games = 1;
-  for (const [x, y] of ANTI_GATE) setTile(game.over, x, y, MAR);
+  S.sparks = Math.min(9999, S.sparks + 40);
   sfx.flame();
-  game.shake = 0.3;
   store();
   say([
-    'Nikandros|Neuer Rekord! Der Sieger der Spiele heißt … äh … der Fremde aus dem Wirbel!',
+    'Nikandros|Neuer Rekord! Der Sieger der Spiele heißt … äh … der Spion! Der ehemalige Spion.',
     'Gruon|Nicht schlecht! Aber nächstes Mal werfe ich mit links. Ich bin nämlich Linkshänder. Glaube ich.',
-    'Nikandros|Nach dem Gesetz öffnet der Rat dir das Bronzetor im Norden. Das Labyrinth erwartet dich!',
+    '|Du erhältst einen Lorbeerkranz und 40 Funken.',
   ]);
 }

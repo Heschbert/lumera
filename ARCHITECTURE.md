@@ -140,6 +140,13 @@ veränderliche Daten gehören in `game` oder `view`.
   (`st_sab`, `fireBurns` in `world/epochs.js`), Schattenbär (Boss-Id bleibt `mammoth`) und danach
   `krohScene`: Wahl `st_kroh` (hart: `kroh_dead`; mit: `kroh_saved` + `st_drain`, ein Viertel
   weniger Leben bis `st_end`). Danach die erste Tagebuchseite (`PAGES` in `game/choices.js`).
+- Kapitel 2 „Die Stimme des Orakels“ in `game/antiquity.js` (Polis Aurelia): `antArrive` (Verhaftung,
+  `an_spy`), Arena mit drei Wellen (`startArena`/`arenaTick`, Gegner tragen `e.arena`), Rat und Talias
+  Freiheit (`an_council`, `joinCompanion('talia')`), Orakel (`an_oracle`), Archiv mit dem Bild des
+  Ordensgründers (`an_sealed` öffnet das Bronzetor; mit `kroh_saved` liegt dahinter Krohs Versteck),
+  Bronzekoloss im Tempelberg (Verlies `labyr`), danach `pytheraScene` (Wahl `an_pyth`; Zuhören gibt
+  `an_proph`, den zweiten Teil der Prophezeiung) und bei Thea `an_truth` (Wahrheit: `talia_hurt`,
+  Talia hat dauerhaft 20 % weniger Leben). Tagebuchseiten kommen über `diaryPage` aus `game/stoneage.js`.
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,

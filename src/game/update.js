@@ -58,6 +58,7 @@ import {
 } from '../world/tiles.js';
 import { visKey } from '../world/epochs.js';
 import { gotLens } from './story.js';
+import { arenaTick } from './antiquity.js';
 
 /** Geworfener Stein zerbricht in Splitter. */
 function shatter(s) {
@@ -486,6 +487,7 @@ export function update(dt) {
   game.ents = game.ents.filter((e) => e.hp > 0 || e.dead > 0);
   updCompanion(dt);
   roomTick();
+  arenaTick();
   // shots
   for (const s of game.shots) {
     if (s.warn > 0) {

@@ -1,8 +1,8 @@
 /**
- * Epoche 2: die Antike. Die Polis Lumeria (60 × 46 Kacheln): in der Mitte
+ * Epoche 2: die Antike. Die Polis Aurelia (60 × 46 Kacheln): in der Mitte
  * die Agora mit Tempel und Marktständen, im Osten das Stadion, im Westen ein
  * Olivenhain, im Südosten die Küste. Hinter dem Bronzetor im Norden liegt
- * das Labyrinth des Stierkolosses.
+ * der Tempelberg mit der Orakelflamme (Verlies `labyr`).
  */
 import { rng } from '../core/rng.js';
 import { BO, BU, DG, EN, FL, G, LM, MAR, PALI, RO, SA, SG, TR, VOR, WA } from './tiles.js';
@@ -10,7 +10,7 @@ import { mkWorld } from './world.js';
 
 export const ANTI_W = 60;
 export const ANTI_H = 46;
-/** Das Bronzetor im Pass (öffnet sich für den Sieger der Spiele). */
+/** Das Bronzetor im Pass (öffnet sich, sobald Pythera den Tempel versiegelt hat). */
 export const ANTI_GATE = [
   [29, 16],
   [30, 16],
@@ -77,7 +77,7 @@ export function genAnti() {
   ell(55, 44, 14, 9, (x, y) => gnd(x, y, SA));
   ell(57, 46, 11, 7, (x, y) => gnd(x, y, WA));
 
-  // ---------- Polis Lumeria ----------
+  // ---------- Polis Aurelia ----------
   rect(17, 20, 43, 43, (x, y) => {
     const t = w.t[I(x, y)];
     if (t === TR || t === RO || t === LM) {
@@ -168,7 +168,7 @@ export function genAnti() {
     if (x === 4 || x === 10 || y === 25 || y === 31) set(x, y, BU);
   });
 
-  // ---------- Norden: Labyrinth ----------
+  // ---------- Norden: Tempelberg ----------
   rect(23, 2, 37, 12, (x, y) => {
     const t = w.t[I(x, y)];
     if (t === TR || t === RO || t === LM) {
@@ -192,6 +192,35 @@ export function genAnti() {
   rect(52, 4, 54, 6, (x, y) => gnd(x, y, G));
   w.npcs = [
     { id: 'thea', x: 31.8, y: 28.6, name: 'Thea', col: '#f2efe6', hair: '#c9c3b5' },
+    { id: 'kleon', x: 27.5, y: 27.4, name: 'Kleon', col: '#b8a888', hair: '#d8d8d8' },
+    {
+      id: 'kassos',
+      x: 35.5,
+      y: 38.6,
+      name: 'Kassos',
+      col: '#8a2a1a',
+      hair: '#3a2a1a',
+      after: 'an_arena',
+    },
+    {
+      id: 'talia0',
+      x: 53.5,
+      y: 25.2,
+      name: 'Talia',
+      col: '#a83a2a',
+      hair: '#2a1c12',
+      until: 'an_talia',
+    },
+    {
+      id: 'pythera',
+      x: 31.5,
+      y: 19.6,
+      name: 'Pythera',
+      col: '#f4f0ff',
+      hair: '#2a2236',
+      after: 'an_council',
+      until: 'an_sealed',
+    },
     { id: 'mara', x: 25.5, y: 32.2, name: 'Mara', col: '#c04a3a', hair: '#3a2210' },
     { id: 'brannos', x: 34.5, y: 32.2, name: 'Brannos', col: '#8a6a3a', hair: '#2a1a10' },
     { id: 'sophron', x: 27.5, y: 36.6, name: 'Sophron', col: '#e8e2d2', hair: '#e8e8e8' },
@@ -205,8 +234,8 @@ export function genAnti() {
     set(x, y, SG);
     w.signs.push({ x, y, txt });
   };
-  sign(28, 20, 'Marmortafel|ZUM LABYRINTH. Zutritt nur für den Sieger der Spiele. – Der Rat');
-  sign(44, 31, 'Marmortafel|STADION → Heute: Diskuswurf! Rekordhalter: Gruon (66 m).');
+  sign(28, 20, 'Marmortafel|ZUM TEMPELBERG. Nur mit Erlaubnis des Orakels. – Der Rat');
+  sign(44, 31, 'Marmortafel|STADION → Arena und Spiele. Rekord im Diskus: Gruon (66 m).');
   sign(16, 32, 'Marmortafel|Heiliger Olivenhain. Oliven pflücken erlaubt, Bäume umarmen auch.');
   sign(36, 40, 'Marmortafel|Bitte nicht auf die Säulen klettern. Ja, auch du, Pimon.');
   w.spawns = [

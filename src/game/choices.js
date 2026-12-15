@@ -25,6 +25,7 @@ export const MAX_LOG = 200;
 /** Seiten aus Elias Morrs Tagebuch, eine pro Epoche (Flagge `page_N`). */
 export const PAGES = [
   'Tag 1. Nova hat heute zum ersten Mal den Reaktor gesehen. Sie sagt, er sieht aus wie ein gefangener Stern. Ich habe ihr nicht gesagt, wie recht sie hat. – E. M.',
+  'Tag 40. Nova schläft nicht mehr in ihrem Zimmer. Sie liegt unter dem Kontrollpult und sagt, sie will hören, wenn der Stern aufwacht. Ich lasse sie. – E. M.',
 ];
 const CAP = 99;
 

@@ -1,7 +1,7 @@
 /** Feste Spielkonstanten. Hier ändern statt Zahlen im Code zu verteilen. */
 
 /** Version des Spiels (wie in package.json), wird in den Optionen angezeigt. */
-export const APP_VERSION = '1.19.0';
+export const APP_VERSION = '1.20.0';
 
 /** Kachelgröße in Weltpixeln. */
 export const TS = 16;

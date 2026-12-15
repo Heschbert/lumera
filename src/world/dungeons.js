@@ -664,7 +664,7 @@ DUN.mammoth = {
   ],
 };
 
-/** Epoche Antike: das Labyrinth des Stierkolosses (Eingang hinter dem Bronzetor). */
+/** Epoche Antike: der Tempelberg mit dem Bronzekoloss (Eingang hinter dem Bronzetor). */
 const MAZE_A = [
   '.....#.#.....',
   '.###.#.#.###.',
@@ -692,7 +692,7 @@ DUN.labyr = {
   gh: 3,
   st: '1,2',
   pal: 'labyr',
-  item: 'Ewige Flamme',
+  item: 'Orakelflamme',
   boss: 'taurox',
   epoch: 'anti',
   rooms: {

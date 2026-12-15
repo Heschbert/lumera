@@ -281,8 +281,12 @@ export function sanitizeSave(input) {
   out.opened = cleanMap(s.opened, flagValue);
   out.cleared = cleanMap(s.cleared, flagValue);
   out.flags = cleanMap(s.flags, flagValue);
-  // Spielstände von vor Kapitel 0: wer schon in der Steinzeit war, hat die Nacht hinter sich
+  // Ältere Spielstände: wer schon weiter war, hat die neuen Szenen hinter sich
   if (out.flags.ep_stone && !out.flags.c0_night) out.flags.c0_night = out.flags.c0_grey = 1;
+  if (out.flags.ant_met && !out.flags.an_spy)
+    for (const k of ['an_spy', 'an_arena', 'an_council', 'an_talia', 'an_oracle']) out.flags[k] = 1;
+  if ((out.flags.ant_games || out.done.labyr) && !out.flags.an_sealed) out.flags.an_sealed = 1;
+  if (out.done.labyr) out.flags.an_pyth = 1;
   out.visited = cleanMap(s.visited, flagValue);
   out.keys = cleanMap(s.keys, smallInt);
 

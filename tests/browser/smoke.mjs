@@ -538,6 +538,77 @@ try {
     expect(r.max < max0, 'Kraftverlust nach der Rettung fehlt');
   });
 
+  await step('Kapitel 2: Arena, Orakel, Archiv und die Wahrheit über Pythera', async () => {
+    const drain = async (n = 40) => {
+      for (let i = 0; i < n; i++) {
+        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(120);
+      }
+    };
+    const talk = (id) =>
+      page.evaluate(async (id) => {
+        const m = await import('/src/game/npcs.js');
+        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
+      }, id);
+    await page.evaluate(() => {
+      const d = window.__dbg;
+      d.S.flags.st_end = 1;
+      d.S.hp = d.S.max;
+      d.travel('anti');
+    });
+    await page.waitForTimeout(2600);
+    await drain();
+    await page.waitForTimeout(900);
+    await drain();
+    expect(await page.evaluate(() => window.__dbg.S.flags.an_spy), 'Verhaftung fehlt');
+    await talk('judge');
+    await drain();
+    await page.click('#dlg .ch button >> nth=0');
+    for (let w = 0; w < 4; w++) {
+      await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        const d = window.__dbg;
+        d.S.hp = d.S.max;
+        for (const e of d.game.ents) if (e.arena) e.hp = 0;
+      });
+    }
+    await page.waitForTimeout(300);
+    await drain();
+    for (const id of ['thea', 'pythera', 'kleon']) {
+      await talk(id);
+      await drain();
+      await page.waitForTimeout(200);
+      await drain();
+    }
+    const mid = await page.evaluate(() => ({
+      f: window.__dbg.S.flags,
+      talia: !!window.__dbg.S.comp.have.talia,
+    }));
+    expect(mid.f.an_arena && mid.f.an_council && mid.f.an_sealed, 'Hauptweg der Antike hängt');
+    expect(mid.talia, 'Talia ist nicht mitgekommen');
+    await page.evaluate(async () => {
+      (await import('/src/game/antiquity.js')).pytheraScene(() => (window.__pyDone = 1));
+    });
+    await drain();
+    await page.click('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => (window.__dbg.S.done.labyr = true));
+    await talk('thea');
+    await drain();
+    await page.click('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__pyDone,
+      f: window.__dbg.S.flags,
+      ch: window.__dbg.S.story.ch,
+    }));
+    expect(r.done === 1 && r.f.an_proph && r.f.page_2, 'Pytheras Prophezeiung fehlt');
+    expect(r.ch.an_truth === 1 && r.f.ant_end && !r.f.talia_hurt, 'Ende der Antike stimmt nicht');
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

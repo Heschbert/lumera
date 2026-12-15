@@ -178,9 +178,11 @@ export function compStats(id, S = game.S) {
   const c = S.comp.have[id];
   const g = compGear(c);
   const heart = S.comp.heart === id ? 1.15 : 1;
+  // Talias Wunde aus dem Aufruhr in Aurelia heilt nie ganz
+  const scar = id === 'talia' && S.flags.talia_hurt ? 0.8 : 1;
   const lv = S.lv;
   return {
-    max: Math.round((d.hp * (1 + (lv - 1) * 0.12) + g.life + g.vit * 3) * heart),
+    max: Math.round((d.hp * (1 + (lv - 1) * 0.12) + g.life + g.vit * 3) * heart * scar),
     dmg:
       d.dmg *
       1.6 *

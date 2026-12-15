@@ -370,6 +370,23 @@ export function drawNPC(n) {
     cx.fillRect(-7, -10, 3, 4);
     cx.fillRect(4, -10, 3, 4);
   }
+  if (n.id === 'pythera') {
+    // Lorbeer und violett glimmende Augen: der Schattenkern wirkt schon
+    cx.fillStyle = '#6a8a3a';
+    cx.fillRect(-5, -13, 10, 1.5);
+    cx.fillStyle = '#c070ff';
+    cx.fillRect(-3, -9, 1.6, 1.4);
+    cx.fillRect(1.4, -9, 1.6, 1.4);
+  }
+  if (n.id === 'talia0') {
+    // Rundschild am Arm
+    cx.fillStyle = '#b08a3a';
+    cx.beginPath();
+    cx.arc(-6, 2, 4, 0, 7);
+    cx.fill();
+    cx.fillStyle = '#7a5a20';
+    cx.fillRect(-6.8, 1.2, 1.6, 1.6);
+  }
   if (n.id === 'morrhan') {
     // Kapuze und zwei fahle Augen
     cx.fillStyle = '#15111e';
