@@ -43,6 +43,7 @@ function toWorld(e) {
 }
 
 addEventListener('keydown', (e) => {
+  if (e.target && /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return; // Tippen im Textfeld
   if (e.code === 'KeyE') {
     state.on = !state.on;
     show();

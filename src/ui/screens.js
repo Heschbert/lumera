@@ -1,5 +1,6 @@
 /** Vollbild-Bildschirme: Titel, Prolog, Ende und Titel-Hintergrund. */
 import { audio, playSong } from '../audio/audio.js';
+import { DEBUG, debugKit } from '../core/debug.js';
 import { APP_VERSION, TS } from '../core/config.js';
 import { SLOTS, clearSave, load, newSave, slotInfo, store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -69,9 +70,11 @@ function playSlot(n) {
   const info = slotInfo(n);
   if (info) {
     game.S = load(n);
+    if (DEBUG) debugKit(game.S);
     startGame(true);
   } else {
     game.S = newSave();
+    if (DEBUG) debugKit(game.S);
     startIntro();
   }
 }

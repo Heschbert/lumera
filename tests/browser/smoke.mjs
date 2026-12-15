@@ -911,6 +911,22 @@ try {
     expect(f.mira_shells === 7 && f.mira_chain && f.page_8, 'Muschelkette oder Seite 8 fehlt');
   });
 
+  await step('Debug: Fehler melden – Tippen im Textfeld steuert nicht das Spiel', async () => {
+    await page.evaluate(async () => (await import('/src/ui/menu.js')).openMenu('report'));
+    await page.waitForTimeout(200);
+    await page.click('textarea.report');
+    await page.keyboard.type('Menü bleibt offen');
+    const r = await page.evaluate(() => ({
+      open: !document.getElementById('menu').classList.contains('hide'),
+      text: document.querySelector('textarea.report').value,
+    }));
+    expect(r.open && r.text === 'Menü bleibt offen', 'Tastatur im Textfeld geht ans Spiel');
+    await page.evaluate(async () => {
+      (await import('/src/ui/menu.js')).close();
+      window.__dbg.game.state = 'play';
+    });
+  });
+
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));

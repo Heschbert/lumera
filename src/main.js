@@ -20,6 +20,7 @@ import { renderTitle, title } from './ui/screens.js';
 import { applySettings, close as closeMenu, initMenu } from './ui/menu.js';
 import { loadSettings } from './core/settings.js';
 import { initGoal } from './ui/goal.js';
+import { installErrorLog } from './core/log.js';
 
 /** Längster Zeitschritt pro Bild (verhindert Sprünge nach Tab-Wechsel). */
 const MAX_DT = 0.05;
@@ -62,6 +63,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+installErrorLog();
 defineArt();
 loadSettings();
 initMenu({

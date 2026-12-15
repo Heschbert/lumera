@@ -18,13 +18,14 @@ import { setTile } from '../render/chunks.js';
 import { PLACE } from '../render/hud.js';
 import { BKD, CR, FO, GT, LK, QD } from '../world/tiles.js';
 import { el } from './dom.js';
+import { unpackSave } from '../core/pack.js';
 
 let note = '';
 let armed = '';
 let saveText = '';
 
 /**
- * @param {{refresh:()=>void, close:()=>void, toTitle:()=>void}} h
+ * @param {{refresh:()=>void, report:()=>void, close:()=>void, toTitle:()=>void}} h
  */
 export function devPanel(h) {
   const S = game.S,
@@ -59,7 +60,8 @@ export function devPanel(h) {
   box.spellcheck = false;
   box.value = saveText;
   box.addEventListener('input', () => (saveText = box.value));
-  box.placeholder = 'Hier einen gesicherten Spielstand einfügen …';
+  box.placeholder =
+    'Hier einen gesicherten Spielstand (oder „lumera-save:…“ aus einem Fehlerbericht) einfügen …';
 
   return [
     el('h3', {}, 'Testmodus'),
@@ -111,6 +113,13 @@ export function devPanel(h) {
         },
         inDun,
       ),
+    ),
+    row(
+      'Fehlerbericht',
+      act('Fehler melden', () => {
+        h.report();
+        return false;
+      }),
     ),
     row(
       'Ausrüstung',
@@ -202,10 +211,12 @@ export function devPanel(h) {
         el(
           'button',
           {
-            onclick: () => {
+            onclick: async () => {
               let s = null;
               try {
-                s = sanitizeSave(JSON.parse(box.value));
+                // auch der gepackte Spielstand aus einem Fehlerbericht
+                const raw = (await unpackSave(box.value)) || JSON.parse(box.value);
+                s = sanitizeSave(raw);
               } catch {
                 s = null;
               }

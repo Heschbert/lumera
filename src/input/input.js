@@ -6,8 +6,14 @@ export const inp = { x: 0, y: 0, a: 0, b: 0, ap: 0, bp: 0, sp: 0, cp: 0, pick: 0
 
 const keys = {};
 
+/** Tippt der Spieler gerade in ein Textfeld (z. B. „Fehler melden“)? Dann gehören die Tasten nicht dem Spiel. */
+export const typing = (e) => {
+  const t = e.target;
+  return !!t && (t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' || !!t.isContentEditable);
+};
+
 addEventListener('keydown', (e) => {
-  if (keys[e.code]) return;
+  if (typing(e) || keys[e.code]) return;
   keys[e.code] = 1;
   audio();
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC') inp.rp = 1;

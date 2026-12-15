@@ -251,6 +251,22 @@ veränderliche Daten gehören in `game` oder `view`.
   zeichnet `drawNPC()` in `render/actors.js` je nach `game.world.id`. Bauwerke der Epochen stehen in
   `render/tileart.js` (`STONE`, `ANTI`, `SEA`, `STEAM`, `ELEC`, `CITY`, `SPACE`); ihre Namen dürfen nicht mit Lumeras kollidieren.
 
+## Debug-Version und Fehlerberichte
+
+- `?debug` in der Adresse (`core/debug.js`, `DEBUG`): Testmodus in den Optionen ist an, der Held
+  bekommt beim Laden alle Werkzeuge außer der Klinge (die übergibt Aldren; danach auch sie) und volle
+  Bomben und Pfeile (`debugKit`), und `window.__dbg` steht bereit.
+- Reiter „Fehler melden“ (`ui/report.js`, sichtbar mit `?debug` oder im Testmodus): Der Spieler
+  beschreibt den Fehler, dazu kommen Version, Ort (Welt, Kachel, Raum), Ziel, Held, Werkzeuge,
+  Begleiter, Gerät, die letzten Laufzeitfehler und Dialogzeilen (`core/log.js`) und der gepackte
+  Spielstand (`core/pack.js`: `lumera-save:1:` + deflate-raw + Base64). „An GitHub senden“ öffnet ein
+  vorausgefülltes Issue mit dem Label `bug` in `REPO` (`core/config.js`); ist der Link zu lang, kommt
+  der Spielstand in die Zwischenablage. Der Spielstand wird schon beim Öffnen des Reiters gepackt,
+  damit der Tipp auf „Senden“ synchron bleibt (sonst blockt iOS das neue Fenster).
+- Berichte lesen: `gh api 'repos/Heschbert/lumera/issues?labels=bug'`. Den Spielstand aus einem
+  Bericht spielt der Testmodus unter „Einfügen & laden“ wieder ein.
+- `input/input.js` ignoriert Tasten, solange ein Textfeld den Fokus hat (`typing`).
+
 ## Spielstand
 
 `core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 4; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel).

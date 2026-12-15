@@ -1,6 +1,7 @@
 /** Dialogfenster: Texte seitenweise anzeigen, Auswahlfragen. */
 import { sfx } from '../audio/audio.js';
 import { TONES } from '../game/choices.js';
+import { logLine } from '../core/log.js';
 
 const dEl = document.getElementById('dlg'),
   dWho = dEl.querySelector('.who'),
@@ -30,6 +31,7 @@ export function ask(who, tx, opts, cb) {
 
 function showPage() {
   const p = dlg.pages[dlg.i];
+  logLine((p.who ? p.who + ': ' : '') + p.tx);
   dEl.style.display = 'block';
   document.body.classList.add('talk');
   dWho.textContent = p.who;

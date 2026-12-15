@@ -61,6 +61,8 @@ import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { devPanel } from './devpanel.js';
+import { reportPanel } from './report.js';
+import { DEBUG } from '../core/debug.js';
 import { PAGES, TONES, balance, lightLife, lightRebate, shadowDmg } from '../game/choices.js';
 import { EPOCHS } from '../world/epochs.js';
 import { el } from './dom.js';
@@ -90,6 +92,7 @@ const TABS = [
   ['map', 'Karte'],
   ['journey', 'Reise'],
   ['options', 'Optionen'],
+  ['report', 'Fehler melden'],
 ];
 
 let root = null;
@@ -920,9 +923,10 @@ function optionsPanel() {
       settings.goal = k === 'on';
     }),
     versionLine(),
-    ...(settings.dev
+    ...(settings.dev || DEBUG
       ? devPanel({
           refresh: () => show('options'),
+          report: () => show('report'),
           close: () => onClose(),
           toTitle: () => {
             close();
@@ -975,6 +979,7 @@ function show(tab) {
     gear: gearPanel,
     comp: compPanel,
     options: optionsPanel,
+    report: () => reportPanel({ refresh: () => show('report') }),
   }[tab];
   panel.replaceChildren(...build().filter(Boolean));
 }
@@ -1006,7 +1011,7 @@ export function initMenu(h) {
   tabBar = el(
     'div',
     { class: 'tabs' },
-    ...TABS.map(([id, name]) => {
+    ...TABS.filter(([id]) => id !== 'report' || DEBUG || settings.dev).map(([id, name]) => {
       const b = el('button', { onclick: () => show(id) }, name);
       if (id === 'char') b.append(heldBadge);
       b.dataset.tab = id;
