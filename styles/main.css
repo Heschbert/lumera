@@ -389,3 +389,5 @@ body.talk #bL,#bL.off{display:none}
 #screen .prow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 #screen .prow input{flex:1;min-width:120px;font:700 16px Nunito,sans-serif;padding:8px 10px;border-radius:8px;border:2px solid rgba(255,255,255,.3);background:rgba(0,0,0,.3);color:#fff}
 #screen .prow button{min-width:0;min-height:40px;padding:8px 14px;font-size:15px}
+/* Pixelify Sans zeichnet „fi“ als Ligatur, die wie „A“ aussieht: Ligaturen aus. */
+*{font-variant-ligatures:none!important}

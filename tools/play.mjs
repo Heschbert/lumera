@@ -3,7 +3,7 @@
  *
  *   node tools/play.mjs [--dev ip|se] [--flags '{"st_end":1}'] [--world space]
  *        [--do 'talk:elias talk:nova choose:tone-mit dun:reactor wait:900 eval:<js> a'] [--shot name]
- *        [--watch 'sp_*,page_8'] [--save datei]
+ *        [--watch 'sp_*,page_8'] [--save datei] [--dpr 2]
  *
  * Startet ein neues Spiel in der Debug-Version (Intro übersprungen) oder lädt mit
  * --save einen Spielstand aus einer Datei (z. B. `lumera-save:1:…` aus einem Fehlerbericht), setzt Flaggen,
@@ -58,7 +58,7 @@ const executablePath =
   process.env.CHROMIUM_PATH ||
   (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
 const browser = await chromium.launch({ executablePath });
-const ctx = await browser.newContext({ ...devices[DEV], deviceScaleFactor: 1 });
+const ctx = await browser.newContext({ ...devices[DEV], deviceScaleFactor: +(args.dpr || 1) });
 const p = await ctx.newPage();
 const errs = [];
 p.on('pageerror', (e) => errs.push(e.message));
