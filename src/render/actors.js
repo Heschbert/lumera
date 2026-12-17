@@ -1337,6 +1337,8 @@ export function drawShot(s) {
 export function drawPick(p) {
   const b = Math.sin(p.t * 5) * 1.5;
   cx.save();
+  // Wartender Hauptpreis (erst die übrige Beute einsammeln): blass
+  if (p.wait) cx.globalAlpha = 0.4 + Math.sin(p.t * 3) * 0.1;
   cx.translate(p.x, p.y - 3 + b);
   cx.fillStyle = 'rgba(0,0,0,.25)';
   cx.beginPath();

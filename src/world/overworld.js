@@ -229,10 +229,11 @@ export function genOver() {
   rect(38, 71, 44, 72, (a, b) => set(a, b, WL));
   [39, 43].forEach((a) => set(a, 71, WIN));
   set(41, 72, DOOR);
-  // Marktstand vor dem Laden, Esse und Amboss vor der Schmiede
+  // Marktstand vor dem Laden; Esse und Amboss westlich der Schmiede, offen zum Dorfplatz
+  // (östlich war Hadra zwischen Hauswand, Buschring und Klippe eingeschlossen)
   rect(59, 56, 60, 57, (a, b) => set(a, b, LM));
-  rect(60, 64, 61, 65, (a, b) => set(a, b, LM));
-  set(59, 65, LM);
+  rect(50, 64, 51, 65, (a, b) => set(a, b, LM));
+  set(49, 65, LM);
   // Bierbänke vor der BEIZ
   set(37, 72, LM);
   set(45, 72, LM);
@@ -310,7 +311,7 @@ export function genOver() {
   w.lm.push({ k: 'shop', x: 55, y: 52 });
   w.lm.push({ k: 'stall', x: 59, y: 56 });
   w.lm.push({ k: 'smithy', x: 54, y: 64 });
-  w.lm.push({ k: 'forge', x: 59, y: 64 });
+  w.lm.push({ k: 'forge', x: 49, y: 64 });
   w.lm.push({ k: 'tavern', x: 38, y: 69 });
   // Aschenturm: unten breit, oben schmaler (wie gezeichnet)
   rect(48, 5, 52, 5, (x, y) => set(x, y, LM));
@@ -461,7 +462,7 @@ export function genOver() {
     { id: 'oke', x: 64.5, y: 30.5, name: 'Oke', col: '#3f7fa0', hair: '#9a7a50' },
     { id: 'sefa', x: 75.5, y: 58.5, name: 'Sefa', col: '#d06a2c', hair: '#1a1a1a' },
     { id: 'tamo', x: 56.5, y: 26.5, name: 'Tamo', col: '#5a5a6a', hair: '#eeeeee' },
-    { id: 'hadra', x: 59.5, y: 66.5, name: 'Hadra', col: '#7a3a2a', hair: '#d8502a' },
+    { id: 'hadra', x: 50.5, y: 66.5, name: 'Hadra', col: '#7a3a2a', hair: '#d8502a' },
     { id: 'brick', x: 42.6, y: 73.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
     { id: 'lienne', x: 37.5, y: 70.4, name: 'Lienne', col: '#3a7a5a', hair: '#e0b050' },
     { id: 'ulf', x: 46.5, y: 71.5, name: 'Ulf', col: '#5a6a8a', hair: '#a0a0a0' },

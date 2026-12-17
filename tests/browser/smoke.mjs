@@ -911,6 +911,35 @@ try {
     expect(f.mira_shells === 7 && f.mira_chain && f.page_8, 'Muschelkette oder Seite 8 fehlt');
   });
 
+  await step(
+    'Gesperrter Raum: wer flieht und zurückkommt, findet danach alle Tore offen (#8)',
+    async () => {
+      const tile = () =>
+        page.evaluate(() => {
+          const w = window.__dbg.world;
+          return [w.t[16 * w.w + 14], w.t[16 * w.w + 15]];
+        });
+      await page.evaluate(() => {
+        const d = window.__dbg;
+        delete d.S.cleared['moss:0,1'];
+        d.enterDun('moss');
+      });
+      await page.waitForTimeout(400);
+      await page.evaluate(() => window.__dbg.tp(7, 16));
+      await page.waitForTimeout(700);
+      const shut = await tile();
+      await page.evaluate(() => window.__dbg.tp(7, 5));
+      await page.waitForTimeout(500);
+      await page.evaluate(() => window.__dbg.tp(7, 16));
+      await page.waitForTimeout(700);
+      await page.evaluate(() => (window.__dbg.game.ents.length = 0));
+      await page.waitForTimeout(300);
+      const open = await tile();
+      expect(shut[0] !== open[0], 'Tor war gar nicht zu: ' + JSON.stringify(shut));
+      expect(open[0] === open[1] && open[0] === 13, 'Osttür bleibt zu: ' + JSON.stringify(open));
+    },
+  );
+
   await step('Talentbaum: Lichtschlag lernen und mit der Lichtkugel wirken', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;

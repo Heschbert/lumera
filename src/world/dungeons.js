@@ -18,6 +18,7 @@ import {
   QD,
   RK,
   SEAL,
+  SOLID,
   ST,
   TO,
   TOU,
@@ -1086,6 +1087,83 @@ DUN.reactor = {
 };
 
 addWings(DUN);
+
+/** Bevorzugte Startpunkte der Gegner im Raum (in Kacheln, Raum-lokal). */
+const SPAWN_AT = [
+  [3, 2],
+  [11, 2],
+  [3, 8],
+  [11, 8],
+  [7, 2],
+  [7, 8],
+];
+
+/**
+ * Startfelder für `n` Gegner im Raum `k`: je das nächste freie Feld zum bevorzugten Punkt,
+ * das von den Türen aus zu Fuß erreichbar ist (kein Gegner in Wänden oder abgeschnittenen
+ * Ecken). Rückgabe in Pixel-Kachelmitten relativ zur Welt, als [x, y] in Kacheln + 0.5.
+ * @returns {[number, number][]}
+ */
+export function roomSpawns(w, k, n) {
+  const [rx, ry] = k.split(',').map(Number),
+    ox = rx * RW,
+    oy = ry * RH;
+  const inside = (x, y) => x > ox && y > oy && x < ox + RW - 1 && y < oy + RH - 1;
+  const walk = (x, y) => {
+    const t = w.t[y * w.w + x];
+    return t === WA || t === BLK || !SOLID.has(t);
+  };
+  // Erreichbare Felder von den Türen des Raums aus
+  const seen = new Set(),
+    q = [];
+  const add = (x, y) => {
+    const key = y * w.w + x;
+    if (!seen.has(key) && inside(x, y) && walk(x, y)) {
+      seen.add(key);
+      q.push([x, y]);
+    }
+  };
+  const N4 = [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ];
+  for (const d of w.doors || [])
+    for (const [x, y] of d.tiles)
+      if (x >= ox && x < ox + RW && y >= oy && y < oy + RH)
+        for (const [dx, dy] of N4) add(x + dx, y + dy);
+  // Höhlen haben keine Tür, nur den Ausgang (EX), an dem Lio ankommt
+  for (let y = oy; y < oy + RH; y++)
+    for (let x = ox; x < ox + RW; x++)
+      if (w.t[y * w.w + x] === EX) for (const [dx, dy] of N4) add(x + dx, y + dy);
+  while (q.length) {
+    const [x, y] = q.pop();
+    for (const [dx, dy] of N4) add(x + dx, y + dy);
+  }
+  const free = [...seen]
+    .map((i) => [i % w.w, Math.floor(i / w.w)])
+    .filter(([x, y]) => {
+      const t = w.t[y * w.w + x];
+      return t !== WA && t !== BLK;
+    });
+  const used = new Set();
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const [px, py] = SPAWN_AT[i % SPAWN_AT.length];
+    let best = null,
+      bd = Infinity;
+    for (const [x, y] of free) {
+      if (used.has(y * w.w + x)) continue;
+      const d = (x - ox - px) ** 2 + (y - oy - py) ** 2;
+      if (d < bd) ((bd = d), (best = [x, y]));
+    }
+    if (!best) best = [ox + px, oy + py];
+    used.add(best[1] * w.w + best[0]);
+    out.push([best[0] + 0.5, best[1] + 0.5]);
+  }
+  return out;
+}
 
 export function genDungeon(id) {
   const d = DUN[id],

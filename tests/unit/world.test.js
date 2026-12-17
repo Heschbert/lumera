@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { genOver } from '../../src/world/overworld.js';
 import { RUNES } from '../../src/world/regions.js';
 import { RH, RW } from '../../src/core/config.js';
-import { DUN, ROOM_CHARS, genDungeon } from '../../src/world/dungeons.js';
+import { DUN, ROOM_CHARS, genDungeon, roomSpawns } from '../../src/world/dungeons.js';
 import {
   BLK,
   BO,
@@ -11,6 +11,7 @@ import {
   CV,
   DRY,
   EN,
+  EX,
   GT,
   HOOK_OVER,
   POST,
@@ -378,6 +379,60 @@ test('Truhen versperren in keinem Dungeonraum den Weg zwischen den Türen', () =
         withChests = reach(true);
       const cut = [...free].filter((t) => !withChests.has(t) && !chestT.has(t));
       assert.equal(cut.length, 0, `${id} ${k}: Truhe schneidet ${cut.length} Felder ab`);
+    }
+  }
+});
+
+test('Dorf Lumera: jede Figur ist ohne Werkzeug erreichbar (#12)', () => {
+  const w = genOver();
+  const start = reachable(w, w.start, {});
+  const village = w.npcs.filter((n) => n.x > 30 && n.x < 70 && n.y > 45 && n.y < 80);
+  assert.ok(
+    village.some((n) => n.id === 'hadra'),
+    'Hadra fehlt im Dorf',
+  );
+  for (const n of village) assert.ok(near(start, w, n), `${n.id} bei ${n.x},${n.y} unerreichbar`);
+});
+
+test('Gegner starten nie in Wänden oder abgeschnittenen Ecken (#6)', () => {
+  for (const id of Object.keys(DUN)) {
+    const w = genDungeon(id);
+    for (const [k, def] of Object.entries(DUN[id].rooms)) {
+      if (!def.e) continue;
+      const [rx, ry] = k.split(',').map(Number);
+      const spots = roomSpawns(w, k, def.e.length);
+      const doors = w.doors.flatMap((d) => d.tiles);
+      for (let i = 0; i < w.t.length; i++)
+        if (w.t[i] === EX) doors.push([i % w.w, Math.floor(i / w.w)]);
+      const inside = ([x, y]) =>
+        x > rx * RW && y > ry * RH && x < (rx + 1) * RW - 1 && y < (ry + 1) * RH - 1;
+      // Vom Gegner zu Fuß zu einer Tür des Raums
+      for (const s of spots) {
+        const sx = Math.floor(s[0]),
+          sy = Math.floor(s[1]);
+        assert.ok(!SOLID.has(w.t[sy * w.w + sx]), `${id} ${k}: Gegner in einer Wand`);
+        const seen = new Set([sx + ',' + sy]),
+          q = [[sx, sy]];
+        let door = false;
+        while (q.length && !door) {
+          const [x, y] = q.pop();
+          for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ]) {
+            const n = [x + dx, y + dy];
+            if (doors.some(([a, b]) => a === n[0] && b === n[1])) door = true;
+            const t = w.t[n[1] * w.w + n[0]];
+            if (!seen.has(n.join()) && inside(n) && (t === WA || t === BLK || !SOLID.has(t))) {
+              seen.add(n.join());
+              q.push(n);
+            }
+          }
+        }
+        assert.ok(door, `${id} ${k}: Gegner bei ${sx},${sy} ist abgeschnitten`);
+      }
     }
   }
 });

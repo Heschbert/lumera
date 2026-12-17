@@ -8,9 +8,9 @@ import { ED, mkEnemy } from '../entities/enemies.js';
 import { showBanner } from './flow.js';
 import { buildLayer, setTile } from '../render/chunks.js';
 import { ending } from '../ui/screens.js';
-import { genDungeon } from '../world/dungeons.js';
+import { genDungeon, roomSpawns } from '../world/dungeons.js';
 import { resetBlocks } from './tools.js';
-import { AS, FO, GT, SOLID } from '../world/tiles.js';
+import { AS, FO, GT } from '../world/tiles.js';
 import { applySaved } from '../world/world.js';
 import { addLife } from './progress.js';
 
@@ -30,6 +30,13 @@ export function updRoom(force) {
   const def = game.world.def.rooms[k];
   if (!def) return;
   const prev = game.room;
+  // Hat Lio einen gesperrten Raum verlassen (z. B. durch eine gesprengte Wand), gehen dessen
+  // Tore wieder auf. Sonst blieben sie zu: Beim nächsten Betreten wird neu gesperrt und nur
+  // die dann geschlossenen Tore öffnen sich wieder.
+  if (game.shutTiles) {
+    game.shutTiles.forEach(([x, y]) => setTile(game.world, x, y, FO));
+    game.shutTiles = null;
+  }
   game.room = { x: rx, y: ry, k, def };
   game.roomIn = { x: game.P.x, y: game.P.y, k };
   game.S.visited[game.world.id + ':' + k] = 1;
@@ -61,23 +68,9 @@ export function updRoom(force) {
       playSong('dun');
     }
     if (def.e && !game.S.cleared[ck]) {
-      def.e.forEach((t, i) => {
-        const pos = [
-          [3.5, 2.5],
-          [11.5, 2.5],
-          [3.5, 8.5],
-          [11.5, 8.5],
-          [7.5, 2.5],
-          [7.5, 8.5],
-        ][i % 6];
-        let ex = ox + pos[0] * TS;
-        const ey = oy + pos[1] * TS;
-        const tt = game.world.t[Math.floor(ey / TS) * game.world.w + Math.floor(ex / TS)];
-        if (SOLID.has(tt)) {
-          ex += TS;
-        }
-        game.ents.push(mkEnemy(t, ex, ey));
-      });
+      // Startfelder, die Lio auch erreichen kann (nie in Wänden oder abgeschnittenen Ecken)
+      const spots = roomSpawns(game.world, k, def.e.length);
+      def.e.forEach((t, i) => game.ents.push(mkEnemy(t, spots[i][0] * TS, spots[i][1] * TS)));
     }
     game.shutPend = !!def.shut && !game.S.cleared[ck];
   }
@@ -179,11 +172,12 @@ export function bossDefeated(e) {
     return;
   }
   const reward = game.world.def.item === 'Linse' ? 'lens' : 'flame';
+  // Erst die Beute, dann der Hauptpreis (er führt hinaus): `main` wartet, solange `boss`-Beute liegt.
   game.pick.push(
-    { k: 'hc', x: cx0 - 24, y: cy0, t: 0 },
-    { k: reward, x: cx0 + 24, y: cy0, t: 0 },
-    { k: 'ore', x: cx0, y: cy0 + 22, t: 0 },
-    { k: 'shard', x: cx0, y: cy0 - 22, t: 0 },
+    { k: 'hc', x: cx0 - 24, y: cy0, t: 0, boss: 1 },
+    { k: reward, x: cx0 + 24, y: cy0, t: 0, main: 1 },
+    { k: 'ore', x: cx0, y: cy0 + 22, t: 0, boss: 1 },
+    { k: 'shard', x: cx0, y: cy0 - 22, t: 0, boss: 1 },
   );
   game.ents = [];
   game.shots = [];

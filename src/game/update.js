@@ -635,9 +635,19 @@ export function update(dt) {
   }
   game.bombsA = game.bombsA.filter((b) => b.t > 0);
   // pickups
+  const bossLootLeft = game.pick.some((q) => q.boss && !q.got);
   for (const p of game.pick) {
     p.t += dt;
     const d = Math.hypot(game.P.x - p.x, game.P.y - p.y);
+    // Der Hauptpreis bringt Lio hinaus – vorher die übrige Beute einsammeln
+    p.wait = !!p.main && bossLootLeft;
+    if (p.wait) {
+      if (d < 16 && game.tm - (p.said || -9) > 3) {
+        p.said = game.tm;
+        floatTxt(p.x, p.y - 16, 'Erst die übrige Beute!', '#ffe9a8');
+      }
+      continue;
+    }
     if (d < stat.magnet() && p.t > 0.3) {
       p.x += (game.P.x - p.x) * dt * 6;
       p.y += (game.P.y - p.y) * dt * 6;
