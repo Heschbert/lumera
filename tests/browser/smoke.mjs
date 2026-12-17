@@ -998,6 +998,49 @@ try {
     expect(r.bars > 0.5 && r.slow && r.rays > 0 && r.waves > 0, JSON.stringify(r));
   });
 
+  await step(
+    'BEIZ: neue Figuren, nichts Wichtiges unter Tasten oder Lebensanzeige (#19, #20)',
+    async () => {
+      const r = await page.evaluate(async () => {
+        const d = window.__dbg;
+        d.S.flags.beizIn = 1;
+        d.enterOver(41, 74);
+        d.game.state = 'play';
+        (await import('/src/game/flow.js')).enterHouse(41, 72);
+        await new Promise((ok) => setTimeout(ok, 900));
+        const { SC, DPR } = await import('/src/render/view.js');
+        const w = d.world;
+        const scr = (tx, ty) => ({
+          x: ((tx * 16 - d.game.cam.x) * SC) / DPR,
+          y: ((ty * 16 - d.game.cam.y) * SC) / DPR,
+        });
+        const btns = ['bA', 'bB', 'bR', 'bS', 'bH', 'bL', 'bM', 'bU']
+          .map((id) => document.getElementById(id))
+          .filter((b) => b && b.offsetParent)
+          .map((b) => b.getBoundingClientRect());
+        const hud = { right: 200, bottom: 75 };
+        const hit = [];
+        for (const l of w.lm) {
+          if (!/in_(cards|boxsack|bar|slots|dj)/.test(l.k)) continue;
+          for (const [tx, ty] of [
+            [l.x, l.y],
+            [l.x + l.pw, l.y + l.ph],
+          ]) {
+            const p = scr(tx, ty);
+            if (btns.some((b) => p.x > b.left && p.x < b.right && p.y > b.top && p.y < b.bottom))
+              hit.push(l.k);
+            if (p.x < hud.right && p.y < hud.bottom) hit.push(l.k + ' (Lebensanzeige)');
+          }
+        }
+        return { ids: w.npcs.map((n) => n.id), hit };
+      });
+      for (const id of ['djflux', 'gebo', 'mark', 'body', 'vera', 'rocco'])
+        expect(r.ids.includes(id), 'Figur fehlt: ' + id);
+      expect(!r.hit.length, 'Verdeckt: ' + r.hit.join(', '));
+      await page.evaluate(() => window.__dbg.enterOver(40, 62));
+    },
+  );
+
   await step('Talentbaum: Lichtschlag lernen und mit der Lichtkugel wirken', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;

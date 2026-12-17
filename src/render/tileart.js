@@ -1,6 +1,7 @@
 /** Prozedurale Kachel-Grafik (Boden, Objekte, Wahrzeichen). */
 import { TS } from '../core/config.js';
 import { hash } from '../core/rng.js';
+import { game } from '../core/state.js';
 import {
   AS,
   BEA,
@@ -1389,6 +1390,42 @@ const shadow = (g, x, y, w) => {
 };
 
 /** Möbel in Innenräumen (Pixel-Box x, y, w, h). */
+/** Pixel-Buchstaben (5×7) für Neonschilder: scharf und lesbar statt verschwommener Schrift. */
+const GLYPHS = {
+  B: ['11110', '10001', '10001', '11110', '10001', '10001', '11110'],
+  E: ['11111', '10000', '10000', '11110', '10000', '10000', '11111'],
+  I: ['11111', '00100', '00100', '00100', '00100', '00100', '11111'],
+  Z: ['11111', '00001', '00010', '00100', '01000', '10000', '11111'],
+  R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+  C: ['01111', '10000', '10000', '10000', '10000', '10000', '01111'],
+  K: ['10001', '10010', '10100', '11000', '10100', '10010', '10001'],
+  S: ['01111', '10000', '10000', '01110', '00001', '00001', '11110'],
+};
+
+/** Neon-Schriftzug in Pixelbuchstaben, mittig um (cx, cy); `p` = Pixelgröße. */
+export function neonText(g, txt, cx, cy, p, col, glow) {
+  const w = txt.length * 6 * p - p,
+    x0 = Math.round(cx - w / 2),
+    y0 = Math.round(cy - 3.5 * p);
+  const dots = (c, d) => {
+    g.fillStyle = c;
+    [...txt].forEach((ch, i) =>
+      (GLYPHS[ch] || []).forEach((row, ry) =>
+        [...row].forEach((v, rx) => {
+          if (v === '1')
+            g.fillRect(x0 + (i * 6 + rx) * p - d, y0 + ry * p - d, p + 2 * d, p + 2 * d);
+        }),
+      ),
+    );
+  };
+  g.save();
+  g.globalAlpha = 0.35;
+  dots(glow, Math.max(1, p * 0.6));
+  g.globalAlpha = 1;
+  dots(col, 0);
+  g.restore();
+}
+
 const INTERIOR = {
   bed(g, x, y, w, h) {
     shadow(g, x, y + h - 2, w);
@@ -1610,6 +1647,33 @@ const INTERIOR = {
   sofa(g, x, y, w) {
     rr(g, x, y + 1, w, 14, 4, '#7a2a6a');
     rr(g, x + 2, y + 4, w - 4, 8, 3, '#a03a8a');
+  },
+  /** Boxsack an einer Kette (für Bodys Kraftprobe). */
+  boxsack(g, x, y) {
+    shadow(g, x + 2, y + 14, 12);
+    g.fillStyle = '#8a8a9a';
+    for (let i = 0; i < 4; i++) g.fillRect(x + 7, y - 14 + i * 4, 2, 3);
+    rr(g, x + 3, y - 2, 10, 16, 4, '#8a1a24');
+    rr(g, x + 4, y, 3, 11, 2, '#b8323e');
+    g.fillStyle = '#2a0a10';
+    g.fillRect(x + 3, y + 3, 10, 1);
+    g.fillRect(x + 3, y + 10, 10, 1);
+  },
+  /** Neonschild an der Rückwand: BEIZ (nach Bricks Tod: BRICKS). */
+  neon(g, x, y, w) {
+    rr(g, x + 2, y + 2, w - 4, 12, 2, '#0a0614');
+    g.strokeStyle = '#5ff2ff';
+    g.lineWidth = 1;
+    g.strokeRect(x + 2.5, y + 2.5, w - 5, 11);
+    neonText(
+      g,
+      game.S?.flags?.brick_club ? 'BRICKS' : 'BEIZ',
+      x + w / 2,
+      y + 8,
+      1,
+      '#ffe0fa',
+      '#ff4fd8',
+    );
   },
   dance() {},
 };
@@ -1853,20 +1917,11 @@ const VILLAGE = {
     g.beginPath();
     g.roundRect(nx - 19, ny - 8, 38, 14, 3);
     g.fill();
-    g.font = 'bold 11px "Pixelify Sans", monospace';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.shadowColor = '#ff4fd8';
-    g.shadowBlur = 6;
-    g.fillStyle = '#ff7ae4';
-    g.fillText('BEIZ', nx, ny);
-    g.shadowBlur = 0;
-    g.fillStyle = '#ffe0fa';
-    g.fillText('BEIZ', nx, ny - 0.5);
+    // Pixelbuchstaben statt Schrift: auf dem Handy scharf und lesbar
+    neonText(g, 'BEIZ', nx, ny - 0.5, 1, '#ffe0fa', '#ff4fd8');
     g.strokeStyle = '#5ff2ff';
     g.lineWidth = 1;
     g.strokeRect(nx - 18.5, ny - 7.5, 37, 13);
-    g.textBaseline = 'alphabetic';
     // rotes Absperrseil vor der Tür
     g.fillStyle = '#c8c8d0';
     g.fillRect(px + 2 * TS + 6, py + 3 * TS + 6, 2, 9);

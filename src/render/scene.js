@@ -43,7 +43,7 @@ function drawClub(w) {
   cx.globalCompositeOperation = 'lighter';
   for (let i = 0; i < 3; i++) {
     const a = game.tm * (0.7 + i * 0.25) + i * 2;
-    const ox = (6 + i * 7) * TS,
+    const ox = (4 + i * 5) * TS,
       oy = TS;
     const ex = ox + Math.sin(a) * 90,
       ey = oy + 120 + Math.cos(a * 1.3) * 30;

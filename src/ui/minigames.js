@@ -461,6 +461,179 @@ function disc(onWin) {
 }
 
 /**
+ * Wettrauchen gegen Don Gebo: Halten zieht, Loslassen im grünen Bereich gibt eine dicke Wolke.
+ * Wer zu lange zieht, hustet. Drei Züge, die größere Wolke gewinnt.
+ */
+function smoke(onWin) {
+  const gebo = [0, 1, 2].map(() => 70 + Math.round(Math.random() * 18));
+  const goal = gebo.reduce((a, b) => a + b, 0);
+  const fill = el('div', { class: 'needle' });
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    `Don Gebo legt vor: ${goal} Wolkenpunkte. Halt gedrückt zum Ziehen, lass im grünen Bereich los!`,
+  );
+  const info = el('p', { class: 'minisparks' }, '');
+  const btn = el('button', { class: 'minimain' }, 'Gedrückt halten');
+  let v = 0,
+    holding = false,
+    raf = 0,
+    tries = 0,
+    sum = 0,
+    done = false,
+    last = performance.now();
+  const show = () => fill.style.setProperty('left', (Math.min(1, v) * 100).toFixed(1) + '%');
+  const loop = () => {
+    if (!box || !holding) return;
+    const now = performance.now();
+    v += Math.min(0.1, (now - last) / 1000) * (0.55 + tries * 0.12);
+    last = now;
+    show();
+    if (v >= 1) return release();
+    raf = requestAnimationFrame(loop);
+  };
+  const press = () => {
+    if (done || holding) return;
+    holding = true;
+    v = 0;
+    last = performance.now();
+    loop();
+  };
+  const release = () => {
+    if (!holding) return;
+    holding = false;
+    cancelAnimationFrame(raf);
+    tries++;
+    let pts = 0;
+    if (v >= 1) {
+      msg.textContent = 'Hust! Hust! Don Gebo lacht sich kaputt: „Des isch nix für Anfänger.“';
+      tone(160, 0.3, 'sawtooth', 0.05, -60);
+    } else {
+      pts = Math.round(100 * Math.max(0, 1 - Math.abs(v - 0.82) / 0.35));
+      msg.textContent =
+        pts > 80 ? `Dicke Wolke! ${pts} Punkte.` : `Nur ein Wölkchen. ${pts} Punkte.`;
+      tone(220 + pts * 3, 0.2, 'sine', 0.04);
+    }
+    sum += pts;
+    info.textContent = `Deine Wolke: ${sum} · Don Gebo: ${goal} · Zug ${tries} von 3`;
+    if (tries >= 3) {
+      done = true;
+      if (sum > goal) {
+        msg.textContent = `${sum} zu ${goal}! Don Gebo: „Haja gut … dann paff ich halt noch eine. Auf dich.“`;
+        btn.textContent = 'Gewonnen!';
+        onWin && onWin();
+      } else {
+        msg.textContent = `${sum} zu ${goal}. Don Gebo: „Legsch mir noch ne Kleene, Bürschle. Nächstes Mal.“`;
+        btn.textContent = 'Nochmal';
+        done = false;
+        tries = 0;
+        sum = 0;
+      }
+    }
+  };
+  btn.addEventListener('pointerdown', (e) => (e.preventDefault(), press()));
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointerleave', release);
+  btn.addEventListener('pointercancel', release);
+  frame(
+    'Wettrauchen',
+    el('div', { class: 'powerbar' }, el('div', { class: 'sweet smoke' }), fill),
+    msg,
+    info,
+    btn,
+  );
+  box.firstChild.classList.add('disc');
+  show();
+  const up = (e) => {
+    if (e.code === 'Space' || e.code === 'Enter') release();
+  };
+  window.addEventListener('keyup', up, true);
+  const off = new MutationObserver(() => {
+    if (!box) {
+      window.removeEventListener('keyup', up, true);
+      off.disconnect();
+    }
+  });
+  off.observe(document.body, { childList: true });
+  keys(press);
+}
+
+/** Kraftprobe am Boxsack gegen Body: drei Schläge, im goldenen Moment zuschlagen. */
+function punch(onWin) {
+  const RECORD = 780,
+    SWEET = 0.5;
+  const needle = el('div', { class: 'needle' });
+  const msg = el(
+    'p',
+    { class: 'minimsg' },
+    `Bodys Rekord: ${RECORD} kg aus drei Schlägen. Hau im goldenen Moment drauf!`,
+  );
+  const info = el('p', { class: 'minisparks' }, '');
+  const btn = el('button', { class: 'minimain' }, 'Los!');
+  let pos = 0,
+    dir = 1,
+    raf = 0,
+    run = false,
+    tries = 0,
+    sum = 0,
+    last = performance.now();
+  const show = () => needle.style.setProperty('left', (pos * 100).toFixed(1) + '%');
+  const loop = () => {
+    if (!box || !run) return;
+    const now = performance.now();
+    pos += dir * Math.min(0.1, (now - last) / 1000) * (1.3 + tries * 0.25);
+    last = now;
+    if (pos >= 1) ((pos = 1), (dir = -1));
+    if (pos <= 0) ((pos = 0), (dir = 1));
+    show();
+    raf = requestAnimationFrame(loop);
+  };
+  const main = () => {
+    if (!run) {
+      if (tries >= 3) ((tries = 0), (sum = 0));
+      run = true;
+      last = performance.now();
+      btn.textContent = 'Zuschlagen!';
+      loop();
+      return;
+    }
+    run = false;
+    cancelAnimationFrame(raf);
+    tries++;
+    const kg = Math.round(120 + 180 * Math.max(0, 1 - Math.abs(pos - SWEET) / 0.5));
+    sum += kg;
+    game.shake = 0.3;
+    tone(90, 0.25, 'square', 0.06, -40);
+    info.textContent = `Schlag ${tries}: ${kg} kg · gesamt ${sum} kg`;
+    if (tries < 3) {
+      msg.textContent =
+        kg > 260 ? 'BOOM! Der Sack schwingt bis zur Decke.' : 'Der Sack wackelt. Ein bisschen.';
+      btn.textContent = 'Nächster Schlag';
+      return;
+    }
+    if (sum > RECORD) {
+      msg.textContent = `${sum} kg! Body: „Ey, mit dir bau ich in Argentinien das erste Hochhaus. Mit Kran!“`;
+      btn.textContent = 'Nochmal';
+      onWin && onWin();
+    } else {
+      msg.textContent = `${sum} kg. Body: „Süß. Wie ein Minibagger.“`;
+      btn.textContent = 'Nochmal';
+    }
+  };
+  btn.addEventListener('click', main);
+  frame(
+    'Boxsack',
+    el('div', { class: 'powerbar' }, el('div', { class: 'sweet mid' }), needle),
+    msg,
+    info,
+    btn,
+  );
+  box.firstChild.classList.add('disc');
+  show();
+  keys(main);
+}
+
+/**
  * Sternennavigation (Seefahrt): Die Kompassnadel zeigt eine Folge von
  * Himmelsrichtungen. Lio wiederholt sie – drei Runden, jede länger.
  */
@@ -1029,7 +1202,18 @@ function lander(onWin) {
 
 export function openMinigame(k, onWin) {
   if (box) return;
-  ({ slots, cards, dance, fire, disc, stars, valve, switch: switchboard, code: codebreak, lander })[
-    k
-  ](onWin);
+  ({
+    slots,
+    cards,
+    dance,
+    fire,
+    disc,
+    smoke,
+    punch,
+    stars,
+    valve,
+    switch: switchboard,
+    code: codebreak,
+    lander,
+  })[k](onWin);
 }

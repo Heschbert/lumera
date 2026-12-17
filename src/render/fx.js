@@ -7,10 +7,27 @@ import { game } from '../core/state.js';
 import { burst } from '../entities/combat.js';
 import { cv, cx } from './view.js';
 
-const fx = { bars: 0, rays: [], waves: [], tint: null, slow: 0 };
+const fx = { bars: 0, rays: [], waves: [], tint: null, slow: 0, trip: null, tripT: 0 };
+
+/** BEIZ-Rausch: blow (alles schnell), wiese (alles langsam), molly (Sicht verschoben), mix (alles durcheinander). */
+export function startTrip(kind, secs = 14) {
+  fx.trip = kind;
+  fx.tripT = secs;
+}
+
+/** Aktuelle Wirkung (beim Mix wechselt sie alle drei Sekunden). */
+function tripNow() {
+  if (!fx.trip) return null;
+  if (fx.trip !== 'mix') return fx.trip;
+  return ['blow', 'wiese', 'molly'][Math.floor(fx.tripT / 3) % 3];
+}
 
 /** Faktor für die Spielzeit (Zeitlupe nach dem letzten Bosstreffer). */
-export const timeScale = () => (fx.slow > 0 ? 0.3 : 1);
+export const timeScale = () => {
+  if (fx.slow > 0) return 0.3;
+  const t = tripNow();
+  return t === 'blow' ? 1.7 : t === 'wiese' ? 0.45 : 1;
+};
 
 /** Lichtstrahlen aus einem Weltpunkt. */
 function rays(x, y, col, dur = 1.6, n = 10) {
@@ -82,6 +99,16 @@ export function moment(kind, x = game.P?.x || 0, y = game.P?.y || 0) {
 export function fxTick(dt, cinema) {
   fx.bars += ((cinema ? 1 : 0) - fx.bars) * Math.min(1, dt * 5);
   if (fx.slow > 0) fx.slow -= dt;
+  if (fx.trip) {
+    fx.tripT -= dt;
+    if (fx.tripT <= 0 || game.state === 'title') fx.trip = null;
+    const molly = tripNow() === 'molly';
+    // Molly: Farben verschieben sich, die Welt schwankt
+    cv.style.filter = molly
+      ? `hue-rotate(${Math.round((game.tm * 90) % 360)}deg) saturate(1.6)`
+      : '';
+    if (molly) game.tipsy = Math.max(game.tipsy || 0, 2);
+  } else if (cv.style.filter) cv.style.filter = '';
   for (const r of fx.rays) r.t += dt;
   for (const w of fx.waves) w.t += dt;
   fx.rays = fx.rays.filter((r) => r.t < r.dur);
@@ -169,4 +196,5 @@ export const fxState = () => ({
   waves: fx.waves.length,
   tint: !!fx.tint,
   slow: fx.slow > 0,
+  trip: tripNow(),
 });

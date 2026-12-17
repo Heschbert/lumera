@@ -414,3 +414,5 @@ body.reporting #rot{display:none!important}
 #menu .rhead{display:flex;align-items:center;gap:10px}
 #menu .rhead h3{margin:0}
 #intro{position:fixed;inset:0;z-index:30;width:100%;height:100%;touch-action:none}
+#mini .sweet.smoke{left:70%;width:24%;background:linear-gradient(90deg,rgba(90,200,110,.3),#6ae07a,rgba(90,200,110,.3))}
+#mini .sweet.mid{left:42%;width:16%}

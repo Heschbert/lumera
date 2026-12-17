@@ -18,7 +18,7 @@ import { resetTools } from './tools.js';
 import { spawnCompanion } from './companions.js';
 import { syncNpcs } from './story.js';
 import { buildLayer } from '../render/chunks.js';
-import { VH, VW } from '../render/view.js';
+import { DPR, SC, VH, VW } from '../render/view.js';
 import { ask, say } from '../ui/dialog.js';
 import { EPOCHS, applyEpochState, epochOpen } from '../world/epochs.js';
 import { applySaved } from '../world/world.js';
@@ -283,10 +283,13 @@ export function clampCam(snap) {
     tx = game.roomCam.x - VW / 2;
     ty = game.roomCam.y - VH / 2 + 6;
   } else if (game.world.inside) {
-    // Innenräume: mittig, wenn sie kleiner als das Bild sind, sonst mitlaufen
+    // Innenräume: mittig, wenn sie kleiner als das Bild sind, sonst mitlaufen. Ist Platz, rückt der
+    // Raum ein Stück nach links, weg vom Tastenblock rechts (rund 180 CSS-Pixel breit).
     const W = game.world.w * TS,
       H = game.world.h * TS;
-    tx = W <= VW ? (W - VW) / 2 : Math.max(0, Math.min(W - VW, game.P.x - VW / 2));
+    const btnW = (180 * DPR) / SC;
+    const shift = Math.max(0, Math.min((VW - W) / 2, btnW / 2));
+    tx = W <= VW ? (W - VW) / 2 + shift : Math.max(0, Math.min(W - VW, game.P.x - VW / 2));
     ty = H <= VH ? (H - VH) / 2 + 4 : Math.max(0, Math.min(H - VH, game.P.y - VH / 2));
   } else {
     tx = game.P.x - VW / 2 + game.P.vx * 0.1;

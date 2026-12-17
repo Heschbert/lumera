@@ -1,4 +1,5 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
+import { clubTick } from './beiz.js';
 import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
 import { heal, maxLight, skillCost, stat } from './progress.js';
 import { castSkill, lightTick } from './skills.js';
@@ -193,6 +194,7 @@ export function update(dt) {
     if (game.P.hold.t <= 0) game.P.hold = null;
   }
   hintTick(dt);
+  clubTick(dt);
   secretsTick(dt, game.P.moving || game.P.atk || game.P.roll > 0);
   // input
   const [kx, ky] = keyAxis();

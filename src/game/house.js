@@ -3,6 +3,7 @@
  * Gäste drinnen und Möbel, mit denen man etwas tun kann. Viele Figuren haben
  * mehrere Sätze und sagen nicht zweimal hintereinander dasselbe.
  */
+import { barDrink, punchBag, talkBeiz } from './beiz.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -180,7 +181,7 @@ export function talkHouse(n) {
   if (n.id === 'brick') return (talkBouncer(), true);
   if (n.id === 'bodo' && game.S.flags.brick_dead) return (talkBodoClub(), true);
   if (n.id === 'rocco') return (talkBar(), true);
-  if (n.id === 'djflux') return (talkDj(), true);
+  if (talkBeiz(n, talkDj)) return true;
   if (n.id === 'vera') return (useProp('cards'), true);
   if (n.id === 'sid') return (talkSid(), true);
   if (n.id === 'greta') return (talkGreta(), true);
@@ -202,16 +203,12 @@ function talkBar() {
   const S = game.S,
     f = S.flags;
   const drink = (cost, amt, secs, line) => () => {
-    const free = f.vip === 1;
-    if (!free && S.sparks < cost)
-      return say(['Rocco|Anschreiben gibt’s nicht. Erst Funken, dann Glas.']);
-    if (free) f.vip = 2;
-    else S.sparks -= cost;
-    heal(amt / 10);
-    game.tipsy = Math.max(game.tipsy, secs);
-    sfx.pick();
-    store();
-    say([free ? 'Rocco|Geht aufs Haus. VIP und so.' : 'Rocco|Bitteschön.', line]);
+    // VIP: der erste Drink geht aufs Haus
+    if (f.vip === 1) {
+      f.vip = 2;
+      S.sparks += cost;
+    }
+    barDrink(cost, amt, secs, line);
   };
   ask(
     'Rocco',
@@ -222,7 +219,7 @@ function talkBar() {
         ' Funken.',
       'Bar ist offen. ' + S.sparks + ' Funken in der Tasche, seh ich.',
     ]),
-    ['Funkelmet – 5', 'Moorbräu – 12', 'Neonfizz – 20', 'Nichts'],
+    ['Funkelmet – 5', 'Moorbräu – 12', 'Neonfizz – 20', 'Roccos Spezial – 30', 'Nichts'],
     (k) =>
       [
         drink(5, 4, 10, '|Süß wie Honig, warm wie ein Leuchtfeuer. Das tut gut.'),
@@ -233,6 +230,11 @@ function talkBar() {
           30,
           '|Es blubbert, es leuchtet, es schmeckt nach … Zukunft? Alles dreht sich.',
         ),
+        () => {
+          // Roccos Spezial: sofort der volle Mix
+          game.beizDrinks = Math.max(game.beizDrinks || 0, 2);
+          drink(30, 20, 40, 'Rocco|Frag nicht, was drin ist. Ich weiß es selber nicht.')();
+        },
         () => say(['Rocco|Wasser gibt’s auch. Aus dem Brunnen. Kostenlos. Langweilig.']),
       ][k](),
   );
@@ -331,6 +333,7 @@ export function useProp(kind) {
     return true;
   }
   if (kind === 'slots') return (openMinigame('slots'), true);
+  if (kind === 'boxsack') return (punchBag(), true);
   if (kind === 'cards') return (openMinigame('cards'), true);
   return false;
 }

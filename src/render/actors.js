@@ -10,7 +10,7 @@ import { OUTLINE, dirFromAngle, drawSprite, facingSprite } from './sprites.js';
 import { cx, view } from './view.js';
 import { dlg } from '../ui/dialog.js';
 
-const DANCERS = new Set(['zora', 'fenja', 'tarik', 'djflux']);
+const DANCERS = new Set(['zora', 'fenja', 'tarik', 'djflux', 'mark']);
 
 export function drawNPC(n) {
   const x = n.x * TS,

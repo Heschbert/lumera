@@ -111,6 +111,18 @@ veränderliche Daten gehören in `game` oder `view`.
 - Schwierigkeit: `DIFFICULTIES` in `core/settings.js` (Schaden, Lebenskraft und Tempo der Gegner,
   Herzen, Leben nach dem Fallen, Erfahrung), abgefragt über `diff()`.
 
+## BEIZ
+
+- Raum in `world/interiors.js` (`beiz`, 18 × 11): oben links nur Deko (Lebensanzeige), Tanzfläche in
+  der Mitte, Kartentisch, Boxsack und Bar frei sichtbar. Innenräume rücken nach links, weg vom
+  Tastenblock (`clampCam` in `game/flow.js`). Neonschilder aus Pixelbuchstaben (`neonText` in
+  `render/tileart.js`), innen `in_neon` (nach `brick_club`: BRICKS).
+- `game/beiz.js`: Dr. Munti (DJ, Allgemeinwissen-Quiz `QUIZ`), Don Gebo (Wettrauchen `smoke`, Ware
+  mit Rausch über `startTrip` in `render/fx.js`: blow schnell, wiese langsam, molly Farben),
+  Mark Travolta (`run`, Dance-Battle), Body (Boxsack `punch`), Bar (`barDrink`: ab drei Drinks der
+  Mix). `clubTick` bewegt Mark und lässt Don Gebo qualmen. Minispiele in `ui/minigames.js`.
+- Ton: bewusst derb, siehe CLAUDE.md (vor dem Release auf U18 prüfen).
+
 ## Fortschritt, Aufgaben, Einstellungen
 
 - `game/loot.js`: Ausrüstung und Beute im Stil von Diablo. Zehn Plätze (`SLOTS`, in
