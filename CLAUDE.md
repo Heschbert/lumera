@@ -5,7 +5,10 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 
 ## Regeln
 - Eigenes Spiel: keine Namen, Figuren oder Grafiken aus Zelda, Pokémon oder anderen Spielen.
-- Ton düster, echte Verluste; kein Sex, keine Drogen.
+- Ton düster, echte Verluste.
+- Ausnahme BEIZ (Lios Club in Lumera): bewusstes Kontrastprogramm, dort ist vorerst alles erlaubt –
+  Drogen, Glücksspiel, Rotlicht, derber Ton. Sexuelles nur angedeutet, nie explizit.
+  Vor dem richtigen Release wird das Spiel auf U18-Inhalte geprüft.
 - Der Nutzer spielt am iPhone: Browserprüfungen zuerst auf emuliertem iPhone (quer, Tippen).
 - Keine Modellnamen in Commits oder Code.
 
@@ -29,6 +32,9 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
   `gh api 'repos/Heschbert/lumera/issues?state=open' --jq '.[]|select(.title|startswith("[Bug]"))|"#\(.number) \(.title)"'`.
   Spielstand darin (`lumera-save:1:…`) in eine Datei schreiben und mit `node tools/play.mjs --save datei`
   laden (Achtung: der Testmodus gibt alle Werkzeuge, für Werkzeug-Fehler per `eval` wegnehmen).
+- Änderungswünsche stehen als Issues mit Titel „[Änderung] …“ (Label `enhancement`), Bugs als „[Bug] …“.
+  Im Text steht die Stufe: 1 Spielstopper, 2 Übersicht, 3 gehobener/runder, 4 BEIZ – in dieser Reihenfolge abarbeiten.
+  Erledigte Issues mit Hinweis auf Version und Commit schließen.
 
 ## Muster für ein Kapitel (siehe auch ARCHITECTURE.md, „Epochen“)
 - Welt: `src/world/<epoche>.js` (Orte als Konstanten, NPCs mit `after`/`until`-Flaggen, Truhen).
