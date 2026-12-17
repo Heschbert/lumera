@@ -12,7 +12,7 @@
  * Flaggen, gesehene Dialogzeilen (mit --lines) und Fehler. Screenshot nur mit --shot
  * (Pixeldichte 1, nach /tmp/lumera-<name>.png).
  *
- * Schritte: talk:<npc-id>, choose:<css-klasse der Antwort, z. B. tone-mit oder Index 0..3>,
+ * Geräte: ip, se (quer), hoch (iPhone 13 hochkant). Schritte: talk:<npc-id>, choose:<css-klasse der Antwort, z. B. tone-mit oder Index 0..3>,
  * dun:<dungeon-id>, travel:<welt>, tp:<x>,<y>, a (A-Taste), wait:<ms>, eval:<js-ausdruck>.
  */
 import { createServer } from 'node:http';
@@ -29,7 +29,10 @@ for (let i = 2; i < process.argv.length; i++) {
   if (v === undefined || v.startsWith('--')) args[k] = true;
   else ((args[k] = v), i++);
 }
-const DEV = { ip: 'iPhone 13 landscape', se: 'iPhone SE landscape' }[args.dev || 'ip'];
+// hoch: startet quer (der Drehhinweis würde den Start verdecken) und dreht vor den Schritten ins Hochformat
+const DEV = { ip: 'iPhone 13 landscape', se: 'iPhone SE landscape', hoch: 'iPhone 13 landscape' }[
+  args.dev || 'ip'
+];
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const TYPES = {
@@ -110,6 +113,11 @@ try {
     await drain();
     await p.waitForTimeout(300);
     await drain();
+  }
+  if (args.dev === 'hoch') {
+    const { width, height } = p.viewportSize();
+    await p.setViewportSize({ width: Math.min(width, height), height: Math.max(width, height) });
+    await p.waitForTimeout(300);
   }
   for (const s of String(args.do || '')
     .split(/\s+(?=\w+(?::|$))/)

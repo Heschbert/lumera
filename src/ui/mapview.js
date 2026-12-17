@@ -279,7 +279,10 @@ function drawDungeon(g, W, H) {
 }
 
 /** Baut die Karte für das Menü-Panel. */
-export function mapView() {
+/**
+ * @param {{shrink?: () => void, close?: () => void}} [h] Verkleinern (zurück ins Menü) und Weiterspielen
+ */
+export function mapView(h = {}) {
   const cv = el('canvas', { class: 'mapcv' });
   const btn = (txt, title, fn) => {
     const b = el('button', { title, onclick: fn }, txt);
@@ -323,6 +326,12 @@ export function mapView() {
     n.style.setProperty('--c', c);
     return n;
   };
+  const top = el(
+    'div',
+    { class: 'maptop' },
+    h.shrink ? btn('✕', 'Karte verkleinern', h.shrink) : null,
+    h.close ? btn('▶', 'Weiterspielen', h.close) : null,
+  );
   const legend = isOver
     ? el(
         'div',
@@ -354,6 +363,7 @@ export function mapView() {
     'div',
     { class: 'mapwrap' },
     cv,
+    top,
     ...(info ? [info] : []),
     ...(controls ? [controls] : []),
     legend,

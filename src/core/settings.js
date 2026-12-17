@@ -18,6 +18,7 @@ export const defaultSettings = () => ({
   diff: 'normal',
   hints: true,
   goal: true,
+  arrow: true, // Zielpfeil; aus = „Frei erkunden“
   dev: false,
 });
 
@@ -36,6 +37,7 @@ export function sanitizeSettings(raw) {
     diff: Object.hasOwn(DIFFICULTIES, raw.diff) ? raw.diff : d.diff,
     hints: typeof raw.hints === 'boolean' ? raw.hints : d.hints,
     goal: typeof raw.goal === 'boolean' ? raw.goal : d.goal,
+    arrow: typeof raw.arrow === 'boolean' ? raw.arrow : d.arrow,
     dev: raw.dev === true,
   };
 }

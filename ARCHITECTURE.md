@@ -203,11 +203,15 @@ veränderliche Daten gehören in `game` oder `view`.
   normalen Ende in den Riss gegangen, kehrt sie zurück (`mira_back`).
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
-- `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit; eigener Speicher-Schlüssel,
+- `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit, Zielanzeige (`goal`) und Zielpfeil
+  (`arrow`; aus = „Frei erkunden“, die Zielanzeige wird blass); eigener Speicher-Schlüssel,
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
-- `ui/menu.js`: Pausemenü mit Reitern in einer Seitenleiste (Held mit Talenten, Inventar,
-  Begleiter, Aufgaben, Karte, Reise, Optionen); darunter Weiterspielen und Hauptmenü
-  (zweimal tippen: speichert und kehrt zum Titel zurück).
+- `ui/menu.js`: Pausemenü mit Reitern in einer Seitenleiste (Held, Inventar, Talente, Begleiter,
+  Aufgaben mit Reise-Überblick oben, Tagebuch, Karte, Optionen); darunter Weiterspielen und
+  Hauptmenü (zweimal tippen: speichert und kehrt zum Titel zurück). Die Karte öffnet
+  bildschirmfüllend (`#menu.mapfull`, ✕ zurück zum vorigen Reiter, ▶ weiterspielen).
+  „Fehler melden“ steht im Entwicklermodus oben in den Optionen und geht auch im Hochformat
+  (`body.reporting` blendet den Drehhinweis aus).
   Solange es offen ist, trägt `body` die Klasse `inmenu` und die Touch-Tasten sind ausgeblendet.
 - `game/runes.js`: Runensteine vor den Linsen-Hallen. Orte in `world/regions.js` (`RUNES`),
   Zustand nur in Flags (`rune_<d>_<x>_<y>`, `runes_<d>`); `applyRunes()` setzt die Kacheln

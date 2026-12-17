@@ -356,7 +356,7 @@ try {
     await page.waitForTimeout(200);
     expect(await page.isVisible('#menu .nowbox'), 'Reise-Überblick fehlt');
     expect(!(await page.isVisible('#bA')), 'Tasten liegen über dem Menü');
-    await page.click('#menu .nowbox button');
+    await page.click('#goalMapBtn');
     await page.waitForTimeout(300);
     const snap = () =>
       page.$eval('.mapcv', (c) => c.toDataURL().length + ':' + c.toDataURL().slice(-200));
@@ -364,6 +364,10 @@ try {
     await page.click('.mapctl button:first-child');
     await page.waitForTimeout(150);
     expect(a !== (await snap()), 'Zoom ändert die Karte nicht');
+    expect(!(await page.isVisible('#menu .tabs')), 'Karte ist nicht bildschirmfüllend');
+    await page.click('.maptop button:first-child');
+    await page.waitForTimeout(150);
+    expect(await page.isVisible('#menu .tabs'), 'Verkleinern führt nicht ins Menü zurück');
     await page.click('#menu .tabs .close');
     await page.waitForTimeout(150);
     expect(await page.isVisible('#bA'), 'Tasten kommen nach dem Menü nicht zurück');

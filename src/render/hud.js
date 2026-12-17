@@ -274,7 +274,7 @@ const arrow = { ang: null, a: 0, star: 0, tm: 0 };
 function drawGoalArrow(u) {
   const dt = Math.min(0.1, Math.max(0, game.tm - arrow.tm));
   arrow.tm = game.tm;
-  const on = settings.goal && game.state === 'play' && !dlg && game.world.ow;
+  const on = settings.goal && settings.arrow && game.state === 'play' && !dlg && game.world.ow;
   const g = on ? goalSpotCached() : null;
   let wantArrow = 0,
     wantStar = 0,
@@ -322,22 +322,29 @@ function drawGoalArrow(u) {
       s = Math.sin(arrow.ang);
     const rx = cv.width / 2 - 40 * u,
       ry = cv.height / 2 - 46 * u;
-    cx.globalAlpha = arrow.a * 0.85;
+    // Goldener Pfeil ohne Scheibe, pulsiert leicht und zeigt nach außen
+    const pulse = 1.4 + Math.sin(game.tm * 4) * 0.1;
+    cx.globalAlpha = arrow.a * 0.92;
     cx.translate(cv.width / 2 + c * rx, cv.height / 2 + s * ry);
-    // kleine Scheibe mit Stern als Zeichen für „Ziel“
-    cx.fillStyle = 'rgba(20,16,30,.6)';
-    cx.beginPath();
-    cx.arc(0, 0, 14 * u, 0, 7);
-    cx.fill();
-    cx.fillStyle = '#ffd77a';
-    star5(0, 0, 6 * u);
     cx.rotate(arrow.ang);
+    cx.scale(pulse * u, pulse * u);
+    cx.shadowColor = 'rgba(255,200,90,.6)';
+    cx.shadowBlur = 8 * u;
     cx.beginPath();
-    cx.moveTo(23 * u, 0);
-    cx.lineTo(15 * u, -7 * u);
-    cx.lineTo(15 * u, 7 * u);
+    cx.moveTo(14, 0);
+    cx.lineTo(-6, -11);
+    cx.lineTo(-1, 0);
+    cx.lineTo(-6, 11);
     cx.closePath();
+    const gr = cx.createLinearGradient(-6, -11, 14, 0);
+    gr.addColorStop(0, '#fff2c0');
+    gr.addColorStop(1, '#f0b23a');
+    cx.fillStyle = gr;
     cx.fill();
+    cx.shadowBlur = 0;
+    cx.lineWidth = 1.6;
+    cx.lineJoin = 'round';
+    cx.strokeStyle = 'rgba(50,28,0,.9)';
     cx.stroke();
   }
   cx.restore();

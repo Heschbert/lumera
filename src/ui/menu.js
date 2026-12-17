@@ -99,9 +99,7 @@ const TABS = [
   ['quests', 'Aufgaben'],
   ['diary', 'Tagebuch'],
   ['map', 'Karte'],
-  ['journey', 'Reise'],
   ['options', 'Optionen'],
-  ['report', 'Fehler melden'],
 ];
 
 let root = null;
@@ -111,6 +109,7 @@ let homeBtn = null;
 const heldBadge = el('span', { class: 'badge-n hide' });
 const talBadge = el('span', { class: 'badge-n hide' });
 let current = 'char';
+let mapBack = 'quests';
 let onClose = () => {};
 let onTitle = () => {};
 
@@ -171,10 +170,24 @@ function journeyPanel() {
         { class: 'nowbox' },
         el('small', {}, `Kapitel ${mp.ch} von ${CHAPTERS.length - 1} · ${CHAPTERS[mp.ch]}`),
         el('b', {}, '★ ' + mp.cur.text),
+        el(
+          'button',
+          {
+            id: 'exploreBtn',
+            class: 'sec',
+            onclick: () => {
+              settings.arrow = !settings.arrow;
+              saveSettings();
+              show('quests');
+            },
+          },
+          settings.arrow ? 'Frei erkunden (Pfeil aus)' : 'Zielpfeil wieder zeigen',
+        ),
         goalSpot()
           ? el(
               'button',
               {
+                id: 'goalMapBtn',
                 onclick: () => {
                   focusOnGoal();
                   show('map');
@@ -284,12 +297,17 @@ function journeyPanel() {
     el(
       'p',
       { class: 'about' },
-      'Lumera ist frei begehbar. Die Hauptgeschichte (★) führt dich durch drei Kapitel – ihr aktuelles Ziel steht oben links im Bild und ist auf der Karte als Stern markiert. Nebenaufgaben, Truhen, Höhlen und Geheimnisse sind freiwillig, machen dich aber stärker.',
+      'Lumera ist frei begehbar. Die Hauptgeschichte (★) führt dich durch acht Kapitel – ihr aktuelles Ziel steht oben links im Bild und ist auf der Karte als Stern markiert. Nebenaufgaben, Truhen, Höhlen und Geheimnisse sind freiwillig, machen dich aber stärker.',
     ),
   ];
 }
 
+/** Reiter Aufgaben: oben der Überblick über die Reise, darunter alle Aufgaben. */
 function questsPanel() {
+  return [...journeyPanel(), el('h3', { class: 'qhead' }, 'Alle Aufgaben'), ...questList()];
+}
+
+function questList() {
   const qs = questStatus(game.S);
   return qs.map((q) =>
     el(
@@ -1052,6 +1070,13 @@ function slider(label, key) {
 
 function optionsPanel() {
   return [
+    settings.dev || DEBUG
+      ? el(
+          'button',
+          { id: 'reportBtn', class: 'sec', onclick: () => show('report') },
+          'Fehler melden',
+        )
+      : null,
     slider('Musik', 'music'),
     slider('Effekte', 'sfx'),
     choice('Tastengröße', BUTTON_SIZES, settings.btn, (k) => {
@@ -1067,6 +1092,9 @@ function optionsPanel() {
     choice('Hinweise', { on: 'An', off: 'Aus' }, settings.hints ? 'on' : 'off', (k) => {
       settings.hints = k === 'on';
       if (!settings.hints) hideHint();
+    }),
+    choice('Zielpfeil', { on: 'An', off: 'Frei erkunden' }, settings.arrow ? 'on' : 'off', (k) => {
+      settings.arrow = k === 'on';
     }),
     choice('Zielanzeige', { on: 'An', off: 'Aus' }, settings.goal ? 'on' : 'off', (k) => {
       settings.goal = k === 'on';
@@ -1112,6 +1140,13 @@ export function applySettings() {
 }
 
 function show(tab) {
+  if (tab === 'journey') tab = 'quests'; // früherer Reiter „Reise“ steckt jetzt in „Aufgaben“
+  // Die Karte öffnet bildschirmfüllend; „Verkleinern“ führt zurück zum vorigen Reiter
+  if (tab === 'map' && current !== 'map') mapBack = current;
+  root.classList.toggle('mapfull', tab === 'map');
+  // Fehler melden geht auch im Hochformat (mehr Platz zum Tippen): ohne Seitenleiste und Drehhinweis
+  root.classList.toggle('reporting', tab === 'report');
+  document.body.classList.toggle('reporting', tab === 'report');
   current = tab;
   for (const b of tabBar.children) b.classList.toggle('on', b.dataset.tab === tab);
   // Abzeichen am Reiter Held: es gibt etwas zu verteilen
@@ -1126,15 +1161,22 @@ function show(tab) {
     char: charPanel,
     journey: journeyPanel,
     diary: diaryPanel,
-    map: () => [mapView()],
+    map: () => [
+      mapView({
+        shrink: () => show(mapBack === 'map' ? 'quests' : mapBack),
+        close: () => onClose(),
+      }),
+    ],
     quests: questsPanel,
     gear: gearPanel,
     talents: talentsPanel,
     comp: compPanel,
     options: optionsPanel,
-    report: () => reportPanel({ refresh: () => show('report') }),
+    report: () => reportPanel({ refresh: () => show('report'), back: () => show('options') }),
   }[tab];
   panel.replaceChildren(...build().filter(Boolean));
+  // Tastatur gleich öffnen (iOS erlaubt das nur direkt im Tipp-Ereignis, also hier synchron)
+  if (tab === 'report') document.getElementById('reportText')?.focus();
 }
 
 /**
@@ -1189,6 +1231,7 @@ export function openMenu(tab = current) {
 }
 
 export function close() {
+  document.body.classList.remove('reporting');
   root.classList.add('hide');
   document.body.classList.remove('inmenu');
   panel.replaceChildren();

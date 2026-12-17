@@ -29,7 +29,7 @@ export function initGoal() {
       onclick: () => {
         if (game.state !== 'play' || dlg) return;
         game.state = 'map';
-        openMenu('journey');
+        openMenu('quests');
       },
     },
     el('i', {}, '★'),
@@ -78,12 +78,16 @@ export function goalTick(dt) {
   if (checkT <= 0 || lastText === null) {
     checkT = 0.25;
     const cur = curProgress(game.S, game.over ? game.over.id : 'over').cur;
-    const t = cur ? cur.short : 'Frei erkunden';
+    const t = !settings.arrow ? 'Frei erkunden' : cur ? cur.short : 'Frei erkunden';
     if (t !== lastText) {
-      if (lastText !== null) glowT = 5;
+      if (lastText !== null && settings.arrow) glowT = 5;
       lastText = t;
       txt.textContent = t;
     }
+  }
+  if (shown.free !== !settings.arrow) {
+    shown.free = !settings.arrow;
+    node.classList.toggle('free', shown.free);
   }
   if (glowT > 0) glowT -= dt;
   const glow = glowT > 0;

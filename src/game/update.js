@@ -99,7 +99,7 @@ const bH = document.getElementById('bH');
 function potButton() {
   if (!bH || potShown === game.S.pots) return;
   potShown = game.S.pots;
-  bH.textContent = String(potShown);
+  bH.lastChild.textContent = String(potShown);
   bH.classList.toggle('dim', potShown === 0);
 }
 

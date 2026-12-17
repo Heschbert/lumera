@@ -128,11 +128,14 @@ export function reportPanel(h) {
   packed = '';
   packing = null;
   prepare();
-  const box = el('textarea', { class: 'devsave report' });
-  box.rows = 5;
+  const box = el('textarea', { class: 'devsave report', id: 'reportText' });
+  box.rows = 8;
+  // Deutsch für Autokorrektur und Vorschläge (welche Tastatur erscheint, legt das Handy fest)
+  box.lang = 'de';
+  box.spellcheck = true;
+  box.setAttribute('autocapitalize', 'sentences');
   box.value = draft;
-  box.placeholder =
-    'Was ist passiert? Was hast du erwartet? (z. B. „Tür im Dünengewölbe geht nicht auf, obwohl ich den Schlüssel habe“)';
+  box.placeholder = 'Was ist passiert, was hast du erwartet?';
   box.addEventListener('input', () => (draft = box.value));
   const title = () => '[Bug] ' + (draft.trim().split('\n')[0].slice(0, 70) || 'Fehler im Spiel');
   const copy = (txt) => {
@@ -165,11 +168,16 @@ export function reportPanel(h) {
     h.refresh();
   };
   return [
-    el('h3', {}, 'Fehler melden'),
+    el(
+      'div',
+      { class: 'rhead' },
+      h.back ? el('button', { class: 'sec', onclick: h.back }, '← Zurück') : null,
+      el('h3', {}, 'Fehler melden'),
+    ),
     el(
       'p',
       { class: 'hint' },
-      'Beschreib den Fehler in eigenen Worten. Ort, Ziel, Werkzeuge, Gerät, die letzten Dialoge und Fehlermeldungen und dein Spielstand kommen automatisch dazu. Das Issue auf GitHub ist öffentlich.',
+      'Ort und Spielstand kommen automatisch dazu. Das Issue ist öffentlich.',
     ),
     note ? el('p', { class: 'hint' }, note) : null,
     box,
