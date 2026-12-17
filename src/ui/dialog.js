@@ -1,4 +1,5 @@
 /** Dialogfenster: Texte seitenweise anzeigen, Auswahlfragen. */
+import { moment } from '../render/fx.js';
 import { sfx } from '../audio/audio.js';
 import { TONES } from '../game/choices.js';
 import { logLine } from '../core/log.js';
@@ -74,6 +75,8 @@ function pageEnd() {
           e.preventDefault();
           const cb = dlg.cb;
           closeDlg();
+          // Antwort mit Ton: sichtbare Wirkung (Licht golden, hart violett, still kühl)
+          if (tone) moment(o.tone === 'hart' ? 'shadow' : o.tone === 'still' ? 'still' : 'light');
           cb(k);
         });
         dCh.appendChild(b);

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SAVE_VERSION, newSave, sanitizeSave } from '../../src/core/save.js';
-import { sanitizeSettings, settings } from '../../src/core/settings.js';
+import { DIFFICULTIES, sanitizeSettings, settings } from '../../src/core/settings.js';
 import { game } from '../../src/core/state.js';
 import {
   addLife,
@@ -275,4 +275,22 @@ test('Versionsnummer im Spiel stimmt mit package.json überein', async () => {
   const { APP_VERSION } = await import('../../src/core/config.js');
   const pkg = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
   assert.equal(APP_VERSION, pkg.version);
+});
+
+test('Schwierigkeit wirkt spürbar auf Schaden, Gegner und Heilung (#18)', () => {
+  const keys = ['dmg', 'hp', 'sp', 'heart', 'revive', 'xp'];
+  const { easy, normal, hard } = DIFFICULTIES;
+  for (const k of keys) {
+    assert.ok(typeof easy[k] === 'number' && typeof hard[k] === 'number', k);
+  }
+  assert.ok(easy.dmg < normal.dmg && normal.dmg < hard.dmg);
+  assert.ok(easy.hp < normal.hp && normal.hp < hard.hp);
+  assert.ok(easy.heart > normal.heart && normal.heart > hard.heart);
+  fresh();
+  settings.diff = 'easy';
+  const lo = damageTaken(2, 0.99);
+  settings.diff = 'hard';
+  const hi = damageTaken(2, 0.99);
+  assert.ok(hi >= lo * 3, `Heldenhaft trifft mindestens dreimal so hart (${lo} → ${hi})`);
+  settings.diff = 'normal';
 });

@@ -1,4 +1,5 @@
 /** Dungeon-Räume: Betreten, Türen schließen/öffnen, Rätsel, Bosskämpfe. */
+import { moment } from '../render/fx.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -122,6 +123,7 @@ export function roomTick() {
     game.S.cleared[ck] = 1;
     if (game.shutTiles) {
       game.shutTiles.forEach(([x, y]) => setTile(game.world, x, y, FO));
+      doorFx(game.shutTiles);
       game.shutTiles = null;
       sfx.door();
     }
@@ -138,6 +140,7 @@ export function openEyeDoors(rk) {
   for (const d of game.world.doors) {
     if (d.ty === 'e' && (d.a === rk || d.b === rk)) {
       d.tiles.forEach(([x, y]) => setTile(game.world, x, y, FO, true));
+      doorFx(d.tiles);
     }
   }
   sfx.secret();
@@ -156,10 +159,20 @@ export function checkGate() {
   }
 }
 
+/** Ein Tor geht auf: Staub, Druckwelle und Beben an jeder Tür (Paare benachbarter Kacheln). */
+export function doorFx(tiles) {
+  for (let i = 0; i < tiles.length; i += 2) {
+    const [x, y] = tiles[i],
+      [x2, y2] = tiles[i + 1] || tiles[i];
+    moment('gate', ((x + x2) / 2 + 0.5) * TS, ((y + y2) / 2 + 0.5) * TS);
+  }
+}
+
 /** Hauptpreis eines Dungeons: Linse oder Flamme. */
 const rewardOf = (w) => (w.def.item === 'Linse' ? 'lens' : 'flame');
 
 export function bossDefeated(e) {
+  moment('boss', e.x || game.P.x, e.y || game.P.y);
   sfx.flame();
   game.shake = 0.6;
   game.S.cleared[game.world.id + ':' + game.room.k] = 1;

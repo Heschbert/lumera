@@ -1,4 +1,6 @@
 /** Kampf: Treffer, Schaden, Rückstoß, Tod, Explosionen und Partikel-Effekte. */
+import { moment } from '../render/fx.js';
+import { diff } from '../core/settings.js';
 import { areaLevel, damageTaken, gainXp, power, stat, xpFor } from '../game/progress.js';
 import { gear, rollItem } from '../game/loot.js';
 import { sfx } from '../audio/audio.js';
@@ -6,7 +8,7 @@ import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { el } from '../ui/dom.js';
 import { enterWorld } from '../game/flow.js';
-import { bossDefeated, genDungeonFull } from '../game/rooms.js';
+import { bossDefeated, genDungeonFull, doorFx } from '../game/rooms.js';
 import { setTile } from '../render/chunks.js';
 import { hideScreen, screen } from '../ui/screens.js';
 import { fireAt } from '../game/tools.js';
@@ -65,7 +67,7 @@ function die() {
   setTimeout(() => {
     const revive = () => {
       hideScreen();
-      game.S.hp = Math.ceil(game.S.max / 2);
+      game.S.hp = Math.ceil(game.S.max * diff().revive);
       if (!game.world.ow && !game.world.inside) {
         const w = genDungeonFull(game.world.id);
         enterWorld(w, w.start.x, w.start.y, 1);
@@ -192,7 +194,8 @@ function killEnemy(e) {
   const r = Math.random() * (1 - stat.dropBonus());
   if (r < 0.28) game.pick.push({ k: 'spark', v: 1, x: e.x, y: e.y, t: 0 });
   else if (r < 0.36) game.pick.push({ k: 'spark', v: 5, x: e.x, y: e.y, t: 0 });
-  else if (r < 0.52 && game.S.hp < game.S.max) game.pick.push({ k: 'heart', x: e.x, y: e.y, t: 0 });
+  else if (r < 0.36 + 0.16 * diff().heart && game.S.hp < game.S.max)
+    game.pick.push({ k: 'heart', x: e.x, y: e.y, t: 0 });
   else if (r < 0.6 && game.S.items.bombs) game.pick.push({ k: 'bomb', x: e.x, y: e.y, t: 0 });
   else if (r < 0.7 && game.S.items.bow) game.pick.push({ k: 'arrow', x: e.x, y: e.y, t: 0 });
   if (game.boss && game.boss.ai === 'dimmer' && game.S.arrows < 3 && game.S.items.bow)
@@ -222,7 +225,7 @@ function dropLoot(e) {
 
 /** Erfahrung für einen besiegten Gegner; bei einem Stufenaufstieg gibt es eine Feier. */
 function rewardXp(e) {
-  const xp = xpFor(e.base || 1, e.boss);
+  const xp = Math.round(xpFor(e.base || 1, e.boss) * diff().xp);
   floatTxt(e.x, e.y - e.r - 14, `+${xp} EP`, '#9ad8ff');
   const ups = gainXp(xp);
   if (!ups) return;
@@ -231,6 +234,7 @@ function rewardXp(e) {
   burst(game.P.x, game.P.y, '#ffe680', 30, 120, 0.8, 3);
   floatTxt(game.P.x, game.P.y - 26, `Stufe ${game.S.lv}!`, '#ffe680');
   game.lvUpAt = game.tm;
+  moment('level');
 }
 
 export function explode(b) {
@@ -258,6 +262,7 @@ export function explode(b) {
           game.world.doors &&
           game.world.doors.find((d) => d.tiles.some(([a, c]) => a === x && c === y));
         (d ? d.tiles : [[x, y]]).forEach(([a, c]) => setTile(game.world, a, c, FO, true));
+        doorFx(d ? d.tiles : [[x, y]]);
         sfx.secret();
       }
     }

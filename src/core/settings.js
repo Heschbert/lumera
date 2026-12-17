@@ -4,11 +4,45 @@
  */
 export const SETTINGS_KEY = 'lumera-settings';
 
+/**
+ * Schwierigkeitsgrade. dmg: Schaden an Lio · hp: Lebenskraft aller Gegner · sp: Tempo der Gegner ·
+ * heart: Herzen als Beute · revive: Leben nach dem Fallen · xp: Erfahrung.
+ */
 export const DIFFICULTIES = {
-  easy: { name: 'Entspannt', dmg: 0.5 },
-  normal: { name: 'Normal', dmg: 1 },
-  hard: { name: 'Heldenhaft', dmg: 1.5 },
+  easy: {
+    name: 'Entspannt',
+    dmg: 0.5,
+    hp: 0.7,
+    sp: 0.85,
+    heart: 1.6,
+    revive: 1,
+    xp: 1,
+    desc: 'Für die Geschichte: Gegner sind schwächer und langsamer, es gibt mehr Herzen, nach dem Fallen stehst du mit vollem Leben auf.',
+  },
+  normal: {
+    name: 'Normal',
+    dmg: 1,
+    hp: 1,
+    sp: 1,
+    heart: 1,
+    revive: 0.5,
+    xp: 1,
+    desc: 'Wie gedacht: Kämpfe fordern dich, Herzen und Tränke reichen, wenn du aufpasst.',
+  },
+  hard: {
+    name: 'Heldenhaft',
+    dmg: 1.7,
+    hp: 1.4,
+    sp: 1.15,
+    heart: 0.5,
+    revive: 0.25,
+    xp: 1.25,
+    desc: 'Für Mutige: Gegner treffen härter, halten mehr aus und sind schneller. Kaum Herzen, nach dem Fallen nur ein Viertel Leben – dafür mehr Erfahrung.',
+  },
 };
+
+/** Werte der eingestellten Schwierigkeit. */
+export const diff = () => DIFFICULTIES[settings.diff] || DIFFICULTIES.normal;
 export const BUTTON_SIZES = { s: 'Klein', m: 'Mittel', l: 'Groß' };
 
 export const defaultSettings = () => ({

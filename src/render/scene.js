@@ -1,4 +1,5 @@
 /** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
+import { drawFxScreen, drawFxWorld } from './fx.js';
 import { drawCompanion } from './companion.js';
 import { drawSecrets } from '../game/secrets.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -878,6 +879,7 @@ export function render() {
   game.cam.x = camX;
   game.cam.y = camY;
   const lights = drawWorld();
+  drawFxWorld();
   game.cam.x = savedCam.x;
   game.cam.y = savedCam.y;
   cx.setTransform(1, 0, 0, 1, 0, 0);
@@ -938,6 +940,7 @@ export function render() {
     cx.fillStyle = `rgba(255,255,255,${Math.max(0, game.flash) * 1.2})`;
     cx.fillRect(0, 0, cv.width, cv.height);
   }
+  drawFxScreen();
   // vignette
   if (!view.vigC) {
     view.vigC = document.createElement('canvas');

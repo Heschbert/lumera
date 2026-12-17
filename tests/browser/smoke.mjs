@@ -973,6 +973,31 @@ try {
     expect(!r.boss && r.flame, 'Boss erscheint erneut oder Flamme fehlt: ' + JSON.stringify(r));
   });
 
+  await step('Effekte: Kinobalken im Gespräch, Zeitlupe beim Bosssieg (#15)', async () => {
+    const r = await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.enterOver(40, 62);
+      d.game.state = 'play';
+      const [dl, fx, rooms] = await Promise.all([
+        import('/src/ui/dialog.js'),
+        import('/src/render/fx.js'),
+        import('/src/game/rooms.js'),
+      ]);
+      dl.say(['|Eins.', '|Zwei.', '|Drei.']);
+      await new Promise((ok) => setTimeout(ok, 700));
+      const bars = fx.fxState().bars;
+      fx.moment('boss');
+      const st = fx.fxState();
+      void rooms;
+      return { bars, slow: st.slow, rays: st.rays, waves: st.waves };
+    });
+    for (let i = 0; i < 30 && (await page.isVisible('#dlg')); i++) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(120);
+    }
+    expect(r.bars > 0.5 && r.slow && r.rays > 0 && r.waves > 0, JSON.stringify(r));
+  });
+
   await step('Talentbaum: Lichtschlag lernen und mit der Lichtkugel wirken', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;

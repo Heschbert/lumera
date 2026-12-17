@@ -5,6 +5,8 @@
  * Laufzeit-Zustand liegt in `game.hook`, `game.boom` und `game.P.carry`;
  * gelöste Rätsel stehen dauerhaft in `S.cleared['<welt>:<raum>:pz']`.
  */
+import { moment } from '../render/fx.js';
+import { doorFx } from './rooms.js';
 import { move } from '../entities/physics.js';
 import { bushCut } from './secrets.js';
 import { noise, sfx, tone } from '../audio/audio.js';
@@ -92,8 +94,10 @@ export function checkPuzzle(tx, ty) {
   if (game.S.cleared[ck] || !puzzleSolved(k)) return;
   game.S.cleared[ck] = 1;
   for (const d of game.world.doors) {
-    if (d.ty === 'q' && (d.a === k || d.b === k))
+    if (d.ty === 'q' && (d.a === k || d.b === k)) {
       d.tiles.forEach(([x, y]) => setTile(game.world, x, y, FO, true));
+      doorFx(d.tiles);
+    }
   }
   const c = game.world.chests.find((c) => c.hidden === k + ':pz');
   if (c) burst(c.x * TS, c.y * TS, '#ffe78a', 20, 60);
@@ -345,6 +349,8 @@ export function tryLockDoor(fx, fy) {
     d = w.doors.find((d) => d.tiles.some(([a, b]) => a === tx && b === ty));
   const open = () => {
     (d ? d.tiles : [[tx, ty]]).forEach(([a, b]) => setTile(w, a, b, FO, true));
+    doorFx(d ? d.tiles : [[tx, ty]]);
+    if (t === SEAL) moment('shadow', fx, fy);
     sfx.door();
     burst(fx, fy, t === SEAL ? '#b06aff' : '#ffd24a', 20, 70);
     store();

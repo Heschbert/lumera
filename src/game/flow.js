@@ -1,4 +1,5 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
+import { moment } from '../render/fx.js';
 import { krohScene } from './stoneage.js';
 import { antArrive, pytheraScene } from './antiquity.js';
 import { krakenScene, seaArrive } from './seafaring.js';
@@ -105,6 +106,7 @@ export function exitDungeon() {
 export function gotFlame() {
   const id = game.world.id,
     n = game.world.def.item;
+  moment('flame');
   if (game.world.def.epoch) return gotEpochFire(id, n);
   game.S.done[id] = true;
   game.S.flames++;

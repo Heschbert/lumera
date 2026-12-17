@@ -1,4 +1,5 @@
 /** Der Held: Werte, Aktionen (Angriff, Rundumschlag, Rolle, Gegenstände) und Interaktion. */
+import { doorFx } from '../game/rooms.js';
 import { stat } from '../game/progress.js';
 import { noise, sfx, tone } from '../audio/audio.js';
 import { TS } from '../core/config.js';
@@ -133,6 +134,7 @@ export function interact() {
         ty = Math.floor(fy / TS);
       const d = game.world.doors.find((d) => d.tiles.some(([a, b]) => a === tx && b === ty));
       (d ? d.tiles : [[tx, ty]]).forEach(([a, b]) => setTile(game.world, a, b, FO, true));
+      doorFx(d ? d.tiles : [[tx, ty]]);
       sfx.door();
       burst(fx, fy, '#e8c66a', 12, 60);
       store();

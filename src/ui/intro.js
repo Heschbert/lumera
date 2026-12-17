@@ -1,0 +1,155 @@
+/**
+ * Kurze Intro-Animation beim Öffnen der App (gut drei Sekunden, Antippen überspringt):
+ * Ein Funke steigt aus der Dunkelheit und wird zur Flamme, acht Flammen in den Farben
+ * der Epochen entzünden sich im Kreis, dann leuchtet der Name auf und alles blendet in
+ * den Titel über. Eigenes Canvas über dem Titelbildschirm, keine Abhängigkeit vom Spiel.
+ * Bei „Bewegung reduzieren“ und in automatisierten Tests entfällt sie.
+ */
+
+/** Farben der acht Flammen: Mittelalter, Steinzeit, Antike, Seefahrt, Industrie, Elektrizität, Moderne, Zukunft. */
+const FLAMES = [
+  '#ffd77a',
+  '#ff8a3a',
+  '#b48aff',
+  '#5ad0ff',
+  '#ff5a3a',
+  '#ffe04a',
+  '#ff4ab0',
+  '#bfe8ff',
+];
+const DUR = 3.6;
+
+const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
+const span = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+
+/** Eine flackernde Flamme aus drei Schichten (Pixel-Look durch kleine Rechtecke). */
+function flame(g, x, y, s, col, t, seed) {
+  const f = (k) => 1 + Math.sin(t * (9 + k) + seed * 3.1 + k) * 0.12;
+  g.save();
+  g.translate(x, y);
+  // Lichthof
+  const halo = g.createRadialGradient(0, -s * 0.6, 0, 0, -s * 0.6, s * 3.2);
+  halo.addColorStop(0, col + '66');
+  halo.addColorStop(1, col + '00');
+  g.fillStyle = halo;
+  g.fillRect(-s * 3.2, -s * 3.8, s * 6.4, s * 6.4);
+  const layer = (w, h, c) => {
+    g.fillStyle = c;
+    g.beginPath();
+    g.moveTo(0, -h);
+    g.quadraticCurveTo(w, -h * 0.35, w * 0.55, 0);
+    g.lineTo(-w * 0.55, 0);
+    g.quadraticCurveTo(-w, -h * 0.35, 0, -h);
+    g.fill();
+  };
+  layer(s * 0.9 * f(0), s * 2.2 * f(1), col);
+  layer(s * 0.6 * f(2), s * 1.55 * f(3), '#fff2c0');
+  layer(s * 0.3, s * 0.8 * f(4), '#ffffff');
+  g.restore();
+}
+
+/**
+ * Spielt das Intro einmal ab. `done` wird nach dem Ausblenden aufgerufen.
+ * @param {() => void} [done]
+ */
+export function playIntro(done = () => {}, force = false) {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!force && (navigator.webdriver || reduce)) return done();
+  const cv = document.createElement('canvas');
+  cv.id = 'intro';
+  cv.setAttribute('aria-label', 'Lumera – Die acht Flammen');
+  document.body.append(cv);
+  const g = cv.getContext('2d');
+  let t0 = null,
+    skip = -1,
+    over = false;
+  const end = () => {
+    if (over) return;
+    over = true;
+    cv.remove();
+    done();
+  };
+  // Antippen: schnell ausblenden statt hart abschneiden
+  cv.addEventListener('pointerdown', () => {
+    if (skip < 0) skip = 0;
+  });
+  const sparks = Array.from({ length: 40 }, (_, i) => ({
+    a: (i / 40) * Math.PI * 2,
+    r: Math.random(),
+    v: 0.4 + Math.random() * 0.8,
+  }));
+  const frame = (ms) => {
+    if (over) return;
+    if (t0 === null) t0 = ms;
+    let t = (ms - t0) / 1000;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = innerWidth,
+      H = innerHeight;
+    if (cv.width !== Math.round(W * dpr)) {
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+    }
+    if (skip >= 0) {
+      skip += 1 / 60;
+      t = Math.max(t, DUR - 0.45 + skip);
+    }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const u = Math.min(W, H) / 390;
+    const cx = W / 2,
+      cy = H * 0.46;
+    // Hintergrund: tiefe Nacht, wird zum Ende hin durchsichtig (Titel darunter)
+    const fade = 1 - ease(span(t, DUR - 0.5, DUR));
+    g.clearRect(0, 0, W, H);
+    g.globalAlpha = fade;
+    g.fillStyle = '#05060c';
+    g.fillRect(0, 0, W, H);
+    // 1) Funke steigt auf (0 – 0.9 s)
+    const rise = ease(span(t, 0, 0.9));
+    const fy = cy + (1 - rise) * H * 0.45;
+    const grow = ease(span(t, 0.7, 1.5));
+    const pulse = 1 + Math.sin(t * 2.2) * 0.04;
+    const mainS = (5 + grow * 25) * u * pulse;
+    flame(g, cx, fy + mainS * 0.6, mainS, '#ffb84a', t, 0);
+    // 2) Acht Flammen entzünden sich im Kreis (1.3 – 2.3 s)
+    const R = 112 * u;
+    FLAMES.forEach((col, i) => {
+      const on = ease(span(t, 1.3 + i * 0.12, 1.55 + i * 0.12));
+      if (on <= 0) return;
+      const a = -Math.PI / 2 + (i / 8) * Math.PI * 2;
+      const x = cx + Math.cos(a) * R,
+        y = cy + Math.sin(a) * R * 0.62 + 14 * u;
+      flame(g, x, y, 10 * u * on, col, t, i + 1);
+    });
+    // Funkenregen beim Zünden
+    const burst = span(t, 1.3, 2.6);
+    if (burst > 0 && burst < 1) {
+      g.fillStyle = '#ffe9a8';
+      for (const s of sparks) {
+        const d = (40 + s.r * 160) * u * ease(burst) * s.v;
+        g.globalAlpha = fade * (1 - burst);
+        g.fillRect(cx + Math.cos(s.a) * d, cy + Math.sin(s.a) * d * 0.7, 2 * u, 2 * u);
+      }
+      g.globalAlpha = fade;
+    }
+    // 3) Name (2.1 – 2.8 s)
+    const name = ease(span(t, 2.1, 2.8));
+    if (name > 0) {
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.globalAlpha = fade * name;
+      g.shadowColor = '#ffb84a';
+      g.shadowBlur = 24 * u;
+      g.fillStyle = '#ffe9a8';
+      g.font = `700 ${Math.round(54 * u)}px "Pixelify Sans", sans-serif`;
+      g.fillText('LUMERA', cx, H * 0.84 - (1 - name) * 12 * u);
+      g.shadowBlur = 0;
+      g.fillStyle = '#bfe6ff';
+      g.font = `700 ${Math.round(17 * u)}px "Pixelify Sans", sans-serif`;
+      g.fillText('Die acht Flammen', cx, H * 0.84 + 34 * u);
+      g.globalAlpha = 1;
+    }
+    if (t >= DUR) return end();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+}

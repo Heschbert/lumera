@@ -98,6 +98,19 @@ veränderliche Daten gehören in `game` oder `view`.
 - Vorschau aller Sprites: `tools/sprites.html` (lokal über den Webserver öffnen,
   `?f=knight&z=8` filtert und vergrößert).
 
+## Effekte, Intro, Logo
+
+- `render/fx.js`: große Momente über `moment(art, x, y)` – `gate` (Tor/Tür geht auf, über
+  `doorFx(tiles)` in `game/rooms.js`), `boss` (Zeitlupe über `timeScale()` in `main.js`, Blitz,
+  Strahlen, Wellen), `flame` (Flamme/Linse), `light`/`shadow`/`still` (Antwort mit Ton in
+  `ui/dialog.js`), `level`. Kinobalken bei Gesprächen ab drei Seiten (`fxTick` in `main.js`).
+  `drawFxWorld` zeichnet in der Welt, `drawFxScreen` über dem Bild (`render/scene.js`).
+- `ui/intro.js`: Intro beim Öffnen (Funke, acht Flammen, Name; Antippen überspringt; entfällt bei
+  „Bewegung reduzieren“ und in Tests). `playIntro(done, force)`.
+- App-Logo: `node tools/logo.mjs` schreibt `icon-512.png` und `icon-180.png` (gleiches Motiv).
+- Schwierigkeit: `DIFFICULTIES` in `core/settings.js` (Schaden, Lebenskraft und Tempo der Gegner,
+  Herzen, Leben nach dem Fallen, Erfahrung), abgefragt über `diff()`.
+
 ## Fortschritt, Aufgaben, Einstellungen
 
 - `game/loot.js`: Ausrüstung und Beute im Stil von Diablo. Zehn Plätze (`SLOTS`, in

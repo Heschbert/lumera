@@ -4,6 +4,7 @@
  * Pro Bildschirmbild: Zeitschritt berechnen → Spiel aktualisieren → zeichnen.
  * Läuft das Gerät zu langsam, wird die Render-Auflösung schrittweise gesenkt.
  */
+import { fxTick, timeScale } from './render/fx.js';
 import { musicTick } from './audio/audio.js';
 import { game } from './core/state.js';
 import { defineArt } from './render/art/index.js';
@@ -18,6 +19,7 @@ import { resize, view } from './render/view.js';
 import { dlg } from './ui/dialog.js';
 import { renderTitle, title } from './ui/screens.js';
 import { applySettings, close as closeMenu, initMenu } from './ui/menu.js';
+import { playIntro } from './ui/intro.js';
 import { loadSettings } from './core/settings.js';
 import { initGoal } from './ui/goal.js';
 import { installErrorLog } from './core/log.js';
@@ -56,7 +58,8 @@ function frame(now) {
   if (onTitle || !game.P) {
     renderTitle(dt);
   } else {
-    update(dt);
+    fxTick(dt, !!(dlg && dlg.pages && dlg.pages.length >= 3));
+    update(dt * timeScale());
     render();
   }
   musicTick();
@@ -77,6 +80,7 @@ initGoal();
 applySettings();
 resize();
 title();
+playIntro();
 requestAnimationFrame(frame);
 
 // Frische Dateien nach Updates und Start ohne Netz (nicht in Tests/eingebettet).

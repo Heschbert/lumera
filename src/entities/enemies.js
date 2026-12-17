@@ -1,7 +1,7 @@
 /** Gegner: Werte (ED), Erzeugung und Verhalten (KI) inklusive Bosse. */
 import { sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
-import { settings } from '../core/settings.js';
+import { diff } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { burst, floatTxt, hurtPlayer } from './combat.js';
 import { move } from './physics.js';
@@ -61,12 +61,11 @@ export const ED = {
   umbra: { hp: 20, sp: 80, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Schattenstern Umbra' },
 };
 
-/** Lebenskraft der Bosse je Schwierigkeit (Entspannt: weniger). */
-const BOSS_HP = { easy: 0.7, normal: 1, hard: 1.3 };
-
 export function mkEnemy(t, x, y) {
   const d = ED[t];
-  const base = d.boss ? Math.max(6, Math.round(d.hp * (BOSS_HP[settings.diff] || 1))) : d.hp;
+  // Schwierigkeit: Lebenskraft und Tempo aller Gegner
+  const D = diff();
+  const base = d.boss ? Math.max(6, Math.round(d.hp * D.hp)) : d.hp * D.hp;
   // Gegner wachsen mit der Stufe des Gebiets (siehe game/progress.js)
   const lv = areaLevel();
   const hp = base * enemyHpMul(lv);
@@ -84,7 +83,7 @@ export function mkEnemy(t, x, y) {
     base: d.hp,
     lv,
     hm: enemyHpMul(lv),
-    sp: d.sp,
+    sp: d.sp * D.sp,
     dmg: d.dmg,
     r: d.r,
     fly: d.fly,

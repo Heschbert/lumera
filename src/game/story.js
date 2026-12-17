@@ -5,6 +5,7 @@
  * Fortschritt steht nur im Spielstand (S.flags, S.trade, S.kills, S.beacons,
  * S.lenses); Sichtbarkeit und Ort der Bewohner werden daraus abgeleitet.
  */
+import { moment } from '../render/fx.js';
 import { npcShown } from '../world/epochs.js';
 import { collectBossLoot } from './rooms.js';
 import { sfx } from '../audio/audio.js';
@@ -298,6 +299,7 @@ const LENS_MEMORY = [
 /** Linse aufgehoben: Dungeon gilt als geschafft, Erinnerung zeigen, zurück zur Oberwelt. */
 export function gotLens() {
   const id = game.world.id;
+  moment('flame');
   game.S.done[id] = true;
   const loot = collectBossLoot();
   game.S.hp = game.S.max;

@@ -6,7 +6,7 @@
 import { setVolumes } from '../audio/audio.js';
 import { ITEM_NAMES, store } from '../core/save.js';
 import { APP_VERSION } from '../core/config.js';
-import { BUTTON_SIZES, DIFFICULTIES, saveSettings, settings } from '../core/settings.js';
+import { BUTTON_SIZES, DIFFICULTIES, diff, saveSettings, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
 import {
@@ -1089,6 +1089,7 @@ function optionsPanel() {
       settings.diff,
       (k) => (settings.diff = k),
     ),
+    el('p', { class: 'hint' }, diff().desc),
     choice('Hinweise', { on: 'An', off: 'Aus' }, settings.hints ? 'on' : 'off', (k) => {
       settings.hints = k === 'on';
       if (!settings.hints) hideHint();
