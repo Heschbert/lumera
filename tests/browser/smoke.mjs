@@ -944,6 +944,35 @@ try {
     },
   );
 
+  await step('Boss besiegt, Dungeon ohne Flamme verlassen: kein zweiter Kampf (#22)', async () => {
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      delete d.S.done.dune;
+      delete d.S.cleared['dune:1,0'];
+      d.enterDun('dune');
+      await new Promise((ok) => setTimeout(ok, 300));
+      d.tp(22, 7);
+      await new Promise((ok) => setTimeout(ok, 500));
+      const rooms = await import('/src/game/rooms.js');
+      d.game.ents = [];
+      rooms.bossDefeated({ ai: 'wyrm', x: 0, y: 0 });
+      d.travel('over');
+    });
+    await page.waitForTimeout(3500);
+    const r = await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.enterDun('dune');
+      await new Promise((ok) => setTimeout(ok, 300));
+      d.tp(22, 7);
+      await new Promise((ok) => setTimeout(ok, 600));
+      return {
+        boss: d.game.ents.some((e) => e.boss),
+        flame: d.game.pick.some((p) => p.main && p.k === 'flame'),
+      };
+    });
+    expect(!r.boss && r.flame, 'Boss erscheint erneut oder Flamme fehlt: ' + JSON.stringify(r));
+  });
+
   await step('Talentbaum: Lichtschlag lernen und mit der Lichtkugel wirken', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;

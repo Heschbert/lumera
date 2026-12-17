@@ -249,12 +249,10 @@ export function useItem(ix = 0, iy = 0) {
     }
     if (game.shots.some((s) => s.pl)) return;
     game.S.arrows--;
-    const v = [
-      [0, 1],
-      [0, -1],
-      [-1, 0],
-      [1, 0],
-    ][game.P.dir];
+    // Acht Richtungen (auch diagonal): Joystick, sonst die letzte Laufrichtung
+    let a = Math.hypot(ix, iy) > 0.3 ? Math.atan2(iy, ix) : game.P.ang;
+    a = Math.round(a / (Math.PI / 4)) * (Math.PI / 4);
+    const v = [Math.cos(a), Math.sin(a)];
     game.shots.push({
       x: game.P.x + v[0] * 6,
       y: game.P.y + v[1] * 6,

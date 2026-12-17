@@ -48,7 +48,24 @@ export function updRoom(force) {
   const ox = rx * RW * TS,
     oy = ry * RH * TS,
     ck = game.world.id + ':' + k;
-  if (def.boss && !game.S.done[game.world.id]) {
+  if (def.boss && !game.S.done[game.world.id] && game.S.cleared[ck]) {
+    // Boss schon besiegt, aber den Hauptpreis nicht mitgenommen (z. B. Dungeon vorher verlassen):
+    // kein zweiter Kampf, der Preis liegt wieder in der Raummitte.
+    if (game.boss) {
+      game.boss = null;
+      playSong('dun');
+    }
+    if (!game.pick.some((p) => p.main)) {
+      game.pick.push({
+        k: rewardOf(game.world),
+        x: ox + 7.5 * TS,
+        y: oy + 5.5 * TS,
+        t: 0,
+        main: 1,
+      });
+    }
+    game.shutPend = false;
+  } else if (def.boss && !game.S.done[game.world.id]) {
     const e = mkEnemy(def.boss, ox + 7.5 * TS, oy + 3.5 * TS);
     if (def.boss === 'dimmer') {
       e.shield = 1;
@@ -139,6 +156,9 @@ export function checkGate() {
   }
 }
 
+/** Hauptpreis eines Dungeons: Linse oder Flamme. */
+const rewardOf = (w) => (w.def.item === 'Linse' ? 'lens' : 'flame');
+
 export function bossDefeated(e) {
   sfx.flame();
   game.shake = 0.6;
@@ -171,7 +191,7 @@ export function bossDefeated(e) {
     game.shots = [];
     return;
   }
-  const reward = game.world.def.item === 'Linse' ? 'lens' : 'flame';
+  const reward = rewardOf(game.world);
   // Erst die Beute, dann der Hauptpreis (er führt hinaus): `main` wartet, solange `boss`-Beute liegt.
   game.pick.push(
     { k: 'hc', x: cx0 - 24, y: cy0, t: 0, boss: 1 },
