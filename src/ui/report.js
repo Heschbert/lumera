@@ -162,23 +162,20 @@ export function reportPanel(h) {
     draft = '';
     h.refresh();
   };
-  const copyAll = () => {
-    copy(`${title()}\n\n${reportBody(draft, packed || '(Spielstand noch nicht bereit)')}`);
-    note = 'Bericht kopiert. Du kannst ihn überall einfügen, z. B. im Chat.';
-    h.refresh();
-  };
   return [
     el(
       'div',
       { class: 'rhead' },
       h.back ? el('button', { class: 'sec', onclick: h.back }, '← Zurück') : null,
       el('h3', {}, 'Fehler melden'),
+      // Version gut sichtbar im Meldefenster statt dauernd im Spiel (#77)
+      el('span', { class: 'rver' }, `Version ${APP_VERSION}`),
     ),
+    // nur noch Senden; „Bericht kopieren“ brauchte niemand (#75)
     el(
       'div',
       { class: 'seg report-btns' },
       el('button', { class: 'on', onclick: send }, 'An GitHub senden'),
-      el('button', { onclick: copyAll }, 'Bericht kopieren'),
     ),
     note ? el('p', { class: 'hint' }, note) : null,
     box,

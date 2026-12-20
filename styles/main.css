@@ -412,8 +412,6 @@ body.reporting #rot{display:none!important}
 #drill{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;touch-action:none;image-rendering:pixelated}
 #drillQuit{position:fixed;z-index:31;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));font:700 14px "Pixelify Sans",sans-serif;color:#d8ccb0;background:rgba(20,14,30,.8);border:2px solid #7a6a4a;border-radius:10px;padding:8px 14px;min-height:40px}
 body.reporting #dlg{display:none!important}
-#dbgVer{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom));font:600 10px "Pixelify Sans",sans-serif;color:rgba(255,233,168,.55);pointer-events:none}
-#dbgVer.hide{display:none}
 body.introrun #rot{display:none!important}
 /* Hauptmenü neu (#71): zwei Spalten mit festem Abstand zum Rand (auch zur Notch), Karten statt loser Knöpfe */
 #screen.title{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(16px,4vw,48px);padding:calc(12px + env(safe-area-inset-top)) max(28px,calc(18px + env(safe-area-inset-right))) calc(12px + env(safe-area-inset-bottom)) max(28px,calc(18px + env(safe-area-inset-left)));background:linear-gradient(90deg,rgba(5,6,12,.78),rgba(5,6,12,.5))}
@@ -432,7 +430,7 @@ body.introrun #rot{display:none!important}
 #screen.title button.slot.empty{min-height:0;padding:6px 12px;background:rgba(255,255,255,.06);color:#e8e0d0;border:2px dashed rgba(255,233,168,.45);box-shadow:none}
 #screen.title button.slot.empty b{font-size:15px}
 #screen.title button.slot.empty .num{width:24px;height:24px;font-size:13px;border-color:rgba(255,233,168,.45)}
-body:has(#screen.title:not(.hide)) #goal,body:has(#screen.title:not(.hide)) #dbgVer{display:none!important}
+body:has(#screen.title:not(.hide)) #goal{display:none!important}
 @media (max-height:360px){#screen.title h1{font-size:clamp(26px,13vh,60px)}#screen.title h2{margin:2px 0 8px}#screen.title .slotrow button.slot{padding:5px 10px}#screen.title button.slot small{font-size:11px}}
 /* Talente (#62): Baum links, fester Kasten rechts */
 #menu .tgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;align-items:start}
@@ -462,3 +460,6 @@ body:has(#screen.title:not(.hide)) #goal,body:has(#screen.title:not(.hide)) #dbg
 #menu .dentry.page{border-left-color:#c8b8ff;font-style:italic}
 #dlg .ch.arm button{animation:armIn .45s ease-out}
 @keyframes armIn{from{opacity:.35;filter:saturate(.4)}to{opacity:1;filter:none}}
+
+#menu .rhead .rver{margin-left:auto;font:700 13px "Pixelify Sans",sans-serif;color:#ffd77a;background:rgba(255,215,122,.12);border:1px solid rgba(255,215,122,.4);border-radius:8px;padding:3px 8px}
+#menu .tabs .home.nosave{background:rgba(40,30,50,.92);border-color:rgba(200,190,220,.45);color:#e8e0f0;font-size:12px}

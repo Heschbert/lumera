@@ -432,7 +432,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   flackern weiter, „Antippen zum Starten“ blinkt. Tippen vorher springt ans Ende, Tippen danach (oder
   Enter/Leertaste) blendet zum Titel über. Während des Intros trägt `body` die Klasse `introrun`, der
   Drehhinweis `#rot` ist dann aus (#60); sein Text ist geräteneutral (#63).
-- Testmodus (`?debug` oder Einstellung „Test“): Versionsmarke `#dbgVer` unten (#59, `applySettings`);
+- Testmodus (`?debug` oder Einstellung „Test“): Version steht im Meldefenster (`.rver`, #77; keine Marke im Spiel);
   im Hochformat öffnet „Fehler melden“ auch im Gespräch oder Menü, einmal je Drehung (#64, `update.js`);
   `body.reporting` blendet Dialog und Drehhinweis aus.
 
@@ -457,3 +457,12 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   `unstick(e)` setzt kleine Gegner aus festen Kacheln auf die nächste freie Kachel (nicht Bosse/Flieger).
 - Doggo (#68): 0,76-fach gezeichnet, Position ungerundet, Tempo gleitet (`c.v`), folgt in 26 px Abstand,
   greift nur Gegner bis 72 px um Lio an, bellt länger vor dem Biss, Biss alle 1,1 s.
+
+## Block J (v1.51.0)
+- Start (#74): acht Flammen auf echtem Kreis (`R = min(0,22·H, 0,2·W)`) mit Goldlinie, Sternenhimmel, Glutfunken,
+  Goldverlauf im Schriftzug, Vignette. Beim Tippen zum Starten wird `introrun` sofort entfernt: im Hochformat
+  blendet das Intro direkt in den Drehhinweis über.
+- Meldefenster: nur „An GitHub senden“ (#75), Version oben rechts (#77).
+- Pausemenü (#78): erster Tipp auf „Hauptmenü“ zeigt „Speichern & beenden“ und „Ohne Speichern beenden“ (`noSaveBtn`).
+- Fundmeldung (#76): kleines Band mit 72 % Deckkraft und durchscheinendem Grund.
+- Rußheim (#72): Gaslaterne von (36,29) nach (37,30), sonst Sackgasse zwischen Lok, Schild und Marktstand.

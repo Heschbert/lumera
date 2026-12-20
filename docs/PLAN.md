@@ -113,6 +113,17 @@ Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
 | #65 | Gegner greifen im Gespräch an, stecken im Busch, sterben am Zaun | Gegner im Dialog pausieren, Kollision prüfen |
 | #68 | Hund zu groß, abgehackt, zu nah, zu aggressiv | kleiner, weicher, mehr Abstand, seltener kämpfen; Tamagotchi = Entscheidung |
 
+## Block J – Meldungen vom 20.12.2026 (spät) – ERLEDIGT in v1.51.0
+| Issue | Was | Ansatz |
+|---|---|---|
+| #72 | Rußheim 35,28: an der Laterne kein Durchkommen | Karte prüfen, Laterne versetzen |
+| #74 | Start: Flammen unordentlich, im Hochformat blitzt erst das Menü auf, mehr Hochglanz | Flammenkreis gleichmäßig, Drehhinweis vor dem Menü, Start aufwerten |
+| #75 | Fehlerprotokoll im Meldefenster überflüssig | entfernen |
+| #76 | Fundschriftzug durchsichtiger | kleines Band dezenter |
+| #77 | Version nicht dauernd im Spiel, aber sichtbar im Meldefenster | Marke weg, Version im Meldefenster oben |
+| #78 | Ins Hauptmenü ohne Speichern | zweite Wahl mit Rückfrage |
+Offen zur Entscheidung: #73 (Endgegner, eigener Kampfmodus), #68 (Doggo-Pflege).
+
 ## Nächste Sitzung
 Alle Blöcke A–H sind erledigt (#58 komplett mit v1.47.0). Neuer Chat: neue Issues holen
 (`[Bug]` zuerst, dann `[Änderung]` nach Stufe), als Block H hier eintragen und abarbeiten.

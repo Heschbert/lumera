@@ -171,7 +171,8 @@ function subBar(tab) {
 let root = null;
 let panel = null;
 let tabBar = null;
-let homeBtn = null;
+let homeBtn = null,
+  noSaveBtn = null;
 const heldBadge = el('span', { class: 'badge-n hide' });
 const talBadge = el('span', { class: 'badge-n hide' });
 let current = 'char';
@@ -1286,13 +1287,6 @@ function versionLine() {
 export function applySettings() {
   setVolumes(settings.music, settings.sfx);
   document.body.dataset.btn = settings.btn;
-  // Testmodus: Spielversion klein am unteren Rand (#59)
-  let v = document.getElementById('dbgVer');
-  if (!v) {
-    v = el('div', { id: 'dbgVer' }, `v${APP_VERSION}`);
-    document.body.append(v);
-  }
-  v.classList.toggle('hide', !(DEBUG || settings.dev));
 }
 
 function show(tab, part) {
@@ -1350,7 +1344,8 @@ export function initMenu(h) {
       onclick: () => {
         if (!homeBtn.classList.contains('armed')) {
           homeBtn.classList.add('armed');
-          homeBtn.textContent = 'Speichern & beenden?';
+          homeBtn.textContent = 'Speichern & beenden';
+          noSaveBtn.classList.remove('hide');
           return;
         }
         store();
@@ -1359,6 +1354,18 @@ export function initMenu(h) {
       },
     },
     '⌂ Hauptmenü',
+  );
+  // Zurück ohne Speichern (#78): es bleibt der zuletzt gespeicherte Stand
+  noSaveBtn = el(
+    'button',
+    {
+      class: 'home nosave hide',
+      onclick: () => {
+        close();
+        onTitle();
+      },
+    },
+    'Ohne Speichern beenden',
   );
   tabBar = el(
     'div',
@@ -1373,6 +1380,7 @@ export function initMenu(h) {
     el('div', { class: 'gap' }),
     el('button', { class: 'close', onclick: () => onClose() }, '▶ Weiterspielen'),
     homeBtn,
+    noSaveBtn,
   );
   panel = el('div', { class: 'panel' });
   root = el('div', { id: 'menu', class: 'hide' }, tabBar, panel);
@@ -1382,6 +1390,7 @@ export function initMenu(h) {
 export function openMenu(tab = current, part) {
   homeBtn.classList.remove('armed');
   homeBtn.textContent = '⌂ Hauptmenü';
+  noSaveBtn.classList.add('hide');
   root.classList.remove('hide');
   document.body.classList.add('inmenu');
   show(tab, part);

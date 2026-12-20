@@ -234,7 +234,8 @@ export function drawHUD() {
   cx.restore();
   if (game.banner) {
     const a = Math.min(1, game.banner.life * 2, (2.6 - game.banner.life) * 3);
-    cx.globalAlpha = a;
+    // Fundmeldungen dezent und durchscheinend (#76)
+    cx.globalAlpha = game.banner.small ? a * 0.72 : a;
     const sm = game.banner.small,
       y = cv.height * (sm ? 0.1 : 0.28);
     cx.font = `700 ${(sm ? 17 : 30) * u}px "Pixelify Sans"`;
@@ -242,7 +243,7 @@ export function drawHUD() {
     if (sm) {
       // dunkles Band, damit die Fundmeldung auf hellem Boden lesbar bleibt
       const w = cx.measureText(game.banner.t).width + 28 * u;
-      cx.fillStyle = 'rgba(12,10,24,.72)';
+      cx.fillStyle = 'rgba(12,10,24,.45)';
       cx.beginPath();
       cx.roundRect(cv.width / 2 - w / 2, y - 21 * u, w, 30 * u, 8 * u);
       cx.fill();

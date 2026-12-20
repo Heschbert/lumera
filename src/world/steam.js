@@ -115,7 +115,7 @@ export function genSteam() {
     lm('brickhouse', x, y, 3, 3);
   for (const [x, y] of [
     [24, 29],
-    [36, 29],
+    [37, 30], // nicht zwischen Lok und Marktstand, sonst kein Durchkommen (#72)
     [24, 36],
     [36, 36],
     [32, 22],
