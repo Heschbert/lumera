@@ -480,3 +480,6 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   unterwegs in 30/25 min, steigt im Dorf), `feedComp`, `treatDrop` (12 % je Sieg), `careState` happy/ok/sad.
   happy: Biss ×1,25; sad: 70 % Tempo, bleibt zurück, keine Spürnase, meldet „Hunger …“. Streicheln +15 Laune,
   Kraulen im Menü +10. Menü: Balken und „Füttern (n)“. Ältere Stände starten mit 80/80 und 3 Leckerli.
+- Nachtrag v1.52.1 (#79): Intro ohne aufsteigenden Funken und ohne Funkenregen, die Flamme wächst in der Mitte.
+  Höhe von Intro und Drehhinweis aus `--fullh` (`syncFullHeight` in `render/view.js`): als installierte Web-App im
+  Hochformat `screen.height`, weil iOS dort eine zu kleine Fensterhöhe meldet.

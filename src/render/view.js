@@ -57,7 +57,22 @@ let sizeW = 0,
  * dass ein `resize` ankommt – dann steht das Bild oben verrutscht oder rechts ist schwarz.
  * Wird in jedem Bild aufgerufen und kostet nur zwei Vergleiche.
  */
+/**
+ * Volle Bildschirmhöhe für Vollbild-Ebenen (Intro, Drehhinweis), #79: Als installierte Web-App
+ * meldet iOS im Hochformat eine um die Statusleiste kleinere Fensterhöhe – unten bliebe ein
+ * schwarzer Balken. Dann gilt die echte Bildschirmhöhe.
+ */
+let fullH = 0;
+function syncFullHeight() {
+  const portrait = innerHeight > innerWidth;
+  const h = navigator.standalone && portrait ? Math.max(innerHeight, screen.height) : innerHeight;
+  if (h === fullH) return;
+  fullH = h;
+  document.documentElement.style.setProperty('--fullh', h + 'px');
+}
+
 export function syncViewport() {
+  syncFullHeight();
   if (window.scrollX || window.scrollY) scrollTo(0, 0);
   if (innerWidth !== sizeW || innerHeight !== sizeH) {
     resize();

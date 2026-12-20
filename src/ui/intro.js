@@ -1,6 +1,6 @@
 /**
  * Kurze Intro-Animation beim Öffnen der App (gut drei Sekunden, Antippen springt ans Ende):
- * Ein Funke steigt aus der Dunkelheit und wird zur Flamme, acht Flammen in den Farben
+ * In der Mitte wächst eine Flamme (ohne Aufstieg, ohne Funkenregen – #79), acht Flammen in den Farben
  * der Epochen entzünden sich im Kreis, dann leuchtet der Name auf und alles blendet in
  * den Titel über – erst nach Antippen (#70). Eigenes Canvas über dem Titelbildschirm, keine
  * Abhängigkeit vom Spiel. In automatisierten Tests entfällt sie.
@@ -102,11 +102,6 @@ export function playIntro(done = () => {}, force = false) {
     p: Math.random() * 7,
     c: Math.random() < 0.2 ? '#ffe9a8' : '#a8b8e8',
   }));
-  const sparks = Array.from({ length: 40 }, (_, i) => ({
-    a: (i / 40) * Math.PI * 2,
-    r: Math.random(),
-    v: 0.4 + Math.random() * 0.8,
-  }));
   const frame = (ms) => {
     if (over) return;
     if (t0 === null) t0 = ms;
@@ -142,10 +137,10 @@ export function playIntro(done = () => {}, force = false) {
       g.fillRect(st.x * W, st.y * H, st.s * u, st.s * u);
     }
     g.globalAlpha = fade;
-    // 1) Funke steigt auf (0 – 0.9 s)
-    const rise = ease(span(t, 0, 0.9));
-    const fy = cy + (1 - rise) * H * 0.45;
-    const grow = ease(span(t, 0.7, 1.5));
+    // 1) Die große Flamme wächst in der Mitte (0,2 – 1,4 s)
+    // die große Flamme entsteht an Ort und Stelle, ohne aufsteigende Spur (#79)
+    const fy = cy;
+    const grow = ease(span(t, 0.2, 1.4));
     const pulse = 1 + Math.sin(raw * 2.2) * 0.04;
     const mainS = (5 + grow * 25) * u * pulse;
     // Fußpunkt so, dass die Mitte der großen Flamme genau in der Kreismitte liegt (#79)
@@ -166,17 +161,6 @@ export function playIntro(done = () => {}, force = false) {
         i + 1,
       );
     });
-    // Funkenregen beim Zünden
-    const burst = span(t, 1.3, 2.6);
-    if (burst > 0 && burst < 1) {
-      g.fillStyle = '#ffe9a8';
-      for (const s of sparks) {
-        const d = (40 + s.r * 160) * u * ease(burst) * s.v;
-        g.globalAlpha = fade * (1 - burst);
-        g.fillRect(cx + Math.cos(s.a) * d, cy + Math.sin(s.a) * d, 2 * u, 2 * u);
-      }
-      g.globalAlpha = fade;
-    }
     // 3) Name (2.1 – 2.8 s)
     const name = ease(span(t, 2.1, 2.8));
     if (name > 0) {
