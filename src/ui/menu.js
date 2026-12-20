@@ -130,13 +130,17 @@ const SUBS = {
     ['list', 'Aufgaben'],
     ['map', 'Karte'],
   ],
+  diary: [
+    ['choices', 'Entscheidungen'],
+    ['pages', 'Fremde Seiten', () => PAGES.some((_, i) => game.S.flags['page_' + (i + 1)])],
+  ],
   options: [
     ['game', 'Spiel'],
     ['sound', 'Ton & Tasten'],
     ['dev', 'Test', () => settings.dev || DEBUG],
   ],
 };
-const sub = { char: 'over', gear: 'eq', quests: 'now', options: 'game' };
+const sub = { char: 'over', gear: 'eq', quests: 'now', diary: 'choices', options: 'game' };
 
 /** Leiste der Unterreiter oben im Feld. */
 function subBar(tab) {
@@ -489,20 +493,29 @@ function scaleBox(small) {
   );
 }
 
-/** Tagebuch: Waage und alle Entscheidungen, nach Epochen geordnet. */
+/**
+ * Tagebuch (#66), kompakt: oben die Waage in Kurzform, darunter Unterreiter. Entscheidungen
+ * nach Zeiten gruppiert und einklappbar (die jüngste Zeit offen), je Zeile Ton, Antwort und
+ * Ausgang; die Frage dazu klappt bei Bedarf auf. Fremde Seiten ebenso einklappbar.
+ */
 function diaryPanel() {
   const st = game.S.story;
-  const out = [el('h3', {}, 'Die Waage'), scaleBox(false)];
-  out.push(
-    el(
-      'p',
-      { class: 'hint' },
-      `Licht: +${Math.round(lightLife() * 100)} % Leben und ${Math.round(lightRebate() * 100)} % Nachlass bei Händlern. ` +
-        `Schatten: +${Math.round(shadowDmg() * 100)} % Schaden.`,
-    ),
-  );
-  out.push(el('h3', {}, 'Entscheidungen'));
-  if (!st.log.length)
+  const out = [scaleBox(true), subBar('diary')];
+  if (sub.diary === 'pages') {
+    PAGES.forEach((t, i) => {
+      if (!game.S.flags['page_' + (i + 1)]) return;
+      out.push(
+        el(
+          'details',
+          { class: 'dentry page' },
+          el('summary', {}, `Seite ${i + 1}: „${t.split(' ').slice(0, 7).join(' ')} …“`),
+          el('p', {}, '„' + t + '“'),
+        ),
+      );
+    });
+    return out;
+  }
+  if (!st.log.length) {
     out.push(
       el(
         'p',
@@ -510,34 +523,37 @@ function diaryPanel() {
         'Noch nichts entschieden. Wenn du wählen musst, schreibt Lio es hier auf – und später auch, was daraus wurde.',
       ),
     );
+    return out;
+  }
   const groups = [];
   for (const e of st.log) {
     let g = groups.find((x) => x.ep === e.ep);
     if (!g) groups.push((g = { ep: e.ep, list: [] }));
     g.list.push(e);
   }
-  for (const g of groups) {
-    out.push(el('div', { class: 'epname' }, EPOCHS[g.ep]?.name || 'Unterwegs'));
-    for (const e of g.list) {
-      const tone = TONES[e.tone];
-      out.push(
-        el(
-          'div',
-          { class: 'entry' + (e.tone ? ' tone-' + e.tone : '') },
+  groups.reverse().forEach((g, gi) => {
+    const box = el(
+      'details',
+      { class: 'dgroup' },
+      el('summary', {}, `${EPOCHS[g.ep]?.name || 'Unterwegs'} · ${g.list.length}`),
+      ...g.list.map((e) => {
+        const tone = TONES[e.tone];
+        return el(
+          'details',
+          { class: 'dentry' + (e.tone ? ' tone-' + e.tone : '') },
+          el(
+            'summary',
+            {},
+            el('b', {}, (tone ? tone.sym + ' ' : '') + e.k),
+            el('span', { class: e.out ? 'out' : 'out open' }, e.out ? '→ ' + e.out : '→ offen'),
+          ),
           el('p', {}, e.t),
-          el('b', {}, (tone ? tone.sym + ' ' : '') + e.k),
-          e.out
-            ? el('p', { class: 'out' }, '→ ' + e.out)
-            : el('p', { class: 'out open' }, '→ Was daraus wird, zeigt sich noch.'),
-        ),
-      );
-    }
-  }
-  const pages = PAGES.map((t, i) => (game.S.flags['page_' + (i + 1)] ? t : null)).filter(Boolean);
-  if (pages.length) {
-    out.push(el('h3', {}, 'Seiten aus einem fremden Tagebuch'));
-    pages.forEach((t) => out.push(el('div', { class: 'entry page' }, el('p', {}, '„' + t + '“'))));
-  }
+        );
+      }),
+    );
+    if (gi === 0) box.open = true;
+    out.push(box);
+  });
   return out;
 }
 
@@ -979,7 +995,7 @@ function talentsPanel() {
           onclick: () => {
             talBranch = b.id;
             talPick = null;
-            show('talents');
+            reTal();
           },
         },
         `${b.name} · ${n}`,
@@ -1008,7 +1024,7 @@ function talentsPanel() {
             data: { t: x.id },
             onclick: () => {
               talPick = x.id;
-              show('talents');
+              reTal();
             },
           },
           el('b', {}, x.name),
@@ -1021,17 +1037,34 @@ function talentsPanel() {
       }),
     ),
   );
+  // Zwei Spalten (#62): links Zweige und Baum, rechts ein fester Kasten mit Punkten,
+  // Beschreibung und „Lernen“ – ein Klick ändert nur den Kasten, nichts springt.
   return [
     el(
-      'p',
-      { class: 'hint' },
-      `Talentpunkte: ${free} frei von ${talentTotal(S)}. Einen gibt es je Stufe und je Lichtsplitter.`,
+      'div',
+      { class: 'tgrid' },
+      el('div', { class: 'tmain' }, seg, el('div', { class: 'tree' }, ...rows), skillsBox()),
+      el(
+        'div',
+        { class: 'tside' },
+        el(
+          'p',
+          { class: 'tfree' },
+          el('b', {}, String(free)),
+          ` von ${talentTotal(S)} Punkten frei`,
+        ),
+        info,
+        el('p', { class: 'hint' }, 'Einen Punkt gibt es je Stufe und je Lichtsplitter.'),
+      ),
     ),
-    seg,
-    info,
-    el('div', { class: 'tree' }, ...rows),
-    skillsBox(),
   ];
+}
+
+/** Talentseite neu zeichnen, ohne dass die Scrollposition springt (#62). */
+function reTal() {
+  const y = panel.scrollTop;
+  show('talents');
+  panel.scrollTop = y;
 }
 
 const branchHint = () =>
@@ -1068,7 +1101,7 @@ function talentInfo(t) {
                 if (e) msg.textContent = e;
                 else {
                   store();
-                  show('talents');
+                  reTal();
                 }
               },
             },
@@ -1082,7 +1115,7 @@ function talentInfo(t) {
               onclick: () => {
                 game.S.skill = t.id;
                 store();
-                show('talents');
+                reTal();
               },
             },
             'Auf die Lichtkugel',
@@ -1126,7 +1159,7 @@ function skillsBox() {
                 onclick: () => {
                   game.S.skill = k.id;
                   store();
-                  show('talents');
+                  reTal();
                 },
               },
               'Wählen',

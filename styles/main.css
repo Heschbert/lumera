@@ -415,3 +415,48 @@ body.reporting #dlg{display:none!important}
 #dbgVer{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom));font:600 10px "Pixelify Sans",sans-serif;color:rgba(255,233,168,.55);pointer-events:none}
 #dbgVer.hide{display:none}
 body.introrun #rot{display:none!important}
+/* Hauptmenü neu (#71): zwei Spalten mit festem Abstand zum Rand (auch zur Notch), Karten statt loser Knöpfe */
+#screen.title{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;gap:clamp(16px,4vw,48px);padding:calc(12px + env(safe-area-inset-top)) max(28px,calc(18px + env(safe-area-inset-right))) calc(12px + env(safe-area-inset-bottom)) max(28px,calc(18px + env(safe-area-inset-left)));background:linear-gradient(90deg,rgba(5,6,12,.78),rgba(5,6,12,.5))}
+#screen.title .titleL{min-width:0;align-items:center;gap:0}
+#screen.title #resume{width:min(320px,100%);margin:0 0 10px;padding:10px 16px}
+#screen.title #resume small{white-space:normal;text-align:center}
+#screen.title .tbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#screen.title .tbtns button.mini{min-height:36px;padding:6px 14px;font-size:14px}
+#screen.title .fmsg{margin:6px 0 0;text-align:center}
+#screen.title .titleR{min-width:0;width:100%;max-width:460px;justify-self:start;gap:8px}
+#screen.title .titleR h3{margin:0 0 2px}
+#screen.title .slotrow{gap:0;justify-content:stretch;width:100%}
+#screen.title .slotrow button.slot{flex:1;width:auto;border-radius:12px;padding:8px 12px}
+#screen.title .slotrow button.slot:not(:last-child){border-radius:12px 0 0 12px}
+#screen.title .slotrow button.more{flex:none;width:46px;min-width:0;padding:0;border-radius:0 12px 12px 0;border-left:1px solid rgba(40,24,0,.25);font-size:20px;color:#2a1a08;background:linear-gradient(#f4cf78,#e0a040);box-shadow:0 5px 0 #8a5212}
+#screen.title button.slot.empty{min-height:0;padding:6px 12px;background:rgba(255,255,255,.06);color:#e8e0d0;border:2px dashed rgba(255,233,168,.45);box-shadow:none}
+#screen.title button.slot.empty b{font-size:15px}
+#screen.title button.slot.empty .num{width:24px;height:24px;font-size:13px;border-color:rgba(255,233,168,.45)}
+body:has(#screen.title:not(.hide)) #goal,body:has(#screen.title:not(.hide)) #dbgVer{display:none!important}
+@media (max-height:360px){#screen.title h1{font-size:clamp(26px,13vh,60px)}#screen.title h2{margin:2px 0 8px}#screen.title .slotrow button.slot{padding:5px 10px}#screen.title button.slot small{font-size:11px}}
+/* Talente (#62): Baum links, fester Kasten rechts */
+#menu .tgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:10px;align-items:start}
+#menu .tside{position:sticky;top:0;display:flex;flex-direction:column;gap:6px}
+#menu .tside .tinfo{margin:0}
+#menu .tside .hint{margin:0;font-size:12px}
+#menu .tfree{margin:0;font-size:13px;color:#cfd7ea}
+#menu .tfree b{font-size:20px;color:#ffd77a;margin-right:4px}
+#menu .tmain .tbr{margin-top:0}
+@media (max-width:560px){#menu .tgrid{grid-template-columns:1fr}#menu .tside{position:static}}
+/* Tagebuch kompakt (#66) */
+#menu .dgroup{margin:6px 0;border:1px solid rgba(154,208,255,.25);border-radius:8px;padding:2px 8px 4px}
+#menu .dgroup>summary{cursor:pointer;font-weight:700;color:#9ad0ff;padding:5px 0;list-style:none}
+#menu .dgroup>summary::before{content:"▸ ";color:#6a8ab0}
+#menu .dgroup[open]>summary::before{content:"▾ "}
+#menu .dentry{border-left:4px solid #6d6a80;background:rgba(255,255,255,.04);border-radius:6px;margin:3px 0;padding:3px 8px}
+#menu .dentry>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;font-size:13px;line-height:1.3}
+#menu .dentry>summary b{flex:none;max-width:45%;color:#dfe6f5}
+#menu .dentry>summary .out{flex:1;min-width:0;color:#cfd7ea;font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#menu .dentry[open]>summary .out{white-space:normal}
+#menu .dentry>summary .out.open{color:#7d88a6}
+#menu .dentry>p{margin:3px 0 2px;font-size:12px;color:#9aa6c4}
+#menu .dentry.tone-mit{border-left-color:#5fcf86}
+#menu .dentry.tone-hart{border-left-color:#e05a52}
+#menu .dentry.tone-ehrlich{border-left-color:#6a9cf0}
+#menu .dentry.tone-still{border-left-color:#9a9aaa}
+#menu .dentry.page{border-left-color:#c8b8ff;font-style:italic}

@@ -583,7 +583,7 @@ try {
       const st = window.__dbg.S.story;
       const m = await import('/src/ui/menu.js');
       m.openMenu('diary');
-      const shown = [...document.querySelectorAll('#menu .entry')].some((x) =>
+      const shown = [...document.querySelectorAll('#menu .dentry')].some((x) =>
         x.textContent.includes('Geholfen'),
       );
       m.close();

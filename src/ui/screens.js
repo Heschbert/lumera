@@ -131,12 +131,12 @@ export function title() {
                   info.saved ? `Gespeichert ${whenText(info.saved)}` : '',
                 ),
               ]
-            : [el('b', {}, '+ Neues Spiel'), el('small', {}, 'Freier Spielstand')]),
+            : [el('b', {}, '+ Neues Spiel'), el('small', {}, `Freier Platz ${n}`)]),
         ),
       ),
       info
         ? el('button', { id: 'prof' + n, class: 'sec more', onclick: () => profileScreen(n) }, '⋯')
-        : el('span', { class: 'spacer' }),
+        : null,
     );
   });
   const msg = el('p', { class: 'hint fmsg' }, '');
@@ -148,19 +148,6 @@ export function title() {
     else if (!writeSlot(n, S)) msg.textContent = 'Speichern ist hier nicht möglich.';
     else title();
   });
-  rows.push(
-    el(
-      'div',
-      { class: 'slotrow' },
-      el(
-        'button',
-        { id: 'loadFile', class: 'sec mini', onclick: () => file.click() },
-        'Spielstand aus Datei laden',
-      ),
-      file,
-    ),
-    msg,
-  );
   screen(
     el(
       'div',
@@ -175,7 +162,19 @@ export function title() {
             el('small', {}, `Spielstand ${last} · ${whereText(infos[last - 1])}`),
           )
         : null,
-      el('button', { id: 'help', class: 'sec mini', onclick: () => helpScreen() }, '? Hilfe'),
+      // Kleine Knöpfe unter „Weiterspielen“ (#71): Hilfe und Spielstand aus Datei
+      el(
+        'div',
+        { class: 'tbtns' },
+        el('button', { id: 'help', class: 'sec mini', onclick: () => helpScreen() }, '? Hilfe'),
+        el(
+          'button',
+          { id: 'loadFile', class: 'sec mini', onclick: () => file.click() },
+          'Datei laden',
+        ),
+        file,
+      ),
+      msg,
     ),
     el('p', { id: 'ver', class: 'ver' }, `Version ${APP_VERSION}`),
     el('div', { class: 'titleR slots' }, el('h3', {}, 'Spielstände'), ...rows),

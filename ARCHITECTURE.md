@@ -435,3 +435,14 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Testmodus (`?debug` oder Einstellung „Test“): Versionsmarke `#dbgVer` unten (#59, `applySettings`);
   im Hochformat öffnet „Fehler melden“ auch im Gespräch oder Menü, einmal je Drehung (#64, `update.js`);
   `body.reporting` blendet Dialog und Drehhinweis aus.
+
+## Menüs (v1.49.0)
+- Hauptmenü (#71, `title()` in `ui/screens.js`): Raster mit zwei Spalten und festem Rand (`max(28px, Notch + 18px)`);
+  links Logo, „Weiterspielen“, darunter Hilfe und „Datei laden“ (`.tbtns`); rechts Spielstände als Karten,
+  ⋯ hängt an der Karte, leere Plätze gestrichelt. Zielanzeige und Testversion sind auf dem Titel aus.
+- Talente (#62): `.tgrid` mit Baum links und festem Kasten rechts (`.tside`, sticky); `reTal()` zeichnet neu
+  und behält die Scrollposition.
+- Tagebuch (#66): Waage kurz, Unterreiter „Entscheidungen“/„Fremde Seiten“ (`SUBS.diary`), Entscheidungen
+  als `<details>` je Zeit (jüngste offen) und je Eintrag (Frage klappt auf).
+- Abschlussbänder (#61, `questfx.js`): `kind` side (klein, silberblau, 2,4 s, ohne Licht), step (Ziel erreicht),
+  chapter (groß, Licht), game (Geschichte abgeschlossen, wenn `mainProgress(S).ch` am Ende ist).

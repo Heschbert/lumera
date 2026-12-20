@@ -101,7 +101,7 @@ Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
 | #64 | Testmodus: im Hochformat Fehlermeldefenster statt Hinweis | im Debug Hochformat → Meldeformular |
 | #59 | Testmodus: Version sichtbar | kleine Versionsmarke im Debug |
 
-**I2 Menüs**
+**I2 Menüs – ERLEDIGT in v1.49.0**
 | #71 | Hauptmenü und Spielstände neu ordnen, nichts am Rand | Titelbildschirm (`ui/screens.js`) |
 | #62 | Talente: Klick verschiebt, Scrollen nötig | Talentseite ohne Springen, Erklärung neben dem Baum |
 | #66 | Tagebuch kompakter | Liste mit Kapiteln, Einträge aufklappbar |
