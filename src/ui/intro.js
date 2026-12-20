@@ -113,8 +113,9 @@ export function playIntro(done = () => {}, force = false) {
     raw = (ms - t0) / 1000;
     const t = go === null ? Math.min(HOLD, raw + jump) : HOLD + (raw - go);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const W = innerWidth,
-      H = innerHeight;
+    // tatsächliche Größe der Leinwand (bis unter die Home-Leiste, #79)
+    const W = cv.clientWidth || innerWidth,
+      H = cv.clientHeight || innerHeight;
     if (cv.width !== Math.round(W * dpr)) {
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
@@ -123,7 +124,7 @@ export function playIntro(done = () => {}, force = false) {
     const u = Math.min(W, H) / 390;
     const cx = W / 2,
       cy = H * 0.44,
-      R = Math.min(H * 0.22, W * 0.2);
+      R = Math.min(H * 0.22, W * 0.3);
     // Hintergrund: Nachthimmel mit warmem Kern, wird zum Ende hin durchsichtig (Titel darunter)
     const fade = 1 - ease(span(t, DUR - 0.5, DUR));
     g.clearRect(0, 0, W, H);
@@ -147,33 +148,9 @@ export function playIntro(done = () => {}, force = false) {
     const grow = ease(span(t, 0.7, 1.5));
     const pulse = 1 + Math.sin(raw * 2.2) * 0.04;
     const mainS = (5 + grow * 25) * u * pulse;
-    // aufsteigende Glut über der großen Flamme
-    if (grow > 0) {
-      g.fillStyle = '#ffcf7a';
-      for (let i = 0; i < 26; i++) {
-        const ph = (raw * 0.22 + i / 26) % 1;
-        g.globalAlpha = fade * grow * (1 - ph) * 0.8;
-        g.fillRect(
-          cx + Math.sin(i * 12.9 + raw * 0.8) * (8 + ph * 40) * u,
-          fy - ph * H * 0.42,
-          (1 + (i % 3 === 0)) * 1.5 * u,
-          (1 + (i % 3 === 0)) * 1.5 * u,
-        );
-      }
-      g.globalAlpha = fade;
-    }
-    flame(g, cx, fy + mainS * 0.6, mainS, '#ffb84a', raw, 0);
+    // Fußpunkt so, dass die Mitte der großen Flamme genau in der Kreismitte liegt (#79)
+    flame(g, cx, fy + mainS, mainS, '#ffb84a', raw, 0);
     // 2) Acht Flammen entzünden sich auf einem echten Kreis, gleich weit auseinander (1.3 – 2.3 s)
-    const ring = ease(span(t, 1.2, 2.2));
-    if (ring > 0) {
-      g.globalAlpha = fade * ring * 0.28;
-      g.strokeStyle = '#e8c66a';
-      g.lineWidth = 1.2 * u;
-      g.beginPath();
-      g.arc(cx, cy, R, -Math.PI / 2, -Math.PI / 2 + ring * Math.PI * 2);
-      g.stroke();
-      g.globalAlpha = fade;
-    }
     FLAMES.forEach((col, i) => {
       const on = ease(span(t, 1.3 + i * 0.12, 1.55 + i * 0.12));
       if (on <= 0) return;

@@ -466,3 +466,5 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Pausemenü (#78): erster Tipp auf „Hauptmenü“ zeigt „Speichern & beenden“ und „Ohne Speichern beenden“ (`noSaveBtn`).
 - Fundmeldung (#76): kleines Band mit 72 % Deckkraft und durchscheinendem Grund.
 - Rußheim (#72): Gaslaterne von (36,29) nach (37,30), sonst Sackgasse zwischen Lok, Schild und Marktstand.
+- Nachtrag v1.51.1 (#79): Intro-Leinwand und Drehhinweis volle Bildschirmhöhe (`100lvh`, Maße aus `clientWidth/Height`),
+  große Flamme mittig im Kreis (Fußpunkt `cy + s`), keine Glutspur und keine Goldlinie mehr; Kreis `R = min(0,22·H, 0,3·W)`.
