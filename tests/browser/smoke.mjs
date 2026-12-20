@@ -1036,6 +1036,7 @@ try {
       });
       for (const id of ['djflux', 'gebo', 'mark', 'body', 'vera', 'rocco'])
         expect(r.ids.includes(id), 'Figur fehlt: ' + id);
+      expect(!r.ids.includes('sid') && !r.ids.includes('zora'), 'Sid/Zora sind raus (#24)');
       expect(!r.hit.length, 'Verdeckt: ' + r.hit.join(', '));
       await page.evaluate(() => window.__dbg.enterOver(40, 62));
     },

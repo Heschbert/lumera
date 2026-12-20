@@ -39,7 +39,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 | #41 | Tutorial / How-to | kurzes interaktives Lernen im Prolog (Kombo, Rundumschlag, Rolle, Heben, Menü) |
 | #23 | Schieberätsel zu gleich | neue Rätselvarianten je Dungeon, Lösbarkeitstest in `tests/unit/puzzles.test.js` |
 
-## Block D – BEIZ (stufe-4)
+## Block D – BEIZ (stufe-4) – erledigt (v1.35.0)
 | Issue | Thema | Ansatz |
 |---|---|---|
 | #24 | Sid und Zora raus, Don Gebo auf Sids Platz, Dance-Battle nur mit Mark, Minispiele besser | `world/interiors.js`, `game/house.js`, `ui/minigames.js` |

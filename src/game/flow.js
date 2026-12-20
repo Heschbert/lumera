@@ -1,5 +1,5 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
-import { moment } from '../render/fx.js';
+import { moment, tripKind } from '../render/fx.js';
 import { krohScene } from './stoneage.js';
 import { antArrive, pytheraScene } from './antiquity.js';
 import { krakenScene, seaArrive } from './seafaring.js';
@@ -221,6 +221,18 @@ export function epochWorld(id) {
 /** Durch den Zeitstrudel in eine andere Epoche reisen. */
 export function travel(id) {
   const w = epochWorld(id);
+  // Easter Egg: im Rausch durch den Strudel – man bleibt drauf, bis Don Gebo ein Gegenmittel gibt
+  const high = tripKind();
+  if (high && !game.S.flags['trip_' + high]) {
+    game.S.flags['trip_' + high] = 1;
+    setTimeout(
+      () =>
+        say([
+          '|Der Strudel hat den Rausch mitgenommen. Er geht nicht mehr weg. Don Gebo hätte was dagegen.',
+        ]),
+      2600,
+    );
+  }
   sfx.secret();
   game.shake = 0.5;
   transition(() => {

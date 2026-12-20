@@ -119,8 +119,13 @@ veränderliche Daten gehören in `game` oder `view`.
   `render/tileart.js`), innen `in_neon` (nach `brick_club`: BRICKS).
 - `game/beiz.js`: Dr. Munti (DJ, Allgemeinwissen-Quiz `QUIZ`), Don Gebo (Wettrauchen `smoke`, Ware
   mit Rausch über `startTrip` in `render/fx.js`: blow schnell, wiese langsam, molly Farben),
-  Mark Travolta (`run`, Dance-Battle), Body (Boxsack `punch`), Bar (`barDrink`: ab drei Drinks der
+  Mark Travolta (`run`, Dance-Battle, Tempo zieht an, Combo), Body (Boxsack `punch`), Bar (`barDrink`: ab drei Drinks der
   Mix). `clubTick` bewegt Mark und lässt Don Gebo qualmen. Minispiele in `ui/minigames.js`.
+- Sid und Zora gibt es nicht mehr: Don Gebo steht auf Sids Platz und verkauft auch Schmugglerkarte und
+  Glücksmünze. Trips dauern 75–90 s. Easter Egg: wer im Rausch `travel()` nutzt, bekommt die Flagge
+  `trip_<art>` (blow/wiese/molly/mix); `fxTick` in `render/fx.js` stellt den Rausch daraus nach dem Laden
+  wieder her. Das Gegenmittel bei Don Gebo (`gegenmittel`) löscht Flaggen und Rausch. Keine Migration nötig
+  (Flaggen sind 0/1, ältere Spielstände haben sie einfach nicht).
 - Ton: bewusst derb, siehe CLAUDE.md (vor dem Release auf U18 prüfen).
 
 ## Fortschritt, Aufgaben, Einstellungen

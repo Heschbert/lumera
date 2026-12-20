@@ -7,7 +7,7 @@
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
-import { startTrip } from '../render/fx.js';
+import { endTrip, startTrip, tripKind } from '../render/fx.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
 import { pick } from './house.js';
@@ -21,6 +21,9 @@ const GEBO = [
   'Der Arzt hat gesagt, ich soll aufhören. Hab ich gemacht. Mit dem Arzt.',
   'Steuern zahl ich auch. In Rauch. Direkt an den Himmel.',
   'Weißt du, wer hier nicht raucht? Die Toten. Und guck, wie die aussehen.',
+  'Striiiiickiiiii! … Nee, der Mark. Immer wenn ich den seh, muss ich das rufen.',
+  'Äjä. Hochachtungsvoll. Du ich, jetzt! … Was wollt ich eigentlich sagen?',
+  'Social Media Star bin ich, Bürschle. Zweihundert Follower. Alle Hunde.',
 ];
 
 const MARK = [
@@ -29,6 +32,8 @@ const MARK = [
   'Ich komm gleich wieder! … Wie, ich bin noch da? EGAL, ICH KOMM GLEICH WIEDER!',
   'Treffen morgen um acht? KLAR! … Welches Morgen? Welche Acht?',
   'DALE! DALE! Drei Nächte nicht geschlafen, aber acht Nächte getanzt!',
+  'PFFFFFFFF! … Sorry, Wasser im falschen Hals. Wieder.',
+  '*lacht* … *heult* … *liegt auf dem Boden* … Alles gut! ICH LIEB EUCH ALLE!',
   'Ich hab dir Funken geliehen? Nee, du mir! Oder … egal, Musik ist lauter als Schulden!',
 ];
 
@@ -38,6 +43,8 @@ const BODY = [
   'Kran-Fakt: Ein guter Kran hebt mehr, als er selber wiegt. Wie ich. Fast.',
   'In Buenos Aires wird so viel gebaut, die warten nur auf mich. Und auf meine Oberarme.',
   'Hast du mal einen Kran im Sonnenuntergang gesehen? Nein? Dann hast du nicht gelebt.',
+  'Äjä, die mach ich platt! … Ich meine die Hantel. Die Chicas kommen später.',
+  'Immer mehrere Mädels am Start, Alter. Zeitmanagement ist alles. Und Proteinshakes.',
   'Raupenkran, Mobilkran, Turmdrehkran. Wenn du nur einen Namen behältst: Turmdrehkran.',
 ];
 
@@ -73,6 +80,40 @@ const QUIZ = [
   ['Wie heißt die Hauptstadt von Japan?', 'Tokio', 'Kyoto', 'Osaka', 'Seoul'],
 ];
 
+/** Muntis Spezialgebiet: der Karlsruher SC. Zwei davon landen in jeder Quizrunde. */
+const KSC = [
+  [
+    'Wie heißt das Stadion des Karlsruher SC?',
+    'Wildparkstadion',
+    'Südtribüne',
+    'Waldstadion',
+    'Fächerarena',
+  ],
+  ['Welche Vereinsfarben hat der KSC?', 'Blau-Weiß', 'Rot-Weiß', 'Schwarz-Gelb', 'Grün-Weiß'],
+  ['In welcher Stadt spielt der KSC?', 'Karlsruhe', 'Mannheim', 'Stuttgart', 'Freiburg'],
+  [
+    'Welcher spätere Welttorhüter stand früher im Tor des KSC?',
+    'Oliver Kahn',
+    'Jens Lehmann',
+    'Manuel Neuer',
+    'Sepp Maier',
+  ],
+  [
+    'Gegen wen gelang dem KSC 1994 im UEFA-Cup ein 7:0?',
+    'FC Valencia',
+    'FC Barcelona',
+    'Real Madrid',
+    'AC Mailand',
+  ],
+  [
+    'Wie weit kam der KSC 1993/94 im UEFA-Cup?',
+    'Halbfinale',
+    'Finale',
+    'Achtelfinale',
+    'Viertelfinale',
+  ],
+];
+
 const shuffle = (a) => {
   const b = [...a];
   for (let i = b.length - 1; i > 0; i--) {
@@ -98,14 +139,16 @@ function talkMunti(nextTrack) {
     'Dr. Munti',
     pick('munti', [
       'DJ Ambiente, auch bekannt als Dr. Munti. Ambiente ist kein Musikstil, das ist eine Lebenseinstellung.',
-      'Doktor in Allgemeinwissen und Bassfrequenzen. Lust auf ein Quiz? Fünf Fragen, zehn Funken Einsatz.',
+      'Doktor in Allgemeinwissen und Bassfrequenzen. Lust auf ein Quiz? Fünf Fragen, zwei davon KSC, zehn Funken Einsatz.',
+      'Mark ist mein Cousin. Ich bin sooo stolz auf ihn. Wirklich. *hust* Frag mich was über den KSC!',
+      'Der KSC, Bürschle. Wildpark. 7:0 gegen Valencia. Ich weiß alles. Auch das Ergebnis vom letzten Spiel. Leider.',
       'Wer mein Quiz schafft, kriegt Funken. Wer versagt, kriegt einen Track von mir. Beides tut weh.',
     ]),
     ['Quiz! (10 Funken)', 'Nächster Track', 'Nix'],
     (k) => {
       if (k === 1) return nextTrack();
       if (k !== 0 || !pay('Dr. Munti', 10)) return;
-      const qs = shuffle(QUIZ).slice(0, 5);
+      const qs = shuffle([...shuffle(KSC).slice(0, 2), ...shuffle(QUIZ).slice(0, 3)]);
       let right = 0;
       const step = (i) => {
         if (i >= qs.length) {
@@ -138,37 +181,109 @@ function talkMunti(nextTrack) {
   );
 }
 
-/** Don Gebo: Sprüche, Wettrauchen und Ware mit Wirkung. */
+/** Rausch-Ware: [Schlüssel, Preis, Text, Dauer in Sekunden]. Trips halten rund eine Minute. */
+const WARE = [
+  [
+    'blow',
+    30,
+    '|Du ziehst. Auf einmal ist alles … sehr … SCHNELL. Die Leute tanzen wie aufgezogen.',
+    75,
+  ],
+  ['wiese', 20, '|Du ziehst. Die Musik wird zu Honig. Alles bewegt sich wie unter Wasser.', 90],
+  ['molly', 25, '|Ein Pillchen mit Smiley. Nach einer Minute atmen die Wände. In Farbe.', 90],
+];
+const GEGENMITTEL = 50;
+
+/** Schmuggelware (früher Sid): Dinge, die es eigentlich nicht gibt. */
+function schmuggel() {
+  const S = game.S,
+    f = S.flags;
+  const opts = [],
+    acts = [];
+  if (!f.chestMap) {
+    opts.push('Schmugglerkarte – 120');
+    acts.push(() => {
+      if (!pay('Don Gebo', 120)) return;
+      f.chestMap = 1;
+      store();
+      say([
+        'Don Gebo|Alle Truhen der Oberwelt. Steht jetzt auf deiner Karte. Von mir hast du die nicht. Äjä.',
+      ]);
+    });
+  }
+  if (!f.luckyCoin) {
+    opts.push('Glücksmünze – 60');
+    acts.push(() => {
+      if (!pay('Don Gebo', 60)) return;
+      f.luckyCoin = 1;
+      store();
+      say(['Don Gebo|Gezinkt … ich meine: gesegnet. Am Automaten bleibt jetzt öfter was hängen.']);
+    });
+  }
+  opts.push('Nichts');
+  acts.push(() => say(['Don Gebo|Du warst nie hier. Ich auch nicht. Hochachtungsvoll.']));
+  ask(
+    'Don Gebo',
+    'Psst. Ich verkaufe auch Sachen, die es nicht gibt. Frag nicht, woher.',
+    opts,
+    (k) => acts[k](),
+  );
+}
+
+/** Gegenmittel: beendet jeden Rausch, auch den dauerhaften aus dem Zeitstrudel. */
+function gegenmittel() {
+  if (!pay('Don Gebo', GEGENMITTEL)) return;
+  const f = game.S.flags;
+  for (const k of ['blow', 'wiese', 'molly', 'mix']) delete f['trip_' + k];
+  endTrip();
+  game.tipsy = 0;
+  store();
+  sfx.secret();
+  say([
+    '|Bitter wie Pfefferminz und Kellerluft. Das Flimmern verschwindet. Alles ist wieder … scharf. Leider.',
+    'Don Gebo|Haja gut. Nüchtern bist du auch nicht schöner.',
+  ]);
+}
+
+/** Don Gebo: Sprüche, Wettrauchen, Ware mit Wirkung, Schmuggelware und das Gegenmittel. */
 function talkGebo() {
-  ask('Don Gebo', pick('gebo', GEBO), ['Wettrauchen!', 'Was hast du da?', 'Nix'], (k) => {
-    if (k === 0)
-      return openMinigame('smoke', () => {
-        game.S.sparks += 20;
-        store();
-      });
-    if (k !== 1) return say(['Don Gebo|Dann halt nicht. Mehr für mich.']);
-    ask(
-      'Don Gebo',
-      'Ich hab Blow, Wiese und Mollys. Alles bio. Fast.',
-      ['Blow – 30', 'Wiese – 20', 'Mollys – 25', 'Nee danke'],
-      (j) => {
-        const item = [
-          [
-            'blow',
-            30,
-            '|Du ziehst. Auf einmal ist alles … sehr … SCHNELL. Die Leute tanzen wie aufgezogen.',
-          ],
-          ['wiese', 20, '|Du ziehst. Die Musik wird zu Honig. Alles bewegt sich wie unter Wasser.'],
-          ['molly', 25, '|Ein Pillchen mit Smiley. Nach einer Minute atmen die Wände. In Farbe.'],
-        ][j];
-        if (!item) return say(['Don Gebo|Vernünftig. Langweilig, aber vernünftig.']);
-        if (!pay('Don Gebo', item[1])) return;
-        store();
-        startTrip(item[0], 15);
-        say([item[2], 'Don Gebo|Und? Haja gut, dann paff ich halt auch noch eine.']);
-      },
+  const stuck = ['blow', 'wiese', 'molly', 'mix'].some((k) => game.S.flags['trip_' + k]);
+  const opts = ['Wettrauchen!', 'Was hast du da?', 'Schmuggelware'];
+  if (stuck || tripKind())
+    opts.push(
+      stuck ? 'Gegenmittel – ' + GEGENMITTEL + ' (dauerhaft!)' : 'Gegenmittel – ' + GEGENMITTEL,
     );
-  });
+  opts.push('Nix');
+  ask(
+    'Don Gebo',
+    stuck
+      ? 'Du siehst aus, als hättest du die Zeit geraucht, Bürschle. Das bleibt jetzt. Außer du kaufst bei mir.'
+      : pick('gebo', GEBO),
+    opts,
+    (k) => {
+      if (k === 0)
+        return openMinigame('smoke', () => {
+          game.S.sparks += 20;
+          store();
+        });
+      if (k === 2) return schmuggel();
+      if (opts[k].startsWith('Gegenmittel')) return gegenmittel();
+      if (k !== 1) return say(['Don Gebo|Dann halt nicht. Mehr für mich.']);
+      ask(
+        'Don Gebo',
+        'Ich hab Blow, Wiese und Mollys. Alles bio. Fast. Wirkt länger als früher. Und wer damit durch den Zeitstrudel springt … na ja. Nur so als Tipp.',
+        ['Blow – 30', 'Wiese – 20', 'Mollys – 25', 'Nee danke'],
+        (j) => {
+          const item = WARE[j];
+          if (!item) return say(['Don Gebo|Vernünftig. Langweilig, aber vernünftig.']);
+          if (!pay('Don Gebo', item[1])) return;
+          store();
+          startTrip(item[0], item[3]);
+          say([item[2], 'Don Gebo|Und? Haja gut, dann paff ich halt auch noch eine.']);
+        },
+      );
+    },
+  );
 }
 
 /** Mark Travolta: laut, aufgedreht, Reggaeton, Dance-Battle. */
@@ -217,7 +332,7 @@ export function barDrink(cost, amt, secs, line) {
   store();
   const lines = [line];
   if (game.beizDrinks >= 3) {
-    startTrip('mix', 10 + game.beizDrinks * 3);
+    startTrip('mix', 40 + game.beizDrinks * 8);
     lines.push(
       pick('drunk', [
         '|Die Welt kann sich nicht entscheiden: mal rast sie, mal kriecht sie, mal ist sie lila.',

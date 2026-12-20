@@ -116,15 +116,11 @@ const LINES = {
     'Greta|Die Moorbeeren sind heute besonders matschig. Das ist ein gutes Zeichen. Glaub ich.',
     'Greta|Mavi drinnen hat Bomben und Pfeile. Ich hab Obst. Jeder, wie er kann.',
   ],
-  zora: [
-    'Zora|Du tanzt wie einer, der sonst nur kämpft. Willst du’s mir beweisen?',
-    'Zora|Der DJ kommt angeblich aus der Zukunft. Genau wie Brick. Komisch, oder?',
-  ],
   fenja: [
     'Fenja|Ich war schon in allen drei Tempeln. Na gut, davor. Drinnen waren Schleime.',
     'Fenja|Bei Vera am Kartentisch hab ich mal hundert Funken gewonnen. Und hundertzwanzig verloren.',
     'Fenja|Die Musik ist so laut, ich kann meine eigenen Gedanken nicht hören. Herrlich.',
-    'Fenja|Sid in der Ecke verkauft Sachen, die es eigentlich nicht gibt. Frag nicht, woher.',
+    'Fenja|Don Gebo in der Ecke verkauft Sachen, die es eigentlich nicht gibt. Frag nicht, woher.',
   ],
   tarik: [
     'Tarik|Ich bin Tarik. Ich tanz nicht, ich wippe. Das ist ein Unterschied.',
@@ -183,15 +179,7 @@ export function talkHouse(n) {
   if (n.id === 'rocco') return (talkBar(), true);
   if (talkBeiz(n, talkDj)) return true;
   if (n.id === 'vera') return (useProp('cards'), true);
-  if (n.id === 'sid') return (talkSid(), true);
   if (n.id === 'greta') return (talkGreta(), true);
-  if (n.id === 'zora') {
-    ask('Zora', pick('zora', LINES.zora).split('|')[1], ['Tanz-Duell!', 'Lieber nicht'], (k) => {
-      if (k) return say(['Zora|Feigling. Ein süßer Feigling.']);
-      openMinigame('dance');
-    });
-    return true;
-  }
   if (LINES[n.id]) {
     say([pick(n.id, LINES[n.id])]);
     return true;
@@ -254,49 +242,6 @@ function talkDj() {
         'Retro-Runde! Das Dorflied, nur … lauter.',
       ][i],
   ]);
-}
-
-/** Sid, der Schwarzhändler: Dinge, die es eigentlich nicht gibt. */
-function talkSid() {
-  const S = game.S,
-    f = S.flags;
-  const opts = [],
-    acts = [];
-  if (!f.chestMap) {
-    opts.push('Schmugglerkarte – 120');
-    acts.push(() => {
-      if (S.sparks < 120) return say(['Sid|Psst. Komm wieder, wenn deine Taschen klimpern.']);
-      S.sparks -= 120;
-      f.chestMap = 1;
-      store();
-      say([
-        'Sid|Alle Truhen der Oberwelt. Steht jetzt auf deiner Karte. Von mir hast du die nicht.',
-      ]);
-    });
-  }
-  if (!f.luckyCoin) {
-    opts.push('Glücksmünze – 60');
-    acts.push(() => {
-      if (S.sparks < 60)
-        return say(['Sid|Glück kostet. Du hast zu wenig davon. Und zu wenig Funken.']);
-      S.sparks -= 60;
-      f.luckyCoin = 1;
-      store();
-      say(['Sid|Gezinkt … ich meine: gesegnet. Am Automaten bleibt jetzt öfter was hängen.']);
-    });
-  }
-  opts.push('Nichts');
-  acts.push(() => say(['Sid|Du warst nie hier. Ich auch nicht.']));
-  ask(
-    'Sid',
-    pick('sid', [
-      'Psst. Hey. Ja, du. Willst du was kaufen, das es nicht gibt?',
-      'Ich verkaufe nur Ware mit Geschichte. Meistens mit einer kurzen.',
-      'Frag nicht, woher. Frag nur, wie viel.',
-    ]),
-    opts,
-    (k) => acts[k](),
-  );
 }
 
 function talkGreta() {

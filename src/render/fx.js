@@ -15,6 +15,17 @@ export function startTrip(kind, secs = 14) {
   fx.tripT = secs;
 }
 
+/** Welche Art Rausch läuft gerade (`null`: keiner). Beim Mix die Grundart `mix`. */
+export const tripKind = () => fx.trip;
+
+/** Rausch beenden (Gegenmittel). */
+export function endTrip() {
+  fx.trip = null;
+  fx.tripT = 0;
+}
+
+const STUCK = ['blow', 'wiese', 'molly', 'mix'];
+
 /** Aktuelle Wirkung (beim Mix wechselt sie alle drei Sekunden). */
 function tripNow() {
   if (!fx.trip) return null;
@@ -99,6 +110,11 @@ export function moment(kind, x = game.P?.x || 0, y = game.P?.y || 0) {
 export function fxTick(dt, cinema) {
   fx.bars += ((cinema ? 1 : 0) - fx.bars) * Math.min(1, dt * 5);
   if (fx.slow > 0) fx.slow -= dt;
+  // Easter Egg: wer im Rausch durch den Zeitstrudel ging, bleibt drauf (Flaggen `trip_*`)
+  if (!fx.trip && game.state !== 'title' && game.S && game.S.flags) {
+    const st = STUCK.find((k) => game.S.flags['trip_' + k]);
+    if (st) startTrip(st, 1e9);
+  }
   if (fx.trip) {
     fx.tripT -= dt;
     if (fx.tripT <= 0 || game.state === 'title') fx.trip = null;

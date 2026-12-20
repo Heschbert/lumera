@@ -116,7 +116,6 @@ export const NPC_BODY = {
   mara: 'npc_long',
   greta: 'npc_long',
   vera: 'npc_long',
-  zora: 'npc_long',
   fenja: 'npc_long',
   lienne: 'npc_long',
   kasimir: 'npc_plain',

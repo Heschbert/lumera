@@ -1,6 +1,6 @@
 /**
  * Spiele im Spiel (BEIZ): Funkelautomat, Höher/Tiefer bei Vera und das
- * Tanz-Duell mit Zora. Sie laufen in einem eigenen Fenster über dem Spiel;
+ * Dance-Battle mit Mark Travolta. Sie laufen in einem eigenen Fenster über dem Spiel;
  * solange es offen ist, steht die Welt still.
  */
 import { tone } from '../audio/audio.js';
@@ -215,37 +215,55 @@ function cards() {
 // ---------- Tanz-Duell ----------
 function dance() {
   const S = game.S;
-  const BEATS = 16,
-    BPM = 112,
-    gap = 60 / BPM;
+  const BEATS = 16;
+  // Der Takt zieht an: Marks Beats werden von 100 auf etwa 140 BPM schneller.
+  const times = [];
+  for (let i = 0, t = 0; i <= BEATS; i++) {
+    times.push(t);
+    t += 60 / (100 + i * 2.7);
+  }
   const ring = el('div', { class: 'ring' });
   const target = el('div', { class: 'target' }, ring);
   const msg = el(
     'p',
     { class: 'minimsg' },
-    'Tippe „Tanz!“, wenn der Ring genau auf dem Kreis liegt.',
+    'Tippe „Tanz!“, wenn der Ring genau auf dem Kreis liegt. Perfekte Treffer in Folge geben Combo!',
   );
   const score = el('p', { class: 'minisparks' }, '');
   const btn = el('button', { class: 'minimain' }, 'Los!');
   let t0 = 0,
     hits = 0,
+    combo = 0,
+    best = 0,
     done = new Set(),
     raf = 0,
     running = false;
   const nowT = () => performance.now() / 1000 - t0;
+  // nächster Beat zur Zeit t (Index 1..BEATS), sonst 0
+  const nearest = (t) => {
+    let bi = 0,
+      bd = 9;
+    for (let i = 1; i <= BEATS; i++) {
+      const d = Math.abs(t - times[i]);
+      if (d < bd) ((bd = d), (bi = i));
+    }
+    return [bi, bd];
+  };
   const loop = () => {
     if (!box) return;
-    const t = nowT(),
-      i = Math.round(t / gap),
-      ph = t / gap - Math.floor(t / gap);
-    const sc = 1 + (1 - ph) * 1.6;
-    ring.style.setProperty('transform', `scale(${sc.toFixed(3)})`);
-    // Takt hörbar machen
-    if (i > 0 && i <= BEATS && !done.has('b' + i) && Math.abs(t - i * gap) < 0.02) {
+    const t = nowT();
+    const [i] = nearest(t);
+    // Ring schrumpft auf den nächsten Beat zu
+    let nx = 1;
+    while (nx < BEATS && times[nx] < t - 0.14) nx++;
+    const prev = times[nx - 1] - 0.3;
+    const ph = Math.max(0, Math.min(1, (t - prev) / (times[nx] - prev)));
+    ring.style.setProperty('transform', `scale(${(1 + (1 - ph) * 1.8).toFixed(3)})`);
+    if (i > 0 && !done.has('b' + i) && t >= times[i]) {
       done.add('b' + i);
       tone(i % 4 === 1 ? 110 : 90, 0.08, 'sine', 0.08, -50);
     }
-    if (t > (BEATS + 1) * gap) return finish();
+    if (t > times[BEATS] + 0.5) return finish();
     raf = requestAnimationFrame(loop);
   };
   const finish = () => {
@@ -256,42 +274,46 @@ function dance() {
     if (won && !S.flags.danceWon) {
       S.flags.danceWon = 1;
       S.sparks += 40;
-      reward = ' Zora ist beeindruckt und schenkt dir 40 Funken.';
+      reward = ' Mark ist so gerührt, dass er dir 40 Funken schenkt. Und Wasser spuckt.';
     }
     msg.textContent = won
-      ? `${hits}/${BEATS} Treffer! Die Tanzfläche tobt.${reward}`
-      : `${hits}/${BEATS} Treffer. Zora: „Nicht schlecht … für einen Schwertschwinger.“`;
+      ? `${hits}/${BEATS} Treffer, beste Combo ${best}! Die Tanzfläche tobt.${reward}`
+      : `${hits}/${BEATS} Treffer, beste Combo ${best}. Mark: „PFFFF! Nicht schlecht … für einen Schwertschwinger.“`;
     btn.textContent = 'Nochmal';
   };
   const main = () => {
     if (!running) {
       running = true;
-      hits = 0;
+      hits = combo = best = 0;
       done = new Set();
-      t0 = performance.now() / 1000 + gap;
+      t0 = performance.now() / 1000 + 0.9;
       btn.textContent = 'Tanz!';
       score.textContent = 'Treffer: 0';
       loop();
       return;
     }
-    const t = nowT(),
-      i = Math.round(t / gap),
-      off = Math.abs(t - i * gap);
-    if (i < 1 || i > BEATS || done.has('h' + i)) return;
+    const t = nowT();
+    const [i, off] = nearest(t);
+    if (i < 1 || off > 0.3 || done.has('h' + i)) return;
     done.add('h' + i);
-    if (off < 0.13) {
+    if (off < 0.14) {
       hits++;
+      combo++;
+      best = Math.max(best, combo);
       target.classList.remove('miss');
       target.classList.add('hit');
-      tone(880, 0.06, 'triangle', 0.05);
+      tone(off < 0.06 ? 1040 : 880, 0.06, 'triangle', 0.05);
+      msg.textContent = off < 0.06 ? 'PERFEKT!' : 'Gut!';
     } else {
+      combo = 0;
       target.classList.remove('hit');
       target.classList.add('miss');
+      msg.textContent = t < times[i] ? 'Zu früh!' : 'Zu spät!';
     }
-    score.textContent = `Treffer: ${hits}`;
+    score.textContent = `Treffer: ${hits} · Combo: ${combo}`;
   };
   btn.addEventListener('click', main);
-  frame('Tanz-Duell mit Zora', target, msg, score, btn);
+  frame('Dance-Battle mit Mark Travolta', target, msg, score, btn);
   keys(main);
 }
 
@@ -471,10 +493,16 @@ function smoke(onWin) {
   const msg = el(
     'p',
     { class: 'minimsg' },
-    `Don Gebo legt vor: ${goal} Wolkenpunkte. Halt gedrückt zum Ziehen, lass im grünen Bereich los!`,
+    `Don Gebo legt vor: ${goal} Wolkenpunkte. Halt gedrückt zum Ziehen, lass im grünen Bereich los – er wandert!`,
   );
   const info = el('p', { class: 'minisparks' }, '');
   const btn = el('button', { class: 'minimain' }, 'Gedrückt halten');
+  const sweet = el('div', { class: 'sweet smoke' });
+  let c = 0.82; // Mitte des grünen Bereichs: wandert bei jedem Zug
+  const moveSweet = () => {
+    c = tries === 0 ? 0.82 : 0.55 + Math.random() * 0.33;
+    sweet.style.setProperty('left', ((c - 0.12) * 100).toFixed(1) + '%');
+  };
   let v = 0,
     holding = false,
     raf = 0,
@@ -509,13 +537,20 @@ function smoke(onWin) {
       msg.textContent = 'Hust! Hust! Don Gebo lacht sich kaputt: „Des isch nix für Anfänger.“';
       tone(160, 0.3, 'sawtooth', 0.05, -60);
     } else {
-      pts = Math.round(100 * Math.max(0, 1 - Math.abs(v - 0.82) / 0.35));
+      pts =
+        Math.round(100 * Math.max(0, 1 - Math.abs(v - c) / 0.35)) +
+        (Math.abs(v - c) < 0.03 ? 20 : 0);
       msg.textContent =
-        pts > 80 ? `Dicke Wolke! ${pts} Punkte.` : `Nur ein Wölkchen. ${pts} Punkte.`;
+        pts > 100
+          ? `PERFEKTER RING! ${pts} Punkte.`
+          : pts > 80
+            ? `Dicke Wolke! ${pts} Punkte.`
+            : `Nur ein Wölkchen. ${pts} Punkte.`;
       tone(220 + pts * 3, 0.2, 'sine', 0.04);
     }
     sum += pts;
     info.textContent = `Deine Wolke: ${sum} · Don Gebo: ${goal} · Zug ${tries} von 3`;
+    if (tries < 3) moveSweet();
     if (tries >= 3) {
       done = true;
       if (sum > goal) {
@@ -528,6 +563,7 @@ function smoke(onWin) {
         done = false;
         tries = 0;
         sum = 0;
+        moveSweet();
       }
     }
   };
@@ -535,13 +571,7 @@ function smoke(onWin) {
   btn.addEventListener('pointerup', release);
   btn.addEventListener('pointerleave', release);
   btn.addEventListener('pointercancel', release);
-  frame(
-    'Wettrauchen',
-    el('div', { class: 'powerbar' }, el('div', { class: 'sweet smoke' }), fill),
-    msg,
-    info,
-    btn,
-  );
+  frame('Wettrauchen', el('div', { class: 'powerbar' }, sweet, fill), msg, info, btn);
   box.firstChild.classList.add('disc');
   show();
   const up = (e) => {
@@ -566,10 +596,16 @@ function punch(onWin) {
   const msg = el(
     'p',
     { class: 'minimsg' },
-    `Bodys Rekord: ${RECORD} kg aus drei Schlägen. Hau im goldenen Moment drauf!`,
+    `Bodys Rekord: ${RECORD} kg aus drei Schlägen. Hau im goldenen Bereich drauf – er wandert, die Mitte gibt Bonus!`,
   );
   const info = el('p', { class: 'minisparks' }, '');
   const btn = el('button', { class: 'minimain' }, 'Los!');
+  const sweet = el('div', { class: 'sweet mid' });
+  let sc = SWEET;
+  const moveSweet = () => {
+    sc = tries === 0 ? SWEET : 0.2 + Math.random() * 0.6;
+    sweet.style.setProperty('left', ((sc - 0.08) * 100).toFixed(1) + '%');
+  };
   let pos = 0,
     dir = 1,
     raf = 0,
@@ -600,15 +636,22 @@ function punch(onWin) {
     run = false;
     cancelAnimationFrame(raf);
     tries++;
-    const kg = Math.round(120 + 180 * Math.max(0, 1 - Math.abs(pos - SWEET) / 0.5));
+    const kg =
+      Math.round(120 + 180 * Math.max(0, 1 - Math.abs(pos - sc) / 0.5)) +
+      (Math.abs(pos - sc) < 0.04 ? 60 : 0);
     sum += kg;
     game.shake = 0.3;
     tone(90, 0.25, 'square', 0.06, -40);
     info.textContent = `Schlag ${tries}: ${kg} kg · gesamt ${sum} kg`;
     if (tries < 3) {
       msg.textContent =
-        kg > 260 ? 'BOOM! Der Sack schwingt bis zur Decke.' : 'Der Sack wackelt. Ein bisschen.';
+        kg > 330
+          ? 'TREFFER IN DIE MITTE! +60 kg Bonus.'
+          : kg > 260
+            ? 'BOOM! Der Sack schwingt bis zur Decke.'
+            : 'Der Sack wackelt. Ein bisschen.';
       btn.textContent = 'Nächster Schlag';
+      moveSweet();
       return;
     }
     if (sum > RECORD) {
@@ -619,15 +662,10 @@ function punch(onWin) {
       msg.textContent = `${sum} kg. Body: „Süß. Wie ein Minibagger.“`;
       btn.textContent = 'Nochmal';
     }
+    moveSweet();
   };
   btn.addEventListener('click', main);
-  frame(
-    'Boxsack',
-    el('div', { class: 'powerbar' }, el('div', { class: 'sweet mid' }), needle),
-    msg,
-    info,
-    btn,
-  );
+  frame('Boxsack', el('div', { class: 'powerbar' }, sweet, needle), msg, info, btn);
   box.firstChild.classList.add('disc');
   show();
   keys(main);
