@@ -1,9 +1,9 @@
 /**
- * Kurze Intro-Animation beim Öffnen der App (gut drei Sekunden, Antippen überspringt):
+ * Kurze Intro-Animation beim Öffnen der App (gut drei Sekunden, Antippen springt ans Ende):
  * Ein Funke steigt aus der Dunkelheit und wird zur Flamme, acht Flammen in den Farben
  * der Epochen entzünden sich im Kreis, dann leuchtet der Name auf und alles blendet in
- * den Titel über. Eigenes Canvas über dem Titelbildschirm, keine Abhängigkeit vom Spiel.
- * Bei „Bewegung reduzieren“ und in automatisierten Tests entfällt sie.
+ * den Titel über – erst nach Antippen (#70). Eigenes Canvas über dem Titelbildschirm, keine
+ * Abhängigkeit vom Spiel. In automatisierten Tests entfällt sie.
  */
 
 /** Farben der acht Flammen: Mittelalter, Steinzeit, Antike, Seefahrt, Industrie, Elektrizität, Moderne, Zukunft. */
@@ -17,7 +17,8 @@ const FLAMES = [
   '#ff4ab0',
   '#bfe8ff',
 ];
-const DUR = 3.6;
+const DUR = 3.6,
+  HOLD = DUR - 0.5;
 
 const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 const span = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -59,20 +60,36 @@ export function playIntro(done = () => {}, force = false) {
   cv.id = 'intro';
   cv.setAttribute('aria-label', 'Lumera – Die acht Flammen');
   document.body.append(cv);
+  // Drehhinweis erst nach dem Intro (#60)
+  document.body.classList.add('introrun');
   const g = cv.getContext('2d');
+  // Zeitleiste hält am Ende der Animation an, bis angetippt wird (#70);
+  // Tippen vorher springt nur ans Ende, Tippen danach blendet zum Hauptmenü über.
   let t0 = null,
-    skip = -1,
+    raw = 0,
+    jump = 0,
+    go = null,
     over = false;
   const end = () => {
     if (over) return;
     over = true;
     cv.remove();
+    document.body.classList.remove('introrun');
+    removeEventListener('keydown', onKey, true);
     done();
   };
-  // Antippen: schnell ausblenden statt hart abschneiden
-  cv.addEventListener('pointerdown', () => {
-    if (skip < 0) skip = 0;
-  });
+  const tap = () => {
+    if (raw + jump < HOLD - 0.05) jump = HOLD - raw;
+    else if (go === null) go = raw;
+  };
+  const onKey = (e) => {
+    if (e.code !== 'Enter' && e.code !== 'Space') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    tap();
+  };
+  cv.addEventListener('pointerdown', tap);
+  addEventListener('keydown', onKey, true);
   const sparks = Array.from({ length: 40 }, (_, i) => ({
     a: (i / 40) * Math.PI * 2,
     r: Math.random(),
@@ -81,17 +98,14 @@ export function playIntro(done = () => {}, force = false) {
   const frame = (ms) => {
     if (over) return;
     if (t0 === null) t0 = ms;
-    let t = (ms - t0) / 1000;
+    raw = (ms - t0) / 1000;
+    const t = go === null ? Math.min(HOLD, raw + jump) : HOLD + (raw - go);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = innerWidth,
       H = innerHeight;
     if (cv.width !== Math.round(W * dpr)) {
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
-    }
-    if (skip >= 0) {
-      skip += 1 / 60;
-      t = Math.max(t, DUR - 0.45 + skip);
     }
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const u = Math.min(W, H) / 390;
@@ -107,9 +121,9 @@ export function playIntro(done = () => {}, force = false) {
     const rise = ease(span(t, 0, 0.9));
     const fy = cy + (1 - rise) * H * 0.45;
     const grow = ease(span(t, 0.7, 1.5));
-    const pulse = 1 + Math.sin(t * 2.2) * 0.04;
+    const pulse = 1 + Math.sin(raw * 2.2) * 0.04;
     const mainS = (5 + grow * 25) * u * pulse;
-    flame(g, cx, fy + mainS * 0.6, mainS, '#ffb84a', t, 0);
+    flame(g, cx, fy + mainS * 0.6, mainS, '#ffb84a', raw, 0);
     // 2) Acht Flammen entzünden sich im Kreis (1.3 – 2.3 s)
     const R = 112 * u;
     FLAMES.forEach((col, i) => {
@@ -118,7 +132,7 @@ export function playIntro(done = () => {}, force = false) {
       const a = -Math.PI / 2 + (i / 8) * Math.PI * 2;
       const x = cx + Math.cos(a) * R,
         y = cy + Math.sin(a) * R * 0.62 + 14 * u;
-      flame(g, x, y, 10 * u * on, col, t, i + 1);
+      flame(g, x, y, 10 * u * on, col, raw, i + 1);
     });
     // Funkenregen beim Zünden
     const burst = span(t, 1.3, 2.6);
@@ -141,11 +155,20 @@ export function playIntro(done = () => {}, force = false) {
       g.shadowBlur = 24 * u;
       g.fillStyle = '#ffe9a8';
       g.font = `700 ${Math.round(54 * u)}px "Pixelify Sans", sans-serif`;
-      g.fillText('LUMERA', cx, H * 0.84 - (1 - name) * 12 * u);
+      g.fillText('LUMERA', cx, H * 0.78 - (1 - name) * 12 * u);
       g.shadowBlur = 0;
       g.fillStyle = '#bfe6ff';
       g.font = `700 ${Math.round(17 * u)}px "Pixelify Sans", sans-serif`;
-      g.fillText('Die acht Flammen', cx, H * 0.84 + 34 * u);
+      g.fillText('Die acht Flammen', cx, H * 0.78 + 32 * u);
+      g.globalAlpha = 1;
+    }
+    // Aufforderung, sobald die Animation steht
+    if (go === null && t >= HOLD) {
+      g.globalAlpha = 0.55 + Math.sin(raw * 4) * 0.35;
+      g.fillStyle = '#f4ead2';
+      g.font = `600 ${Math.round(14 * u)}px "Pixelify Sans", sans-serif`;
+      g.textAlign = 'center';
+      g.fillText('Antippen zum Starten', cx, Math.min(H - 12 * u, H * 0.78 + 60 * u));
       g.globalAlpha = 1;
     }
     if (t >= DUR) return end();

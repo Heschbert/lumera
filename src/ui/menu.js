@@ -1253,6 +1253,13 @@ function versionLine() {
 export function applySettings() {
   setVolumes(settings.music, settings.sfx);
   document.body.dataset.btn = settings.btn;
+  // Testmodus: Spielversion klein am unteren Rand (#59)
+  let v = document.getElementById('dbgVer');
+  if (!v) {
+    v = el('div', { id: 'dbgVer' }, `v${APP_VERSION}`);
+    document.body.append(v);
+  }
+  v.classList.toggle('hide', !(DEBUG || settings.dev));
 }
 
 function show(tab, part) {

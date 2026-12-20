@@ -91,6 +91,28 @@ Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
 | #58 | Minispiele: Rundenende nicht erkennbar | Stempel „Vorbei!“ und kurze Sperre des Nochmal-Knopfs (`ui/minigames.js`) |
 | #58 | Minispiele spannender (Entscheidung: Wischgesten im Spielbild) | v1.46.0 Feuer bohren, v1.47.0 alle übrigen Geschicklichkeitsspiele als Wischszene (`ui/games/`) |
 
+## Block I – Meldungen vom 21.12.2026
+**I1 Start und Hochformat – ERLEDIGT in v1.48.0**
+| Issue | Was | Ansatz |
+|---|---|---|
+| #70 | Start-Animation muss bestätigt werden | am Ende „Antippen zum Starten“, erst dann Titel (`ui/intro.js`) |
+| #60 | Hochformat-Hinweis stört die Start-Animation | Hinweis erst nach dem Intro |
+| #63 | Hochformat-Hinweis neutral formulieren | „Gerät drehen“ statt Handy-Text |
+| #64 | Testmodus: im Hochformat Fehlermeldefenster statt Hinweis | im Debug Hochformat → Meldeformular |
+| #59 | Testmodus: Version sichtbar | kleine Versionsmarke im Debug |
+
+**I2 Menüs**
+| #71 | Hauptmenü und Spielstände neu ordnen, nichts am Rand | Titelbildschirm (`ui/screens.js`) |
+| #62 | Talente: Klick verschiebt, Scrollen nötig | Talentseite ohne Springen, Erklärung neben dem Baum |
+| #66 | Tagebuch kompakter | Liste mit Kapiteln, Einträge aufklappbar |
+| #61 | Abschlussmeldung nach Art unterscheiden, Nebenaufgabe dezent | `questfx.js`: Stufen Neben / Haupt / Kapitel / Spiel |
+
+**I3 Spielwelt**
+| #67 | Zielpfeil zuckt und verschwindet abrupt | sanft ausblenden, Übergang zum Stern (`hud.js`) |
+| #69 | Zeitstrudel: versehentlich in falsche Zeit | Auswahl kurz gesperrt, keine Auswahl durch Weiterlaufen |
+| #65 | Gegner greifen im Gespräch an, stecken im Busch, sterben am Zaun | Gegner im Dialog pausieren, Kollision prüfen |
+| #68 | Hund zu groß, abgehackt, zu nah, zu aggressiv | kleiner, weicher, mehr Abstand, seltener kämpfen; Tamagotchi = Entscheidung |
+
 ## Nächste Sitzung
 Alle Blöcke A–H sind erledigt (#58 komplett mit v1.47.0). Neuer Chat: neue Issues holen
 (`[Bug]` zuerst, dann `[Änderung]` nach Stufe), als Block H hier eintragen und abarbeiten.

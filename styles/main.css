@@ -411,3 +411,7 @@ body.reporting #rot{display:none!important}
 /* Wischszenen der Minispiele (#58, ui/games/scene.js) */
 #drill{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;touch-action:none;image-rendering:pixelated}
 #drillQuit{position:fixed;z-index:31;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));font:700 14px "Pixelify Sans",sans-serif;color:#d8ccb0;background:rgba(20,14,30,.8);border:2px solid #7a6a4a;border-radius:10px;padding:8px 14px;min-height:40px}
+body.reporting #dlg{display:none!important}
+#dbgVer{position:fixed;z-index:25;left:50%;transform:translateX(-50%);bottom:calc(2px + env(safe-area-inset-bottom));font:600 10px "Pixelify Sans",sans-serif;color:rgba(255,233,168,.55);pointer-events:none}
+#dbgVer.hide{display:none}
+body.introrun #rot{display:none!important}

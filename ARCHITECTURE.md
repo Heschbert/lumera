@@ -426,3 +426,12 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Funde (#56, `giveItem`): erster Fund mit Dialog und Erklärung, danach nur `showBanner(text, true)`
   (kleines Band oben mit dunklem Grund) und `done()` sofort.
 - Bossvorstellung und Start-Intro laufen auch bei „Bewegung reduzieren“ (#53); nur Tests überspringen das Intro.
+
+## Start und Testmodus (v1.48.0)
+- Start-Animation (#70, `ui/intro.js`): Zeitleiste hält bei `HOLD` (Ende der Animation) an, die Flammen
+  flackern weiter, „Antippen zum Starten“ blinkt. Tippen vorher springt ans Ende, Tippen danach (oder
+  Enter/Leertaste) blendet zum Titel über. Während des Intros trägt `body` die Klasse `introrun`, der
+  Drehhinweis `#rot` ist dann aus (#60); sein Text ist geräteneutral (#63).
+- Testmodus (`?debug` oder Einstellung „Test“): Versionsmarke `#dbgVer` unten (#59, `applySettings`);
+  im Hochformat öffnet „Fehler melden“ auch im Gespräch oder Menü, einmal je Drehung (#64, `update.js`);
+  `body.reporting` blendet Dialog und Drehhinweis aus.

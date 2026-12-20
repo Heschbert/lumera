@@ -178,13 +178,19 @@ export function update(dt) {
   }
   game.tm += dt;
   game.S.time += dt;
-  // Entwicklermodus: beim Drehen ins Hochformat öffnet sich „Fehler melden“ (#25)
+  // Entwicklermodus: im Hochformat öffnet sich „Fehler melden“ (#25), auch mitten im
+  // Gespräch oder im Menü (#64) – einmal je Drehung, erst wieder nach dem Querformat
   const portrait = window.matchMedia('(orientation: portrait)').matches;
-  if (portrait && !wasPortrait && game.state === 'play' && !dlg && (settings.dev || DEBUG)) {
+  if (!portrait) wasPortrait = false;
+  else if (
+    !wasPortrait &&
+    (game.state === 'play' || game.state === 'map') &&
+    (settings.dev || DEBUG)
+  ) {
+    wasPortrait = true;
     game.state = 'map';
     openMenu('report');
   }
-  wasPortrait = portrait;
   if (inp.mp) {
     inp.mp = 0;
     if (game.state === 'play' && !dlg) {
