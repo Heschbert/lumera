@@ -208,56 +208,6 @@ textarea.devsave.report { font: 16px/1.35 sans-serif; }
 #mini .reel{width:62px;height:62px;display:flex;align-items:center;justify-content:center;font-size:38px;background:#fff6d8;color:#c03040;border-radius:10px;border:3px solid #ffd24a}
 #mini .card{width:64px;height:88px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#fff;color:#1a1a1a;border-radius:8px;border:2px solid #ffd24a}
 #mini .card.red{color:#c03040}
-#mini .target{position:relative;width:70px;height:70px;border-radius:50%;border:4px solid #4ae0ff;margin:16px}
-#mini .target.hit{border-color:#4ae0a0;box-shadow:0 0 16px #4ae0a0}
-#mini .target.miss{border-color:#ff5a5a}
-#mini .ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid #ff4ad0}
-#mini .minibox.disc{border-color:#e0b050;box-shadow:0 0 24px rgba(224,176,80,.4);background:#1a2238}
-#mini .powerbar{position:relative;width:min(300px,70vw);height:22px;border:2px solid #e0b050;border-radius:6px;margin:14px auto;background:linear-gradient(90deg,#3a4a6a,#5a6a8a)}
-#mini .sweet{position:absolute;left:77.4%;width:15.2%;top:0;bottom:0;background:linear-gradient(90deg,rgba(224,176,80,.3),#ffd060,rgba(224,176,80,.3))}
-#mini .needle{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;background:#fff;border-radius:2px;box-shadow:0 0 6px #fff}
-#mini .minibox.stars{border-color:#7ab8ff;box-shadow:0 0 24px rgba(122,184,255,.4);background:#0e1630}
-#mini .rose{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px);gap:6px;margin:8px auto;place-items:center}
-#mini .cpad{width:58px;height:58px;font-size:20px;border-radius:50%;border-color:#7ab8ff;background:#1a2a50;padding:0}
-#mini .cpad.on{background:#ffe070;color:#1a1a1a;border-color:#fff;box-shadow:0 0 16px #ffe070}
-#mini .cN{grid-column:2;grid-row:1}
-#mini .cW{grid-column:1;grid-row:2}
-#mini .cO{grid-column:3;grid-row:2}
-#mini .cS{grid-column:2;grid-row:3}
-#mini .cstar{grid-column:2;grid-row:2;font-size:30px;color:#ffe070;text-shadow:0 0 10px #ffe070}
-#mini .minibox.valve{border-color:#c8963a;box-shadow:0 0 24px rgba(200,150,58,.4);background:#241c16}
-#mini .gauge{background:linear-gradient(90deg,#3a3430,#5a504a);border-color:#c8963a}
-#mini .gauge .zone{position:absolute;left:45%;width:25%;top:0;bottom:0;background:linear-gradient(90deg,rgba(90,200,90,.35),#5ac85a,rgba(90,200,90,.35))}
-#mini .gauge .danger{position:absolute;left:95%;right:0;top:0;bottom:0;background:#d83a2a}
-#mini .needle.hot{background:#ff8a5a;box-shadow:0 0 8px #ff5a2a}
-#mini .vbar{width:min(300px,70vw);height:8px;margin:4px auto 10px;border:1px solid #c8963a;border-radius:4px;background:#1a1410;overflow:hidden}
-#mini .vfill{height:100%;width:0;background:linear-gradient(90deg,#c8963a,#ffd060)}
-#mini .minibox.switch{border-color:#e0b050;box-shadow:0 0 24px rgba(224,176,80,.4);background:#2a1a22}
-#mini .board{display:grid;grid-template-columns:repeat(3,56px);gap:10px;justify-content:center;margin:14px auto;padding:12px;background:#4a2e1e;border:2px solid #8a5a32;border-radius:8px;width:max-content}
-#mini .jack{width:56px;height:56px;border-radius:50%;border:3px solid #c8963a;background:radial-gradient(circle,#0a0808 30%,#3a2a1e 34%);color:#e8dcc0;font:inherit;font-size:12px;padding:0;cursor:pointer;display:flex;align-items:flex-end;justify-content:center}
-#mini .jack.on{border-color:#fff070;box-shadow:0 0 14px #ffd040;background:radial-gradient(circle,#0a0808 30%,#ffd040 34%,#c88a10 70%);color:#2a1a10}
-#mini .minibox.code{border-color:#40e0ff;box-shadow:0 0 24px rgba(64,224,255,.35);background:#0e1420}
-#mini .cslots{display:flex;gap:10px;justify-content:center;margin:8px auto 6px}
-#mini .cslot{width:36px;height:40px;border:2px solid #40e0ff;border-radius:6px;background:#06101a;color:#40e0ff;font-size:26px;display:flex;align-items:center;justify-content:center}
-#mini .ckey{width:38px;height:34px;margin:2px;border:2px solid #4a6a8a;border-radius:6px;background:#1a2638;color:#e8f4ff;font:inherit;font-size:16px;cursor:pointer}
-#mini .ckey.cdel{border-color:#8a4a6a}
-#mini .chist{min-height:18px;max-height:84px;overflow-y:auto;margin:6px auto;width:min(220px,70vw);font-size:13px}
-#mini .crow{display:flex;gap:10px;justify-content:center;color:#c8d8e8}
-#mini .chit{color:#5ae05a;min-width:30px}
-#mini .cnear{color:#f0d040;min-width:30px}
-#mini .ckeys{display:flex;flex-wrap:wrap;justify-content:center;width:min(310px,90vw);margin:0 auto}
-#mini .minibox.lander{border-color:#40e0ff;box-shadow:0 0 24px rgba(64,224,255,.4);background:#0c1020}
-#mini .lsky{position:relative;width:min(240px,60vw);height:130px;margin:0 auto 4px;border:1px solid #40e0ff;border-radius:6px;overflow:hidden;background:radial-gradient(circle at 20% 30%,#fff 0 1px,transparent 2px),radial-gradient(circle at 70% 20%,#fff 0 1px,transparent 2px),radial-gradient(circle at 45% 60%,#cfe 0 1px,transparent 2px),linear-gradient(#050814,#141a30)}
-#mini .lpad{position:absolute;left:0;right:0;bottom:0;height:14px;background:linear-gradient(#a0a0a8,#6a6a74)}
-#mini .lpad::after{content:"";position:absolute;left:40%;width:20%;top:0;height:3px;background:#ffd040}
-#mini .lship{position:absolute;left:calc(50% - 11px);top:0;width:22px;height:18px;border-radius:10px 10px 3px 3px;background:linear-gradient(#e8ecf4,#9aa4b8);border-bottom:3px solid #40e0ff}
-#mini .lship.crash{background:linear-gradient(#ff8a5a,#5a2a1a);border-bottom-color:#d83a2a}
-#mini .lflame{position:absolute;left:6px;top:20px;width:10px;height:0;border-radius:0 0 50% 50%;background:linear-gradient(#fff,#40e0ff,transparent)}
-#mini .lship.burn .lflame{height:14px}
-#mini .lfuel{border-color:#40e0ff}
-#mini .lfuel .vfill{background:linear-gradient(90deg,#1a80a0,#40e0ff)}
-#mini .lfast{color:#ff8a6a}
-#mini .lthrust{touch-action:none;user-select:none;-webkit-user-select:none}
 #bH{width:44px;height:44px;right:calc(22px + env(safe-area-inset-right));bottom:calc(186px + env(safe-area-inset-bottom));background:rgba(30,35,55,.8);border-color:rgba(255,160,170,.7)}
 #bH i{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-6px 0 0 -9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff9aa6,#d8283a 60%,#8a0c18);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25);pointer-events:none}
 #bH i::before{content:"";position:absolute;left:5px;top:-7px;width:8px;height:8px;border-radius:2px;background:#e8dcc8;box-shadow:inset 0 2px 0 #8a5a3a}
@@ -424,9 +374,6 @@ body.reporting #rot{display:none!important}
 #menu .rhead{display:flex;align-items:center;gap:10px}
 #menu .rhead h3{margin:0}
 #intro{position:fixed;inset:0;z-index:30;width:100%;height:100%;touch-action:none}
-#mini .sweet.smoke{left:70%;width:24%;background:linear-gradient(90deg,rgba(90,200,110,.3),#6ae07a,rgba(90,200,110,.3))}
-#mini .sweet.mid{left:42%;width:16%;transition:left .2s}
-#mini .sweet.smoke{transition:left .2s}
 /* Unterreiter (#27): jeder Reiter passt auf eine Bildschirmseite */
 #menu .subs{margin:0 0 8px;position:sticky;top:-12px;z-index:2;background:#1a1f34;padding:2px 0}
 #menu .subs button{flex:1;padding:6px 4px;min-height:32px}
@@ -461,10 +408,6 @@ body.reporting #rot{display:none!important}
 #menu .chaps .chap ol{display:flex;flex-wrap:wrap;gap:0 16px;list-style-position:inside;margin-left:0}
 #menu .crow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #menu .crow .iact{margin:0}
-/* Rundenende in Minispielen (#58) */
-#mini .minibox{position:relative}
-#mini .ministamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);font:700 44px "Pixelify Sans",sans-serif;color:#ffd77a;background:rgba(26,18,48,.92);border:3px solid #ffd77a;border-radius:12px;padding:6px 22px;pointer-events:none;white-space:nowrap;animation:stamp .25s ease-out}
-@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-6deg) scale(1.6);opacity:0}to{transform:translate(-50%,-50%) rotate(-6deg) scale(1);opacity:1}}
-/* Feuer bohren im Spielbild (#58) */
+/* Wischszenen der Minispiele (#58, ui/games/scene.js) */
 #drill{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;touch-action:none;image-rendering:pixelated}
 #drillQuit{position:fixed;z-index:31;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));font:700 14px "Pixelify Sans",sans-serif;color:#d8ccb0;background:rgba(20,14,30,.8);border:2px solid #7a6a4a;border-radius:10px;padding:8px 14px;min-height:40px}

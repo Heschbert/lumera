@@ -338,8 +338,16 @@ veränderliche Daten gehören in `game` oder `view`.
   `game/seafaring.js` (Seefahrt), `game/industry.js` (Industrie), `game/twenties.js` (Elektrizität), `game/modern.js` (Moderne), `game/future.js` (Zukunft). Quests mit
   `ep`-Feld in `game/quests.js`; `prev` nennt die Epoche, in der der Pfeil schon zur nächsten
   zeigt, sobald deren Aufgabe erledigt ist. Minispiele `fire`, `disc`, `stars`, `valve`, `switch`, `code` und `lander` (Mondlandung, Schub halten) in `ui/minigames.js`.
-  `fire` ist kein Fenster mehr, sondern `ui/firedrill.js` (#58): Pixelszene auf Raster 160×90 über dem abgedunkelten Spiel, Wischen (Pointer) oder Pfeiltasten reiben, Hitze kühlt ab, kein Verlieren; `#drillQuit` bricht ab.
-  Rundenende: `rest(btn, …)` sperrt den Hauptknopf kurz und zeigt einen Stempel („Vorbei!“), damit Dauertippen keinen neuen Versuch startet.
+  Seit v1.47.0 sind alle Geschicklichkeitsspiele Wischszenen in `ui/games/` (#58); `openMinigame` verteilt nur noch.
+  Automat und Höher/Tiefer (BEIZ) bleiben Fenster mit Knöpfen.
+  - Gerüst `ui/games/scene.js` (`openScene`): Leinwand `#drill` über dem abgedunkelten Spiel, Raster 160×90,
+    ganzzahlig vergrößert; `px`, `text`, `glow`, `sprite`, Gesten (`down/move/up/tap/swipe`, `sc.held`),
+    Tasten (`key(e, down)`), `#drillQuit`. Rundenende: `sc.win(text)` (Stempel, Melodie, schließen, `onWin`)
+    und `sc.lose(text, again)` (Stempel, Eingabe gesperrt, dann nächster Versuch) – Dauertippen startet nie neu.
+  - Spiele: `fire` reiben, `disc` Kreise ziehen und loslassen, `stars` Kurs nachwischen, `valve` Hebel runterwischen,
+    `switch` Stöpsel in die Buchse ziehen, `code` Rädchen wischen, `lander` Finger halten = Schub,
+    `smoke` halten und im grünen Band loslassen, `punch` im goldenen Moment schnell zum Sack wischen,
+    `dance` im Takt in Pfeilrichtung wischen. Regeln und Belohnungen wie zuvor.
 - Benutzbare Bauwerke: `w.acts` ordnet Kacheln (`'x,y'`) einer Handlung zu, die
   `useProp()` in `game/house.js` ausführt (Urfeuer `fire`, Druckventil der Lok `valve`, Zugangsterminal `code`).
 - Kacheln mit Epochen-Variante zeichnet `drawObj(w, …)` je nach `w.id` (z. B. `PALI`:

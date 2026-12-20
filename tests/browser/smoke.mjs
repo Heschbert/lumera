@@ -689,6 +689,43 @@ try {
     expect(!(await page.isVisible('#drill')), 'Szene bleibt offen');
   });
 
+  await step('Alle Minispiele als Wischszene: öffnen, laufen, Aufhören (#58)', async () => {
+    for (const k of [
+      'disc',
+      'stars',
+      'valve',
+      'switch',
+      'code',
+      'lander',
+      'smoke',
+      'punch',
+      'dance',
+    ]) {
+      await page.evaluate(async (k) => {
+        (await import('/src/ui/minigames.js')).openMinigame(k, () => {});
+      }, k);
+      await page.waitForSelector('#drill', { timeout: 2000 });
+      await page.mouse.click(420, 200);
+      await page.waitForTimeout(900);
+      await page.click('#drillQuit');
+      expect(!(await page.isVisible('#drill')), k + ' bleibt offen');
+      expect(
+        await page.evaluate(() => window.__dbg.game.state !== 'mini'),
+        k + ': Spiel bleibt angehalten',
+      );
+    }
+    // Diskus per Tastatur: Schwung bis in den goldenen Bereich, loslassen
+    await page.evaluate(async () => {
+      window.__disc = 0;
+      (await import('/src/ui/minigames.js')).openMinigame('disc', () => (window.__disc = 1));
+    });
+    await page.keyboard.down('Space');
+    await page.waitForTimeout(1700);
+    await page.keyboard.up('Space');
+    await page.waitForTimeout(3600);
+    expect(await page.evaluate(() => window.__disc === 1), 'Diskus-Rekord nicht erreicht');
+  });
+
   await step('Kapitel 2: Arena, Orakel, Archiv und die Wahrheit über Pythera', async () => {
     const drain = async (n = 40) => {
       for (let i = 0; i < n; i++) {
