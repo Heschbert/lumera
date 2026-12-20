@@ -13,6 +13,7 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 - Keine Modellnamen in Commits oder Code.
 
 ## Sparsam arbeiten
+- Zuerst `docs/PLAN.md` lesen: dort steht der nächste Block mit Issues und Ansatz.
 - Erst `ARCHITECTURE.md` per `grep` nach dem passenden Abschnitt durchsuchen, nicht ganz lesen.
 - Story: nur das betroffene Kapitel lesen, `docs/bibel/kapitel-N.md` (Index: `docs/bibel/README.md`).
 - Gezielt lesen (`grep -n`, kleine `sed -n`-Bereiche), keine großen Ausgaben, keine ganzen Karten.
