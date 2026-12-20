@@ -468,3 +468,15 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Rußheim (#72): Gaslaterne von (36,29) nach (37,30), sonst Sackgasse zwischen Lok, Schild und Marktstand.
 - Nachtrag v1.51.1 (#79): Intro-Leinwand und Drehhinweis volle Bildschirmhöhe (`100lvh`, Maße aus `clientWidth/Height`),
   große Flamme mittig im Kreis (Fußpunkt `cy + s`), keine Glutspur und keine Goldlinie mehr; Kreis `R = min(0,22·H, 0,3·W)`.
+
+## Endgegner und Doggo-Pflege (v1.52.0)
+- Bossraum (#80, `updRoom`): beim Betreten setzt das Spiel Lio 2,2 Kacheln in den Raum; das Tor schließt so
+  direkt nach der Vorstellung, an der Schwelle stehen bleiben geht nicht mehr.
+- Boss-Kern (#73, `entities/bosscore.js`): `bossBuff` in `mkEnemy` (Zeichnung ×1,5, Trefferzone ×1,4,
+  Leben ×1,55/×1,8/×2,05 nach `BOSS_TIER`). Zweite Phase hängt an `e.p2` (combat.js): `bossTime` lässt die KI
+  30 % schneller laufen, `bossTick` erhöht den Schaden und löst die Schockwelle aus (Ring 0,9 s Vorwarnung,
+  dann Treffer im Umkreis außer bei Rolle). `drawBossFx` zeichnet die Vorwarnung.
+- Doggo-Pflege (#68, `game/companions.js`): `food`/`mood` je Begleiter, `S.comp.treats`; `careTick` (sinkt
+  unterwegs in 30/25 min, steigt im Dorf), `feedComp`, `treatDrop` (12 % je Sieg), `careState` happy/ok/sad.
+  happy: Biss ×1,25; sad: 70 % Tempo, bleibt zurück, keine Spürnase, meldet „Hunger …“. Streicheln +15 Laune,
+  Kraulen im Menü +10. Menü: Balken und „Füttern (n)“. Ältere Stände starten mit 80/80 und 3 Leckerli.

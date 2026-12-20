@@ -152,3 +152,42 @@ test('Spielstand: Begleiter werden geprüft', () => {
   assert.equal(out.comp.act, '');
   assert.equal(out.comp.heart, 'doggo');
 });
+
+test('Doggo-Pflege: unterwegs sinkt es, im Dorf erholt er sich, Füttern hilft (#68)', async () => {
+  const { careState, careTick, feedComp } = await import('../../src/game/companions.js');
+  const S = fresh();
+  joinCompanion('doggo');
+  const c = S.comp.have.doggo;
+  assert.equal(careState('doggo', S), 'happy', 'startet satt und froh');
+  careTick(60 * 30, S);
+  assert.equal(c.food, 0, 'nach 30 Minuten mit Lio hungrig');
+  assert.equal(careState('doggo', S), 'sad');
+  const n = S.comp.treats;
+  assert.equal(feedComp('doggo', S), '');
+  assert.equal(S.comp.treats, n - 1);
+  assert.equal(c.food, 40);
+  setActive('', S);
+  careTick(60 * 5, S);
+  assert.ok(c.food >= 99 && c.mood >= 99, 'im Dorf wieder voll');
+  S.comp.treats = 0;
+  c.food = 10;
+  assert.match(feedComp('doggo', S), /Keine Leckerli/);
+});
+
+test('Doggo-Pflege: alte Spielstände bekommen volle Werte, Unsinn wird begrenzt (#68)', () => {
+  const S = fresh();
+  joinCompanion('doggo');
+  const old = JSON.parse(JSON.stringify(S));
+  delete old.comp.have.doggo.food;
+  delete old.comp.have.doggo.mood;
+  delete old.comp.treats;
+  const a = sanitizeSave(old);
+  assert.equal(a.comp.have.doggo.food, 80);
+  assert.equal(a.comp.have.doggo.mood, 80);
+  assert.equal(a.comp.treats, 3);
+  old.comp.have.doggo.food = 9999;
+  old.comp.treats = -5;
+  const b = sanitizeSave(old);
+  assert.equal(b.comp.have.doggo.food, 100);
+  assert.equal(b.comp.treats, 0);
+});

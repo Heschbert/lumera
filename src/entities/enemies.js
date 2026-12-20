@@ -1,4 +1,5 @@
 /** Gegner: Werte (ED), Erzeugung und Verhalten (KI) inklusive Bosse. */
+import { bossBuff, bossTick, bossTime } from './bosscore.js';
 import { sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { diff } from '../core/settings.js';
@@ -110,7 +111,7 @@ export function mkEnemy(t, x, y) {
   // Gegner wachsen mit der Stufe des Gebiets (siehe game/progress.js)
   const lv = areaLevel();
   const hp = base * enemyHpMul(lv);
-  return {
+  const o = {
     t,
     ai: d.ai || t,
     scale: d.scale,
@@ -145,6 +146,9 @@ export function mkEnemy(t, x, y) {
     sx: x,
     sy: y,
   };
+  // Endgegner: größer, zäher, mit zweiter Phase (#73)
+  if (d.boss) bossBuff(o, BOSS_TIER[t] || 1);
+  return o;
 }
 
 /** Das Heimatdorf ist sicher: Gegner auf der Oberwelt betreten es nicht. */
@@ -157,7 +161,8 @@ export const inVillage = (x, y) => inSafe(game.world && game.world.safe, x, y);
 export function updEnemy(e, dt) {
   const ox = e.x,
     oy = e.y;
-  updEnemyInner(e, dt);
+  updEnemyInner(e, dt * bossTime(e));
+  bossTick(e, dt);
   if (!game.world.safe || e.boss || !inVillage(e.x, e.y)) return;
   if (!inVillage(ox, oy)) {
     // an der Dorfgrenze umkehren

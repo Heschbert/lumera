@@ -60,7 +60,7 @@ export const BOND_MAX = 5;
 /** Ab dieser Bindungsstufe ist die Spezialfähigkeit frei. */
 export const SPECIAL_AT = 3;
 
-export const newComp = () => ({ have: {}, act: '', heart: '' });
+export const newComp = () => ({ have: {}, act: '', heart: '', treats: 3 });
 
 /** Bindungsstufe 0 … 5 aus Bindungspunkten. */
 export function bondLevel(p) {
@@ -112,7 +112,14 @@ export function joinCompanion(id, S = game.S) {
     return true;
   }
   if (!COMPANIONS[id] || S.comp.have[id]) return false;
-  S.comp.have[id] = { bond: 0, eq: { body: null, trinket: null }, talk: 0, pet: 0 };
+  S.comp.have[id] = {
+    bond: 0,
+    eq: { body: null, trinket: null },
+    talk: 0,
+    pet: 0,
+    food: 80,
+    mood: 80,
+  };
   if (!S.comp.act) S.comp.act = id;
   spawnCompanion();
   return true;
@@ -251,6 +258,7 @@ export function petDoggo(S = game.S) {
   const c = S.comp.have.doggo;
   if (!c) return { up: false };
   let up = false;
+  c.mood = Math.min(100, (c.mood ?? 80) + 15);
   if (S.time - (c.pet || 0) >= 30 || !c.pet) {
     c.pet = Math.max(1, S.time);
     up = addBond('doggo', 2, S);
@@ -263,6 +271,7 @@ export function talkLine(id, S = game.S) {
   const c = S.comp.have[id];
   const lines = TALK[id];
   const line = lines[Math.min(lines.length - 1, bondLevel(c.bond))];
+  c.mood = Math.min(100, (c.mood ?? 80) + 10);
   let up = false;
   if (S.time - (c.talk || 0) >= 120 || !c.talk) {
     c.talk = Math.max(1, S.time);
@@ -286,15 +295,76 @@ export function sanitizeComp(x, sanitizeItem) {
       if (it && kinds.includes(it.s)) eq[slot] = it;
     }
     const talk = Number(c.talk),
-      pet = Number(c.pet);
+      pet = Number(c.pet),
+      food = Number(c.food),
+      mood = Number(c.mood);
     out.have[id] = {
       bond: Number.isFinite(bond) ? Math.max(0, Math.min(BOND_AT[BOND_MAX], bond)) : 0,
       eq,
       talk: Number.isFinite(talk) ? Math.max(0, Math.min(1e9, talk)) : 0,
       pet: Number.isFinite(pet) ? Math.max(0, Math.min(1e9, pet)) : 0,
+      // Pflege (#68); ältere Spielstände starten gut versorgt
+      food: Number.isFinite(food) ? Math.max(0, Math.min(100, food)) : 80,
+      mood: Number.isFinite(mood) ? Math.max(0, Math.min(100, mood)) : 80,
     };
   }
+  const treats = Number(x.treats);
+  out.treats = Number.isFinite(treats) ? Math.max(0, Math.min(99, Math.floor(treats))) : 3;
   out.act = out.have[x.act] ? x.act : '';
   out.heart = out.have[x.heart] ? x.heart : '';
   return out;
+}
+
+/*
+ * Pflege (#68), bewusst leicht: Sattheit und Laune (0–100) sinken nur, solange Doggo mitläuft
+ * (in etwa 30 bzw. 25 Minuten Spielzeit von voll auf leer). Im Dorf füttern ihn die Leute, dort
+ * erholt er sich. Füttern mit Leckerli (fallen manchmal von Gegnern), Streicheln hebt die Laune.
+ * Satt und froh beißt er fester; vernachlässigt wird er träge und wittert nichts mehr.
+ * Er stirbt nie und wird nie dauerhaft schlechter.
+ */
+const FOOD_DROP = 100 / 1800,
+  MOOD_DROP = 100 / 1500,
+  HOME_GAIN = 100 / 300;
+
+/** Zustand der Pflege: 'happy', 'ok' oder 'sad'. */
+export function careState(id = 'doggo', S = game.S) {
+  const c = S.comp.have[id];
+  if (!c) return 'ok';
+  const f = c.food ?? 80,
+    m = c.mood ?? 80;
+  if (f < 15 || m < 15) return 'sad';
+  return f >= 50 && m >= 50 ? 'happy' : 'ok';
+}
+
+/** Pro Bild: Werte sinken unterwegs, steigen im Dorf. */
+export function careTick(dt, S = game.S) {
+  for (const [id, c] of Object.entries(S.comp.have)) {
+    if (S.comp.act === id) {
+      c.food = Math.max(0, (c.food ?? 80) - FOOD_DROP * dt);
+      c.mood = Math.max(0, (c.mood ?? 80) - MOOD_DROP * dt);
+    } else {
+      c.food = Math.min(100, (c.food ?? 80) + HOME_GAIN * dt);
+      c.mood = Math.min(100, (c.mood ?? 80) + HOME_GAIN * dt);
+    }
+  }
+}
+
+/** Ein Leckerli geben. Gibt einen Text zurück, warum es nicht geht, sonst ''. */
+export function feedComp(id = 'doggo', S = game.S) {
+  const c = S.comp.have[id];
+  if (!c) return 'Niemand da zum Füttern.';
+  if (!(S.comp.treats > 0)) return 'Keine Leckerli. Manche Gegner lassen welche fallen.';
+  if ((c.food ?? 80) >= 98) return 'Doggo ist satt und schnüffelt nur höflich daran.';
+  S.comp.treats--;
+  c.food = Math.min(100, (c.food ?? 80) + 40);
+  c.mood = Math.min(100, (c.mood ?? 80) + 10);
+  addBond(id, 1, S);
+  return '';
+}
+
+/** Nach einem Sieg: manchmal ein Leckerli (nur mit Doggo dabei). */
+export function treatDrop(S = game.S) {
+  if (!S.comp.act || Math.random() > 0.12) return false;
+  S.comp.treats = Math.min(99, (S.comp.treats || 0) + 1);
+  return true;
 }

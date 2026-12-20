@@ -14,7 +14,9 @@ import {
   bondLevel,
   compDamage,
   compStats,
+  careState,
   petDoggo,
+  treatDrop,
 } from '../game/companions.js';
 import { burst, floatTxt, hitEnemy } from './combat.js';
 import { move } from './physics.js';
@@ -44,7 +46,8 @@ function attack(c, e) {
   const st = compStats(c.id);
   c.atk = 0.25;
   c.dir = Math.atan2(e.y - c.y, e.x - c.x);
-  hitEnemy(e, st.dmg, c.x, c.y, 'comp', 0.6);
+  // satt und froh beißt er fester (#68)
+  hitEnemy(e, st.dmg * (careState(c.id) === 'happy' ? 1.25 : 1), c.x, c.y, 'comp', 0.6);
   if (special(c.id)) e.stun = Math.max(e.stun || 0, 0.6);
 }
 
@@ -101,6 +104,8 @@ function catchUp(c) {
 
 /** Unentdeckte Truhe in der Nähe suchen und anzeigen. */
 function sniff(c, dt) {
+  // vernachlässigt wittert er nichts (#68)
+  if (careState(c.id) === 'sad') return null;
   c.sniff -= dt;
   if (c.sniff > 0) return c.chest;
   c.sniff = 4;
@@ -232,10 +237,17 @@ export function updCompanion(dt) {
   const far = Math.hypot(tx - c.x, ty - c.y);
   // Wand im Weg, aber nah bei Lio: dann eben hier zur Ruhe kommen
   const blocked = (c.stuck || 0) > 0.4 && dP < 40;
-  if (far > (c.pose === 'stand' ? 6 : 22) && !blocked) {
+  // vernachlässigt: träge, bleibt länger zurück und meldet sich (#68)
+  const sad = careState(c.id) === 'sad';
+  if (sad && (c.grumble = (c.grumble ?? 6) - dt) <= 0) {
+    c.grumble = 18;
+    const h = game.S.comp.have[c.id];
+    floatTxt(c.x, c.y - 16, (h.food ?? 80) < 15 ? 'Hunger …' : 'Langeweile …', '#ffd0a0');
+  }
+  if (far > (c.pose === 'stand' ? 6 : sad ? 46 : 22) && !blocked) {
     c.pose = 'stand';
     c.idle = 0;
-    c.moving = walkTo(c, tx, ty, d.sp, 5, dt);
+    c.moving = walkTo(c, tx, ty, d.sp * (sad ? 0.7 : 1), 5, dt);
     c.stuck = c.moving ? 0 : (c.stuck || 0) + dt;
     if (c.stuck > 1.5 && dP > 40) catchUp(c);
     return;
@@ -267,4 +279,5 @@ export function compKill(bySelf) {
     sfx.secret();
   }
   c.wag += 3;
+  if (treatDrop()) floatTxt(c.x, c.y - 24, '+1 Leckerli', '#ffd0a0');
 }

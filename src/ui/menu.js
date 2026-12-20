@@ -65,6 +65,8 @@ import {
   setActive,
   setHeart,
   talkLine,
+  careState,
+  feedComp,
 } from '../game/companions.js';
 import { restartRoom } from '../game/rooms.js';
 import {
@@ -911,6 +913,23 @@ function compCard(id) {
       el('b', {}, `Leben ${st.max} · Schaden ${Math.round(st.dmg * 10)} · Abwehr ${st.def}`),
     ),
     bar(bl < BOND_MAX ? (c.bond - BOND_AT[bl]) / (nextAt - BOND_AT[bl]) : 1),
+    // Pflege (#68)
+    el(
+      'div',
+      { class: 'stat' },
+      el('span', {}, `Satt ${Math.round(c.food ?? 80)} %`),
+      el('b', {}, `Laune ${Math.round(c.mood ?? 80)} %`),
+    ),
+    el('div', { class: 'care' }, bar((c.food ?? 80) / 100), bar((c.mood ?? 80) / 100)),
+    el(
+      'p',
+      { class: 'hint' + (careState(id) === 'sad' ? ' warn' : '') },
+      {
+        happy: 'Satt und froh: beißt fester und wittert Truhen.',
+        ok: 'Es geht ihm gut. Satt und froh beißt er fester.',
+        sad: 'Vernachlässigt: träge und wittert nichts. Füttern oder streicheln!',
+      }[careState(id)] + ' Im Dorf füttern ihn die Leute.',
+    ),
     el('div', { class: 'mod' }, 'Kampf: ' + d.fight),
     el('div', { class: 'mod' }, 'Unterwegs: ' + d.outside),
     el(
@@ -938,6 +957,13 @@ function compCard(id) {
         btn('Kraulen', () => {
           const r = talkLine(id);
           compSaid = { id, line: r.line };
+        }),
+        btn(`Füttern (${S.comp.treats || 0})`, () => {
+          const err = feedComp(id);
+          compSaid = {
+            id,
+            line: err || 'Doggo schlingt das Leckerli hinunter und leckt sich die Schnauze.',
+          };
         }),
         heart
           ? btn('Kein Herzensgefährte', () => setHeart(''))

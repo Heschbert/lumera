@@ -122,7 +122,14 @@ Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
 | #76 | Fundschriftzug durchsichtiger | kleines Band dezenter |
 | #77 | Version nicht dauernd im Spiel, aber sichtbar im Meldefenster | Marke weg, Version im Meldefenster oben |
 | #78 | Ins Hauptmenü ohne Speichern | zweite Wahl mit Rückfrage |
-Offen zur Entscheidung: #73 (Endgegner, eigener Kampfmodus), #68 (Doggo-Pflege).
+#73 und #68 in Block K umgesetzt.
+
+## Block K – Endgegner und Doggo – ERLEDIGT in v1.52.0
+| Issue | Was | Lösung |
+|---|---|---|
+| #80 | Bossraum verlassen möglich | Lio beim Betreten ganz in den Raum, Tor schließt nach der Vorstellung (alle 15 Bosse) |
+| #73 | Endgegner zu klein und harmlos | gemeinsamer Kern `entities/bosscore.js`: größer, zäher (nach Bedeutung), zweite Phase mit Tempo und Schockwelle |
+| #68 | Doggo als leichtes Tamagotchi | Sattheit/Laune, Leckerli, Wirkung auf Kampf und Spürnase, Erholung im Dorf |
 
 ## Nächste Sitzung
 Alle Blöcke A–H sind erledigt (#58 komplett mit v1.47.0). Neuer Chat: neue Issues holen

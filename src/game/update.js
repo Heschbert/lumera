@@ -1,4 +1,5 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
+import { careTick } from './companions.js';
 import { clubTick } from './beiz.js';
 import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
 import { heal, maxLight, skillCost, stat } from './progress.js';
@@ -588,6 +589,7 @@ export function update(dt) {
   }
   game.ents = game.ents.filter((e) => e.hp > 0 || e.dead > 0);
   updCompanion(dt);
+  if (game.S.comp) careTick(dt);
   roomTick();
   arenaTick();
   shadeTick();

@@ -83,6 +83,12 @@ export function updRoom(force) {
     }
     game.ents.push(e);
     game.boss = e;
+    // Tor zu bei jedem Boss (#80): Lio beim Raumwechsel ganz in den Raum setzen, damit das Tor
+    // sofort nach der Vorstellung schließt – an der Schwelle stehen bleiben geht nicht mehr.
+    const m = 2.2 * TS;
+    game.P.x = Math.max(ox + m, Math.min(ox + RW * TS - m, game.P.x));
+    game.P.y = Math.max(oy + m, Math.min(oy + RH * TS - m, game.P.y));
+    game.roomIn = { x: game.P.x, y: game.P.y, k };
     e.st = e.st === 'idle' ? 'walk' : e.st;
     playSong('boss');
     sfx.boss();

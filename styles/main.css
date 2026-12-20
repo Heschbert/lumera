@@ -463,3 +463,4 @@ body:has(#screen.title:not(.hide)) #goal{display:none!important}
 
 #menu .rhead .rver{margin-left:auto;font:700 13px "Pixelify Sans",sans-serif;color:#ffd77a;background:rgba(255,215,122,.12);border:1px solid rgba(255,215,122,.4);border-radius:8px;padding:3px 8px}
 #menu .tabs .home.nosave{background:rgba(40,30,50,.92);border-color:rgba(200,190,220,.45);color:#e8e0f0;font-size:12px}
+#menu .care{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px}

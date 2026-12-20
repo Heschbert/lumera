@@ -1,4 +1,5 @@
 /** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
+import { drawBossFx } from '../entities/bosscore.js';
 import { drawFxScreen, drawFxWorld, introOn, introView, setIntroPt } from './fx.js';
 import { drawCompanion } from './companion.js';
 import { drawSecrets } from '../game/secrets.js';
@@ -602,6 +603,7 @@ function drawWorld() {
       () => {
         enemyShadow(e);
         if (e.p2 && !e.hide) rageGlow(e);
+        drawBossFx(cx, e);
         if (e.hide) drawEnemy(e);
         else outlined(() => drawEnemy(e), e.x, e.y - 6, e.r + 16, e.r + 18);
       },
