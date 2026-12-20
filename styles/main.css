@@ -163,6 +163,8 @@ body.talk #bB,body.talk #bR,body.talk #bS{display:none}
 #goal span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #goal i{font-style:normal;color:#ffd77a}
 #goal.hide{display:none}
+#goal.side{border-color:rgba(127,224,255,.7);color:#e2f7ff}
+#goal.side i{color:#7fe0ff}
 #goal.new{animation:goalNew 1s ease-in-out infinite;border-color:#ffd77a}
 #goal.free{opacity:.6;border-color:rgba(255,255,255,.25)}
 #goal.free i{color:#9aa6c4}

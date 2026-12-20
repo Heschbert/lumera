@@ -5,7 +5,8 @@
  */
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
-import { curProgress } from '../game/quests.js';
+import { pinnedStep } from '../game/goal.js';
+import { curProgress, questStatus } from '../game/quests.js';
 import { hudL, hudT } from '../render/view.js';
 import { dlg } from './dialog.js';
 import { el } from './dom.js';
@@ -78,7 +79,19 @@ export function goalTick(dt) {
   if (checkT <= 0 || lastText === null) {
     checkT = 0.25;
     const cur = curProgress(game.S, game.over ? game.over.id : 'over').cur;
-    const t = !settings.arrow ? 'Frei erkunden' : cur ? cur.short : 'Frei erkunden';
+    const pin =
+      settings.arrow && pinnedStep() ? questStatus(game.S).find((q) => q.id === game.pin) : null;
+    const t = !settings.arrow
+      ? 'Frei erkunden'
+      : pin
+        ? pin.title
+        : cur
+          ? cur.short
+          : 'Frei erkunden';
+    if (!!pin !== shown.pin) {
+      shown.pin = !!pin;
+      node.classList.toggle('side', shown.pin);
+    }
     if (t !== lastText) {
       if (lastText !== null && settings.arrow) glowT = 5;
       lastText = t;
