@@ -21,13 +21,15 @@ export function goalSpot() {
   const pin = pinnedStep();
   const cur = pin || curProgress(game.S, game.over ? game.over.id : 'over').cur;
   if (!cur || !cur.at || !game.over) return null;
-  if (Array.isArray(cur.at)) return { x: cur.at[0], y: cur.at[1], label: cur.short, d: null };
+  const pinned = !!pin;
+  if (Array.isArray(cur.at))
+    return { x: cur.at[0], y: cur.at[1], label: cur.short, d: null, pinned };
   if (cur.at.startsWith('rune:')) {
     const p = nextRune(game.S, cur.at.slice(5));
-    return p ? { ...p, label: 'Runenstein', d: null } : null;
+    return p ? { ...p, label: 'Runenstein', d: null, pinned } : null;
   }
   const e = game.over.ent.find((n) => n.d === cur.at && !n.cave);
-  return e ? { x: e.x + 0.5, y: e.y, label: cur.short, d: cur.at } : null;
+  return e ? { x: e.x + 0.5, y: e.y, label: cur.short, d: cur.at, pinned } : null;
 }
 
 let cached = null,

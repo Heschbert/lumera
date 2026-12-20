@@ -282,7 +282,7 @@ function drawGoalArrow(u) {
   cx.strokeStyle = 'rgba(40,24,0,.8)';
   if (arrow.star > 0.02) {
     cx.globalAlpha = arrow.star * 0.9;
-    cx.fillStyle = '#ffd77a';
+    cx.fillStyle = g.pinned ? '#7fe0ff' : '#ffd77a';
     star5(gx, gy - 20 * u, 6 * u);
   }
   if (arrow.a > 0.02) {
@@ -298,7 +298,7 @@ function drawGoalArrow(u) {
     cx.translate(cv.width / 2 + c * rx, cv.height / 2 + s * ry);
     cx.rotate(arrow.ang);
     cx.scale(pulse * u, pulse * u);
-    cx.shadowColor = 'rgba(255,200,90,.6)';
+    cx.shadowColor = g.pinned ? 'rgba(90,210,255,.7)' : 'rgba(255,200,90,.6)';
     cx.shadowBlur = 8 * u;
     cx.beginPath();
     cx.moveTo(14, 0);
@@ -307,8 +307,8 @@ function drawGoalArrow(u) {
     cx.lineTo(-6, 11);
     cx.closePath();
     const gr = cx.createLinearGradient(-6, -11, 14, 0);
-    gr.addColorStop(0, '#fff2c0');
-    gr.addColorStop(1, '#f0b23a');
+    gr.addColorStop(0, g.pinned ? '#d6f6ff' : '#fff2c0');
+    gr.addColorStop(1, g.pinned ? '#2aa8e0' : '#f0b23a');
     cx.fillStyle = gr;
     cx.fill();
     cx.shadowBlur = 0;

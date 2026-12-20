@@ -311,26 +311,35 @@ function questList() {
   const qs = questStatus(game.S);
   return qs.map((q) => {
     const st = q.finished ? null : q.steps[q.current];
-    // Nebenaufgaben antippen: Pfeil dorthin (nur wo der Schritt einen Ort hat, Rätsel bleiben Rätsel)
-    const tappable = !q.main && !q.ep && !q.finished;
-    const pinned = game.pin === q.id && st && st.at;
-    const note = !tappable
+    // Jede Aufgabe antippen: Hauptaufgabe = Standard (goldener Pfeil), Nebenaufgabe = blauer Pfeil
+    const side = !q.main && !q.ep;
+    const pinned = side && game.pin === q.id && st && st.at;
+    const active = !q.finished && (side ? pinned : !game.pin);
+    const note = q.finished
       ? null
-      : pinned
-        ? 'Der Zielpfeil zeigt hierher. Tippen zum Abwählen.'
-        : st && st.at
-          ? 'Tippen: Zielpfeil hierher'
-          : 'Hier gibt es keinen Pfeil – das musst du selbst herausfinden.';
+      : !side
+        ? active
+          ? 'Aktiv: goldener Zielpfeil.'
+          : 'Tippen: wieder zur Hauptaufgabe (goldener Pfeil)'
+        : pinned
+          ? 'Aktiv: blauer Zielpfeil. Tippen für die Hauptaufgabe.'
+          : st && st.at
+            ? 'Tippen: blauer Zielpfeil hierher'
+            : 'Hier gibt es keinen Pfeil – das musst du selbst herausfinden.';
     return el(
       'section',
       {
-        class: 'quest' + (q.finished ? ' done' : '') + (pinned ? ' pinned' : ''),
-        onclick: tappable
-          ? () => {
-              game.pin = pinned ? null : st.at ? q.id : null;
+        class:
+          'quest' +
+          (q.finished ? ' done' : '') +
+          (active ? ' pinned' : '') +
+          (pinned ? ' side' : ''),
+        onclick: q.finished
+          ? null
+          : () => {
+              game.pin = side && !pinned && st.at ? q.id : null;
               show('quests');
-            }
-          : null,
+            },
       },
       el(
         'h3',

@@ -57,6 +57,7 @@ html,body{margin:0;height:100%;width:100%;background:#0b0d14;overflow:hidden;tou
 #menu .quest{margin-bottom:8px}
 #menu .quest.done{opacity:.55}
 #menu .quest.pinned{outline:2px solid #ffd24a;border-radius:6px}
+#menu .quest.pinned.side{outline-color:#7fe0ff}
 #menu .qnote{display:block;opacity:.7;margin-top:2px}
 #menu ol{margin:0;padding-left:22px}
 #menu li.ok{color:#8fd49a;text-decoration:line-through}
