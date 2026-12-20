@@ -15,6 +15,7 @@ import {
   maxLight,
   rank,
   resetTalents,
+  restoreTalents,
   skillCost,
   talentFree,
   maxLife,
@@ -140,6 +141,13 @@ test('Lichtkugel: Fähigkeiten kosten Licht, Zurücksetzen kostet Funken', () =>
   assert.equal(game.S.sparks, 80);
   assert.equal(game.S.skill, null);
   assert.equal(talentFree(), 5, 'Punkte bleiben erhalten');
+  // Rückgängig (#46: versehentliches Neuordnen beim Orakel)
+  const back = sanitizeSave(JSON.parse(JSON.stringify(game.S)));
+  assert.equal(back.talentBak.talents.bolt, 1, 'Sicherung übersteht Speichern und Laden');
+  assert.equal(restoreTalents(), null);
+  assert.equal(rank('bolt'), 1);
+  assert.equal(game.S.skill, 'bolt');
+  assert.ok(restoreTalents(), 'nur einmal');
 });
 
 test('Spielstand v6: Talente bleiben, Splitter kommen zurück', () => {

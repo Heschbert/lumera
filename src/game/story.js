@@ -280,6 +280,9 @@ export function talkVillageExtra(n) {
 export function ysoldeHint() {
   const S = game.S;
   if (!S.flags.gate) return null;
+  // Der Turm ist bezwungen: kein Auftrag mehr (#49), nur noch Rückblick
+  if (S.done.ash)
+    return 'Der Turm im Norden ist still geworden, und das Leuchtfeuer brennt. Das haben wir dir zu verdanken, Lio.';
   if (S.lenses >= 4)
     return 'Vier Linsen! Geh zum Aschenturm, Lio. Das Siegel wird brechen – und dann bring Aldo nach Hause.';
   if (S.flags.sealSeen)

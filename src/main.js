@@ -15,7 +15,7 @@ import { ED, mkEnemy } from './entities/enemies.js';
 import { useItem } from './entities/player.js';
 import { update } from './game/update.js';
 import { render } from './render/scene.js';
-import { resize, view } from './render/view.js';
+import { resize, syncViewport, view } from './render/view.js';
 import { dlg } from './ui/dialog.js';
 import { renderTitle, title } from './ui/screens.js';
 import { applySettings, close as closeMenu, initMenu } from './ui/menu.js';
@@ -54,6 +54,7 @@ function frame(now) {
   last = now;
   if (raw > 0 && raw < 0.5) view.fps += (1 / raw - view.fps) * 0.05;
   adaptResolution(raw);
+  syncViewport();
   const onTitle = game.state === 'title' || (game.state === 'end' && !dlg && !game.P);
   if (onTitle || !game.P) {
     renderTitle(dt);

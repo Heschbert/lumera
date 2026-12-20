@@ -412,7 +412,7 @@ export const DUN = {
         ],
       },
       '0,0': { e: ['knight', 'knight'], chest: 'bkey', l: 'torches' },
-      '2,1': { e: ['warden'], clear: 'hp', shut: 1, l: 'pillars' },
+      '2,1': { e: ['warden'], clear: 'key', shut: 1, l: 'pillars' },
       '1,0': {
         boss: 'rustking',
         m: [

@@ -129,6 +129,7 @@ export const WINGS = {
       '3,1': {
         e: ['archer'],
         pz: 'plates',
+        pzChest: 'hp',
         m: [
           '.............',
           '..._.....R...',

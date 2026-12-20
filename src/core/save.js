@@ -71,6 +71,7 @@ export function newSave() {
     armor: 0,
     talents: {}, // seit v7: Rang je Talent (game/progress.js)
     skill: null, // Fähigkeit auf der Lichtkugel
+    talentBak: { talents: {}, skill: null }, // Verteilung vor dem letzten Neuordnen (Rückgängig beim Orakel)
     lp: 999, // Licht (wird auf das Höchste begrenzt)
     // seit v3
     bkeys: {}, // große Schlüssel je Dungeon
@@ -319,6 +320,16 @@ export function sanitizeSave(input) {
   out.skill = TALENTS.some((t) => t.skill && t.id === s.skill && out.talents[t.id])
     ? s.skill
     : null;
+  const bak = isObj(s.talentBak) ? s.talentBak : {};
+  out.talentBak = {
+    talents: cleanMap(bak.talents, (v) => Number.isInteger(v) && v >= 1 && v <= 99),
+    skill: TALENTS.some((t) => t.skill && t.id === bak.skill) ? bak.skill : null,
+  };
+  for (const k of Object.keys(out.talentBak.talents)) {
+    const t = TALENTS.find((x) => x.id === k);
+    if (!t) delete out.talentBak.talents[k];
+    else out.talentBak.talents[k] = Math.min(t.max, out.talentBak.talents[k]);
+  }
   out.lp = num(s.lp, 0, 999, 999);
   out.bkeys = cleanMap(s.bkeys, flagValue);
   out.beacons = cleanMap(s.beacons, flagValue);

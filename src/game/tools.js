@@ -378,10 +378,50 @@ export function tryLockDoor(fx, fy) {
 
 // ---------- Enterhaken ----------
 
+/**
+ * Zielhilfe: Sucht in Blickrichtung (auch eine Kachel daneben, falls der Joystick nicht ganz
+ * gerade war) einen Hakenpfosten, erreichbar nur über Lücken (Grube, Wasser). Findet sich dort
+ * keiner, werden die anderen drei Richtungen geprüft – sonst steht man nach dem Hinhangeln
+ * auf der anderen Seite fest, weil man sich nicht umdrehen kann, ohne in die Grube zu laufen.
+ */
+function aimHook() {
+  const P = game.P,
+    px = Math.floor(P.x / TS),
+    py = Math.floor(P.y / TS),
+    range = Math.floor(HOOK_RANGE / TS);
+  const scan = (d, lat) => {
+    const [vx, vy] = DIRV[d];
+    for (let k = 1; k <= range; k++) {
+      const x = px + vx * k - vy * lat,
+        y = py + vy * k + vx * lat,
+        t = tAt(x, y);
+      if (t === POST) return k >= 2 || lat ? { x, y } : null;
+      if (t < 0 || (SOLID.has(t) && !HOOK_OVER.has(t))) return null;
+    }
+    return null;
+  };
+  const order = [
+    [P.dir, 0],
+    [P.dir, -1],
+    [P.dir, 1],
+  ];
+  for (let d = 0; d < 4; d++) if (d !== P.dir) order.push([d, 0]);
+  for (const [d, lat] of order) {
+    const hit = scan(d, lat);
+    if (hit) return { d, lat };
+  }
+  return { d: P.dir, lat: 0 };
+}
+
 export function useHook() {
   if (game.hook) return;
-  const v = DIRV[game.P.dir];
-  game.hook = { x: game.P.x, y: game.P.y - 2, vx: v[0], vy: v[1], d: 0, st: 'out', grab: null };
+  const { d, lat } = aimHook();
+  game.P.dir = d;
+  const v = DIRV[d];
+  // seitlich versetzte Pfosten: Haken startet in der Spur des Pfostens
+  const sx = game.P.x - v[1] * lat * TS,
+    sy = game.P.y + v[0] * lat * TS;
+  game.hook = { x: sx, y: sy - 2, vx: v[0], vy: v[1], d: 0, st: 'out', grab: null };
   tone(900, 0.08, 'square', 0.03, -400);
   noise(0.1, 0.04, 3000);
 }

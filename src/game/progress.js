@@ -328,8 +328,23 @@ export function resetTalents(S = game.S) {
   const c = resetCost(S);
   if (S.sparks < c) return `Dafür brauchst du ${c} Funken.`;
   S.sparks -= c;
+  S.talentBak = { talents: { ...S.talents }, skill: S.skill };
   S.talents = {};
   S.skill = null;
+  refreshStats(S);
+  return null;
+}
+
+/** Gibt es eine Verteilung, die das Orakel wiederherstellen kann? */
+export const hasTalentBackup = (S = game.S) =>
+  !talentSpent(S) && !!S.talentBak && Object.keys(S.talentBak.talents).length > 0;
+
+/** Letztes Neuordnen rückgängig machen (kostenlos, solange noch nichts neu verteilt wurde). */
+export function restoreTalents(S = game.S) {
+  if (!hasTalentBackup(S)) return 'Es gibt nichts wiederherzustellen.';
+  S.talents = { ...S.talentBak.talents };
+  S.skill = S.talentBak.skill;
+  S.talentBak = { talents: {}, skill: null };
   refreshStats(S);
   return null;
 }

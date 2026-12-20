@@ -11,7 +11,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 - Screenshots nur bei neuer Grafik, Pixeldichte 1, mehrere Bilder zu einem zusammenfügen.
 - Doppelte Issues zusammenführen (siehe unten), nicht doppelt untersuchen.
 
-## Block A – Spielstopper (stufe-1), zuerst
+## Block A – Spielstopper (stufe-1) – ERLEDIGT in v1.33.1
 | Issue | Thema | Ansatz |
 |---|---|---|
 | #37 | Frostfeste: Haken kommt auf dem Rückweg nicht über den schwarzen Streifen | `hookEdges`/Hakenlogik in `game/tools.js` (HOOK_OVER), Spielstand aus Issue |

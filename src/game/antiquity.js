@@ -14,7 +14,15 @@ import { openMinigame } from '../ui/minigames.js';
 import { ANTI_GATE } from '../world/antike.js';
 import { MAR } from '../world/tiles.js';
 import { pick } from './house.js';
-import { heal, resetCost, resetTalents, stat, talentSpent } from './progress.js';
+import {
+  hasTalentBackup,
+  heal,
+  resetCost,
+  resetTalents,
+  restoreTalents,
+  stat,
+  talentSpent,
+} from './progress.js';
 import { TS } from '../core/config.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
@@ -85,7 +93,8 @@ export function talkAnti(n) {
   if (n.id === 'pythera') return (talkPythera(), true);
   if (n.id === 'kleon') return (talkKleon(), true);
   // Nach Pytheras Weggang spielt Pimon Orakel – und kann tatsächlich Talente neu ordnen
-  if (n.id === 'pimon' && f.an_sealed && talentSpent(S)) return (oracleReset('Pimon'), true);
+  if (n.id === 'pimon' && f.an_sealed && (talentSpent(S) || hasTalentBackup(S)))
+    return (oracleReset('Pimon'), true);
   if (n.id === 'brick' && f.an_sealed && !f.an_brick) {
     f.an_brick = 1;
     store();
@@ -326,7 +335,7 @@ function talkPythera() {
       'Pythera|Geh ins Archiv beim Tempel der Agora. Frag Kleon nach dem Orden der Glut. Sieh dir an, wer dich hierher gebracht hat.',
     ]);
   }
-  if (talentSpent(game.S)) return oracleReset('Pythera');
+  if (talentSpent(game.S) || hasTalentBackup(game.S)) return oracleReset('Pythera');
   say([
     pick('pyth_wait', [
       'Pythera|Das Archiv. Kleon. Geh.',
@@ -338,22 +347,51 @@ function talkPythera() {
 /** Das Orakel ordnet Lios Talente neu: alle Punkte zurück, gegen Funken. */
 function oracleReset(who) {
   const c = resetCost();
+  if (hasTalentBackup()) {
+    // Versehentlich neu geordnet? Dann geht es hier kostenlos zurück.
+    return ask(
+      who,
+      who === 'Pimon'
+        ? 'Du hast neulich alles durcheinandergewirbeln lassen. Soll ich es wieder hinstellen, wie es war? Kostenlos!'
+        : 'Deine alte Verteilung ist noch in meinem Blick. Soll ich sie zurückholen? Es kostet nichts.',
+      ['Nein', 'Zurückholen'],
+      (k) => {
+        if (k !== 1) return say([`${who}|Dann bleibt es, wie es ist.`]);
+        const err = restoreTalents();
+        if (err) return say([`${who}|${err}`]);
+        store();
+        sfx.secret();
+        burst(game.P.x, game.P.y, '#cfe8ff', 24, 90);
+        say([`${who}|Erledigt. Alles steht wieder, wie es war.`]);
+      },
+    );
+  }
   const tx =
     who === 'Pimon'
       ? `Ich bin jetzt das Orakel! Ich sehe … deine Talente. Soll ich sie durcheinanderwirbeln? Kostet ${c} Funken. Für Honigkuchen.`
       : `Ich sehe jeden Weg, den du hättest gehen können. Willst du einen anderen? Es kostet ${c} Funken.`;
-  ask(who, tx, ['Neu ordnen', 'Nein'], (k) => {
-    if (k !== 0) return say([`${who}|Dann bleibt es, wie es ist.`]);
-    const err = resetTalents();
-    if (err) return say([`${who}|${err}`]);
-    store();
-    sfx.secret();
-    burst(game.P.x, game.P.y, '#cfe8ff', 24, 90);
-    say([
-      who === 'Pimon'
-        ? 'Pimon|Uuuund … weg! Hat geklappt? Hat geklappt! Ich sag es keinem, wie.'
-        : 'Pythera|Es ist getan. Deine Punkte warten auf dich. Verteile sie im Menü unter Talente.',
-    ]);
+  // „Nein“ steht vorn und es gibt eine Rückfrage: schnelles Weitertippen darf nichts zurücksetzen (#46)
+  ask(who, tx, ['Nein', 'Neu ordnen'], (k) => {
+    if (k !== 1) return say([`${who}|Dann bleibt es, wie es ist.`]);
+    ask(
+      who,
+      'Alle Talente kommen zurück in den Vorrat. Wirklich?',
+      ['Nein', 'Ja, neu ordnen'],
+      (k2) => {
+        if (k2 !== 1) return say([`${who}|Dann bleibt es, wie es ist.`]);
+        const err = resetTalents();
+        if (err) return say([`${who}|${err}`]);
+        store();
+        sfx.secret();
+        burst(game.P.x, game.P.y, '#cfe8ff', 24, 90);
+        say([
+          who === 'Pimon'
+            ? 'Pimon|Uuuund … weg! Hat geklappt? Hat geklappt! Ich sag es keinem, wie.'
+            : 'Pythera|Es ist getan. Deine Punkte warten auf dich. Verteile sie im Menü unter Talente.',
+          '|Tipp: Komm vorher zurück, solange du nichts neu verteilt hast, und ich hole die alte Verteilung kostenlos zurück.',
+        ]);
+      },
+    );
   });
 }
 

@@ -35,6 +35,8 @@ export function resize() {
   view.vigC = null;
   const w = innerWidth,
     h = innerHeight;
+  sizeW = w;
+  sizeH = h;
   cv.width = Math.round(w * DPR);
   cv.height = Math.round(h * DPR);
   cv.style.width = w + 'px';
@@ -46,8 +48,31 @@ export function resize() {
   lightC.height = cv.height;
 }
 
+let sizeW = 0,
+  sizeH = 0;
+
+/**
+ * Hält Bild und Fenster deckungsgleich (iOS, #28/#42/#45): Nach Dialog, Menü, Tastatur oder
+ * Kinobalken kann Safari die Seite verschieben (scrollX/scrollY) oder die Fenstergröße ändern, ohne
+ * dass ein `resize` ankommt – dann steht das Bild oben verrutscht oder rechts ist schwarz.
+ * Wird in jedem Bild aufgerufen und kostet nur zwei Vergleiche.
+ */
+export function syncViewport() {
+  if (window.scrollX || window.scrollY) scrollTo(0, 0);
+  if (innerWidth !== sizeW || innerHeight !== sizeH) {
+    resize();
+    setTimeout(readLayout, 50);
+  }
+}
+
 export const lightC = document.createElement('canvas'),
   lx = lightC.getContext('2d');
+
+for (const ev of ['orientationchange', 'pageshow', 'focus'])
+  addEventListener(ev, () => setTimeout(syncViewport, 60));
+document.addEventListener('visibilitychange', () => setTimeout(syncViewport, 60));
+if (window.visualViewport) window.visualViewport.addEventListener('resize', syncViewport);
+addEventListener('scroll', () => scrollTo(0, 0));
 
 addEventListener('resize', () => {
   resize();

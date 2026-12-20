@@ -336,7 +336,6 @@ export function talkYsolde(hint) {
         pick('ysolde_after', [
           'Mira hat heute aufs Meer gezeigt. Einfach so. Das hat sie lange nicht getan.',
           'Die Leute im Dorf vergessen Dinge. Kleine Dinge. Erst den Namen ihres Hundes, dann den der Nachbarn.',
-          'Am Aschenturm im Norden sammelt sich Schatten. Brann weiß mehr darüber.',
           'Jede Flamme, die du rettest, bringt ein bisschen Farbe zurück. Ich sehe es an den Blumen.',
         ])),
   ]);
