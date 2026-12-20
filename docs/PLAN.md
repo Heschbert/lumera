@@ -59,7 +59,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 | Issue | Thema |
 |---|---|
 | #33 | ERLEDIGT in v1.43.0: nur noch Doggo, mit Posen, Bellen, Streicheln; Spielstand v9 |
-| #27 | Menü neu strukturieren (`ui/menu.js`) |
+| #27 | ERLEDIGT in v1.44.0: sechs Reiter mit Unterreitern, jede Seite passt auf einen Bildschirm |
 | #43 | Logo-Richtungen vorlegen (`tools/logo.mjs`) |
 
 ## Block F – Nachschärfen und Waffenübungsplatz (Nutzerwunsch 20.12.2026)

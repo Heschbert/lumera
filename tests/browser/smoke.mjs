@@ -453,6 +453,19 @@ try {
     await page.click('.maptop button:first-child');
     await page.waitForTimeout(150);
     expect(await page.isVisible('#menu .tabs'), 'Verkleinern führt nicht ins Menü zurück');
+    // #27: sechs Reiter, Unterreiter, jede Seite passt auf einen Bildschirm
+    const tabs = await page.$$eval('#menu .tabs [data-tab]', (b) => b.map((x) => x.dataset.tab));
+    expect(tabs.join() === 'char,gear,talents,quests,diary,options', 'Reiter: ' + tabs);
+    for (const [t, s] of [
+      ['char', 'attr'],
+      ['gear', 'bag'],
+      ['quests', 'story'],
+    ]) {
+      await page.click(`#menu .tabs [data-tab="${t}"]`);
+      await page.click(`#menu .subs [data-sub="${s}"]`);
+      const fit = await page.$eval('#menu .panel', (p) => p.scrollHeight - p.clientHeight);
+      expect(fit <= 2, `${t}/${s} ist ${fit}px zu hoch`);
+    }
     await page.click('#menu .tabs .close');
     await page.waitForTimeout(150);
     expect(await page.isVisible('#bA'), 'Tasten kommen nach dem Menü nicht zurück');

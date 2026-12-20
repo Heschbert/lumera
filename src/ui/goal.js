@@ -30,7 +30,7 @@ export function initGoal() {
       onclick: () => {
         if (game.state !== 'play' || dlg) return;
         game.state = 'map';
-        openMenu('quests');
+        openMenu('quests', 'now');
       },
     },
     el('i', {}, '★'),

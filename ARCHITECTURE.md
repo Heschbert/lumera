@@ -283,11 +283,16 @@ veränderliche Daten gehören in `game` oder `view`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit, Zielanzeige (`goal`) und Zielpfeil
   (`arrow`; aus = „Frei erkunden“, die Zielanzeige wird blass); eigener Speicher-Schlüssel,
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
-- `ui/menu.js`: Pausemenü mit Reitern in einer Seitenleiste (Held, Inventar, Talente, Begleiter,
-  Aufgaben mit Reise-Überblick oben, Tagebuch, Karte, Optionen); darunter Weiterspielen und
-  Hauptmenü (zweimal tippen: speichert und kehrt zum Titel zurück). Die Karte öffnet
+- `ui/menu.js`: Pausemenü mit sechs Reitern in einer Seitenleiste; darunter Weiterspielen und
+  Hauptmenü (zweimal tippen: speichert und kehrt zum Titel zurück). Seit v1.44.0 (#27) hat jeder
+  Reiter Unterreiter (`SUBS`, Zustand in `sub`, Leiste `subBar(tab)`, CSS `.subs`), damit jede Seite
+  auf einen iPhone-Bildschirm quer passt: Held (Übersicht · Werte · Doggo, sobald er dabei ist),
+  Inventar (Ausrüstung · Rucksack · Vorräte), Talente, Aufgaben (Jetzt · Geschichte · Aufgaben ·
+  Karte), Tagebuch, Optionen (Spiel · Ton & Tasten · Test im Entwicklermodus).
+  `openMenu(tab, part)`/`show(tab, part)` springen direkt auf einen Unterreiter; alte Namen
+  `journey` und `comp` werden umgeleitet. Die Karte öffnet
   bildschirmfüllend (`#menu.mapfull`, ✕ zurück zum vorigen Reiter, ▶ weiterspielen).
-  „Fehler melden“ steht im Entwicklermodus oben in den Optionen und geht auch im Hochformat
+  „Fehler melden“ steht im Entwicklermodus unter Optionen · Test und geht auch im Hochformat
   (`body.reporting` blendet den Drehhinweis aus).
   Solange es offen ist, trägt `body` die Klasse `inmenu` und die Touch-Tasten sind ausgeblendet.
 - `game/runes.js`: Runensteine vor den Linsen-Hallen. Orte in `world/regions.js` (`RUNES`),

@@ -423,3 +423,37 @@ body.reporting #rot{display:none!important}
 #mini .sweet.smoke{left:70%;width:24%;background:linear-gradient(90deg,rgba(90,200,110,.3),#6ae07a,rgba(90,200,110,.3))}
 #mini .sweet.mid{left:42%;width:16%;transition:left .2s}
 #mini .sweet.smoke{transition:left .2s}
+/* Unterreiter (#27): jeder Reiter passt auf eine Bildschirmseite */
+#menu .subs{margin:0 0 8px;position:sticky;top:-12px;z-index:2;background:#1a1f34;padding:2px 0}
+#menu .subs button{flex:1;padding:6px 4px;min-height:32px}
+#menu .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+#menu .grid2 .stat{font-size:14px}
+#menu .attrs .talent{padding:4px 0;gap:6px}
+#menu .attrs .talent p{font-size:12px;line-height:1.25}
+#menu .chaps .chap{margin:2px 0}
+#menu .budget .chip[onclick],#menu .budget .chip{cursor:pointer}
+@media (max-height:360px){#menu .subs{top:-10px}#menu .subs button{min-height:30px;font-size:13px}#menu h3{margin:4px 0}}
+#menu .bagwrap{flex:0 0 auto}
+#menu .bagwrap .bag{grid-template-columns:repeat(8,38px);gap:4px}
+#menu .bagwrap .cell{width:38px;height:38px}
+#menu .bagwrap .cell canvas{max-width:30px;max-height:30px}
+#menu .bagwrap + .idetail{min-width:180px;max-height:270px;overflow-y:auto}
+#menu .chaps{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+#menu .chaps .chap.cur{grid-column:1/-1}
+#menu .chaps .chap ol{margin:2px 0 0 18px;font-size:13px}
+@media (max-height:360px){
+#menu .trow{gap:4px;margin-bottom:4px}
+#menu .tnode{padding:3px 6px;min-height:0;gap:0;font-size:13px;line-height:1.2}
+#menu .tnode small{font-size:11px}
+#menu .tbr{margin:4px 0}
+#menu .tbr button{padding:4px;min-height:30px}
+#menu .nowbox{padding:6px 10px;gap:2px}
+#menu .nowbox b{font-size:15px}
+#menu .nowbox button{min-height:30px;padding:4px 10px;margin-top:2px}
+#menu .items .item{padding:2px 6px}
+}
+#menu .items.tools{gap:4px}
+#menu .items.tools .item{font-size:13px;gap:4px;padding:2px 8px}
+#menu .chaps .chap ol{display:flex;flex-wrap:wrap;gap:0 16px;list-style-position:inside;margin-left:0}
+#menu .crow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#menu .crow .iact{margin:0}
