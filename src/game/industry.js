@@ -118,7 +118,6 @@ export function steamArrive() {
             joinCompanion('kessel');
             store();
             say([
-              '|Kessel ist jetzt dein Begleiter. Er öffnet Mechanismen und heizt Maschinen an.',
               'Hanna|Und such die Liste der Vierzig. Die Namen der Arbeiter, die beim großen Unglück gestorben sind. Ich glaube, sie ist der Schlüssel zum Baron.',
             ]);
           },

@@ -165,7 +165,7 @@ const SPRITE_BUSH = [
 ];
 const BUSH_PAL = { L: '#2f8a3a', l: '#6fd06a', w: '#ffffff', e: '#1d2a3a' };
 
-/** Fenn, der Wolfswelpe (seitlich, nach rechts, zwei Laufbilder). */
+/** Doggo als Welpe in der Falle (seitlich, nach rechts, zwei Laufbilder). */
 const WOLF = [
   '...........G.G..',
   '...........ggg..',
@@ -181,7 +181,7 @@ const WOLF = [
 const WOLF_B = WOLF.map((r, i) =>
   i === 8 ? '...g..g...g.g...' : i === 9 ? '...G..G...G.G...' : r,
 );
-const WOLF_PAL = { g: '#8a8a94', G: '#55555f', w: '#d8d8e0', e: '#1a1a20', n: '#2a2a30' };
+const WOLF_PAL = { g: '#b07a44', G: '#7a4f2a', w: '#ecd0a2', e: '#1a1a20', n: '#1a1210' };
 
 export function definePeople() {
   defineSprite('wolf_0', WOLF, WOLF_PAL);

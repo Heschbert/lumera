@@ -6,6 +6,7 @@ import { TS } from '../core/config.js';
 import { USABLE, store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst, floatTxt } from './combat.js';
+import { petCompanion } from './companion.js';
 import { tileAt } from './physics.js';
 import { openChest } from '../game/items.js';
 import { talk } from '../game/npcs.js';
@@ -123,6 +124,15 @@ export function interact() {
     const a = game.world.acts[Math.floor(fx / TS) + ',' + Math.floor(fy / TS)];
     if (a) return useProp(a);
   }
+  // Doggo streicheln: Lio schaut ihn an und steht direkt neben ihm
+  const c = game.comp;
+  if (
+    c &&
+    c.down <= 0 &&
+    Math.hypot(c.x - fx, c.y - fy) < 13 &&
+    !game.ents.some((e) => e.hp > 0 && Math.hypot(e.x - game.P.x, e.y - game.P.y) < 60)
+  )
+    return petCompanion();
   if (tryLift(fx, fy) || tryLockDoor(fx, fy) || tryPush()) return true;
   if (t === BEA && useBeacon(Math.floor(fx / TS), Math.floor(fy / TS))) return true;
   if ((t === RUN || t === RSEAL) && game.world.id === 'over')

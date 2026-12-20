@@ -430,21 +430,21 @@ function talkMa() {
   );
 }
 
-/** Der Wolfswelpe in der Schlingfalle. */
+/** Der Welpe in der Schlingfalle – wird Doggo. */
 function talkFenn() {
   const back = chosen('st_fenn') === 1;
   ask(
     '',
     back
       ? 'Der Welpe hängt noch immer in der Schlinge. Er knurrt nicht mehr. Er hebt nur kurz den Kopf.'
-      : 'Ein Wolfswelpe hängt mit der Pfote in einer Schlingfalle. Er knurrt, aber er zittert mehr, als er knurrt.',
+      : 'Ein Welpe, halb Wolf, halb etwas anderes, hängt mit der Pfote in einer Schlingfalle. Er knurrt, aber er zittert mehr, als er knurrt.',
     [
       { t: 'Falle vorsichtig öffnen', tone: 'mit' },
       { t: 'Weitergehen', tone: 'hart' },
     ],
     (k) => {
       const first = choose('st_fenn', k, {
-        t: 'Ein Wolfswelpe hing in einer Schlingfalle.',
+        t: 'Ein Welpe hing in einer Schlingfalle.',
         k: k === 0 ? 'Du hast die Falle geöffnet.' : 'Du bist weitergegangen.',
         tone: k === 0 ? 'mit' : 'hart',
         light: k === 0 ? 1 : 0,
@@ -458,16 +458,17 @@ function talkFenn() {
       consequence(
         'st_fenn',
         first
-          ? 'Fenn folgt dir seitdem. Er hat dir den Biss nie übel genommen, du ihm auch nicht.'
-          : 'Du bist umgekehrt. Fenn hat es dir nicht nachgetragen, aber er weiß es noch.',
+          ? 'Doggo folgt dir seitdem. Er hat dir den Biss nie übel genommen, du ihm auch nicht.'
+          : 'Du bist umgekehrt. Doggo hat es dir nicht nachgetragen, aber er weiß es noch.',
       );
-      joinCompanion('fenn');
+      joinCompanion('doggo');
       store();
       sfx.secret();
       say([
         'Du lockerst die Schlinge. Der Welpe beißt dich in den Finger, nicht fest. Dann leckt er die Stelle.',
         'Er humpelt ein paar Schritte, bleibt stehen und schaut, ob du mitkommst.',
-        'Fenn begleitet dich jetzt. Im Menü unter „Begleiter“ siehst du, was er kann.',
+        'Er braucht einen Namen. „Doggo“, sagst du. Er niest. Das gilt als Ja.',
+        'Doggo begleitet dich jetzt. Er setzt sich, wenn du stehen bleibst, und bellt, wenn Gefahr kommt. Mit A neben ihm streichelst du ihn.',
       ]);
     },
   );

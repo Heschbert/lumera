@@ -21,7 +21,7 @@ import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
-import { joinCompanion } from './companions.js';
+import { ally, joinCompanion } from './companions.js';
 import { broHints } from './quests.js';
 import { diaryPage } from './stoneage.js';
 
@@ -113,7 +113,6 @@ function talkIda() {
       joinCompanion('ida');
       store();
       say([
-        '|Ida ist jetzt deine Begleiterin. Ihr Stromstoß betäubt Gegner, und sie ortet Signale und Verstecke.',
         '|Das Umspannwerk liegt zwischen den Strommasten im Osten. Die Turmuhr wird gleich zwölf schlagen.',
       ]);
     },
@@ -333,7 +332,7 @@ function shadeChoice() {
 export function eddaScene(done) {
   const S = game.S,
     f = S.flags;
-  const ida = !!S.comp.have.ida;
+  const ida = ally('ida');
   const opts = [{ t: 'Den Kern zerschlagen', tone: 'hart' }];
   if (ida) opts.push({ t: 'Ida spielt ihr das Signal vor', tone: 'mit' });
   say(
@@ -442,7 +441,7 @@ function talkKurt() {
   const S = game.S,
     f = S.flags;
   if (S.done.plant && !f.elec_end) return elecFinale();
-  if (f.el_arr && S.comp.have.kessel && !f.kessel_motor)
+  if (f.el_arr && ally('kessel') && !f.kessel_motor)
     return ask(
       'Kurt',
       `Ist das ein Dampfroboter? Herrlich altmodisch! Für ${price(60)} Funken baue ich ihm einen Elektromotor ein. Dann schlägt er härter zu und hält mehr aus.`,

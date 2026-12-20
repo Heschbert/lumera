@@ -16,7 +16,7 @@ import { CITY_GATE } from '../world/city.js';
 import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
-import { joinCompanion } from './companions.js';
+import { ally, joinCompanion } from './companions.js';
 import { addToBag, nextUid } from './loot.js';
 import { diaryPage } from './stoneage.js';
 
@@ -95,7 +95,6 @@ export function cityArrive() {
       joinCompanion('kira');
       store();
       say([
-        '|Kira ist jetzt deine Begleiterin. Sie hackt Terminals und klettert an Wänden.',
         'Kira|Erst mal ins Stadtmuseum an der Hauptstraße. Da ist etwas, das du sehen musst. Glaub mir.',
       ]);
     },
@@ -243,7 +242,7 @@ export function codeDone() {
 export function svenScene(done) {
   const S = game.S,
     f = S.flags;
-  const kira = !!S.comp.have.kira;
+  const kira = ally('kira');
   const opts = [{ t: 'Den Kern zerschlagen', tone: 'hart' }];
   if (kira) opts.push({ t: 'Mit Kira den Code knacken und Glitch umschreiben', tone: 'mit' });
   say(

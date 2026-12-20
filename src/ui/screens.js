@@ -69,7 +69,7 @@ function placeText(info) {
   return info.ep === 'over' || !EPOCHS[info.ep] ? 'Lumera' : ep.name;
 }
 
-/** Stufe und Begleiter: „Stufe 7 · mit Fenn“. */
+/** Stufe und Begleiter: „Stufe 7 · mit Doggo“. */
 function detailText(info) {
   const c = COMPANIONS[info.comp];
   return `Stufe ${info.lv}` + (c ? ` · mit ${c.name}` : '');

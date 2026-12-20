@@ -1,27 +1,22 @@
 ## Begleiter
 
-Sieben Begleiter schließen sich Lio an, einer pro Epoche. Einer läuft aktiv mit, die anderen warten im Lager in Lumera. Wer will, wählt einen als **Gefährten des Herzens**: Er bekommt mehr Erfahrung, eigene Gespräche und spielt im Finale eine entscheidende Rolle.
+**Seit v1.43.0 (#33): Nur Doggo läuft mit.** Doggo ist ein Welpe, halb Wolf, den Lio in der Steinzeit aus einer Schlingfalle befreit und „Doggo“ nennt – der erste Hund. Er folgt Lio durch alle Zeiten, setzt sich, wenn Lio stehen bleibt, legt sich nach einer Weile hin, bellt bei Gefahr, beißt (ab Bindung 3 reißt er Gegner um) und wittert Truhen. Lio kann ihn streicheln. Er trägt ein Halsband (Ring/Amulett) und eine Weste.
 
-| Begleiter | Epoche | Art | Kampf | Fähigkeit außerhalb des Kampfes |
-|---|---|---|---|---|
-| **Fenn** | Steinzeit | Wolf | schneller Biss, reißt Gegner um | wittert Verstecke und Truhen |
-| **Talia** | Antike | Gladiatorin | Nahkampf, zieht Gegner auf sich | schiebt schwere Steine, bricht Türen auf |
-| **Maren** | Seefahrt | Schmugglerin | Harpune, Fernkampf | segelt, kennt Schleichwege |
-| **Kessel** | Industrie | Dampfroboter | Dampfstoß, trägt Bomben | öffnet Mechanismen, heizt Maschinen an |
-| **Ida** | Elektrizität | Funkerin | betäubende Stromstöße | ortet Signale und versteckte Gegenstände |
-| **Kira** | Moderne | Läuferin und Hackerin | schnelle Tritte, Störsender | hackt Terminals, klettert an Wänden |
-| **Robbi** | Zukunft | Roboter | Schutzschild, Reparatur | öffnet Schleusen, übersetzt |
+Die Gefährten der Geschichte – **Talia** (Antike), **Maren** (Seefahrt), **Kessel** (Industrie), **Ida** (Elektrizität), **Kira** (Moderne), **Robbi** (Zukunft) – schließen sich Lio in ihrer Epoche an und prägen Gespräche und Entscheidungen, laufen aber nicht sichtbar mit. Im Spiel stehen sie als „Weggefährten“ im Menü (Flagge `ally_<id>`).
 
-### Wie Begleiter funktionieren
+### Gefährte des Herzens
 
-- **Stufen und Ausrüstung:** Begleiter steigen mit Lio auf und haben drei eigene Ausrüstungsplätze (Waffe, Rüstung, Schmuck).
-- **Bindung:** Gespräche, Geschenke und gemeinsame Kämpfe stärken die Bindung. Auf Stufe 3 schalten sie eine Spezialfähigkeit frei, auf Stufe 5 eine persönliche Nebenaufgabe.
-- **Verletzt statt tot:** Im Kampf fallen Begleiter nur aus und stehen nach kurzer Zeit wieder auf. Sterben können sie nur durch Story-Entscheidungen.
-- **Wechseln:** jederzeit im Lager in Lumera oder an einem Ordensfeuer in jeder Epoche.
-- **Zeitgrenzen:** Begleiter reisen mit Lio durch den Zeitstrudel. Im besten Ende kehren alle in ihre Zeiten zurück.
+Nur Doggo kann es sein. Er ist dann stärker und lernt schneller. Im normalen Ende („Das Opfer“) springt er in den Riss, wenn er der Gefährte des Herzens ist; sonst geht Mira.
+
+### Wie Doggo funktioniert
+
+- **Stufen und Ausrüstung:** steigt mit Lio auf; Halsband und Weste.
+- **Bindung:** Kämpfe, Streicheln (alle 30 s) und Kraulen im Menü (alle 2 min). Auf Stufe 3 die Spezialfähigkeit.
+- **Verletzt statt tot:** fällt im Kampf nur aus und steht nach kurzer Zeit wieder auf.
+- **Im Dorf lassen:** über das Menü, außerhalb von Verliesen.
 
 ### Begleiter, die verloren gehen können
 
 - **Talia:** Wird sie in der Antike verletzt und Lio holt in der Seefahrt nicht ihre Schwester, verlässt sie ihn.
 - **Maren:** Stirbt Varga, verlässt Jonte das Schiff. Hilft Lio Maren dann nicht bei ihrer persönlichen Aufgabe, segelt sie allein ins Graue Meer und kommt nicht zurück.
-- **Der Gefährte des Herzens:** opfert sich im normalen Ende.
+- **Doggo als Gefährte des Herzens:** springt im normalen Ende in den Riss.

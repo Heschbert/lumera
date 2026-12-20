@@ -180,12 +180,16 @@ veränderliche Daten gehören in `game` oder `view`.
   `sanitizeItem` prüft Teile aus dem Speicher. Heiltränke liegen in `S.pots` (`potMax`).
   Gegner lassen Beute in `entities/combat.js` (`dropLoot`) fallen; das Menü zeigt sie im
   Reiter Inventar, Symbole kommen aus `ui/itemicon.js`.
-- `game/companions.js`: Begleiter (sieben, einer pro Epoche). Daten (`COMPANIONS`),
-  Spielstand `S.comp` (`have`, `act`, `heart`), Werte (`compStats`), Bindung (`addBond`,
-  `bondLevel`, Spezialfähigkeit ab Stufe 3), drei Ausrüstungsplätze (`compEquip`) und
-  Gespräche (`talkLine`). `entities/companion.js` steuert den aktiven Begleiter in der Welt
-  (`game.comp`: folgen, angreifen, ausfallen, Fenn wittert Truhen), `render/companion.js`
-  zeichnet ihn. Fenn findet Lio in der Steinzeit (`fennpup` in `world/stone.js`).
+- `game/companions.js` (#33, v1.43.0): Nur Doggo läuft mit (`COMPANIONS.doggo`). Spielstand
+  `S.comp` (`have.doggo`, `act`, `heart`), Werte (`compStats`), Bindung (`addBond`, `bondLevel`,
+  Spezial ab Stufe 3, `petDoggo` alle 30 s), Halsband und Weste (`COMP_SLOTS`), Kraulen (`talkLine`).
+  Gefährten der Geschichte (Talia, Maren, Kessel, Ida, Kira, Robbi) laufen nicht mit:
+  `joinCompanion`/`leaveCompanion` setzen dafür `ally_<id>`/`gone_<id>`, abgefragt mit `ally(id)`.
+  `entities/companion.js` steuert Doggo (`game.comp.pose`: stand/sit/sniff/lie; folgt schräg
+  hinten, setzt sich nach 1,2 s, legt sich nach 9 s, bellt vor dem Biss, wittert Truhen,
+  `petCompanion` über A in `entities/player.js`). `render/companion.js` zeichnet ihn je Pose.
+  Doggo findet Lio in der Steinzeit (`fennpup` in `world/stone.js`). Spielstand v9 macht aus
+  `fenn` `doggo`, aus den übrigen Begleitern Flaggen und legt deren Ausrüstung in den Rucksack.
 - `game/choices.js`: Entscheidungen und Tagebuch. `S.story` hält die Waage (`light`,
   `shadow`), die getroffene Wahl je Entscheidung (`ch`), wie Figuren Lios Ton in Erinnerung
   haben (`mem`) und das Tagebuch (`log`). `choose(id, k, {t, k, tone, light, shadow, npc})`
@@ -243,7 +247,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Blättern bietet `stahlScene` das Vorlesen an (`stahl_freed`: Automaten werden Menschen; sonst
   `stahl_dead`). Hannas Vater Emil bleibt in jedem Fall ein Automat.
 - Kapitel 5 „Funkenflug“ in `game/twenties.js` (Volthafen): `elecArrive` (Eröffnungsfeier von Edda
-  Volt, die Lampen fressen Erinnerungen), Ida am Funkturm (`el_ida`, kommt als Begleiterin mit).
+  Volt, die Lampen fressen Erinnerungen), Ida am Funkturm (`el_ida`, schließt sich als Weggefährtin an).
   `shadeTick` (aus `update.js`) startet im Umspannwerk (`SUBSTATION` in `world/elec.js`) Gespräch und
   Kampf gegen den dunklen Lio (Gegnertyp `shade`, Leben und Schaden wachsen mit Lio, gezeichnet mit
   Lios Sprite und `SHADE_LOOK`). Danach: vernichten (`shade_dead`, 5 Attributpunkte), gehen lassen

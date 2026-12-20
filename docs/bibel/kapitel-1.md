@@ -19,7 +19,7 @@ Lio landet in einem eisigen Tal, in dem es noch kein Feuer gibt. Er muss es dem 
 
 - **Folge:** Lebt Kroh, haben seine Nachfahren in der Antike einen geheimen Pfad in den Tempelberg geritzt.
 
-**Boss:** Der Schattenbär. **Begleiter:** **Fenn**, ein Wolfswelpe, den Lio aus einer Falle befreit.
+**Boss:** Der Schattenbär. **Begleiter:** **Doggo**, ein Welpe (halb Wolf), den Lio aus einer Falle befreit und so nennt.
 
 ### Nebenaufgaben
 
@@ -27,5 +27,5 @@ Lio landet in einem eisigen Tal, in dem es noch kein Feuer gibt. Er muss es dem 
 - **Ulas Kräuter:** Heilpflanzen sammeln und das erste Rezept für Heiltränke lernen.
 - **Die große Jagd:** mit den Jägern ein Mammut stellen, ohne dass jemand stirbt.
 - **Höhlenmaler:** Lio hilft Gor, die Geschichte des Stammes an die Wand zu malen. Das Bild taucht im Museum der Moderne wieder auf.
-- **Fenns Mutter:** Lio findet heraus, was mit dem Rudel passiert ist.
+- **Doggos Mutter:** Lio findet heraus, was mit dem Rudel passiert ist.
 - **Das erste Glutzeichen:** ein Zeichen des Ordens in einer Höhle, Jahrtausende zu früh. Wer hat es geritzt?

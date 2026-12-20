@@ -60,6 +60,8 @@ import {
   compEquip,
   compStats,
   compUnequip,
+  ALLY_NAMES,
+  ally,
   setActive,
   setHeart,
   talkLine,
@@ -838,9 +840,9 @@ function compCard(id) {
       'div',
       { class: 'iact' },
       active
-        ? btn('Ins Lager schicken', () => setActive(''), sw)
+        ? btn('Im Dorf lassen', () => setActive(''), sw)
         : btn('Mitnehmen', () => setActive(id), sw),
-      btn('Reden', () => {
+      btn('Kraulen', () => {
         const r = talkLine(id);
         compSaid = { id, line: r.line };
       }),
@@ -851,35 +853,31 @@ function compCard(id) {
   );
 }
 
-/** Begleiter: wer mitkommt, wer im Lager wartet, wen Lio noch treffen wird. */
+/** Begleiter: Doggo und die Weggefährten der Geschichte. */
 function compPanel() {
   const S = game.S;
   const have = COMP_IDS.filter((id) => S.comp.have[id]);
-  const missing = COMP_IDS.filter((id) => !S.comp.have[id]);
+  const allies = Object.entries(ALLY_NAMES).filter(([id]) => ally(id) || S.flags['gone_' + id]);
   return [
-    el('h3', {}, 'Begleiter'),
+    el('h3', {}, 'Doggo'),
     el(
       'p',
       { class: 'hint' },
-      'Einer läuft mit, die anderen warten im Lager. Begleiter steigen mit Lio auf, fallen im Kampf nur kurz aus und werden mit gemeinsamen Kämpfen und Gesprächen vertrauter. Der Gefährte des Herzens ist stärker, lernt schneller und spielt am Ende eine wichtige Rolle.',
+      'Doggo läuft mit dir, setzt sich, wenn du stehen bleibst, bellt bei Gefahr und wittert Truhen. Er fällt im Kampf nur kurz aus. Mit A neben ihm streichelst du ihn – gemeinsame Kämpfe und Streicheln machen ihn vertrauter. Als Gefährte des Herzens ist er stärker und lernt schneller.',
     ),
     canSwitch()
       ? null
-      : el(
-          'p',
-          { class: 'hint warn' },
-          'In Verliesen und Bosskämpfen kann nicht gewechselt werden.',
-        ),
+      : el('p', { class: 'hint warn' }, 'In Verliesen und Bosskämpfen bleibt er, wo er ist.'),
     ...(have.length
       ? have.map(compCard)
       : [el('p', {}, 'Noch niemand. Vielleicht braucht in der Steinzeit jemand deine Hilfe …')]),
-    el('h3', {}, 'Noch nicht getroffen'),
-    ...missing.map((id) =>
+    allies.length ? el('h3', {}, 'Weggefährten') : null,
+    ...allies.map(([id, name]) =>
       el(
         'div',
         { class: 'stat' },
-        el('span', {}, '???'),
-        el('b', {}, `${COMPANIONS[id].role} · ${COMPANIONS[id].epName}`),
+        el('span', {}, name),
+        el('b', {}, S.flags['gone_' + id] ? 'ist gegangen' : 'steht dir bei'),
       ),
     ),
   ];

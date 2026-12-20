@@ -1,92 +1,133 @@
-/** Zeichnet den aktiven Begleiter: Wolf, Mensch oder Roboter, dazu Lebensbalken. */
+/** Zeichnet Doggo (#33): Hund mit Posen (stehen, laufen, sitzen, schnüffeln, liegen). */
 import { game } from '../core/state.js';
-import { COMPANIONS } from '../game/companions.js';
-import { npcSwap } from './art/people.js';
-import { drawSprite } from './sprites.js';
 import { cx, view } from './view.js';
 
-function drawRobot(c, d) {
-  const kessel = c.id === 'kessel';
-  cx.fillStyle = d.col;
-  cx.fillRect(-5, -6, 10, 10);
-  cx.fillStyle = kessel ? '#6a4a22' : '#8a94a4';
-  cx.fillRect(-5, 2, 10, 2);
-  cx.fillRect(-4, 4, 3, 3 + (c.moving && Math.sin(c.anim * 14) > 0 ? -1 : 0));
-  cx.fillRect(1, 4, 3, 3 + (c.moving && Math.sin(c.anim * 14) < 0 ? -1 : 0));
-  // Kopf
-  cx.fillStyle = d.col;
-  cx.fillRect(-4, -13, 8, 7);
-  cx.fillStyle = '#1a1e28';
-  cx.fillRect(-3, -11, 6, 3);
-  cx.fillStyle = kessel ? '#ffb24a' : '#6af0ff';
-  const look = Math.cos(c.dir) > 0 ? 1 : -1;
-  cx.fillRect(-1 + look, -10, 2, 1);
-  if (kessel) {
-    // Schornstein mit Dampfwölkchen
-    cx.fillStyle = '#4a3a2a';
-    cx.fillRect(2, -17, 2, 4);
-    cx.fillStyle = 'rgba(230,230,240,.6)';
-    const t = (c.anim * 1.5) % 1;
-    cx.beginPath();
-    cx.arc(3 + t * 3, -18 - t * 6, 1.5 + t * 2, 0, 7);
-    cx.fill();
-  } else {
-    cx.fillStyle = '#8a94a4';
-    cx.fillRect(-0.5, -16, 1, 3);
-    cx.fillStyle = '#ff6a6a';
-    cx.fillRect(-1, -17, 2, 1);
+const COL = {
+  fur: '#b07a44',
+  dark: '#7a4f2a',
+  light: '#ecd0a2',
+  ear: '#5e3a1e',
+  nose: '#1a1210',
+  eye: '#1a1210',
+  collar: '#c8303a',
+  tag: '#ffd77a',
+  tongue: '#ff8a9a',
+};
+
+function R(x, y, w, h, col) {
+  cx.fillStyle = col;
+  cx.fillRect(x, y, w, h);
+}
+
+/** Schwanz als kleine Pixelkette, wedelnd. */
+function tail(x, y, wag, flat) {
+  const a = Math.sin(wag) * (flat ? 0.9 : 0.7);
+  for (let i = 1; i <= 4; i++) {
+    const tx = x - i * (flat ? 1.3 : 0.9) + (flat ? 0 : Math.sin(a) * i * 0.6),
+      ty = flat ? y + Math.sin(a) * i * 0.8 : y - i * 1.1 + Math.cos(a) * 0.4;
+    R(Math.round(tx), Math.round(ty), 2, 2, i === 4 ? COL.light : COL.fur);
   }
 }
 
-function drawHuman(c, d) {
-  drawSprite(d.body, 0, 8, { swap: npcSwap(d), swapKey: 'comp_' + c.id });
-  const side = Math.cos(c.dir) >= 0 ? 1 : -1;
-  if (c.id === 'talia') {
-    cx.fillStyle = '#c8a040';
-    cx.fillRect(side * 5 - 2, -4, 4, 7);
-    cx.fillStyle = '#8a6a20';
-    cx.fillRect(side * 5 - 1, -2, 2, 3);
-  } else if (c.id === 'maren') {
-    cx.fillStyle = '#9a7a4a';
-    cx.fillRect(side * 6, -10, 1, 15);
-    cx.fillStyle = '#d8d8e0';
-    cx.fillRect(side * 6 - 1, -12, 3, 2);
-  } else if (c.id === 'ida') {
-    cx.fillStyle = '#3a3a3a';
-    cx.fillRect(-5, -9, 10, 1);
-    cx.fillStyle = '#e8c040';
-    cx.fillRect(side * 4, -15, 1, 6);
-  } else if (c.id === 'kira') {
-    cx.fillStyle = '#6af0ff';
-    cx.fillRect(-3, -8, 6, 1);
+/** Kopf mit Schlappohr, Auge, Schnauze; (hx, hy) = linke obere Ecke. */
+function head(c, hx, hy, sleep) {
+  R(hx, hy, 6, 6, COL.fur);
+  R(hx + 1, hy - 1, 4, 1, COL.fur);
+  // Schnauze
+  R(hx + 5, hy + 3, 4, 3, COL.light);
+  R(hx + 8, hy + 3, 2, 2, COL.nose);
+  if (c.bark > 0) {
+    // Maul auf
+    R(hx + 6, hy + 6, 3, 1, COL.dark);
+    R(hx + 7, hy + 6, 1, 1, COL.tongue);
+  } else if (c.pet > 0 || (c.pose === 'sit' && Math.sin(game.tm * 2) > 0.6)) {
+    // hechelt zufrieden
+    R(hx + 6, hy + 6, 2, 2, COL.tongue);
   }
+  // Auge
+  if (sleep) R(hx + 4, hy + 2, 2, 1, COL.eye);
+  else {
+    R(hx + 4, hy + 1, 2, 2, COL.eye);
+    R(hx + 5, hy + 1, 1, 1, '#ffffff');
+  }
+  // Schlappohr
+  R(hx, hy - 1, 3, 2, COL.ear);
+  R(hx - 1, hy + 1, 3, 4, COL.ear);
+}
+
+function collar(x, y) {
+  R(x, y, 2, 3, COL.collar);
+  R(x + 1, y + 3, 1, 1, COL.tag);
+}
+
+function drawDog(c) {
+  const flip = Math.cos(c.dir) < 0;
+  cx.save();
+  if (flip) cx.scale(-1, 1);
+  const run = c.moving ? c.anim * (c.speed > 110 ? 20 : 14) : 0;
+  const sleep = c.pose === 'lie' && (c.down > 0 || c.idle > 13);
+  if (c.pose === 'lie') {
+    tail(-7, 4, c.wag * (sleep ? 0 : 0.5), true);
+    R(-7, 2, 12, 5, COL.fur);
+    R(-4, 5, 8, 2, COL.light);
+    R(4, 5, 6, 2, COL.fur); // Vorderpfoten
+    R(8, 6, 2, 1, COL.light);
+    head(c, 4, -2, sleep);
+    collar(4, 2);
+  } else if (c.pose === 'sit') {
+    tail(-2, 6, c.wag, true);
+    R(-3, 1, 5, 6, COL.fur); // Keule, eingeklappt
+    R(-3, 2, 2, 3, COL.dark);
+    R(-3, 6, 3, 1, COL.light); // Hinterpfote
+    R(0, -3, 5, 7, COL.fur); // Brust aufrecht
+    R(3, -2, 2, 5, COL.light);
+    R(2, 3, 2, 4, COL.fur); // Vorderbeine
+    R(4, 3, 1, 4, COL.dark);
+    R(2, 6, 3, 1, COL.light);
+    head(c, 1, -10, false);
+    collar(1, -4);
+  } else {
+    const sn = c.pose === 'sniff';
+    const lg = (ph) => Math.round(Math.max(0, Math.sin(run + ph)) * 2);
+    tail(-6, -1, c.wag, false);
+    // Beine (hinten dunkler)
+    R(-5, 3, 2, 4 - lg(Math.PI), COL.dark);
+    R(-3, 3, 2, 4 - lg(0), COL.fur);
+    R(3, 3, 2, 4 - lg(0.5), COL.dark);
+    R(5, 3, 2, 4 - lg(Math.PI + 0.5), COL.fur);
+    // Rumpf
+    const bob = c.moving ? Math.round(Math.abs(Math.sin(run)) * -1) : 0;
+    R(-6, -2 + bob, 12, 5, COL.fur);
+    R(-3, 2 + bob, 7, 1, COL.light);
+    R(-6, -2 + bob, 3, 1, COL.dark);
+    if (sn) {
+      head(c, 5, -2 + bob, false);
+      collar(5, -2 + bob);
+    } else {
+      head(c, 5, -8 + bob, false);
+      collar(5, -2 + bob);
+    }
+  }
+  cx.restore();
 }
 
 export function drawCompanion() {
   const c = game.comp;
   if (!c) return;
-  const d = COMPANIONS[c.id];
   cx.save();
   cx.translate(Math.round(c.x), Math.round(c.y));
   if (!view.OUTL) {
     cx.fillStyle = 'rgba(0,0,0,.28)';
     cx.beginPath();
-    cx.ellipse(0, 7, d.kind === 'wolf' ? 7 : 6, 2.2, 0, 0, 7);
+    cx.ellipse(0, 7, c.pose === 'lie' ? 9 : 7, 2.2, 0, 0, 7);
     cx.fill();
   }
-  if (c.down > 0) {
-    cx.globalAlpha = 0.6;
-    cx.translate(0, 4);
-    cx.rotate(Math.PI / 2);
-  } else if (c.inv > 0 && Math.floor(c.inv * 12) % 2) cx.globalAlpha = 0.5;
-  const hop = c.moving ? -Math.abs(Math.sin(c.anim * 10)) * 1.5 : 0;
+  if (c.down > 0) cx.globalAlpha = 0.7;
+  else if (c.inv > 0 && Math.floor(c.inv * 12) % 2) cx.globalAlpha = 0.5;
+  const hop = c.hop > 0 ? -Math.sin((c.hop / 0.3) * Math.PI) * 4 : 0;
   const lunge = c.atk > 0 ? c.atk * 8 : 0;
   cx.translate(Math.cos(c.dir) * lunge, hop + Math.sin(c.dir) * lunge * 0.5);
-  if (d.kind === 'wolf') {
-    const frame = c.moving && Math.floor(c.anim * 8) % 2 ? 'wolf_1' : 'wolf_0';
-    drawSprite(frame, 0, 8, { flip: Math.cos(c.dir) < 0 });
-  } else if (d.kind === 'robot') drawRobot(c, d);
-  else drawHuman(c, d);
+  drawDog(c);
   cx.restore();
   if (view.OUTL) return;
   if (c.down > 0) {

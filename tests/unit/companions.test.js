@@ -7,12 +7,15 @@ import {
   COMP_IDS,
   SPECIAL_AT,
   addBond,
+  ally,
   bondLevel,
   compDamage,
   compEquip,
   compStats,
   compUnequip,
   joinCompanion,
+  leaveCompanion,
+  petDoggo,
   setActive,
   setHeart,
   talkLine,
@@ -26,71 +29,73 @@ const fresh = () => {
   return game.S;
 };
 
-test('Begleiter aufnehmen, wählen und Gefährte des Herzens', () => {
+test('Nur Doggo läuft mit; Gefährten der Geschichte werden vermerkt (#33)', () => {
   const S = fresh();
-  assert.equal(COMP_IDS.length, 7);
-  assert.ok(joinCompanion('fenn'));
-  assert.equal(joinCompanion('fenn'), false, 'nicht doppelt');
+  assert.deepEqual(COMP_IDS, ['doggo']);
+  assert.ok(joinCompanion('doggo'));
+  assert.equal(joinCompanion('doggo'), false, 'nicht doppelt');
   assert.equal(joinCompanion('nobody'), false);
-  assert.equal(S.comp.act, 'fenn', 'erster Begleiter läuft sofort mit');
-  joinCompanion('talia');
-  assert.equal(S.comp.act, 'fenn');
-  assert.ok(setActive('talia'));
-  assert.equal(S.comp.act, 'talia');
-  assert.equal(setActive('kira'), false, 'nur wer dabei ist');
-  const before = compStats('fenn').max;
-  assert.ok(setHeart('fenn'));
-  assert.ok(compStats('fenn').max > before, 'Gefährte des Herzens ist stärker');
+  assert.equal(S.comp.act, 'doggo', 'Doggo läuft sofort mit');
+  assert.ok(joinCompanion('talia'));
+  assert.ok(ally('talia') && !S.comp.have.talia, 'Talia läuft nicht mit');
+  assert.equal(setActive('talia'), false);
+  assert.ok(setActive(''));
+  assert.ok(setActive('doggo'));
+  const before = compStats('doggo').max;
+  assert.ok(setHeart('doggo'));
+  assert.ok(compStats('doggo').max > before, 'Gefährte des Herzens ist stärker');
+  assert.ok(leaveCompanion('talia'));
+  assert.ok(!ally('talia') && S.flags.gone_talia);
+  assert.equal(joinCompanion('talia'), false, 'wer geht, kommt nicht zurück');
 });
 
-test('Bindung: Stufen, Herz zählt mehr, Obergrenze', () => {
+test('Bindung: Stufen, Herz zählt mehr, Kraulen und Streicheln', () => {
   const S = fresh();
-  joinCompanion('fenn');
-  joinCompanion('kira');
+  joinCompanion('doggo');
   assert.equal(bondLevel(0), 0);
   assert.equal(bondLevel(BOND_AT[SPECIAL_AT]), SPECIAL_AT);
-  assert.ok(addBond('fenn', BOND_AT[1]), 'neue Stufe wird gemeldet');
-  setHeart('kira');
-  addBond('kira', 10);
-  assert.equal(S.comp.have.kira.bond, 15);
-  addBond('fenn', 99999);
-  assert.equal(bondLevel(S.comp.have.fenn.bond), 5);
-  // Reden gibt einmal Bindung, dann erst wieder nach zwei Minuten
+  assert.ok(addBond('doggo', BOND_AT[1]), 'neue Stufe wird gemeldet');
+  setHeart('doggo');
+  const b0 = S.comp.have.doggo.bond;
+  addBond('doggo', 10);
+  assert.equal(S.comp.have.doggo.bond, b0 + 15);
+  // Kraulen gibt einmal Bindung, dann erst wieder nach zwei Minuten
   S.time = 500;
-  const b = S.comp.have.kira.bond;
-  assert.ok(talkLine('kira').line.length > 0);
-  const b2 = S.comp.have.kira.bond;
+  const b = S.comp.have.doggo.bond;
+  assert.ok(talkLine('doggo').line.length > 0);
+  const b2 = S.comp.have.doggo.bond;
   assert.ok(b2 > b);
-  talkLine('kira');
-  assert.equal(S.comp.have.kira.bond, b2);
-  S.time = 700;
-  talkLine('kira');
-  assert.ok(S.comp.have.kira.bond > b2);
+  talkLine('doggo');
+  assert.equal(S.comp.have.doggo.bond, b2);
+  // Streicheln: alle 30 Sekunden ein wenig
+  petDoggo();
+  const b3 = S.comp.have.doggo.bond;
+  assert.ok(b3 > b2);
+  S.time = 510;
+  petDoggo();
+  assert.equal(S.comp.have.doggo.bond, b3);
+  S.time = 540;
+  petDoggo();
+  assert.ok(S.comp.have.doggo.bond > b3);
+  addBond('doggo', 99999);
+  assert.equal(bondLevel(S.comp.have.doggo.bond), 5);
 });
 
-test('Begleiter-Ausrüstung kommt aus dem Rucksack und geht zurück', () => {
+test('Doggo trägt Halsband und Weste aus dem Rucksack', () => {
   const S = fresh();
-  joinCompanion('talia');
-  const w = {
-    u: 11,
-    s: 'weapon',
-    b: 'Gladius',
-    n: 'Gladius',
-    lv: 5,
-    r: 1,
-    m: { dmg: 40, life: 20 },
-  };
+  joinCompanion('doggo');
+  const vest = { u: 11, s: 'body', b: 'Weste', n: 'Weste', lv: 5, r: 1, m: { life: 20 } };
   const ring = { u: 12, s: 'ring', b: 'Ring', n: 'Ring', lv: 5, r: 1, m: { vit: 2 } };
-  addToBag(w);
+  addToBag(vest);
   addToBag(ring);
-  const base = compStats('talia');
-  assert.equal(compEquip('talia', 'body', 11), false, 'Waffe passt nicht auf Rüstung');
-  assert.ok(compEquip('talia', 'weapon', 11));
-  assert.ok(compEquip('talia', 'trinket', 12), 'Ringe sind Schmuck');
+  const base = compStats('doggo');
+  assert.equal(compEquip('doggo', 'trinket', 11), false, 'Weste ist kein Halsband');
+  assert.equal(compEquip('doggo', 'weapon', 11), false, 'kein Waffenplatz');
+  assert.ok(compEquip('doggo', 'body', 11));
+  assert.ok(compEquip('doggo', 'trinket', 12), 'Ringe gehen ans Halsband');
   assert.equal(S.inv.length, 0);
-  const st = compStats('talia');
-  assert.ok(st.dmg > base.dmg && st.max === base.max + 20 + 6);
-  assert.ok(compUnequip('talia', 'weapon'));
+  assert.equal(compStats('doggo').max, base.max + 20 + 6);
+  assert.ok(compUnequip('doggo', 'body'));
   assert.equal(S.inv[0].u, 11);
 });
 
@@ -101,24 +106,49 @@ test('Begleiter nehmen Schaden nach Gebietsstufe und Abwehr', () => {
   assert.ok(compDamage(1, 999, 1) >= 1);
 });
 
-test('Spielstand: Begleiter werden geprüft', () => {
+test('Spielstand v8 → v9: Fenn wird Doggo, die anderen werden Weggefährten', () => {
   const s = newSave();
+  s.v = 8;
+  const it = (u, slot) => ({ u, s: slot, b: 'X', n: 'X', lv: 1, r: 1, m: {} });
   s.comp = {
     have: {
-      fenn: { bond: 1e9, eq: { weapon: { u: 3, s: 'ring', b: 'R', n: 'R', lv: 1, r: 1, m: {} } } },
-      evil: { bond: 5 },
-      kira: 'Unsinn',
+      fenn: { bond: 50, eq: { weapon: it(1, 'weapon'), body: it(2, 'body'), trinket: null } },
+      maren: { bond: 10, eq: { weapon: it(3, 'weapon'), body: null, trinket: it(4, 'ring') } },
     },
-    act: 'evil',
+    act: 'maren',
     heart: 'fenn',
   };
-  s.inv = [{ u: 7, s: 'ring', b: 'R', n: 'R', lv: 1, r: 1, m: { str: 1 } }];
-  s.comp.have.fenn.eq.trinket = { u: 7, s: 'ring', b: 'R', n: 'R', lv: 1, r: 1, m: { str: 1 } };
+  s.inv = [];
   const out = sanitizeSave(JSON.parse(JSON.stringify(s)));
-  assert.deepEqual(Object.keys(out.comp.have), ['fenn']);
-  assert.equal(out.comp.have.fenn.bond, BOND_AT[5]);
-  assert.equal(out.comp.have.fenn.eq.weapon, null, 'Ring ist keine Waffe');
-  assert.equal(out.comp.have.fenn.eq.trinket, null, 'Nummer schon im Rucksack');
+  assert.deepEqual(Object.keys(out.comp.have), ['doggo']);
+  assert.equal(out.comp.have.doggo.bond, 50);
+  assert.equal(out.comp.have.doggo.eq.body.u, 2);
+  assert.equal(out.comp.act, 'doggo');
+  assert.equal(out.comp.heart, 'doggo');
+  assert.ok(out.flags.ally_maren);
+  assert.deepEqual(out.inv.map((x) => x.u).sort(), [1, 3, 4], 'Ausrüstung zurück im Rucksack');
+});
+
+test('Spielstand: Begleiter werden geprüft', () => {
+  const s = newSave();
+  const ring = { u: 7, s: 'ring', b: 'R', n: 'R', lv: 1, r: 1, m: { str: 1 } };
+  s.comp = {
+    have: {
+      doggo: {
+        bond: 1e9,
+        eq: { body: { u: 3, s: 'ring', b: 'R', n: 'R', lv: 1, r: 1, m: {} }, trinket: ring },
+      },
+      evil: { bond: 5 },
+    },
+    act: 'evil',
+    heart: 'doggo',
+  };
+  s.inv = [ring];
+  const out = sanitizeSave(JSON.parse(JSON.stringify(s)));
+  assert.deepEqual(Object.keys(out.comp.have), ['doggo']);
+  assert.equal(out.comp.have.doggo.bond, BOND_AT[5]);
+  assert.equal(out.comp.have.doggo.eq.body, null, 'Ring ist keine Weste');
+  assert.equal(out.comp.have.doggo.eq.trinket, null, 'Nummer schon im Rucksack');
   assert.equal(out.comp.act, '');
-  assert.equal(out.comp.heart, 'fenn');
+  assert.equal(out.comp.heart, 'doggo');
 });

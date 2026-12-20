@@ -123,13 +123,11 @@ test('Kapitel 1: Krohs Entscheidung kostet Leben bis zum Ende des Kapitels', asy
   assert.equal(fireBurns(S), true);
 });
 
-test('Kapitel 2: Talias Wunde bleibt, alte Spielstände überspringen die neuen Szenen', async () => {
+test('Kapitel 2: Talia schließt sich an, alte Spielstände überspringen die neuen Szenen', async () => {
   const S = fresh();
-  const { compStats, joinCompanion } = await import('../../src/game/companions.js');
+  const { ally, joinCompanion } = await import('../../src/game/companions.js');
   joinCompanion('talia', S);
-  const full = compStats('talia', S).max;
-  S.flags.talia_hurt = 1;
-  assert.equal(compStats('talia', S).max, Math.round(full * 0.8));
+  assert.ok(ally('talia', S));
   const old = newSave();
   old.flags.ant_met = old.flags.ant_games = 1;
   const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
@@ -139,12 +137,11 @@ test('Kapitel 2: Talias Wunde bleibt, alte Spielstände überspringen die neuen 
 
 test('Kapitel 3: Wer geht, kommt nicht zurück; alte Spielstände öffnen die Grotte', async () => {
   const S = fresh();
-  const { joinCompanion, leaveCompanion } = await import('../../src/game/companions.js');
+  const { ally, joinCompanion, leaveCompanion } = await import('../../src/game/companions.js');
   joinCompanion('talia', S);
   joinCompanion('maren', S);
-  S.comp.heart = 'talia';
   assert.equal(leaveCompanion('talia', S), true);
-  assert.ok(!S.comp.have.talia && S.comp.heart === '' && S.comp.act === 'maren');
+  assert.ok(!ally('talia', S) && ally('maren', S));
   assert.equal(joinCompanion('talia', S), false, 'Talia kommt nicht zurück');
   const old = newSave();
   old.flags.sea_nav = 1;
@@ -164,18 +161,12 @@ test('Kapitel 4: Liste der Vierzig zählt, alte Spielstände überspringen die Z
   assert.ok(f.steam_hid && f.steam_wit && !f.steam_stahl);
 });
 
-test('Kapitel 5: Hinweise auf Theo, Kessels Motor, alte Spielstände überspringen den Schatten', async () => {
+test('Kapitel 5: Hinweise auf Theo, alte Spielstände überspringen den Schatten', async () => {
   const S = fresh();
   const { broHints } = await import('../../src/game/quests.js');
-  const { compStats, joinCompanion } = await import('../../src/game/companions.js');
   assert.equal(broHints(S), 0);
   S.flags.el_h1 = S.flags.el_h3 = 1;
   assert.equal(broHints(S), 2);
-  joinCompanion('kessel', S);
-  const before = compStats('kessel', S);
-  S.flags.kessel_motor = 1;
-  const after = compStats('kessel', S);
-  assert.ok(after.dmg > before.dmg && after.max > before.max, 'Motor macht Kessel stärker');
   const old = newSave();
   old.flags.elec_call = 1;
   const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;

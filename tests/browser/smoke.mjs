@@ -503,32 +503,54 @@ try {
     expect((await page.evaluate(() => window.__dbg.world.id)) === 'over', 'nicht in der Oberwelt');
   });
 
-  await step('Begleiter: alle sieben laufen mit, kämpfen und fallen aus', async () => {
-    const res = await page.evaluate(async () => {
-      const d = window.__dbg;
-      const c = await import('/src/game/companions.js');
-      const en = await import('/src/entities/enemies.js');
-      if (!d.world.ow) d.travel('over');
-      const out = [];
-      for (const id of c.COMP_IDS) {
-        c.joinCompanion(id);
-        c.setActive(id);
+  await step(
+    'Doggo läuft mit, setzt sich, lässt sich streicheln und fällt nur aus (#33)',
+    async () => {
+      const res = await page.evaluate(async () => {
+        const d = window.__dbg;
+        const c = await import('/src/game/companions.js');
+        const dc = await import('/src/entities/companion.js');
+        const en = await import('/src/entities/enemies.js');
+        const dm = await import('/src/ui/dialog.js');
+        // warten und dabei aufpoppende Story-Dialoge schließen
+        const sl = async (ms) => {
+          for (let t = 0; t < ms; t += 100) {
+            if (dm.dlg) dm.dlgAdvance();
+            await new Promise((r) => setTimeout(r, 100));
+          }
+        };
+        if (!d.world.ow) {
+          d.travel('over');
+          await sl(3000);
+        }
+        d.game.ents.length = 0;
+        c.joinCompanion('doggo');
+        c.setActive('doggo');
+        await sl(2500);
+        const sits = d.game.comp && d.game.comp.pose === 'sit';
+        const bond = d.S.comp.have.doggo.bond;
+        d.S.time += 60;
+        dc.petCompanion();
+        const petted = d.S.comp.have.doggo.bond > bond;
+        const foes = [];
         for (let i = 0; i < 2; i++) {
           const e = en.mkEnemy('slime', d.P.x + 30 + i * 8, d.P.y);
           e.stun = 99;
           d.game.ents.push(e);
+          foes.push([e, e.hp]);
         }
-        await new Promise((r) => setTimeout(r, 700));
-        out.push(!!d.game.comp && d.game.comp.id === id);
-      }
-      d.game.comp.hp = 0;
-      d.game.comp.down = 1;
-      await new Promise((r) => setTimeout(r, 1300));
-      return { out, up: d.game.comp.down <= 0 && d.game.comp.hp > 0 };
-    });
-    expect(res.out.every(Boolean), 'Begleiter nicht erzeugt: ' + res.out.join());
-    expect(res.up, 'Begleiter steht nicht wieder auf');
-  });
+        await sl(3000);
+        // gebissen: ein Schleim hat Leben verloren
+        const fights = foes.some(([e, hp]) => e.hp < hp || e.dead);
+        d.game.ents.length = 0;
+        d.game.comp.hp = 0;
+        d.game.comp.down = 1;
+        await sl(1300);
+        return { sits, petted, fights, up: d.game.comp.down <= 0 && d.game.comp.hp > 0 };
+      });
+      expect(res.sits && res.petted && res.fights && res.up, JSON.stringify(res));
+    },
+  );
 
   await step('Entscheidung mit Ton landet im Tagebuch', async () => {
     const res = await page.evaluate(async () => {
@@ -672,7 +694,7 @@ try {
     }
     const mid = await page.evaluate(() => ({
       f: window.__dbg.S.flags,
-      talia: !!window.__dbg.S.comp.have.talia,
+      talia: !!window.__dbg.S.flags.ally_talia,
     }));
     expect(mid.f.an_arena && mid.f.an_council && mid.f.an_sealed, 'Hauptweg der Antike hängt');
     expect(mid.talia, 'Talia ist nicht mitgekommen');
@@ -746,7 +768,7 @@ try {
     }));
     expect(r.done === 1 && r.f.page_3, 'Tagebuchseite 3 fehlt');
     expect(r.f.varga_alive && !r.f.jonte_gone, 'Varga sollte leben');
-    expect(r.f.sea_end && r.comp.maren && r.comp.talia, 'Ende der Seefahrt stimmt nicht');
+    expect(r.f.sea_end && r.f.ally_maren && r.f.ally_talia, 'Ende der Seefahrt stimmt nicht');
   });
 
   await step('Kapitel 4: Hanna, die Zeugen und die Liste der Vierzig', async () => {
@@ -775,7 +797,7 @@ try {
     }
     const mid = await page.evaluate(() => ({
       f: window.__dbg.S.flags,
-      kessel: !!window.__dbg.S.comp.have.kessel,
+      kessel: !!window.__dbg.S.flags.ally_kessel,
     }));
     expect(mid.f.steam_hid && mid.f.steam_wit && mid.kessel, 'Hanna, Zeugen oder Kessel fehlen');
     await page.evaluate(async () => {
@@ -854,7 +876,7 @@ try {
     const r = await page.evaluate(() => ({
       done: window.__edDone,
       f: window.__dbg.S.flags,
-      ida: !!window.__dbg.S.comp.have.ida,
+      ida: !!window.__dbg.S.flags.ally_ida,
     }));
     expect(r.ida && r.f.el_shade && r.f.morrhan_weak, 'Ida oder der Schatten fehlen');
     expect(r.done === 1 && r.f.edda_saved && r.f.page_5, 'Eddas Entscheidung fehlt');
@@ -885,7 +907,7 @@ try {
     await drain();
     const mid = await page.evaluate(() => ({
       f: window.__dbg.S.flags,
-      kira: !!window.__dbg.S.comp.have.kira,
+      kira: !!window.__dbg.S.flags.ally_kira,
     }));
     expect(mid.kira && mid.f.ci_museum && mid.f.ci_brick, 'Kira, Museum oder Brick fehlen');
     await page.evaluate(async () =>
@@ -1327,7 +1349,7 @@ try {
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
     const ok = await page.evaluate(() => {
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));
-      return raw && raw.v === 8 && raw.items.sword === true && raw.lv >= 1;
+      return raw && raw.v === 9 && raw.items.sword === true && raw.lv >= 1;
     });
     expect(ok, 'Spielstand fehlt oder ist unvollständig');
   });

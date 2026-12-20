@@ -156,9 +156,6 @@ function talkRobbi() {
       f.sp_robbi = 1;
       joinCompanion('robbi');
       store();
-      say([
-        '|Robbi ist jetzt dein Begleiter. Er baut Schutzschilde und repariert, was kaputtgeht.',
-      ]);
     },
   );
 }
@@ -426,9 +423,9 @@ function endNormal(done) {
       '|Der Riss wächst. Ein Siegel braucht ein lebendes Herz, flüstert die Leere. Eines, das freiwillig hineingeht.',
       ...(h
         ? [
-            `${name}|Lio. Sieh mich an. Ich war bei dir, seit dem ersten Tag, an dem du mich gewählt hast.`,
-            `${name}|Das hier ist meine Wahl. Lass sie mir.`,
-            `|${name} tritt in den Riss. Licht flammt auf, so hell, dass du die Augen schließen musst.`,
+            '|Doggo stellt sich vor dich. Er knurrt die Leere an, wie er jeden Feind angeknurrt hat, seit der Falle in der Steinzeit.',
+            '|Dann dreht er sich um, leckt dir einmal über die Hand und wedelt. Nur kurz.',
+            `|Bevor du ihn packen kannst, springt ${name} in den Riss. Licht flammt auf, so hell, dass du die Augen schließen musst.`,
           ]
         : [
             '|Ein graues Mädchen steht plötzlich neben dir. Staub rieselt von ihren Haaren. Mira. Sie ist dir gefolgt, durch alle Zeiten.',
@@ -494,7 +491,9 @@ function epilogue() {
         ? '|Mira sitzt am Strand, die Muschelkette um den Hals. Sie dreht sich um und ruft deinen Namen. Und dann ihren eigenen, nur um ihn zu hören.'
         : '|Mira sitzt am Strand. Die Farbe ist zurück in ihrem Gesicht. Sie lächelt dich an, freundlich, wie man eine Fremde anlächelt. Ihren Namen weiß sie nicht mehr. Deinen auch nicht.',
       '|Meister Aldren fehlt. Brick fehlt. Das bleibt.',
-      '|Deine Begleiter sind in ihre Zeiten zurückgekehrt. Manchmal glaubst du, Fenn bellen zu hören. Oder Kessel pfeifen.',
+      game.S.comp.have.doggo
+        ? '|Deine Gefährten sind in ihre Zeiten zurückgekehrt. Nur Doggo nicht. Er liegt auf deinen Füßen und schnarcht. Manchmal glaubst du, Kessel pfeifen zu hören.'
+        : '|Deine Gefährten sind in ihre Zeiten zurückgekehrt. Manchmal glaubst du, Kessel pfeifen zu hören.',
     );
   else if (f.end_dark)
     lines.push(

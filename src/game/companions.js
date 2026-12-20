@@ -1,149 +1,57 @@
 /**
- * Begleiter: sieben Gefährten, einer pro Epoche. Einer läuft mit Lio mit, die
- * anderen warten im Lager. Begleiter steigen mit Lio auf, tragen drei eigene
- * Ausrüstungsteile, bauen Bindung auf und fallen im Kampf nur aus.
+ * Begleiter (#33): Nur Doggo läuft mit – der Hund aus der Steinzeit, den Lio aus
+ * einer Falle befreit. Er steigt mit Lio auf, trägt Halsband und Weste, baut
+ * Bindung auf, fällt im Kampf nur aus und wittert Truhen. Die Gefährten der
+ * Geschichte (Talia, Maren, Kessel, Ida, Kira, Robbi) laufen nicht mehr mit; ob
+ * sie sich Lio angeschlossen haben, steht in den Flaggen `ally_<id>` (siehe `ally`).
  *
- * Spielstand: S.comp = { have: { id: { bond, eq: {weapon, body, trinket}, talk } }, act, heart }
- * Laufzustand (nicht gespeichert): game.comp = { id, x, y, hp, max, down, cd, ... }
+ * Spielstand: S.comp = { have: { doggo: { bond, eq: {body, trinket}, talk, pet } }, act, heart }
+ * Laufzustand (nicht gespeichert): game.comp = { id, x, y, hp, max, down, cd, pose, ... }
  */
 import { DIFFICULTIES, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { MODS } from './loot.js';
 import { areaLevel } from './progress.js';
 
-/**
- * Wer mitkommen kann.
- * `kind`: wolf, human oder robot (fürs Zeichnen); `range`: Angriffsweite in Pixeln.
- */
+/** Wer mitläuft. `range`: Angriffsweite in Pixeln. */
 export const COMPANIONS = {
-  fenn: {
-    name: 'Fenn',
+  doggo: {
+    name: 'Doggo',
     ep: 'stone',
     epName: 'Steinzeit',
-    role: 'Wolf',
-    kind: 'wolf',
-    col: '#8a8a94',
-    hp: 26,
-    dmg: 0.9,
-    range: 14,
-    cd: 0.8,
-    sp: 100,
-    fight: 'Schneller Biss',
-    special: 'Umreißen: Bisse werfen Gegner kurz zu Boden.',
-    outside: 'Wittert Truhen und Verstecke in der Nähe.',
-  },
-  talia: {
-    name: 'Talia',
-    ep: 'anti',
-    epName: 'Antike',
-    role: 'Gladiatorin',
-    kind: 'human',
-    body: 'npc_long',
-    col: '#a83a2a',
-    hair: '#2a1c12',
-    hp: 40,
-    dmg: 1.1,
-    range: 16,
-    cd: 1,
-    sp: 80,
-    fight: 'Nahkampf mit Schild',
-    special: 'Schildwall: Sie nimmt nur noch halben Schaden.',
-    outside: 'Schiebt schwere Steine und bricht Türen auf.',
-  },
-  maren: {
-    name: 'Maren',
-    ep: 'sea',
-    epName: 'Seefahrt',
-    role: 'Schmugglerin',
-    kind: 'human',
-    body: 'npc_long',
-    col: '#2a5a7a',
-    hair: '#c08a3a',
-    hp: 28,
-    dmg: 0.8,
-    range: 75,
-    cd: 1.3,
-    sp: 85,
-    fight: 'Harpune auf Abstand',
-    special: 'Durchschuss: Die Harpune trifft auch den Gegner dahinter.',
-    outside: 'Segelt und kennt Schleichwege.',
-  },
-  kessel: {
-    name: 'Kessel',
-    ep: 'steam',
-    epName: 'Industrie',
-    role: 'Dampfroboter',
-    kind: 'robot',
-    col: '#a87a3a',
-    hp: 46,
-    dmg: 1,
-    range: 24,
-    cd: 1.6,
-    sp: 70,
-    fight: 'Dampfstoß gegen alle in der Nähe',
-    special: 'Überdruck: Der Dampfstoß schleudert Gegner weit weg.',
-    outside: 'Öffnet Mechanismen und heizt Maschinen an.',
-  },
-  ida: {
-    name: 'Ida',
-    ep: 'elec',
-    epName: 'Elektrizität',
-    role: 'Funkerin',
-    kind: 'human',
-    body: 'npc_long',
-    col: '#4a4a8a',
-    hair: '#e8d8a0',
-    hp: 26,
-    dmg: 0.6,
-    range: 65,
-    cd: 1.2,
-    sp: 85,
-    fight: 'Stromstoß, der kurz betäubt',
-    special: 'Kettenblitz: Der Stromstoß springt auf einen zweiten Gegner.',
-    outside: 'Ortet Signale und versteckte Gegenstände.',
-  },
-  kira: {
-    name: 'Kira',
-    ep: 'city',
-    epName: 'Moderne',
-    role: 'Läuferin',
-    kind: 'human',
-    body: 'npc_plain',
-    col: '#2a2a2a',
-    hair: '#d8287a',
+    role: 'Hund',
+    kind: 'dog',
+    col: '#b07a44',
     hp: 30,
-    dmg: 0.7,
-    range: 15,
-    cd: 0.55,
-    sp: 115,
-    fight: 'Schnelle Tritte',
-    special: 'Störsender: Getroffene Gegner taumeln kurz.',
-    outside: 'Hackt Terminals und klettert an Wänden.',
-  },
-  robbi: {
-    name: 'Robbi',
-    ep: 'space',
-    epName: 'Zukunft',
-    role: 'Roboter',
-    kind: 'robot',
-    col: '#c8d0dc',
-    hp: 36,
-    dmg: 0.5,
-    range: 60,
-    cd: 1.4,
-    sp: 80,
-    fight: 'Laser und Schutzschild',
-    special: 'Reparatur: heilt Lio alle 10 Sekunden ein wenig.',
-    outside: 'Öffnet Schleusen und übersetzt.',
+    dmg: 1,
+    range: 14,
+    cd: 0.75,
+    sp: 104,
+    fight: 'Schneller Biss, bellt Gegner an',
+    special: 'Umreißen: Bisse werfen Gegner kurz zu Boden.',
+    outside: 'Wittert Truhen und Verstecke in der Nähe. Streicheln: A neben ihm.',
   },
 };
+
+/** Gefährten der Geschichte (laufen nicht mit, Namen für Texte und das Finale). */
+export const ALLY_NAMES = {
+  talia: 'Talia',
+  maren: 'Maren',
+  kessel: 'Kessel',
+  ida: 'Ida',
+  kira: 'Kira',
+  robbi: 'Robbi',
+};
+
+/** Hat sich dieser Gefährte der Geschichte Lio angeschlossen (und ist noch da)? */
+export const ally = (id, S = game.S) => !!S.flags['ally_' + id];
+
 export const COMP_IDS = Object.keys(COMPANIONS);
 
 /** Ausrüstungsplätze der Begleiter und welche Arten dort passen. */
 export const COMP_SLOTS = [
-  ['weapon', 'Waffe', ['weapon']],
-  ['body', 'Rüstung', ['body']],
-  ['trinket', 'Schmuck', ['amulet', 'ring']],
+  ['trinket', 'Halsband', ['amulet', 'ring']],
+  ['body', 'Weste', ['body']],
 ];
 
 /** Bindungspunkte für Bindungsstufe 1 … 5. */
@@ -178,29 +86,33 @@ export function compStats(id, S = game.S) {
   const c = S.comp.have[id];
   const g = compGear(c);
   const heart = S.comp.heart === id ? 1.15 : 1;
-  // Talias Wunde aus dem Aufruhr in Aurelia heilt nie ganz
-  const scar = id === 'talia' && S.flags.talia_hurt ? 0.8 : 1;
-  // Kessels Elektromotor aus Volthafen
-  const motor = id === 'kessel' && S.flags.kessel_motor ? 1.2 : 1;
   const lv = S.lv;
   return {
-    max: Math.round((d.hp * (1 + (lv - 1) * 0.12) + g.life + g.vit * 3) * heart * scar * motor),
+    max: Math.round((d.hp * (1 + (lv - 1) * 0.12) + g.life + g.vit * 3) * heart),
     dmg:
       d.dmg *
       1.6 *
       (1 + (lv - 1) * 0.05) *
       (1 + (g.dmg + g.rng + g.tool) / 100) *
       (1 + (g.str + g.dex) * 0.02) *
-      heart *
-      motor,
+      heart,
     def: g.def,
   };
 }
 
-/** Begleiter neu aufnehmen. Ist noch keiner aktiv, läuft er sofort mit. */
+/**
+ * Begleiter neu aufnehmen. Doggo läuft sofort mit; ein Gefährte der Geschichte
+ * wird nur vermerkt (`ally_<id>`).
+ */
 export function joinCompanion(id, S = game.S) {
-  if (!COMPANIONS[id] || S.comp.have[id] || S.flags['gone_' + id]) return false;
-  S.comp.have[id] = { bond: 0, eq: { weapon: null, body: null, trinket: null }, talk: 0 };
+  if (S.flags['gone_' + id]) return false;
+  if (ALLY_NAMES[id]) {
+    if (S.flags['ally_' + id]) return false;
+    S.flags['ally_' + id] = 1;
+    return true;
+  }
+  if (!COMPANIONS[id] || S.comp.have[id]) return false;
+  S.comp.have[id] = { bond: 0, eq: { body: null, trinket: null }, talk: 0, pet: 0 };
   if (!S.comp.act) S.comp.act = id;
   spawnCompanion();
   return true;
@@ -208,6 +120,11 @@ export function joinCompanion(id, S = game.S) {
 
 /** Ein Begleiter verlässt Lio für immer (Folge einer Entscheidung). */
 export function leaveCompanion(id, S = game.S) {
+  if (ALLY_NAMES[id] && S.flags['ally_' + id]) {
+    delete S.flags['ally_' + id];
+    S.flags['gone_' + id] = 1;
+    return true;
+  }
   if (!S.comp.have[id]) return false;
   delete S.comp.have[id];
   if (S.comp.heart === id) S.comp.heart = '';
@@ -296,8 +213,15 @@ export function spawnCompanion() {
     atk: 0,
     tgt: null,
     sniff: 0,
-    heal: 10,
     near: 0,
+    // Doggos Verhalten: stand/sit/lie/sniff, Wedeln, Bellen, Streicheln
+    pose: 'stand',
+    idle: 0,
+    wag: 0,
+    bark: 0,
+    pet: 0,
+    hop: 0,
+    side: 1,
   };
 }
 
@@ -309,63 +233,30 @@ export function compDamage(dmg, def, L = areaLevel()) {
 
 /** Gesprächszeilen je Bindungsstufe (0 fremd … 5 vertraut). */
 export const TALK = {
-  fenn: [
-    'Fenn schnuppert an deiner Hand und weicht zurück.',
-    'Fenn wedelt kurz. Dann tut er, als wäre nichts gewesen.',
-    'Fenn legt sich auf deine Füße. Sie werden warm.',
-    'Fenn heult leise in Richtung Mond. Dann sieht er dich an, als wolle er sagen: du auch.',
-    'Fenn bringt dir einen Stock. Er ist fast so groß wie du.',
-    'Fenn weicht dir nicht mehr von der Seite. Auch nicht im Schlaf.',
-  ],
-  talia: [
-    'Talia|Du redest viel für jemanden, der kaum ein Schwert halten kann.',
-    'Talia|Halt den Schild höher. Nein. Höher.',
-    'Talia|In der Arena hat mir nie jemand den Rücken freigehalten. Du schon.',
-    'Talia|Meine Schwester hätte dich gemocht. Sie mochte Leute, die nicht aufgeben.',
-    'Talia|Wenn das hier vorbei ist … zeigst du mir dein Lumera?',
-    'Talia|Ich kämpfe nicht mehr für die Menge. Ich kämpfe für dich.',
-  ],
-  maren: [
-    'Maren|Ich helfe dir, solange es sich lohnt. Klar?',
-    'Maren|Du hast eine ehrliche Nase. Selten bei Leuten, die ich kenne.',
-    'Maren|Das Graue Meer. Mein Vater ist hineingesegelt. Mehr sag ich nicht.',
-    'Maren|Ich hab dir die Hälfte meiner Schleichwege gezeigt. Die andere Hälfte gibt’s beim nächsten Sturm.',
-    'Maren|Weißt du was? Es lohnt sich.',
-    'Maren|Wenn du fällst, hol ich dich raus. Egal aus welcher Zeit.',
-  ],
-  kessel: [
-    'Kessel|PFFT. Befehl erwartet.',
-    'Kessel|Druck stabil. Gesellschaft … angenehm. Wort neu gelernt.',
-    'Kessel|Ich habe gezählt: Du sagst 14-mal am Tag „gleich“. Es ist nie gleich.',
-    'Kessel|Wenn ich überhitze, sing bitte. Das kühlt. Glaube ich.',
-    'Kessel|Mein Kessel tickt anders, wenn du da bist. Ist das ein Fehler?',
-    'Kessel|Kein Fehler. Habe nachgesehen. Das nennt man Freundschaft.',
-  ],
-  ida: [
-    'Ida|Bitte leise. Ich höre gerade das Rauschen ab.',
-    'Ida|Zwischen den Sendern ist eine Stimme. Sie sagt deinen Namen.',
-    'Ida|Ich funke jeden Abend nach Hause. Niemand antwortet. Ich funke trotzdem.',
-    'Ida|Du bist der erste, der fragt, was ich höre.',
-    'Ida|Ich hab dir eine eigene Frequenz gegeben. Nur für dich.',
-    'Ida|Wenn du je verloren gehst: Ich finde dein Signal.',
-  ],
-  kira: [
-    'Kira|Lauf mit oder bleib zurück. Ich warte nicht.',
-    'Kira|Okay, du bist schneller, als du aussiehst.',
-    'Kira|Die Stadt war immer laut. Mit dir ist sie zum ersten Mal still.',
-    'Kira|Ich hack mich überall rein. Nur nicht in dein Vertrauen. Das hast du mir geschenkt.',
-    'Kira|Hey. Danke. Sag’s keinem.',
-    'Kira|Wohin du auch rennst, ich bin einen Schritt neben dir.',
-  ],
-  robbi: [
-    'Robbi|Einheit R-0881 bereit. Bitte Auftrag nennen.',
-    'Robbi|Analyse: Dein Lächeln erhöht meine Rechenleistung um 3 %.',
-    'Robbi|Ich habe Sterne gezählt. Es sind zu viele. Willst du helfen?',
-    'Robbi|Speicher fast voll. Ich lösche lieber alte Handbücher als Erinnerungen an dich.',
-    'Robbi|Ich weiß nicht, ob Roboter Freunde haben. Ich habe beschlossen: ja.',
-    'Robbi|Schutzschild gilt ab jetzt auch für Gefühle. Deine.',
+  doggo: [
+    'Doggo schnuppert an deiner Hand und weicht zurück.',
+    'Doggo wedelt kurz. Dann tut er, als wäre nichts gewesen.',
+    'Doggo legt sich auf deine Füße. Sie werden warm.',
+    'Doggo heult leise in Richtung Mond. Dann sieht er dich an, als wolle er sagen: du auch.',
+    'Doggo bringt dir einen Stock. Er ist fast so groß wie er selbst.',
+    'Doggo weicht dir nicht mehr von der Seite. Auch nicht im Schlaf.',
   ],
 };
+
+/**
+ * Doggo streicheln (A neben ihm): Herzchen, und alle 30 Sekunden ein wenig Bindung.
+ * Meldet { up } bei neuer Bindungsstufe.
+ */
+export function petDoggo(S = game.S) {
+  const c = S.comp.have.doggo;
+  if (!c) return { up: false };
+  let up = false;
+  if (S.time - (c.pet || 0) >= 30 || !c.pet) {
+    c.pet = Math.max(1, S.time);
+    up = addBond('doggo', 2, S);
+  }
+  return { up };
+}
 
 /** Ein Gespräch mit dem Begleiter: Zeile passend zur Bindung, einmal pro 2 Minuten mehr Bindung. */
 export function talkLine(id, S = game.S) {
@@ -389,16 +280,18 @@ export function sanitizeComp(x, sanitizeItem) {
     const c = have[id];
     if (!c || typeof c !== 'object') continue;
     const bond = Number(c.bond);
-    const eq = { weapon: null, body: null, trinket: null };
+    const eq = { body: null, trinket: null };
     for (const [slot, , kinds] of COMP_SLOTS) {
       const it = c.eq && sanitizeItem(c.eq[slot]);
       if (it && kinds.includes(it.s)) eq[slot] = it;
     }
-    const talk = Number(c.talk);
+    const talk = Number(c.talk),
+      pet = Number(c.pet);
     out.have[id] = {
       bond: Number.isFinite(bond) ? Math.max(0, Math.min(BOND_AT[BOND_MAX], bond)) : 0,
       eq,
       talk: Number.isFinite(talk) ? Math.max(0, Math.min(1e9, talk)) : 0,
+      pet: Number.isFinite(pet) ? Math.max(0, Math.min(1e9, pet)) : 0,
     };
   }
   out.act = out.have[x.act] ? x.act : '';

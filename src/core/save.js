@@ -17,7 +17,7 @@ export const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -277,6 +277,33 @@ function migrate(s) {
       over[k] = s.tiles.over[k];
     }
     s = { ...s, tiles: { ...s.tiles, over } };
+  }
+  // v8 → v9: nur noch Doggo läuft mit (#33). Fenn wird Doggo, die anderen
+  // Begleiter werden Weggefährten der Geschichte (Flagge ally_<id>), ihre
+  // Ausrüstung kommt zurück in den Rucksack.
+  if ((typeof s.v !== 'number' || s.v < 9) && isObj(s.comp) && isObj(s.comp.have)) {
+    const flags = isObj(s.flags) ? { ...s.flags } : {};
+    const inv = Array.isArray(s.inv) ? [...s.inv] : [];
+    const have = {};
+    for (const [id, c] of Object.entries(s.comp.have)) {
+      if (!isObj(c)) continue;
+      const eq = isObj(c.eq) ? c.eq : {};
+      if (id === 'fenn') {
+        have.doggo = { ...c, eq: { body: eq.body || null, trinket: eq.trinket || null } };
+        if (eq.weapon) inv.push(eq.weapon);
+      } else {
+        flags['ally_' + id] = 1;
+        for (const it of Object.values(eq)) if (it) inv.push(it);
+      }
+    }
+    if (flags.gone_fenn) flags.gone_doggo = 1;
+    const map = (id) => (id === 'fenn' ? 'doggo' : '');
+    s = {
+      ...s,
+      flags,
+      inv,
+      comp: { have, act: map(s.comp.act) || (have.doggo ? 'doggo' : ''), heart: map(s.comp.heart) },
+    };
   }
   return s;
 }

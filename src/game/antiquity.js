@@ -286,7 +286,6 @@ function talkThea() {
         say([
           'Talia|Frei. Und das erste, was ich mit meiner Freiheit mache, ist, einem Besen hinterherzulaufen. Großartig.',
           'Talia|Ich komme mit. Irgendwer muss dich ja am Leben halten.',
-          '|Talia ist jetzt deine Begleiterin. Im Menü unter „Begleiter“ kannst du sie ausrüsten.',
           'Thea|Pythera wartet an der Prachtstraße im Norden, vor dem Weg zum Tempelberg. Geh zu ihr.',
         ]);
       },

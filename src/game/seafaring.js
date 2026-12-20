@@ -16,7 +16,7 @@ import { mapParts } from './quests.js';
 import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
-import { addBond, joinCompanion, leaveCompanion } from './companions.js';
+import { ally, joinCompanion, leaveCompanion } from './companions.js';
 import { diaryPage } from './stoneage.js';
 
 const LINES = {
@@ -75,7 +75,7 @@ export function seaArrive() {
     'Grumo|Das Graue Meer. Wer hineinfährt, kommt nicht zurück. Sogar die Admiralin ist mit der ganzen Flotte darin verschwunden.',
     'Grumo|Nur eine fährt noch raus: Maren, die Schmugglerin. Unten am Steg. Die ist entweder mutig oder verrückt.',
   ];
-  if (game.S.comp.have.talia && f.talia_hurt)
+  if (ally('talia') && f.talia_hurt)
     lines.push(
       'Talia|(Sie starrt auf eine Galeere im Hafen, die Hand auf der verbundenen Schulter.) Lio … da. Auf der Ruderbank. Das ist Nerea. Meine Schwester.',
     );
@@ -258,7 +258,7 @@ export function krakenScene(done) {
 /** Nerea, Talias Schwester, rudert auf einer Galeere im Hafen. */
 function talkNerea() {
   const S = game.S;
-  const talia = !!S.comp.have.talia;
+  const talia = ally('talia');
   if (!talia)
     return say([
       'Nerea|(Eine junge Frau an der Ruderbank, eine Kette am Fuß.) Geh weiter, Fremder. Hier gibt es nichts zu sehen.',
@@ -274,7 +274,7 @@ function talkNerea() {
       freeSister('Du zählst dem Aufseher die Funken in die Hand. Er schließt die Kette auf.');
     },
   ];
-  if (S.comp.act === 'talia') {
+  if (ally('talia')) {
     opts.push('Talia die Kette sprengen lassen');
     acts.push(() =>
       freeSister(
@@ -295,7 +295,6 @@ function talkNerea() {
 function freeSister(how) {
   const f = game.S.flags;
   f.sea_sister = 1;
-  addBond('talia', 30);
   sfx.secret();
   store();
   say([
@@ -333,7 +332,7 @@ function seaFinale() {
   lines.push(
     'Maren|Ich komme mit dir. Irgendwer muss ja wissen, wohin dieser Strudel eigentlich führt. Und ich mag keine Häfen.',
   );
-  const leaving = S.comp.have.talia && f.talia_hurt && !f.sea_sister;
+  const leaving = ally('talia') && f.talia_hurt && !f.sea_sister;
   if (leaving)
     lines.push(
       'Talia|Lio. Die Galeere mit Nerea ist heute früh ausgelaufen. Ins offene Meer. Ich hab es vom Steg aus gesehen.',
@@ -355,7 +354,7 @@ function seaFinale() {
     }
     sfx.secret();
     store();
-    say(['|Maren ist jetzt deine Begleiterin. Ihre Harpune trifft auch auf Abstand.']);
+    say(['|Maren schließt sich dir an. Ihr Schiff liegt bereit, wann immer du sie brauchst.']);
   });
 }
 

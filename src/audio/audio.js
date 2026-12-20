@@ -122,6 +122,12 @@ export const sfx = {
     tone(mtf(79), 0.6, 'triangle', 0.07, 0, 0.33);
     tone(mtf(84), 0.6, 'triangle', 0.04, 0, 0.33);
   },
+  bark: () => {
+    tone(420, 0.07, 'square', 0.05, -160);
+    tone(380, 0.08, 'square', 0.045, -140, 0.12);
+  },
+  whine: () => tone(900, 0.25, 'triangle', 0.03, -300),
+  pet: () => [76, 79, 84].forEach((n, i) => tone(mtf(n), 0.1, 'triangle', 0.035, 0, i * 0.07)),
   step: () => [72, 79].forEach((n, i) => tone(mtf(n), 0.14, 'triangle', 0.05, 0, i * 0.09)),
 };
 

@@ -58,7 +58,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 ## Block E – Umbauten nach Entscheidung (mit stärkerem Modell, nach C oder zusammen mit C)
 | Issue | Thema |
 |---|---|
-| #33 | Begleiter auf Doggo reduzieren (`game/companions.js`, `entities/companion.js`, Story-Stellen, Spielstand-Migration) |
+| #33 | ERLEDIGT in v1.43.0: nur noch Doggo, mit Posen, Bellen, Streicheln; Spielstand v9 |
 | #27 | Menü neu strukturieren (`ui/menu.js`) |
 | #43 | Logo-Richtungen vorlegen (`tools/logo.mjs`) |
 
