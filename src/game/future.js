@@ -16,7 +16,7 @@ import { SPACE_GATE } from '../world/space.js';
 import { MT } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
-import { COMPANIONS, joinCompanion, leaveCompanion } from './companions.js';
+import { joinCompanion } from './companions.js';
 import { enterWorld, transition, travel } from './flow.js';
 import { presentBoss } from './rooms.js';
 import { diaryPage } from './stoneage.js';
@@ -406,38 +406,38 @@ function endBest(done) {
 function endNormal(done) {
   const S = game.S,
     f = S.flags;
-  const h = S.comp.heart && S.comp.have[S.comp.heart] ? S.comp.heart : '';
-  const name = h ? COMPANIONS[h].name : 'Mira';
-  if (h) {
-    f['sacrifice_' + h] = 1;
-    leaveCompanion(h);
-  } else f.mira_gone = 1;
+  // Doggo stirbt nie: das Opfer bringt immer Mira (Nutzerentscheidung)
+  const dog = S.comp.have.doggo;
+  f.mira_gone = 1;
   f.morrhan_dead = 1;
   consequence(
     'sp_end',
-    `Umbra ist versiegelt. ${name} ist in den Reaktor getreten und nicht zurückgekehrt. Morrhan ist tot, Nova lebt ohne Vater.`,
+    'Umbra ist versiegelt. Mira ist in den Reaktor getreten und nicht zurückgekehrt. Morrhan ist tot, Nova lebt ohne Vater.',
   );
   store();
   say(
     [
       '|Der Riss wächst. Ein Siegel braucht ein lebendes Herz, flüstert die Leere. Eines, das freiwillig hineingeht.',
-      ...(h
+      ...(dog
         ? [
             '|Doggo stellt sich vor dich. Er knurrt die Leere an, wie er jeden Feind angeknurrt hat, seit der Falle in der Steinzeit.',
-            '|Dann dreht er sich um, leckt dir einmal über die Hand und wedelt. Nur kurz.',
-            `|Bevor du ihn packen kannst, springt ${name} in den Riss. Licht flammt auf, so hell, dass du die Augen schließen musst.`,
           ]
-        : [
-            '|Ein graues Mädchen steht plötzlich neben dir. Staub rieselt von ihren Haaren. Mira. Sie ist dir gefolgt, durch alle Zeiten.',
-            'Mira|Ich weiß nicht mehr, wie ich heiße. Aber ich weiß, dass du mein Bruder bist. Das reicht.',
-            ...(f.mira_chain
-              ? [
-                  '|Sie fasst an die Muschelkette an ihrem Hals.',
-                  'Mira|Ich hab meine Kette. Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.',
-                ]
-              : []),
-            '|Bevor du sie festhalten kannst, geht sie in den Riss.',
-          ]),
+        : []),
+      '|Ein graues Mädchen steht plötzlich neben dir. Staub rieselt von ihren Haaren. Mira. Sie ist dir gefolgt, durch alle Zeiten.',
+      ...(dog
+        ? [
+            '|Sie kniet sich zu Doggo und legt ihm die Hand auf den Kopf. Er hört auf zu knurren.',
+            'Mira|Du bleibst bei ihm. Hörst du? Einer muss auf ihn aufpassen.',
+          ]
+        : []),
+      'Mira|Ich weiß nicht mehr, wie ich heiße. Aber ich weiß, dass du mein Bruder bist. Das reicht.',
+      ...(f.mira_chain
+        ? [
+            '|Sie fasst an die Muschelkette an ihrem Hals.',
+            'Mira|Ich hab meine Kette. Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.',
+          ]
+        : []),
+      '|Bevor du sie festhalten kannst, geht sie in den Riss. Licht flammt auf, so hell, dass du die Augen schließen musst.',
       '|Als du sie wieder öffnest, ist der Riss geschlossen. Morrhan liegt still am Boden. Das gesprungene Medaillon in seiner Hand.',
       '|Draußen auf dem Gang weint ein Kind. Nova. Sie weiß nicht, warum.',
     ],

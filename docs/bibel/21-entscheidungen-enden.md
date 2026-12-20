@@ -31,7 +31,7 @@ Jede wichtige Entscheidung wird gespeichert und taucht später wieder auf: in Ge
 
 - **„Das Opfer“ (normales Ende)**
   - *Bedingung:* weder das dunkle noch das beste Ende erfüllt.
-  - Umbra wird versiegelt, aber nur durch ein lebendes Herz. Ist Doggo der Gefährte des Herzens, springt er in den Riss. Sonst tut es Mira, und sie kehrt nie zurück.
+  - Umbra wird versiegelt, aber nur durch ein lebendes Herz. Mira geht in den Riss und kehrt nie zurück. Doggo stirbt nie: Ist er dabei, stellt er sich vor Lio, und Mira trägt ihm auf, bei Lio zu bleiben.
   - Morrhan stirbt, Nova lebt ohne Vater. Der Zeitstrudel bleibt offen.
 
 - **„Was nie geschehen durfte“ (bestes Ende)**

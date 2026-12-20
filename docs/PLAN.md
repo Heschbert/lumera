@@ -51,6 +51,8 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 - **#27 Menü:** Reiter Held, Inventar, Talente, Aufgaben mit Karte, Tagebuch, Optionen; pro Reiter höchstens
   eine Bildschirmseite, klar strukturiert.
 - **#43 Logo:** 2–3 Richtungen als Bilder vorlegen, Nutzer wählt, dann gemeinsam verfeinern.
+  Erster Versuch (v1.44) abgelehnt, Thema vertagt.
+- **Doggo stirbt nie** (v1.44.1): im normalen Ende geht immer Mira in den Riss.
 - **#41 Tutorial:** kurzer, überspringbarer Übungsabschnitt im Prolog, schlüssig in die Geschichte eingebettet,
   kurze Dialoge, Spannung bleibt. Eigene Übungsumgebung, die bewusst anders aussieht als die Spielwelt
   (reduziert, Fokus nur auf Handling: Kombo, Rundumschlag, Rolle, Heben/Werfen, Werkzeug, Menü).
@@ -60,7 +62,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 |---|---|
 | #33 | ERLEDIGT in v1.43.0: nur noch Doggo, mit Posen, Bellen, Streicheln; Spielstand v9 |
 | #27 | ERLEDIGT in v1.44.0: sechs Reiter mit Unterreitern, jede Seite passt auf einen Bildschirm |
-| #43 | Logo-Richtungen vorlegen (`tools/logo.mjs`) |
+| #43 | VERSCHOBEN: drei Richtungen (Leuchtturm, Pixel-Flamme, Siegel) gefielen nicht; später gemeinsam neu |
 
 ## Block F – Nachschärfen und Waffenübungsplatz (Nutzerwunsch 20.12.2026)
 - ERLEDIGT in v1.38.0: Boss-Untertitel mit der Bibel abgeglichen; Vorstellung bei jedem Versuch,
@@ -77,6 +79,10 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 | #50 | Abgeschlossene Mission auch sichtbar melden, nicht nur im Dialog | Einblendung (Banner/Licht) beim Abschluss in `game/quests.js` + `render/fx.js` |
 | #52 | Zustände sichtbar machen: Gift, Treffer, Pulsieren am Bildschirmrand | Randvignette je Zustand in `render/fx.js`/`hud.js`, ggf. Gift als Zustand |
 Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
+
+## Nächste Sitzung
+Alle Blöcke A–G sind erledigt, offen ist nur #43 (vertagt). Neuer Chat: neue Issues holen
+(`[Bug]` zuerst, dann `[Änderung]` nach Stufe), als Block H hier eintragen und abarbeiten.
 
 ## Reihenfolge
 A → B → D → C → E (C und E mit stärkerem Modell; Entscheidungen sind geklärt). D vor C, weil klein und klar; C ist am größten.

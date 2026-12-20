@@ -19,4 +19,4 @@ Nur Doggo kann es sein. Er ist dann stärker und lernt schneller. Im normalen En
 
 - **Talia:** Wird sie in der Antike verletzt und Lio holt in der Seefahrt nicht ihre Schwester, verlässt sie ihn.
 - **Maren:** Stirbt Varga, verlässt Jonte das Schiff. Hilft Lio Maren dann nicht bei ihrer persönlichen Aufgabe, segelt sie allein ins Graue Meer und kommt nicht zurück.
-- **Doggo als Gefährte des Herzens:** springt im normalen Ende in den Riss.
+- **Doggo stirbt nie:** im normalen Ende stellt er sich vor Lio, aber Mira geht in den Riss und trägt ihm auf, bei Lio zu bleiben.
