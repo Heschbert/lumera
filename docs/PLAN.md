@@ -70,5 +70,13 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 - ERLEDIGT in v1.41.0: Dorf in Vierteln neu geordnet, Heilerin Wenna, Archiv mit Oswin,
   Waffenplatz-Tor statt Aldren-Menü, Namensschilder ohne „A“; Spielstand v8 (Dorf-Kacheln zurückgesetzt).
 
+## Block G – neue Meldungen (offen, Stand v1.41.0)
+| Issue | Was | Ansatz |
+|---|---|---|
+| #51 | Bug: Aufgaben im Menü zeigen „0 von 0“, Nebenaufgaben aktualisieren erst nach Neustart | Zählung in `ui/menu.js` / `game/quests.js` prüfen, Menü beim Öffnen neu berechnen |
+| #50 | Abgeschlossene Mission auch sichtbar melden, nicht nur im Dialog | Einblendung (Banner/Licht) beim Abschluss in `game/quests.js` + `render/fx.js` |
+| #52 | Zustände sichtbar machen: Gift, Treffer, Pulsieren am Bildschirmrand | Randvignette je Zustand in `render/fx.js`/`hud.js`, ggf. Gift als Zustand |
+Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
+
 ## Reihenfolge
 A → B → D → C → E (C und E mit stärkerem Modell; Entscheidungen sind geklärt). D vor C, weil klein und klar; C ist am größten.
