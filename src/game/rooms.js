@@ -1,11 +1,11 @@
 /** Dungeon-Räume: Betreten, Türen schließen/öffnen, Rätsel, Bosskämpfe. */
-import { moment } from '../render/fx.js';
+import { bossIntro, moment } from '../render/fx.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst } from '../entities/combat.js';
-import { ED, mkEnemy } from '../entities/enemies.js';
+import { BOSS_SUB, ED, mkEnemy } from '../entities/enemies.js';
 import { showBanner } from './flow.js';
 import { buildLayer, setTile } from '../render/chunks.js';
 import { ending } from '../ui/screens.js';
@@ -78,7 +78,12 @@ export function updRoom(force) {
     e.st = e.st === 'idle' ? 'walk' : e.st;
     playSong('boss');
     sfx.boss();
-    showBanner(ED[def.boss].name);
+    // Erste Begegnung: kurze Vorstellung (#29); danach nur noch der Name als Banner
+    const seen = 'bi_' + def.boss;
+    if (!game.S.flags[seen]) {
+      game.S.flags[seen] = 1;
+      bossIntro(e, ED[def.boss].name, BOSS_SUB[def.boss], () => sfx.boss());
+    } else showBanner(ED[def.boss].name);
     game.shutPend = true;
   } else {
     if (game.boss) {

@@ -7,7 +7,50 @@ import { game } from '../core/state.js';
 import { burst } from '../entities/combat.js';
 import { cv, cx } from './view.js';
 
-const fx = { bars: 0, rays: [], waves: [], tint: null, slow: 0, trip: null, tripT: 0 };
+const fx = {
+  bars: 0,
+  rays: [],
+  waves: [],
+  tint: null,
+  slow: 0,
+  trip: null,
+  tripT: 0,
+  intro: null,
+};
+
+/** Dauer der Boss-Vorstellung in Sekunden (Tippen überspringt). */
+export const INTRO_LEN = 3.4;
+
+/**
+ * Boss-Vorstellung (#29): Kinobalken, die Kamera fährt an den Boss heran, Name und
+ * Untertitel erscheinen groß, dann beginnt der Kampf (`done`). Die Spielzeit steht still
+ * (`introOn()` in `game/update.js`), Tippen oder eine Taste überspringt.
+ */
+export function bossIntro(e, name, sub, done) {
+  fx.intro = { e, name, sub, t: 0, done, skip: 0 };
+  game.shake = Math.max(game.shake, 0.3);
+}
+
+/** Läuft gerade eine Boss-Vorstellung? */
+export const introOn = () => !!fx.intro;
+
+/** Boss-Vorstellung abkürzen (springt ins Ausblenden). */
+export function skipIntro() {
+  if (fx.intro && fx.intro.t < INTRO_LEN - 0.35) fx.intro.t = INTRO_LEN - 0.35;
+}
+
+/** Zoomstärke der Vorstellung (1 = normal) und Brennpunkt in Weltkoordinaten. */
+export function introView() {
+  const I = fx.intro;
+  if (!I) return null;
+  const t = I.t,
+    up = Math.min(1, t / 0.7),
+    down = Math.min(1, Math.max(0, (INTRO_LEN - t) / 0.45));
+  const k = Math.min(1 - (1 - up) ** 3, down);
+  return { z: 1 + 0.5 * k, k, x: I.e.x, y: I.e.y - (I.e.r || 10) * 0.6 };
+}
+
+if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => skipIntro(), true);
 
 /** BEIZ-Rausch: blow (alles schnell), wiese (alles langsam), molly (Sicht verschoben), mix (alles durcheinander). */
 export function startTrip(kind, secs = 14) {
@@ -57,7 +100,7 @@ function tint(col, a = 0.35, dur = 1.2) {
 
 /**
  * Einen großen Moment inszenieren.
- * @param {'gate'|'boss'|'flame'|'light'|'shadow'|'still'|'level'} kind
+ * @param {'gate'|'boss'|'phase'|'flame'|'light'|'shadow'|'still'|'level'} kind
  */
 export function moment(kind, x = game.P?.x || 0, y = game.P?.y || 0) {
   if (kind === 'gate') {
@@ -86,6 +129,15 @@ export function moment(kind, x = game.P?.x || 0, y = game.P?.y || 0) {
           ),
         i * 180,
       );
+  } else if (kind === 'phase') {
+    // Boss wechselt in die zweite Phase: kurzes Innehalten, roter Puls, Druckwelle
+    game.hs = Math.max(game.hs || 0, 0.3);
+    game.shake = Math.max(game.shake, 0.7);
+    game.flash = Math.max(game.flash || 0, 0.25);
+    tint('#c0202a', 0.5, 1.3);
+    wave(x, y, '#ff5a4a', 120, 0.8);
+    wave(x, y, '#ffb07a', 180, 1.1, 0.2);
+    burst(x, y, '#ff7a5a', 30, 140, 0.8, 3);
   } else if (kind === 'flame') {
     rays(x, y - 8, '#ffd77a', 2.6, 12);
     wave(x, y, '#ffd77a', 160, 1.1);
@@ -108,7 +160,16 @@ export function moment(kind, x = game.P?.x || 0, y = game.P?.y || 0) {
 
 /** Kinobalken an (bei langen Gesprächen) oder aus. Pro Bild aufrufen. */
 export function fxTick(dt, cinema) {
-  fx.bars += ((cinema ? 1 : 0) - fx.bars) * Math.min(1, dt * 5);
+  const I = fx.intro;
+  if (I) {
+    I.t += dt;
+    if (I.t >= INTRO_LEN) {
+      fx.intro = null;
+      I.done && I.done();
+    }
+  }
+  const want = I ? (I.t < INTRO_LEN - 0.4 ? 1.5 : 0) : cinema ? 1 : 0;
+  fx.bars += (want - fx.bars) * Math.min(1, dt * (I ? 7 : 5));
   if (fx.slow > 0) fx.slow -= dt;
   // Easter Egg: wer im Rausch durch den Zeitstrudel ging, bleibt drauf (Flaggen `trip_*`)
   if (!fx.trip && game.state !== 'title' && game.S && game.S.flags) {
@@ -203,6 +264,56 @@ export function drawFxScreen() {
     cx.fillRect(0, 0, cv.width, h);
     cx.fillRect(0, cv.height - h, cv.width, h);
   }
+  if (fx.intro) drawIntroText(fx.intro);
+}
+
+/** Name und Untertitel der Boss-Vorstellung, unten im Bild über dem Kinobalken. */
+function drawIntroText(I) {
+  const u = cv.height / 400;
+  const a = (from, len = 0.35) => Math.max(0, Math.min(1, (I.t - from) / len));
+  const out = Math.max(0, Math.min(1, (INTRO_LEN - I.t) / 0.4));
+  const kn = a(0.5),
+    ks = a(0.95);
+  const y = cv.height * 0.76,
+    mid = cv.width / 2;
+  cx.save();
+  cx.textAlign = 'center';
+  // dunkler Streifen hinter der Schrift
+  cx.globalAlpha = 0.55 * kn * out;
+  const g = cx.createLinearGradient(0, 0, cv.width, 0);
+  g.addColorStop(0, 'rgba(0,0,0,0)');
+  g.addColorStop(0.5, 'rgba(0,0,0,1)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  cx.fillStyle = g;
+  cx.fillRect(0, y - 40 * u, cv.width, 66 * u);
+  // Name: gleitet von links herein, Buchstaben rücken zusammen
+  cx.globalAlpha = kn * out;
+  const sp = (1 - kn) * 10 * u;
+  cx.font = `700 ${38 * u}px "Pixelify Sans"`;
+  if ('letterSpacing' in cx) cx.letterSpacing = `${Math.round(2 * u + sp)}px`;
+  const nx = mid - (1 - kn) ** 2 * 60 * u;
+  cx.fillStyle = 'rgba(0,0,0,.7)';
+  cx.fillText(I.name, nx + 3 * u, y + 3 * u);
+  cx.fillStyle = '#ffe2a0';
+  cx.fillText(I.name, nx, y);
+  if ('letterSpacing' in cx) cx.letterSpacing = '0px';
+  // feine Linie unter dem Namen
+  const lw = 180 * u * kn;
+  cx.fillStyle = '#c0402a';
+  cx.fillRect(mid - lw / 2, y + 8 * u, lw, 2 * u);
+  if (I.sub) {
+    cx.globalAlpha = ks * out;
+    cx.font = `400 ${14 * u}px "Pixelify Sans"`;
+    cx.fillStyle = '#e8d8c0';
+    cx.fillText(I.sub, mid, y + 26 * u);
+  }
+  if (I.t > 1.2) {
+    cx.globalAlpha = 0.5 * out;
+    cx.font = `400 ${9 * u}px "Pixelify Sans"`;
+    cx.textAlign = 'right';
+    cx.fillText('Tippen zum Überspringen', cv.width - 14 * u, cv.height - 8 * u);
+  }
+  cx.restore();
 }
 
 /** Für Tests: aktueller Zustand. */
@@ -213,4 +324,5 @@ export const fxState = () => ({
   tint: !!fx.tint,
   slow: fx.slow > 0,
   trip: tripNow(),
+  intro: fx.intro ? { name: fx.intro.name, t: fx.intro.t } : null,
 });

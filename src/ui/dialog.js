@@ -41,11 +41,30 @@ function showPage() {
   dCh.replaceChildren();
   dMore.style.display = 'none';
   dlg.n = 0;
+  dlg.t = 0;
+}
+
+/**
+ * Spricht diese Figur gerade (#31)? Vergleicht den Sprechernamen der Seite mit dem
+ * Namen der Figur; „Sola“ passt auch zu „Kommandantin Sola“.
+ */
+export function speaking(n) {
+  const who = dlg && dlg.pages[dlg.i] && dlg.pages[dlg.i].who;
+  if (!who || !n || !n.name) return false;
+  return who === n.name || n.name.split(' ').includes(who) || who.split(' ').includes(n.name);
+}
+
+/** Zustand der laufenden Seite für Animationen: Alter, tippt noch, Ausruf. */
+export function pageState() {
+  if (!dlg) return null;
+  const p = dlg.pages[dlg.i];
+  return { t: dlg.t || 0, typing: dlg.n < p.tx.length, loud: /[!]/.test(p.tx) };
 }
 
 export function dlgTick(dt) {
   if (!dlg) return;
   const p = dlg.pages[dlg.i];
+  dlg.t = (dlg.t || 0) + dt;
   if (dlg.n < p.tx.length) {
     const prev = Math.floor(dlg.n);
     dlg.n = Math.min(p.tx.length, dlg.n + dt * 55);

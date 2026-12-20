@@ -1,5 +1,5 @@
 /** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
-import { drawFxScreen, drawFxWorld } from './fx.js';
+import { drawFxScreen, drawFxWorld, introOn, introView } from './fx.js';
 import { drawCompanion } from './companion.js';
 import { drawSecrets } from '../game/secrets.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -599,6 +599,7 @@ function drawWorld() {
       e.y + (e.fly ? 20 : 0),
       () => {
         enemyShadow(e);
+        if (e.p2 && !e.hide) rageGlow(e);
         if (e.hide) drawEnemy(e);
         else outlined(() => drawEnemy(e), e.x, e.y - 6, e.r + 16, e.r + 18);
       },
@@ -853,6 +854,19 @@ function drawFlameFx(x, y, s, c) {
 }
 
 /** Lachen und Warnmarken liegen am Boden, unter allen Figuren. */
+/** Boss in der zweiten Phase: roter, pulsierender Schein am Boden (#31). */
+function rageGlow(e) {
+  const p = 0.5 + 0.5 * Math.sin(game.tm * 5);
+  const r = e.r * (1.5 + 0.25 * p);
+  const g = cx.createRadialGradient(e.x, e.y + 4, 2, e.x, e.y + 4, r);
+  g.addColorStop(0, `rgba(255,60,40,${0.35 + 0.2 * p})`);
+  g.addColorStop(1, 'rgba(255,60,40,0)');
+  cx.fillStyle = g;
+  cx.beginPath();
+  cx.ellipse(e.x, e.y + 4, r, r * 0.55, 0, 0, 7);
+  cx.fill();
+}
+
 const onGround = (s) => s.k === 'puddle' || s.warn > 0;
 
 export function render() {
@@ -940,6 +954,19 @@ export function render() {
     cx.fillStyle = `rgba(255,255,255,${Math.max(0, game.flash) * 1.2})`;
     cx.fillRect(0, 0, cv.width, cv.height);
   }
+  // Boss-Vorstellung: das fertige Bild zum Boss hin vergrößern (Kamerafahrt)
+  const iv = introView();
+  if (iv && iv.z > 1.001) {
+    const bx = (iv.x - camX) * SC,
+      by = (iv.y - camY) * SC;
+    const w = cv.width / iv.z,
+      h = cv.height / iv.z;
+    const fx0 = cv.width / 2 + (bx - cv.width / 2) * iv.k,
+      fy0 = cv.height / 2 + (by - cv.height / 2) * iv.k;
+    const x0 = Math.max(0, Math.min(cv.width - w, fx0 - w / 2)),
+      y0 = Math.max(0, Math.min(cv.height - h, fy0 - h * 0.45));
+    cx.drawImage(cv, x0, y0, w, h, 0, 0, cv.width, cv.height);
+  }
   drawFxScreen();
   // vignette
   if (!view.vigC) {
@@ -962,7 +989,7 @@ export function render() {
   }
   cx.drawImage(view.vigC, 0, 0);
   drawSecrets(cx, cv.width, cv.height, (x, y) => [(x - camX) * SC, (y - camY) * SC]);
-  drawHUD();
+  if (!introOn()) drawHUD();
   if (game.state === 'map') {
     cx.fillStyle = 'rgba(5,6,14,.7)';
     cx.fillRect(0, 0, cv.width, cv.height);

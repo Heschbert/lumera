@@ -207,12 +207,30 @@ export function drawHUD() {
     cx.fill();
     cx.font = `700 ${11 * u}px "Pixelify Sans"`;
     cx.textAlign = 'center';
-    cx.fillStyle = '#ffd77a';
-    cx.fillText(ED[game.boss.t].name, mid, by - 8 * u);
+    const B = game.boss,
+      hit = Math.max(0, 1 - (game.tm - (game.bossHitAt ?? -9)) / 0.35);
+    // Zweite Phase: Name pulsiert rot
+    cx.fillStyle = B.p2 ? `rgb(255,${120 + Math.round(60 * Math.sin(game.tm * 6))},90)` : '#ffd77a';
+    cx.fillText(ED[B.t].name, mid, by - 8 * u);
+    cx.save();
+    if (hit > 0) cx.translate((Math.random() - 0.5) * 3 * u * hit, 0);
     cx.fillStyle = '#3a1a22';
     cx.fillRect(bx, by, w, 7 * u);
-    cx.fillStyle = '#ff4a5c';
-    cx.fillRect(bx, by, (w * Math.max(0, game.boss.hp)) / game.boss.max, 7 * u);
+    // Nachlauf: verlorene Lebenskraft schmilzt sichtbar ab
+    const f = Math.max(0, B.hp) / B.max;
+    B.lag = Math.max(f, (B.lag ?? f) - 0.006);
+    cx.fillStyle = '#ffe9c0';
+    cx.fillRect(bx, by, w * B.lag, 7 * u);
+    cx.fillStyle = B.p2 ? '#ff2a3a' : '#ff4a5c';
+    cx.fillRect(bx, by, w * f, 7 * u);
+    if (hit > 0) {
+      cx.fillStyle = `rgba(255,255,255,${hit * 0.6})`;
+      cx.fillRect(bx, by, w * f, 7 * u);
+    }
+    // Marke bei der Hälfte: dort wechselt der Boss in die zweite Phase
+    cx.fillStyle = 'rgba(0,0,0,.7)';
+    cx.fillRect(bx + w / 2 - u, by - u, 2 * u, 9 * u);
+    cx.restore();
   }
 }
 

@@ -999,6 +999,49 @@ try {
   });
 
   await step(
+    'Boss-Vorstellung: Kinobalken, Name, Spiel steht, Tippen überspringt (#29)',
+    async () => {
+      const r = await page.evaluate(async () => {
+        const d = window.__dbg;
+        const fx = await import('/src/render/fx.js');
+        const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        delete d.S.flags.bi_golem;
+        d.enterDun('moss');
+        d.game.state = 'play';
+        await wait(500);
+        d.tp(22, 8);
+        await wait(500);
+        const st = fx.fxState();
+        const b = d.game.boss;
+        const pos = b && b.x + ',' + b.y;
+        await wait(400);
+        const still = b && b.x + ',' + b.y === pos;
+        window.dispatchEvent(new PointerEvent('pointerdown'));
+        await wait(700);
+        const after = fx.fxState();
+        // Zweites Betreten: keine Vorstellung mehr
+        d.game.room = null;
+        d.tp(7, 8);
+        await wait(300);
+        d.tp(22, 8);
+        await wait(300);
+        return {
+          name: st.intro && st.intro.name,
+          bars: st.bars,
+          still,
+          off: !after.intro,
+          flag: d.S.flags.bi_golem,
+          again: !!fx.fxState().intro,
+        };
+      });
+      expect(
+        r.name === 'Moosgolem' && r.bars > 0.5 && r.still && r.off && r.flag && !r.again,
+        JSON.stringify(r),
+      );
+    },
+  );
+
+  await step(
     'BEIZ: neue Figuren, nichts Wichtiges unter Tasten oder Lebensanzeige (#19, #20)',
     async () => {
       const r = await page.evaluate(async () => {

@@ -8,6 +8,7 @@ import { hintTick } from './hints.js';
 import { goalTick } from '../ui/goal.js';
 import { secretsTick } from './secrets.js';
 import { playSong, sfx, tone } from '../audio/audio.js';
+import { introOn, skipIntro } from '../render/fx.js';
 import { RH, RW, SPD, TS } from '../core/config.js';
 import { USABLE, store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -41,7 +42,7 @@ import { cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js'
 import { inp, jv, keyAxis } from '../input/input.js';
 import { setTile } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
-import { dlg, dlgAdvance, dlgTick, say } from '../ui/dialog.js';
+import { dlg, dlgAdvance, dlgTick, say, speaking } from '../ui/dialog.js';
 import { close as closeMenu, openMenu } from '../ui/menu.js';
 import {
   AS,
@@ -61,7 +62,7 @@ import {
   WA,
 } from '../world/tiles.js';
 import { visKey } from '../world/epochs.js';
-import { gotLens } from './story.js';
+import { gotLens, visibleNpcs } from './story.js';
 import { arenaTick } from './antiquity.js';
 import { shadeTick } from './twenties.js';
 import { morrhanTick } from './future.js';
@@ -188,6 +189,11 @@ export function update(dt) {
   }
   if (dlg) {
     dlgTick(dt);
+    // Lio sieht die Figur an, die gerade spricht (#31)
+    const sp = visibleNpcs().find(
+      (n) => speaking(n) && Math.hypot(n.x * TS - game.P.x, n.y * TS - game.P.y) < 90,
+    );
+    if (sp) game.P.dir = dirOf(Math.atan2(sp.y * TS - game.P.y, sp.x * TS - game.P.x));
     if (inp.ap) {
       inp.ap = 0;
       dlgAdvance();
@@ -198,6 +204,15 @@ export function update(dt) {
   }
   if (game.state !== 'play') {
     inp.ap = inp.bp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
+    return;
+  }
+  if (introOn()) {
+    // Boss-Vorstellung: alles steht, eine Taste überspringt
+    if (inp.ap || inp.bp || inp.rp || inp.lp) skipIntro();
+    inp.ap = inp.bp = inp.rp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
+    game.P.moving = false;
+    if (game.shake > 0) game.shake -= dt;
+    clampCam(false);
     return;
   }
   if (game.P.hold) {

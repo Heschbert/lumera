@@ -162,6 +162,16 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
       y: e.y + (game.P.y - e.y) * 0.5,
       t: 0,
     });
+  if (e.boss) {
+    game.bossHitAt = game.tm;
+    // Phasenwechsel bei halber Lebenskraft sichtbar machen (#31)
+    if (!e.p2 && e.hp > 0 && e.hp <= e.max / 2) {
+      e.p2 = 1;
+      moment('phase', e.x, e.y);
+      sfx.boss();
+      floatTxt(e.x, e.y - e.r - 16, 'Zorn erwacht!', '#ff6a5a');
+    }
+  }
   if (e.hp <= 0) killEnemy(e);
 }
 

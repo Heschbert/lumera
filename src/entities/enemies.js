@@ -61,6 +61,25 @@ export const ED = {
   umbra: { hp: 20, sp: 80, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Schattenstern Umbra' },
 };
 
+/** Untertitel der Bosse für die Vorstellung beim ersten Betreten (#29). */
+export const BOSS_SUB = {
+  golem: 'Wächter des verwachsenen Tempels',
+  wyrm: 'Er schläft unter den Dünen. Nicht mehr.',
+  hydra: 'Drei Köpfe, ein Hunger',
+  dimmer: 'Er frisst das letzte Licht',
+  frostgolem: 'Aus ewigem Eis geschlagen',
+  moorhydra: 'Was im Moor verrottet, lebt in ihr',
+  rustking: 'Herr der verlassenen Hallen',
+  stormwyrm: 'Der Himmel gehört ihm',
+  mammoth: 'Die Höhle hat ihn verschluckt – und verändert',
+  taurox: 'Erz und Zorn vergessener Götter',
+  kraken: 'Aus der Tiefe, wo kein Licht hinreicht',
+  automaton: 'Zahnrad um Zahnrad, ohne Herz',
+  dynamo: 'Strom ohne Ende, Hunger ohne Maß',
+  glitch: 'Ein Fehler, der nicht gelöscht werden will',
+  umbra: 'Der Stern, der die Zeiten verschlingt',
+};
+
 export function mkEnemy(t, x, y) {
   const d = ED[t];
   // Schwierigkeit: Lebenskraft und Tempo aller Gegner

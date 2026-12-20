@@ -8,7 +8,7 @@ import { drawHeart, drawItemIcon } from './hero.js';
 import { RARITY } from '../game/loot.js';
 import { OUTLINE, dirFromAngle, drawSprite, facingSprite } from './sprites.js';
 import { cx, view } from './view.js';
-import { dlg } from '../ui/dialog.js';
+import { dlg, pageState, speaking } from '../ui/dialog.js';
 
 const DANCERS = new Set(['fenja', 'tarik', 'djflux', 'mark']);
 
@@ -24,7 +24,27 @@ export function drawNPC(n) {
     cx.ellipse(0, 7, 6, 2.2, 0, 0, 7);
     cx.fill();
   }
+  // Wer gerade spricht, steht im warmen Licht, wippt beim Reden und lehnt sich zu Lio (#31)
+  const talk = speaking(n) && pageState();
+  if (talk) {
+    const g = cx.createRadialGradient(0, 4, 1, 0, 4, 16);
+    g.addColorStop(0, 'rgba(255,220,150,.32)');
+    g.addColorStop(1, 'rgba(255,220,150,0)');
+    cx.fillStyle = g;
+    cx.beginPath();
+    cx.ellipse(0, 4, 16, 9, 0, 0, 7);
+    cx.fill();
+  }
   cx.scale(s, s);
+  if (talk) {
+    const hop = Math.max(0, 1 - talk.t * 4) * (talk.loud ? 4 : 1.5);
+    const chat = talk.typing ? Math.abs(Math.sin(game.tm * 13)) * 0.8 : 0;
+    cx.translate(0, -hop * Math.sin(Math.min(1, talk.t * 4) * Math.PI) - chat);
+    const side = Math.sign(game.P.x - x) || 1;
+    cx.translate(0, 8);
+    cx.rotate(side * 0.05 * Math.min(1, talk.t * 5));
+    cx.translate(0, -8);
+  }
   if (n.id === 'aldren' && game.aldrenDown) cx.rotate(Math.PI / 2);
   if (n.id === 'mirag') cx.globalAlpha = 0.8;
   // Tänzer in der BEIZ wippen im Takt
@@ -1184,6 +1204,12 @@ function drawHazard(s) {
     cx.beginPath();
     cx.ellipse(0, 0, 4 + k * 7, 2 + k * 3, 0, 0, 7);
     cx.fill();
+    // Zielring in voller Größe: zeigt früh, wo es gleich einschlägt (#31)
+    cx.strokeStyle = `rgba(255,80,60,${0.35 + 0.45 * k * (0.6 + 0.4 * Math.sin(game.tm * 18))})`;
+    cx.lineWidth = 1;
+    cx.beginPath();
+    cx.ellipse(0, 0, 11, 5, 0, 0, 7);
+    cx.stroke();
     if (s.k === 'bolt' && Math.floor(game.tm * 14) % 2) {
       cx.strokeStyle = 'rgba(255,250,200,.8)';
       cx.lineWidth = 1;

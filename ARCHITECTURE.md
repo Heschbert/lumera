@@ -105,6 +105,17 @@ veränderliche Daten gehören in `game` oder `view`.
   Strahlen, Wellen), `flame` (Flamme/Linse), `light`/`shadow`/`still` (Antwort mit Ton in
   `ui/dialog.js`), `level`. Kinobalken bei Gesprächen ab drei Seiten (`fxTick` in `main.js`).
   `drawFxWorld` zeichnet in der Welt, `drawFxScreen` über dem Bild (`render/scene.js`).
+- Boss-Vorstellung (#29): `bossIntro(e, name, sub, done)` beim ersten Betreten des Bossraums
+  (`updRoom` in `game/rooms.js`, Flagge `bi_<boss>`, Untertitel in `BOSS_SUB` in `entities/enemies.js`).
+  Rund 3,4 s: Kinobalken, `introView()` vergrößert das fertige Bild zum Boss hin (`render/scene.js`),
+  Name und Untertitel groß, HUD aus. `introOn()` hält `update` an; Tippen (`pointerdown` am Fenster)
+  oder eine Taste ruft `skipIntro()`.
+- Bosskampf (#31): bei halber Lebenskraft `e.p2` und `moment('phase')` (Innehalten, roter Puls,
+  „Zorn erwacht!“), danach roter Schein unter dem Boss (`rageGlow`). Boss-Leiste mit Nachlauf
+  (`boss.lag`), Marke bei der Hälfte und Zittern bei Treffern (`game.bossHitAt`). Bodengefahren
+  zeigen in der Warnzeit einen roten Zielring (`drawHazard`).
+- Gespräche (#31): `speaking(n)`/`pageState()` in `ui/dialog.js`. Wer spricht, steht im warmen Licht,
+  wippt beim Tippen, hüpft bei „!“ und lehnt sich zu Lio (`drawNPC`); Lio dreht sich zum Sprecher.
 - `ui/intro.js`: Intro beim Öffnen (Funke, acht Flammen, Name; Antippen überspringt; entfällt bei
   „Bewegung reduzieren“ und in Tests). `playIntro(done, force)`.
 - App-Logo: `node tools/logo.mjs` schreibt `icon-512.png` und `icon-180.png` (gleiches Motiv).
