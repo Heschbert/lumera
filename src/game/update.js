@@ -64,6 +64,7 @@ import {
 import { visKey } from '../world/epochs.js';
 import { gotLens, visibleNpcs } from './story.js';
 import { tutTick } from './tutorial.js';
+import { armsTick } from './arms.js';
 import { arenaTick } from './antiquity.js';
 import { shadeTick } from './twenties.js';
 import { morrhanTick } from './future.js';
@@ -222,6 +223,7 @@ export function update(dt) {
   }
   hintTick(dt);
   if (game.tut) tutTick(dt);
+  if (game.arms) armsTick(dt);
   clubTick(dt);
   secretsTick(dt, game.P.moving || game.P.atk || game.P.roll > 0);
   // input
@@ -605,7 +607,8 @@ export function update(dt) {
             say(['|Beide Augen leuchten grün … doch das Siegel hält. Es fehlen noch Flammen.']);
           else say(['|Mit einem Grollen öffnet sich das Aschentor!']);
         }
-      } else openEyeDoors(game.room.k);
+      } else if (game.room) openEyeDoors(game.room.k);
+      else sfx.secret();
       store();
       continue;
     }

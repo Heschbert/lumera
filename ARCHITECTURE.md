@@ -132,6 +132,16 @@ veränderliche Daten gehören in `game` oder `view`.
   `end` → `free` (freies Üben; Stein und Bomben kommen nach). Stationen in `STEPS`; Strohpuppen
   (`dummy` in `ED`). Kraftreif und Bomben nur geliehen; `store()` speichert nicht, solange `game.tut`
   läuft. Aldren ansprechen: abbrechen bzw. im freien Üben gehen. Flaggen `tut_done`, `tut_skip`.
+- Waffenübungsplatz (`game/arms.js`, Welt `arms`, bei jedem Betreten neu): Zugang vorerst über
+  Aldren („Zum Waffenübungsplatz“, ab dem Moostempel). `enterArms` leiht alle `ITEM_NAMES`,
+  `leaveArms` gibt den alten Stand zurück; `store()` speichert nicht, solange `game.arms` läuft.
+  Stationen je Werkzeug als Kacheln (`STATIONS`), Zerstörtes wächst nach 6 s nach (`armsTick`,
+  `w.orig`). Arena = Raumzelle 2,0 (`game.room` mit `def: {}`, `roomCam`), Tor (29/30, 5) schließt.
+  Wählbar nur Besiegtes: Bosse aus `S.cleared` (`beatenBosses`), einfache Gegner aus `S.beat`
+  (`killEnemy` merkt Art → Gebietsstufe). Arenagegner tragen `arena`: `killEnemy` → `arenaKill`
+  (kein Lohn), Niederlage → `armsDefeat` aus `hurtPlayer` (kein echter Tod).
+- Namensschilder über Figuren (`npcPrompt` in `render/actors.js`); Ziel der Hauptgeschichte ist
+  eine Figur → `game.goalNpc`, großer Stern, Strahl und Ringe (`drawGoalArrow` in `render/hud.js`).
 - `ui/intro.js`: Intro beim Öffnen (Funke, acht Flammen, Name; Antippen überspringt; entfällt bei
   „Bewegung reduzieren“ und in Tests). `playIntro(done, force)`.
 - App-Logo: `node tools/logo.mjs` schreibt `icon-512.png` und `icon-180.png` (gleiches Motiv).

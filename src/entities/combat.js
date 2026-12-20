@@ -1,6 +1,7 @@
 /** Kampf: Treffer, Schaden, Rückstoß, Tod, Explosionen und Partikel-Effekte. */
 import { moment } from '../render/fx.js';
 import { diff } from '../core/settings.js';
+import { arenaKill, armsDefeat } from '../game/arms.js';
 import { areaLevel, damageTaken, gainXp, power, stat, xpFor } from '../game/progress.js';
 import { gear, rollItem } from '../game/loot.js';
 import { sfx } from '../audio/audio.js';
@@ -56,6 +57,7 @@ export function hurtPlayer(dmg, fx, fy) {
   burst(game.P.x, game.P.y, '#ff6a6a', 8, 70);
   if (game.S.hp <= 0) {
     game.S.hp = 0;
+    if (armsDefeat()) return;
     die();
   }
 }
@@ -176,7 +178,11 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
 }
 
 function killEnemy(e) {
+  if (e.arena) return arenaKill(e);
   game.S.kills = (game.S.kills || 0) + 1;
+  // Für die Arena merken, welche Gegnerart Lio schon bezwungen hat (und wo am stärksten)
+  const B = (game.S.beat ||= {});
+  B[e.t] = Math.max(B[e.t] || 0, areaLevel());
   if (e.t === 'warden') game.S.flags.wardenDown = 1;
   rewardXp(e);
   compKill(e.lastSrc === 'comp');

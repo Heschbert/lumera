@@ -51,6 +51,7 @@ export function newSave() {
     sparks: 0,
     bombs: 0,
     arrows: 0,
+    beat: {},
     items: Object.fromEntries(ITEM_NAMES.map((n) => [n, false])),
     sel: 'bombs',
     flames: 0,
@@ -102,7 +103,7 @@ export function newSave() {
 
 export function store() {
   // Im Übungshof (game/tutorial.js) liegen Leihgaben im Spielstand: nicht speichern
-  if (game.tut) return;
+  if (game.tut || game.arms) return;
   try {
     game.S.saved = Date.now();
     localStorage.setItem(slotKey(game.slot || 1), JSON.stringify(game.S));
@@ -302,6 +303,8 @@ export function sanitizeSave(input) {
   out.sparks = int(s.sparks, 0, 9999, 0);
   out.bombs = int(s.bombs, 0, 30, 0);
   out.arrows = int(s.arrows, 0, 60, 0);
+  // Besiegte Gegnerarten (Waffenübungsplatz): Art → höchste Gebietsstufe
+  out.beat = cleanMap(s.beat, (v) => Number.isInteger(v) && v >= 1 && v <= 99);
   out.flames = int(s.flames, 0, 3, 0);
   out.deaths = int(s.deaths, 0, 1e6, 0);
   out.time = num(s.time, 0, 1e8, 0);

@@ -1174,6 +1174,67 @@ try {
     },
   );
 
+  await step(
+    'Waffenübungsplatz: alles geliehen, Arena nur mit Besiegten, nichts bleibt',
+    async () => {
+      const r = await page.evaluate(async () => {
+        const d = window.__dbg;
+        const sl = (ms) => new Promise((ok) => setTimeout(ok, ms));
+        const arms = await import('/src/game/arms.js');
+        const cb = await import('/src/entities/combat.js');
+        const fx = await import('/src/render/fx.js');
+        const dm = await import('/src/ui/dialog.js');
+        const close = async () => {
+          for (let i = 0; i < 20 && dm.dlg; i++) (dm.dlgAdvance(), await sl(50));
+        };
+        d.enterOver(34, 64);
+        d.game.state = 'play';
+        const S = d.S;
+        S.items.hook = false;
+        S.cleared['moss:1,0'] = 1;
+        const before = { hook: S.items.hook, kills: S.kills, xp: S.xp };
+        arms.enterArms();
+        await sl(1200);
+        await close();
+        const inside = {
+          w: d.world.id,
+          hook: S.items.hook,
+          bosses: arms.beatenBosses().map((b) => b.t),
+        };
+        // Bosskampf ohne Lohn
+        const boss = { t: 'golem', lv: 1 };
+        const e = (await import('/src/entities/enemies.js')).mkEnemy(boss.t, 37 * 16, 64);
+        e.arena = 1;
+        d.game.ents.push(e);
+        for (let i = 0; i < 80 && fx.fxState().intro; i++) await sl(100);
+        cb.hitEnemy(e, 9999, d.game.P.x, d.game.P.y);
+        await sl(300);
+        const fight = { kills: S.kills, xp: S.xp, w: d.world.id };
+        arms.leaveArms();
+        await sl(1500);
+        await close();
+        return {
+          before,
+          inside,
+          fight,
+          out: { w: d.world.id, hook: S.items.hook, arms: !!d.game.arms },
+        };
+      });
+      expect(
+        r.inside.w === 'arms' &&
+          r.inside.hook &&
+          r.inside.bosses.includes('golem') &&
+          !r.inside.bosses.includes('umbra') &&
+          r.fight.kills === r.before.kills &&
+          r.fight.xp === r.before.xp &&
+          r.out.w === 'over' &&
+          r.out.hook === false &&
+          !r.out.arms,
+        JSON.stringify(r),
+      );
+    },
+  );
+
   await step('Talentbaum: Lichtschlag lernen und mit der Lichtkugel wirken', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;

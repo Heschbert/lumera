@@ -439,7 +439,7 @@ export const ATTRS = [
 export const xpNext = (lv) => Math.round(25 * lv ** 1.5 + 25);
 
 /** Stufe der Gebiete: Gegner werden mit ihr stärker und geben mehr Erfahrung. */
-const AREA_LV = {
+export const AREA_LV = {
   over: 2,
   moss: 1,
   dune: 2,

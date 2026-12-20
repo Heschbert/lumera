@@ -166,7 +166,7 @@ const REST = [3.5, 4.6];
 export function genTutorial() {
   const w = mkWorld('tut', W, H, FO);
   w.inside = 'tut';
-  w.yard = { stone: SPOT.crack[0] };
+  w.yard = { stone: (x) => x === SPOT.crack[0] };
   w.pal = { ...PAL };
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++)
@@ -384,9 +384,8 @@ export function finishTutorial(skipped) {
 }
 
 /** Morgenlicht, Staub, Fackelschein und der Kreidekreis ums Ziel (Weltkoordinaten). */
-export function drawTutWorld() {
-  const T = game.tut;
-  if (!T || game.world.id !== 'tut') return;
+/** Morgenlicht, Fackelschein und Staub über einem Sandhof der Größe w×h (auch Waffenplatz). */
+export function drawYardLight(W, H, TORCHES) {
   const tm = game.tm;
   cx.save();
   // schräge Lichtbahnen durch die Palisade
@@ -426,6 +425,13 @@ export function drawTutWorld() {
     cx.fillRect(x, y, 1, 1);
   }
   cx.restore();
+}
+
+export function drawTutWorld() {
+  const T = game.tut;
+  if (!T || game.world.id !== 'tut') return;
+  const tm = game.tm;
+  drawYardLight(W, H, TORCHES);
   const st = STEPS[T.step];
   if (!st || !st.ring || T.ph !== 'task') return;
   const [x, y] = at(SPOT[st.ring]);

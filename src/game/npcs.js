@@ -1,5 +1,6 @@
 /** Gespräche mit den Bewohnern von Lumera. */
 import { tutTalk } from './tutorial.js';
+import { armsTalk } from './arms.js';
 import { decemberLine, talkCat } from './secrets.js';
 import { addLife, buyUpgrade, nextUpgrade, stat } from './progress.js';
 import { sfx } from '../audio/audio.js';
@@ -20,6 +21,7 @@ import { talkPrologue, talkYsolde } from './prologue.js';
 
 export function talk(n) {
   if (game.world.id === 'tut') return tutTalk();
+  if (game.world.id === 'arms') return armsTalk();
   if (game.world.id === 'stone' && talkStone(n)) return;
   if (game.world.id === 'anti' && talkAnti(n)) return;
   if (game.world.id === 'sea' && talkSea(n)) return;

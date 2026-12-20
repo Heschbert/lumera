@@ -864,7 +864,7 @@ export function drawObj(w, g, t, x, y) {
       const p = w.pal,
         below = y + 1 < w.h && w.t[(y + 1) * w.w + x] !== DW && w.t[(y + 1) * w.w + x] !== LK;
       if (w.yard) {
-        if (x === w.yard.stone) yardStone(g, px, py, y, below);
+        if (w.yard.stone(x, y)) yardStone(g, px, py, y, below);
         else palisade(g, px, py, y === 0 || w.t[(y - 1) * w.w + x] !== DW, below);
         break;
       }

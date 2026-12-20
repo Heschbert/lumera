@@ -19,6 +19,7 @@ import { diaryPage, stoneArrive } from './stoneage.js';
 import { shellsFound } from './quests.js';
 import { burst } from '../entities/combat.js';
 import { startTutorial } from './tutorial.js';
+import { enterArms } from './arms.js';
 
 /** Alle drei Heiligtümer erkundet? Dann bricht die Nacht herein. */
 const shrinesDone = (S) => S.done.moss && S.done.dune && S.done.tide;
@@ -109,16 +110,21 @@ function talkAldren() {
     : !S.done.dune
       ? 'Grauer Staub, sagst du? Im Moostempel? … Sieh im Dünengewölbe im Osten nach. Die Felsen dorthin bekommst du mit Bomben weg.'
       : 'Wieder Staub. Bleibt noch der Gezeitenschrein im See im Nordosten. Mit den Flossen kommst du hin.';
-  rest([
-    'Aldren|' + hint,
-    pick('aldren', [
-      'Aldren|Mira hat heute wieder Muscheln gezählt. Laut. Es sind immer noch keine ganzen dabei.',
-      'Aldren|Das Feuer da oben brennt seit vierzig Jahren. Es wird nicht ausgehen, solange ich atme.',
-      'Aldren|Du hältst die Klinge schon besser. Nur nicht so, als wolltest du jemanden damit umarmen.',
-      'Aldren|Wenn die Leute nach dem Amulett fragen: Es ist ein altes Familienstück. Mehr müssen sie nicht wissen.',
-    ]),
-  ]);
+  // Ab dem ersten Tempel: Aldren öffnet den Waffenübungsplatz (game/arms.js)
+  if (S.done.moss || Object.keys(S.beat || {}).length)
+    return ask('Aldren', hint, ['Ausruhen', 'Zum Waffenübungsplatz'], (k) =>
+      k === 1 ? enterArms() : rest([aldrenLine()]),
+    );
+  rest(['Aldren|' + hint, aldrenLine()]);
 }
+
+const aldrenLine = () =>
+  pick('aldren', [
+    'Aldren|Mira hat heute wieder Muscheln gezählt. Laut. Es sind immer noch keine ganzen dabei.',
+    'Aldren|Das Feuer da oben brennt seit vierzig Jahren. Es wird nicht ausgehen, solange ich atme.',
+    'Aldren|Du hältst die Klinge schon besser. Nur nicht so, als wolltest du jemanden damit umarmen.',
+    'Aldren|Wenn die Leute nach dem Amulett fragen: Es ist ein altes Familienstück. Mehr müssen sie nicht wissen.',
+  ]);
 
 function talkMira() {
   const S = game.S;

@@ -24,6 +24,7 @@ import { visibleNpcs } from '../game/story.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
 import { addHens } from './hens.js';
 import { drawTutScreen, drawTutWorld } from '../game/tutorial.js';
+import { drawArmsScreen, drawArmsWorld } from '../game/arms.js';
 
 /** BEIZ: blinkende Tanzfläche und kreisende Scheinwerfer. */
 function drawClub(w) {
@@ -896,6 +897,7 @@ export function render() {
   const lights = drawWorld();
   drawFxWorld();
   drawTutWorld();
+  drawArmsWorld();
   game.cam.x = savedCam.x;
   game.cam.y = savedCam.y;
   cx.setTransform(1, 0, 0, 1, 0, 0);
@@ -994,6 +996,7 @@ export function render() {
   drawSecrets(cx, cv.width, cv.height, (x, y) => [(x - camX) * SC, (y - camY) * SC]);
   if (!introOn()) drawHUD();
   drawTutScreen();
+  drawArmsScreen();
   if (game.state === 'map') {
     cx.fillStyle = 'rgba(5,6,14,.7)';
     cx.fillRect(0, 0, cv.width, cv.height);
