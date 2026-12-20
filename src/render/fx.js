@@ -36,7 +36,7 @@ export const introLen = (tier = 1) => TIERS[tier].len;
 /**
  * Boss-Vorstellung (#29): Kinobalken, die Kamera fährt an den Boss heran, Name und
  * Untertitel erscheinen groß, dann beginnt der Kampf (`done`). Die Spielzeit steht still
- * (`introOn()` in `game/update.js`), Tippen oder eine Taste überspringt.
+ * (`introOn()` in `game/update.js`); sie läuft immer ganz durch.
  * Stufe 2: Brüllen mit Druckwelle, der Name schlägt ein. Stufe 3: erst Dunkelheit und
  * Blitze, dann erscheint der Name Buchstabe für Buchstabe.
  */
@@ -50,10 +50,6 @@ export function bossIntro(e, name, sub, done, tier = 1) {
 export const introOn = () => !!fx.intro;
 
 /** Boss-Vorstellung abkürzen (springt ins Ausblenden). */
-export function skipIntro() {
-  const I = fx.intro;
-  if (I && I.t > 0.15 && I.t < I.T.len - 0.35) I.t = I.T.len - 0.35;
-}
 
 /** Zoomstärke der Vorstellung (1 = normal) und Brennpunkt in Weltkoordinaten. */
 export function introView() {
@@ -96,8 +92,6 @@ function introEvents(I) {
       burst(x, y, I.T.ray, 30, 150, 0.9, 3);
     });
 }
-
-if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => skipIntro(), true);
 
 /** BEIZ-Rausch: blow (alles schnell), wiese (alles langsam), molly (Sicht verschoben), mix (alles durcheinander). */
 export function startTrip(kind, secs = 14) {

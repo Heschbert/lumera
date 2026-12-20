@@ -116,7 +116,7 @@ veränderliche Daten gehören in `game` oder `view`.
   schlägt ein), 3 Umbra und Morrhan (5,4 s, Dunkel mit Blitzen und glühenden Augen, Name wird
   Buchstabe für Buchstabe getippt). Werte in `TIERS` (`render/fx.js`). `introView()` vergrößert das
   fertige Bild zum Boss hin (`render/scene.js`, setzt `setIntroPt`), HUD aus. `introOn()` hält
-  `update` an; Tippen oder eine Taste ruft `skipIntro()` (erst nach 0,15 s).
+  `update` an; die Vorstellung läuft immer ganz durch (kein Überspringen, Nutzerwunsch).
 - Bosskampf (#31): bei halber Lebenskraft `e.p2` und `moment('phase')` (Innehalten, roter Puls,
   „Zorn erwacht!“), danach roter Schein unter dem Boss (`rageGlow`). Boss-Leiste mit Nachlauf
   (`boss.lag`), Marke bei der Hälfte und Zittern bei Treffern (`game.bossHitAt`). Bodengefahren

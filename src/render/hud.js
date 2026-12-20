@@ -6,6 +6,7 @@ import { xpNext } from '../game/progress.js';
 import { TS } from '../core/config.js';
 import { settings } from '../core/settings.js';
 import { goalSpotCached } from '../game/goal.js';
+import { visibleNpcs } from '../game/story.js';
 import { dlg } from '../ui/dialog.js';
 import { DPR, SC, cv, cx, hudL, hudR, hudT } from './view.js';
 import { drawSprite } from './sprites.js';
@@ -271,9 +272,12 @@ function drawGoalArrow(u) {
     px = 0,
     py = 0,
     target = arrow.ang;
+  // Soll Lio mit jemandem sprechen, hängt der Stern über genau dieser Figur
+  const who = g && visibleNpcs().find((n) => Math.hypot(n.x - g.x, n.y - g.y) < 1.6);
+  game.goalNpc = who || null;
   if (g) {
-    gx = (g.x * TS - game.cam.x) * SC;
-    gy = (g.y * TS - game.cam.y) * SC;
+    gx = ((who ? who.x : g.x) * TS - game.cam.x) * SC;
+    gy = ((who ? who.y * TS - 12 : g.y * TS) - game.cam.y) * SC;
     px = (game.P.x - game.cam.x) * SC;
     py = (game.P.y - 4 - game.cam.y) * SC;
     const m = 40 * u,
@@ -299,9 +303,36 @@ function drawGoalArrow(u) {
   cx.lineWidth = 1.5 * u;
   cx.strokeStyle = 'rgba(40,24,0,.8)';
   if (arrow.star > 0.02) {
-    cx.globalAlpha = arrow.star * 0.9;
+    // großer, wippender Stern mit Lichtschein und Strahl nach unten zur Figur
+    const bob = Math.sin(game.tm * 3) * 3 * u,
+      sy = gy - (who ? 26 * SC : 22 * u) + bob,
+      col = g.pinned ? '127,224,255' : '255,215,122';
+    cx.globalAlpha = arrow.star;
+    const gl = cx.createRadialGradient(gx, sy, 1, gx, sy, 34 * u);
+    gl.addColorStop(0, `rgba(${col},.55)`);
+    gl.addColorStop(1, `rgba(${col},0)`);
+    cx.fillStyle = gl;
+    cx.fillRect(gx - 36 * u, sy - 36 * u, 72 * u, 72 * u);
+    const beam = cx.createLinearGradient(0, sy, 0, gy + 19 * SC);
+    beam.addColorStop(0, `rgba(${col},.35)`);
+    beam.addColorStop(1, `rgba(${col},0)`);
+    cx.fillStyle = beam;
+    cx.fillRect(gx - 2 * u, sy, 4 * u, gy + 19 * SC - sy);
+    if (who) {
+      // Lichtring zu Füßen der gesuchten Figur
+      for (const o of [0, 0.5]) {
+        const p = (game.tm * 0.7 + o) % 1;
+        cx.strokeStyle = `rgba(${col},${0.95 * (1 - p)})`;
+        cx.lineWidth = 3 * u;
+        cx.beginPath();
+        cx.ellipse(gx, gy + 19 * SC, (5 + p * 8) * SC, (1.8 + p * 3) * SC, 0, 0, 7);
+        cx.stroke();
+      }
+    }
+    cx.lineWidth = 1.5 * u;
+    cx.strokeStyle = 'rgba(40,24,0,.85)';
     cx.fillStyle = g.pinned ? '#7fe0ff' : '#ffd77a';
-    star5(gx, gy - 20 * u, 6 * u);
+    star5(gx, sy, (16 + Math.sin(game.tm * 6) * 1.2) * u);
   }
   if (arrow.a > 0.02) {
     // Auf einer Ellipse am Bildrand: so bleiben die Ecken (Lebensanzeige,

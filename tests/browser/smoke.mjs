@@ -1086,7 +1086,7 @@ try {
   });
 
   await step(
-    'Boss-Vorstellung: Kinobalken, Name, Spiel steht, Tippen überspringt, jedes Mal (#29)',
+    'Boss-Vorstellung: Kinobalken, Name, Spiel steht, läuft ganz durch, jedes Mal (#29)',
     async () => {
       const r = await page.evaluate(async () => {
         const d = window.__dbg;
@@ -1104,6 +1104,8 @@ try {
         const still = b && b.x + ',' + b.y === pos;
         window.dispatchEvent(new PointerEvent('pointerdown'));
         await wait(700);
+        const kept = !!fx.fxState().intro;
+        await wait(2200);
         const after = fx.fxState();
         // Zweites Betreten: wieder eine Vorstellung (#29: bei jedem Versuch)
         d.game.room = null;
@@ -1115,14 +1117,16 @@ try {
           name: st.intro && st.intro.name,
           bars: st.bars,
           still,
+          kept,
           off: !after.intro,
           again: !!fx.fxState().intro,
         };
       });
       expect(
-        r.name === 'Moosgolem' && r.bars > 0.5 && r.still && r.off && r.again,
+        r.name === 'Moosgolem' && r.bars > 0.5 && r.still && r.kept && r.off && r.again,
         JSON.stringify(r),
       );
+      await introDone();
     },
   );
 

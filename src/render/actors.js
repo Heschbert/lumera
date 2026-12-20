@@ -481,32 +481,47 @@ export function drawNPC(n) {
     cx.fill();
   }
   cx.restore();
-  if (!view.OUTL && Math.hypot(game.P.x - x, game.P.y - y) < 28 && !dlg) {
-    cx.fillStyle = '#fff';
-    cx.font = 'bold 8px "Pixelify Sans"';
-    cx.textAlign = 'center';
-    cx.fillStyle = 'rgba(20,20,40,.75)';
-    cx.beginPath();
-    cx.roundRect(x - 6, y - 26 + Math.sin(game.tm * 4), 12, 10, 3);
-    cx.fill();
-    cx.fillStyle = '#ffd77a';
-    cx.fillText('A', x, y - 18.5 + Math.sin(game.tm * 4));
-  }
 }
 
+/**
+ * Namensschild über einer Figur: in Reichweite deutlich (mit A-Hinweis), etwas weiter weg
+ * leise, damit man weiß, wer wer ist. Wer für die Hauptgeschichte gesucht wird, trägt Gold.
+ */
 export function npcPrompt(n) {
   const x = n.x * TS,
     y = n.y * TS;
-  if (Math.hypot(game.P.x - x, game.P.y - y) < 28 && !dlg) {
-    cx.font = 'bold 8px "Pixelify Sans"';
-    cx.textAlign = 'center';
-    cx.fillStyle = 'rgba(20,20,40,.8)';
-    cx.beginPath();
-    cx.roundRect(x - 6, y - 26 + Math.sin(game.tm * 4), 12, 10, 3);
-    cx.fill();
-    cx.fillStyle = '#ffd77a';
-    cx.fillText('A', x, y - 18.5 + Math.sin(game.tm * 4));
+  if (dlg || !n.name) return;
+  const d = Math.hypot(game.P.x - x, game.P.y - y);
+  const goal = game.goalNpc === n;
+  if (d > (goal ? 120 : 56)) return;
+  const close = d < 28;
+  const a = close || goal ? 1 : Math.min(1, (56 - d) / 20) * 0.7;
+  const by = y - (n.kid ? 23 : 26) + (close ? Math.sin(game.tm * 4) : 0);
+  cx.save();
+  cx.globalAlpha = a;
+  cx.font = 'bold 7px "Pixelify Sans"';
+  cx.textAlign = 'center';
+  const label = close ? n.name + '  A' : n.name;
+  const w = cx.measureText(label).width + 8;
+  cx.fillStyle = goal ? 'rgba(70,44,0,.88)' : 'rgba(20,20,40,.78)';
+  cx.beginPath();
+  cx.roundRect(x - w / 2, by, w, 10, 3);
+  cx.fill();
+  if (goal) {
+    cx.strokeStyle = '#ffd77a';
+    cx.lineWidth = 0.8;
+    cx.stroke();
   }
+  cx.fillStyle = goal ? '#ffe7a0' : '#fff';
+  if (close) {
+    const nw = cx.measureText(n.name).width,
+      aw = cx.measureText('  A').width;
+    cx.textAlign = 'left';
+    cx.fillText(n.name, x - w / 2 + 4, by + 7.5);
+    cx.fillStyle = '#ffd77a';
+    cx.fillText('A', x - w / 2 + 4 + nw + aw - cx.measureText('A').width, by + 7.5);
+  } else cx.fillText(n.name, x, by + 7.5);
+  cx.restore();
 }
 
 export function enemyShadow(e) {

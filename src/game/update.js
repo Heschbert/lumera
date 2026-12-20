@@ -8,7 +8,7 @@ import { hintTick } from './hints.js';
 import { goalTick } from '../ui/goal.js';
 import { secretsTick } from './secrets.js';
 import { playSong, sfx, tone } from '../audio/audio.js';
-import { introOn, skipIntro } from '../render/fx.js';
+import { introOn } from '../render/fx.js';
 import { RH, RW, SPD, TS } from '../core/config.js';
 import { USABLE, store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -209,8 +209,7 @@ export function update(dt) {
     return;
   }
   if (introOn()) {
-    // Boss-Vorstellung: alles steht, eine Taste überspringt
-    if (inp.ap || inp.bp || inp.rp || inp.lp) skipIntro();
+    // Boss-Vorstellung: alles steht, sie läuft immer ganz durch
     inp.ap = inp.bp = inp.rp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
     game.P.moving = false;
     if (game.shake > 0) game.shake -= dt;
