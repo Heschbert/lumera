@@ -1,6 +1,7 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
 import { moment, tripKind } from '../render/fx.js';
 import { krohScene } from './stoneage.js';
+import { enterArms } from './arms.js';
 import { antArrive, pytheraScene } from './antiquity.js';
 import { krakenScene, seaArrive } from './seafaring.js';
 import { stahlScene, steamArrive } from './industry.js';
@@ -341,6 +342,13 @@ export function enterHouse(tx, ty) {
       '|Verschlossen. Ein Hund bellt einmal und gibt dann auf.',
     ];
     say([lines[Math.floor(Math.random() * lines.length)]]);
+    return true;
+  }
+  if (name === 'arms') {
+    if (!game.S.items.sword)
+      return (say(['|Das Tor ist verriegelt. Aldren hat den Schlüssel.']), true);
+    sfx.door();
+    enterArms({ x: tx + 0.5, y: ty + 1.5 });
     return true;
   }
   if (name === 'beiz' && !game.S.flags.beizIn) {

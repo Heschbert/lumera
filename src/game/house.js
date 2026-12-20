@@ -14,6 +14,7 @@ import { steamValve } from './industry.js';
 import { cityTerminal } from './modern.js';
 import { heal } from './progress.js';
 import { price } from './choices.js';
+import { potMax } from './loot.js';
 
 const last = {};
 /** Zufälliger Eintrag, aber nie derselbe wie beim letzten Mal für diesen Schlüssel. */
@@ -180,6 +181,8 @@ export function talkHouse(n) {
   if (talkBeiz(n, talkDj)) return true;
   if (n.id === 'vera') return (useProp('cards'), true);
   if (n.id === 'greta') return (talkGreta(), true);
+  if (n.id === 'wenna') return (talkWenna(), true);
+  if (n.id === 'oswin') return (talkOswin(), true);
   if (LINES[n.id]) {
     say([pick(n.id, LINES[n.id])]);
     return true;
@@ -255,6 +258,75 @@ function talkGreta() {
     store();
     say(['|Knackig und frisch. Das tut gut.']);
   });
+}
+
+/** Heilerin Wenna: verbindet umsonst, Tränke kosten. */
+function talkWenna() {
+  const S = game.S,
+    cost = price(25);
+  const hurt = S.hp < S.max;
+  ask(
+    'Wenna',
+    pick('wenna', [
+      hurt ? 'Setz dich. Du blutest mir auf den Boden.' : 'Heil wie ein Ei. Das bleibt nicht so.',
+      'Ich flicke, was die Wildnis übrig lässt. Meistens.',
+      'Kräuter vom Moorrand. Die guten wachsen da, wo keiner hingeht.',
+    ]),
+    ['Verbinden', 'Heiltrank – ' + cost, 'Nichts'],
+    (k) => {
+      if (k === 0) {
+        if (!hurt) return say(['Wenna|Da ist nichts zu verbinden. Komm wieder, wenn es wehtut.']);
+        S.hp = S.max;
+        sfx.secret();
+        store();
+        return say([
+          '|Wenna wäscht die Wunden mit etwas, das brennt wie Feuer. Dann ist es vorbei. Leben voll.',
+          'Wenna|Kostet nichts. Ich hab schon zu viele begraben, die zu stolz zum Fragen waren.',
+        ]);
+      }
+      if (k !== 1) return;
+      if (S.pots >= potMax())
+        return say(['Wenna|Deine Taschen sind voll. Trink erst mal, was du hast.']);
+      if (S.sparks < cost)
+        return say(['Wenna|' + cost + ' Funken. Die Kräuter pflücken sich nicht allein.']);
+      S.sparks -= cost;
+      S.pots++;
+      sfx.pick();
+      store();
+      say(['|Ein Heiltrank, bitter und grün. (' + S.pots + '/' + potMax() + ')']);
+    },
+  );
+}
+
+/** Oswin im Archiv: erzählt, was die Wärter aufgeschrieben haben – je nach Fortschritt. */
+function talkOswin() {
+  const S = game.S,
+    d = S.done,
+    lines = [
+      'Oswin|Jedes Buch hier hat einer geschrieben, der nicht mehr lebt. Lies leise.',
+      'Oswin|Die Wärter hüteten die Flammen, lange bevor es das Dorf gab. Wir sind nur die, die übrig sind.',
+    ];
+  if (!S.flags.c0_night)
+    lines.push(
+      'Oswin|Die Nacht ist unruhig. In den alten Büchern steht, was das heißt. Ich hoffe, sie irren sich.',
+    );
+  else
+    lines.push(
+      'Oswin|Seit jener Nacht ist das Grau in den Straßen. Ich schreibe auf, wer es zuerst gesehen hat. Die Liste wird lang.',
+    );
+  if (d.moss || d.dune || d.tide)
+    lines.push(
+      'Oswin|Eine Flamme zurück. Ich habe es eingetragen, mit deinem Namen. Tinte ist geduldig, aber sie vergisst nichts.',
+    );
+  if (d.moss && d.dune && d.tide)
+    lines.push(
+      'Oswin|Drei Flammen. Weiter haben es die Wärter in keinem Buch geschafft. Ab hier sind die Seiten leer.',
+    );
+  if (d.ash)
+    lines.push(
+      'Oswin|Die Asche hat keine Bücher. Wer dort war, schreibt nicht mehr. Du schon. Vergiss das nicht.',
+    );
+  say([pick('oswin', lines)]);
 }
 
 /** Möbel benutzen. */

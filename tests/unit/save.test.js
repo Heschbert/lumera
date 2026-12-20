@@ -119,3 +119,12 @@ test('Profile: Name wird bereinigt, Datei hin und zurück', async () => {
   assert.equal(await importText('{"items":3}'), null);
   assert.equal(sanitizeSave({ items: {}, name: { x: 1 } }).name, '');
 });
+
+test('Version 8: alte Dorf-Kachelreste fallen weg, der Rest der Oberwelt bleibt', () => {
+  const W = 150,
+    village = 60 * W + 45,
+    far = 20 * W + 100;
+  const t = sanitizeSave({ ...newSave(), v: 7, tiles: { over: { [village]: 0, [far]: 0 } } });
+  assert.equal(t.tiles.over[village], undefined);
+  assert.equal(t.tiles.over[far], 0);
+});

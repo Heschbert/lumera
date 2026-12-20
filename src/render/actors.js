@@ -484,7 +484,7 @@ export function drawNPC(n) {
 }
 
 /**
- * Namensschild über einer Figur: in Reichweite deutlich (mit A-Hinweis), etwas weiter weg
+ * Namensschild über einer Figur: in Reichweite deutlich (heller Rand), etwas weiter weg
  * leise, damit man weiß, wer wer ist. Wer für die Hauptgeschichte gesucht wird, trägt Gold.
  */
 export function npcPrompt(n) {
@@ -501,26 +501,18 @@ export function npcPrompt(n) {
   cx.globalAlpha = a;
   cx.font = 'bold 7px "Pixelify Sans"';
   cx.textAlign = 'center';
-  const label = close ? n.name + '  A' : n.name;
-  const w = cx.measureText(label).width + 8;
+  const w = cx.measureText(n.name).width + 8;
   cx.fillStyle = goal ? 'rgba(70,44,0,.88)' : 'rgba(20,20,40,.78)';
   cx.beginPath();
   cx.roundRect(x - w / 2, by, w, 10, 3);
   cx.fill();
-  if (goal) {
-    cx.strokeStyle = '#ffd77a';
+  if (goal || close) {
+    cx.strokeStyle = goal ? '#ffd77a' : 'rgba(255,215,122,.7)';
     cx.lineWidth = 0.8;
     cx.stroke();
   }
   cx.fillStyle = goal ? '#ffe7a0' : '#fff';
-  if (close) {
-    const nw = cx.measureText(n.name).width,
-      aw = cx.measureText('  A').width;
-    cx.textAlign = 'left';
-    cx.fillText(n.name, x - w / 2 + 4, by + 7.5);
-    cx.fillStyle = '#ffd77a';
-    cx.fillText('A', x - w / 2 + 4 + nw + aw - cx.measureText('A').width, by + 7.5);
-  } else cx.fillText(n.name, x, by + 7.5);
+  cx.fillText(n.name, x, by + 7.5);
   cx.restore();
 }
 

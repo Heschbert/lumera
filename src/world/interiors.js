@@ -11,11 +11,14 @@ import { mkWorld } from './world.js';
 
 /** Haustüren im Dorf (Kachel der Tür) → Innenraum. */
 export const HOUSE_DOORS = {
-  '43,55': 'brann',
-  '57,55': 'shop',
+  '39,55': 'brann',
+  '45,55': 'pim',
+  '58,59': 'shop',
+  '43,66': 'herb',
   '56,67': 'smithy',
-  '43,66': 'pim',
+  '53,71': 'archive',
   '41,72': 'beiz',
+  '26,56': 'arms', // Waffenübungsplatz (game/arms.js), kein Innenraum
 };
 
 const WOOD = {
@@ -93,6 +96,41 @@ const ROOMS = {
     ],
     acts: { '2,1': 'stove', '3,1': 'stove' },
     npcs: [{ id: 'mara', x: 3.5, y: 2.6, name: 'Mara', col: '#c06a3a', hair: '#5a3018' }],
+  },
+  herb: {
+    name: 'Wennas Kräuterstube',
+    w: 16,
+    h: 11,
+    pal: { ...WOOD, f1: '#9a8a5a', f2: '#918152', w: '#3e3a22', wt: '#6a6238' },
+    props: [
+      ['shelf', 2, 1, 3, 1],
+      ['counter', 6, 4, 5, 1],
+      ['plant', 12, 1, 1, 1],
+      ['plant', 14, 1, 1, 1],
+      ['bed', 13, 5, 1, 2],
+      ['stove', 2, 7, 2, 1],
+      ['barrel', 14, 8, 1, 1],
+      ['rug', 6, 6, 4, 2, 0],
+      ['window', 8, 0, 1, 1, 0],
+    ],
+    npcs: [{ id: 'wenna', x: 8.5, y: 3.3, name: 'Wenna', col: '#5a7a4a', hair: '#9a9a9a' }],
+  },
+  archive: {
+    name: 'Archiv der Wärter',
+    w: 16,
+    h: 11,
+    pal: { ...WOOD, f1: '#6e6250', f2: '#665a48', w: '#2a2420', wt: '#4a4034' },
+    props: [
+      ['shelf', 1, 1, 3, 1],
+      ['shelf', 5, 1, 3, 1],
+      ['shelf', 9, 1, 3, 1],
+      ['shelf', 13, 1, 2, 1],
+      ['table', 6, 5, 3, 2],
+      ['bench', 11, 8, 3, 1],
+      ['plant', 1, 8, 1, 1],
+      ['rug', 5, 7, 5, 2, 0],
+    ],
+    npcs: [{ id: 'oswin', x: 7.5, y: 4.3, name: 'Oswin', col: '#3a3a5a', hair: '#e0e0e0' }],
   },
   // Die BEIZ: schmal genug, dass sie zwischen Lebensanzeige (oben links) und Tasten (rechts)
   // ganz zu sehen ist. Oben links nur Deko, Tanzfläche in der Mitte, alles Wichtige frei.

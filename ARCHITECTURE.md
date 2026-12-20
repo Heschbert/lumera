@@ -132,14 +132,21 @@ veränderliche Daten gehören in `game` oder `view`.
   `end` → `free` (freies Üben; Stein und Bomben kommen nach). Stationen in `STEPS`; Strohpuppen
   (`dummy` in `ED`). Kraftreif und Bomben nur geliehen; `store()` speichert nicht, solange `game.tut`
   läuft. Aldren ansprechen: abbrechen bzw. im freien Üben gehen. Flaggen `tut_done`, `tut_skip`.
-- Waffenübungsplatz (`game/arms.js`, Welt `arms`, bei jedem Betreten neu): Zugang vorerst über
-  Aldren („Zum Waffenübungsplatz“, ab dem Moostempel). `enterArms` leiht alle `ITEM_NAMES`,
+- Waffenübungsplatz (`game/arms.js`, Welt `arms`, bei jedem Betreten neu): Zugang über das Tor
+  des Waffenplatzes im Dorf (Tür 26,56 → `HOUSE_DOORS` 'arms', `enterHouse` braucht das Schwert). `enterArms` leiht alle `ITEM_NAMES`,
   `leaveArms` gibt den alten Stand zurück; `store()` speichert nicht, solange `game.arms` läuft.
   Stationen je Werkzeug als Kacheln (`STATIONS`), Zerstörtes wächst nach 6 s nach (`armsTick`,
   `w.orig`). Arena = Raumzelle 2,0 (`game.room` mit `def: {}`, `roomCam`), Tor (29/30, 5) schließt.
   Wählbar nur Besiegtes: Bosse aus `S.cleared` (`beatenBosses`), einfache Gegner aus `S.beat`
   (`killEnemy` merkt Art → Gebietsstufe). Arenagegner tragen `arena`: `killEnemy` → `arenaKill`
   (kein Lohn), Niederlage → `armsDefeat` aus `hurtPlayer` (kein echter Tod).
+- Dorf (v1.41.0, `world/overworld.js`): Viertel statt Streulage – Wohnzeile oben (Brann 37,52,
+  Pim 43,52), Dorfplatz mit Brunnen und Tafel in der Mitte, Markt rechts (Mavi 56,56, Gretas Stand),
+  Handwerk unten (Wenna 41,63, Schmiede 54,64, Archiv 51,68), BEIZ unten links, Waffenplatz im
+  Westen (Palisade 23..29, 52..56). Pflasterwege (`CB`) nur auf freien Kacheln, die Straße führt
+  unter dem Leuchtturm vorbei. Neue Figuren: Wenna (`talkWenna`, verbinden umsonst, Heiltrank),
+  Oswin (`talkOswin`, Archivsätze nach Fortschritt) in `game/house.js`. Spielstand v8 verwirft
+  alte Kachel-Änderungen im Dorfbereich (`VILLAGE_OLD` in `core/save.js`).
 - Namensschilder über Figuren (`npcPrompt` in `render/actors.js`); Ziel der Hauptgeschichte ist
   eine Figur → `game.goalNpc`, großer Stern, Strahl und Ringe (`drawGoalArrow` in `render/hud.js`).
 - `ui/intro.js`: Intro beim Öffnen (Funke, acht Flammen, Name; Antippen überspringt; entfällt bei

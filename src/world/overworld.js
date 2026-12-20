@@ -16,6 +16,7 @@ import {
   GT,
   LM,
   PA,
+  PALI,
   PIT,
   RF,
   RO,
@@ -212,7 +213,8 @@ export function genOver() {
   rect(57, 67, 61, 72, (x, y) => {
     if (x === 57 || x === 61 || y === 67 || y === 72) set(x, y, BU);
   });
-  // houses
+  // Dorf, neu geordnet (v1.41): Leuchtturmviertel mit Waffenübungsplatz im Westen, Wohnzeile im
+  // Norden, Dorfplatz mit Markt in der Mitte und im Osten, Handwerk im Süden, BEIZ im Südwesten.
   const house = (x, y) => {
     rect(x, y, x + 4, y + 1, (a, b) => set(a, b, RF));
     rect(x, y + 2, x + 4, y + 3, (a, b) => set(a, b, WL));
@@ -220,38 +222,47 @@ export function genOver() {
     set(x + 3, y + 2, WIN);
     set(x + 2, y + 3, DOOR);
   };
-  house(41, 52); // Branns Haus
-  house(55, 52); // Mavis Laden
-  house(54, 64); // Hadras Schmiede
-  house(41, 63); // Pims Familie (Tür frei über der BEIZ)
+  house(37, 52); // Wohnzeile: Branns Haus
+  house(43, 52); // Wohnzeile: Pims Familie
+  house(56, 56); // Markt: Mavis Laden (Tür zur Dorfstraße)
+  house(41, 63); // Handwerk: Wennas Kräuterstube
+  house(54, 64); // Handwerk: Hadras Schmiede
+  house(51, 68); // Handwerk: Archiv der Wärter
   // die BEIZ: breiter als die Wohnhäuser
   rect(38, 69, 44, 70, (a, b) => set(a, b, RF));
   rect(38, 71, 44, 72, (a, b) => set(a, b, WL));
   [39, 43].forEach((a) => set(a, 71, WIN));
   set(41, 72, DOOR);
-  // Marktstand vor dem Laden; Esse und Amboss westlich der Schmiede, offen zum Dorfplatz
-  // (östlich war Hadra zwischen Hauswand, Buschring und Klippe eingeschlossen)
-  rect(59, 56, 60, 57, (a, b) => set(a, b, LM));
+  // Marktstand neben dem Laden; Esse und Amboss westlich der Schmiede
+  rect(56, 62, 57, 63, (a, b) => set(a, b, LM));
   rect(50, 64, 51, 65, (a, b) => set(a, b, LM));
   set(49, 65, LM);
   // Bierbänke vor der BEIZ
   set(37, 72, LM);
   set(45, 72, LM);
   set(45, 71, LM); // Fass
+  // Waffenübungsplatz hinter dem Leuchtturm: Palisade, Tor nach Süden
+  rect(23, 52, 29, 56, (a, b) => {
+    if (a === 23 || a === 29 || b === 52 || b === 56) set(a, b, PALI);
+    else set(a, b, LM);
+  });
+  set(26, 56, DOOR);
   // Dorf: Pflasterwege von jeder Tür zum Dorfplatz
   const free = (x, y) => {
     const t = w.t[I(x, y)];
     return t === G || t === FL || t === DG || t === PA;
   };
   const cob = (x, y) => free(x, y) && gnd(x, y, CB);
+  rect(26, 57, 26, 60, cob); // zum Waffenübungsplatz
+  rect(26, 60, 34, 60, cob); // unten am Leuchtturm vorbei
   rect(34, 59, 58, 59, cob); // Dorfstraße
-  rect(46, 59, 53, 62, cob); // Dorfplatz
-  rect(43, 56, 43, 58, cob); // Brann
-  rect(57, 56, 57, 58, cob); // Mavi
-  rect(52, 63, 52, 68, cob); // runter zur Schmiede
-  rect(43, 67, 56, 68, cob); // Pim und Hadra
-  rect(47, 69, 47, 73, cob); // zur BEIZ
-  rect(36, 73, 47, 73, cob);
+  rect(45, 57, 55, 63, cob); // Dorfplatz
+  rect(37, 56, 48, 56, cob); // Wohnzeile
+  rect(54, 60, 60, 63, cob); // Markt
+  rect(43, 67, 58, 67, cob); // Handwerk
+  rect(47, 63, 47, 73, cob); // zur BEIZ
+  rect(36, 73, 53, 73, cob);
+  rect(53, 72, 53, 72, cob); // Archiv
   // Brunnen mitten auf dem Platz, Laternen, Gemüsegarten mit Vogelscheuche
   rect(49, 60, 50, 61, (a, b) => set(a, b, LM));
   w.lm.push({ k: 'fountain', x: 49, y: 60 });
@@ -261,31 +272,31 @@ export function genOver() {
     [40, 58],
     [55, 58],
     [48, 69],
+    [27, 58],
   ].forEach(([a, b]) => {
     set(a, b, LM);
     w.lm.push({ k: 'lamp', x: a, y: b });
   });
-  rect(35, 52, 38, 54, (a, b) => set(a, b, LM));
-  w.lm.push({ k: 'garden', x: 35, y: 52 });
+  rect(53, 51, 56, 53, (a, b) => set(a, b, LM));
+  w.lm.push({ k: 'garden', x: 53, y: 51 });
   // ein paar Bäume, damit das Dorf nicht wie ein Rasen aussieht
   [
     [38, 62],
-    [56, 61],
     [36, 66],
-    [53, 50],
     [46, 50],
+    [59, 52],
+    [35, 50],
   ].forEach(([a, b]) => free(a, b) && set(a, b, TR));
-  // Blumenbeete vor den Häusern
+  // Blumenbeete zwischen den Häusern, Kräuterbeete vor der Heilerin
   [
-    [41, 56],
-    [42, 56],
-    [44, 56],
-    [45, 56],
-    [55, 56],
-    [56, 56],
-    [58, 56],
-    [41, 67],
-    [42, 67],
+    [42, 54],
+    [42, 55],
+    [48, 54],
+    [48, 55],
+    [40, 65],
+    [40, 66],
+    [46, 65],
+    [46, 66],
   ].forEach(([a, b]) => free(a, b) && gnd(a, b, FL));
   // boulders blocking desert
   rect(62, 59, 63, 62, (x, y) => set(x, y, BO));
@@ -308,11 +319,14 @@ export function genOver() {
   rect(30, 56, 32, 59, (x, y) => set(x, y, LM));
   w.lm.push({ k: 'lighthouse', x: 31.5, y: 59.6 });
   // Dorf: Häuser zeigen von außen, was drin ist
-  w.lm.push({ k: 'shop', x: 55, y: 52 });
-  w.lm.push({ k: 'stall', x: 59, y: 56 });
+  w.lm.push({ k: 'shop', x: 56, y: 56 });
+  w.lm.push({ k: 'stall', x: 56, y: 62 });
   w.lm.push({ k: 'smithy', x: 54, y: 64 });
   w.lm.push({ k: 'forge', x: 49, y: 64 });
   w.lm.push({ k: 'tavern', x: 38, y: 69 });
+  w.lm.push({ k: 'herb', x: 41, y: 63 });
+  w.lm.push({ k: 'archive', x: 51, y: 68 });
+  w.lm.push({ k: 'armsyard', x: 23, y: 52 });
   // Aschenturm: unten breit, oben schmaler (wie gezeichnet)
   rect(48, 5, 52, 5, (x, y) => set(x, y, LM));
   rect(47, 6, 53, 6, (x, y) => set(x, y, LM));
@@ -391,6 +405,9 @@ export function genOver() {
       'Dorftafel|Verloren: ein schwarzer Leuchtkasten, macht „Pling“. Finder bitte bei Brick melden.',
       'Dorftafel|Die BEIZ sucht Aushilfe. Voraussetzung: Sonnenbrille. Fragen? Nein.',
       'Dorftafel|Bitte die Hühner nicht jagen. Sie sind schneller als ihr. — Mara',
+      'Dorftafel|Verletzt? Wenna verbindet umsonst. Kräuterstube südwestlich vom Brunnen.',
+      'Dorftafel|Das Archiv der Wärter ist offen. Oswin bittet: nicht laut lesen, nicht weinen auf die Seiten.',
+      'Dorftafel|Waffenplatz im Westen: Tor öffnet nur, wer ein Schwert trägt. — Aldren',
       'Dorftafel|Hadra schmiedet wieder! Lärmbeschwerden bitte an den Amboss richten.',
       'Dorftafel|Am Brunnen gilt: Wünsche nur einer pro Person. Ulf, das gilt auch für dich.',
       'Dorftafel|Kater Mika vermisst. Nein, doch nicht. Er lag nur im falschen Sonnenfleck.',
@@ -456,9 +473,9 @@ export function genOver() {
       after: 'c0_night',
     },
     { id: 'brann', x: 48.5, y: 57.5, name: 'Brann', col: '#8a5a32', hair: '#c9c3b5' },
-    { id: 'greta', x: 58.5, y: 57.5, name: 'Greta', col: '#5a8a3a', hair: '#a05a2a' },
+    { id: 'greta', x: 58.5, y: 62.6, name: 'Greta', col: '#5a8a3a', hair: '#a05a2a' },
     { id: 'cat', x: 48.5, y: 63.5, name: 'Mika', cat: 1 },
-    { id: 'pim', x: 46.5, y: 64.5, name: 'Pim', col: '#e09a2c', hair: '#6b3d1c', kid: 1 },
+    { id: 'pim', x: 44.5, y: 57.6, name: 'Pim', col: '#e09a2c', hair: '#6b3d1c', kid: 1 },
     { id: 'oke', x: 64.5, y: 30.5, name: 'Oke', col: '#3f7fa0', hair: '#9a7a50' },
     { id: 'sefa', x: 75.5, y: 58.5, name: 'Sefa', col: '#d06a2c', hair: '#1a1a1a' },
     { id: 'tamo', x: 56.5, y: 26.5, name: 'Tamo', col: '#5a5a6a', hair: '#eeeeee' },
@@ -495,7 +512,7 @@ export function genOver() {
   w.start = { x: 34.5, y: 64 };
   // Epochen: Oberwelt, sicheres Dorf, Heimreise-Ziel und Zeitstrudel
   w.ow = true;
-  w.safe = { x0: 26, y0: 48, x1: 62, y1: 74 };
+  w.safe = { x0: 22, y0: 48, x1: 62, y1: 74 };
   w.home = { x: 50.5, y: 62.5 };
   w.vortex = { x: 28, y: 66 };
   gnd(28, 66, VOR);

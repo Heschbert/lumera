@@ -17,7 +17,7 @@ export const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -264,8 +264,25 @@ function migrate(s) {
     for (const [id, cost] of Object.entries(OLD_TALENT_COST)) if (talents[id]) back += cost;
     s = { ...s, shards: int(s.shards, 0, 99, 0) + back };
   }
+  // v7 → v8: das Dorf ist neu angeordnet. Gespeicherte Kachel-Änderungen im
+  // Dorfbereich (Büsche, Steine …) passen nicht mehr zu den neuen Häusern.
+  if ((typeof s.v !== 'number' || s.v < 8) && isObj(s.tiles) && isObj(s.tiles.over)) {
+    const over = {};
+    for (const k of Object.keys(s.tiles.over)) {
+      const i = Number(k),
+        x = i % OVER_W,
+        y = Math.floor(i / OVER_W);
+      if (x >= VILLAGE_OLD.x0 && x <= VILLAGE_OLD.x1 && y >= VILLAGE_OLD.y0 && y <= VILLAGE_OLD.y1)
+        continue;
+      over[k] = s.tiles.over[k];
+    }
+    s = { ...s, tiles: { ...s.tiles, over } };
+  }
   return s;
 }
+
+/** Dorfbereich, dessen Kachel-Änderungen Version 8 verwirft. */
+const VILLAGE_OLD = { x0: 22, y0: 47, x1: 61, y1: 75 };
 
 /** Was die Talente bis Spielstand-Version 6 in Lichtsplittern kosteten. */
 const OLD_TALENT_COST = {

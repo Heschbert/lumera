@@ -1839,6 +1839,106 @@ const INTERIOR = {
 };
 
 const VILLAGE = {
+  /** Kräuterstube der Heilerin: Moosdach, Kräuterbündel unter der Traufe, Schild mit Blatt. */
+  herb(g, px, py) {
+    roof(g, px, py, 5, 2, '#5a7a3a', '#465f2c', '#33461f');
+    const ey = py + 2 * TS;
+    for (let i = 0; i < 5; i++) {
+      const x = px + 6 + i * 16;
+      g.fillStyle = '#5a3a22';
+      g.fillRect(x, ey, 1, 3);
+      g.fillStyle = ['#6a9a4a', '#a0a050', '#7ab060', '#b07ab0', '#6a9a4a'][i];
+      g.beginPath();
+      g.moveTo(x - 2.5, ey + 3);
+      g.lineTo(x + 3.5, ey + 3);
+      g.lineTo(x + 0.5, ey + 9);
+      g.fill();
+    }
+    hangSign(g, px + 2.5 * TS + 18, ey + 14, '#e8e0c0', (x, y) => {
+      g.fillStyle = '#4a8a3a';
+      g.beginPath();
+      g.ellipse(x, y, 3, 4.5, 0.6, 0, 7);
+      g.fill();
+      g.fillStyle = '#2a5a20';
+      g.fillRect(x - 0.5, y - 3, 1, 6);
+    });
+  },
+  /** Archiv der Wärter: Schieferdach mit Flammenfirst, Schild mit Buch. */
+  archive(g, px, py) {
+    roof(g, px, py, 5, 2, '#4a4a5e', '#36364a', '#262636');
+    g.fillStyle = '#ffc860';
+    g.beginPath();
+    g.moveTo(px + 40, py - 8);
+    g.quadraticCurveTo(px + 44, py - 3, px + 40, py + 1);
+    g.quadraticCurveTo(px + 36, py - 3, px + 40, py - 8);
+    g.fill();
+    hangSign(g, px + 2.5 * TS + 18, py + 2 * TS + 4, '#d8d0c0', (x, y) => {
+      g.fillStyle = '#7a2a2a';
+      g.fillRect(x - 5, y - 3, 10, 7);
+      g.fillStyle = '#f0e6c8';
+      g.fillRect(x - 4, y - 2, 3.5, 5);
+      g.fillRect(x + 0.5, y - 2, 3.5, 5);
+    });
+  },
+  /** Waffenübungsplatz hinter dem Leuchtturm: Sand, Strohpuppen, Zielscheibe, Tor mit Schild. */
+  armsyard(g, px, py) {
+    const ix = px + TS,
+      iy = py + TS;
+    g.fillStyle = '#c9ad80';
+    g.fillRect(ix, iy, 5 * TS, 3 * TS);
+    g.fillStyle = 'rgba(120,84,46,.25)';
+    for (let i = 0; i < 30; i++) g.fillRect(ix + ((i * 37) % 80), iy + ((i * 23) % 48), 1, 1);
+    // zwei Strohpuppen
+    for (const [dx, dy] of [
+      [14, 22],
+      [40, 30],
+    ]) {
+      g.fillStyle = '#6b4424';
+      g.fillRect(ix + dx - 1, iy + dy - 4, 2, 12);
+      g.fillStyle = '#d8b860';
+      g.beginPath();
+      g.ellipse(ix + dx, iy + dy - 2, 4, 5, 0, 0, 7);
+      g.fill();
+      g.fillStyle = '#c8a878';
+      g.beginPath();
+      g.arc(ix + dx, iy + dy - 9, 3, 0, 7);
+      g.fill();
+      g.fillStyle = '#7a5a2a';
+      g.fillRect(ix + dx - 6, iy + dy - 4, 12, 1.5);
+    }
+    // Zielscheibe
+    for (const [r, c] of [
+      [6, '#e8dcc0'],
+      [4.5, '#c0402a'],
+      [3, '#e8dcc0'],
+      [1.5, '#c0402a'],
+    ]) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(ix + 66, iy + 16, r, 0, 7);
+      g.fill();
+    }
+    // Tor: zwei Pfosten, Querbalken mit gekreuzten Klingen
+    const gx = px + 3 * TS,
+      gy = py + 4 * TS;
+    g.fillStyle = '#2a1a10';
+    g.fillRect(gx + 2, gy + 2, 12, 14);
+    g.fillStyle = '#6b4424';
+    g.fillRect(gx - 2, gy - 10, 4, 26);
+    g.fillRect(gx + 14, gy - 10, 4, 26);
+    g.fillStyle = '#86603a';
+    g.fillRect(gx - 4, gy - 12, 24, 5);
+    g.strokeStyle = '#d8dce8';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(gx + 3, gy - 17);
+    g.lineTo(gx + 13, gy - 9);
+    g.moveTo(gx + 13, gy - 17);
+    g.lineTo(gx + 3, gy - 9);
+    g.stroke();
+    g.fillStyle = '#c0402a';
+    g.fillRect(gx + 6.5, gy - 8, 3, 6);
+  },
   /** Steinbrunnen auf dem Dorfplatz (2×2 Kacheln). */
   fountain(g, px, py) {
     const cx0 = px + TS,

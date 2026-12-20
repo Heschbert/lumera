@@ -67,8 +67,8 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
   dreistufig nach Bedeutung (`BOSS_TIER`); Übungshof schöner (Sandhof) und geführt, danach freies Üben.
 - ERLEDIGT in v1.39.0: Intro nicht überspringbar, Namensschilder, deutlicher Missionsstern.
 - ERLEDIGT in v1.40.0: Waffenübungsplatz mit allen Werkzeugen (geliehen) und Arena (nur Besiegtes).
-- OFFEN – Dorf neu ordnen (Nutzerwunsch): Vorschlag in der Sitzung vorgelegt, wartet auf Freigabe.
-  Achtung: `S.tiles.over` speichert Kachel-Änderungen der Oberwelt – beim Umbau Migration nötig.
+- ERLEDIGT in v1.41.0: Dorf in Vierteln neu geordnet, Heilerin Wenna, Archiv mit Oswin,
+  Waffenplatz-Tor statt Aldren-Menü, Namensschilder ohne „A“; Spielstand v8 (Dorf-Kacheln zurückgesetzt).
 
 ## Reihenfolge
 A → B → D → C → E (C und E mit stärkerem Modell; Entscheidungen sind geklärt). D vor C, weil klein und klar; C ist am größten.

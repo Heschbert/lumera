@@ -161,11 +161,11 @@ export function beatenFoes(S = game.S) {
 }
 
 /** Platz betreten: alles leihen, was Lio noch nicht hat. */
-export function enterArms() {
+export function enterArms(back = { x: game.P.x / TS, y: game.P.y / TS }) {
   const S = game.S;
   game.arms = {
     keep: { items: { ...S.items }, bombs: S.bombs, arrows: S.arrows, sel: S.sel, hp: S.hp },
-    back: { x: game.P.x / TS, y: game.P.y / TS },
+    back,
     fight: null,
     gone: {},
     clock: 0,
@@ -179,7 +179,7 @@ export function enterArms() {
     enterWorld(w, w.start.x, w.start.y, 1);
     for (const [x, y] of DUMMIES) game.ents.push(mkEnemy('dummy', (x + 0.5) * TS, (y + 0.5) * TS));
     say([
-      'Aldren|Der Platz gehört dir. Nimm, was da liegt – zurückgeben musst du es trotzdem.',
+      'Aldren|Der Hof der Wärter. Nimm, was da liegt – zurückgeben musst du es trotzdem.',
       'Aldren|Hinter dem Tor ist die Arena. Dort wartet nur, was du schon einmal bezwungen hast.',
     ]);
   });
