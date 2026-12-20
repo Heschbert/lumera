@@ -115,11 +115,12 @@ export function drawCompanion() {
   const c = game.comp;
   if (!c) return;
   cx.save();
-  cx.translate(Math.round(c.x), Math.round(c.y));
+  // ohne Runden: gleitet so weich wie Lio (#68)
+  cx.translate(c.x, c.y);
   if (!view.OUTL) {
     cx.fillStyle = 'rgba(0,0,0,.28)';
     cx.beginPath();
-    cx.ellipse(0, 7, c.pose === 'lie' ? 9 : 7, 2.2, 0, 0, 7);
+    cx.ellipse(0, 5.5, c.pose === 'lie' ? 7 : 5.5, 1.8, 0, 0, 7);
     cx.fill();
   }
   if (c.down > 0) cx.globalAlpha = 0.7;
@@ -127,6 +128,8 @@ export function drawCompanion() {
   const hop = c.hop > 0 ? -Math.sin((c.hop / 0.3) * Math.PI) * 4 : 0;
   const lunge = c.atk > 0 ? c.atk * 8 : 0;
   cx.translate(Math.cos(c.dir) * lunge, hop + Math.sin(c.dir) * lunge * 0.5);
+  // kleiner, passend zu Lio (#68)
+  cx.scale(0.76, 0.76);
   drawDog(c);
   cx.restore();
   if (view.OUTL) return;
@@ -136,8 +139,8 @@ export function drawCompanion() {
     cx.fillText('z', c.x + 6 + ((game.tm * 3) % 3), c.y - 4 - ((game.tm * 4) % 6));
   } else if (c.hp < c.max) {
     cx.fillStyle = 'rgba(0,0,0,.6)';
-    cx.fillRect(c.x - 8, c.y - 20, 16, 2.5);
+    cx.fillRect(c.x - 7, c.y - 16, 14, 2);
     cx.fillStyle = '#6ad08a';
-    cx.fillRect(c.x - 8, c.y - 20, (16 * c.hp) / c.max, 2.5);
+    cx.fillRect(c.x - 7, c.y - 16, (14 * c.hp) / c.max, 2);
   }
 }

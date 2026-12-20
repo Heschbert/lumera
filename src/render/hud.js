@@ -341,16 +341,19 @@ function drawGoalArrow(u) {
     gy = ((who ? who.y * TS - 12 : g.y * TS) - game.cam.y) * SC;
     px = (game.P.x - game.cam.x) * SC;
     py = (game.P.y - 4 - game.cam.y) * SC;
+    // Wie weit liegt das Ziel im Bild? Negativ: draußen. Statt hart umzuschalten (#67)
+    // gleitet der Pfeil mit wachsendem `inside` vom Rand zum Ziel und geht in den Stern über.
     const m = 40 * u,
-      inView = gx > m && gx < cv.width - m && gy > m && gy < cv.height - m;
-    const far = Math.hypot(gx - px, gy - py) > 70 * u;
-    wantStar = inView ? 1 : 0;
-    wantArrow = far && !inView ? 1 : 0;
+      edge = Math.min(gx - m, cv.width - m - gx, gy - m, cv.height - m - gy),
+      inside = Math.max(0, Math.min(1, (edge + 50 * u) / (100 * u)));
+    wantStar = inside > 0.5 ? 1 : 0;
+    wantArrow = 1 - inside;
     target = Math.atan2(gy - py, gx - px);
   }
   // weich ein- und ausblenden
   const k = Math.min(1, dt * 4);
   arrow.a += (wantArrow - arrow.a) * k;
+  arrow.glide = (arrow.glide || 0) + (1 - wantArrow - (arrow.glide || 0)) * k;
   arrow.star += (wantStar - arrow.star) * k;
   if (target !== null) {
     if (arrow.ang === null) arrow.ang = target;
@@ -402,10 +405,14 @@ function drawGoalArrow(u) {
       s = Math.sin(arrow.ang);
     const rx = cv.width / 2 - 40 * u,
       ry = cv.height / 2 - 46 * u;
+    // vom Rand zum Ziel gleiten, je näher es ins Bild kommt
+    const gl = Math.min(1, arrow.glide),
+      ex = cv.width / 2 + c * rx,
+      ey = cv.height / 2 + s * ry;
     // Goldener Pfeil ohne Scheibe, pulsiert leicht und zeigt nach außen
     const pulse = 1.4 + Math.sin(game.tm * 4) * 0.1;
     cx.globalAlpha = arrow.a * 0.92;
-    cx.translate(cv.width / 2 + c * rx, cv.height / 2 + s * ry);
+    cx.translate(ex + (gx - c * 26 * u - ex) * gl, ey + (gy - s * 26 * u - ey) * gl);
     cx.rotate(arrow.ang);
     cx.scale(pulse * u, pulse * u);
     cx.shadowColor = g.pinned ? 'rgba(90,210,255,.7)' : 'rgba(255,200,90,.6)';

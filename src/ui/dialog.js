@@ -12,6 +12,10 @@ const dEl = document.getElementById('dlg'),
 
 export let dlg = null;
 
+// in automatischen Tests ohne Sperre (sie klicken sofort)
+const ARM_MS = navigator.webdriver ? 0 : 450;
+let armedAt = 0;
+
 /** Antworten, die nichts tun oder das Gespräch verlassen: eigener Stil, unten rechts (#55). */
 const EXIT =
   /^(Später|Noch nicht|Lieber nicht|Nein|Nein danke|Nee danke|Schon gut|Abbrechen|Nichts)$/;
@@ -97,6 +101,9 @@ function pageEnd() {
         b.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
           e.preventDefault();
+          // Frisch erschienene Antworten kurz sperren (#69): schnelles Weitertippen oder der
+          // Daumen auf dem Steuerkreuz wählt sonst ungewollt (z. B. eine Zeit im Zeitstrudel).
+          if (performance.now() < armedAt) return;
           const cb = dlg.cb;
           closeDlg();
           // Antwort mit Ton: sichtbare Wirkung (Licht golden, hart violett, still kühl)
@@ -106,6 +113,10 @@ function pageEnd() {
         dCh.appendChild(b);
       });
       dCh.classList.toggle('one', dlg.opts.length === 1);
+      armedAt = performance.now() + ARM_MS;
+      dCh.classList.remove('arm');
+      void dCh.offsetWidth;
+      dCh.classList.add('arm');
     }
   } else dMore.style.display = 'block';
 }

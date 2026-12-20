@@ -460,3 +460,5 @@ body:has(#screen.title:not(.hide)) #goal,body:has(#screen.title:not(.hide)) #dbg
 #menu .dentry.tone-ehrlich{border-left-color:#6a9cf0}
 #menu .dentry.tone-still{border-left-color:#9a9aaa}
 #menu .dentry.page{border-left-color:#c8b8ff;font-style:italic}
+#dlg .ch.arm button{animation:armIn .45s ease-out}
+@keyframes armIn{from{opacity:.35;filter:saturate(.4)}to{opacity:1;filter:none}}

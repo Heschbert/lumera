@@ -93,6 +93,12 @@ export function interact() {
     return true;
   }
   const [fx, fy] = facingPt(12);
+  // Mitten im Kampf schlägt A zu, statt ein Gespräch zu beginnen (#65)
+  if (
+    game.arena ||
+    game.ents.some((e) => e.hp > 0 && Math.hypot(e.x - game.P.x, e.y - game.P.y) < 56)
+  )
+    return false;
   for (const n of visibleNpcs()) {
     // hinter Theke oder Pult reicht das Gespräch etwas weiter
     if (Math.hypot(n.x * TS - fx, n.y * TS - fy) < (game.world.inside ? 24 : 14)) {

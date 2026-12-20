@@ -15,7 +15,7 @@ import { game } from '../core/state.js';
 import { burst, explode, floatTxt, hitEnemy, hurtPlayer } from '../entities/combat.js';
 import { strike, updEnemy } from '../entities/enemies.js';
 import { updCompanion } from '../entities/companion.js';
-import { move, tileAt } from '../entities/physics.js';
+import { move, tileAt, unstick, wallBetween } from '../entities/physics.js';
 import {
   attack,
   dirOf,
@@ -492,7 +492,10 @@ export function update(dt) {
     ]);
     for (const e of game.ents) {
       if (e.hp <= 0 || game.P.hitSet.has(e)) continue;
-      if (pts.some(([a, b]) => Math.hypot(e.x - a, e.y - b) < e.r + 4.5)) {
+      if (
+        pts.some(([a, b]) => Math.hypot(e.x - a, e.y - b) < e.r + 4.5) &&
+        !wallBetween(game.P.x, game.P.y - 2, e.x, e.y)
+      ) {
         game.P.hitSet.add(e);
         hitEnemy(e, game.P.dmg, game.P.x, game.P.y, 'sword', game.P.kb);
       }
@@ -580,6 +583,7 @@ export function update(dt) {
       e.dead -= dt;
       continue;
     }
+    unstick(e);
     updEnemy(e, dt);
   }
   game.ents = game.ents.filter((e) => e.hp > 0 || e.dead > 0);

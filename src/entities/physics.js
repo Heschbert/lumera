@@ -2,7 +2,7 @@
 import { RH, RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { visibleNpcs } from '../game/story.js';
-import { BLK, DW, EN, EX, SOLID, WA } from '../world/tiles.js';
+import { BLK, BU, DW, EN, EX, REED, SOLID, WA } from '../world/tiles.js';
 
 export function tileAt(px, py) {
   const x = Math.floor(px / TS),
@@ -89,4 +89,32 @@ export function move(e, dx, dy) {
     }
   }
   return { hitX, hitY };
+}
+
+/** Liegt zwischen zwei Punkten eine Mauer, ein Zaun o. Ä.? Büsche und Schilf zählen nicht (#65). */
+export function wallBetween(ax, ay, bx, by) {
+  const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 3);
+  for (let i = 1; i < n; i++) {
+    const t = tileAt(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n);
+    if (SOLID.has(t) && t !== BU && t !== REED && t !== WA) return true;
+  }
+  return false;
+}
+
+/** Steckt ein Gegner in einer festen Kachel fest, auf die nächste freie Kachel setzen (#65). */
+export function unstick(e) {
+  if (e.fly || e.boss || e.r > 9 || !blocked(e, e.x, e.y)) return false;
+  for (let r = 1; r <= 3; r++)
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = (Math.floor(e.x / TS) + dx + 0.5) * TS,
+          y = (Math.floor(e.y / TS) + dy + 0.5) * TS;
+        if (!blocked(e, x, y)) {
+          e.x = x;
+          e.y = y;
+          return true;
+        }
+      }
+  return false;
 }

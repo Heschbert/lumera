@@ -446,3 +446,14 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   als `<details>` je Zeit (jüngste offen) und je Eintrag (Frage klappt auf).
 - Abschlussbänder (#61, `questfx.js`): `kind` side (klein, silberblau, 2,4 s, ohne Licht), step (Ziel erreicht),
   chapter (groß, Licht), game (Geschichte abgeschlossen, wenn `mainProgress(S).ch` am Ende ist).
+
+## Spielwelt-Feinschliff (v1.50.0)
+- Zielpfeil (#67, `drawGoalArrow`): kein hartes Umschalten mehr; `inside` (0–1) misst, wie weit das Ziel im
+  Bild liegt. Der Pfeil gleitet damit vom Rand zum Ziel, blendet aus und geht in den Stern über.
+- Antworten (#69, `ui/dialog.js`): frisch erschienene Antworten sind `ARM_MS` (0,45 s) gesperrt und blenden ein,
+  damit Weitertippen oder der Daumen am Steuerkreuz nicht ungewollt wählt (im automatischen Test aus).
+- Kampf (#65): Mit lebendem Gegner in 56 px oder in der Arena startet A kein Gespräch (`interact`).
+  Das Schwert trifft nicht durch Mauern/Zäune (`wallBetween`, Büsche und Schilf zählen nicht).
+  `unstick(e)` setzt kleine Gegner aus festen Kacheln auf die nächste freie Kachel (nicht Bosse/Flieger).
+- Doggo (#68): 0,76-fach gezeichnet, Position ungerundet, Tempo gleitet (`c.v`), folgt in 26 px Abstand,
+  greift nur Gegner bis 72 px um Lio an, bellt länger vor dem Biss, Biss alle 1,1 s.

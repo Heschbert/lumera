@@ -25,7 +25,7 @@ export const COMPANIONS = {
     hp: 30,
     dmg: 1,
     range: 14,
-    cd: 0.75,
+    cd: 1.1,
     sp: 104,
     fight: 'Schneller Biss, bellt Gegner an',
     special: 'Umreißen: Bisse werfen Gegner kurz zu Boden.',

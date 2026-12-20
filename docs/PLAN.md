@@ -107,7 +107,7 @@ Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
 | #66 | Tagebuch kompakter | Liste mit Kapiteln, Einträge aufklappbar |
 | #61 | Abschlussmeldung nach Art unterscheiden, Nebenaufgabe dezent | `questfx.js`: Stufen Neben / Haupt / Kapitel / Spiel |
 
-**I3 Spielwelt**
+**I3 Spielwelt – ERLEDIGT in v1.50.0** (offen: Doggo als Tamagotchi, Entscheidung)
 | #67 | Zielpfeil zuckt und verschwindet abrupt | sanft ausblenden, Übergang zum Stern (`hud.js`) |
 | #69 | Zeitstrudel: versehentlich in falsche Zeit | Auswahl kurz gesperrt, keine Auswahl durch Weiterlaufen |
 | #65 | Gegner greifen im Gespräch an, stecken im Busch, sterben am Zaun | Gegner im Dialog pausieren, Kollision prüfen |

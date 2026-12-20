@@ -56,7 +56,8 @@ function findTarget(c) {
     if (!alive(e) || e.t === 'dummy') continue;
     const dp = Math.hypot(e.x - game.P.x, e.y - game.P.y);
     const dc = Math.hypot(e.x - c.x, e.y - c.y);
-    if (dp > 110 || dc > 150) continue;
+    // nur Gegner, die Lio wirklich nahe kommen (#68)
+    if (dp > 72 || dc > 120) continue;
     if (dc < bd) {
       bd = dc;
       best = e;
@@ -70,10 +71,14 @@ function walkTo(c, tx, ty, sp, stop, dt) {
   const dx = tx - c.x,
     dy = ty - c.y,
     dist = Math.hypot(dx, dy);
-  if (dist <= stop) return false;
-  // weit weg: rennen; nah dran: in den Trab fallen
-  const want = sp * (dist > 70 ? 1.5 : dist > 30 ? 1 : 0.65);
-  const v = Math.min(want, (dist - stop) / dt);
+  if (dist <= stop) {
+    c.v = 0;
+    return false;
+  }
+  // weit weg: rennen; nah dran: traben – Tempo gleitet statt zu springen (#68)
+  const want = sp * Math.min(1.5, Math.max(0.55, dist / 50));
+  c.v = (c.v || 0) + (want - (c.v || 0)) * Math.min(1, dt * 5);
+  const v = Math.min(c.v, (dist - stop) / dt);
   const ox = c.x,
     oy = c.y;
   move(c, (dx / dist) * v * dt, 0);
@@ -195,7 +200,7 @@ export function updCompanion(dt) {
     if (c.near <= 0) {
       c.bark = 0.5;
       sfx.bark();
-      c.cd = Math.max(c.cd, 0.35);
+      c.cd = Math.max(c.cd, 0.7);
     }
     c.near = 4;
     c.pose = 'stand';
@@ -222,8 +227,8 @@ export function updCompanion(dt) {
   // Lio folgen: schräg hinter ihm, Seite wechselt selten
   if (game.P.moving && Math.random() < dt * 0.08) c.side = -c.side;
   const a = (game.P.ang || Math.PI / 2) + Math.PI + c.side * 0.55;
-  const tx = game.P.x + Math.cos(a) * 18,
-    ty = game.P.y + Math.sin(a) * 18;
+  const tx = game.P.x + Math.cos(a) * 26,
+    ty = game.P.y + Math.sin(a) * 26;
   const far = Math.hypot(tx - c.x, ty - c.y);
   // Wand im Weg, aber nah bei Lio: dann eben hier zur Ruhe kommen
   const blocked = (c.stuck || 0) > 0.4 && dP < 40;
