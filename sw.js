@@ -6,7 +6,51 @@
  */
 const CACHE = 'lumera';
 
-self.addEventListener('install', () => self.skipWaiting());
+/** Feste Dateien, die nicht über Importe erreichbar sind. */
+const STATIC = [
+  './',
+  'index.html',
+  'manifest.webmanifest',
+  'styles/main.css',
+  'fonts/nunito-latin.woff2',
+  'fonts/pixelify-sans-latin.woff2',
+  'icon-180.png',
+  'icon-512.png',
+  'src/main.js',
+];
+
+/**
+ * Beim Installieren alles vorladen: die festen Dateien und den ganzen Modulbaum ab src/main.js
+ * (Importe werden aus dem Quelltext gelesen). So läuft das Spiel nach dem ersten Besuch auch
+ * im Flugzeug – nicht nur die Teile, die man schon gesehen hat.
+ */
+async function precache() {
+  const cache = await caches.open(CACHE);
+  const seen = new Set();
+  const queue = STATIC.map((p) => new URL(p, self.registration.scope).href);
+  while (queue.length) {
+    const url = queue.pop();
+    if (seen.has(url)) continue;
+    seen.add(url);
+    try {
+      const res = await fetch(url, { cache: 'no-cache', credentials: 'same-origin' });
+      if (!res.ok) continue;
+      await cache.put(url, res.clone());
+      if (url.endsWith('.js')) {
+        const src = await res.text();
+        for (const m of src.matchAll(/(?:from\s*|import\(\s*)['"](\.{1,2}\/[^'"]+\.js)['"]/g))
+          queue.push(new URL(m[1], url).href);
+      }
+    } catch {
+      /* offline beim Installieren: der normale Abruf füllt den Cache später */
+    }
+  }
+}
+
+self.addEventListener('install', (e) => {
+  self.skipWaiting();
+  e.waitUntil(precache());
+});
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', (e) => {

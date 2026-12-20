@@ -506,7 +506,7 @@ function drawWorld() {
       cx.restore();
     }
     // Dorf: Esse glüht, Kamin raucht, Hadra lässt Funken fliegen
-    const fx0 = 60 * TS + 16,
+    const fx0 = 50 * TS + 16,
       fy0 = 64 * TS + 22;
     const glow = 0.35 + Math.sin(game.tm * 7) * 0.08 + Math.sin(game.tm * 13) * 0.05;
     cx.fillStyle = `rgba(255,140,50,${glow})`;
@@ -526,7 +526,7 @@ function drawWorld() {
         const a = -Math.PI / 2 + (k - 2) * 0.5,
           r = 3 + hit * 40;
         cx.fillStyle = `rgba(255,210,90,${1 - hit * 4})`;
-        cx.fillRect(59 * TS + 8 + Math.cos(a) * r, 65 * TS + 4 + Math.sin(a) * r, 1.5, 1.5);
+        cx.fillRect(49 * TS + 8 + Math.cos(a) * r, 65 * TS + 4 + Math.sin(a) * r, 1.5, 1.5);
       }
     }
     // BEIZ: Neonlicht an den Laternen

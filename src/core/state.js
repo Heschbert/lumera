@@ -3,6 +3,8 @@ export const game = {
   /** Aktiver Speicherplatz (1–3). */
   slot: 1,
   S: undefined,
+  /** Im Menü angetippte Aufgabe: der Zielpfeil zeigt zu ihrem Schritt (#44). */
+  pin: null,
   music: true,
   hs: 0,
   flash: 0,

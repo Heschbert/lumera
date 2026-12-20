@@ -20,7 +20,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 | #49 | Ysolde schickt nach dem Aschenturm wieder zum Aschenturm | Dialogbedingung (`done.ash`) in `game/prologue.js`/`story.js` |
 | #45, #42, #28 | Bild verrutscht nach oben/rechts schwarz (nach Dialog, Menü, Kinobalken) – eine Ursache | iOS: `visualViewport`/Scrollen von `body` nach Tastatur oder Menü; `scrollTo(0,0)` + `resize()` bei `visibilitychange`, Menü-Schließen und Dialogende; `#menu`/`#dlg` auf `position:fixed` prüfen |
 
-## Block B – Übersicht und Komfort (stufe-2)
+## Block B – Übersicht und Komfort (stufe-2) – ERLEDIGT in v1.34.0
 | Issue | Thema | Ansatz |
 |---|---|---|
 | #30, #26 | Gegenstandstexte nur beim ersten Mal, Bogen-Hinweis kürzer | `giveItem`: Erklärzeile nur beim ersten Fund (`S.seen`) |

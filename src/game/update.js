@@ -34,6 +34,8 @@ import {
   useVortex,
 } from './flow.js';
 import { giveItem } from './items.js';
+import { DEBUG } from '../core/debug.js';
+import { settings } from '../core/settings.js';
 import { checkGate, genDungeonFull, openEyeDoors, roomTick, updRoom } from './rooms.js';
 import { cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
 import { inp, jv, keyAxis } from '../input/input.js';
@@ -64,6 +66,8 @@ import { arenaTick } from './antiquity.js';
 import { shadeTick } from './twenties.js';
 import { morrhanTick } from './future.js';
 import { talkVarga } from './seafaring.js';
+
+let wasPortrait = false;
 
 /** Geworfener Stein zerbricht in Splitter. */
 function shatter(s) {
@@ -146,6 +150,13 @@ export function update(dt) {
   }
   game.tm += dt;
   game.S.time += dt;
+  // Entwicklermodus: beim Drehen ins Hochformat öffnet sich „Fehler melden“ (#25)
+  const portrait = window.matchMedia('(orientation: portrait)').matches;
+  if (portrait && !wasPortrait && game.state === 'play' && !dlg && (settings.dev || DEBUG)) {
+    game.state = 'map';
+    openMenu('report');
+  }
+  wasPortrait = portrait;
   if (inp.mp) {
     inp.mp = 0;
     if (game.state === 'play' && !dlg) {

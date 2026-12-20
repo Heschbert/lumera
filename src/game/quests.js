@@ -609,9 +609,21 @@ export const QUESTS = [
     title: 'Branns Kopfgeld',
     start: (S) => S.flags.bounty,
     steps: [
-      { text: 'Besiege 30 Ungeheuer und melde dich bei Brann.', done: (S) => S.flags.b1 },
-      { text: 'Besiege einen Rostritter und melde dich bei Brann.', done: (S) => S.flags.b2 },
-      { text: 'Besiege 80 Ungeheuer und melde dich bei Brann.', done: (S) => S.flags.b3 },
+      {
+        at: [48.5, 57.5],
+        text: 'Besiege 30 Ungeheuer und melde dich bei Brann.',
+        done: (S) => S.flags.b1,
+      },
+      {
+        at: [48.5, 57.5],
+        text: 'Besiege einen Rostritter und melde dich bei Brann.',
+        done: (S) => S.flags.b2,
+      },
+      {
+        at: [48.5, 57.5],
+        text: 'Besiege 80 Ungeheuer und melde dich bei Brann.',
+        done: (S) => S.flags.b3,
+      },
     ],
   },
   {
@@ -630,9 +642,13 @@ export const QUESTS = [
     title: 'Hadras Schmiede',
     start: (S) => S.flags.metHadra,
     steps: [
-      { text: 'Bring Hadra Gluterz (Bosse lassen es fallen).', done: (S) => S.swordLv >= 2 },
-      { text: 'Lass dir einen Lederwams schmieden.', done: (S) => S.armor >= 1 },
-      { text: 'Schmiede die Leuchtfeuerklinge.', done: (S) => S.swordLv >= 3 },
+      {
+        at: [50.5, 66.5],
+        text: 'Bring Hadra Gluterz (Bosse lassen es fallen).',
+        done: (S) => S.swordLv >= 2,
+      },
+      { at: [50.5, 66.5], text: 'Lass dir einen Lederwams schmieden.', done: (S) => S.armor >= 1 },
+      { at: [50.5, 66.5], text: 'Schmiede die Leuchtfeuerklinge.', done: (S) => S.swordLv >= 3 },
     ],
   },
   {

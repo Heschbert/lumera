@@ -11,10 +11,7 @@ const ITEM = {
   key: ['Kleiner Schlüssel', 'Öffnet eine verschlossene Tür in diesem Heiligtum.'],
   bombs: ['Bomben', 'Sprengen rissige Wände und lose Felsen. Wähle sie mit ⇄ und lege sie mit B.'],
   fins: ['Wellenflossen', 'Jetzt kannst du durch tiefes Wasser schwimmen!'],
-  bow: [
-    'Glutbogen',
-    'Pfeile treffen Gegner aus der Ferne und wecken steinerne Augen. Wähle ihn mit ⇄, schieß mit B.',
-  ],
+  bow: ['Glutbogen', 'Schießt Pfeile in Blickrichtung. Mit ⇄ wählen, B schießt.'],
   heart: ['Lebenskristall', 'Dein maximales Leben steigt dauerhaft um 15!'],
   hp: ['Lebenskraut', 'Dein maximales Leben steigt dauerhaft um 5.'],
   ore: ['Gluterz', 'Erz für die Schmiedin Hadra im Dorf. Sie macht daraus bessere Ausrüstung.'],
@@ -117,7 +114,10 @@ export function giveItem(it, done) {
   if (it === 'shell') extra = [`|Muscheln für Miras Kette: ${shellsFound(game.S)}/7`];
   if (/^map\d$/.test(it)) extra = [`|Teile der Ordenskarte: ${mapParts(game.S)}/3`];
   game.P.hold = { it, t: 1.4 };
-  say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);
+  // Erklärzeile nur beim ersten Fund (#30)
+  const first = !game.S.flags['seen_' + it];
+  game.S.flags['seen_' + it] = 1;
+  say(['|Du erhältst: ' + n + '!', ...(first ? ['|' + d] : []), ...extra], done);
 }
 
 export function openChest(c) {

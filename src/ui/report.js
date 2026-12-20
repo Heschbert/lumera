@@ -175,17 +175,12 @@ export function reportPanel(h) {
       el('h3', {}, 'Fehler melden'),
     ),
     el(
-      'p',
-      { class: 'hint' },
-      'Ort und Spielstand kommen automatisch dazu. Das Issue ist öffentlich.',
-    ),
-    note ? el('p', { class: 'hint' }, note) : null,
-    box,
-    el(
       'div',
       { class: 'seg report-btns' },
       el('button', { class: 'on', onclick: send }, 'An GitHub senden'),
       el('button', { onclick: copyAll }, 'Bericht kopieren'),
     ),
+    note ? el('p', { class: 'hint' }, note) : null,
+    box,
   ];
 }

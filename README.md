@@ -87,6 +87,17 @@ Dann startet Lumera im Vollbild und im Querformat. Der Spielstand bleibt auf dem
 | Heiltrank | roter Knopf | H |
 | Menü | Menü | M / Esc |
 
+### Offline spielen (z. B. im Flugzeug)
+
+1. **Einmal mit Netz öffnen** und kurz warten, bis das Spiel läuft. Dabei lädt Lumera alle Dateien
+   auf das Gerät (rund ein paar Megabyte).
+2. Auf dem iPhone: *Teilen* → *Zum Home-Bildschirm*, dann immer über dieses Symbol starten.
+3. Ab jetzt läuft das Spiel auch ohne Netz, Spielstände liegen sowieso auf dem Gerät.
+4. Vor dem Flug einmal mit Netz öffnen: so kommen auch neue Versionen aufs Gerät.
+
+Bitte nicht den Safari-Verlauf oder die Website-Daten löschen – dann sind auch Spielstand und
+Offline-Dateien weg.
+
 ## Selbst starten und entwickeln
 
 Lumera ist eine statische Webseite aus ES-Modulen: kein Build, keine Abhängigkeiten zur Laufzeit.

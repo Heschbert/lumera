@@ -56,6 +56,8 @@ html,body{margin:0;height:100%;width:100%;background:#0b0d14;overflow:hidden;tou
 #menu .hint{color:#9aa6c4;font-size:13px;margin-bottom:6px}
 #menu .quest{margin-bottom:8px}
 #menu .quest.done{opacity:.55}
+#menu .quest.pinned{outline:2px solid #ffd24a;border-radius:6px}
+#menu .qnote{display:block;opacity:.7;margin-top:2px}
 #menu ol{margin:0;padding-left:22px}
 #menu li.ok{color:#8fd49a;text-decoration:line-through}
 #menu li.now{color:#fff;font-weight:700}
@@ -182,8 +184,8 @@ textarea.devsave {
 
 /* Fehler melden: 16px, damit iOS beim Tippen nicht hineinzoomt */
 textarea.devsave.report { font: 16px/1.35 sans-serif; }
-.seg.report-btns { justify-content: flex-end; flex-wrap: wrap; }
-.seg.report-btns button { padding: 8px 12px; }
+.seg.report-btns { flex-wrap: nowrap; margin: 6px 0; }
+.seg.report-btns button { flex: 1; padding: 8px 6px; font-size: 13px; }
 
 /* Minispiele in der BEIZ */
 #mini{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(8,4,20,.72)}

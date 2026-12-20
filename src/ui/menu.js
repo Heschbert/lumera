@@ -309,20 +309,44 @@ function questsPanel() {
 
 function questList() {
   const qs = questStatus(game.S);
-  return qs.map((q) =>
-    el(
+  return qs.map((q) => {
+    const st = q.finished ? null : q.steps[q.current];
+    // Nebenaufgaben antippen: Pfeil dorthin (nur wo der Schritt einen Ort hat, Rätsel bleiben Rätsel)
+    const tappable = !q.main && !q.ep && !q.finished;
+    const pinned = game.pin === q.id && st && st.at;
+    const note = !tappable
+      ? null
+      : pinned
+        ? 'Der Zielpfeil zeigt hierher. Tippen zum Abwählen.'
+        : st && st.at
+          ? 'Tippen: Zielpfeil hierher'
+          : 'Hier gibt es keinen Pfeil – das musst du selbst herausfinden.';
+    return el(
       'section',
-      { class: 'quest' + (q.finished ? ' done' : '') },
-      el('h3', {}, (q.main ? '★ ' : '') + q.title + (q.finished ? ' – erledigt' : '')),
+      {
+        class: 'quest' + (q.finished ? ' done' : '') + (pinned ? ' pinned' : ''),
+        onclick: tappable
+          ? () => {
+              game.pin = pinned ? null : st.at ? q.id : null;
+              show('quests');
+            }
+          : null,
+      },
+      el(
+        'h3',
+        {},
+        (q.main ? '★ ' : pinned ? '➤ ' : '') + q.title + (q.finished ? ' – erledigt' : ''),
+      ),
       el(
         'ol',
         {},
         ...q.steps
-          .filter((st, i) => i <= q.current || q.finished)
-          .map((st) => el('li', { class: st.done ? 'ok' : 'now' }, st.text)),
+          .filter((s, i) => i <= q.current || q.finished)
+          .map((s) => el('li', { class: s.done ? 'ok' : 'now' }, s.text)),
       ),
-    ),
-  );
+      note ? el('small', { class: 'qnote' }, note) : null,
+    );
+  });
 }
 
 /** Prozent-Text für einen Schadensfaktor. */

@@ -8,6 +8,8 @@ import { game } from '../core/state.js';
 import { showHint } from '../ui/toast.js';
 import { currentGoal } from './quests.js';
 import { puzzleSolved } from './tools.js';
+import { TS } from '../core/config.js';
+import { PIT, RK } from '../world/tiles.js';
 
 /** Sekunden in einem ungelösten Rätselraum, bis ein Tipp kommt. */
 const PUZZLE_WAIT = 40;
@@ -52,6 +54,7 @@ let goal = '';
 let goalT = 0;
 let goalShown = '';
 let bossT = 0;
+let nearT = 0;
 let hurtSeen = 0;
 
 /** Sekunden, bis der Tipp kommt, wenn für das Rätsel ein Werkzeug fehlt. */
@@ -103,6 +106,36 @@ function hint(id, text) {
   showHint(text);
 }
 
+/** Steht Lio vor einem schweren Stein oder Abgrund und fehlt das Werkzeug, sagt ein Tipp, wo es liegt. */
+function obstacleTip(dt, w) {
+  const P = game.P,
+    S = game.S;
+  if (!P || !w.t || w.id !== 'over' || game.state !== 'play') return;
+  const v = [
+    [0, 1],
+    [0, -1],
+    [-1, 0],
+    [1, 0],
+  ][P.dir];
+  if (!v) return;
+  const tx = Math.floor(P.x / TS) + v[0],
+    ty = Math.floor(P.y / TS) + v[1];
+  const t = w.t[ty * w.w + tx];
+  const need = (t === RK && !S.items.glove) || (t === PIT && !S.items.hook);
+  nearT = need ? nearT + dt : 0;
+  if (nearT < 1.2) return;
+  if (t === RK)
+    hint(
+      'rk',
+      'Ein schwerer Stein. Den Kraftreif findest du in der Ruinenhalle – komm dann hierher zurück.',
+    );
+  else
+    hint(
+      'pit',
+      'Ein tiefer Abgrund. Mit dem Enterhaken aus der Frostfeste ziehst du dich an Hakenpfosten hinüber.',
+    );
+}
+
 /** Jedes Bild im Spiel (ohne Dialog) aufrufen. */
 export function hintTick(dt) {
   if (!settings.hints || !game.S) return;
@@ -117,6 +150,8 @@ export function hintTick(dt) {
     if (game.P) game.P.pushFail = 0;
   }
   roomT += dt;
+  // Hindernis, für das noch ein Werkzeug fehlt (#39)
+  obstacleTip(dt, w);
   // Rätselraum
   const def = w.def && game.room && w.def.rooms[game.room.k];
   if (

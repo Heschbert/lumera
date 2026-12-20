@@ -160,27 +160,12 @@ export function drawHUD() {
     if (game.S.bkeys[game.world.id]) item('bkey', '');
   }
   cx.restore();
-  // flames top center
+  // Die drei Flammen-Lichter oben sind entfernt (#32): sie verdeckten Risse in Wänden.
+  // Fortschritt steht im Menü. Die Linsen zeigen wir nur noch draußen.
   cx.save();
   cx.translate(cv.width / 2, pad + 10 * u);
-  const fc = ['#9fd86a', '#ffcf6a', '#7fe0ff'],
-    ids = ['moss', 'dune', 'tide'];
-  for (let i = 0; i < 3; i++) {
-    cx.save();
-    cx.translate((i - 1) * 24 * u, 0);
-    if (game.S.done[ids[i]]) {
-      cx.scale(u, u);
-      drawItemIconColor(fc[i]);
-    } else {
-      cx.fillStyle = 'rgba(255,255,255,.18)';
-      cx.beginPath();
-      cx.arc(0, 0, 6 * u, 0, 7);
-      cx.fill();
-    }
-    cx.restore();
-  }
   // Linsen (Kapitel 2)
-  if (game.S.flags.sealSeen || game.S.lenses > 0) {
+  if (game.world.id === 'over' && (game.S.flags.sealSeen || game.S.lenses > 0)) {
     for (let i = 0; i < 4; i++) {
       cx.save();
       cx.translate((i - 1.5) * 16 * u, 16 * u);
@@ -229,21 +214,6 @@ export function drawHUD() {
     cx.fillStyle = '#ff4a5c';
     cx.fillRect(bx, by, (w * Math.max(0, game.boss.hp)) / game.boss.max, 7 * u);
   }
-}
-
-function drawItemIconColor(c) {
-  cx.fillStyle = c;
-  cx.beginPath();
-  cx.moveTo(0, -8);
-  cx.quadraticCurveTo(6, 0, 0, 6);
-  cx.quadraticCurveTo(-6, 0, 0, -8);
-  cx.fill();
-  cx.fillStyle = '#fff6c8';
-  cx.beginPath();
-  cx.moveTo(0, -3);
-  cx.quadraticCurveTo(2.5, 1, 0, 3.5);
-  cx.quadraticCurveTo(-2.5, 1, 0, -3);
-  cx.fill();
 }
 
 function star5(x, y, r) {
