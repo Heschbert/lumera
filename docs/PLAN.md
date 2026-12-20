@@ -45,14 +45,22 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 | #24 | Sid und Zora raus, Don Gebo auf Sids Platz, Dance-Battle nur mit Mark, Minispiele besser | `world/interiors.js`, `game/house.js`, `ui/minigames.js` |
 | #36 | Trips länger; Easter Egg: wer im Rausch durch den Zeitstrudel geht, bleibt drauf bis zum Gegenmittel bei Don Gebo | `startTrip` dauerhaft (`S.flags.trip`), Gegenmittel im Gebo-Menü |
 
-## Erst mit dem Nutzer entscheiden (Label `entscheidung`)
-- **#33 Begleiter:** nur noch der Hund „Doggo“ (statt Fenn) und keine sieben Begleiter mehr? Greift tief in die
-  Geschichte (Talia, Maren, Kessel, Ida, Kira, Robbi). Vorschlag: Doggo als fester Begleiter, die anderen werden
-  Figuren ohne Mitlaufen.
-- **#27 Menü-Kategorien:** gemeinsam festlegen, welche Reiter bleiben (Vorschlag: Held, Inventar, Talente,
-  Aufgaben+Karte, Tagebuch, Optionen) und pro Reiter höchstens eine Bildschirmseite.
-- **#43 App-Logo:** gemeinsame Sitzung; vorher 2–3 Richtungen als Bilder vorlegen.
-- **#41 Tutorial:** Umfang (eigener Abschnitt im Prolog oder Hinweise beim ersten Mal?).
+## Entscheidungen (vom Nutzer, 20.12.2026)
+- **#33 Begleiter:** Nur noch der Hund „Doggo“ (ersetzt Fenn, Steinzeit) läuft mit. Talia, Maren, Kessel, Ida,
+  Kira und Robbi bleiben Figuren der Geschichte, laufen aber nicht mehr mit. Handling von Doggo hochwertig.
+- **#27 Menü:** Reiter Held, Inventar, Talente, Aufgaben mit Karte, Tagebuch, Optionen; pro Reiter höchstens
+  eine Bildschirmseite, klar strukturiert.
+- **#43 Logo:** 2–3 Richtungen als Bilder vorlegen, Nutzer wählt, dann gemeinsam verfeinern.
+- **#41 Tutorial:** kurzer, überspringbarer Übungsabschnitt im Prolog, schlüssig in die Geschichte eingebettet,
+  kurze Dialoge, Spannung bleibt. Eigene Übungsumgebung, die bewusst anders aussieht als die Spielwelt
+  (reduziert, Fokus nur auf Handling: Kombo, Rundumschlag, Rolle, Heben/Werfen, Werkzeug, Menü).
+
+## Block E – Umbauten nach Entscheidung (mit stärkerem Modell, nach C oder zusammen mit C)
+| Issue | Thema |
+|---|---|
+| #33 | Begleiter auf Doggo reduzieren (`game/companions.js`, `entities/companion.js`, Story-Stellen, Spielstand-Migration) |
+| #27 | Menü neu strukturieren (`ui/menu.js`) |
+| #43 | Logo-Richtungen vorlegen (`tools/logo.mjs`) |
 
 ## Reihenfolge
-A → B → (Entscheidungen klären) → D → C. D vor C, weil klein und klar; C ist am größten.
+A → B → D → C → E (C und E mit stärkerem Modell; Entscheidungen sind geklärt). D vor C, weil klein und klar; C ist am größten.
