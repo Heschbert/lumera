@@ -338,6 +338,7 @@ veränderliche Daten gehören in `game` oder `view`.
   `game/seafaring.js` (Seefahrt), `game/industry.js` (Industrie), `game/twenties.js` (Elektrizität), `game/modern.js` (Moderne), `game/future.js` (Zukunft). Quests mit
   `ep`-Feld in `game/quests.js`; `prev` nennt die Epoche, in der der Pfeil schon zur nächsten
   zeigt, sobald deren Aufgabe erledigt ist. Minispiele `fire`, `disc`, `stars`, `valve`, `switch`, `code` und `lander` (Mondlandung, Schub halten) in `ui/minigames.js`.
+  `fire` ist kein Fenster mehr, sondern `ui/firedrill.js` (#58): Pixelszene auf Raster 160×90 über dem abgedunkelten Spiel, Wischen (Pointer) oder Pfeiltasten reiben, Hitze kühlt ab, kein Verlieren; `#drillQuit` bricht ab.
   Rundenende: `rest(btn, …)` sperrt den Hauptknopf kurz und zeigt einen Stempel („Vorbei!“), damit Dauertippen keinen neuen Versuch startet.
 - Benutzbare Bauwerke: `w.acts` ordnet Kacheln (`'x,y'`) einer Handlung zu, die
   `useProp()` in `game/house.js` ausführt (Urfeuer `fire`, Druckventil der Lok `valve`, Zugangsterminal `code`).

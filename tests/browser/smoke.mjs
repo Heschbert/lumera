@@ -662,6 +662,33 @@ try {
     expect(r.max < max0, 'Kraftverlust nach der Rettung fehlt');
   });
 
+  await step('Feuer bohren: Wischen bringt das Feuer, Aufhören schließt (#58)', async () => {
+    const open = () =>
+      page.evaluate(async () => {
+        const m = await import('/src/ui/minigames.js');
+        window.__fire = 0;
+        m.openMinigame('fire', () => (window.__fire = 1));
+      });
+    await open();
+    await page.click('#drillQuit');
+    expect(
+      !(await page.isVisible('#drill')) && !(await page.evaluate(() => window.__fire)),
+      'Aufhören',
+    );
+    await open();
+    const box = await page.locator('#drill').boundingBox();
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.35, y);
+    await page.mouse.down();
+    for (let i = 0; i < 40 && (await page.isVisible('#drill')); i++) {
+      await page.mouse.move(box.x + box.width * (i % 2 ? 0.35 : 0.65), y, { steps: 2 });
+    }
+    await page.mouse.up();
+    await page.waitForTimeout(2200);
+    expect(await page.evaluate(() => window.__fire === 1), 'Feuer brennt nicht');
+    expect(!(await page.isVisible('#drill')), 'Szene bleibt offen');
+  });
+
   await step('Kapitel 2: Arena, Orakel, Archiv und die Wahrheit über Pythera', async () => {
     const drain = async (n = 40) => {
       for (let i = 0; i < n; i++) {

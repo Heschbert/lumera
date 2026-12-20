@@ -88,10 +88,11 @@ Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
 | #55 | Antworten im Dialog unübersichtlich | Raster mit zwei Spalten, Tonfarbe am Rand; „Später“, „Nein danke“ usw. als Umrissknopf unten rechts (`ui/dialog.js`) |
 | #56 | Fundtexte bei jedem Fund | nur beim ersten Fund Dialog, danach kleine Einblendung ohne Bestätigen (`game/items.js`, `hud.js`) |
 | #57 | Missionsstern zu groß | Stern und Schein kleiner (`render/hud.js`) |
-| #58 | Minispiele: Rundenende nicht erkennbar | Stempel „Vorbei!“ und kurze Sperre des Nochmal-Knopfs (`ui/minigames.js`); Neugestaltung offen |
+| #58 | Minispiele: Rundenende nicht erkennbar | Stempel „Vorbei!“ und kurze Sperre des Nochmal-Knopfs (`ui/minigames.js`) |
+| #58 | Minispiele spannender (Entscheidung: Wischgesten im Spielbild) | v1.46.0: Feuer bohren als Wischszene (`ui/firedrill.js`); übrige Spiele nach Rückmeldung im gleichen Muster |
 
 ## Nächste Sitzung
-Alle Blöcke A–H sind erledigt. Offen: Neugestaltung der Minispiele (#58), wartet auf Entscheidung. Neuer Chat: neue Issues holen
+Alle Blöcke A–H sind erledigt. Offen (#58): nach Rückmeldung zum Feuerbohren die übrigen Minispiele (Diskus, Sterne, Ventil, Fernmeldeamt, Code, Mondlandung, BEIZ) als Wischszenen umbauen. Neuer Chat: neue Issues holen
 (`[Bug]` zuerst, dann `[Änderung]` nach Stufe), als Block H hier eintragen und abarbeiten.
 
 ## Reihenfolge

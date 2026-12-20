@@ -212,9 +212,6 @@ textarea.devsave.report { font: 16px/1.35 sans-serif; }
 #mini .target.hit{border-color:#4ae0a0;box-shadow:0 0 16px #4ae0a0}
 #mini .target.miss{border-color:#ff5a5a}
 #mini .ring{position:absolute;inset:-4px;border-radius:50%;border:3px solid #ff4ad0}
-#mini .minibox.fire{border-color:#ffb040;box-shadow:0 0 24px rgba(255,160,60,.45);background:#24160e}
-#mini .heatbar{width:min(300px,70vw);height:18px;border:2px solid #ffb040;border-radius:9px;overflow:hidden;margin:12px auto;background:#2a1a10}
-#mini .heat{height:100%;width:0;background:linear-gradient(90deg,#ff5a20,#ffd040)}
 #mini .minibox.disc{border-color:#e0b050;box-shadow:0 0 24px rgba(224,176,80,.4);background:#1a2238}
 #mini .powerbar{position:relative;width:min(300px,70vw);height:22px;border:2px solid #e0b050;border-radius:6px;margin:14px auto;background:linear-gradient(90deg,#3a4a6a,#5a6a8a)}
 #mini .sweet{position:absolute;left:77.4%;width:15.2%;top:0;bottom:0;background:linear-gradient(90deg,rgba(224,176,80,.3),#ffd060,rgba(224,176,80,.3))}
@@ -468,3 +465,6 @@ body.reporting #rot{display:none!important}
 #mini .minibox{position:relative}
 #mini .ministamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);font:700 44px "Pixelify Sans",sans-serif;color:#ffd77a;background:rgba(26,18,48,.92);border:3px solid #ffd77a;border-radius:12px;padding:6px 22px;pointer-events:none;white-space:nowrap;animation:stamp .25s ease-out}
 @keyframes stamp{from{transform:translate(-50%,-50%) rotate(-6deg) scale(1.6);opacity:0}to{transform:translate(-50%,-50%) rotate(-6deg) scale(1);opacity:1}}
+/* Feuer bohren im Spielbild (#58) */
+#drill{position:fixed;inset:0;width:100vw;height:100vh;z-index:30;touch-action:none;image-rendering:pixelated}
+#drillQuit{position:fixed;z-index:31;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));font:700 14px "Pixelify Sans",sans-serif;color:#d8ccb0;background:rgba(20,14,30,.8);border:2px solid #7a6a4a;border-radius:10px;padding:8px 14px;min-height:40px}
