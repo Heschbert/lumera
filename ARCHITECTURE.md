@@ -121,8 +121,7 @@ veränderliche Daten gehören in `game` oder `view`.
   mit Rausch über `startTrip` in `render/fx.js`: blow schnell, wiese langsam, molly Farben),
   Mark Travolta (`run`, Dance-Battle, Tempo zieht an, Combo), Body (Boxsack `punch`), Bar (`barDrink`: ab drei Drinks der
   Mix). `clubTick` bewegt Mark und lässt Don Gebo qualmen. Minispiele in `ui/minigames.js`.
-- Sid und Zora gibt es nicht mehr: Don Gebo steht auf Sids Platz und verkauft auch Schmugglerkarte und
-  Glücksmünze. Trips dauern 75–90 s. Easter Egg: wer im Rausch `travel()` nutzt, bekommt die Flagge
+- Sid und Zora gibt es nicht mehr: Don Gebo steht auf Sids Platz; Sids Schmuggelware (Schmugglerkarte, Glücksmünze) gibt es nicht mehr. Trips dauern 75–90 s. Easter Egg: wer im Rausch `travel()` nutzt, bekommt die Flagge
   `trip_<art>` (blow/wiese/molly/mix); `fxTick` in `render/fx.js` stellt den Rausch daraus nach dem Laden
   wieder her. Das Gegenmittel bei Don Gebo (`gegenmittel`) löscht Flaggen und Rausch. Keine Migration nötig
   (Flaggen sind 0/1, ältere Spielstände haben sie einfach nicht).

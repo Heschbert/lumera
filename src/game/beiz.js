@@ -194,42 +194,6 @@ const WARE = [
 ];
 const GEGENMITTEL = 50;
 
-/** Schmuggelware (früher Sid): Dinge, die es eigentlich nicht gibt. */
-function schmuggel() {
-  const S = game.S,
-    f = S.flags;
-  const opts = [],
-    acts = [];
-  if (!f.chestMap) {
-    opts.push('Schmugglerkarte – 120');
-    acts.push(() => {
-      if (!pay('Don Gebo', 120)) return;
-      f.chestMap = 1;
-      store();
-      say([
-        'Don Gebo|Alle Truhen der Oberwelt. Steht jetzt auf deiner Karte. Von mir hast du die nicht. Äjä.',
-      ]);
-    });
-  }
-  if (!f.luckyCoin) {
-    opts.push('Glücksmünze – 60');
-    acts.push(() => {
-      if (!pay('Don Gebo', 60)) return;
-      f.luckyCoin = 1;
-      store();
-      say(['Don Gebo|Gezinkt … ich meine: gesegnet. Am Automaten bleibt jetzt öfter was hängen.']);
-    });
-  }
-  opts.push('Nichts');
-  acts.push(() => say(['Don Gebo|Du warst nie hier. Ich auch nicht. Hochachtungsvoll.']));
-  ask(
-    'Don Gebo',
-    'Psst. Ich verkaufe auch Sachen, die es nicht gibt. Frag nicht, woher.',
-    opts,
-    (k) => acts[k](),
-  );
-}
-
 /** Gegenmittel: beendet jeden Rausch, auch den dauerhaften aus dem Zeitstrudel. */
 function gegenmittel() {
   if (!pay('Don Gebo', GEGENMITTEL)) return;
@@ -245,10 +209,10 @@ function gegenmittel() {
   ]);
 }
 
-/** Don Gebo: Sprüche, Wettrauchen, Ware mit Wirkung, Schmuggelware und das Gegenmittel. */
+/** Don Gebo: Sprüche, Wettrauchen, Ware mit Wirkung und das Gegenmittel. */
 function talkGebo() {
   const stuck = ['blow', 'wiese', 'molly', 'mix'].some((k) => game.S.flags['trip_' + k]);
-  const opts = ['Wettrauchen!', 'Was hast du da?', 'Schmuggelware'];
+  const opts = ['Wettrauchen!', 'Was hast du da?'];
   if (stuck || tripKind())
     opts.push(
       stuck ? 'Gegenmittel – ' + GEGENMITTEL + ' (dauerhaft!)' : 'Gegenmittel – ' + GEGENMITTEL,
@@ -266,7 +230,6 @@ function talkGebo() {
           game.S.sparks += 20;
           store();
         });
-      if (k === 2) return schmuggel();
       if (opts[k].startsWith('Gegenmittel')) return gegenmittel();
       if (k !== 1) return say(['Don Gebo|Dann halt nicht. Mehr für mich.']);
       ask(
