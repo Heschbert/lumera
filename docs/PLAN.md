@@ -62,7 +62,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 |---|---|
 | #33 | ERLEDIGT in v1.43.0: nur noch Doggo, mit Posen, Bellen, Streicheln; Spielstand v9 |
 | #27 | ERLEDIGT in v1.44.0: sechs Reiter mit Unterreitern, jede Seite passt auf einen Bildschirm |
-| #43 | VERSCHOBEN: drei Richtungen (Leuchtturm, Pixel-Flamme, Siegel) gefielen nicht; später gemeinsam neu |
+| #43 | erledigt in 1.44.2: schlichte Pixel-Flamme (Entwurf B48), `tools/logo.mjs` |
 
 ## Block F – Nachschärfen und Waffenübungsplatz (Nutzerwunsch 20.12.2026)
 - ERLEDIGT in v1.38.0: Boss-Untertitel mit der Bibel abgeglichen; Vorstellung bei jedem Versuch,
@@ -81,7 +81,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
 
 ## Nächste Sitzung
-Alle Blöcke A–G sind erledigt, offen ist nur #43 (vertagt). Neuer Chat: neue Issues holen
+Alle Blöcke A–G sind erledigt, auch #43 (Logo, 1.44.2). Neuer Chat: neue Issues holen
 (`[Bug]` zuerst, dann `[Änderung]` nach Stufe), als Block H hier eintragen und abarbeiten.
 
 ## Reihenfolge

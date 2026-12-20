@@ -151,7 +151,7 @@ veränderliche Daten gehören in `game` oder `view`.
   eine Figur → `game.goalNpc`, großer Stern, Strahl und Ringe (`drawGoalArrow` in `render/hud.js`).
 - `ui/intro.js`: Intro beim Öffnen (Funke, acht Flammen, Name; Antippen überspringt; entfällt bei
   „Bewegung reduzieren“ und in Tests). `playIntro(done, force)`.
-- App-Logo: `node tools/logo.mjs` schreibt `icon-512.png` und `icon-180.png` (gleiches Motiv).
+- App-Logo: `node tools/logo.mjs` schreibt `icon-512.png` und `icon-180.png`: Pixel-Flamme im 48er Raster (im Skript), ganzzahlig vergrößert.
 - Schwierigkeit: `DIFFICULTIES` in `core/settings.js` (Schaden, Lebenskraft und Tempo der Gegner,
   Herzen, Leben nach dem Fallen, Erfahrung), abgefragt über `diff()`.
 
