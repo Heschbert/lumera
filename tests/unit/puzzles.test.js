@@ -32,9 +32,22 @@ for (const id of Object.keys(DUN))
     test(`Schieberätsel ${id} ${k} ist lösbar`, () => {
       const ent = entries(id, k);
       assert.ok(ent.length, 'Raum hat einen Zugang');
-      assert.ok(solvePlates(r.m, ent, { glove: id === 'ruin' }), 'keine Lösung gefunden');
+      // Die Truhe ($) steht von Anfang an im Weg; die Rätseltruhe (%) erscheint erst danach.
+      const m = r.m.map((row) => row.replace('$', '#'));
+      assert.ok(solvePlates(m, ent, { glove: id === 'ruin' }), 'keine Lösung gefunden');
     });
   }
+
+test('Schieberätsel: keine zwei Räume mit derselben Karte (#23)', () => {
+  const seen = new Map();
+  for (const id of Object.keys(DUN))
+    for (const [k, r] of Object.entries(DUN[id].rooms)) {
+      if (r.pz !== 'plates' || !r.m) continue;
+      const key = r.m.join('/');
+      assert.ok(!seen.has(key), `${id} ${k} gleicht ${seen.get(key)}`);
+      seen.set(key, `${id} ${k}`);
+    }
+});
 
 test('Flügel: jeder Dungeon außer dem Aschenturm hat vier Spalten', () => {
   for (const id of ['moss', 'dune', 'tide', 'frost', 'bog', 'ruin', 'sky']) {

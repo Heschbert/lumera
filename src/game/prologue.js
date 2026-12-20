@@ -18,6 +18,7 @@ import { flamesSaved } from '../world/epochs.js';
 import { diaryPage, stoneArrive } from './stoneage.js';
 import { shellsFound } from './quests.js';
 import { burst } from '../entities/combat.js';
+import { startTutorial } from './tutorial.js';
 
 /** Alle drei Heiligtümer erkundet? Dann bricht die Nacht herein. */
 const shrinesDone = (S) => S.done.moss && S.done.dune && S.done.tide;
@@ -55,17 +56,37 @@ function talkAldren() {
         S.flags.amulet = 1;
         game.P.hold = { it: 'sword', t: 1.4 };
         sfx.chest();
+        const mission = [
+          'Aldren|Die Fischer reden von grauen Flecken im Meer. Und im Moosforst sollen Bäume verblassen, einfach so.',
+          'Aldren|Ich will wissen, was da los ist. Sieh im alten Moostempel nach, am Ende des Waldpfads im Nordwesten.',
+          'Aldren|Und Lio – wenn du verletzt bist, komm zurück. Hier am Leuchtturm kannst du dich ausruhen.',
+        ];
         say(
           [
             '|Du erhältst: die Glutklinge und das Amulett der Glut.',
             '|Das Amulett ist warm, als hätte es eben noch in einer Hand gelegen. In seiner Mitte flackert ein winziges Licht.',
-            '|Drücke A, um zuzuschlagen – mehrmals schnell hintereinander für eine Kombo. Halte A gedrückt und lass los für einen Rundumschlag.',
-            '|Mit „Rolle“ weichst du blitzschnell aus und bist dabei unverwundbar. Mit A sprichst du auch mit Leuten und öffnest Truhen.',
-            'Aldren|Die Fischer reden von grauen Flecken im Meer. Und im Moosforst sollen Bäume verblassen, einfach so.',
-            'Aldren|Ich will wissen, was da los ist. Sieh im alten Moostempel nach, am Ende des Waldpfads im Nordwesten.',
-            'Aldren|Und Lio – wenn du verletzt bist, komm zurück. Hier am Leuchtturm kannst du dich ausruhen.',
           ],
-          () => store(),
+          () => {
+            store();
+            // Übungshof (#41): kurz, freiwillig, nur bei neuen Spielständen
+            ask(
+              'Aldren',
+              'Bevor du gehst: Zeig mir im Hof, ob du sie halten kannst. Es dauert nicht lang.',
+              ['Üben', 'Ich weiß, wie es geht'],
+              (k) => {
+                if (k === 0) return startTutorial(() => say(mission, () => store()));
+                S.flags.tut_skip = 1;
+                say(
+                  [
+                    '|A: zuschlagen – mehrmals schnell für eine Kombo. A halten und loslassen: Rundumschlag.',
+                    '|„Rolle“: blitzschnell ausweichen, dabei unverwundbar. Mit A sprichst du auch mit Leuten und öffnest Truhen.',
+                    ...mission,
+                  ],
+                  () => store(),
+                );
+              },
+            );
+          },
         );
       },
     );

@@ -32,7 +32,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 | #39 | Hinweise auf Nebenaufgaben (Kraftreif, Haken über schwarze Flüsse) | Tipp in `hints.js`, wenn Lio an solchen Hindernissen steht |
 | #40 | Offline spielen, Anleitung | README-Abschnitt; Service Worker cached schon – prüfen, ob alle Dateien vorgeladen werden |
 
-## Block C – Spielgefühl (stufe-3)
+## Block C – Spielgefühl (stufe-3) – ERLEDIGT in v1.36.0 (#29, #31) und v1.37.0 (#41, #23)
 | Issue | Thema | Ansatz |
 |---|---|---|
 | #29, #31 | Boss-Vorstellung (kurze Filmsequenz) und lebhaftere Szenen | `render/fx.js`: Boss-Intro (Kinobalken, Name groß, Kamera), Figuren-Animationen bei Dialogen |

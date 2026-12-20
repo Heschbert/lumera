@@ -102,6 +102,84 @@ try {
     expect(await page.evaluate(() => !!window.__dbg.P), 'kein Held');
   });
 
+  await step('Übungshof: Aldren bietet Übung an, ablehnen und abbrechen geht (#41)', async () => {
+    const drain = async () => {
+      for (let i = 0; i < 40; i++) {
+        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+        await page.keyboard.press('Enter');
+        await page.waitForTimeout(100);
+      }
+    };
+    const talkAldren = () =>
+      page.evaluate(async () => {
+        const d = window.__dbg;
+        d.S.items.sword = false;
+        const n = d.world.npcs.find((n) => n.id === 'aldren');
+        (await import('/src/game/npcs.js')).talk(n);
+      });
+    // 1. ablehnen: kein Übungshof, Steuerung kurz erklärt
+    await talkAldren();
+    await drain();
+    await page.click('#dlg .ch button >> nth=1');
+    await drain();
+    const skip = await page.evaluate(() => ({
+      w: window.__dbg.world.id,
+      skip: window.__dbg.S.flags.tut_skip,
+      sword: window.__dbg.S.items.sword,
+      glove: window.__dbg.S.items.glove,
+      bombs: window.__dbg.S.bombs,
+    }));
+    // 2. üben, dann bei Aldren abbrechen: zurück am Leuchtturm, Leihgaben weg
+    await talkAldren();
+    await drain();
+    await page.click('#dlg .ch button >> nth=0');
+    await page.waitForTimeout(1200);
+    await drain();
+    const inside = await page.evaluate(() => ({
+      w: window.__dbg.world.id,
+      step: window.__dbg.game.tut && window.__dbg.game.tut.step,
+      dummies: window.__dbg.game.ents.filter((e) => e.t === 'dummy').length,
+    }));
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      (await import('/src/game/npcs.js')).talk(d.world.npcs[0]);
+    });
+    await page.click('#dlg .ch button >> nth=1');
+    await page.waitForTimeout(1500);
+    await drain();
+    await page.waitForTimeout(800);
+    for (let i = 0; i < 10 && (await page.isVisible('#dlg')); i++) {
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(100);
+    }
+    const out = await page.evaluate(() => {
+      const d = window.__dbg;
+      return {
+        w: d.world.id,
+        tut: !!d.game.tut,
+        done: d.S.flags.tut_done,
+        glove: d.S.items.glove,
+        bombs: d.S.bombs,
+        tiles: !!d.S.tiles.tut,
+      };
+    });
+    expect(
+      skip.w === 'over' &&
+        skip.skip &&
+        skip.sword &&
+        inside.w === 'tut' &&
+        inside.step === 0 &&
+        inside.dummies === 2 &&
+        out.w === 'over' &&
+        !out.tut &&
+        out.done &&
+        out.glove === skip.glove &&
+        out.bombs === skip.bombs &&
+        !out.tiles,
+      JSON.stringify({ skip, inside, out }),
+    );
+  });
+
   await step('Laufen und Angreifen', async () => {
     await page.evaluate(() => (window.__dbg.S.items.sword = true));
     const x0 = await page.evaluate(() => window.__dbg.P.x);

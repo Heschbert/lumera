@@ -682,6 +682,33 @@ export function drawEnemy(e) {
     e.st === 'lunge' || e.st === 'wind' ? (e.la ?? e.dir) : Math.atan2(P.y - e.y, P.x - e.x),
   );
   switch (e.ai) {
+    case 'dummy': {
+      // Strohpuppe im Übungshof: Pfahl, Strohleib, Sackkopf; wackelt bei Treffern
+      cx.rotate(Math.sin(game.tm * 30) * 0.18 * Math.min(1, e.fl * 8));
+      cx.fillStyle = '#6a4a2a';
+      cx.fillRect(-1, -2, 2, 10);
+      cx.fillRect(-6, -6, 12, 2);
+      cx.fillStyle = flash ? '#fff' : '#c8a860';
+      cx.beginPath();
+      cx.ellipse(0, -3, 5, 6, 0, 0, 7);
+      cx.fill();
+      cx.fillStyle = flash ? '#fff' : '#d8c8a0';
+      cx.beginPath();
+      cx.arc(0, -11, 4, 0, 7);
+      cx.fill();
+      cx.strokeStyle = '#8a6a3a';
+      cx.lineWidth = 1;
+      cx.beginPath();
+      cx.moveTo(-3, -4);
+      cx.lineTo(3, -2);
+      cx.moveTo(-3, -1);
+      cx.lineTo(3, 1);
+      cx.stroke();
+      cx.fillStyle = '#3a2a1a';
+      cx.fillRect(-2, -12, 1, 1);
+      cx.fillRect(1, -12, 1, 1);
+      break;
+    }
     case 'slime': {
       const sq = e.hop > 0 ? Math.sin(((0.45 - e.hop) / 0.45) * Math.PI) : 0;
       cx.translate(0, -Math.round(sq * 6));

@@ -87,8 +87,21 @@ function puzzleTip(def) {
   const it = game.S.items;
   const tool = toolTip(def);
   if (tool) return tool;
-  if (def.pz === 'plates')
-    return 'Auf jede Druckplatte gehört ein Block. Lauf gegen einen Block oder drück A davor. Steckt einer fest: Raum kurz verlassen, dann springen alle zurück.';
+  if (def.pz === 'plates') {
+    const m = (def.m || []).join('');
+    const n = (c) => m.split(c).length - 1;
+    // Varianten (#23): Abgrund als Brücke, mehr Blöcke als Platten
+    const extra =
+      n('O') && n('B') > n('_')
+        ? ' Ein Block im Abgrund füllt ihn – so wird er zum Weg.'
+        : n('B') > n('_')
+          ? ' Nicht jeder Block gehört auf eine Platte.'
+          : '';
+    return (
+      'Auf jede Druckplatte gehört ein Block. Lauf gegen einen Block oder drück A davor. Steckt einer fest: Raum kurz verlassen, dann springen alle zurück.' +
+      extra
+    );
+  }
   if (def.pz === 'torches')
     return it.lantern
       ? 'Alle Fackeln im Raum wollen brennen. Wähl die Laterne und drück B vor einer Fackel.'

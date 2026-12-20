@@ -63,6 +63,7 @@ import {
 } from '../world/tiles.js';
 import { visKey } from '../world/epochs.js';
 import { gotLens, visibleNpcs } from './story.js';
+import { tutTick } from './tutorial.js';
 import { arenaTick } from './antiquity.js';
 import { shadeTick } from './twenties.js';
 import { morrhanTick } from './future.js';
@@ -163,6 +164,7 @@ export function update(dt) {
     if (game.state === 'play' && !dlg) {
       game.state = 'map';
       openMenu();
+      if (game.tut) game.tut.menu = 1;
       return;
     } else if (game.state === 'map') {
       game.state = 'play';
@@ -220,6 +222,7 @@ export function update(dt) {
     if (game.P.hold.t <= 0) game.P.hold = null;
   }
   hintTick(dt);
+  if (game.tut) tutTick(dt);
   clubTick(dt);
   secretsTick(dt, game.P.moving || game.P.atk || game.P.roll > 0);
   // input

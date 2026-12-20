@@ -101,6 +101,8 @@ export function newSave() {
 }
 
 export function store() {
+  // Im Übungshof (game/tutorial.js) liegen Leihgaben im Spielstand: nicht speichern
+  if (game.tut) return;
   try {
     game.S.saved = Date.now();
     localStorage.setItem(slotKey(game.slot || 1), JSON.stringify(game.S));

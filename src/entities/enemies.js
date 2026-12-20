@@ -14,6 +14,8 @@ export const ED = {
   knight: { hp: 4, sp: 42, dmg: 2, r: 6 },
   archer: { hp: 3, sp: 32, dmg: 1, r: 6 },
   scorp: { hp: 3, sp: 40, dmg: 2, r: 6 },
+  // Strohpuppe im Übungshof (#41): steht still, tut nichts, hält viel aus
+  dummy: { hp: 999, sp: 0, dmg: 0, r: 7 },
   golem: { hp: 12, sp: 30, dmg: 2, r: 13, boss: 1, name: 'Moosgolem' },
   wyrm: { hp: 12, sp: 70, dmg: 2, r: 12, boss: 1, name: 'Sandwurm Ruhn' },
   hydra: { hp: 15, sp: 30, dmg: 2, r: 14, boss: 1, name: 'Gezeitenhydra' },
@@ -161,6 +163,10 @@ function updEnemyInner(e, dt) {
   e.inv = Math.max(0, e.inv - dt);
   e.fl = Math.max(0, e.fl - dt);
   e.sq = Math.max(0, (e.sq || 0) - dt * 5);
+  if (e.ai === 'dummy') {
+    e.kt = 0;
+    return;
+  }
   if (game.world.ow && Math.hypot(e.x - game.P.x, e.y - game.P.y) > VW) return;
   if (e.boss) bossHelp(e, dt);
   if (e.stun > 0) {

@@ -77,6 +77,10 @@ veränderliche Daten gehören in `game` oder `view`.
   `pzNeed`). `game/tools.js` prüft Rätsel, öffnet `q`-Türen und speichert den Erfolg als
   `S.cleared['<welt>:<raum>:pz']`. Schiebeblöcke werden **nicht** gespeichert und beim
   Betreten eines ungelösten Raums zurückgesetzt (keine Sackgassen).
+- Schieberätsel-Varianten (#23): jede Karte nur einmal (Unit-Test), Muster u. a. Abgrund als
+  Brücke (Mammuthöhle), Gänge, Statuenwald, Schacht, Wasserbecken, Köderblock, Ring. Jede Karte
+  muss `solvePlates` (`tests/unit/sokoban.js`) bestehen; die Truhe `$` zählt dabei als Hindernis.
+  `puzzleTip` in `game/hints.js` ergänzt Hinweise zu Abgründen und überzähligen Blöcken.
 
 ## Rendering
 
@@ -116,6 +120,11 @@ veränderliche Daten gehören in `game` oder `view`.
   zeigen in der Warnzeit einen roten Zielring (`drawHazard`).
 - Gespräche (#31): `speaking(n)`/`pageState()` in `ui/dialog.js`. Wer spricht, steht im warmen Licht,
   wippt beim Tippen, hüpft bei „!“ und lehnt sich zu Lio (`drawNPC`); Lio dreht sich zum Sprecher.
+- Übungshof (#41, `game/tutorial.js`): Aldren bietet nach der Klinge eine kurze Übung an
+  (nur neue Spielstände, ablehnbar). Eigene karge Welt `tut` (Kreide auf Schiefer), Stationen in
+  `STEPS` (Laufen, Kombo, Rundumschlag, Rolle, Heben/Werfen, Bombe auf B, Menü), Strohpuppen
+  (`dummy` in `ED`). Kraftreif und Bomben nur geliehen; `store()` speichert nicht, solange `game.tut`
+  läuft. Aldren im Hof: abbrechen. Flaggen `tut_done`, `tut_skip`.
 - `ui/intro.js`: Intro beim Öffnen (Funke, acht Flammen, Name; Antippen überspringt; entfällt bei
   „Bewegung reduzieren“ und in Tests). `playIntro(done, force)`.
 - App-Logo: `node tools/logo.mjs` schreibt `icon-512.png` und `icon-180.png` (gleiches Motiv).
