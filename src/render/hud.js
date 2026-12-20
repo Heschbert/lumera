@@ -10,6 +10,7 @@ import { visibleNpcs } from '../game/story.js';
 import { dlg } from '../ui/dialog.js';
 import { DPR, SC, cv, cx, hudL, hudR, hudT } from './view.js';
 import { drawSprite } from './sprites.js';
+import { drawQuestCard } from '../game/questfx.js';
 import {
   AS,
   BEA,
@@ -83,8 +84,9 @@ function drawLifeOrb(u) {
   cx.fill();
   cx.clip();
   const g = cx.createLinearGradient(0, oy - r, 0, oy + r);
-  g.addColorStop(0, low ? '#ff6a6a' : '#ff4a4a');
-  g.addColorStop(1, '#8a0c18');
+  const sick = game.P.poison > 0;
+  g.addColorStop(0, sick ? '#9cff6a' : low ? '#ff6a6a' : '#ff4a4a');
+  g.addColorStop(1, sick ? '#1f6a12' : '#8a0c18');
   cx.fillStyle = g;
   cx.fillRect(ox - r, oy + r - 2 * r * f, 2 * r, 2 * r * f);
   cx.fillStyle = 'rgba(255,255,255,.35)';
@@ -115,8 +117,56 @@ function drawLifeOrb(u) {
   cx.fillRect(24 * u, 17 * u, 136 * u * xf, 4 * u);
 }
 
+/**
+ * Zustände am Bildschirmrand (#52): roter Blitz bei Treffern, Herzschlag bei
+ * wenig Leben, grünes Pulsieren bei Gift.
+ */
+function edge(color, a, inner = 0.32) {
+  if (a <= 0.01) return;
+  const w = cv.width,
+    h = cv.height,
+    g = cx.createRadialGradient(
+      w / 2,
+      h / 2,
+      Math.min(w, h) * inner,
+      w / 2,
+      h / 2,
+      Math.hypot(w, h) / 2,
+    );
+  g.addColorStop(0, color + '0)');
+  g.addColorStop(1, color + Math.min(0.85, a).toFixed(3) + ')');
+  cx.fillStyle = g;
+  cx.fillRect(0, 0, w, h);
+}
+
+function drawStatusEdge() {
+  if (game.state !== 'play') return;
+  const S = game.S,
+    t = performance.now() / 1000,
+    low = S.hp / S.max;
+  if (low < 0.25 && S.hp > 0) {
+    // Herzschlag: zwei kurze Schläge, schneller je weniger Leben
+    const rate = 1.1 + (0.25 - low) * 6,
+      ph = (t * rate) % 1,
+      beat = Math.max(0, 1 - ph * 6) + 0.6 * Math.max(0, 1 - Math.abs(ph - 0.25) * 6);
+    edge('rgba(90,0,8,', 0.45 + beat * 0.4 * (1 - low * 2), 0.18);
+    edge('rgba(255,30,40,', beat * 0.35, 0.3);
+  }
+  if (game.P.poison > 0) {
+    const fade = Math.min(1, game.P.poison);
+    edge('rgba(14,40,6,', 0.7 * fade, 0.15);
+    edge(
+      'rgba(170,255,60,',
+      (0.35 + 0.25 * Math.sin(t * 5)) * fade,
+      0.3 + 0.04 * Math.sin(t * 3.1),
+    );
+  }
+  if (game.hurtFx > 0) edge('rgba(220,20,30,', game.hurtFx * 0.6, 0.22);
+}
+
 export function drawHUD() {
   if (game.state === 'title' || game.state === 'end') return;
+  drawStatusEdge();
   const u = DPR * Math.max(1, Math.min(1.4, innerHeight / 390));
   const pad = 14 * u;
   cx.save();
@@ -194,6 +244,7 @@ export function drawHUD() {
     cx.globalAlpha = 1;
   }
   drawGoalArrow(u);
+  drawQuestCard(cx, cv, u);
   if (game.boss) {
     // zwischen linkem Rand und den Aktionstasten rechts (B-Taste ~190 px)
     const left = (hudL + 24) * DPR,

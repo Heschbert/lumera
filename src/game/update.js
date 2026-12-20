@@ -69,6 +69,7 @@ import { arenaTick } from './antiquity.js';
 import { shadeTick } from './twenties.js';
 import { morrhanTick } from './future.js';
 import { talkVarga } from './seafaring.js';
+import { questWatch } from './questfx.js';
 
 let wasPortrait = false;
 
@@ -90,13 +91,37 @@ const KEEP_PICKS = new Set(['hc', 'flame', 'lens', 'ore', 'shard', 'hp', 'loot']
 
 /** Größe des Trank-Gürtels: 4, mit angelegtem Gürtel 8. */
 
+/**
+ * Gift (#52): zieht jede Sekunde ein wenig Leben ab, tötet aber nie – bei 1 Leben
+ * ist Schluss. Der Rand leuchtet grün (render/hud.js).
+ */
+let poisonT = 0;
+function poisonTick(dt) {
+  if (game.hurtFx > 0) game.hurtFx = Math.max(0, game.hurtFx - dt * 1.6);
+  const P = game.P;
+  if (!(P.poison > 0)) return;
+  P.poison -= dt;
+  poisonT -= dt;
+  if (poisonT > 0) return;
+  poisonT = 1;
+  const S = game.S,
+    d = Math.max(1, Math.round(S.max * 0.03));
+  if (S.hp > 1) {
+    S.hp = Math.max(1, S.hp - d);
+    floatTxt(P.x, P.y - 18, '-' + d, '#9cff6a');
+    burst(P.x, P.y - 4, '#7adf4a', 5, 30);
+  }
+}
+
 /** Heiltrank trinken (Taste H oder der rote Knopf). */
 function drinkPotion() {
   const S = game.S;
   if (S.pots <= 0) return floatTxt(game.P.x, game.P.y - 22, 'Keine Tränke', '#ffb0b0');
-  if (S.hp >= S.max) return floatTxt(game.P.x, game.P.y - 22, 'Leben ist voll', '#ffb0b0');
+  if (S.hp >= S.max && !(game.P.poison > 0))
+    return floatTxt(game.P.x, game.P.y - 22, 'Leben ist voll', '#ffb0b0');
   S.pots--;
   heal(0.45);
+  game.P.poison = 0; // Heiltrank hilft auch gegen Gift
   sfx.heart();
   burst(game.P.x, game.P.y, '#ff6a7a', 14, 60);
 }
@@ -224,6 +249,8 @@ export function update(dt) {
   hintTick(dt);
   if (game.tut) tutTick(dt);
   if (game.arms) armsTick(dt);
+  questWatch(dt);
+  poisonTick(dt);
   clubTick(dt);
   secretsTick(dt, game.P.moving || game.P.atk || game.P.roll > 0);
   // input
@@ -634,7 +661,7 @@ export function update(dt) {
       }
       if (s.k === 'thrown' && s.life <= 0) shatter(s);
     } else if (Math.hypot(game.P.x - s.x, game.P.y - s.y) < 7) {
-      hurtPlayer(s.dmg, s.x - s.vx * 0.1, s.y - s.vy * 0.1);
+      hurtPlayer(s.dmg, s.x - s.vx * 0.1, s.y - s.vy * 0.1, s.poison || 0);
       s.life = 0;
     }
     if (s.k === 'orb' && Math.random() < 0.5)

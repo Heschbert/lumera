@@ -1235,6 +1235,39 @@ try {
     },
   );
 
+  await step('Gift zieht Leben nur bis 1, Aufgabe erfüllt zeigt ein Band (#50, #52)', async () => {
+    const r = await page.evaluate(async () => {
+      const d = window.__dbg;
+      const sl = (ms) => new Promise((res) => setTimeout(res, ms));
+      const cb = await import('/src/entities/combat.js');
+      const dm = await import('/src/ui/dialog.js');
+      for (let i = 0; i < 20 && dm.dlg; i++) (dm.dlgAdvance(), await sl(50));
+      const S = d.S;
+      d.game.state = 'play';
+      d.game.P.inv = 0;
+      S.hp = 3;
+      cb.hurtPlayer(0.01, d.game.P.x + 10, d.game.P.y, 4);
+      const poisoned = d.game.P.poison > 0;
+      await sl(3500);
+      const floor = S.hp;
+      S.pots = 1;
+      d.game.P.inv = 0;
+      // Leuchtfeuer-Aufgabe erst beginnen, dann abschließen
+      S.beacons = { a: 1 };
+      await sl(800);
+      S.beacons = { a: 1, b: 1, c: 1, d: 1, e: 1, f: 1, g: 1, h: 1 };
+      await sl(900);
+      const card = d.game.questCard && d.game.questCard.t;
+      S.hp = S.max;
+      d.game.P.poison = 0;
+      return { poisoned, floor, card };
+    });
+    expect(
+      r.poisoned && r.floor === 1 && r.card === 'Leuchtfeuer der Reisenden',
+      JSON.stringify(r),
+    );
+  });
+
   await step('Talentbaum: Lichtschlag lernen und mit der Lichtkugel wirken', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;

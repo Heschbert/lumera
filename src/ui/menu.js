@@ -65,7 +65,14 @@ import {
   talkLine,
 } from '../game/companions.js';
 import { restartRoom } from '../game/rooms.js';
-import { CHAPTERS, QUESTS, mainProgress, questStatus } from '../game/quests.js';
+import {
+  CHAPTERS,
+  QUESTS,
+  chapterTally,
+  mainProgress,
+  questStatus,
+  storyShare,
+} from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { devPanel } from './devpanel.js';
@@ -132,12 +139,13 @@ function tallies() {
   const S = game.S,
     o = game.over;
   const count = (arr, f) => [arr.filter(f).length, arr.length];
-  const side = questStatus(S).filter((q) => !q.main);
+  const isSide = (q) => !q.main && !q.ep;
+  const side = questStatus(S).filter(isSide);
   const caves = o.ent.filter((e) => e.cave);
   const visitedWorld = (id) => Object.keys(S.visited).some((k) => k.startsWith(id + ':'));
   return {
     dungeons: count(Object.keys(PLACE), (d) => S.done[d]),
-    side: [side.filter((q) => q.finished).length, QUESTS.length - 1],
+    side: [side.filter((q) => q.finished).length, QUESTS.filter(isSide).length],
     beacons: count(o.beacons || [], (b) => S.beacons[b.id]),
     chests: count(o.chests || [], (c) => S.opened[c.id]),
     caves: count(caves, (c) => visitedWorld(c.d)),
@@ -156,14 +164,10 @@ function journeyPanel() {
   const mp = mainProgress(S);
   const t = tallies();
   const frac = ([a, b]) => (b ? a / b : 1);
+  const story = storyShare(S);
+  const tally = chapterTally(S);
   const total =
-    (mp.done / mp.total +
-      frac(t.side) +
-      frac(t.beacons) +
-      frac(t.chests) +
-      frac(t.caves) +
-      frac(t.secrets)) /
-    6;
+    (story + frac(t.side) + frac(t.beacons) + frac(t.chests) + frac(t.caves) + frac(t.secrets)) / 6;
   const now = mp.cur
     ? el(
         'div',
@@ -235,6 +239,7 @@ function journeyPanel() {
       : null;
   const chapters = CHAPTERS.map((name, i) => {
     const steps = mp.steps.filter((st) => st.ch === i);
+    const [cdone, ctotal] = tally[i];
     const state = i < mp.ch ? 'done' : i === mp.ch ? 'cur' : 'lock';
     return el(
       'div',
@@ -248,7 +253,7 @@ function journeyPanel() {
           (state === 'done' ? '✓ ' : state === 'cur' ? '▶ ' : '🔒 ') +
             `Kapitel ${i}: ${state === 'lock' ? '???' : name}`,
         ),
-        el('span', { class: 'cnt' }, `${steps.filter((st) => st.done).length}/${steps.length}`),
+        el('span', { class: 'cnt' }, `${cdone}/${ctotal}`),
       ),
       state === 'cur'
         ? el(
@@ -274,8 +279,8 @@ function journeyPanel() {
     el(
       'div',
       { class: 'progress' },
-      el('span', {}, `Geschichte ${Math.round((mp.done / mp.total) * 100)} %`),
-      bar(mp.done / mp.total),
+      el('span', {}, `Geschichte ${Math.round(story * 100)} %`),
+      bar(story),
     ),
     el(
       'div',

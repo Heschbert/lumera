@@ -275,8 +275,11 @@ function talkWenna() {
     ['Verbinden', 'Heiltrank – ' + cost, 'Nichts'],
     (k) => {
       if (k === 0) {
-        if (!hurt) return say(['Wenna|Da ist nichts zu verbinden. Komm wieder, wenn es wehtut.']);
+        const sick = game.P.poison > 0;
+        if (!hurt && !sick)
+          return say(['Wenna|Da ist nichts zu verbinden. Komm wieder, wenn es wehtut.']);
         S.hp = S.max;
+        game.P.poison = 0;
         sfx.secret();
         store();
         return say([
@@ -337,6 +340,7 @@ export function useProp(kind) {
   if (kind === 'code') return cityTerminal();
   if (kind === 'bed') {
     S.hp = S.max;
+    game.P.poison = 0;
     store();
     sfx.secret();
     say(['|Du legst dich kurz hin … und wachst ausgeruht auf. Leben voll, Spiel gespeichert.']);

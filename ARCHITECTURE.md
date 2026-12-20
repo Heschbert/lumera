@@ -386,3 +386,16 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 | Neue Region / Geheimnis | `world/regions.js`; `npm test` prüft Erreichbarkeit mit und ohne Werkzeug |
 | Neue Aufgabe | Eintrag in `QUESTS` (`game/quests.js`) |
 | Neues Musikstück | `SONGS` in `audio/audio.js` |
+
+## Rückmeldungen im Bild (v1.42.0)
+- Aufgabenabschluss (#50, `game/questfx.js`): `questWatch` vergleicht zweimal je Sekunde den
+  Aufgabenstand mit dem letzten Abbild (neuer Spielstand → nur merken). Fertige Nebenaufgabe →
+  Band „Aufgabe erfüllt“, fertige Epochen-/Hauptaufgabe → „Kapitel abgeschlossen“, weiterer
+  Hauptschritt → kleines „Ziel erreicht“. Warteschlange, erst ohne Dialog und Intro; `drawQuestCard` in `hud.js`.
+- Kapitelzählung im Menü (#51): `chapterTally`/`storyShare` in `game/quests.js` zählen jedes
+  Kapitel aus seiner Aufgabe (fertige Epochen über `EPOCH_DONE` voll), nie mehr 0/0.
+- Zustände am Rand (#52, `drawStatusEdge` in `hud.js`): roter Blitz bei Treffern (`game.hurtFx`),
+  Herzschlag unter 25 % Leben, Gift dunkel-grün. Gift: `hurtPlayer(dmg, fx, fy, poison)`, Quellen
+  `POISON` (Skorpion, Ratte, Moorhydra) und Pfeile der Bogenschützen im Moorgrund; `poisonTick`
+  in `update.js` zieht 3 % je Sekunde, nie unter 1 Leben. Heiltrank, Wenna, Bett und Tod heilen es.
+

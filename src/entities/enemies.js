@@ -3,7 +3,7 @@ import { sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { diff } from '../core/settings.js';
 import { game } from '../core/state.js';
-import { burst, floatTxt, hurtPlayer } from './combat.js';
+import { POISON, burst, floatTxt, hurtPlayer } from './combat.js';
 import { move } from './physics.js';
 import { areaLevel, enemyHpMul } from '../game/progress.js';
 import { VW } from '../render/view.js';
@@ -213,7 +213,7 @@ function updEnemyInner(e, dt) {
     (e.ai === 'wyrm' && e.st === 'under') ||
     (e.ai === 'bog' && e.st === 'under') ||
     (e.ai === 'storm' && (e.st === 'sky' || e.st === 'strike' || e.st === 'storm'));
-  if (dist < e.r + 5 && !e.hide && e.kt <= 0) hurtPlayer(e.dmg, e.x, e.y);
+  if (dist < e.r + 5 && !e.hide && e.kt <= 0) hurtPlayer(e.dmg, e.x, e.y, POISON[e.t] || 0);
   if (BOSS_AI[e.ai]) return BOSS_AI[e.ai](e, dt, { dist, ang });
   switch (e.ai) {
     case 'slime': {
@@ -340,6 +340,8 @@ function updEnemyInner(e, dt) {
           k: 'earrow',
           life: 2,
           dmg: 1,
+          // im Moorgrund sind die Pfeilspitzen in Sumpfgift getaucht
+          poison: game.world.id === 'bog' ? 4 : 0,
         });
         sfx.bow();
       }

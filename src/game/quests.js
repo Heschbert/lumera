@@ -773,6 +773,30 @@ export function curProgress(S, ep = 'over') {
   };
 }
 
+/**
+ * Fortschritt je Kapitel als [geschafft, gesamt] – auch für abgeschlossene und
+ * noch gesperrte Kapitel (Kapitel 0 = Hauptaufgabe, 1–7 = Epochenaufgaben).
+ */
+export function chapterTally(S) {
+  const all = questStatus(S);
+  const count = (id, doneFlag) => {
+    const def = QUESTS.find((q) => q.id === id);
+    const total = def ? def.steps.length : 1;
+    if (doneFlag && S.flags[doneFlag]) return [total, total];
+    const q = all.find((x) => x.id === id);
+    return [q ? q.steps.filter((st) => st.done).length : 0, total];
+  };
+  return CHAPTERS.map((_, i) =>
+    i ? count(EPOCH_QUESTS[i - 1], EPOCH_DONE[i - 1]) : count('main'),
+  );
+}
+
+/** Anteil der ganzen Hauptgeschichte (0..1). */
+export function storyShare(S) {
+  const t = chapterTally(S);
+  return t.reduce((sum, [a, b]) => sum + (b ? a / b : 1), 0) / t.length;
+}
+
 /** Aktueller Hauptschritt mit Kapitel und Fortschritt, oder null, wenn alles geschafft ist. */
 export function mainProgress(S) {
   const all = questStatus(S);

@@ -38,7 +38,13 @@ export function floatTxt(x, y, t, c) {
   game.floats.push({ x, y, t, c, life: 1 });
 }
 
-export function hurtPlayer(dmg, fx, fy) {
+/** Gegner, deren Biss oder Stich vergiftet (#52): Sekunden Gift. */
+export const POISON = { scorp: 5, rat: 4, moorhydra: 6 };
+
+/**
+ * @param {number} [poison] Sekunden Gift, die der Treffer hinterlässt
+ */
+export function hurtPlayer(dmg, fx, fy, poison = 0) {
   if (game.P.inv > 0 || game.P.roll > 0 || game.state !== 'play') return;
   game.P.atk = 0;
   game.P.spin = 0;
@@ -47,6 +53,12 @@ export function hurtPlayer(dmg, fx, fy) {
   const taken = damageTaken(dmg);
   game.S.hp -= taken;
   game.P.inv = 1.1;
+  // Bildschirmrand blitzt rot, stärker je größer der Treffer
+  if (taken > 0) game.hurtFx = Math.min(1, 0.45 + (3 * taken) / game.S.max);
+  if (taken > 0 && poison > 0) {
+    if (!(game.P.poison > 0)) floatTxt(game.P.x, game.P.y - 22, 'Vergiftet!', '#9cff6a');
+    game.P.poison = Math.max(game.P.poison || 0, poison);
+  }
   if (taken === 0) floatTxt(game.P.x, game.P.y - 14, 'Abgewehrt!', '#bfe6ff');
   const a = Math.atan2(game.P.y - fy, game.P.x - fx);
   game.P.kx = Math.cos(a) * 170;
@@ -64,6 +76,7 @@ export function hurtPlayer(dmg, fx, fy) {
 
 function die() {
   game.state = 'dead';
+  game.P.poison = 0;
   game.S.deaths++;
   sfx.hurt();
   setTimeout(() => {

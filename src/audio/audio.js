@@ -117,6 +117,12 @@ export const sfx = {
       tone(mtf(n), 0.4, 'triangle', 0.06, 0, i * 0.12),
     ),
   place: () => tone(200, 0.08, 'square', 0.05),
+  quest: () => {
+    [67, 72, 76].forEach((n, i) => tone(mtf(n), 0.16, 'square', 0.04, 0, i * 0.11));
+    tone(mtf(79), 0.6, 'triangle', 0.07, 0, 0.33);
+    tone(mtf(84), 0.6, 'triangle', 0.04, 0, 0.33);
+  },
+  step: () => [72, 79].forEach((n, i) => tone(mtf(n), 0.14, 'triangle', 0.05, 0, i * 0.09)),
 };
 
 const SONGS = {

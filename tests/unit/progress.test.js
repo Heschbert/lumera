@@ -302,3 +302,15 @@ test('Schwierigkeit wirkt spürbar auf Schaden, Gegner und Heilung (#18)', () =>
   assert.ok(hi >= lo * 3, `Heldenhaft trifft mindestens dreimal so hart (${lo} → ${hi})`);
   settings.diff = 'normal';
 });
+
+test('Kapitelzählung: nie 0/0, fertige Epochen zählen voll (#51)', async () => {
+  const { chapterTally, storyShare, CHAPTERS } = await import('../../src/game/quests.js');
+  const s = newSave();
+  const t = chapterTally(s);
+  assert.equal(t.length, CHAPTERS.length);
+  for (const [a, b] of t) assert.ok(b > 0 && a <= b);
+  s.flags.st_end = 1;
+  const [a, b] = chapterTally(s)[1];
+  assert.equal(a, b);
+  assert.ok(storyShare(s) > 0 && storyShare(s) < 1);
+});

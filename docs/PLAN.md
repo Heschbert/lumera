@@ -70,7 +70,7 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 - ERLEDIGT in v1.41.0: Dorf in Vierteln neu geordnet, Heilerin Wenna, Archiv mit Oswin,
   Waffenplatz-Tor statt Aldren-Menü, Namensschilder ohne „A“; Spielstand v8 (Dorf-Kacheln zurückgesetzt).
 
-## Block G – neue Meldungen (offen, Stand v1.41.0)
+## Block G – neue Meldungen – ERLEDIGT in v1.42.0
 | Issue | Was | Ansatz |
 |---|---|---|
 | #51 | Bug: Aufgaben im Menü zeigen „0 von 0“, Nebenaufgaben aktualisieren erst nach Neustart | Zählung in `ui/menu.js` / `game/quests.js` prüfen, Menü beim Öffnen neu berechnen |
