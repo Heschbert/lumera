@@ -338,6 +338,7 @@ veränderliche Daten gehören in `game` oder `view`.
   `game/seafaring.js` (Seefahrt), `game/industry.js` (Industrie), `game/twenties.js` (Elektrizität), `game/modern.js` (Moderne), `game/future.js` (Zukunft). Quests mit
   `ep`-Feld in `game/quests.js`; `prev` nennt die Epoche, in der der Pfeil schon zur nächsten
   zeigt, sobald deren Aufgabe erledigt ist. Minispiele `fire`, `disc`, `stars`, `valve`, `switch`, `code` und `lander` (Mondlandung, Schub halten) in `ui/minigames.js`.
+  Rundenende: `rest(btn, …)` sperrt den Hauptknopf kurz und zeigt einen Stempel („Vorbei!“), damit Dauertippen keinen neuen Versuch startet.
 - Benutzbare Bauwerke: `w.acts` ordnet Kacheln (`'x,y'`) einer Handlung zu, die
   `useProp()` in `game/house.js` ausführt (Urfeuer `fire`, Druckventil der Lok `valve`, Zugangsterminal `code`).
 - Kacheln mit Epochen-Variante zeichnet `drawObj(w, …)` je nach `w.id` (z. B. `PALI`:
@@ -408,3 +409,11 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   `POISON` (Skorpion, Ratte, Moorhydra) und Pfeile der Bogenschützen im Moorgrund; `poisonTick`
   in `update.js` zieht 3 % je Sekunde, nie unter 1 Leben. Heiltrank, Wenna, Bett und Tod heilen es.
 
+
+## Dialog und Fundmeldungen (v1.45.0)
+- Antworten (#55, `ui/dialog.js`): Raster mit zwei Spalten, Tonfarbe als linker Rand. Antworten,
+  die nichts tun (`EXIT`: „Später“, „Noch nicht“, „Nein danke“ …), bekommen `.exit` und stehen
+  per CSS (`order`, `grid-column:2`) immer unten rechts; die DOM-Reihenfolge (Index für `cb`) bleibt.
+- Funde (#56, `giveItem`): erster Fund mit Dialog und Erklärung, danach nur `showBanner(text, true)`
+  (kleines Band oben mit dunklem Grund) und `done()` sofort.
+- Bossvorstellung und Start-Intro laufen auch bei „Bewegung reduzieren“ (#53); nur Tests überspringen das Intro.

@@ -4,6 +4,7 @@ import { store } from '../core/save.js';
 import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
+import { showBanner } from './flow.js';
 import { addLife } from './progress.js';
 import { flints, fortyFound, mapParts, shellsFound } from './quests.js';
 
@@ -113,11 +114,15 @@ export function giveItem(it, done) {
   if (/^list\d$/.test(it)) extra = [`|Blätter der Liste: ${fortyFound(game.S)}/3`];
   if (it === 'shell') extra = [`|Muscheln für Miras Kette: ${shellsFound(game.S)}/7`];
   if (/^map\d$/.test(it)) extra = [`|Teile der Ordenskarte: ${mapParts(game.S)}/3`];
-  game.P.hold = { it, t: 1.4 };
-  // Erklärzeile nur beim ersten Fund (#30)
+  // Erster Fund: Dialog mit Erklärung (#30). Danach nur kurz einblenden, ohne Bestätigen (#56).
   const first = !game.S.flags['seen_' + it];
   game.S.flags['seen_' + it] = 1;
-  say(['|Du erhältst: ' + n + '!', ...(first ? ['|' + d] : []), ...extra], done);
+  game.P.hold = { it, t: first ? 1.4 : 0.7 };
+  if (!first) {
+    showBanner([n, ...extra.map((l) => l.slice(1))].join(' · '), true);
+    return done && done();
+  }
+  say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);
 }
 
 export function openChest(c) {

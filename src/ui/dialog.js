@@ -12,6 +12,10 @@ const dEl = document.getElementById('dlg'),
 
 export let dlg = null;
 
+/** Antworten, die nichts tun oder das Gespräch verlassen: eigener Stil, unten rechts (#55). */
+const EXIT =
+  /^(Später|Noch nicht|Lieber nicht|Nein|Nein danke|Nee danke|Schon gut|Abbrechen|Nichts)$/;
+
 export function say(pages, done) {
   dlg = {
     pages: pages.map((p) => {
@@ -89,6 +93,7 @@ function pageEnd() {
           b.append(i, ' ' + o.t);
           b.classList.add('tone-' + o.tone);
         } else b.textContent = typeof o === 'object' ? o.t : o;
+        if (!tone && EXIT.test(b.textContent.trim())) b.classList.add('exit');
         b.addEventListener('pointerdown', (e) => {
           e.stopPropagation();
           e.preventDefault();
@@ -100,6 +105,7 @@ function pageEnd() {
         });
         dCh.appendChild(b);
       });
+      dCh.classList.toggle('one', dlg.opts.length === 1);
     }
   } else dMore.style.display = 'block';
 }

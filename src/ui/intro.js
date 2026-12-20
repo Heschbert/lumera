@@ -53,8 +53,8 @@ function flame(g, x, y, s, col, t, seed) {
  * @param {() => void} [done]
  */
 export function playIntro(done = () => {}, force = false) {
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (!force && (navigator.webdriver || reduce)) return done();
+  // Läuft auch bei „Bewegung reduzieren“ (iPhone), sonst fehlt es dort ganz (#53).
+  if (!force && navigator.webdriver) return done();
   const cv = document.createElement('canvas');
   cv.id = 'intro';
   cv.setAttribute('aria-label', 'Lumera – Die acht Flammen');

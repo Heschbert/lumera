@@ -80,8 +80,18 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 | #52 | Zustände sichtbar machen: Gift, Treffer, Pulsieren am Bildschirmrand | Randvignette je Zustand in `render/fx.js`/`hud.js`, ggf. Gift als Zustand |
 Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
 
+## Block H – Meldungen vom 20.12.2026 – ERLEDIGT in v1.45.0
+| Issue | Was | Lösung |
+|---|---|---|
+| #53 | Intro und Bossvorstellung fehlen am iPhone | liefen bei „Bewegung reduzieren“ nicht; jetzt immer (`ui/intro.js`, `game/rooms.js`) |
+| #54 | Aldren erklärt die Steuerung, obwohl man nicht üben will | Erklärzeilen nach „Ich weiß, wie es geht“ gestrichen (`game/prologue.js`) |
+| #55 | Antworten im Dialog unübersichtlich | Raster mit zwei Spalten, Tonfarbe am Rand; „Später“, „Nein danke“ usw. als Umrissknopf unten rechts (`ui/dialog.js`) |
+| #56 | Fundtexte bei jedem Fund | nur beim ersten Fund Dialog, danach kleine Einblendung ohne Bestätigen (`game/items.js`, `hud.js`) |
+| #57 | Missionsstern zu groß | Stern und Schein kleiner (`render/hud.js`) |
+| #58 | Minispiele: Rundenende nicht erkennbar | Stempel „Vorbei!“ und kurze Sperre des Nochmal-Knopfs (`ui/minigames.js`); Neugestaltung offen |
+
 ## Nächste Sitzung
-Alle Blöcke A–G sind erledigt, auch #43 (Logo, 1.44.2). Neuer Chat: neue Issues holen
+Alle Blöcke A–H sind erledigt. Offen: Neugestaltung der Minispiele (#58), wartet auf Entscheidung. Neuer Chat: neue Issues holen
 (`[Bug]` zuerst, dann `[Änderung]` nach Stufe), als Block H hier eintragen und abarbeiten.
 
 ## Reihenfolge

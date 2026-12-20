@@ -79,8 +79,9 @@ export function enterWorld(w, x, y, dir) {
   clampCam(true);
 }
 
-export function showBanner(t) {
-  game.banner = { t, life: 2.6 };
+/** Einblendung oben; `small` für kurze Fundmeldungen (#56). */
+export function showBanner(t, small = false) {
+  game.banner = { t, life: 2.6, small };
 }
 
 export function transition(cb) {

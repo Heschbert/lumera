@@ -26,8 +26,11 @@ html,body{margin:0;height:100%;width:100%;background:#0b0d14;overflow:hidden;tou
 #dlg .who{font:700 15px "Pixelify Sans",sans-serif;color:#ffd77a;margin-bottom:4px}
 #dlg .tx{font:400 18px/1.45 "Pixelify Sans",sans-serif;letter-spacing:.2px;min-height:48px;color:#f4ead2}
 #dlg .more{position:absolute;right:14px;bottom:6px;color:#ffd77a;font-size:14px;animation:bl 1s infinite}
-#dlg .ch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#dlg .ch button{font:500 16px "Pixelify Sans",sans-serif;color:#1b1b2b;background:#ffd77a;border:0;border-radius:10px;padding:10px 14px;min-height:44px}
+#dlg .ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+#dlg .ch.one{grid-template-columns:minmax(0,1fr)}
+#dlg .ch button{font:500 16px "Pixelify Sans",sans-serif;color:#1b1b2b;background:#ffd77a;border:0;border-left:6px solid #c9962e;border-radius:10px;padding:10px 14px;min-height:44px;text-align:left}
+#dlg .ch button.exit{grid-column:2;order:1;background:transparent;color:#d8ccb0;border:2px solid #7a6a4a;text-align:center}
+#dlg .ch.one button.exit{grid-column:1}
 @keyframes bl{50%{opacity:.2}}
 #screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}
 #screen h1{font:700 clamp(44px,9vw,84px)/1 "Pixelify Sans",sans-serif;margin:0;color:#ffe9a8;text-shadow:0 0 30px rgba(255,190,90,.7),0 5px 0 #7a3b12}
@@ -346,9 +349,13 @@ body.talk #bL,#bL.off{display:none}
 #menu .tabs .badge-n.hide{display:none}
 #menu .chip{padding:4px 10px}#menu .chip b{font-size:22px}
 #dlg .ch button i{font-style:normal;font-weight:700;margin-right:2px}
+#dlg .ch button.tone-mit{border-left-color:#2f8a4e}
 #dlg .ch button.tone-mit i{color:#2f8a4e}
+#dlg .ch button.tone-hart{border-left-color:#b2322e}
 #dlg .ch button.tone-hart i{color:#b2322e}
+#dlg .ch button.tone-ehrlich{border-left-color:#2c5fae}
 #dlg .ch button.tone-ehrlich i{color:#2c5fae}
+#dlg .ch button.tone-still{border-left-color:#6b6b7b}
 #dlg .ch button.tone-still i{color:#6b6b7b}
 #menu .scale{background:rgba(255,255,255,.05);border-radius:12px;padding:8px 12px;margin:6px 0}
 #menu .scale .ends{display:flex;justify-content:space-between;font-weight:700;font-size:14px}
@@ -457,3 +464,7 @@ body.reporting #rot{display:none!important}
 #menu .chaps .chap ol{display:flex;flex-wrap:wrap;gap:0 16px;list-style-position:inside;margin-left:0}
 #menu .crow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 #menu .crow .iact{margin:0}
+/* Rundenende in Minispielen (#58) */
+#mini .minibox{position:relative}
+#mini .ministamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) rotate(-6deg);font:700 44px "Pixelify Sans",sans-serif;color:#ffd77a;background:rgba(26,18,48,.92);border:3px solid #ffd77a;border-radius:12px;padding:6px 22px;pointer-events:none;white-space:nowrap;animation:stamp .25s ease-out}
+@keyframes stamp{from{transform:translate(-50%,-50%) rotate(-6deg) scale(1.6);opacity:0}to{transform:translate(-50%,-50%) rotate(-6deg) scale(1);opacity:1}}

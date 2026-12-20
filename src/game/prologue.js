@@ -75,15 +75,9 @@ function talkAldren() {
               ['Üben', 'Ich weiß, wie es geht'],
               (k) => {
                 if (k === 0) return startTutorial(() => say(mission, () => store()));
+                // Wer nicht üben will, bekommt auch keine Steuerungshilfe mehr (#54)
                 S.flags.tut_skip = 1;
-                say(
-                  [
-                    '|A: zuschlagen – mehrmals schnell für eine Kombo. A halten und loslassen: Rundumschlag.',
-                    '|„Rolle“: blitzschnell ausweichen, dabei unverwundbar. Mit A sprichst du auch mit Leuten und öffnest Truhen.',
-                    ...mission,
-                  ],
-                  () => store(),
-                );
+                say(mission, () => store());
               },
             );
           },

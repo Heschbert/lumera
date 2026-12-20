@@ -39,6 +39,21 @@ function frame(title, ...body) {
   game.state = 'mini';
 }
 
+/**
+ * Rundenende sichtbar machen (#58): Knopf kurz sperren, damit Dauertippen nicht sofort den
+ * nächsten Versuch startet; bei `stamp` erscheint groß ein Ergebnis wie „Vorbei!“.
+ */
+function rest(btn, label, ms = 1200, stamp = 'Vorbei!') {
+  btn.textContent = label;
+  btn.disabled = true;
+  const st = stamp && box ? el('div', { class: 'ministamp' }, stamp) : null;
+  if (st) box.firstChild.append(st);
+  setTimeout(() => {
+    btn.disabled = false;
+    st?.remove();
+  }, ms);
+}
+
 /** Leertaste/Enter löst die Hauptaktion aus, Escape schließt; `other` bekommt alle übrigen Tasten. */
 function keys(main, other) {
   onKey = (e) => {
@@ -54,6 +69,7 @@ function keys(main, other) {
     if (e.code === 'Escape') close();
     else if (e.code === 'Space' || e.code === 'Enter') {
       e.preventDefault();
+      if (box?.querySelector('.minimain')?.disabled) return;
       main();
     }
   };
@@ -279,7 +295,7 @@ function dance() {
     msg.textContent = won
       ? `${hits}/${BEATS} Treffer, beste Combo ${best}! Die Tanzfläche tobt.${reward}`
       : `${hits}/${BEATS} Treffer, beste Combo ${best}. Mark: „PFFFF! Nicht schlecht … für einen Schwertschwinger.“`;
-    btn.textContent = 'Nochmal';
+    rest(btn, 'Nochmal', 1200, won ? 'Gewonnen!' : 'Vorbei!');
   };
   const main = () => {
     if (!running) {
@@ -346,7 +362,7 @@ function fire(onWin) {
     if (left <= 0) {
       state = 'lost';
       msg.textContent = 'Nur ein bisschen Rauch … Versuch es nochmal, schneller!';
-      btn.textContent = 'Nochmal';
+      rest(btn, 'Nochmal');
       return;
     }
     raf = requestAnimationFrame(loop);
@@ -461,13 +477,13 @@ function disc(onWin) {
     if (tries >= 3) {
       state = 'lost';
       msg.textContent = `${m} m. Knapp daneben ist auch vorbei. Nochmal von vorn?`;
-      btn.textContent = 'Nochmal';
+      rest(btn, 'Nochmal');
       return;
     }
     state = 'pause';
     msg.textContent =
       m >= RECORD - 6 ? `${m} m – fast! Noch ein Wurf.` : `${m} m. Da geht noch was!`;
-    btn.textContent = 'Nächster Wurf';
+    rest(btn, 'Nächster Wurf', 700, null);
   };
   btn.addEventListener('click', main);
   frame(
@@ -559,7 +575,7 @@ function smoke(onWin) {
         onWin && onWin();
       } else {
         msg.textContent = `${sum} zu ${goal}. Don Gebo: „Legsch mir noch ne Kleene, Bürschle. Nächstes Mal.“`;
-        btn.textContent = 'Nochmal';
+        rest(btn, 'Nochmal');
         done = false;
         tries = 0;
         sum = 0;
@@ -650,17 +666,17 @@ function punch(onWin) {
           : kg > 260
             ? 'BOOM! Der Sack schwingt bis zur Decke.'
             : 'Der Sack wackelt. Ein bisschen.';
-      btn.textContent = 'Nächster Schlag';
+      rest(btn, 'Nächster Schlag', 700, null);
       moveSweet();
       return;
     }
     if (sum > RECORD) {
       msg.textContent = `${sum} kg! Body: „Ey, mit dir bau ich in Argentinien das erste Hochhaus. Mit Kran!“`;
-      btn.textContent = 'Nochmal';
+      rest(btn, 'Nochmal', 1200, 'Rekord!');
       onWin && onWin();
     } else {
       msg.textContent = `${sum} kg. Body: „Süß. Wie ein Minibagger.“`;
-      btn.textContent = 'Nochmal';
+      rest(btn, 'Nochmal');
     }
     moveSweet();
   };
@@ -819,7 +835,8 @@ function valve(onWin) {
     cancelAnimationFrame(raf);
     state = won ? 'won' : 'lost';
     msg.textContent = text;
-    btn.textContent = won ? 'Weiter' : 'Nochmal';
+    if (won) btn.textContent = 'Weiter';
+    else rest(btn, 'Nochmal');
     if (won) {
       [0, 4, 7, 12].forEach((n, i) => tone(330 * 2 ** (n / 12), 0.18, 'square', 0.04, 0, i * 0.09));
       setTimeout(() => state === 'won' && box && main(), 1800);
@@ -948,7 +965,7 @@ function switchboard(onWin) {
     } else if (miss >= MISS) {
       state = 'lost';
       msg.textContent = 'Zu viele Anrufer haben aufgelegt. Frieda seufzt. Nochmal?';
-      btn.textContent = 'Nochmal';
+      rest(btn, 'Nochmal');
     }
   };
   const answer = (i) => {
@@ -1162,7 +1179,8 @@ function lander(onWin) {
     state = won ? 'won' : 'lost';
     hold = false;
     msg.textContent = text;
-    btn.textContent = won ? 'Weiter' : 'Nochmal';
+    if (won) btn.textContent = 'Weiter';
+    else rest(btn, 'Nochmal');
     ship.classList.toggle('crash', !won);
     if (won) {
       [0, 4, 7, 12, 16].forEach((n, i) =>

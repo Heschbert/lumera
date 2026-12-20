@@ -235,12 +235,22 @@ export function drawHUD() {
   if (game.banner) {
     const a = Math.min(1, game.banner.life * 2, (2.6 - game.banner.life) * 3);
     cx.globalAlpha = a;
-    cx.font = `700 ${30 * u}px "Pixelify Sans"`;
+    const sm = game.banner.small,
+      y = cv.height * (sm ? 0.1 : 0.28);
+    cx.font = `700 ${(sm ? 17 : 30) * u}px "Pixelify Sans"`;
     cx.textAlign = 'center';
+    if (sm) {
+      // dunkles Band, damit die Fundmeldung auf hellem Boden lesbar bleibt
+      const w = cx.measureText(game.banner.t).width + 28 * u;
+      cx.fillStyle = 'rgba(12,10,24,.72)';
+      cx.beginPath();
+      cx.roundRect(cv.width / 2 - w / 2, y - 21 * u, w, 30 * u, 8 * u);
+      cx.fill();
+    }
     cx.fillStyle = 'rgba(0,0,0,.5)';
-    cx.fillText(game.banner.t, cv.width / 2 + 2 * u, cv.height * 0.28 + 2 * u);
+    cx.fillText(game.banner.t, cv.width / 2 + 2 * u, y + 2 * u);
     cx.fillStyle = '#ffe9a8';
-    cx.fillText(game.banner.t, cv.width / 2, cv.height * 0.28);
+    cx.fillText(game.banner.t, cv.width / 2, y);
     cx.globalAlpha = 1;
   }
   drawGoalArrow(u);
@@ -354,16 +364,16 @@ function drawGoalArrow(u) {
   cx.lineWidth = 1.5 * u;
   cx.strokeStyle = 'rgba(40,24,0,.8)';
   if (arrow.star > 0.02) {
-    // großer, wippender Stern mit Lichtschein und Strahl nach unten zur Figur
-    const bob = Math.sin(game.tm * 3) * 3 * u,
-      sy = gy - (who ? 26 * SC : 22 * u) + bob,
+    // kleiner, wippender Stern (#57) mit Lichtschein und Strahl nach unten zur Figur
+    const bob = Math.sin(game.tm * 3) * 2 * u,
+      sy = gy - (who ? 23 * SC : 18 * u) + bob,
       col = g.pinned ? '127,224,255' : '255,215,122';
     cx.globalAlpha = arrow.star;
-    const gl = cx.createRadialGradient(gx, sy, 1, gx, sy, 34 * u);
+    const gl = cx.createRadialGradient(gx, sy, 1, gx, sy, 22 * u);
     gl.addColorStop(0, `rgba(${col},.55)`);
     gl.addColorStop(1, `rgba(${col},0)`);
     cx.fillStyle = gl;
-    cx.fillRect(gx - 36 * u, sy - 36 * u, 72 * u, 72 * u);
+    cx.fillRect(gx - 24 * u, sy - 24 * u, 48 * u, 48 * u);
     const beam = cx.createLinearGradient(0, sy, 0, gy + 19 * SC);
     beam.addColorStop(0, `rgba(${col},.35)`);
     beam.addColorStop(1, `rgba(${col},0)`);
@@ -383,7 +393,7 @@ function drawGoalArrow(u) {
     cx.lineWidth = 1.5 * u;
     cx.strokeStyle = 'rgba(40,24,0,.85)';
     cx.fillStyle = g.pinned ? '#7fe0ff' : '#ffd77a';
-    star5(gx, sy, (16 + Math.sin(game.tm * 6) * 1.2) * u);
+    star5(gx, sy, (10 + Math.sin(game.tm * 6) * 0.8) * u);
   }
   if (arrow.a > 0.02) {
     // Auf einer Ellipse am Bildrand: so bleiben die Ecken (Lebensanzeige,
