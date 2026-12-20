@@ -74,6 +74,13 @@ async function step(name, fn) {
     if (info) console.log('     Zustand: ' + info);
   }
 }
+/** Wartet, bis eine laufende Boss-Vorstellung vorbei ist (sie kommt bei jedem Kampf). */
+const introDone = () =>
+  page.evaluate(async () => {
+    const m = await import('/src/render/fx.js');
+    for (let i = 0; i < 80 && m.fxState().intro; i++) await new Promise((r) => setTimeout(r, 100));
+  });
+
 const expect = (cond, msg) => {
   if (!cond) throw new Error(msg);
 };
@@ -821,6 +828,7 @@ try {
     await page.waitForTimeout(200);
     await drain();
     await page.waitForTimeout(600);
+    await introDone();
     const fight = await page.evaluate(() => !!window.__dbg.game.shade?.e);
     expect(fight, 'Der dunkle Lio erscheint nicht');
     await page.evaluate(() => {
@@ -942,6 +950,7 @@ try {
     await page.waitForTimeout(200);
     await drain();
     for (let k = 0; k < 2; k++) {
+      await introDone();
       await page.evaluate(() => {
         const m = window.__dbg.game.mor;
         if (m) {
@@ -1077,13 +1086,12 @@ try {
   });
 
   await step(
-    'Boss-Vorstellung: Kinobalken, Name, Spiel steht, Tippen überspringt (#29)',
+    'Boss-Vorstellung: Kinobalken, Name, Spiel steht, Tippen überspringt, jedes Mal (#29)',
     async () => {
       const r = await page.evaluate(async () => {
         const d = window.__dbg;
         const fx = await import('/src/render/fx.js');
         const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
-        delete d.S.flags.bi_golem;
         d.enterDun('moss');
         d.game.state = 'play';
         await wait(500);
@@ -1097,7 +1105,7 @@ try {
         window.dispatchEvent(new PointerEvent('pointerdown'));
         await wait(700);
         const after = fx.fxState();
-        // Zweites Betreten: keine Vorstellung mehr
+        // Zweites Betreten: wieder eine Vorstellung (#29: bei jedem Versuch)
         d.game.room = null;
         d.tp(7, 8);
         await wait(300);
@@ -1108,12 +1116,11 @@ try {
           bars: st.bars,
           still,
           off: !after.intro,
-          flag: d.S.flags.bi_golem,
           again: !!fx.fxState().intro,
         };
       });
       expect(
-        r.name === 'Moosgolem' && r.bars > 0.5 && r.still && r.off && r.flag && !r.again,
+        r.name === 'Moosgolem' && r.bars > 0.5 && r.still && r.off && r.again,
         JSON.stringify(r),
       );
     },

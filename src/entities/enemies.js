@@ -63,23 +63,43 @@ export const ED = {
   umbra: { hp: 20, sp: 80, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Schattenstern Umbra' },
 };
 
-/** Untertitel der Bosse für die Vorstellung beim ersten Betreten (#29). */
+/**
+ * Untertitel der Bosse für die Vorstellung (#29), abgeglichen mit der Story-Bibel
+ * (docs/bibel): Kapitel 0 grauer Staub und Aldo, ab Kapitel 1 je ein Schattenkern.
+ */
 export const BOSS_SUB = {
-  golem: 'Wächter des verwachsenen Tempels',
-  wyrm: 'Er schläft unter den Dünen. Nicht mehr.',
-  hydra: 'Drei Köpfe, ein Hunger',
-  dimmer: 'Er frisst das letzte Licht',
-  frostgolem: 'Aus ewigem Eis geschlagen',
+  golem: 'Der graue Staub hat ihn geweckt',
+  wyrm: 'Unter den Dünen, wo der Staub sich sammelt',
+  hydra: 'Drei Köpfe im grauen Wasser',
+  dimmer: 'Einst Aldo, der Wärter. Jetzt löscht er Licht.',
+  frostgolem: 'Er hat dem Nordwind die Stimme genommen',
   moorhydra: 'Was im Moor verrottet, lebt in ihr',
-  rustking: 'Herr der verlassenen Hallen',
-  stormwyrm: 'Der Himmel gehört ihm',
-  mammoth: 'Die Höhle hat ihn verschluckt – und verändert',
-  taurox: 'Erz und Zorn vergessener Götter',
-  kraken: 'Aus der Tiefe, wo kein Licht hinreicht',
-  automaton: 'Zahnrad um Zahnrad, ohne Herz',
-  dynamo: 'Strom ohne Ende, Hunger ohne Maß',
-  glitch: 'Ein Fehler, der nicht gelöscht werden will',
-  umbra: 'Der Stern, der die Zeiten verschlingt',
+  rustking: 'Er hütet die Bibliothek der Leuchtturmwärter',
+  stormwyrm: 'Über der Wolkenhöhe gehört der Himmel ihm',
+  mammoth: 'Ein Höhlenbär mit Morrhans Schattenkern',
+  taurox: 'Wächter des versiegelten Tempelbergs',
+  kraken: 'Er lauert unter Vargas Flaggschiff',
+  automaton: 'Baron Stahls Maschine, die nie müde wird',
+  dynamo: 'Jedes Licht in Volthafen frisst eine Erinnerung',
+  glitch: 'Das Programm, das Menschen aus der Welt löscht',
+  umbra: 'Das Herz der Leere',
+  shade: 'Er hat dein Gesicht. Und schwarze Augen.',
+  morrhan: 'Elias Morr. Der letzte Schattenträger – und der erste.',
+};
+
+/** Stufe der Vorstellung: 1 Heiligtum, 2 Schattenkern/Kapitelboss, 3 Finale. */
+export const BOSS_TIER = {
+  dimmer: 2,
+  rustking: 2,
+  mammoth: 2,
+  taurox: 2,
+  kraken: 2,
+  automaton: 2,
+  dynamo: 2,
+  glitch: 2,
+  shade: 2,
+  umbra: 3,
+  morrhan: 3,
 };
 
 export function mkEnemy(t, x, y) {

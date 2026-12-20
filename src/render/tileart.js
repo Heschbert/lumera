@@ -73,11 +73,83 @@ function shade(g, x, y, w, h, c) {
   g.fillRect(x, y, w, h);
 }
 
+/** Festgetretener Sand im Übungshof: warm, ohne Fliesenraster, mit Kieseln und Rechenspuren. */
+function yardSand(g, px, py, h, h2) {
+  shade(g, px, py, TS, TS, h < 0.5 ? '#c9ad80' : '#c5a97b');
+  g.fillStyle = 'rgba(120,84,46,.18)';
+  for (let i = 0; i < 5; i++) {
+    const a = hash(px + i * 3, py - i),
+      b = hash(py + i * 5, px + i);
+    g.fillRect(px + a * 15, py + b * 15, 1, 1);
+  }
+  g.fillStyle = 'rgba(255,240,205,.22)';
+  g.fillRect(px + h2 * 13, py + h * 13, 2, 1);
+  if (h < 0.12) {
+    g.fillStyle = '#9a8466';
+    g.beginPath();
+    g.ellipse(px + 4 + h2 * 8, py + 5 + h * 30, 1.8, 1.2, 0, 0, 7);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,.3)';
+    g.fillRect(px + 3.5 + h2 * 8, py + 4.2 + h * 30, 1, 1);
+  }
+  if (h2 > 0.82) {
+    g.fillStyle = 'rgba(110,80,44,.12)';
+    g.fillRect(px, py + 5, 16, 1);
+    g.fillRect(px, py + 9, 16, 1);
+  }
+}
+
+/** Palisade aus angespitzten Pfählen (Rand des Übungshofs). */
+function palisade(g, px, py, top, below) {
+  shade(g, px, py, TS, TS, '#3a2a1c');
+  for (let i = 0; i < 4; i++) {
+    const x = px + i * 4;
+    g.fillStyle = i % 2 ? '#7a5634' : '#86603a';
+    g.fillRect(x, py + (top ? 3 : 0), 4, 16 - (top ? 3 : 0));
+    if (top) {
+      g.beginPath();
+      g.moveTo(x, py + 3);
+      g.lineTo(x + 2, py);
+      g.lineTo(x + 4, py + 3);
+      g.fill();
+    }
+    g.fillStyle = 'rgba(255,230,180,.18)';
+    g.fillRect(x, py + (top ? 3 : 0), 1, 16);
+    g.fillStyle = 'rgba(0,0,0,.25)';
+    g.fillRect(x + 3, py + (top ? 3 : 0), 1, 16);
+  }
+  g.fillStyle = '#4a3422';
+  g.fillRect(px, py + 6, 16, 2);
+  g.fillStyle = '#a07a4a';
+  g.fillRect(px, py + 6, 16, 0.6);
+  if (below) {
+    g.fillStyle = 'rgba(40,24,10,.35)';
+    g.fillRect(px, py + 14, 16, 2);
+  }
+}
+
+/** Alte Steinmauer im Hof (Trennwand mit Riss). */
+function yardStone(g, px, py, y, below) {
+  shade(g, px, py, TS, TS, '#8a8072');
+  g.fillStyle = '#6a6256';
+  for (let r = 0; r < 4; r++) {
+    g.fillRect(px, py + r * 4 + 3, 16, 1);
+    g.fillRect(px + ((r + y) % 2) * 8 + 3, py + r * 4, 1, 3);
+  }
+  g.fillStyle = 'rgba(255,240,210,.18)';
+  g.fillRect(px, py, 16, 1);
+  if (below) {
+    g.fillStyle = 'rgba(0,0,0,.3)';
+    g.fillRect(px, py + 15, 16, 1);
+  }
+}
+
 export function drawGround(w, g, gid, x, y) {
   const px = x * TS,
     py = y * TS,
     h = hash(x, y),
     h2 = hash(y + 7, x + 3);
+  if (gid === FO && w.yard) return yardSand(g, px, py, h, h2);
   if (gid === FO) {
     const p = w.pal;
     shade(g, px, py, TS, TS, (x + y) % 2 ? p.f1 : p.f2);
@@ -791,6 +863,11 @@ export function drawObj(w, g, t, x, y) {
     case DW: {
       const p = w.pal,
         below = y + 1 < w.h && w.t[(y + 1) * w.w + x] !== DW && w.t[(y + 1) * w.w + x] !== LK;
+      if (w.yard) {
+        if (x === w.yard.stone) yardStone(g, px, py, y, below);
+        else palisade(g, px, py, y === 0 || w.t[(y - 1) * w.w + x] !== DW, below);
+        break;
+      }
       g.fillStyle = p.w;
       g.fillRect(px, py, 16, 16);
       g.fillStyle = p.wt;
@@ -1556,6 +1633,89 @@ const INTERIOR = {
     g.fillRect(x + w - 14, y + 1, 4, 6);
     g.fillStyle = '#c0c8d8';
     g.fillRect(x + 20, y + 2, 12, 2);
+  },
+  // Übungshof (#41)
+  hay(g, x, y, w) {
+    for (let i = 0; i < w / 16; i++) {
+      const a = x + i * 16;
+      shadow(g, a, y + 13, 16);
+      rr(g, a + 1, y + 2, 14, 12, 3, '#d8b860');
+      g.fillStyle = '#b89440';
+      for (let k = 0; k < 5; k++) g.fillRect(a + 2 + k * 3, y + 3, 1, 10);
+      g.fillStyle = '#7a5a2a';
+      g.fillRect(a + 1, y + 5, 14, 1);
+      g.fillRect(a + 1, y + 10, 14, 1);
+      g.fillStyle = 'rgba(255,245,200,.5)';
+      g.fillRect(a + 3, y + 2, 9, 1);
+    }
+  },
+  target(g, x, y) {
+    shadow(g, x, y + 14, 16);
+    g.fillStyle = '#6b4424';
+    g.fillRect(x + 3, y + 8, 2, 8);
+    g.fillRect(x + 11, y + 8, 2, 8);
+    for (const [r, c] of [
+      [7, '#e8dcc0'],
+      [5.5, '#c0402a'],
+      [4, '#e8dcc0'],
+      [2.5, '#c0402a'],
+      [1, '#3a2414'],
+    ]) {
+      g.fillStyle = c;
+      g.beginPath();
+      g.arc(x + 8, y + 5, r, 0, 7);
+      g.fill();
+    }
+    g.fillStyle = '#5a3a22';
+    g.fillRect(x + 9, y + 2, 4, 1);
+    g.fillRect(x + 4, y + 7, 1, 3);
+  },
+  banner(g, x, y) {
+    g.fillStyle = '#4a3422';
+    g.fillRect(x + 2, y - 2, 12, 2);
+    rr(g, x + 3, y, 10, 14, 1, '#7a2a2a');
+    g.fillStyle = '#5a1a1a';
+    g.beginPath();
+    g.moveTo(x + 3, y + 13);
+    g.lineTo(x + 8, y + 10);
+    g.lineTo(x + 13, y + 13);
+    g.lineTo(x + 13, y + 15);
+    g.lineTo(x + 3, y + 15);
+    g.fill();
+    // Flamme der Wärter
+    g.fillStyle = '#ffc860';
+    g.beginPath();
+    g.moveTo(x + 8, y + 2);
+    g.quadraticCurveTo(x + 11, y + 6, x + 8, y + 9);
+    g.quadraticCurveTo(x + 5, y + 6, x + 8, y + 2);
+    g.fill();
+    g.fillStyle = '#fff0c0';
+    g.fillRect(x + 7.5, y + 5, 1, 3);
+  },
+  torch(g, x, y) {
+    shadow(g, x + 4, y + 14, 8);
+    g.fillStyle = '#4a3422';
+    g.fillRect(x + 7, y + 1, 2, 15);
+    rr(g, x + 5, y - 1, 6, 4, 1, '#3a3036');
+    g.fillStyle = '#ff8a2a';
+    g.beginPath();
+    g.moveTo(x + 8, y - 8);
+    g.quadraticCurveTo(x + 11, y - 3, x + 8, y);
+    g.quadraticCurveTo(x + 5, y - 3, x + 8, y - 8);
+    g.fill();
+    g.fillStyle = '#ffe08a';
+    g.fillRect(x + 7.3, y - 4, 1.4, 3);
+  },
+  well(g, x, y) {
+    shadow(g, x, y + 14, 16);
+    rr(g, x + 1, y + 4, 14, 11, 3, '#8a8072');
+    g.fillStyle = '#6a6256';
+    g.fillRect(x + 1, y + 9, 14, 1);
+    rr(g, x + 3, y + 5, 10, 4, 2, '#22303a');
+    g.fillStyle = 'rgba(150,200,230,.5)';
+    g.fillRect(x + 5, y + 6, 4, 1);
+    g.fillStyle = '#5a3a22';
+    g.fillRect(x + 6, y + 3, 4, 3);
   },
   coal(g, x, y, w) {
     rr(g, x + 1, y + 4, w - 2, 11, 3, '#3a3036');

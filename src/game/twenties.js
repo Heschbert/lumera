@@ -14,7 +14,7 @@ import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { showBanner } from './flow.js';
+import { presentBoss } from './rooms.js';
 import { ELEC_GATE, SUBSTATION } from '../world/elec.js';
 import { CB } from '../world/tiles.js';
 import { mkEnemy } from '../entities/enemies.js';
@@ -245,8 +245,7 @@ function startFight(lines) {
     game.shade = { e, won: 0 };
     burst(e.x, e.y, '#7a3aa0', 24, 90);
     game.shake = 0.3;
-    sfx.boss();
-    showBanner('Der dunkle Lio');
+    presentBoss(e);
   });
 }
 

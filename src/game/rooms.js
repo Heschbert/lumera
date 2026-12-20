@@ -5,7 +5,7 @@ import { RH, RW, TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst } from '../entities/combat.js';
-import { BOSS_SUB, ED, mkEnemy } from '../entities/enemies.js';
+import { BOSS_SUB, BOSS_TIER, ED, mkEnemy } from '../entities/enemies.js';
 import { showBanner } from './flow.js';
 import { buildLayer, setTile } from '../render/chunks.js';
 import { ending } from '../ui/screens.js';
@@ -20,6 +20,20 @@ export function genDungeonFull(id) {
   applySaved(w);
   buildLayer(w);
   return w;
+}
+
+/**
+ * Boss-Vorstellung (#29) bei jedem Kampfbeginn, je nach Bedeutung des Gegners größer
+ * (`BOSS_TIER`). Ohne Vorstellung (Bewegung reduzieren) nur der Name als Banner.
+ */
+export function presentBoss(e, done) {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const name = ED[e.t].name;
+  if (reduce) {
+    showBanner(name);
+    return done && done();
+  }
+  bossIntro(e, name, BOSS_SUB[e.t], () => (sfx.boss(), done && done()), BOSS_TIER[e.t] || 1);
 }
 
 export function updRoom(force) {
@@ -78,12 +92,7 @@ export function updRoom(force) {
     e.st = e.st === 'idle' ? 'walk' : e.st;
     playSong('boss');
     sfx.boss();
-    // Erste Begegnung: kurze Vorstellung (#29); danach nur noch der Name als Banner
-    const seen = 'bi_' + def.boss;
-    if (!game.S.flags[seen]) {
-      game.S.flags[seen] = 1;
-      bossIntro(e, ED[def.boss].name, BOSS_SUB[def.boss], () => sfx.boss());
-    } else showBanner(ED[def.boss].name);
+    presentBoss(e);
     game.shutPend = true;
   } else {
     if (game.boss) {

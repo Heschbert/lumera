@@ -5,6 +5,7 @@
  */
 import { game } from '../core/state.js';
 import { burst } from '../entities/combat.js';
+import { sfx } from '../audio/audio.js';
 import { cv, cx } from './view.js';
 
 const fx = {
@@ -18,17 +19,31 @@ const fx = {
   intro: null,
 };
 
-/** Dauer der Boss-Vorstellung in Sekunden (Tippen überspringt). */
-export const INTRO_LEN = 3.4;
+/**
+ * Stufen der Boss-Vorstellung (#29): je wichtiger der Gegner, desto größer der Auftritt.
+ * 1 Wächter der alten Heiligtümer, 2 Träger eines Schattenkerns (Kapitelboss),
+ * 3 das Finale (Umbra, Morrhan). `len` Dauer, `z` Zoom, `at` Zeitpunkt des Namens.
+ */
+const TIERS = {
+  1: { len: 3.0, z: 1.4, at: 0.5, size: 36, col: '#ffe2a0', line: '#c0402a' },
+  2: { len: 4.0, z: 1.6, at: 0.95, size: 42, col: '#ffd4b0', line: '#ff4a30', ray: '#ff7040' },
+  3: { len: 5.4, z: 1.8, at: 1.9, size: 44, col: '#f2e4ff', line: '#a050ff', ray: '#b070ff' },
+};
+
+/** Dauer der Vorstellung einer Stufe in Sekunden (für Tests). */
+export const introLen = (tier = 1) => TIERS[tier].len;
 
 /**
  * Boss-Vorstellung (#29): Kinobalken, die Kamera fährt an den Boss heran, Name und
  * Untertitel erscheinen groß, dann beginnt der Kampf (`done`). Die Spielzeit steht still
  * (`introOn()` in `game/update.js`), Tippen oder eine Taste überspringt.
+ * Stufe 2: Brüllen mit Druckwelle, der Name schlägt ein. Stufe 3: erst Dunkelheit und
+ * Blitze, dann erscheint der Name Buchstabe für Buchstabe.
  */
-export function bossIntro(e, name, sub, done) {
-  fx.intro = { e, name, sub, t: 0, done, skip: 0 };
-  game.shake = Math.max(game.shake, 0.3);
+export function bossIntro(e, name, sub, done, tier = 1) {
+  const T = TIERS[tier] || TIERS[1];
+  fx.intro = { e, name, sub, t: 0, done, tier, T, ev: {}, pt: null };
+  game.shake = Math.max(game.shake, tier > 1 ? 0.15 : 0.3);
 }
 
 /** Läuft gerade eine Boss-Vorstellung? */
@@ -36,7 +51,8 @@ export const introOn = () => !!fx.intro;
 
 /** Boss-Vorstellung abkürzen (springt ins Ausblenden). */
 export function skipIntro() {
-  if (fx.intro && fx.intro.t < INTRO_LEN - 0.35) fx.intro.t = INTRO_LEN - 0.35;
+  const I = fx.intro;
+  if (I && I.t > 0.15 && I.t < I.T.len - 0.35) I.t = I.T.len - 0.35;
 }
 
 /** Zoomstärke der Vorstellung (1 = normal) und Brennpunkt in Weltkoordinaten. */
@@ -44,10 +60,41 @@ export function introView() {
   const I = fx.intro;
   if (!I) return null;
   const t = I.t,
-    up = Math.min(1, t / 0.7),
-    down = Math.min(1, Math.max(0, (INTRO_LEN - t) / 0.45));
+    up = Math.min(1, t / (I.tier === 3 ? 1.6 : 0.7)),
+    down = Math.min(1, Math.max(0, (I.T.len - t) / 0.45));
   const k = Math.min(1 - (1 - up) ** 3, down);
-  return { z: 1 + 0.5 * k, k, x: I.e.x, y: I.e.y - (I.e.r || 10) * 0.6 };
+  return { z: 1 + (I.T.z - 1) * k, k, x: I.e.x, y: I.e.y - (I.e.r || 10) * 0.6 };
+}
+
+/** Wo der Boss nach dem Zoom im Bild steht (setzt `render/scene.js`). */
+export function setIntroPt(x, y) {
+  if (fx.intro) fx.intro.pt = [x, y];
+}
+
+/** Ereignisse der Vorstellung zu festen Zeitpunkten (einmal je Vorstellung). */
+function introEvents(I) {
+  const once = (k, at, fn) => {
+    if (I.t >= at && !I.ev[k]) {
+      I.ev[k] = 1;
+      fn();
+    }
+  };
+  const { x, y } = I.e;
+  if (I.tier === 3) {
+    once('f1', 0.55, () => (sfx.bomb(), (game.shake = 0.4)));
+    once('f2', 1.15, () => (sfx.bomb(), (game.shake = 0.5)));
+  }
+  if (I.tier >= 2)
+    once('roar', I.T.at - 0.25, () => {
+      sfx.boss();
+      game.shake = Math.max(game.shake, I.tier === 3 ? 1.1 : 0.75);
+      rays(x, y, I.T.ray, 2.2, I.tier === 3 ? 16 : 12);
+      wave(x, y, '#ffffff', 120, 0.8);
+      wave(x, y, I.T.ray, 200, 1.1, 0.15);
+      if (I.tier === 3) wave(x, y, '#5a2a9a', 280, 1.4, 0.35);
+      tint(I.tier === 3 ? '#3a0a6a' : '#8a1a10', 0.55, 1.4);
+      burst(x, y, I.T.ray, 30, 150, 0.9, 3);
+    });
 }
 
 if (typeof window !== 'undefined') window.addEventListener('pointerdown', () => skipIntro(), true);
@@ -163,12 +210,13 @@ export function fxTick(dt, cinema) {
   const I = fx.intro;
   if (I) {
     I.t += dt;
-    if (I.t >= INTRO_LEN) {
+    introEvents(I);
+    if (I.t >= I.T.len) {
       fx.intro = null;
       I.done && I.done();
     }
   }
-  const want = I ? (I.t < INTRO_LEN - 0.4 ? 1.5 : 0) : cinema ? 1 : 0;
+  const want = I ? (I.t < I.T.len - 0.4 ? 1.2 + 0.3 * I.tier : 0) : cinema ? 1 : 0;
   fx.bars += (want - fx.bars) * Math.min(1, dt * (I ? 7 : 5));
   if (fx.slow > 0) fx.slow -= dt;
   // Easter Egg: wer im Rausch durch den Zeitstrudel ging, bleibt drauf (Flaggen `trip_*`)
@@ -267,50 +315,107 @@ export function drawFxScreen() {
   if (fx.intro) drawIntroText(fx.intro);
 }
 
+/** Stufe 3: Dunkelheit mit zwei Blitzen, in denen der Boss kurz zu sehen ist; glühende Augen. */
+function drawIntroDark(I) {
+  const end = I.T.at - 0.1;
+  if (I.t > end + 0.4) return;
+  const flash = (I.t > 0.55 && I.t < 0.68) || (I.t > 1.15 && I.t < 1.3);
+  const fade = I.t < 0.25 ? I.t / 0.25 : I.t > end ? 1 - (I.t - end) / 0.4 : 1;
+  cx.save();
+  cx.globalAlpha = Math.max(0, flash ? 0.1 : 0.92 * fade);
+  cx.fillStyle = '#05030a';
+  cx.fillRect(0, 0, cv.width, cv.height);
+  if (flash) {
+    cx.globalAlpha = 0.35;
+    cx.fillStyle = '#e8dcff';
+    cx.fillRect(0, 0, cv.width, cv.height);
+  } else if (I.pt && I.t > 0.3) {
+    // zwei Augen im Dunkeln
+    const u = cv.height / 400,
+      [ex, ey] = I.pt,
+      p = 0.6 + 0.4 * Math.sin(I.t * 9);
+    cx.globalAlpha = Math.min(1, (I.t - 0.3) * 3) * fade * p;
+    cx.fillStyle = I.T.ray;
+    cx.shadowColor = I.T.ray;
+    cx.shadowBlur = 14 * u;
+    for (const dx of [-7, 7]) cx.fillRect(ex + dx * u - 3 * u, ey - 2 * u, 6 * u, 3 * u);
+  }
+  cx.restore();
+}
+
 /** Name und Untertitel der Boss-Vorstellung, unten im Bild über dem Kinobalken. */
 function drawIntroText(I) {
-  const u = cv.height / 400;
+  if (I.tier === 3) drawIntroDark(I);
+  const u = cv.height / 400,
+    T = I.T;
   const a = (from, len = 0.35) => Math.max(0, Math.min(1, (I.t - from) / len));
-  const out = Math.max(0, Math.min(1, (INTRO_LEN - I.t) / 0.4));
-  const kn = a(0.5),
-    ks = a(0.95);
+  const out = Math.max(0, Math.min(1, (T.len - I.t) / 0.4));
+  const kn = a(T.at, I.tier === 2 ? 0.18 : 0.35),
+    ks = a(T.at + (I.tier === 3 ? 0.12 * I.name.length + 0.3 : 0.45));
   const y = cv.height * 0.76,
     mid = cv.width / 2;
   cx.save();
   cx.textAlign = 'center';
   // dunkler Streifen hinter der Schrift
-  cx.globalAlpha = 0.55 * kn * out;
+  cx.globalAlpha = 0.6 * kn * out;
   const g = cx.createLinearGradient(0, 0, cv.width, 0);
   g.addColorStop(0, 'rgba(0,0,0,0)');
   g.addColorStop(0.5, 'rgba(0,0,0,1)');
   g.addColorStop(1, 'rgba(0,0,0,0)');
   cx.fillStyle = g;
-  cx.fillRect(0, y - 40 * u, cv.width, 66 * u);
-  // Name: gleitet von links herein, Buchstaben rücken zusammen
-  cx.globalAlpha = kn * out;
-  const sp = (1 - kn) * 10 * u;
-  cx.font = `700 ${38 * u}px "Pixelify Sans"`;
-  if ('letterSpacing' in cx) cx.letterSpacing = `${Math.round(2 * u + sp)}px`;
-  const nx = mid - (1 - kn) ** 2 * 60 * u;
-  cx.fillStyle = 'rgba(0,0,0,.7)';
-  cx.fillText(I.name, nx + 3 * u, y + 3 * u);
-  cx.fillStyle = '#ffe2a0';
-  cx.fillText(I.name, nx, y);
+  cx.fillRect(0, y - (T.size + 4) * u, cv.width, (T.size + 30) * u);
+  let name = I.name,
+    nx = mid,
+    sc = 1;
+  if (I.tier === 1) {
+    // gleitet von links herein, Buchstaben rücken zusammen
+    nx = mid - (1 - kn) ** 2 * 60 * u;
+    if ('letterSpacing' in cx) cx.letterSpacing = `${Math.round(2 * u + (1 - kn) * 10 * u)}px`;
+  } else if (I.tier === 2) {
+    // schlägt aus der Tiefe ein
+    sc = 1 + 1.2 * (1 - kn) ** 2;
+    if ('letterSpacing' in cx) cx.letterSpacing = `${Math.round(3 * u)}px`;
+  } else {
+    // Buchstabe für Buchstabe, jeder mit einem dumpfen Schlag
+    const n = Math.max(0, Math.min(name.length, Math.floor((I.t - T.at) / 0.12) + 1));
+    if (I.t >= T.at && n > (I.ev.chars || 0)) {
+      I.ev.chars = n;
+      sfx.hit();
+      game.shake = Math.max(game.shake, 0.25);
+    }
+    name = name.slice(0, I.t >= T.at ? n : 0);
+    if ('letterSpacing' in cx) cx.letterSpacing = `${Math.round(5 * u)}px`;
+  }
+  cx.globalAlpha = (I.tier === 3 ? 1 : kn) * out;
+  cx.font = `700 ${T.size * u}px "Pixelify Sans"`;
+  cx.translate(nx, y);
+  cx.scale(sc, sc);
+  if (I.tier > 1) {
+    cx.shadowColor = T.line;
+    cx.shadowBlur = 16 * u;
+  }
+  cx.fillStyle = 'rgba(0,0,0,.75)';
+  cx.fillText(name, 3 * u, 3 * u);
+  cx.fillStyle = T.col;
+  cx.fillText(name, 0, 0);
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.shadowBlur = 0;
   if ('letterSpacing' in cx) cx.letterSpacing = '0px';
   // feine Linie unter dem Namen
-  const lw = 180 * u * kn;
-  cx.fillStyle = '#c0402a';
-  cx.fillRect(mid - lw / 2, y + 8 * u, lw, 2 * u);
+  const lw = (140 + 20 * I.tier) * u * ks;
+  cx.fillStyle = T.line;
+  cx.fillRect(mid - lw / 2, y + 9 * u, lw, 2 * u);
   if (I.sub) {
     cx.globalAlpha = ks * out;
     cx.font = `400 ${14 * u}px "Pixelify Sans"`;
     cx.fillStyle = '#e8d8c0';
-    cx.fillText(I.sub, mid, y + 26 * u);
+    cx.fillText(I.sub, mid, y + 28 * u);
   }
-  if (I.t > 1.2) {
+  if (I.t > 1) {
     cx.globalAlpha = 0.5 * out;
     cx.font = `400 ${9 * u}px "Pixelify Sans"`;
     cx.textAlign = 'right';
+    cx.fillStyle = '#e8d8c0';
     cx.fillText('Tippen zum Überspringen', cv.width - 14 * u, cv.height - 8 * u);
   }
   cx.restore();
@@ -324,5 +429,5 @@ export const fxState = () => ({
   tint: !!fx.tint,
   slow: fx.slow > 0,
   trip: tripNow(),
-  intro: fx.intro ? { name: fx.intro.name, t: fx.intro.t } : null,
+  intro: fx.intro ? { name: fx.intro.name, t: fx.intro.t, tier: fx.intro.tier } : null,
 });

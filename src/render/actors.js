@@ -51,7 +51,9 @@ export function drawNPC(n) {
   const dancer = game.world.club && DANCERS.has(n.id);
   const b = dancer
     ? -Math.abs(Math.sin(game.tm * 6.5 + n.x)) * 3
-    : Math.sin(game.tm * 2 + n.x) * 0.5;
+    : n.walk
+      ? -Math.abs(Math.sin(game.tm * 11)) * 1.6
+      : Math.sin(game.tm * 2 + n.x) * 0.5;
   cx.translate(0, b);
   if (n.cat) {
     drawSprite(!n.sleep && Math.floor(game.tm * 1.5 + n.x) % 4 === 0 ? 'cat_1' : 'cat_0', 0, 8);

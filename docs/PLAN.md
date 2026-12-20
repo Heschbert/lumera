@@ -62,5 +62,14 @@ nächsten offenen Block ab. Labels auf GitHub: `stufe-1` … `stufe-4`, `entsche
 | #27 | Menü neu strukturieren (`ui/menu.js`) |
 | #43 | Logo-Richtungen vorlegen (`tools/logo.mjs`) |
 
+## Block F – Nachschärfen und Waffenübungsplatz (Nutzerwunsch 20.12.2026)
+- ERLEDIGT in v1.38.0: Boss-Untertitel mit der Bibel abgeglichen; Vorstellung bei jedem Versuch,
+  dreistufig nach Bedeutung (`BOSS_TIER`); Übungshof schöner (Sandhof) und geführt, danach freies Üben.
+- OFFEN – Waffenübungsplatz: fester Ort, an dem jede neue Waffe geübt (und dadurch freigeschaltet)
+  wird und man gegen Gegner und vor allem gegen die Endgegner üben kann (die immer stärker werden).
+  Ansatz: Übungshof aus `game/tutorial.js` als dauerhafte Welt wiederverwenden (Zugang im Dorf),
+  Stationen je Waffe aus `STEPS`-Muster, Übungskämpfe mit `mkEnemy` (Gegner/Bosse ohne Beute und ohne
+  echten Tod). Vor dem Bau mit dem Nutzer klären: Bedeutung von „freischalten“, Ort, Boss-Stärke.
+
 ## Reihenfolge
 A → B → D → C → E (C und E mit stärkerem Modell; Entscheidungen sind geklärt). D vor C, weil klein und klar; C ist am größten.

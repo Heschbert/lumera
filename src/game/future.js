@@ -17,7 +17,8 @@ import { MT } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { COMPANIONS, joinCompanion, leaveCompanion } from './companions.js';
-import { enterWorld, showBanner, transition, travel } from './flow.js';
+import { enterWorld, transition, travel } from './flow.js';
+import { presentBoss } from './rooms.js';
 import { diaryPage } from './stoneage.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
@@ -296,8 +297,7 @@ function startMorrhan(done) {
   game.mor = { e, phase: S.flags.morrhan_weak ? 2 : 1, done };
   burst(e.x, e.y, '#8a4ac8', 30, 120);
   game.shake = 0.5;
-  sfx.boss();
-  showBanner('Morrhan');
+  presentBoss(e);
 }
 
 /** Jedes Bild: Phasen und Sieg im Kampf gegen Morrhan. */

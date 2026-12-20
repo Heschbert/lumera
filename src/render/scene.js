@@ -1,5 +1,5 @@
 /** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
-import { drawFxScreen, drawFxWorld, introOn, introView } from './fx.js';
+import { drawFxScreen, drawFxWorld, introOn, introView, setIntroPt } from './fx.js';
 import { drawCompanion } from './companion.js';
 import { drawSecrets } from '../game/secrets.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -958,7 +958,7 @@ export function render() {
   }
   // Boss-Vorstellung: das fertige Bild zum Boss hin vergrößern (Kamerafahrt)
   const iv = introView();
-  if (iv && iv.z > 1.001) {
+  if (iv) {
     const bx = (iv.x - camX) * SC,
       by = (iv.y - camY) * SC;
     const w = cv.width / iv.z,
@@ -967,7 +967,8 @@ export function render() {
       fy0 = cv.height / 2 + (by - cv.height / 2) * iv.k;
     const x0 = Math.max(0, Math.min(cv.width - w, fx0 - w / 2)),
       y0 = Math.max(0, Math.min(cv.height - h, fy0 - h * 0.45));
-    cx.drawImage(cv, x0, y0, w, h, 0, 0, cv.width, cv.height);
+    if (iv.z > 1.001) cx.drawImage(cv, x0, y0, w, h, 0, 0, cv.width, cv.height);
+    setIntroPt((bx - x0) * iv.z, (by - y0) * iv.z);
   }
   drawFxScreen();
   // vignette

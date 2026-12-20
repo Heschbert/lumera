@@ -109,11 +109,14 @@ veränderliche Daten gehören in `game` oder `view`.
   Strahlen, Wellen), `flame` (Flamme/Linse), `light`/`shadow`/`still` (Antwort mit Ton in
   `ui/dialog.js`), `level`. Kinobalken bei Gesprächen ab drei Seiten (`fxTick` in `main.js`).
   `drawFxWorld` zeichnet in der Welt, `drawFxScreen` über dem Bild (`render/scene.js`).
-- Boss-Vorstellung (#29): `bossIntro(e, name, sub, done)` beim ersten Betreten des Bossraums
-  (`updRoom` in `game/rooms.js`, Flagge `bi_<boss>`, Untertitel in `BOSS_SUB` in `entities/enemies.js`).
-  Rund 3,4 s: Kinobalken, `introView()` vergrößert das fertige Bild zum Boss hin (`render/scene.js`),
-  Name und Untertitel groß, HUD aus. `introOn()` hält `update` an; Tippen (`pointerdown` am Fenster)
-  oder eine Taste ruft `skipIntro()`.
+- Boss-Vorstellung (#29): `presentBoss(e)` in `game/rooms.js` (aus `updRoom`, `startMorrhan`,
+  `startFight`) ruft `bossIntro(e, name, sub, done, tier)` bei jedem Betreten des Bossraums.
+  Untertitel (abgeglichen mit `docs/bibel`) in `BOSS_SUB`, Stufe in `BOSS_TIER` (`entities/enemies.js`):
+  1 Wächter (3 s, Name gleitet ein), 2 Epochenbosse und Story-Gegner (4 s, Brüllen, Strahlen, Name
+  schlägt ein), 3 Umbra und Morrhan (5,4 s, Dunkel mit Blitzen und glühenden Augen, Name wird
+  Buchstabe für Buchstabe getippt). Werte in `TIERS` (`render/fx.js`). `introView()` vergrößert das
+  fertige Bild zum Boss hin (`render/scene.js`, setzt `setIntroPt`), HUD aus. `introOn()` hält
+  `update` an; Tippen oder eine Taste ruft `skipIntro()` (erst nach 0,15 s).
 - Bosskampf (#31): bei halber Lebenskraft `e.p2` und `moment('phase')` (Innehalten, roter Puls,
   „Zorn erwacht!“), danach roter Schein unter dem Boss (`rageGlow`). Boss-Leiste mit Nachlauf
   (`boss.lag`), Marke bei der Hälfte und Zittern bei Treffern (`game.bossHitAt`). Bodengefahren
@@ -121,10 +124,14 @@ veränderliche Daten gehören in `game` oder `view`.
 - Gespräche (#31): `speaking(n)`/`pageState()` in `ui/dialog.js`. Wer spricht, steht im warmen Licht,
   wippt beim Tippen, hüpft bei „!“ und lehnt sich zu Lio (`drawNPC`); Lio dreht sich zum Sprecher.
 - Übungshof (#41, `game/tutorial.js`): Aldren bietet nach der Klinge eine kurze Übung an
-  (nur neue Spielstände, ablehnbar). Eigene karge Welt `tut` (Kreide auf Schiefer), Stationen in
-  `STEPS` (Laufen, Kombo, Rundumschlag, Rolle, Heben/Werfen, Bombe auf B, Menü), Strohpuppen
+  (nur neue Spielstände, ablehnbar). Eigene Welt `tut`: Sandhof der Wärter (`w.yard` →
+  `yardSand`/`palisade`/`yardStone` in `render/tileart.js`), Requisiten `PROPS` (u. a. `hay`, `target`,
+  `banner`, `torch`, `well` in `INTERIOR`), Morgenlicht, Staub und Fackelschein in `drawTutWorld`.
+  Geführt über Phasen `game.tut.ph`: `hello` → je Station `walk` (Aldren geht hin) → `task`
+  (Ansage, Zähler `need`, Versuch = steigende Flanke von `hit`) → `praise` (Lob, 1,8 s Pause) →
+  `end` → `free` (freies Üben; Stein und Bomben kommen nach). Stationen in `STEPS`; Strohpuppen
   (`dummy` in `ED`). Kraftreif und Bomben nur geliehen; `store()` speichert nicht, solange `game.tut`
-  läuft. Aldren im Hof: abbrechen. Flaggen `tut_done`, `tut_skip`.
+  läuft. Aldren ansprechen: abbrechen bzw. im freien Üben gehen. Flaggen `tut_done`, `tut_skip`.
 - `ui/intro.js`: Intro beim Öffnen (Funke, acht Flammen, Name; Antippen überspringt; entfällt bei
   „Bewegung reduzieren“ und in Tests). `playIntro(done, force)`.
 - App-Logo: `node tools/logo.mjs` schreibt `icon-512.png` und `icon-180.png` (gleiches Motiv).
