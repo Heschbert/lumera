@@ -5,12 +5,12 @@
  * kommt mit, Morrhan sabotiert den Start. Im Reaktor: erst Umbra, dann
  * Morrhan, dann eines der drei Enden und der Epilog in Lumera.
  */
-import { sfx } from '../audio/audio.js';
+import { playSong, sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { PAGES, allPages, bearers, choose, consequence, endings, price } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
-import { ask, say } from '../ui/dialog.js';
+import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
 import { SPACE_GATE } from '../world/space.js';
 import { MT } from '../world/tiles.js';
@@ -20,6 +20,7 @@ import { joinCompanion } from './companions.js';
 import { enterWorld, transition, travel } from './flow.js';
 import { presentBoss } from './rooms.js';
 import { diaryPage } from './diary.js';
+import { lostCount } from './memory.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -84,11 +85,54 @@ export function spaceArrive() {
         f.sp_arr = f.space_met = 1;
         store();
         say([
-          '|Im Atrium spielt ein Mädchen mit einem Mondstein. Daneben steht ein Mann mit Laborkittel und müden, freundlichen Augen.',
+          '|Die Wachen lassen dich stehen. Irgendwo hinter der Kuppel, im Atrium, singt jemand.',
         ]);
       },
     );
   });
+}
+
+/** Lio nähert sich dem Atrium: Das singende Mädchen hat Miras Gesicht (Story S3). */
+export function novaTick() {
+  const S = game.S,
+    w = game.world;
+  if (!w || w.id !== 'space' || dlg || game.state !== 'play' || game.fadeDir) return;
+  if (!S.flags.sp_arr || S.flags.sp_nova || S.flags.sp_elias) return;
+  const n = w.npcs.find((m) => m.id === 'nova');
+  if (n && Math.hypot(n.x * TS - game.P.x, n.y * TS - game.P.y) < 4.2 * TS) novaMeet(n);
+}
+
+function novaMeet(n, next) {
+  const S = game.S;
+  S.flags.sp_nova = 1;
+  store();
+  playSong(null);
+  if (n) game.camFocus = { x: n.x * TS, y: n.y * TS };
+  say(
+    [
+      '|Ein Mädchen kniet auf dem Boden und legt Mondsteine in eine Reihe. Sieben Stück.',
+      '|Sie summt. ♪ ♪ ♪ ♪',
+      '|Sie dreht sich um. Es ist Mira.',
+    ],
+    () => {
+      if (n) n.face = Math.atan2(game.P.y - n.y * TS, game.P.x - n.x * TS);
+      game.shake = 0.15;
+      say(['Nova|Hallo. Ich bin Nova. … Warum weinst du?'], () => {
+        // Stille: Der Spieler geht weiter, wenn er so weit ist
+        setTimeout(() => game.world.id === 'space' && playSong('space'), 14000);
+        choose('sp_nova', 0, {
+          t: 'Auf dem Mond legte ein Mädchen Steine in eine Reihe und summte Miras Lied.',
+          k: 'Nova hat Miras Gesicht. Mira ist Nova.',
+        });
+        consequence(
+          'sp_nova',
+          'Morrhan sucht seit Ewigkeiten nach ihr. In der Nacht am Leuchtturm stand sie vor ihm.',
+        );
+        store();
+        next && next();
+      });
+    },
+  );
 }
 
 /** Elias Morr: Morrhans Gesicht, nur jünger und ohne Schatten. */
@@ -106,12 +150,17 @@ function talkElias() {
           'Seltsam. Ich habe das Gefühl, ich kenne dich. Hast du je im Labor gearbeitet?',
         ]),
     ]);
+  if (!f.sp_nova)
+    return novaMeet(
+      game.world.npcs.find((m) => m.id === 'nova'),
+      talkElias,
+    );
   f.sp_elias = 1;
   store();
   say([
     'Elias|Hallo! Du bist der Junge aus der Kuppel? Ich bin Elias. Elias Morr. Chefwissenschaftler.',
-    '|Du kennst dieses Gesicht. Auf den Klippen von Lumera hat es dich angesehen. Älter. Grau. Mit violetten Augen. Morrhan.',
-    'Elias|Alles in Ordnung? Du bist ganz blass. Nova, gib dem Jungen mal einen Schluck Wasser.',
+    '|Du kennst dieses Gesicht. Auf der Klippe von Lumera hat es dich angesehen. Älter. Grau. Morrhan ist ihr Vater.',
+    'Elias|Alles in Ordnung? Du bist ganz blass. Nova, mein Stern, gib dem Jungen mal einen Schluck Wasser.',
     'Nova|Papa, der sieht aus wie der Junge aus meinen Träumen. Der mit dem Licht.',
   ]);
 }
@@ -237,15 +286,33 @@ export function morrhanFight(done) {
   const pages = allPages(S);
   const opts = [
     { t: 'Kämpfen', tone: 'hart' },
-    { t: 'Ihm sagen, dass Nova noch lebt', tone: 'ehrlich' },
+    { t: '„Hör auf! Du wirfst sie selbst hinein!“', tone: 'ehrlich' },
   ];
   if (pages)
     opts.push({ t: '„Tag 1. Nova hat heute zum ersten Mal den Reaktor gesehen …“', tone: 'mit' });
   say(
     [
-      '|Umbra zerfällt zu Sternenstaub. Hinter ihm, am Hauptschalter: Morrhan.',
-      'Morrhan|Du hast meinen Schatten besiegt. Gut. Dann tue ich es selbst. Der Reaktor muss kippen. Nova muss sterben. Sonst gibt es mich nicht.',
-      'Morrhan|Und ohne mich gibt es niemanden, der nach ihr sucht.',
+      '|Umbra zerfällt zu Sternenstaub. Hinter ihm, am Hauptschalter: Morrhan. Er lächelt dich an wie einen alten Freund.',
+      'Morrhan|Vom ersten Feuer bis zum letzten Stern. Ich konnte die Flammen nie tragen. Das kann nur das Amulett.',
+      '|Er hebt die Hand. Das Amulett reißt sich von deinem Hals los und fliegt zu ihm.',
+      'Morrhan|Danke, Junge. Du hast mir alles gebracht.',
+    ],
+    () => trapSprung(done, opts),
+  );
+}
+
+/** Die Flammenfalle schnappt zu (Story S3): Mit allen Flammen reißt Morrhan den Augenblick des Unfalls auf. */
+function trapSprung(done, opts) {
+  const S = game.S;
+  game.flash = 1;
+  game.shake = 0.8;
+  sfx.boss();
+  S.flags.amu_taken = 1;
+  say(
+    [
+      '|Alle Flammen, die du gerettet hast, lodern in seiner Faust. Im Herzen des Reaktors reißt die Luft auf wie Stoff.',
+      'Morrhan|Da ist er. Der Augenblick, in dem ich sie verloren habe. Jetzt greife ich hinein und hole sie heraus.',
+      '|Und du begreifst es. Dieser Griff hat sie damals durch die Zeit geworfen. Er rettet sie nicht. Er ist der Unfall.',
     ],
     () =>
       ask('', 'Morrhans Hand liegt auf dem Hebel.', opts, (k) => {
@@ -253,7 +320,7 @@ export function morrhanFight(done) {
           t: 'Im Sternenreaktor stand Lio vor Morrhan, dem alten Elias Morr.',
           k: [
             'Du hast gekämpft.',
-            'Du hast ihm gesagt, dass Nova lebt.',
+            'Du hast ihm gesagt, dass er selbst der Unfall ist.',
             'Du hast ihm sein eigenes Tagebuch vorgelesen.',
           ][k],
           tone: ['hart', 'ehrlich', 'mit'][k],
@@ -265,7 +332,7 @@ export function morrhanFight(done) {
             ? ['Morrhan|So endet es also. Wie jedes Mal.']
             : k === 1
               ? [
-                  'Morrhan|Ich weiß, dass sie lebt. Heute. Morgen nicht mehr. Ich habe es tausendmal gesehen.',
+                  'Morrhan|Ich habe jede Zeit nach ihr durchsucht. Jede. Glaubst du, ich höre jetzt auf ein Kind?',
                   'Morrhan|Geh mir aus dem Weg, Junge.',
                 ]
               : [
@@ -341,19 +408,25 @@ function endingChoice(done) {
   const e = endings(S);
   const opts = [],
     keys = [];
-  if (e.best) (opts.push({ t: 'Ihm Nova zeigen', tone: 'mit' }), keys.push('best'));
+  if (e.best)
+    (opts.push({ t: '„Sie war am Strand. Sie hat Muscheln gesammelt.“', tone: 'mit' }),
+      keys.push('best'));
   opts.push({ t: 'Umbra für immer versiegeln', tone: 'ehrlich' });
   keys.push('normal');
   if (e.dark) (opts.push({ t: 'Seinen Platz einnehmen', tone: 'hart' }), keys.push('dark'));
   say(
     [
       '|Morrhan liegt am Boden. Das Medaillon ist gesprungen. Über euch dröhnt der Countdown: noch zwei Minuten.',
-      '|Im Herzen des Reaktors klafft ein Riss. Dahinter: die Leere. Sie wartet.',
+      '|Im Herzen des Reaktors klafft der Riss. Dahinter: die Leere. Sie wartet. Und du hast keine Waffe mehr, nur noch die Wahrheit.',
       ...(e.best
         ? [
-            '|Und dann hörst du Pytheras Stimme, wie damals im Tempelberg: „Der Junge mit dem Licht zeigt dem Vater das Kind. Und der Vater wählt das Licht.“',
+            '|Und dann hörst du Pytheras Stimme, wie damals im Tempelberg: „… oder nehmen, was nie geschehen durfte.“',
           ]
-        : []),
+        : [
+            allPages(S)
+              ? '|Du willst ihm sagen, wer Mira ist. Aber er hört nur die Leere. Zu viele Kerne hast du zerschlagen.'
+              : '|Du willst ihm sagen, wer Mira ist. Aber beweisen kannst du es nicht. In seinem Tagebuch fehlen dir Seiten.',
+          ]),
     ],
     () =>
       ask('', 'Wie endet es?', opts, (k) => {
@@ -363,7 +436,7 @@ function endingChoice(done) {
         choose('sp_end', k, {
           t: 'Im Sternenreaktor entschied Lio, wie die Geschichte der Leere endet.',
           k: {
-            best: 'Du hast Morrhan seine Tochter gezeigt.',
+            best: 'Du hast Morrhan gesagt, wo seine Tochter war.',
             normal: 'Du hast Umbra versiegelt.',
             dark: 'Du hast Morrhans Platz eingenommen.',
           }[end],
@@ -381,28 +454,37 @@ function endBest(done) {
   const f = game.S.flags;
   consequence(
     'sp_end',
-    'Der Unfall ist nie geschehen. Die Leere wurde nie geboren. Der Zeitstrudel hat sich geschlossen.',
+    'Der Unfall ist nie geschehen. Nova wird auf dem Mond groß, bei ihrem Vater. Von Mira bleibt, was die Muscheln halten.',
   );
   f.void_gone = 1;
   store();
   say(
     [
-      '|Schritte. Robbi rollt herein, und auf seinem Rücken sitzt ein Mädchen im Nachthemd. Nova.',
-      'Nova|Papa? … Nein. Du bist nicht Papa. Du siehst nur so aus. Nur ganz traurig.',
-      '|Morrhan berührt ihre Wange. „Ich hatte vergessen, wie deine Stimme klingt, wenn sie nicht ruft.“',
-      '|Am Pult greift der junge Elias nach dem Starthebel. Er sieht sich selbst in die Augen. Alt. Zerbrochen.',
+      '|Morrhan sagt lange nichts.',
+      'Morrhan|… Das Mädchen am Leuchtturm.',
+      'Morrhan|Sie hat mich gefragt, wie sie heißt. Und ich habe ihr das Licht genommen. Zuerst ihr.',
+      '|Schritte. Mira steht im Reaktor, grau von Kopf bis Fuß. Sie ist dir gefolgt, durch alle Zeiten. Sie summt. ♪ ♪ – –',
     ],
-    () => {
-      game.flash = 0.6;
+    () =>
       say(
         [
-          'Morrhan|Elias. Lass los. Du hast die Werte geglättet. Ich war du. Nimm deine Tochter und geh nach Hause.',
-          '|Dann tritt Morrhan in den Riss. Das letzte, was du von ihm siehst, ist ein Lächeln.',
-          '|Der Riss schließt sich. Der Countdown verstummt. Die Leere hat es nie gegeben.',
+          '|Morrhan hebt den Kopf. Er summt die letzten beiden Töne. – – ♪ ♪',
+          'Mira|… Papa?',
+          'Morrhan|Ich habe alle Lichter der Welt gelöscht, um dich zu finden. Dabei hast du die ganze Zeit geleuchtet, mein Stern.',
         ],
-        done,
-      );
-    },
+        () => {
+          game.flash = 0.6;
+          say(
+            [
+              '|Am Pult greift der junge Elias nach dem Starthebel. Morrhan legt seine Hand auf die eigene, jüngere.',
+              'Morrhan|Lass los. Geh nach Hause. Sie hat dir ein Bild gemalt.',
+              '|Dann tritt er in den Riss. Das Letzte, was du von ihm siehst, ist ein Lächeln. Der Riss schließt sich. Der Unfall geschieht nie.',
+              '|Mira hält deine Hand. Sie wird leicht, wie Sand. „Wenn ich nie weg war … war ich dann nie bei dir?“',
+            ],
+            done,
+          );
+        },
+      ),
   );
 }
 
@@ -416,36 +498,37 @@ function endNormal(done) {
   f.morrhan_dead = 1;
   consequence(
     'sp_end',
-    'Umbra ist versiegelt. Mira ist in den Reaktor getreten und nicht zurückgekehrt. Morrhan ist tot, Nova lebt ohne Vater.',
+    'Umbra ist versiegelt. Mira ist in den Riss getreten. Morrhan hat sie erkannt, einen Herzschlag zu spät.',
   );
   store();
+  const lost = lostCount(S);
   say(
     [
       '|Der Riss wächst. Ein Siegel braucht ein lebendes Herz, flüstert die Leere. Eines, das freiwillig hineingeht.',
+      '|Da steht Mira neben dir, grau, Staub in den Haaren. Sie ist dir gefolgt, durch alle Zeiten.',
       ...(dog
         ? [
-            '|Doggo stellt sich vor dich. Er knurrt die Leere an, wie er jeden Feind angeknurrt hat, seit der Falle in der Steinzeit.',
+            '|Doggo stellt sich vor dich und knurrt den Riss an. Sie legt ihm die Hand auf den Kopf. „Du bleibst bei ihm. Hörst du?“',
           ]
         : []),
-      '|Ein graues Mädchen steht plötzlich neben dir. Staub rieselt von ihren Haaren. Mira. Sie ist dir gefolgt, durch alle Zeiten.',
-      ...(dog
-        ? [
-            '|Sie kniet sich zu Doggo und legt ihm die Hand auf den Kopf. Er hört auf zu knurren.',
-            'Mira|Du bleibst bei ihm. Hörst du? Einer muss auf ihn aufpassen.',
-          ]
-        : []),
-      'Mira|Ich weiß nicht mehr, wie ich heiße. Aber ich weiß, dass du mein Bruder bist. Das reicht.',
-      ...(f.mira_chain
-        ? [
-            '|Sie fasst an die Muschelkette an ihrem Hals.',
-            'Mira|Ich hab meine Kette. Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.',
-          ]
-        : []),
-      '|Bevor du sie festhalten kannst, geht sie in den Riss. Licht flammt auf, so hell, dass du die Augen schließen musst.',
-      '|Als du sie wieder öffnest, ist der Riss geschlossen. Morrhan liegt still am Boden. Das gesprungene Medaillon in seiner Hand.',
-      '|Draußen auf dem Gang weint ein Kind. Nova. Sie weiß nicht, warum.',
+      'Mira|Ich bin hier reingefallen. Damals. Ich weiß, wie man die Tür zumacht.',
     ],
-    done,
+    () =>
+      say(
+        [
+          lost >= 5
+            ? 'Mira|Ich kenne dich nicht. Aber du weinst um mich. Das reicht.'
+            : lost
+              ? 'Mira|Ich weiß nicht mehr alles. Aber dass du mein Bruder bist, das hab ich mir gemerkt. Ganz fest.'
+              : 'Mira|Ich hab nichts vergessen, Lio. Kein bisschen. Darum kann ich gehen.',
+          f.mira_chain
+            ? 'Mira|Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.'
+            : '|Sie summt. ♪ ♪ ♪ ♪ Dann geht sie hinein, bevor du sie festhalten kannst.',
+          '|Im letzten Licht sieht Morrhan ihr Gesicht. Er streckt die Hand aus. „… Nova?“',
+          '|Der Riss schließt sich. Morrhan kniet vor einer leeren Wand, das Medaillon ist dunkel. Dann ist auch er still.',
+        ],
+        done,
+      ),
   );
 }
 
@@ -459,7 +542,7 @@ function endDark(done) {
     [
       '|Du greifst nach Morrhans gesprungenem Medaillon. Die Splitter der zerschlagenen Kerne in dir singen.',
       'Morrhan|… Ja. So war es bei mir auch. Es tut nicht weh. Nicht mehr.',
-      '|Morrhan zerfällt zu Staub. Der Staub fließt in dich hinein.',
+      '|Du wirst sie finden. Du musst nur lange genug suchen. Morrhan zerfällt zu Staub, und der Staub fließt in dich hinein.',
       '|Der Riss schließt sich nicht. Er wartet. Auf dich.',
       '|Deine Augen werden schwarz. Ganz und gar.',
     ],
@@ -492,8 +575,8 @@ function epilogue() {
     lines.push(
       '|Lumera ist bunt. Kein grauer Fleck mehr, nirgends. Der Leuchtturm brennt, als hätte er nie aufgehört.',
       f.mira_chain
-        ? '|Mira sitzt am Strand, die Muschelkette um den Hals. Sie dreht sich um und ruft deinen Namen. Und dann ihren eigenen, nur um ihn zu hören.'
-        : '|Mira sitzt am Strand. Die Farbe ist zurück in ihrem Gesicht. Sie lächelt dich an, freundlich, wie man eine Fremde anlächelt. Ihren Namen weiß sie nicht mehr. Deinen auch nicht.',
+        ? '|Am Strand sitzt ein Mädchen mit sieben Muscheln um den Hals. „Ich bin Mira“, sagt sie. „Ich glaube, ich hab auf dich gewartet.“'
+        : '|Der Strand ist leer. Du fragst nach Mira. Niemand kennt den Namen. Nur du weißt noch vier Töne. ♪ ♪ ♪ ♪',
       '|Meister Aldren fehlt. Brick fehlt. Das bleibt.',
       game.S.comp.have.doggo
         ? '|Deine Gefährten sind in ihre Zeiten zurückgekehrt. Nur Doggo nicht. Er liegt auf deinen Füßen und schnarcht. Manchmal glaubst du, Kessel pfeifen zu hören.'
@@ -502,8 +585,9 @@ function epilogue() {
   else if (f.end_dark)
     lines.push(
       '|Lumera ist grau. Niemand erkennt dich mehr. Die Kinder laufen weg, wenn du kommst.',
-      '|In einer Nacht, viele Jahre früher, steht ein Fremder mit Kapuze am Weg zum Leuchtturm von Lumera und sieht zum Feuer hinauf.',
-      '|Er weiß, was jetzt geschehen wird. Er war dabei.',
+      '|In einer Nacht, viele Jahre früher, steht ein Fremder mit Kapuze auf der Klippe von Lumera und sieht aufs Meer.',
+      '|Er sucht jemanden. Er weiß nicht mehr, wen. Am Strand sammelt ein Mädchen Muscheln.',
+      '|Er hebt die Hand.',
     );
   else
     lines.push(

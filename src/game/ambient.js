@@ -66,7 +66,7 @@ export const AMBIENT = {
 };
 
 /** Figuren mit eigener Rolle in der Geschichte: sprechen nicht nebenbei. */
-const QUIET = /^(x_|aldren|mira|mirag|morrhan|ysolde|brick|cat|bushspirit)/;
+const QUIET = /^(x_|aldren|mira|mirag|mirah|hood|nova|morrhan|ysolde|brick|cat|bushspirit)/;
 /** Abstand in Kacheln und Pause zwischen zwei Sprüchen. */
 const RANGE = 8,
   GAP = [9, 15];
@@ -82,7 +82,8 @@ export function ambientTick(dt) {
   wait -= dt;
   if (wait > 0) return;
   wait = GAP[0] + Math.random() * (GAP[1] - GAP[0]);
-  const lines = AMBIENT[w.id === 'over' && S.flags.c0_night ? 'overGrey' : w.id];
+  const lines =
+    AMBIENT[w.id === 'over' && S.flags.c0_night && !S.flags.void_gone ? 'overGrey' : w.id];
   if (!lines) return;
   const P = game.P;
   const near = (w.npcs || []).filter(

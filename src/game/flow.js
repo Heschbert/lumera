@@ -17,6 +17,7 @@ import { game } from '../core/state.js';
 import { inVillage, mkEnemy } from '../entities/enemies.js';
 import { checkGate, collectBossLoot, updRoom } from './rooms.js';
 import { repairKeys } from './repair.js';
+import { miraNews } from './memory.js';
 import { resetTools } from './tools.js';
 import { spawnCompanion } from './companions.js';
 import { syncNpcs, visibleNpcs } from './story.js';
@@ -192,6 +193,19 @@ function gotEpochFire(id, n) {
       'Kommandantin Sola wartet im Atrium der Mondstation.',
     ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
+  if (id === 'tv' && game.quiet) {
+    // Nach Bricks Tod (#108): kein Jubel, keine Beuteliste, keine Musik – nur der Weg hinaus
+    game.quiet = 0;
+    return say(['|Im Turm brennt die Neonflamme. Niemand macht einen Witz darüber.'], () =>
+      transition(() => {
+        const en = game.over.ent.find((e) => e.d === id);
+        enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
+        playSong(null);
+        setTimeout(() => game.world.id === 'city' && playSong('city'), 25000);
+        store();
+      }),
+    );
+  }
   game.P.hold = { it: 'flame', t: 2 };
   say(
     [
@@ -272,7 +286,14 @@ export function useVortex() {
     return;
   }
   if (dest.length === 1 && here !== 'over') return travel(dest[0]);
-  const names = dest.map((id) => EPOCHS[id].name + ' (' + EPOCHS[id].place + ')');
+  // Hinweis, wenn Mira etwas Neues zu sagen hat (#107)
+  const names = dest.map(
+    (id) =>
+      EPOCHS[id].name +
+      ' (' +
+      (id === 'over' && miraNews(S) ? 'Mira fragt nach dir' : EPOCHS[id].place) +
+      ')',
+  );
   ask('Zeitstrudel', 'Der Strudel zieht dich hinein. Wohin?', [...names, 'Lieber nicht'], (k) => {
     if (k < dest.length) travel(dest[k]);
   });

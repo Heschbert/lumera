@@ -7,6 +7,7 @@ import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { choose, chosen, consequence, price } from './choices.js';
 import { diaryPage } from './diary.js';
+import { payPrice, showMemory } from './memory.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -242,13 +243,26 @@ function talkBruk() {
           'Bruk|Kroh lebt. Kroh sitzt am Feuer und weint. Bruk wusste nicht, dass Jäger weinen können.',
           'Bruk|Kroh sagt, er hütet jetzt Feuer. Tag und Nacht. Bruk glaubt ihm.',
         ];
-    return say([
-      'Bruk|UUUGH! Das Urfeuer brennt wieder!',
-      ...kroh,
-      'Bruk|Hier: 50 Funken und ein Lichtsplitter. Lag in der Bärenhöhle. Frag nicht.',
-      'Bruk|Der Strudel im Süden flackert. Vielleicht ruft dich nächste Zeit. Geh, wenn du bereit bist, Li-o.',
-      '|Das erste Feuer ist gerettet. Der Zeitstrudel führt dich jetzt weiter – in die Antike.',
-    ]);
+    return say(
+      [
+        'Bruk|UUUGH! Das Urfeuer brennt wieder!',
+        ...kroh,
+        'Bruk|Hier: 50 Funken und ein Lichtsplitter. Lag in der Bärenhöhle. Frag nicht.',
+        'Bruk|Der Strudel im Süden flackert. Vielleicht ruft dich nächste Zeit. Geh, wenn du bereit bist, Li-o.',
+      ],
+      () => {
+        // Hinweis auf Mira: das Kind mit dem Stern (Story S4)
+        showMemory('star');
+        say(
+          [
+            '|Li malt an der Felswand. Den Mann in Schwarz, so wie Kroh ihn beschrieben hat. Und daneben ein Kind mit einem Stern.',
+            'Li|Kroh sagt: Mann in Schwarz sucht Kind. Mann in Schwarz weint, wenn er denkt, keiner sieht.',
+            '|Das erste Feuer ist gerettet. Der Zeitstrudel führt dich weiter in die Antike. Oder nach Hause, zu Mira.',
+          ],
+          () => (game.memFx = null),
+        );
+      },
+    );
   }
   say([
     'Bruk|' +
@@ -344,7 +358,7 @@ export function krohScene(done) {
                   '|Der Kern löst sich und zerfällt. Kroh hustet. Er lebt.',
                   '|Du fühlst dich schwächer. Ein Viertel deiner Kraft ist fort – bis das Urfeuer wieder brennt.',
                 ],
-            () => diaryPage(1, done),
+            () => (k === 0 ? diaryPage(1, done) : payPrice('kroh', () => diaryPage(1, done))),
           );
         },
       ),

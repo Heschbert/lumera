@@ -26,6 +26,7 @@ import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, VOR, WA } from '../
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
+import { drawMemory } from './memory.js';
 import { fogFx } from './ships.js';
 import { metroFx, metroGround } from './metro.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
@@ -989,6 +990,7 @@ export function render() {
   }
   drawDeath(camX, camY);
   drawFxScreen();
+  drawMemory();
   // vignette
   if (!view.vigC) {
     view.vigC = document.createElement('canvas');

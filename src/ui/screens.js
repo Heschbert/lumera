@@ -444,7 +444,7 @@ function helpScreen(back = title) {
 
 function startIntro() {
   const pages = [
-    'Lumera, ein Dorf an einer Bucht. Über den Klippen brennt der alte Leuchtturm, seit jeher. Meister Aldren hütet ihn – und dich, Lio, und deine Schwester Mira, seit ihr klein wart.',
+    'Lumera, ein Dorf an einer Bucht. Über den Klippen brennt der alte Leuchtturm, seit jeher. Meister Aldren hütet ihn. Und dich, Lio. Und Mira, die eines Morgens am Strand lag und seitdem deine Schwester ist.',
     'Heute bekommst du deine erste Klinge. Die Fischer sagen, das Meer habe graue Flecken. Aldren sagt, das seien nur Algen. Diesmal hat er dabei nicht gelächelt.',
   ];
   let i = 0;

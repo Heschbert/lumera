@@ -18,6 +18,9 @@ import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion, leaveCompanion } from './companions.js';
 import { diaryPage } from './diary.js';
+import { payPrice, priceHint } from './memory.js';
+import { mkEnemy } from '../entities/enemies.js';
+import { burst } from '../entities/combat.js';
 
 const LINES = {
   brannelli: [
@@ -191,7 +194,7 @@ export function talkVarga() {
     () =>
       ask(
         '',
-        'Varga zieht den Säbel. Der Kern pocht im Takt ihres Herzens.',
+        'Varga zieht den Säbel. Der Kern pocht im Takt ihres Herzens.' + priceHint('varga'),
         [
           { t: truth, tone: 'ehrlich' },
           { t: 'Schweigen und kämpfen', tone: 'hart' },
@@ -229,7 +232,7 @@ export function talkVarga() {
                   '|„Dein Sohn lebt. Er heißt jetzt Jonte. Er ist Erster Maat auf der ‚Morgenstern‘. Er trägt deinen Kompass.“',
                   'Varga|… Lüg nicht. Lüg mich nicht an.',
                   '|Ihr Säbel zittert. Dann fällt er auf die Planken.',
-                  'Varga|Der Kompass. Ich habe ihn ihm zum zwölften Geburtstag geschenkt. Niemand weiß davon. Niemand.',
+                  'Varga|Der Kompass. Den habe ich ihm geschenkt. Oh, ich Närrin. Eine Mutter erkennt ihr Kind. Immer.',
                   '|Sie greift sich an die Brust und reißt den Kern heraus. Er zischt, windet sich – und gleitet ins Wasser der Grotte.',
                   'Varga|Er ist nicht fort. Er ist hinab in die Tiefe. Dort unter meinem Schiff wartet er. Ich kann ihn nicht aufhalten. Du schon.',
                 ]
@@ -239,18 +242,45 @@ export function talkVarga() {
                   'Varga|Jonas … ich hab dich gesucht …',
                   '|Der Kern löst sich aus ihrer Brust und gleitet ins Wasser der Grotte. Tief unten, unter dem Flaggschiff, wartet er.',
                 ],
+            () => k === 0 && payPrice('varga', () => {}),
           );
         },
       ),
   );
 }
 
+/** Nach dem Kraken steht Morrhan im Wasser und sagt fast nichts (Story S2). */
+function morrhanAtSea(next) {
+  const P = game.P;
+  const e = mkEnemy('morrhan', P.x + 30, P.y - 14);
+  e.ghost = 1;
+  game.ents = [e];
+  burst(e.x, e.y, '#6a6478', 26, 60, 1.2, 2.5);
+  say(
+    [
+      '|Auf dem Wasser steht Morrhan. Es trägt ihn, als hätte es Angst vor ihm.',
+      game.S.flags.varga_alive
+        ? 'Morrhan|„Eine Mutter erkennt ihr Kind. Immer.“ Hat sie das gesagt?'
+        : 'Morrhan|Zehn Jahre hat sie gesucht. Er stand am Steg, und sie ist vorbeigesegelt.',
+      '|Er sagt lange nichts. Seine Hand liegt auf einem Medaillon.',
+      'Morrhan|Nimm deine Flamme mit, Junge. Trag sie gut. Du machst das besser, als ich dachte.',
+    ],
+    () => {
+      burst(e.x, e.y, '#6a6478', 30, 70, 1.2, 2.5);
+      game.ents = [];
+      next();
+    },
+  );
+}
+
 /** Nach dem Schattenkraken: eine Seite aus Elias' Tagebuch. */
 export function krakenScene(done) {
-  diaryPage(
-    3,
-    done,
-    '|In der Kapitänskajüte des Flaggschiffs, zwischen nassen Seekarten, liegt ein trockenes Blatt. Kein Wasser hat es berührt.',
+  morrhanAtSea(() =>
+    diaryPage(
+      3,
+      done,
+      '|In der Kapitänskajüte des Flaggschiffs, zwischen nassen Seekarten, liegt ein trockenes Blatt. Kein Wasser hat es berührt.',
+    ),
   );
 }
 

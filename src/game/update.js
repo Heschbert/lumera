@@ -69,11 +69,11 @@ import { tutTick } from './tutorial.js';
 import { armsTick } from './arms.js';
 import { arenaTick } from './anti.js';
 import { shadeTick } from './elec.js';
-import { morrhanTick } from './space.js';
+import { morrhanTick, novaTick } from './space.js';
 import { meetTick, meetWatch } from './stranger.js';
 import { nightTick } from './prologue.js';
 import { vistaTick } from './vistas.js';
-import { flightTick } from './city.js';
+import { flightTick, morrhanOffer } from './city.js';
 import { ambientTick } from './ambient.js';
 import { barkTick } from '../render/barks.js';
 import { talkVarga } from './sea.js';
@@ -530,6 +530,12 @@ export function update(dt) {
         if (!dlg) talkVarga();
         return;
       }
+      if (en.d === 'tv' && !game.S.flags.ci_offer && !game.S.done.tv) {
+        // Morrhans Angebot (Story S2), einmal vor dem Turm
+        game.P.y += TS * 0.7;
+        if (!dlg) morrhanOffer();
+        return;
+      }
       game.lastDun = en;
       game.S.pos = { x: en.x + 0.5, y: en.y + 1.6 };
       store();
@@ -589,6 +595,7 @@ export function update(dt) {
   morrhanTick();
   meetWatch();
   vistaTick();
+  novaTick();
   meetTick(dt);
   nightTick(dt);
   flightTick(dt);

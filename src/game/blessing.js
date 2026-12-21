@@ -19,12 +19,17 @@ export function blessTick(dt) {
   const ok = !scene && game.state === 'play' && !dlg && !game.boss && !game.fadeDir && game.S;
   quiet = ok ? quiet + dt : 0;
   if (quiet < 1.2) return;
-  const b = openBlessings()[0];
+  // Der Neonsegen wartet, bis Lio in der BEIZ an Bricks Platz steht (#108), spätestens auf dem Mond
+  const S = game.S,
+    beiz = game.world.inside === 'beiz';
+  const b = openBlessings().find((x) => x.at !== 'tv' || beiz || S.ep === 'space');
   if (!b) return;
   quiet = 0;
   ask(
     'Die ' + b.flame,
-    'Die Flamme brennt in dir weiter. Wähle ihren Segen – er bleibt dir.',
+    b.at === 'tv' && beiz
+      ? 'An der Tür hängt noch sein Haken. Du hängst nichts daran. In dir wird es warm. Welchen Segen gibt er dir mit?'
+      : 'Die Flamme brennt in dir weiter. Wähle ihren Segen – er bleibt dir.',
     b.opts.map((o) => `${o.n}: ${o.d}`),
     (k) => {
       chooseBlessing(b.at, k);

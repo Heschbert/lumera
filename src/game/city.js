@@ -6,7 +6,7 @@
  * Brick opfert sich. Dazu Kemals Imbiss, Mias Selfie und das Terminal.
  */
 import { shop } from './shop.js';
-import { sfx } from '../audio/audio.js';
+import { playSong, sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { choose, consequence } from './choices.js';
 import { game } from '../core/state.js';
@@ -19,6 +19,8 @@ import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { diaryPage } from './diary.js';
+import { payPrice, priceHint } from './memory.js';
+import { MORRHAN, stage } from './stage.js';
 import { doorFx } from './rooms.js';
 import { RH, RW, TS } from '../core/config.js';
 import { burst, floatTxt, hurtPlayer } from '../entities/combat.js';
@@ -240,6 +242,105 @@ function codeDone() {
   ]);
 }
 
+/**
+ * Morrhans Angebot vor dem Fernsehturm (Story S2): das Amulett gegen Mira. Wer annimmt, dem schlägt Brick es
+ * aus der Hand – und wird getroffen (`ci_deal`). Fest bleibt sein Tod in jedem Fall.
+ */
+export function morrhanOffer() {
+  const S = game.S,
+    f = S.flags;
+  const girl = {
+    id: 'miraV',
+    name: 'Mira',
+    col: '#c8566a',
+    hair: '#8a4a22',
+    kid: 1,
+    x: 32.6,
+    y: 12.7,
+  };
+  stage(
+    {
+      x: 30.5,
+      y: 13.6,
+      night: 0.55,
+      stay: 1,
+      cast: [{ ...MORRHAN, x: 30.5, y: 12.3 }, girl],
+    },
+    (end) => {
+      const mira = game.world.npcs.find((n) => n.id === 'miraV');
+      say(
+        [
+          '|Vor dem Turm wartet Morrhan. Und neben ihm …',
+          'Mira|Lio! Da bist du ja. Ich hab die Leiter ganz allein gehalten!',
+          'Morrhan|Gib mir das Amulett. Dann bleibt sie so. Alles kommt zurück. Heute noch.',
+          '|Er sagt es zu dir. Aber er sieht nur sie an, und seine Hand zittert.',
+        ],
+        () =>
+          ask(
+            'Morrhan',
+            'Du musst nur loslassen, Junge.',
+            [
+              { t: '„Nein.“', tone: 'hart' },
+              { t: '„Was kostet es?“', tone: 'still' },
+              { t: 'Ihm das Amulett geben', tone: 'mit' },
+            ],
+            (k) => {
+              f.ci_offer = 1;
+              if (k === 2) f.ci_deal = 1;
+              choose('ci_offer', k, {
+                t: 'Vor dem Fernsehturm bot Morrhan dir Mira an, gesund und bunt. Der Preis war das Amulett.',
+                k: [
+                  'Du hast abgelehnt.',
+                  'Du hast nach dem Preis gefragt.',
+                  'Du hast ihm das Amulett hingehalten.',
+                ][k],
+                tone: ['hart', 'still', 'mit'][k],
+                npc: 'morrhan',
+              });
+              consequence(
+                'ci_offer',
+                k === 2
+                  ? 'Brick hat es ihm aus der Hand geschlagen und wurde getroffen. „Nur ein Kratzer“, hat er gesagt.'
+                  : 'Mira ist vor deinen Augen wieder verblasst.',
+              );
+              store();
+              const grey = () => {
+                if (mira) ((mira.col = '#8c8c92'), (mira.hair = '#b4b4b8'));
+                burst(girl.x * TS, girl.y * TS, '#9a9aa4', 30, 40, 1.4, 2.5, -20);
+                sfx.door();
+              };
+              const answer = [
+                ['Morrhan|Nein. Natürlich nicht. Ich hätte ja gesagt. Damals. Sofort.'],
+                [
+                  'Morrhan|Alle anderen. Jedes Licht, das je gebrannt hat. Für eines.',
+                  'Morrhan|Ich hatte eine Tochter. Nova. Sie war neun. Für sie war es mir nicht zu viel.',
+                ],
+                [
+                  '|Du streckst die Hand aus. Das Amulett löst sich von deinem Hals, ganz leicht.',
+                  'Brick|LIO! NEIN!',
+                  '|Brick schlägt es Morrhan aus der Hand. Etwas Schwarzes trifft ihn in die Seite. Er bleibt stehen.',
+                ],
+              ][k];
+              say(answer, () => {
+                grey();
+                say(
+                  [
+                    'Mira|Lio …? Wie heiße ich noch …',
+                    '|Dann ist sie fort. Morrhan starrt auf die Stelle, an der sie stand. Als hätte er etwas gehört. Dann geht auch er.',
+                    k === 2
+                      ? 'Brick|Nur ein Kratzer. Kein Wort zu Kira. Und jetzt hoch mit dir, Kleiner. Bevor ich es mir anders überlege.'
+                      : 'Kira|Wer war das Mädchen? … Lio. Du zitterst.',
+                  ],
+                  () => end(),
+                );
+              });
+            },
+          ),
+      );
+    },
+  );
+}
+
 /** Nach Glitch: Sven Kahl und sein Kern, dann Bricks Opfer. */
 export function svenScene(done) {
   const S = game.S,
@@ -255,7 +356,7 @@ export function svenScene(done) {
       '|In seiner Brust pocht ein schwarzer Kern, im Takt eines Cursors.',
     ],
     () =>
-      ask('', 'Der Kern blinkt. Löschen? J/N', opts, (k) => {
+      ask('', 'Der Kern blinkt. Löschen? J/N' + (kira ? priceHint('sven') : ''), opts, (k) => {
         f.ci_sven = 1;
         choose('ci_sven', k, {
           t: 'Sven Kahl trug einen Schattenkern. Er wollte die Vergangenheit löschen, damit er nie mehr an seine Schuld denken muss.',
@@ -289,7 +390,7 @@ export function svenScene(done) {
                 'Sven|… Sie heißt Jule. Ich rufe sie an. Heute noch.',
                 '|Der Kern in seiner Brust flackert und erlischt wie ein ausgeschalteter Monitor.',
               ],
-          () => brickScene(done),
+          () => (k === 0 ? brickScene(done) : payPrice('sven', () => brickScene(done))),
         );
       }),
   );
@@ -303,7 +404,9 @@ function brickScene(done) {
     [
       '|Der Boden bebt. Durch die Wand des Turms reißt ein Spalt, und dahinter ist … nichts. Einfach nichts.',
       '|Die Leere fließt in den Raum wie kaltes Wasser.',
-      '|Brick steht im Türrahmen. Er nimmt die Sonnenbrille ab. Seine Augen leuchten wie die Orakelflamme.',
+      game.S.flags.ci_deal
+        ? '|Brick steht im Türrahmen und hält sich die Seite. Unter dem Anzug ist alles grau. Es war doch kein Kratzer.'
+        : '|Brick steht im Türrahmen. Er nimmt die Sonnenbrille ab. Seine Augen leuchten wie die Orakelflamme.',
       'Brick|Hier. Mein Splitter, zweitausendfünfhundert Jahre alt. Und die Brille. Nicht zerkratzen.',
     ],
     () =>
@@ -327,7 +430,7 @@ function brickScene(done) {
               k === 0
                 ? 'Brick|Kann ich nicht. Ohne Splitter bin ich nur ein alter Mann. Aber ein alter Mann kann eine Tür zuhalten.'
                 : 'Brick|Du? Du hältst noch ganz andere Türen auf, Kleiner. Diese hier ist meine.',
-              'Brick|Mach einen Club auf, für mich. Gute Musik. Strenger Türsteher.',
+              'Brick|Mach einen Club auf, für mich. Und pass auf die Kleine auf, Lio. Es ging nie um dich. Es ging immer um sie.',
               'Kira|LIO! JETZT! Zur Treppe!',
             ],
             () => brickFlight(() => brickEnd(done)),
@@ -418,17 +521,15 @@ function brickEnd(done) {
         'Du trägst seinen Splitter und seine Sonnenbrille. In der BEIZ hängt jetzt sein Bild.',
       );
       store();
-      say(
-        [
-          '|Du hast Bricks Splitter bekommen (ein Lichtsplitter) und Bricks Sonnenbrille.',
-          '|Die Brille gibt keine Werte. Aber die Leute werden dich darauf ansprechen.',
-        ],
-        () =>
-          diaryPage(
-            6,
-            done,
-            '|Auf der Treppe nach unten liegt ein Blatt. Brick muss es die ganze Zeit bei sich getragen haben.',
-          ),
+      // Stille (#108): keine Belohnungsmeldung, keine Musik. Nur die Treppe und das Blatt.
+      playSong(null);
+      game.quiet = 1;
+      say(['|In deiner Hand liegt eine Sonnenbrille. Sie ist noch warm.'], () =>
+        diaryPage(
+          6,
+          done,
+          '|Auf der Treppe nach unten liegt ein Blatt. Brick muss es die ganze Zeit bei sich getragen haben.',
+        ),
       );
     },
   );

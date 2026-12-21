@@ -5,12 +5,12 @@
  * Tempelberg. Dazu Maras Markt, Sophrons Rätsel und der Diskuswurf.
  */
 import { shop } from './shop.js';
-import { sfx } from '../audio/audio.js';
+import { playSong, sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { choose, consequence } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
-import { ask, say } from '../ui/dialog.js';
+import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
 import { ANTI_GATE } from '../world/anti.js';
 import { MAR } from '../world/tiles.js';
@@ -18,9 +18,12 @@ import { pick } from './house.js';
 import { BLESSINGS, chooseBlessing, heal, reblessCost, stat } from './progress.js';
 import { TS } from '../core/config.js';
 import { mkEnemy } from '../entities/enemies.js';
-import { burst } from '../entities/combat.js';
+import { burst, hitEnemy } from '../entities/combat.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, showBanner, transition } from './flow.js';
+import { payPrice, priceHint } from './memory.js';
+import { MORRHAN, stage } from './stage.js';
+import { bark } from '../render/barks.js';
 import { diaryPage } from './diary.js';
 
 const LINES = {
@@ -222,26 +225,56 @@ function nextWave() {
   });
   game.ents.push(...a.ents);
   showBanner('Runde ' + (a.wave + 1) + ' von ' + WAVES.length);
+  if (a.wave === WAVES.length - 1) a.help = 2.2;
 }
 
 /** Jedes Bild: Ist die Welle besiegt? Bricht ab, wenn Lio fällt oder die Welt wechselt. */
-export function arenaTick() {
+export function arenaTick(dt = 1 / 60) {
   const a = game.arena;
   if (!a) return;
+  if (a.help > 0 && !dlg) hoodHelps(a, dt);
   if (game.state === 'dead' || !game.world || game.world.id !== 'anti') return (game.arena = null);
   if (a.ents.some((e) => e.hp > 0 && !game.ents.includes(e))) return (game.arena = null);
   if (a.ents.every((e) => e.hp <= 0)) nextWave();
 }
 
+/** Letzte Runde: Ein Junge mit Kapuze (der dunkle Lio) fällt einen Gladiator und ist wieder fort (Story S4). */
+function hoodHelps(a, dt) {
+  a.help -= dt;
+  const e = a.ents.find((x) => x.hp > 0);
+  if (a.help > 0 || !e || game.state !== 'play') return;
+  const n = {
+    id: 'hood',
+    name: 'Unbekannter',
+    col: '#241c34',
+    hair: '#120e1c',
+    x: e.x / TS + 1,
+    y: e.y / TS,
+    guest: 1,
+  };
+  game.world.npcs.push(n);
+  burst(n.x * TS, n.y * TS, '#7a3aa0', 20, 70);
+  bark(n, 'Links!', 1.6);
+  hitEnemy(e, 999, n.x * TS, n.y * TS, 'sword');
+  game.S.flags.an_hood = 1;
+  setTimeout(() => {
+    burst(n.x * TS, n.y * TS, '#7a3aa0', 24, 80);
+    game.over.npcs = game.over.npcs.filter((m) => m !== n);
+  }, 1900);
+}
+
 function arenaWon() {
-  const S = game.S;
+  const S = game.S,
+    f = S.flags;
   game.arena = null;
   S.flags.an_arena = 1;
   sfx.flame();
   store();
   say([
     '|Der letzte Gladiator sinkt in den Sand. Talia steht neben dir, ihr Schild ist zerbeult.',
-    'Talia|Nicht schlecht für einen Besen.',
+    f.an_hood
+      ? 'Talia|Wer war der mit der Kapuze? Er hat gekämpft wie du. Genau wie du.'
+      : 'Talia|Nicht schlecht für einen Besen.',
     'Nikandros|Der Spion lebt! Nach dem Gesetz urteilt jetzt der Rat. Geh zur Agora, Archontin Thea erwartet dich vor dem Tempel.',
   ]);
 }
@@ -267,11 +300,14 @@ function talkThea() {
         joinCompanion('talia');
         f.an_talia = 1;
         store();
-        say([
-          'Talia|Frei. Und das erste, was ich mit meiner Freiheit mache, ist, einem Besen hinterherzulaufen. Großartig.',
-          'Talia|Ich komme mit. Irgendwer muss dich ja am Leben halten.',
-          'Thea|Pythera wartet an der Prachtstraße im Norden, vor dem Weg zum Tempelberg. Geh zu ihr.',
-        ]);
+        say(
+          [
+            'Talia|Frei. Und das erste, was ich mit meiner Freiheit mache, ist, einem Besen hinterherzulaufen. Großartig.',
+            'Talia|Ich komme mit. Irgendwer muss dich ja am Leben halten.',
+            'Thea|Pythera wartet an der Prachtstraße im Norden, vor dem Weg zum Tempelberg. Geh zu ihr.',
+          ],
+          morrhanArena,
+        );
       },
     );
   }
@@ -297,6 +333,68 @@ function talkThea() {
   ]);
 }
 
+/** Morrhan in der leeren Arena (Story S2): Er sagt Lio, was das Amulett nimmt. */
+function morrhanArena() {
+  const f = game.S.flags;
+  if (f.an_mor) return;
+  const [ax, ay] = [ARENA.x, ARENA.y];
+  stage({ x: ax, y: ay, night: 0.62, cast: [{ ...MORRHAN, x: ax, y: ay - 2.6 }] }, (end) => {
+    playSong(null);
+    say(
+      [
+        '|In der Nacht weckt dich ein Lied. Es kommt aus der leeren Arena.',
+        '|Morrhan sitzt im Sand und summt vor sich hin. ♪ ♪ ♪ ♪',
+        '|Miras Töne. Er hört auf, als er dich sieht.',
+        'Morrhan|Setz dich ruhig. Heute tue ich dir nichts. Du machst das gut, Junge.',
+      ],
+      () =>
+        say(
+          [
+            'Morrhan|Hast du dich nie gefragt, woher das Amulett sein Licht nimmt, wenn du jemanden rettest?',
+            'Morrhan|Es nimmt das hellste, das du hast. Deine Schwester. Ein Mensch gerettet, eine Erinnerung weniger.',
+            'Morrhan|Frag das Orakel. Ich lüge dich nicht an. Das habe ich nur einmal getan. Bei meiner Tochter.',
+          ],
+          () =>
+            ask(
+              'Morrhan',
+              'Du würdest für sie auch alles auslöschen. Sag nicht, dass es anders ist.',
+              [
+                { t: '„Ich bin nicht wie du.“', tone: 'hart' },
+                { t: '„Wie hieß sie?“', tone: 'mit' },
+              ],
+              (k) => {
+                f.an_mor = f.mem_known = 1;
+                choose('an_mor', k, {
+                  t: 'In der leeren Arena von Aurelia saß Morrhan. Er erklärte dir, was das Retten kostet.',
+                  k:
+                    k === 0
+                      ? 'Du hast gesagt, du bist nicht wie er.'
+                      : 'Du hast nach seiner Tochter gefragt.',
+                  tone: k === 0 ? 'hart' : 'mit',
+                  npc: 'morrhan',
+                });
+                consequence(
+                  'an_mor',
+                  'Jede Rettung nimmt Mira eine Erinnerung. Die Muscheln können sie festhalten.',
+                );
+                store();
+                say(
+                  [
+                    k === 0
+                      ? 'Morrhan|Das habe ich auch gesagt. Am Anfang.'
+                      : 'Morrhan|… Nova. Das hat mich lange keiner mehr gefragt. Sie hat Steine gesammelt. Sterne, hat sie gesagt.',
+                    '|Er steht auf und klopft sich den Sand vom Mantel. Dann ist er fort.',
+                    '|In deiner Tasche klimpern Muscheln. Mira sagt immer: Muscheln vergessen das Meer nie.',
+                  ],
+                  () => end(() => playSong(game.world.song || 'over')),
+                );
+              },
+            ),
+        ),
+    );
+  });
+}
+
 /** Erste Begegnung mit Pythera: Sie kennt Lio, Lumera und Mira. */
 function talkPythera() {
   const f = game.S.flags;
@@ -309,7 +407,7 @@ function talkPythera() {
     store();
     return say([
       '|Eine Frau in weißem Gewand. Ihre Augen glimmen violett, wie Morrhans Augen in der Nacht der Leere.',
-      'Pythera|Lio. Ich sehe ein Mädchen mit Muscheln im Haar. Mira. Sie hat ihren Namen vergessen. Du nicht.',
+      'Pythera|Lio. Ich sehe ein Mädchen mit Muscheln in der Hand. Mira. Ich sehe sie zweimal. Unter zwei Himmeln.',
       'Pythera|Ich sehe jede Zukunft, gleichzeitig. Es ist so laut. Am Ende musst du geben, was du am meisten liebst – oder …',
       '|Sie bricht ab, die Hände an den Schläfen. „Geh ins Archiv bei der Agora. Frag Kleon nach dem Orden der Glut.“',
     ]);
@@ -420,12 +518,15 @@ export function pytheraScene(done) {
       '|In ihrer Brust pocht ein schwarzer Kern. Ihre Augen flackern, als sähe sie hundert Dinge auf einmal.',
       'Pythera|Ich wollte den Krieg verhindern. Ich habe ihn nicht kommen sehen. Tausende … und ich habe nichts gesehen.',
       'Pythera|Dann kam der Mann in Schwarz. Er hat mir alle Zukünfte geschenkt. Alle. Ich kann sie nicht mehr abstellen.',
-      'Pythera|Die Prophezeiung … sie ist noch nicht fertig. Hör mir zu. Oder mach, dass es aufhört.',
+      S.flags.mem_known
+        ? 'Pythera|Er hat dir gesagt, was ich koste. Es stimmt. Hör mir zu … oder lass mich, für sie. Ich wäre dir nicht böse.'
+        : 'Pythera|Die Prophezeiung … sie ist noch nicht fertig. Hör mir zu. Oder mach, dass es aufhört.',
     ],
     () =>
       ask(
         '',
-        'Der Kern pocht. Du kannst ihn zerschlagen und ihre Qual beenden – oder ihr zuhören, bis sie fertig ist.',
+        'Der Kern pocht. Du kannst ihn zerschlagen und ihre Qual beenden – oder ihr zuhören, bis sie fertig ist.' +
+          priceHint('pyth'),
         [
           { t: 'Den Kern zerschlagen', tone: 'hart' },
           { t: 'Ihr zuhören, bis sie fertig ist', tone: 'still' },
@@ -470,12 +571,16 @@ export function pytheraScene(done) {
                   'Pythera|… oder nehmen, was nie geschehen durfte.',
                   '|Der Kern zerfällt zu Asche. Pythera weint. Dann schläft sie ein, mitten in der grauen Flamme, die langsam wieder golden wird.',
                 ],
-            () =>
-              diaryPage(
-                2,
-                done,
-                '|Zwischen den Scherben des Kolosses liegt ein Blatt Papier, glatt und weiß. In dieser Zeit schreibt man auf Wachs und Pergament.',
-              ),
+            () => {
+              const page = () =>
+                diaryPage(
+                  2,
+                  done,
+                  '|Zwischen den Scherben des Kolosses liegt ein Blatt Papier, glatt und weiß. In dieser Zeit schreibt man auf Wachs und Pergament.',
+                );
+              if (k === 0) page();
+              else payPrice('pyth', page);
+            },
           );
         },
       ),

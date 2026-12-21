@@ -37,6 +37,7 @@ import {
   swapAlt,
   wearRelic,
 } from '../game/loot.js';
+import { MEMORIES, isLost } from '../game/memory.js';
 import { itemIcon } from './itemicon.js';
 import {
   BOND_AT,
@@ -116,6 +117,7 @@ const SUBS = {
   diary: [
     ['choices', 'Entscheidungen'],
     ['pages', 'Fremde Seiten', () => PAGES.some((_, i) => game.S.flags['page_' + (i + 1)])],
+    ['mira', 'Mira', () => game.S.flags.c0_night],
   ],
   options: [
     ['game', 'Spiel'],
@@ -449,6 +451,40 @@ function scaleBox(small) {
   );
 }
 
+/** Was Mira noch weiß (Story S1): sechs Erinnerungen; verlorene verblassen, Muscheln halten fest. */
+function miraPanel() {
+  const S = game.S,
+    f = S.flags;
+  const rows = MEMORIES.map((m) => {
+    const lost = isLost(m, S),
+      shell = !!S.opened[m.shell];
+    return el(
+      'div',
+      { class: 'memrow' + (lost ? ' lost' : '') },
+      el('b', {}, lost ? '…' : m.name),
+      el(
+        'small',
+        {},
+        lost
+          ? 'fort – die Muschel dieser Zeit bringt es zurück'
+          : shell
+            ? 'von einer Muschel gehalten'
+            : '',
+      ),
+    );
+  });
+  return [
+    el('p', { class: 'hint' }, 'Was Mira noch weiß. So hat sie es dir an der Leiter aufgezählt.'),
+    el('div', { class: 'memlist' }, ...rows),
+    f.mem_known &&
+      el(
+        'p',
+        { class: 'hint' },
+        'Wer gerettet wird, kostet sie eine Erinnerung. Eine Muschel aus derselben Zeit hält sie fest.',
+      ),
+  ].filter(Boolean);
+}
+
 /**
  * Tagebuch (#66), kompakt: oben die Waage in Kurzform, darunter Unterreiter. Entscheidungen
  * nach Zeiten gruppiert und einklappbar (die jüngste Zeit offen), je Zeile Ton, Antwort und
@@ -458,9 +494,24 @@ function diaryPanel() {
   const st = game.S.story;
   // Unterreiter nur, wenn es fremde Seiten gibt (sonst stünde ein einzelner Knopf da)
   const pages = PAGES.some((_, i) => game.S.flags['page_' + (i + 1)]);
-  const out = [scaleBox(true), pages ? subBar('diary') : null];
-  if (!pages) sub.diary = 'choices';
+  const out = [scaleBox(true), pages || game.S.flags.c0_night ? subBar('diary') : null];
+  if (!pages && sub.diary === 'pages') sub.diary = 'choices';
+  if (sub.diary === 'mira') return [...out, ...miraPanel()];
   if (sub.diary === 'pages') {
+    // Zähler und Fährte (#109): Ohne alle Seiten lässt sich Morrhan am Ende nicht überzeugen
+    const have = PAGES.filter((_, i) => game.S.flags['page_' + (i + 1)]).length;
+    out.push(
+      el(
+        'p',
+        { class: 'hint' },
+        `Elias’ Tagebuch: ${have} von ${PAGES.length} Seiten.` +
+          (have < PAGES.length
+            ? game.S.flags.page_8
+              ? ' In jeder Zeit liegt eine.'
+              : ' In jeder Zeit liegt eine. Auch zu Hause: Frag Mira.'
+            : ' Jetzt kennst du die ganze Geschichte.'),
+      ),
+    );
     PAGES.forEach((t, i) => {
       if (!game.S.flags['page_' + (i + 1)]) return;
       out.push(

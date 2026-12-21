@@ -1,0 +1,202 @@
+/**
+ * Erinnerungsbilder (Story S1, #107): kleine gemalte Szenen in einem Lichtkreis über dem Dialog. Beim Preis
+ * einer Rettung leuchten sie auf und verlieren am Ende Farbe und Form (`game.memFx`).
+ */
+import { game } from '../core/state.js';
+import { cv, cx } from './view.js';
+
+const R = (c, x, y, w, h) => {
+  cx.fillStyle = c;
+  cx.fillRect(x, y, w, h);
+};
+const O = (c, x, y, r) => {
+  cx.fillStyle = c;
+  cx.beginPath();
+  cx.arc(x, y, r, 0, 7);
+  cx.fill();
+};
+/** Kleine Figur: Haar, Gesicht, Kleid. */
+function kid(x, y, hair, dress, s = 1) {
+  R(dress, x - 3 * s, y, 6 * s, 8 * s);
+  O('#f2c8a4', x, y - 3 * s, 4 * s);
+  R(hair, x - 4 * s, y - 7.5 * s, 8 * s, 4 * s);
+  R('#2a1a20', x - 2 * s, y - 3 * s, 1 * s, 1.4 * s);
+  R('#2a1a20', x + 1.2 * s, y - 3 * s, 1 * s, 1.4 * s);
+}
+const mira = (x, y, s) => kid(x, y, '#8a4a22', '#c8566a', s);
+const lio = (x, y, s) => kid(x, y, '#6b3d1c', '#2a9a8a', s);
+const sky = (a, b) => {
+  const g = cx.createLinearGradient(0, -40, 0, 40);
+  g.addColorStop(0, a);
+  g.addColorStop(1, b);
+  cx.fillStyle = g;
+  cx.fillRect(-60, -60, 120, 120);
+};
+
+/** Bilder im Koordinatenraum −40…40. */
+const PICS = {
+  kroh(t) {
+    sky('#ffb27a', '#ffe0a0');
+    R('#2a7fae', -60, 14, 120, 40);
+    R('#7a6654', -40, -6, 34, 60);
+    R('#4fae46', -40, -9, 34, 4);
+    for (let k = 0; k < 8; k++) R('#c89858', -14, -4 + k * 6, 9, 1.8);
+    R('#8a5a30', -15, -8, 2, 60);
+    R('#8a5a30', -6, -8, 2, 60);
+    mira(-22, -18);
+    R('#c8566a', -24 + Math.sin(t * 4), -9, 2, 6);
+    R('#c8566a', -20 - Math.sin(t * 4), -9, 2, 6);
+    lio(6, 26);
+  },
+  pyth(t) {
+    sky('#1c2748', '#3c4a78');
+    O(`rgba(255,214,120,${0.3 + Math.sin(t * 3) * 0.08})`, 9, 6, 24);
+    R('#2f4a6e', -14, -2, 14, 30);
+    O('#f2c8a4', -7, -8, 6);
+    R('#e8e8e8', -12, -9, 10, 9);
+    R('#e8e8e8', -13, -14, 12, 4);
+    R('#3a3442', 6, 2, 7, 10);
+    R('#ffd878', 7.5, 4, 4, 6);
+    mira(22, 16);
+  },
+  varga(t) {
+    sky('#9ad8ff', '#e8f8ff');
+    O('#fff2b0', 18, -20, 8);
+    for (let k = 0; k < 5; k++) {
+      R(['#5ac0e8', '#3aa8d8', '#2a90c4', '#2280b2', '#1a70a0'][k], -60, -4 + k * 9, 120, 10);
+      R('rgba(255,255,255,.75)', -50 + ((t * 9 + k * 23) % 70), -2 + k * 9, 16, 1.2);
+    }
+    mira(-6, 6);
+    for (let k = 0; k < 6; k++)
+      O('#ffffff', -14 + k * 4, 12 - Math.abs(Math.sin(t * 6 + k)) * 7, 1.2);
+  },
+  stahl() {
+    sky('#ffe6b0', '#f0c888');
+    cx.fillStyle = '#f2c8a4';
+    cx.beginPath();
+    cx.ellipse(0, 14, 24, 13, 0, 0, 7);
+    cx.fill();
+    for (let k = 0; k < 4; k++) R('#f2c8a4', -20 + k * 10, -6, 8, 18);
+    [
+      [-12, 10, '#ffe3dc'],
+      [0, 6, '#fff6ea'],
+      [11, 11, '#f3c9d4'],
+      [-3, 17, '#e8f0ff'],
+    ].forEach(([x, y, c]) => {
+      cx.fillStyle = c;
+      cx.beginPath();
+      cx.arc(x, y + 4, 6, Math.PI, 0);
+      cx.fill();
+      for (let k = -1; k < 2; k++) R('rgba(150,90,90,.5)', x + k * 3, y, 0.8, 4);
+    });
+  },
+  edda(t) {
+    sky('#141a30', '#26304e');
+    for (let k = 0; k < 9; k++)
+      R('rgba(150,180,220,.5)', -36 + k * 9 + ((t * 20) % 9), -38 + ((k * 13 + t * 60) % 40), 1, 6);
+    O('rgba(255,200,110,.25)', 0, 14, 30);
+    cx.fillStyle = '#a8483a';
+    cx.beginPath();
+    cx.ellipse(0, 26, 30, 18, 0, Math.PI, 0);
+    cx.fill();
+    lio(-8, 8, 1.1);
+    mira(9, 11);
+    R('#c86a50', -28, 18, 56, 3);
+  },
+  sven(t) {
+    sky('#7ac8c0', '#c8f0e0');
+    O('#f2c8a4', 0, 6, 22);
+    R('#6b3d1c', -23, -20, 46, 16);
+    R('#6b3d1c', -24, -12, 7, 14);
+    R('#6b3d1c', 17, -12, 7, 14);
+    const b = Math.sin(t * 1.5) > 0.96 ? 1 : 5;
+    R('#2a1a20', -10, 2, 4, b);
+    R('#2a1a20', 7, 2, 4, b);
+    cx.strokeStyle = '#a04a40';
+    cx.lineWidth = 2;
+    cx.beginPath();
+    cx.arc(1, 12, 7, 0.3, 2.6);
+    cx.stroke();
+  },
+  /** Lis Bild an der Felswand: der Mann in Schwarz und ein Kind mit einem Stern. */
+  star(t) {
+    R('#a8866a', -60, -60, 120, 120);
+    for (let k = 0; k < 14; k++)
+      R('rgba(70,40,24,.18)', -40 + ((k * 37) % 80), -40 + ((k * 23) % 80), 14, 1.4);
+    R('#1e1614', -18, -14, 11, 34);
+    O('#1e1614', -12.5, -20, 7);
+    R('#1e1614', -8, -4, 14, 3);
+    R('#a8402a', 11, 6, 7, 14);
+    O('#a8402a', 14.5, 1, 5);
+    R('#a8402a', 14, -8, 2, 12);
+    const p = 5 + Math.sin(t * 3);
+    cx.fillStyle = '#f0c040';
+    cx.beginPath();
+    for (let k = 0; k < 10; k++) {
+      const a = (k * Math.PI) / 5 - Math.PI / 2,
+        r = k % 2 ? p * 0.45 : p * 1.5;
+      cx.lineTo(15 + Math.cos(a) * r, -15 + Math.sin(a) * r);
+    }
+    cx.fill();
+  },
+  /** Rußschrift an der Mauer in Rußheim. */
+  wall() {
+    for (let r = 0; r < 14; r++)
+      for (let k = 0; k < 9; k++)
+        R((r + k) % 3 ? '#7e3f30' : '#8a4a38', -48 + k * 12 + (r % 2) * 6, -44 + r * 7, 11, 6);
+    cx.fillStyle = '#120c0c';
+    cx.font = 'bold 13px "Pixelify Sans"';
+    cx.textAlign = 'center';
+    ['FRAG SIE', 'NACH DEM', 'STERN'].forEach((s, k) => cx.fillText(s, 0, -8 + k * 15));
+  },
+};
+
+/** Zeichnet das laufende Erinnerungsbild (Bildschirmkoordinaten, nach allem anderen). */
+export function drawMemory() {
+  const m = game.memFx;
+  if (!m) return;
+  m.t += Math.max(0, Math.min(0.1, game.tm - (m.last ?? game.tm)));
+  m.last = game.tm;
+  const u = cv.height / 200,
+    r = 40,
+    a = Math.min(1, m.t / 0.6),
+    // Verblassen: beginnt, wenn die Szene weitergeht (Zeit), und lässt nur Grau zurück
+    gone = m.fade ? Math.max(0, Math.min(1, (m.t - 2.4) / 3.2)) : 0;
+  cx.save();
+  cx.setTransform(1, 0, 0, 1, 0, 0);
+  cx.fillStyle = `rgba(6,6,14,${0.55 * a})`;
+  cx.fillRect(0, 0, cv.width, cv.height);
+  cx.translate(cv.width * 0.42, cv.height * 0.29);
+  cx.scale(u * 1.15, u * 1.15);
+  const g = cx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 1.5);
+  g.addColorStop(0, `rgba(255,232,170,${0.6 * a * (1 - gone)})`);
+  g.addColorStop(1, 'rgba(255,232,170,0)');
+  cx.fillStyle = g;
+  cx.fillRect(-r * 1.6, -r * 1.6, r * 3.2, r * 3.2);
+  cx.globalAlpha = a * (1 - gone * 0.92);
+  cx.save();
+  cx.beginPath();
+  cx.arc(0, 0, r, 0, 7);
+  cx.clip();
+  PICS[m.k]?.(m.t);
+  if (gone) {
+    cx.globalCompositeOperation = 'saturation';
+    cx.globalAlpha = gone;
+    R('#808080', -r, -r, r * 2, r * 2);
+  }
+  cx.restore();
+  // Asche: Teile lösen sich und steigen auf
+  if (gone > 0 && gone < 1)
+    for (let k = 0; k < 40; k++) {
+      const p = (gone * 1.6 + k / 40) % 1;
+      cx.globalAlpha = (1 - p) * 0.8;
+      R(
+        '#b8b8c4',
+        Math.sin(k * 5.1) * r * (0.9 + p * 0.4),
+        Math.cos(k * 3.3) * r * 0.8 - p * 26,
+        1.8,
+        1.8,
+      );
+    }
+  cx.restore();
+}

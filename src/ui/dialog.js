@@ -1,6 +1,6 @@
 /** Dialogfenster: Texte seitenweise anzeigen, Auswahlfragen. */
 import { moment } from '../render/fx.js';
-import { sfx } from '../audio/audio.js';
+import { hum, sfx } from '../audio/audio.js';
 import { TONES } from '../game/choices.js';
 import { logLine } from '../core/log.js';
 import { settings } from '../core/settings.js';
@@ -55,6 +55,12 @@ function showPage() {
   dMore.style.display = 'none';
   dlg.n = 0;
   dlg.t = 0;
+  // Noten im Text erklingen: „♪ ♪ ♪ ♪“ das ganze Lied, „– – ♪ ♪“ nur die letzten beiden Töne
+  const notes = p.tx.match(/[♪–](?: [♪–]){3}/);
+  if (notes) {
+    const m = notes[0].split(' ');
+    hum(m.filter((c) => c === '♪').length, 0.05, m.indexOf('♪'));
+  }
 }
 
 /**

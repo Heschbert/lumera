@@ -503,6 +503,8 @@ export function genOver() {
       kid: 1,
       after: 'c0_grey',
     },
+    // nach dem besten Ende, bunt, am Strand (sichtbar über npcShown)
+    { id: 'mirah', x: 30.6, y: 68.4, name: 'Mira', col: '#c8566a', hair: '#8a4a22', kid: 1 },
     {
       id: 'morrhan',
       x: 30.5,

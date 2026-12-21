@@ -13,6 +13,8 @@ import { game } from '../core/state.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { choose, consequence } from './choices.js';
 import { diaryPage } from './diary.js';
+import { MEMORIES, isLost } from './memory.js';
+import { stage } from './stage.js';
 import { transition, travel } from './flow.js';
 import { pick } from './house.js';
 import { flamesSaved } from '../world/epochs.js';
@@ -38,6 +40,17 @@ export function talkPrologue(n) {
   if (n.id === 'aldren') return (talkAldren(), true);
   if (n.id === 'mira') return (talkMira(), true);
   if (n.id === 'mirag') return (talkMiraGrey(), true);
+  if (n.id === 'mirah')
+    return (
+      say([
+        pick('mirah', [
+          'Mira|Sieben Muscheln. Ich weiß nicht, wer sie mir geschenkt hat. Aber es muss jemand Nettes gewesen sein.',
+          'Mira|Hältst du mir die Leiter? Irgendwie weiß ich, dass du das gut kannst.',
+          'Mira|Manchmal träume ich vom Mond. Da wohnt ein Mädchen, das aussieht wie ich. Es geht ihr gut.',
+        ]),
+      ]),
+      true
+    );
   if (n.id === 'morrhan')
     return (say(['|Die Gestalt rührt sich nicht. Sie sieht nur aufs Licht.']), true);
   return false;
@@ -90,7 +103,7 @@ function talkAldren() {
       'Drei Heiligtümer, und überall derselbe graue Staub. Das ist kein Zufall. Bleib heute Nacht hier am Leuchtturm, ja?',
       ['Ich bleibe', 'Später'],
       (k) => {
-        if (k === 0) nightOfVoid();
+        if (k === 0) ladderEvening();
         else say(['Aldren|Gut. Aber sei vor Einbruch der Nacht zurück.']);
       },
     );
@@ -116,6 +129,7 @@ function talkAldren() {
 const aldrenLine = () =>
   pick('aldren', [
     'Aldren|Mira hat heute wieder Muscheln gezählt. Laut. Es sind immer noch keine ganzen dabei.',
+    'Aldren|Im vorletzten Winter lag sie am Strand. Kein Boot, kein Sturm. Und keine Erinnerung. Nur dieses Lied.',
     'Aldren|Das Feuer da oben brennt seit vierzig Jahren. Es wird nicht ausgehen, solange ich atme.',
     'Aldren|Du hältst die Klinge schon besser. Nur nicht so, als wolltest du jemanden damit umarmen.',
     'Aldren|Wenn die Leute nach dem Amulett fragen: Es ist ein altes Familienstück. Mehr müssen sie nicht wissen.',
@@ -153,15 +167,41 @@ function talkMiraGrey() {
     ['Mira|Ich habe von einem Feuer geträumt. In einer Höhle. Es war warm.'],
     ['Mira|Da war ein Junge, der mir Muscheln gebracht hat. Ich weiß nicht mehr, wie er aussah.'],
     ['Mira|Das Meer … ich mag das Meer. Glaube ich. Mochte ich das Meer?'],
-    ['Mira|Du kommst immer wieder. Warum kommst du immer wieder?'],
-    ['Mira|Leuchtturm. Laterne. Leiter. Ich übe Wörter. Die mit L kommen zuerst zurück.'],
+    [
+      'Mira|Du kommst immer wieder. Warum kommst du immer wieder?',
+      '|Sie summt, während sie wartet. ♪ ♪ ♪ ♪',
+    ],
+    [
+      'Mira|Leuchtturm. Laterne. Leiter. Ich übe Wörter. Und nachts übt jemand mit mir. Er sagt: Schlaf, mein Stern.',
+    ],
     ['Mira|L … Li … Ich hatte einen Bruder. Er hat mir die Leiter gehalten.'],
     [
       'Mira|Lio. Du bist Lio.',
       '|Sie sieht dich an, und für einen Atemzug ist ihr Blick wieder ganz da.',
     ],
   ];
-  const lines = [...L[Math.min(n, L.length - 1)], ...giveShells(S)];
+  // Story S1: Verlorenes geht vor. Erst fragt sie nach dem, was fehlt, dann redet sie vom Fremden darin.
+  const lost = MEMORIES.filter((m) => isLost(m, S)),
+    fresh = lost.find((m) => !f['mq_' + m.id]),
+    healed = MEMORIES.find((m) => f['mq_' + m.id] === 1 && !isLost(m, S));
+  let base = L[Math.min(n, L.length - 1)];
+  if (healed) {
+    f['mq_' + healed.id] = 2;
+    base = [
+      healed.back,
+      'Mira|Es war weg. Und jetzt ist es wieder da. Wegen der Muschel, glaube ich.',
+    ];
+  } else if (fresh) {
+    f['mq_' + fresh.id] = 1;
+    base = [fresh.gone, fresh.alien];
+  } else if (lost.length)
+    base = [
+      pick(
+        'mira_alien',
+        lost.map((m) => m.alien),
+      ),
+    ];
+  const lines = [...base, ...giveShells(S)];
   // Seite 8: Mira hat sie am Leuchtturmweg gefunden, wo der Fremde stand
   if (n >= 1 && !f.page_8)
     return say(lines, () =>
@@ -213,6 +253,60 @@ function giveShells(S) {
   }
   store();
   return out;
+}
+
+/**
+ * Der Abend an der Leiter (Story S1): Mira zählt auf, was sie nie vergessen will. Genau diese sechs Dinge
+ * stehen später auf dem Spiel (`MEMORIES` in game/memory.js).
+ */
+export function ladderEvening() {
+  const f = game.S.flags;
+  if (f.c0_ladder) return nightOfVoid();
+  stage(
+    { x: 28.3, y: 60.4, dir: 2, night: 0.3, keep: ['mira'], move: { mira: [26.4, 60.4] } },
+    (end) =>
+      say(
+        [
+          '|Abends am Leuchtturm. Mira sitzt oben an der Leiter und lässt die Beine über die Klippe baumeln.',
+          'Mira|Dich hat Aldren aus dem Boot gezogen, mich vom Strand. Wir sind beide Strandgut. Gutes Strandgut.',
+          'Mira|Wenn ich alt bin, vergesse ich bestimmt alles. Also merk ich mir jetzt schon das Wichtigste.',
+          'Mira|Die Leiter. Aldrens Stimme. Das Meer. Die Muscheln. Dass ich einen Bruder hab. Und dein doofes Gesicht.',
+        ],
+        () =>
+          ask(
+            'Mira',
+            'Hab ich was vergessen?',
+            [
+              { t: '„Deinen Namen.“', tone: 'ehrlich' },
+              { t: '„Mein Gesicht ist nicht doof.“', tone: 'mit' },
+            ],
+            (k) => {
+              f.c0_ladder = 1;
+              choose('c0_ladder', k, {
+                t: 'Am letzten Abend zählte Mira an der Leiter auf, was sie nie vergessen will.',
+                k:
+                  k === 0
+                    ? 'Du hast sie an ihren Namen erinnert.'
+                    : 'Du hast dein Gesicht verteidigt.',
+                tone: k === 0 ? 'ehrlich' : 'mit',
+                light: 1,
+                npc: 'mira',
+              });
+              store();
+              say(
+                [
+                  k === 0
+                    ? 'Mira|Den vergisst man doch nicht! … Ist ja auch nur geliehen. Aldren hat ihn mir gegeben.'
+                    : 'Mira|Doch. Aber es ist das beste doofe Gesicht, das ich kenne.',
+                  '|Sie schaut aufs Meer und summt vor sich hin. ♪ ♪ ♪ ♪',
+                  'Mira|Das? Weiß nicht. Das war schon in meinem Kopf, als ich hier angekommen bin.',
+                ],
+                () => end(nightOfVoid),
+              );
+            },
+          ),
+      ),
+  );
 }
 
 /** Die Nacht der Leere: Zwischensequenz mit einer Entscheidung, danach in die Steinzeit. */

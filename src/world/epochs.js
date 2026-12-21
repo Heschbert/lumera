@@ -56,6 +56,9 @@ export function npcShown(n, S) {
   if (n.id === 'brick' && S.flags.brick_dead) return false;
   // Mira ist im normalen Ende in den Riss gegangen; mit ihrer Kette findet sie zurück
   if (n.id === 'mirag' && S.flags.mira_gone && !S.flags.mira_back) return false;
+  // Bestes Ende: Der Unfall geschah nie. Mira bleibt nur, wenn die Kette sie hält (Story S3)
+  if (n.id === 'mirag' && S.flags.void_gone) return false;
+  if (n.id === 'mirah') return !!(S.flags.void_gone && S.flags.mira_chain);
   if (n.after && !S.flags[n.after]) return false;
   return !(n.until && S.flags[n.until]);
 }

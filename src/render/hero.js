@@ -413,6 +413,20 @@ export function drawItemIcon(it, s) {
 
 export function heroGlow() {
   const p = game.P;
+  // Das Amulett wird mit jeder geretteten Flamme heller (Story S4, die Flammenfalle)
+  const S = game.S,
+    n =
+      S.flags.amulet && !(S.flags.amu_taken && game.world.id === 'reactor')
+        ? Object.keys(S.done).length
+        : 0;
+  if (n && !p.swim && p.dir !== 1) {
+    const r = 3 + Math.min(10, n) * 0.9 + Math.sin(game.tm * 2.2) * 0.8,
+      g = cx.createRadialGradient(p.x, p.y - 1, 0, p.x, p.y - 1, r);
+    g.addColorStop(0, `rgba(255,226,150,${0.3 + Math.min(10, n) * 0.05})`);
+    g.addColorStop(1, 'rgba(255,190,90,0)');
+    cx.fillStyle = g;
+    cx.fillRect(p.x - r, p.y - 1 - r, r * 2, r * 2);
+  }
   if (p.charge <= 0.1) return;
   const rdy = p.charge >= stat.spinCharge(),
     tx = p.x + Math.cos(p.ang) * 11,

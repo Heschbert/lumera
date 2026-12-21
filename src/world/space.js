@@ -162,7 +162,7 @@ export function genSpace() {
     { id: 'robbi', x: 27.5, y: 28.6, name: 'Robbi', col: '#9aa0ac', hair: '#9aa0ac' },
     { id: 'zed', x: 25.5, y: 32.6, name: 'Zed', col: '#4a6a8a', hair: '#3a2210' },
     { id: 'flora', x: 17.5, y: 34.6, name: 'Flora', col: '#3a8a4a', hair: '#c8642a' },
-    { id: 'nova', x: 28.5, y: 35.2, name: 'Nova', col: '#8a4ac8', hair: '#e0b050', kid: 1 },
+    { id: 'nova', x: 28.5, y: 35.2, name: 'Nova', col: '#c8566a', hair: '#8a4a22', kid: 1 },
     { id: 'elias', x: ELIAS.x, y: ELIAS.y, name: 'Elias', col: '#e8ecf4', hair: '#6a5a4a' },
     { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];

@@ -20,6 +20,7 @@ import { heal, stat } from './progress.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, transition } from './flow.js';
 import { diaryPage } from './diary.js';
+import { payPrice, priceHint, showMemory } from './memory.js';
 
 const LINES = {
   otto: [
@@ -129,7 +130,7 @@ const WITNESS = {
     'Marlene|Aber er hat sich nicht bewegt wie ein Mensch. Eher wie ein Schatten an der Wand, der vergessen hat, wem er gehört.',
   ],
   gruber: [
-    'Gruber|Der Förderkorb ist abgestürzt. Seil durchgeschnitten. Zum Glück war keiner drin.',
+    'Gruber|Der Förderkorb ist abgestürzt. Seil durchgeschnitten. Aber vorher hat ein Junge alle hinausgeschickt. Alle.',
     'Gruber|Am Seil hing ein Fetzen Stoff. Genau wie deine Jacke. Und im Staub war ein Abdruck. Deine Stiefelgröße, würde ich sagen.',
   ],
 };
@@ -142,11 +143,19 @@ function witness(id) {
   const lines = [...WITNESS[id]];
   if (n >= 3) {
     f.steam_wit = 1;
-    lines.push(
-      '|Drei Orte, drei Zerstörungen. Und jedes Mal ein Junge mit deinem Gesicht.',
-      '|Irgendwo in dieser Zeit läuft ein zweiter Lio herum. Einer mit schwarzen Augen.',
-      '|Zurück zu Hanna. Sie wollte dich in die Fabrik bringen.',
-    );
+    store();
+    // Story S4: die Botschaft in Lios Handschrift
+    return say(lines, () => {
+      showMemory('wall');
+      say(
+        [
+          '|An der Mauer gegenüber steht etwas, mit Ruß geschrieben. Es ist deine Handschrift.',
+          '|„Frag sie nach dem Stern.“ Du hast das nie geschrieben. Noch nicht.',
+          '|Irgendwo läuft ein zweiter Lio herum, mit schwarzen Augen. Zurück zu Hanna.',
+        ],
+        () => (game.memFx = null),
+      );
+    });
   } else lines.push(`|Zeugen befragt: ${n} von 3.`);
   store();
   say(lines);
@@ -220,54 +229,63 @@ export function stahlScene(done) {
           ]),
     ],
     () =>
-      ask('', 'Der Kern pocht im Takt der Maschinen.', opts, (k) => {
-        f.steam_stahl = 1;
-        choose('steam_stahl', k, {
-          t: 'Baron Corvin Stahl trug einen Schattenkern. Er machte Menschen zu Maschinen, damit nie wieder einer stirbt.',
-          k:
+      ask(
+        '',
+        'Der Kern pocht im Takt der Maschinen.' + (list ? priceHint('stahl') : ''),
+        opts,
+        (k) => {
+          f.steam_stahl = 1;
+          choose('steam_stahl', k, {
+            t: 'Baron Corvin Stahl trug einen Schattenkern. Er machte Menschen zu Maschinen, damit nie wieder einer stirbt.',
+            k:
+              k === 0
+                ? 'Du hast den Kern zerschlagen.'
+                : 'Du hast ihm die Namen der Vierzig vorgelesen.',
+            tone: k === 0 ? 'hart' : 'mit',
+            shadow: k === 0 ? 2 : 0,
+            light: k === 1 ? 3 : 0,
+            npc: 'stahl',
+          });
+          if (k === 0) {
+            f.stahl_dead = 1;
+            consequence(
+              'steam_stahl',
+              'Baron Stahl ist tot. Die Automaten von Rußheim bleiben Maschinen. Auch Hannas Vater.',
+            );
+          } else {
+            f.stahl_freed = 1;
+            consequence(
+              'steam_stahl',
+              'Stahl hat den Kern abgegeben. Die Automaten wurden wieder Menschen – alle bis auf Hannas Vater, der zu lange darin war.',
+            );
+          }
+          store();
+          say(
             k === 0
-              ? 'Du hast den Kern zerschlagen.'
-              : 'Du hast ihm die Namen der Vierzig vorgelesen.',
-          tone: k === 0 ? 'hart' : 'mit',
-          shadow: k === 0 ? 2 : 0,
-          light: k === 1 ? 3 : 0,
-          npc: 'stahl',
-        });
-        if (k === 0) {
-          f.stahl_dead = 1;
-          consequence(
-            'steam_stahl',
-            'Baron Stahl ist tot. Die Automaten von Rußheim bleiben Maschinen. Auch Hannas Vater.',
+              ? [
+                  '|Du schlägst zu. Der Kern zerspringt. Stahls eiserne Hände werden still.',
+                  '|Draußen in der Stadt bleiben die Automaten stehen, mitten im Schritt. Und dann gehen sie weiter. Schicht beginnt. Schicht endet nie.',
+                ]
+              : [
+                  '|Du faltest die drei Blätter auseinander und liest. „August Brenner. Liesel Krause. Johann Weber …“',
+                  '|Bei jedem Namen zuckt Stahl zusammen. Beim zehnten weint er. Beim zwanzigsten kniet er.',
+                  'Baron Stahl|… Martha Kohl. Sie hatte Zwillinge. Ich habe ihnen Geld geschickt. Als wäre das genug.',
+                  '|Beim vierzigsten Namen greift er sich an die Brust und reißt den Kern heraus. Er zerfällt zu Asche.',
+                  '|In der ganzen Stadt fällt Blech von Schultern. Menschen blinzeln in die Sonne.',
+                ],
+            () => {
+              const page = () =>
+                diaryPage(
+                  4,
+                  done,
+                  '|Im Kontrollraum des Hochofens klebt ein Blatt am Glas, als hätte es jemand dort für dich hingelegt.',
+                );
+              if (k === 0) page();
+              else payPrice('stahl', page);
+            },
           );
-        } else {
-          f.stahl_freed = 1;
-          consequence(
-            'steam_stahl',
-            'Stahl hat den Kern abgegeben. Die Automaten wurden wieder Menschen – alle bis auf Hannas Vater, der zu lange darin war.',
-          );
-        }
-        store();
-        say(
-          k === 0
-            ? [
-                '|Du schlägst zu. Der Kern zerspringt. Stahls eiserne Hände werden still.',
-                '|Draußen in der Stadt bleiben die Automaten stehen, mitten im Schritt. Und dann gehen sie weiter. Schicht beginnt. Schicht endet nie.',
-              ]
-            : [
-                '|Du faltest die drei Blätter auseinander und liest. „August Brenner. Liesel Krause. Johann Weber …“',
-                '|Bei jedem Namen zuckt Stahl zusammen. Beim zehnten weint er. Beim zwanzigsten kniet er.',
-                'Baron Stahl|… Martha Kohl. Sie hatte Zwillinge. Ich habe ihnen Geld geschickt. Als wäre das genug.',
-                '|Beim vierzigsten Namen greift er sich an die Brust und reißt den Kern heraus. Er zerfällt zu Asche.',
-                '|In der ganzen Stadt fällt Blech von Schultern. Menschen blinzeln in die Sonne.',
-              ],
-          () =>
-            diaryPage(
-              4,
-              done,
-              '|Im Kontrollraum des Hochofens klebt ein Blatt am Glas, als hätte es jemand dort für dich hingelegt.',
-            ),
-        );
-      }),
+        },
+      ),
   );
 }
 

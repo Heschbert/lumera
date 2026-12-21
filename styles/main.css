@@ -1462,6 +1462,36 @@ body.talk #bL,
 #menu .mod.down {
   color: #ff7a6a;
 }
+/* Was Mira noch weiß (Story S1) */
+#menu .memlist {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+#menu .memrow {
+  display: flex;
+  flex-direction: column;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-left: 3px solid #ffd77a;
+  background: rgba(255, 215, 122, 0.08);
+  border-radius: 0 8px 8px 0;
+}
+#menu .memrow b {
+  font-size: 14px;
+  color: #ffe9b8;
+}
+#menu .memrow small {
+  font-size: 11px;
+  color: #9aa4ba;
+}
+#menu .memrow.lost {
+  border-color: #5a5e6c;
+  background: rgba(120, 124, 140, 0.08);
+}
+#menu .memrow.lost b {
+  color: #6e7486;
+}
 /* Eigenschaften und Vergleich platzsparend nebeneinander (#113) */
 #menu .diff {
   display: flex;

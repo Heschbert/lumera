@@ -53,6 +53,17 @@ export function tone(f, d, type = 'square', v = 0.05, slide = 0, at = 0, to = 's
   o.stop(t + d + 0.02);
 }
 
+/** Miras vier Töne (Story S1): das Lied, das überall auftaucht, wo es nicht sein dürfte. */
+const HUM = [659, 784, 880, 587];
+/** Summt `n` der vier Töne, ab Ton `from`. */
+export function hum(n = 4, v = 0.05, from = 0) {
+  for (let k = 0; k < n; k++) {
+    const f = HUM[(from + k) % 4];
+    tone(f, 0.75, 'sine', v, 0, k * 0.42);
+    tone(f / 2, 0.75, 'triangle', v * 0.35, 0, k * 0.42);
+  }
+}
+
 export function noise(d, v = 0.15, f = 800) {
   if (!AC) return;
   const b = AC.createBuffer(1, AC.sampleRate * d, AC.sampleRate),
