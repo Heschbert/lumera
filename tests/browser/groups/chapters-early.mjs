@@ -230,4 +230,19 @@ export default async function ({ page, step, drain, talk, expect }) {
     expect(r.done === 1 && r.f.stahl_freed && r.f.page_4, 'Stahls Entscheidung fehlt');
     expect(r.f.steam_end, 'Ende der Industrie fehlt');
   });
+
+  await step('Wegkreuzung Industrie: Lene, Grause und der Streik (#87)', async () => {
+    await page.evaluate(() => (window.__dbg.S.flags.steam_met = 1));
+    await drain();
+    await talk('x_lene');
+    await drain();
+    await page.tap('#dlg .ch button.tone-ehrlich');
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({
+      ch: window.__dbg.S.story.ch.x_streik,
+      f: window.__dbg.S.flags.x_streik_2,
+    }));
+    expect(r.ch === 2 && r.f, 'Streik-Wahl nicht festgehalten: ' + JSON.stringify(r));
+  });
 }

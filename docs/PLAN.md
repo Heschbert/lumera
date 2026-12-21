@@ -95,6 +95,7 @@ Prüfen je Block auf iPhone (`--dev ip`) und Android (`--dev pixel`).
 | #82 Kampfbalance | ERLEDIGT in v1.57.0: Standfestigkeit, Boss-Herzen nur „Entspannt“, Bot `tools/fight.mjs` |
 | #83 Boss-Schwachstellen | ERLEDIGT in v1.58.0: Panzer, Werkzeug öffnet, Munitionsnachschub, Hinweis |
 | #94 Prolog-Haken | ERLEDIGT in v1.59.0: spielbare Begegnung mit Morrhan am Waldpfad (`game/stranger.js`) |
+| #87 Entscheidungen | ERLEDIGT in v1.60.0: sieben Wegkreuzungen mit Folgen über Epochen (`game/crossroads.js`) |
 
 ## Struktur steht
 Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L4) verschieben keine Spieldateien.

@@ -42,3 +42,10 @@ Jede wichtige Entscheidung wird gespeichert und taucht später wieder auf: in Ge
 
 
 Nach jedem Ende folgt ein **Epilog in Lumera**, der zeigt, was aus allen geworden ist. Danach kann man weiterspielen (siehe Fortschritt).
+
+### Wegkreuzungen im Spiel (seit v1.60)
+
+Kleine Entscheidungen je Epoche mit sichtbarer Folge (umgesetzt in `src/game/crossroads.js`, hier nur als Kopie):
+Nuks glimmendes Korn (Steinzeit), der geflohene Kämpfer (Antike), Seemannsgarn (Seefahrt), Streik (Industrie),
+Otts Patent (Elektrizität), Mias Foto (Moderne), Floras letzter Samen (Zukunft). Die Archivarin auf dem Mond erzählt,
+was daraus wurde. Bitte bei Gelegenheit ins Claude-Doc übernehmen.

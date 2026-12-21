@@ -1,4 +1,5 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
+import { addCrossNpcs } from './crossroads.js';
 import { moment, tripKind } from '../render/fx.js';
 import { krohScene } from './stone.js';
 import { enterArms } from './arms.js';
@@ -212,6 +213,7 @@ export function epochWorld(id) {
   if (id === 'over') return game.home;
   if (!game.epw[id]) {
     const w = EPOCHS[id].gen();
+    addCrossNpcs(w);
     applySaved(w);
     applyEpochState(w, game.S);
     buildLayer(w);

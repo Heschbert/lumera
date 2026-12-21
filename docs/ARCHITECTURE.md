@@ -226,6 +226,12 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Geschichte: Kapitel 0–7 (Ablauf je Epoche)
 
+- Wegkreuzungen (#87, v1.60, `game/crossroads.js`): je Epoche eine kurze Begegnung mit Wahl und sichtbarer Folge
+  (`CROSS`: Figuren mit Wunschplatz relativ zum Zeitstrudel, `addCrossNpcs` in `epochWorld` sucht ein freies Feld;
+  `talkCross` aus `npcs.js`). Jede Wahl setzt `choose(id, k)` und die Flagge `<id>_<k>`, an der Folge-Figuren hängen:
+  Nuks Korn (`x_seed`) → Hain in der Antike, Riese im Stadtpark; Kämpfer (`x_deser`) → Nachfahre in Kap Weißwind;
+  Seemannsgarn (`x_garn`, Pell lügt) → Belohnung oder Bettler; Streik (`x_streik`); Patent (`x_patent`) → Denkmal in
+  Lumen City; Mia (`x_mia`); Floras Samen (`x_flora`). Die Archivarin auf dem Mond (`archiveLines`) erzählt alle Folgen.
 - Der Fremde (#94, v1.59, `game/stranger.js`): Nach dem Moostempel startet `meetWatch` (jedes Bild in `update.js`)
   die Begegnung, sobald Lio auf dem Waldpfad südlich des Tempels ist (`MEET`, nicht direkt am Eingang).
   Morrhan ist ein Gegner mit `ghost` (handelt nicht selbst, `hitEnemy` → `ghostHit`: kein Schaden, Rauch);
