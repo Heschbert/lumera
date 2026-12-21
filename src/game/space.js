@@ -19,7 +19,7 @@ import { heal, stat } from './progress.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, transition, travel } from './flow.js';
 import { presentBoss } from './rooms.js';
-import { diaryPage } from './stoneage.js';
+import { diaryPage } from './diary.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -544,7 +544,7 @@ function talkJuri() {
 }
 
 /** Lander sicher gelandet: die Luftschleuse zum Reaktor öffnet sich. */
-export function landDone() {
+function landDone() {
   const S = game.S;
   S.flags.space_land = 1;
   S.sparks = Math.min(9999, S.sparks + 60);

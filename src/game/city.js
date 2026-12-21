@@ -18,7 +18,7 @@ import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { addToBag, nextUid } from './loot.js';
-import { diaryPage } from './stoneage.js';
+import { diaryPage } from './diary.js';
 
 const LINES = {
   ben: [
@@ -63,7 +63,7 @@ export function talkCity(n) {
 }
 
 /** Trägt Lio Bricks Sonnenbrille? */
-export const wearsGlasses = (S = game.S) => S.eq?.head?.n === GLASSES_NAME;
+const wearsGlasses = (S = game.S) => S.eq?.head?.n === GLASSES_NAME;
 const GLASSES_NAME = 'Bricks Sonnenbrille';
 /** Was Figuren zu Bricks Sonnenbrille sagen. */
 const GLASSES = {
@@ -225,7 +225,7 @@ export function cityTerminal() {
 }
 
 /** Code geknackt: der Bauzaun fährt zur Seite. */
-export function codeDone() {
+function codeDone() {
   const S = game.S;
   S.flags.city_code = 1;
   for (const [x, y] of CITY_GATE) setTile(game.over, x, y, CB);

@@ -76,7 +76,7 @@ export const RUNES = {
 };
 
 /** Leuchtfeuer-Säulen: Schnellreise-Ziele. */
-export const BEACONS = [
+const BEACONS = [
   { id: 'dorf', name: 'Dorf', x: 46, y: 60 },
   { id: 'wald', name: 'Moosforst', x: 21, y: 26 },
   { id: 'see', name: 'Seeufer', x: 76, y: 14 },

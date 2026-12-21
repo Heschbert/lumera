@@ -47,10 +47,6 @@ export function defineSprite(name, rows, pal, opt = {}) {
 
 export const hasSprite = (name) => defs.has(name);
 export const spriteNames = () => [...defs.keys()];
-export const spriteSize = (name) => {
-  const d = defs.get(name);
-  return d ? { w: d.w, h: d.h } : null;
-};
 
 /** Erzeugt (einmal) das Canvas für eine Variante. */
 function build(name, flip, flash, swap) {

@@ -8,8 +8,8 @@ import { rng } from '../core/rng.js';
 import { AS, BO, BU, CB, DG, EN, FL, G, LM, PALI, PLK, RL, RO, SG, TR, VOR, WA } from './tiles.js';
 import { mkWorld } from './world.js';
 
-export const STEAM_W = 60;
-export const STEAM_H = 46;
+const STEAM_W = 60;
+const STEAM_H = 46;
 /** Das Eisentor im Pass (öffnet sich, wenn die Lok wieder unter Dampf steht). */
 export const STEAM_GATE = [
   [29, 16],
@@ -17,7 +17,7 @@ export const STEAM_GATE = [
   [31, 16],
 ];
 /** Sicherer Bereich: die Fabrikstadt. */
-export const STEAM_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
+const STEAM_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo die Ingenieurin steht (für Aufgabe und Pfeil). */
 export const ENGINEER = { x: 33.5, y: 28.8 };
 /** Die drei Blätter der Liste der Vierzig: Zeitungsstapel, Armenfriedhof, Gewerkschaftshaus. */

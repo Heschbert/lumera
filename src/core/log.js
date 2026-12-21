@@ -13,7 +13,7 @@ const push = (a, v, max) => {
   if (a.length > max) a.shift();
 };
 
-export function logError(msg) {
+function logError(msg) {
   push(
     errs,
     { t: new Date().toISOString().slice(11, 19), msg: String(msg).slice(0, 700) },

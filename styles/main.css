@@ -1,9 +1,9 @@
 /* Lumera – Stylesheet. Schriften liegen lokal (SIL Open Font License), damit keine Besucherdaten an Dritte gehen. */
 /* Fonts are self-hosted (SIL Open Font License), so no visitor data goes to Google. */
-@font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url(../fonts/nunito-latin.woff2) format('woff2')}
-@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/pixelify-sans-latin.woff2) format('woff2')}
+@font-face{font-family:'Nunito';font-style:normal;font-weight:200 1000;font-display:swap;src:url(../assets/fonts/nunito-latin.woff2) format('woff2')}
+@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(../assets/fonts/pixelify-sans-latin.woff2) format('woff2')}
 /* Ziffern aus Nunito: in der Pixelschrift sind Zahlen auf dem Handy kaum lesbar */
-@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(../fonts/nunito-latin.woff2) format('woff2');unicode-range:U+0030-0039,U+0025,U+002B,U+00D7}
+@font-face{font-family:'Pixelify Sans';font-style:normal;font-weight:400 700;font-display:swap;src:url(../assets/fonts/nunito-latin.woff2) format('woff2');unicode-range:U+0030-0039,U+0025,U+002B,U+00D7}
 :root{color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{position:fixed;inset:0}

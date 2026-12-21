@@ -9,8 +9,8 @@ import { rng } from '../core/rng.js';
 import { BO, BU, DG, EN, LM, MN, MT, PALI, RO, SG, TR, VOR } from './tiles.js';
 import { mkWorld } from './world.js';
 
-export const SPACE_W = 60;
-export const SPACE_H = 46;
+const SPACE_W = 60;
+const SPACE_H = 46;
 /** Die Luftschleuse im Pass (öffnet sich, sobald der Versorgungslander gelandet ist). */
 export const SPACE_GATE = [
   [29, 16],
@@ -18,13 +18,11 @@ export const SPACE_GATE = [
   [31, 16],
 ];
 /** Sicherer Bereich: die Station. */
-export const SPACE_SAFE = { x0: 17, y0: 20, x1: 46, y1: 44 };
+const SPACE_SAFE = { x0: 17, y0: 20, x1: 46, y1: 44 };
 /** Wo die Kommandantin steht (für Aufgabe und Pfeil). */
 export const SOLA = { x: 33.5, y: 28.8 };
 /** Wo der Pilot am Landeplatz steht. */
 export const PILOT = { x: 42.5, y: 28.6 };
-/** Mitte des Landeplatzes (dort steht der Lander nach der Landung). */
-export const PAD = { x: 42, y: 31 };
 /** Wo Lio im Gewächshaus landet. */
 export const GREENHOUSE = { x: 12.5, y: 33.5 };
 /** Elias Morr im Atrium, neben Nova. */

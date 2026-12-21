@@ -646,7 +646,7 @@ try {
     const max0 = await page.evaluate(async () => {
       const d = window.__dbg;
       d.S.flags.st_sab = 1;
-      (await import('/src/game/stoneage.js')).krohScene(() => (window.__krohDone = 1));
+      (await import('/src/game/stone.js')).krohScene(() => (window.__krohDone = 1));
       return d.S.max;
     });
     await drain();
@@ -776,7 +776,7 @@ try {
     expect(mid.f.an_arena && mid.f.an_council && mid.f.an_sealed, 'Hauptweg der Antike hängt');
     expect(mid.talia, 'Talia ist nicht mitgekommen');
     await page.evaluate(async () => {
-      (await import('/src/game/antiquity.js')).pytheraScene(() => (window.__pyDone = 1));
+      (await import('/src/game/anti.js')).pytheraScene(() => (window.__pyDone = 1));
     });
     await drain();
     await page.click('#dlg .ch button.tone-still');
@@ -830,7 +830,7 @@ try {
     await page.waitForTimeout(200);
     await drain();
     await page.evaluate(async () => {
-      (await import('/src/game/seafaring.js')).krakenScene(() => (window.__krDone = 1));
+      (await import('/src/game/sea.js')).krakenScene(() => (window.__krDone = 1));
     });
     await drain();
     await page.evaluate(() => (window.__dbg.S.done.nebel = true));
@@ -879,7 +879,7 @@ try {
     expect(mid.f.steam_hid && mid.f.steam_wit && mid.kessel, 'Hanna, Zeugen oder Kessel fehlen');
     await page.evaluate(async () => {
       for (const id of ['sm:l1', 'sm:l2', 'sm:l3']) window.__dbg.S.opened[id] = 1;
-      (await import('/src/game/industry.js')).stahlScene(() => (window.__stDone = 1));
+      (await import('/src/game/steam.js')).stahlScene(() => (window.__stDone = 1));
     });
     await drain();
     await page.click('#dlg .ch button.tone-mit');
@@ -941,7 +941,7 @@ try {
     await page.waitForTimeout(200);
     await drain();
     await page.evaluate(async () =>
-      (await import('/src/game/twenties.js')).eddaScene(() => (window.__edDone = 1)),
+      (await import('/src/game/elec.js')).eddaScene(() => (window.__edDone = 1)),
     );
     await drain();
     await page.click('#dlg .ch button.tone-mit');
@@ -988,7 +988,7 @@ try {
     }));
     expect(mid.kira && mid.f.ci_museum && mid.f.ci_brick, 'Kira, Museum oder Brick fehlen');
     await page.evaluate(async () =>
-      (await import('/src/game/modern.js')).svenScene(() => (window.__svDone = 1)),
+      (await import('/src/game/city.js')).svenScene(() => (window.__svDone = 1)),
     );
     await drain();
     await page.click('#dlg .ch button.tone-mit');
@@ -1042,7 +1042,7 @@ try {
     await page.evaluate(async () => {
       window.__dbg.game.ents = [];
       window.__dbg.game.boss = null;
-      (await import('/src/game/future.js')).morrhanFight(() => (window.__morDone = 1));
+      (await import('/src/game/space.js')).morrhanFight(() => (window.__morDone = 1));
     });
     await drain();
     await page.click('#dlg .ch button.tone-hart');

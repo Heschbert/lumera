@@ -1,5 +1,5 @@
 /**
- * Erzeugt das App-Logo (icon-512.png, icon-180.png): node tools/logo.mjs
+ * Erzeugt das App-Logo (assets/icon-512.png, assets/icon-180.png): node tools/logo.mjs
  *
  * Motiv: eine einzelne Pixel-Flamme auf Nachtblau, 48×48 Raster, ohne Glühen und Sterne.
  * Jeder Rasterpunkt wird ganzzahlig vergrößert (512 = 10 × 48 + Rand, 180 = 3 × 48 + Rand),
@@ -82,6 +82,6 @@ async function render(N, file) {
   console.log('geschrieben', file);
 }
 
-await render(512, 'icon-512.png');
-await render(180, 'icon-180.png');
+await render(512, 'assets/icon-512.png');
+await render(180, 'assets/icon-180.png');
 await b.close();

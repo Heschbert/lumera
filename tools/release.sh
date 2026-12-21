@@ -12,7 +12,7 @@ fail() { echo "FEHLER: $1"; tail -n 40 "$LOG"; exit 1; }
 run() { "$@" >"$LOG" 2>&1 || return 1; }
 
 PREV=$(git rev-parse HEAD)
-run npx prettier --write sw.js "src/**/*.js" "tests/**/*.js" "tests/**/*.mjs" "tools/**/*.js" "tools/**/*.mjs" || fail "prettier"
+run npm run format || fail "prettier"
 run npm run lint || fail "lint"
 timeout 200 node --test tests/unit/*.test.js >"$LOG" 2>&1 || { grep -E "not ok|Error|expected|actual" "$LOG" | head -30; fail "Unit-Tests"; }
 echo "unit  $(grep -E '^# pass' "$LOG")"

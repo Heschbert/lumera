@@ -41,7 +41,7 @@ const PAL = {
 };
 
 /** Anzeigenamen der einfachen Gegner (Bosse tragen ihren Namen in `ED`). */
-export const FOE_NAME = {
+const FOE_NAME = {
   slime: 'Schleim',
   bat: 'Fledermaus',
   knight: 'Ritter',
@@ -114,7 +114,7 @@ const DUMMIES = [
 const stone = (x, y) => (x >= 18 && x <= 20 && y <= 2) || x === 29 || x === 30;
 
 /** Welt des Übungsplatzes, bei jedem Betreten frisch (nichts bleibt liegen). */
-export function genArms() {
+function genArms() {
   const w = mkWorld('arms', W, H, FO);
   w.inside = 'arms';
   w.yard = { stone };
@@ -154,7 +154,7 @@ export function beatenBosses(S = game.S) {
 }
 
 /** Einfache Gegner, die Lio schon besiegt hat (`S.beat`: Art → höchste Gebietsstufe). */
-export function beatenFoes(S = game.S) {
+function beatenFoes(S = game.S) {
   return Object.entries(S.beat || {})
     .filter(([t]) => FOE_NAME[t] && ED[t] && !ED[t].boss)
     .map(([t, lv]) => ({ t, lv }));

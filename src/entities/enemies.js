@@ -151,9 +151,7 @@ export function mkEnemy(t, x, y) {
   return o;
 }
 
-/** Das Heimatdorf ist sicher: Gegner auf der Oberwelt betreten es nicht. */
-export const SAFE_VILLAGE = { x0: 26, y0: 48, x1: 62, y1: 74 };
-export const inSafe = (S, x, y) =>
+const inSafe = (S, x, y) =>
   !!S && x >= S.x0 * TS && x < S.x1 * TS && y >= S.y0 * TS && y < S.y1 * TS;
 /** Liegt der Punkt im sicheren Dorf der aktuellen Oberwelt? */
 export const inVillage = (x, y) => inSafe(game.world && game.world.safe, x, y);
@@ -628,7 +626,7 @@ function updEnemyInner(e, dt) {
  * Bodengefahr: erst eine Warnung (`warn` Sekunden, harmlos), dann kurz aktiv.
  * Arten: 'spike' (Eisdorn), 'icicle' (Eiszapfen), 'bolt' (Blitz).
  */
-export function hazard(x, y, k, warn, o = {}) {
+function hazard(x, y, k, warn, o = {}) {
   const rock = !!(game.boss && game.boss.t === 'mammoth');
   // das Dynamo-Ungetüm schleudert Blitze statt Eis
   if (game.boss && game.boss.t === 'dynamo') k = 'bolt';

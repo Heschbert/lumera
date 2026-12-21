@@ -23,7 +23,7 @@ import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { broHints } from './quests.js';
-import { diaryPage } from './stoneage.js';
+import { diaryPage } from './diary.js';
 
 const LINES = {
   max: [
@@ -73,7 +73,7 @@ export function talkElec(n) {
 }
 
 /** Wie viele Schattenkerne hat Lio bisher zerschlagen? */
-export const coresBroken = (S = game.S) => bearers(S).broken;
+const coresBroken = (S = game.S) => bearers(S).broken;
 
 /** Ankunft: die große Eröffnungsfeier. Die ganze Stadt leuchtet zum ersten Mal. */
 export function elecArrive() {
@@ -542,7 +542,7 @@ function talkFrieda() {
 }
 
 /** Alle Anrufe durchgestellt – und ein Gespräch belauscht. */
-export function callDone() {
+function callDone() {
   const S = game.S;
   S.sparks = Math.min(9999, S.sparks + 30);
   sfx.secret();

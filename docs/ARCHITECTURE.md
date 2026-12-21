@@ -151,7 +151,7 @@ veränderliche Daten gehören in `game` oder `view`.
   eine Figur → `game.goalNpc`, großer Stern, Strahl und Ringe (`drawGoalArrow` in `render/hud.js`).
 - `ui/intro.js`: Intro beim Öffnen (Funke, acht Flammen, Name; Antippen überspringt; entfällt bei
   „Bewegung reduzieren“ und in Tests). `playIntro(done, force)`.
-- App-Logo: `node tools/logo.mjs` schreibt `icon-512.png` und `icon-180.png`: Pixel-Flamme im 48er Raster (im Skript), ganzzahlig vergrößert.
+- App-Logo: `node tools/logo.mjs` schreibt `assets/icon-512.png` und `assets/icon-180.png`: Pixel-Flamme im 48er Raster (im Skript), ganzzahlig vergrößert.
 - Schwierigkeit: `DIFFICULTIES` in `core/settings.js` (Schaden, Lebenskraft und Tempo der Gegner,
   Herzen, Leben nach dem Fallen, Erfahrung), abgefragt über `diff()`.
 
@@ -207,7 +207,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Rängen (`S.talents[id]`, `max`), Zeile `row`, Voraussetzung `req` und Mindeststufe `lv`.
   Talentpunkte werden abgeleitet (`talentTotal` = Stufe − 1 + gefundene Lichtsplitter `S.shards`,
   `talentFree`, `talentBlock`, `learnTalent`); Zurücksetzen gegen Funken (`resetTalents`) bei Pythera
-  bzw. nach `an_sealed` bei Pimon (`oracleReset` in `game/antiquity.js`). Fähigkeiten (`skill: 1`)
+  bzw. nach `an_sealed` bei Pimon (`oracleReset` in `game/anti.js`). Fähigkeiten (`skill: 1`)
   liegen auf der blauen Lichtkugel (`S.skill`) und kosten Licht (`S.lp`, `maxLight`, `lightRegen`,
   `skillCost`). Gewirkt wird in `game/skills.js` (`castSkill`: Lichtschlag, Heilung, Laterne;
   `lightTick`), Knopf `#bL` bzw. Taste F; die Laterne vergrößert den Lichtkreis (`darkness` in
@@ -220,33 +220,33 @@ veränderliche Daten gehören in `game` oder `view`.
   Bewohner erscheinen und verschwinden über `after`/`until`-Flaggen (`npcShown` in
   `world/epochs.js`); `greyLevel` macht Lumera nach der Nacht grau, jede gerettete Epochen-Flamme
   bringt Farbe zurück. Die Steinzeit öffnet sich mit `flags.c0_night`.
-- Kapitel 1 „Das erste Feuer“ in `game/stoneage.js`: Ankunft (`stoneArrive`), Ula heilt,
+- Kapitel 1 „Das erste Feuer“ in `game/stone.js`: Ankunft (`stoneArrive`), Ula heilt,
   bis `st_lang` reden die Leute unverständlich (`GARBLE`), Lis Zeichenrätsel (`signPuzzle`),
   drei Materialien (`FLINTS` mit `it`: Feuerstein, Zunder, Trockenholz), Urfeuer, Sabotage
   (`st_sab`, `fireBurns` in `world/epochs.js`), Schattenbär (Boss-Id bleibt `mammoth`) und danach
   `krohScene`: Wahl `st_kroh` (hart: `kroh_dead`; mit: `kroh_saved` + `st_drain`, ein Viertel
   weniger Leben bis `st_end`). Danach die erste Tagebuchseite (`PAGES` in `game/choices.js`).
-- Kapitel 2 „Die Stimme des Orakels“ in `game/antiquity.js` (Polis Aurelia): `antArrive` (Verhaftung,
+- Kapitel 2 „Die Stimme des Orakels“ in `game/anti.js` (Polis Aurelia): `antArrive` (Verhaftung,
   `an_spy`), Arena mit drei Wellen (`startArena`/`arenaTick`, Gegner tragen `e.arena`), Rat und Talias
   Freiheit (`an_council`, `joinCompanion('talia')`), Orakel (`an_oracle`), Archiv mit dem Bild des
   Ordensgründers (`an_sealed` öffnet das Bronzetor; mit `kroh_saved` liegt dahinter Krohs Versteck),
   Bronzekoloss im Tempelberg (Verlies `labyr`), danach `pytheraScene` (Wahl `an_pyth`; Zuhören gibt
   `an_proph`, den zweiten Teil der Prophezeiung) und bei Thea `an_truth` (Wahrheit: `talia_hurt`,
-  Talia hat dauerhaft 20 % weniger Leben). Tagebuchseiten kommen über `diaryPage` aus `game/stoneage.js`.
-- Kapitel 3 „Die Sturmlaterne“ in `game/seafaring.js` (Kap Weißwind): `seaArrive`, Maren (`sea_met`),
+  Talia hat dauerhaft 20 % weniger Leben). Tagebuchseiten kommen über `diaryPage` aus `game/diary.js`.
+- Kapitel 3 „Die Sturmlaterne“ in `game/sea.js` (Kap Weißwind): `seaArrive`, Maren (`sea_met`),
   drei Kartenteile als Truhen (`MAP_PARTS` in `world/sea.js`, `mapParts` in `game/quests.js`), Brick
   liest die Karte (`sea_map` öffnet den Schlagbaum). Vor der Nebelgrotte hält `update.js` Lio auf, bis
   `talkVarga` entschieden ist (`sea_varga`: Wahrheit → `varga_alive`, Schweigen → `varga_dead` und
   später `jonte_gone`). Nach dem Schattenkraken `krakenScene` (Seite 3), bei Maren `seaFinale`: Maren
   kommt mit; war Talia verletzt und Nerea nicht frei (`sea_sister`), geht Talia für immer
   (`leaveCompanion` setzt `gone_<id>`, `joinCompanion` lehnt danach ab).
-- Kapitel 4 „Das Glutherz“ in `game/industry.js` (Rußheim): `steamArrive` (Wachmann, Hanna versteckt
+- Kapitel 4 „Das Glutherz“ in `game/steam.js` (Rußheim): `steamArrive` (Wachmann, Hanna versteckt
   Lio, `steam_hid`, Kessel kommt mit), drei Zeugen (`WITNESS`, `steam_w_<id>` → `steam_wit`, erster Teil
   der Schatten-Mission), danach Lok und Eisentor wie bisher. Nebenaufgabe „Liste der Vierzig“: drei
   Truhen `FORTY` in `world/steam.js`, Zähler `fortyFound` in `game/quests.js`. Nur mit allen drei
   Blättern bietet `stahlScene` das Vorlesen an (`stahl_freed`: Automaten werden Menschen; sonst
   `stahl_dead`). Hannas Vater Emil bleibt in jedem Fall ein Automat.
-- Kapitel 5 „Funkenflug“ in `game/twenties.js` (Volthafen): `elecArrive` (Eröffnungsfeier von Edda
+- Kapitel 5 „Funkenflug“ in `game/elec.js` (Volthafen): `elecArrive` (Eröffnungsfeier von Edda
   Volt, die Lampen fressen Erinnerungen), Ida am Funkturm (`el_ida`, schließt sich als Weggefährtin an).
   `shadeTick` (aus `update.js`) startet im Umspannwerk (`SUBSTATION` in `world/elec.js`) Gespräch und
   Kampf gegen den dunklen Lio (Gegnertyp `shade`, Leben und Schaden wachsen mit Lio, gezeichnet mit
@@ -256,7 +256,7 @@ veränderliche Daten gehören in `game` oder `view`.
   zerschlagen (`edda_dead`) oder Idas Signal (`edda_saved`, Lampen leuchten danach weiter).
   Nebenaufgaben: Eddas Bruder Theo (Hinweise `el_h1`–`el_h3`, `broHints`, `el_bro`), Friedas
   Klappenschrank (jetzt Hinweis statt Schranke) und Kessels Elektromotor (`kessel_motor`, ×1,2).
-- Kapitel 6 „Neonnacht“ in `game/modern.js` (Lumen City): `cityArrive` (Kira rettet Lio vor einer
+- Kapitel 6 „Neonnacht“ in `game/city.js` (Lumen City): `cityArrive` (Kira rettet Lio vor einer
   Drohne und kommt mit), Kurator vor dem Stadtmuseum (`MUSEUM`, Ausstellung je nach früheren
   Entscheidungen, `ci_museum`), Bricks Geheimnis (`ci_brick`: er ist Bricius), danach Terminal und
   Fernsehturm. `svenScene` nach Glitch: zerschlagen (`sven_dead`) oder mit Kira umschreiben
@@ -264,7 +264,7 @@ veränderliche Daten gehören in `game` oder `view`.
   allen Welten (`npcShown`), die BEIZ steht offen (`beizIn`), und Lio bekommt Bricks Splitter und
   „Bricks Sonnenbrille“ (Kopfteil ohne Werte, in `render/hero.js` sichtbar, Figuren reagieren
   darauf). Nebenaufgabe „Bricks Club“: Bodo in der BEIZ (`brick_club`).
-- Kapitel 7 „Die Sternenflamme“ (Finale) in `game/future.js` (Mondstation, am Tag vor dem Unfall):
+- Kapitel 7 „Die Sternenflamme“ (Finale) in `game/space.js` (Mondstation, am Tag vor dem Unfall):
   `spaceArrive` (Landung im Gewächshaus `GREENHOUSE`, Sola), Elias Morr (`sp_elias`), Nova gibt
   Tagebuchseite 7, Robbi kommt mit (`sp_robbi`, mit Glitchs Persönlichkeit bei `sven_saved`),
   `convinceSola` mit den Tagebuchseiten öffnet die Schleuse (`sp_sola`; die Mondlandung ist jetzt
@@ -323,7 +323,7 @@ veränderliche Daten gehören in `game` oder `view`.
 
 - `world/epochs.js` listet die Epochen (`EPOCHS`: Name, Ort, Generator). Lumera ist das
   Mittelalter (`over`), dazu kommen die Steinzeit (`stone`, `world/stone.js`), die Antike
-  (`anti`, `world/antike.js`), die Seefahrt (`sea`, `world/sea.js`), die Industrie
+  (`anti`, `world/anti.js`), die Seefahrt (`sea`, `world/sea.js`), die Industrie
   (`steam`, `world/steam.js`), die Elektrizität (`elec`, `world/elec.js`), die Moderne
   (`city`, `world/city.js`) und die Zukunft (`space`, `world/space.js`), alle 60 × 46. `epochOpen()` sagt, wann eine Epoche offen ist.
 - `game.home` ist immer Lumera, `game.over` die Oberwelt der aktuellen Epoche, `game.epw`
@@ -334,8 +334,8 @@ veränderliche Daten gehören in `game` oder `view`.
   Reise → `travel(id)`. Die aktuelle Epoche steht im Spielstand als `S.ep`.
 - Kartenspeicher: `visKey(w)` (`'o:'` für Lumera, `'o_<id>:'` für andere Epochen).
 - Epochen-Dungeons tragen `epoch` in `DUN`; ihr Boss ruft `gotEpochFire()` statt `gotFlame()`.
-- Gespräche je Epoche: `game/stoneage.js` (Steinzeit), `game/antiquity.js` (Antike),
-  `game/seafaring.js` (Seefahrt), `game/industry.js` (Industrie), `game/twenties.js` (Elektrizität), `game/modern.js` (Moderne), `game/future.js` (Zukunft). Quests mit
+- Gespräche je Epoche: `game/stone.js` (Steinzeit), `game/anti.js` (Antike),
+  `game/sea.js` (Seefahrt), `game/steam.js` (Industrie), `game/elec.js` (Elektrizität), `game/city.js` (Moderne), `game/space.js` (Zukunft). Quests mit
   `ep`-Feld in `game/quests.js`; `prev` nennt die Epoche, in der der Pfeil schon zur nächsten
   zeigt, sobald deren Aufgabe erledigt ist. Minispiele `fire`, `disc`, `stars`, `valve`, `switch`, `code` und `lander` (Mondlandung, Schub halten) in `ui/minigames.js`.
   Seit v1.47.0 sind alle Geschicklichkeitsspiele Wischszenen in `ui/games/` (#58); `openMinigame` verteilt nur noch.

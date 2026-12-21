@@ -1,5 +1,5 @@
 import { RUNES } from '../world/regions.js';
-import { JUDGE } from '../world/antike.js';
+import { JUDGE } from '../world/anti.js';
 import { CAPTAIN } from '../world/sea.js';
 import { ENGINEER, LOCO } from '../world/steam.js';
 import { NORA, RADIO, SUBSTATION, THEO } from '../world/elec.js';

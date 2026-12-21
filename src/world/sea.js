@@ -8,8 +8,8 @@ import { rng } from '../core/rng.js';
 import { BO, BU, CB, DG, EN, FL, G, LM, PALI, PLK, RO, SA, SG, TR, VOR, WA } from './tiles.js';
 import { mkWorld } from './world.js';
 
-export const SEA_W = 60;
-export const SEA_H = 46;
+const SEA_W = 60;
+const SEA_H = 46;
 /** Der Schlagbaum im Pass (öffnet sich, sobald Brick die Ordenskarte gelesen hat). */
 export const SEA_GATE = [
   [29, 16],
@@ -17,7 +17,7 @@ export const SEA_GATE = [
   [31, 16],
 ];
 /** Sicherer Bereich: die Hafenstadt. */
-export const SEA_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
+const SEA_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo der Hafenmeister steht (für Aufgabe und Pfeil). */
 export const HARBOR = { x: 39.5, y: 31.6 };
 /** Die drei Teile der Ordenskarte: Leuchtturm, Schiffsfriedhof, Perlentaucher-Bucht. */

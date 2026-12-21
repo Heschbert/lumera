@@ -21,6 +21,3 @@ export function el(tag, props = {}, ...children) {
   }
   return node;
 }
-
-/** Zeilenumbruch als Kind-Element für el(). */
-export const br = () => document.createElement('br');

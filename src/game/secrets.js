@@ -16,12 +16,12 @@ import { VH, VW } from '../render/view.js';
 import { dlg, say } from '../ui/dialog.js';
 
 /** Mika: tagsüber am Brunnen, nachts auf einer Türschwelle. */
-export const CAT_SPOTS = { day: [48.5, 63.5], night: [46.5, 57.5] };
+const CAT_SPOTS = { day: [48.5, 63.5], night: [46.5, 57.5] };
 
-export const isDecember = () => new Date().getMonth() === 11;
+const isDecember = () => new Date().getMonth() === 11;
 
 /** Mika an den richtigen Platz setzen (aus syncNpcs und jede Sekunde). */
-export function placeCat(w = game.over) {
+function placeCat(w = game.over) {
   const cat = w && w.npcs && w.npcs.find((n) => n.id === 'cat');
   if (!cat || !game.S) return;
   const [x, y] = nightFactor() > 0.5 ? CAT_SPOTS.night : CAT_SPOTS.day;

@@ -11,7 +11,7 @@ import { tone } from '../audio/audio.js';
 import { game } from '../core/state.js';
 import { burst, hurtPlayer } from './combat.js';
 
-export const BOSS_SIZE = 1.5,
+const BOSS_SIZE = 1.5,
   BOSS_HIT = 1.4,
   BOSS_HP = 1.8,
   RAGE_SPEED = 1.3,

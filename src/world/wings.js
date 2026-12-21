@@ -7,7 +7,7 @@
  * `patch` ändert bestehende Einträge: `doors` ersetzt Türen (alt → neu),
  * `items` tauscht den Inhalt eines Raums (chest/clear/pzChest).
  */
-export const WINGS = {
+const WINGS = {
   moss: {
     doors: ['2,1>3,1:l', '3,1>3,0:q'],
     patch: { doors: { '1,1>1,0:l': '1,1>1,0:k' } },

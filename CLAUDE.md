@@ -14,7 +14,7 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 
 ## Sparsam arbeiten
 - Zuerst `docs/PLAN.md` lesen: dort steht der nächste Block mit Issues und Ansatz.
-- Erst `ARCHITECTURE.md` per `grep` nach dem passenden Abschnitt durchsuchen, nicht ganz lesen.
+- Erst `docs/ARCHITECTURE.md` per `grep` nach dem passenden Abschnitt durchsuchen, nicht ganz lesen.
 - Story: nur das betroffene Kapitel lesen, `docs/bibel/kapitel-N.md` (Index: `docs/bibel/README.md`).
 - Gezielt lesen (`grep -n`, kleine `sed -n`-Bereiche), keine großen Ausgaben, keine ganzen Karten.
 - Prüfen mit `node tools/play.mjs` statt eigener Playwright-Skripte. Screenshots nur bei neuer
@@ -37,11 +37,11 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
   Im Text steht die Stufe: 1 Spielstopper, 2 Übersicht, 3 gehobener/runder, 4 BEIZ – in dieser Reihenfolge abarbeiten.
   Erledigte Issues mit Hinweis auf Version und Commit schließen.
 
-## Muster für ein Kapitel (siehe auch ARCHITECTURE.md, „Epochen“)
+## Muster für ein Kapitel (siehe auch docs/ARCHITECTURE.md, „Epochen“)
 - Welt: `src/world/<epoche>.js` (Orte als Konstanten, NPCs mit `after`/`until`-Flaggen, Truhen).
 - Ablauf: `src/game/<epoche>.js`; Ankunft über `travel()` in `game/flow.js`, Boss-Nachszene in `gotEpochFire`.
-- Entscheidungen: `choose(id, k, {t, k, tone, light, shadow, npc})` + `consequence`; Tagebuch: `diaryPage(n, …)`,
+- Entscheidungen: `choose(id, k, {t, k, tone, light, shadow, npc})` + `consequence`; Tagebuch: `diaryPage(n, …)` (`game/diary.js`),
   Texte in `PAGES` (`game/choices.js`).
 - Aufgaben: `game/quests.js`; alte Spielstände: Migration in `core/save.js`.
 - Tests: Schritt in `tests/browser/smoke.mjs` nach dem vorigen Kapitel, Unit-Test in `tests/unit/`.
-- Doku: Abschnitt in `ARCHITECTURE.md`, Version in `package.json` und `src/core/config.js` (macht `release.sh`).
+- Doku: Abschnitt in `docs/ARCHITECTURE.md`, Version in `package.json` und `src/core/config.js` (macht `release.sh`).

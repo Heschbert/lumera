@@ -10,13 +10,13 @@ import { buy } from './items.js';
 import { ask, say } from '../ui/dialog.js';
 import { talkStory, talkVillageExtra, ysoldeHint } from './story.js';
 import { pick, talkHouse } from './house.js';
-import { talkAnti } from './antiquity.js';
-import { talkSea } from './seafaring.js';
-import { talkSteam } from './industry.js';
-import { talkElec } from './twenties.js';
-import { talkCity } from './modern.js';
-import { talkSpace } from './future.js';
-import { talkStone } from './stoneage.js';
+import { talkAnti } from './anti.js';
+import { talkSea } from './sea.js';
+import { talkSteam } from './steam.js';
+import { talkElec } from './elec.js';
+import { talkCity } from './city.js';
+import { talkSpace } from './space.js';
+import { talkStone } from './stone.js';
 import { talkPrologue, talkYsolde } from './prologue.js';
 
 export function talk(n) {

@@ -107,11 +107,6 @@ export function closeWheel() {
   game.wheel = false;
 }
 
-export function toggleWheel() {
-  if (wheelOpen()) closeWheel();
-  else openWheel();
-}
-
 /** Werkzeug direkt wählen (Leiste oder Zifferntaste). */
 export function selectItem(n) {
   if (!game.S.items[n] || !USABLE.includes(n)) return;

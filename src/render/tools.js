@@ -4,7 +4,7 @@ import { drawSprite } from './sprites.js';
 import { cx } from './view.js';
 
 /** Länge eines Tag-Nacht-Zyklus in Sekunden Spielzeit. */
-export const DAY_LEN = 480;
+const DAY_LEN = 480;
 
 /** 0 = heller Tag, 1 = tiefe Nacht. */
 export function nightFactor(t = game.S ? game.S.time : 0) {

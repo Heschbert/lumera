@@ -6,7 +6,7 @@
  * `EPOCH_IDS` (core/save.js) und die Aufgabe in game/quests.js.
  */
 import { genOver } from './overworld.js';
-import { ANTI_GATE, genAnti } from './antike.js';
+import { ANTI_GATE, genAnti } from './anti.js';
 import { SEA_GATE, genSea } from './sea.js';
 import { STEAM_GATE, genSteam } from './steam.js';
 import { ELEC_GATE, genElec } from './elec.js';

@@ -14,7 +14,7 @@ export const W = 160,
   H = 90;
 
 /** Kurze Siegesmelodie. */
-export const fanfare = (base = 392, type = 'triangle') =>
+const fanfare = (base = 392, type = 'triangle') =>
   [0, 4, 7, 12].forEach((n, i) => tone(base * 2 ** (n / 12), 0.18, type, 0.05, 0, i * 0.09));
 
 /**

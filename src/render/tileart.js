@@ -1480,7 +1480,7 @@ const GLYPHS = {
 };
 
 /** Neon-Schriftzug in Pixelbuchstaben, mittig um (cx, cy); `p` = Pixelgröße. */
-export function neonText(g, txt, cx, cy, p, col, glow) {
+function neonText(g, txt, cx, cy, p, col, glow) {
   const w = txt.length * 6 * p - p,
     x0 = Math.round(cx - w / 2),
     y0 = Math.round(cy - 3.5 * p);

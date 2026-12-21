@@ -8,8 +8,8 @@ import { rng } from '../core/rng.js';
 import { BO, BU, DG, EN, FL, G, LM, MAR, PALI, RO, SA, SG, TR, VOR, WA } from './tiles.js';
 import { mkWorld } from './world.js';
 
-export const ANTI_W = 60;
-export const ANTI_H = 46;
+const ANTI_W = 60;
+const ANTI_H = 46;
 /** Das Bronzetor im Pass (öffnet sich, sobald Pythera den Tempel versiegelt hat). */
 export const ANTI_GATE = [
   [29, 16],
@@ -17,7 +17,7 @@ export const ANTI_GATE = [
   [31, 16],
 ];
 /** Sicherer Bereich: die Polis. */
-export const ANTI_SAFE = { x0: 17, y0: 20, x1: 44, y1: 44 };
+const ANTI_SAFE = { x0: 17, y0: 20, x1: 44, y1: 44 };
 /** Wo der Kampfrichter im Stadion steht (für Aufgabe und Pfeil). */
 export const JUDGE = { x: 50.5, y: 26.6 };
 

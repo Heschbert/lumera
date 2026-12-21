@@ -2,7 +2,7 @@
 import { defineSprite } from '../sprites.js';
 import { withTail } from './util.js';
 
-export const HERO_PAL = {
+const HERO_PAL = {
   h: '#8a5426', // Haar
   H: '#b8783e', // Haar hell
   k: '#5e3518', // Haar dunkel

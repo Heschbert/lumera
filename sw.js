@@ -12,10 +12,10 @@ const STATIC = [
   'index.html',
   'manifest.webmanifest',
   'styles/main.css',
-  'fonts/nunito-latin.woff2',
-  'fonts/pixelify-sans-latin.woff2',
-  'icon-180.png',
-  'icon-512.png',
+  'assets/fonts/nunito-latin.woff2',
+  'assets/fonts/pixelify-sans-latin.woff2',
+  'assets/icon-180.png',
+  'assets/icon-512.png',
   'src/main.js',
 ];
 

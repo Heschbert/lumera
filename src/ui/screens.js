@@ -186,7 +186,7 @@ export function title() {
 const profName = (info, n) => info.name || `Profil ${n}`;
 
 /** Fortschritt der Hauptgeschichte in Prozent (Kapitel 0 bis 7). */
-export function progressPct(S) {
+function progressPct(S) {
   const m = mainProgress(S);
   const part = m.cur && m.total ? m.done / m.total : 0;
   return Math.min(100, Math.round((100 * (m.ch + part)) / CHAPTERS.length));
@@ -358,7 +358,7 @@ function profileScreen(n) {
 }
 
 /** Hilfe: Steuerung und die wichtigsten Kniffe, eigener Bildschirm. */
-export function helpScreen(back = title) {
+function helpScreen(back = title) {
   const row = (a, b, c) => el('tr', {}, el('td', {}, a), el('td', {}, b), el('td', {}, c));
   screen(
     el('h2', { class: 'chapter' }, 'Hilfe'),

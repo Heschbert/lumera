@@ -1428,5 +1428,3 @@ export function close() {
   document.body.classList.remove('inmenu');
   panel.replaceChildren();
 }
-
-export const menuOpen = () => root && !root.classList.contains('hide');

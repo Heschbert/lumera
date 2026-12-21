@@ -5,7 +5,8 @@
  */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
-import { PAGES, choose, chosen, consequence, price } from './choices.js';
+import { choose, chosen, consequence, price } from './choices.js';
+import { diaryPage } from './diary.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -358,27 +359,6 @@ export function krohScene(done) {
   );
 }
 
-/** Eine Seite aus Elias Morrs Tagebuch (eine pro Epoche). */
-export function diaryPage(
-  n,
-  done,
-  intro = '|Im Staub liegt ein Fetzen Papier. Papier – hier, tausende Jahre bevor jemand Papier kennt.',
-) {
-  const S = game.S;
-  if (S.flags['page_' + n]) return done();
-  S.flags['page_' + n] = 1;
-  store();
-  sfx.secret();
-  say(
-    [
-      intro,
-      'Seite|„' + PAGES[n - 1] + '“',
-      '|Du steckst die Seite ein. Im Menü unter „Tagebuch“ kannst du sie wieder lesen.',
-    ],
-    done,
-  );
-}
-
 /** Kroh als Wächter am Urfeuer (wenn Lio ihn gerettet hat). */
 function talkKrohGuard() {
   say([
@@ -494,7 +474,7 @@ export function stoneFire() {
 }
 
 /** Das Feuer brennt: Palisade öffnen, Stamm jubelt. */
-export function fireLit() {
+function fireLit() {
   const S = game.S;
   S.flags.st_fire = 1;
   for (const [x, y] of STONE_GATE) setTile(game.over, x, y, G);

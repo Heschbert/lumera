@@ -1,13 +1,13 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
 import { moment, tripKind } from '../render/fx.js';
-import { krohScene } from './stoneage.js';
+import { krohScene } from './stone.js';
 import { enterArms } from './arms.js';
-import { antArrive, pytheraScene } from './antiquity.js';
-import { krakenScene, seaArrive } from './seafaring.js';
-import { stahlScene, steamArrive } from './industry.js';
-import { eddaScene, elecArrive } from './twenties.js';
-import { cityArrive, svenScene } from './modern.js';
-import { morrhanFight, spaceArrive } from './future.js';
+import { antArrive, pytheraScene } from './anti.js';
+import { krakenScene, seaArrive } from './sea.js';
+import { stahlScene, steamArrive } from './steam.js';
+import { eddaScene, elecArrive } from './elec.js';
+import { cityArrive, svenScene } from './city.js';
+import { morrhanFight, spaceArrive } from './space.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';

@@ -87,7 +87,7 @@ export function puzzleSolved(k) {
 }
 
 /** Prüft das Rätsel im Raum der Kachel und löst es ggf. aus. */
-export function checkPuzzle(tx, ty) {
+function checkPuzzle(tx, ty) {
   const k = roomKeyOf(tx, ty);
   if (!k) return;
   const ck = game.world.id + ':' + k + ':pz';
@@ -220,7 +220,7 @@ function blockAhead(v) {
 }
 
 /** Block um ein Feld in Richtung v schieben. @returns {boolean} bewegt? */
-export function pushBlock(tx, ty, v) {
+function pushBlock(tx, ty, v) {
   const nx = tx + v[0],
     ny = ty + v[1];
   if (roomKeyOf(nx, ny) !== roomKeyOf(tx, ty) || !pushFree(nx, ny)) {

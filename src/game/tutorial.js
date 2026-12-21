@@ -66,7 +66,7 @@ const aldren = () => game.world.npcs[0];
  * Stationen: wo Aldren steht (`at`), seine Ansage, Merksatz, wie oft (`need`), wann ein
  * Versuch zählt (`hit`, steigende Flanke) und sein knappes Lob danach.
  */
-export const STEPS = [
+const STEPS = [
   {
     id: 'move',
     name: 'Laufen',
@@ -163,7 +163,7 @@ export const STEPS = [
 const REST = [3.5, 4.6];
 
 /** Welt des Übungshofs: Sandplatz, Palisade, alte Mauer mit Riss, ein schwerer Stein. */
-export function genTutorial() {
+function genTutorial() {
   const w = mkWorld('tut', W, H, FO);
   w.inside = 'tut';
   w.yard = { stone: (x) => x === SPOT.crack[0] };
@@ -351,7 +351,7 @@ export function tutTalk() {
 }
 
 /** Zurück an den Leuchtturm, Leihgaben zurück, Spielstand sichern. */
-export function finishTutorial(skipped) {
+function finishTutorial(skipped) {
   const T = game.tut;
   if (!T || T.leaving) return;
   T.leaving = 1;

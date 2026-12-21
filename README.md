@@ -119,7 +119,7 @@ npm run test:browser    # spielt die Kernabläufe in Chromium durch
 Alle drei laufen bei jedem Push automatisch. Mit `?debug` in der Adresse gibt es einen Testmodus
 (`window.__dbg`, Karten-Editor mit **E**).
 
-Weiterlesen: [ARCHITECTURE.md](ARCHITECTURE.md) (Aufbau des Codes) ·
+Weiterlesen: [ARCHITECTURE.md](docs/ARCHITECTURE.md) (Aufbau des Codes) ·
 [CONTRIBUTING.md](CONTRIBUTING.md) (Regeln für Änderungen) ·
 [docs/bibel](docs/bibel/README.md) (Geschichte, Figuren, Welt).
 

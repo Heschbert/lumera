@@ -17,7 +17,7 @@ import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion, leaveCompanion } from './companions.js';
-import { diaryPage } from './stoneage.js';
+import { diaryPage } from './diary.js';
 
 const LINES = {
   brannelli: [
@@ -380,7 +380,7 @@ function talkOttavio() {
 }
 
 /** Prüfung bestanden: Seepatent und eine Belohnung vom Hafenamt. */
-export function navPassed() {
+function navPassed() {
   const S = game.S;
   S.flags.sea_nav = 1;
   S.sparks = Math.min(9999, S.sparks + 40);

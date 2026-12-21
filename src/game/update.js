@@ -66,10 +66,10 @@ import { visKey } from '../world/epochs.js';
 import { gotLens, visibleNpcs } from './story.js';
 import { tutTick } from './tutorial.js';
 import { armsTick } from './arms.js';
-import { arenaTick } from './antiquity.js';
-import { shadeTick } from './twenties.js';
-import { morrhanTick } from './future.js';
-import { talkVarga } from './seafaring.js';
+import { arenaTick } from './anti.js';
+import { shadeTick } from './elec.js';
+import { morrhanTick } from './space.js';
+import { talkVarga } from './sea.js';
 import { questWatch } from './questfx.js';
 
 let wasPortrait = false;

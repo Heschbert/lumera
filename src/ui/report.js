@@ -57,7 +57,7 @@ function deviceText() {
 }
 
 /** Der ganze Bericht als Markdown. `save` ist der gepackte Spielstand oder ein Hinweis. */
-export function reportBody(text, save) {
+function reportBody(text, save) {
   const S = game.S;
   const errs = recentErrors();
   const lines = recentLines();

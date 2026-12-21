@@ -9,8 +9,8 @@ import { rng } from '../core/rng.js';
 import { BO, BU, CB, DG, EN, FL, G, LM, PALI, RL, RO, SG, TR, VOR } from './tiles.js';
 import { mkWorld } from './world.js';
 
-export const ELEC_W = 60;
-export const ELEC_H = 46;
+const ELEC_W = 60;
+const ELEC_H = 46;
 /** Die Schranke im Pass (öffnet sich nach der Begegnung im Umspannwerk). */
 export const ELEC_GATE = [
   [29, 16],
@@ -18,7 +18,7 @@ export const ELEC_GATE = [
   [31, 16],
 ];
 /** Sicherer Bereich: die Lichtstadt. */
-export const ELEC_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
+const ELEC_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo die Erfinderin Edda Volt steht (für Aufgabe und Pfeil). */
 export const NORA = { x: 33.5, y: 28.8 };
 /** Wo die Telefonistin vor dem Fernmeldeamt steht. */

@@ -8,8 +8,8 @@ import { rng } from '../core/rng.js';
 import { BO, BU, CB, DG, EN, FL, G, LM, PALI, RD, RO, SG, TR, VOR } from './tiles.js';
 import { mkWorld } from './world.js';
 
-export const CITY_W = 60;
-export const CITY_H = 46;
+const CITY_W = 60;
+const CITY_H = 46;
 /** Der Bauzaun im Pass (öffnet sich mit dem Zugangscode). */
 export const CITY_GATE = [
   [29, 16],
@@ -17,7 +17,7 @@ export const CITY_GATE = [
   [31, 16],
 ];
 /** Sicherer Bereich: die Innenstadt. */
-export const CITY_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
+const CITY_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo die Programmiererin steht (für Aufgabe und Pfeil). */
 export const LINA = { x: 33.5, y: 28.8 };
 /** Das Terminal am Bauzaun. */

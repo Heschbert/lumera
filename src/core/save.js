@@ -13,7 +13,7 @@ import { BAG_SIZE, SLOTS as EQ_SLOTS, sanitizeItem } from '../game/loot.js';
 import { newComp, sanitizeComp } from '../game/companions.js';
 import { newStory, sanitizeStory } from '../game/choices.js';
 
-export const SAVE_KEY = 'lumera-v1';
+const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */

@@ -10,8 +10,8 @@ import { burst, floatTxt, hitEnemy } from '../entities/combat.js';
 import { boltPower, heal, lightRegen, maxLight, rank, skillCost } from './progress.js';
 
 /** Reichweite von Lichtschlag und Laterne in Pixeln. */
-export const BOLT_R = 48;
-export const LAMP_R = 64;
+const BOLT_R = 48;
+const LAMP_R = 64;
 
 /** Licht nachfüllen und die Laterne herunterzählen. */
 export function lightTick(dt) {

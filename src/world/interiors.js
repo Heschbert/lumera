@@ -10,7 +10,7 @@ import { DW, EX, FO, LM } from './tiles.js';
 import { mkWorld } from './world.js';
 
 /** Haustüren im Dorf (Kachel der Tür) → Innenraum. */
-export const HOUSE_DOORS = {
+const HOUSE_DOORS = {
   '39,55': 'brann',
   '45,55': 'pim',
   '58,59': 'shop',

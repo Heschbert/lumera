@@ -11,7 +11,7 @@ import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { ANTI_GATE } from '../world/antike.js';
+import { ANTI_GATE } from '../world/anti.js';
 import { MAR } from '../world/tiles.js';
 import { pick } from './house.js';
 import {
@@ -28,7 +28,7 @@ import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, showBanner, transition } from './flow.js';
-import { diaryPage } from './stoneage.js';
+import { diaryPage } from './diary.js';
 
 const LINES = {
   brannos: [
@@ -216,7 +216,7 @@ function talkJudge() {
 }
 
 /** Die Arena: drei Wellen Gladiatoren im Stadion. */
-export function startArena() {
+function startArena() {
   game.arena = { wave: -1, ents: [] };
   game.shake = 0.3;
   sfx.door();
@@ -704,7 +704,7 @@ function talkSophron() {
 }
 
 /** Die Spiele sind gewonnen: Lorbeer und Funken für Lio. */
-export function gamesWon() {
+function gamesWon() {
   const S = game.S;
   S.flags.ant_games = 1;
   S.sparks = Math.min(9999, S.sparks + 40);

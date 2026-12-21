@@ -13,7 +13,7 @@ import { say } from '../ui/dialog.js';
 import { RUNES } from '../world/regions.js';
 import { EN, RSEAL, RUN, RUNON } from '../world/tiles.js';
 
-export const RUNE_REGION = {
+const RUNE_REGION = {
   frost: 'im Eisgebirge',
   bog: 'im Moor',
   ruin: 'in der Ruinenstadt',
@@ -22,12 +22,12 @@ export const RUNE_REGION = {
 
 const key = (d, [x, y]) => `rune_${d}_${x}_${y}`;
 
-export const runeLit = (S, d, p) => !!S.flags[key(d, p)];
+const runeLit = (S, d, p) => !!S.flags[key(d, p)];
 
-export const runeCount = (S, d) => RUNES[d].filter((p) => runeLit(S, d, p)).length;
+const runeCount = (S, d) => RUNES[d].filter((p) => runeLit(S, d, p)).length;
 
 /** Siegel offen? Auch für ältere Spielstände, in denen die Halle schon betreten wurde. */
-export function runesOpen(S, d) {
+function runesOpen(S, d) {
   return (
     !!S.flags['runes_' + d] ||
     !!S.done[d] ||

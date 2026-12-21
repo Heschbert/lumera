@@ -19,7 +19,7 @@ import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, transition } from './flow.js';
-import { diaryPage } from './stoneage.js';
+import { diaryPage } from './diary.js';
 
 const LINES = {
   otto: [
@@ -329,7 +329,7 @@ export function steamValve() {
 }
 
 /** Lok unter Dampf: der Kohlenzug zieht das Eisentor auf. */
-export function valveDone() {
+function valveDone() {
   const S = game.S;
   S.flags.steam_valve = 1;
   for (const [x, y] of STEAM_GATE) setTile(game.over, x, y, CB);

@@ -8,8 +8,8 @@ import { rng } from '../core/rng.js';
 import { BO, BU, DG, EN, FL, G, LM, PA, PALI, RO, SA, SG, TR, VOR, WA } from './tiles.js';
 import { mkWorld } from './world.js';
 
-export const STONE_W = 60;
-export const STONE_H = 46;
+const STONE_W = 60;
+const STONE_H = 46;
 /** Die Palisade in der Felsenge (öffnet sich, wenn das Feuer brennt). */
 export const STONE_GATE = [
   [29, 16],
@@ -23,7 +23,7 @@ export const FLINTS = [
   { id: 'st:f3', x: 14.5, y: 40.5, it: 'wood' },
 ];
 /** Sicherer Bereich: das Ur-Dorf (Gegner bleiben draußen). */
-export const STONE_SAFE = { x0: 19, y0: 21, x1: 42, y1: 44 };
+const STONE_SAFE = { x0: 19, y0: 21, x1: 42, y1: 44 };
 
 export function genStone() {
   const W = STONE_W,

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newSave, sanitizeSave } from '../../src/core/save.js';
-import { ANTI_GATE, JUDGE, genAnti } from '../../src/world/antike.js';
+import { ANTI_GATE, JUDGE, genAnti } from '../../src/world/anti.js';
 import { EPOCHS, applyEpochState, epochOpen } from '../../src/world/epochs.js';
 import { CAPTAIN, HARBOR, SEA_GATE, genSea, MAP_PARTS } from '../../src/world/sea.js';
 import { genOver } from '../../src/world/overworld.js';

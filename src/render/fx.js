@@ -30,9 +30,6 @@ const TIERS = {
   3: { len: 5.4, z: 1.8, at: 1.9, size: 44, col: '#f2e4ff', line: '#a050ff', ray: '#b070ff' },
 };
 
-/** Dauer der Vorstellung einer Stufe in Sekunden (für Tests). */
-export const introLen = (tier = 1) => TIERS[tier].len;
-
 /**
  * Boss-Vorstellung (#29): Kinobalken, die Kamera fährt an den Boss heran, Name und
  * Untertitel erscheinen groß, dann beginnt der Kampf (`done`). Die Spielzeit steht still

@@ -2,7 +2,7 @@
  * Einstellungen (unabhängig vom Spielstand, gelten für alle Speicherplätze).
  * Wie der Spielstand werden sie beim Laden geprüft.
  */
-export const SETTINGS_KEY = 'lumera-settings';
+const SETTINGS_KEY = 'lumera-settings';
 
 /**
  * Schwierigkeitsgrade. dmg: Schaden an Lio · hp: Lebenskraft aller Gegner · sp: Tempo der Gegner ·
@@ -45,7 +45,7 @@ export const DIFFICULTIES = {
 export const diff = () => DIFFICULTIES[settings.diff] || DIFFICULTIES.normal;
 export const BUTTON_SIZES = { s: 'Klein', m: 'Mittel', l: 'Groß' };
 
-export const defaultSettings = () => ({
+const defaultSettings = () => ({
   music: 0.8,
   sfx: 0.8,
   btn: 'm',
