@@ -51,6 +51,8 @@ const defaultSettings = () => ({
   btn: 'm',
   diff: 'normal',
   hints: true,
+  /** Wahl unter Zeitdruck (#86): ein schrumpfender Balken in Gefahrenmomenten. */
+  timed: true,
   goal: true,
   arrow: true, // Zielpfeil; aus = „Frei erkunden“
   dev: false,
@@ -70,6 +72,7 @@ export function sanitizeSettings(raw) {
     btn: Object.hasOwn(BUTTON_SIZES, raw.btn) ? raw.btn : d.btn,
     diff: Object.hasOwn(DIFFICULTIES, raw.diff) ? raw.diff : d.diff,
     hints: typeof raw.hints === 'boolean' ? raw.hints : d.hints,
+    timed: typeof raw.timed === 'boolean' ? raw.timed : d.timed,
     goal: typeof raw.goal === 'boolean' ? raw.goal : d.goal,
     arrow: typeof raw.arrow === 'boolean' ? raw.arrow : d.arrow,
     dev: raw.dev === true,

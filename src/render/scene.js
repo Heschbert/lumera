@@ -1,4 +1,5 @@
 /** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
+import { drawBarks } from './barks.js';
 import { lookOf } from './epochlook.js';
 import { drawBossFx } from '../entities/bosscore.js';
 import { drawFxScreen, drawFxWorld, introOn, introView, setIntroPt } from './fx.js';
@@ -732,6 +733,7 @@ function drawWorld() {
     cx.fillText(f.t, f.x, f.y);
   }
   cx.globalAlpha = 1;
+  drawBarks();
   // dungeon: darken outside room
   if (game.room && game.world.id !== 'over') {
     const rx = game.room.x * RW * TS,

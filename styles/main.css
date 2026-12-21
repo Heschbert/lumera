@@ -28,6 +28,8 @@ html,body{margin:0;height:100%;width:100%;background:#0b0d14;overflow:hidden;tou
 #dlg .more{position:absolute;right:14px;bottom:6px;color:#ffd77a;font-size:14px;animation:bl 1s infinite}
 #dlg .ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 #dlg .ch.one{grid-template-columns:minmax(0,1fr)}
+#dlg .ch .timer{grid-column:1/-1;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+#dlg .ch .timer i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff6a4a,#ffd77a);transition:width .1s linear}
 #dlg .ch button{font:500 16px "Pixelify Sans",sans-serif;color:#1b1b2b;background:#ffd77a;border:0;border-left:6px solid #c9962e;border-radius:10px;padding:10px 14px;min-height:44px;text-align:left}
 #dlg .ch button.exit{grid-column:2;order:1;background:transparent;color:#d8ccb0;border:2px solid #7a6a4a;text-align:center}
 #dlg .ch.one button.exit{grid-column:1}
@@ -464,3 +466,4 @@ body:has(#screen.title:not(.hide)) #goal{display:none!important}
 #menu .rhead .rver{margin-left:auto;font:700 13px "Pixelify Sans",sans-serif;color:#ffd77a;background:rgba(255,215,122,.12);border:1px solid rgba(255,215,122,.4);border-radius:8px;padding:3px 8px}
 #menu .tabs .home.nosave{background:rgba(40,30,50,.92);border-color:rgba(200,190,220,.45);color:#e8e0f0;font-size:12px}
 #menu .care{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px}
+@media (max-height:360px){#menu .opt{padding:3px 0;gap:6px}#menu .opt .seg button{min-height:30px;padding:3px 10px;font-size:13px}#menu .opt>span{font-size:14px}#menu .panel p.hint{margin:2px 0;font-size:12px}}

@@ -498,6 +498,13 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Dialog-Diät (#84, v2.0): höchstens 4 Seiten am Stück; längere Szenen werden mit einem Effekt (Beben, Blitz) in
   Blöcke geteilt, Ankünfte sind kurz. `tests/unit/dialog.test.js` zählt die Seiten jedes `say([...])` in `src/game/`
   und schlägt ab 7 an (Wenn-dann-Alternativen zählen doppelt).
+- Sprechblasen (#85, v2.1, `render/barks.js`): `bark(who, text, sec)` zeigt über einer Figur einen Satz, ohne
+  Dialogfenster und ohne Pause (höchstens zwei, im Bild gehalten; `drawBarks` nach den Schwebetexten in `scene.js`).
+  `game/ambient.js`: alle 9–15 s sagt ein Bewohner in 8 Kacheln Nähe einen Satz aus `AMBIENT[epoche]`
+  (Lumera nach der Nacht: `overGrey`); Figuren der Geschichte und Wegkreuzungen bleiben still.
+- Zeitdruck (#86, v2.1): `ask(who, tx, opts, cb, { timer, def })` zeigt einen schrumpfenden Balken; läuft er ab,
+  gilt `def`. Eingesetzt bei Bricks letzten Worten, dem Fremden am Waldpfad und dem fliehenden Kämpfer – nie bei
+  großen Entscheidungen. Abschaltbar: Optionen → Zeitdruck (`settings.timed`).
 ## Start, Titel und Menüs
 - Start-Animation (`ui/intro.js`): hält bei `HOLD` an, „Antippen zum Starten“; Tippen vorher springt ans Ende.
   Acht Flammen auf einem Kreis, große Flamme in der Mitte. Während des Intros trägt `body` die Klasse `introrun`,

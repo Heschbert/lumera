@@ -326,6 +326,8 @@ function brickScene(done) {
             () => brickFlight(() => brickEnd(done)),
           );
         },
+        // Zeitdruck (#86): die Leere kommt; wer zögert, ruft ihm nur noch nach
+        { timer: 7, def: 0 },
       ),
   );
 }

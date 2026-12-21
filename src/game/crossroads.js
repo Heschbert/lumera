@@ -340,6 +340,8 @@ function talkDeser() {
             '|Fünfzig Drachmen. Sie wiegen weniger, als du dachtest. (+50 Funken)',
           ]);
         },
+        // die Wache kommt näher (#86): wer zögert, steht einfach vor der Säule
+        { timer: 7, def: 0 },
       ),
   );
 }

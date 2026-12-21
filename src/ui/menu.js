@@ -1281,6 +1281,9 @@ function optionsPanel() {
       settings.hints = k === 'on';
       if (!settings.hints) hideHint();
     }),
+    choice('Zeitdruck', { on: 'An', off: 'Aus' }, settings.timed ? 'on' : 'off', (k) => {
+      settings.timed = k === 'on';
+    }),
     choice('Zielpfeil', { on: 'An', off: 'Frei erkunden' }, settings.arrow ? 'on' : 'off', (k) => {
       settings.arrow = k === 'on';
     }),

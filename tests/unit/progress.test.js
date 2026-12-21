@@ -42,12 +42,14 @@ test('Einstellungen werden geprüft', () => {
       btn: 'm',
       diff: 'hard',
       hints: true,
+      timed: true,
       goal: true,
       arrow: true,
       dev: false,
     },
   );
   assert.equal(sanitizeSettings({ hints: false }).hints, false);
+  assert.equal(sanitizeSettings({ timed: false }).timed, false);
   assert.equal(sanitizeSettings('kaputt').diff, 'normal');
   assert.equal(sanitizeSettings({ dev: 'ja' }).dev, false);
   assert.equal(sanitizeSettings({ dev: true }).dev, true);

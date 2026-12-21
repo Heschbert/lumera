@@ -146,6 +146,7 @@ function meetEnd(struck) {
           ]);
           store();
         },
+        { timer: 6, def: 1 },
       ),
   );
 }

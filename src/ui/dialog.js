@@ -3,6 +3,7 @@ import { moment } from '../render/fx.js';
 import { sfx } from '../audio/audio.js';
 import { TONES } from '../game/choices.js';
 import { logLine } from '../core/log.js';
+import { settings } from '../core/settings.js';
 
 const dEl = document.getElementById('dlg'),
   dWho = dEl.querySelector('.who'),
@@ -33,8 +34,12 @@ export function say(pages, done) {
   showPage();
 }
 
-export function ask(who, tx, opts, cb) {
-  dlg = { pages: [{ who, tx }], i: 0, n: 0, opts, cb };
+/**
+ * Frage mit Antworten. `o.timer` (Sekunden) und `o.def` (Index): Wahl unter Zeitdruck (#86) – ein
+ * schrumpfender Balken; läuft er ab, gilt `def`. Abschaltbar in den Optionen (`settings.timed`).
+ */
+export function ask(who, tx, opts, cb, o = {}) {
+  dlg = { pages: [{ who, tx }], i: 0, n: 0, opts, cb, timer: o.timer, def: o.def ?? 0 };
   showPage();
 }
 
@@ -69,8 +74,25 @@ export function pageState() {
   return { t: dlg.t || 0, typing: dlg.n < p.tx.length, loud: /[!]/.test(p.tx) };
 }
 
+/** Antwort `k` wählen (Knopf oder abgelaufener Zeitdruck). */
+function answer(k) {
+  const o = dlg.opts[k],
+    cb = dlg.cb,
+    tone = typeof o === 'object' && TONES[o.tone];
+  closeDlg();
+  // Antwort mit Ton: sichtbare Wirkung (Licht golden, hart violett, still kühl)
+  if (tone) moment(o.tone === 'hart' ? 'shadow' : o.tone === 'still' ? 'still' : 'light');
+  cb(k);
+}
+
 export function dlgTick(dt) {
   if (!dlg) return;
+  if (dlg.left != null) {
+    dlg.left -= dt;
+    const bar = dCh.querySelector('.timer i');
+    if (bar) bar.style.width = Math.max(0, (dlg.left / dlg.timer) * 100) + '%';
+    if (dlg.left <= 0) return answer(dlg.def);
+  }
   const p = dlg.pages[dlg.i];
   dlg.t = (dlg.t || 0) + dt;
   if (dlg.n < p.tx.length) {
@@ -104,15 +126,18 @@ function pageEnd() {
           // Frisch erschienene Antworten kurz sperren (#69): schnelles Weitertippen oder der
           // Daumen auf dem Steuerkreuz wählt sonst ungewollt (z. B. eine Zeit im Zeitstrudel).
           if (performance.now() < armedAt) return;
-          const cb = dlg.cb;
-          closeDlg();
-          // Antwort mit Ton: sichtbare Wirkung (Licht golden, hart violett, still kühl)
-          if (tone) moment(o.tone === 'hart' ? 'shadow' : o.tone === 'still' ? 'still' : 'light');
-          cb(k);
+          answer(k);
         });
         dCh.appendChild(b);
       });
       dCh.classList.toggle('one', dlg.opts.length === 1);
+      if (dlg.timer && settings.timed) {
+        const bar = document.createElement('div');
+        bar.className = 'timer';
+        bar.append(document.createElement('i'));
+        dCh.appendChild(bar);
+        dlg.left = dlg.timer;
+      }
       armedAt = performance.now() + ARM_MS;
       dCh.classList.remove('arm');
       void dCh.offsetWidth;

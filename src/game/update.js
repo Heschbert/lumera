@@ -72,6 +72,8 @@ import { morrhanTick } from './space.js';
 import { meetTick, meetWatch } from './stranger.js';
 import { nightTick } from './prologue.js';
 import { flightTick } from './city.js';
+import { ambientTick } from './ambient.js';
+import { barkTick } from '../render/barks.js';
 import { talkVarga } from './sea.js';
 import { questWatch } from './questfx.js';
 
@@ -601,6 +603,8 @@ export function update(dt) {
   meetTick(dt);
   nightTick(dt);
   flightTick(dt);
+  ambientTick(dt);
+  barkTick(dt);
   // shots
   for (const s of game.shots) {
     if (s.warn > 0) {
