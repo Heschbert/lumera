@@ -1,6 +1,6 @@
 /**
  * Epoche 3: die Seefahrt. Die Hafenstadt Kap Weißwind (60 × 46 Kacheln): im
- * Osten das Meer mit Steg, Galeone und Leuchtturm, in der Mitte der Marktplatz
+ * Osten Kai (Ankunft), Stege, Schiffe, Leuchtturm und die graue Nebelwand, in der Mitte der Marktplatz
  * mit Kontor und Erfinderwerkstatt, im Westen ein Piratenwald. Hinter dem
  * Schlagbaum im Norden liegt die Nebelgrotte mit Vargas Flaggschiff.
  */
@@ -23,7 +23,7 @@ export const HARBOR = { x: 39.5, y: 31.6 };
 /** Die drei Teile der Ordenskarte: Leuchtturm, Schiffsfriedhof, Perlentaucher-Bucht. */
 export const MAP_PARTS = [
   { id: 'se:m1', x: 42.5, y: 24.5, it: 'map1' },
-  { id: 'se:m2', x: 45.5, y: 27.5, it: 'map2' },
+  { id: 'se:m2', x: 46.5, y: 20.5, it: 'map2' },
   { id: 'se:m3', x: 46.5, y: 41.5, it: 'map3' },
 ];
 /** Wo die Kapitänin steht. */
@@ -93,13 +93,20 @@ export function genSea() {
   });
   rect(24, 29, 36, 36, (x, y) => gnd(x, y, CB)); // Marktplatz
   rect(29, 19, 31, 28, (x, y) => gnd(x, y, CB)); // nach Norden
-  rect(29, 37, 31, 42, (x, y) => gnd(x, y, CB)); // zum Zeitstrudel
+  rect(29, 37, 31, 39, (x, y) => gnd(x, y, CB)); // Südgasse
   rect(10, 33, 23, 33, (x, y) => gnd(x, y, CB)); // in den Wald
   rect(37, 30, 43, 31, (x, y) => gnd(x, y, CB)); // zum Hafen
   // Steg ins Meer und Galeone
-  rect(42, 29, 55, 30, (x, y) => gnd(x, y, PLK));
-  rect(45, 36, 51, 36, (x, y) => gnd(x, y, PLK));
-  lm('galleon', 48, 24, 7, 4);
+  rect(42, 29, 53, 30, (x, y) => gnd(x, y, PLK));
+  rect(45, 35, 52, 36, (x, y) => gnd(x, y, PLK));
+  // Kai: Hier kommt Lio an, mit Blick auf Schiffe und Nebelwand (#106)
+  rect(41, 31, 45, 37, (x, y) => w.t[I(x, y)] !== WA && gnd(x, y, PLK));
+  lm('galleon', 49, 25, 7, 4); // Marens „Morgenstern“
+  lm('galley', 46, 33, 6, 2); // Galeere mit Nerea an der Ruderbank
+  lm('sloop', 49, 38, 4, 3);
+  // Schiffsfriedhof nördlich des Stegs
+  lm('wreck', 49, 19, 4, 3);
+  lm('wreckbow', 46, 22, 2, 1);
   // Gebäude
   lm('kontor', 32, 23, 5, 4);
   lm('workshop', 23, 23, 4, 3);
@@ -138,9 +145,9 @@ export function genSea() {
     [22, 42],
     [37, 42],
   ].forEach(([x, y]) => gnd(x, y, FL));
-  // Zeitstrudel im Süden
-  gnd(30, 41, VOR);
-  w.g[I(30, 41)] = CB;
+  // Zeitstrudel mitten auf dem Kai
+  gnd(43, 34, VOR);
+  w.g[I(43, 34)] = PLK;
 
   // ---------- Geheimnisse ----------
   // Felsnische im Wald, Eingang mit Felsbrocken (Bomben)
@@ -160,9 +167,31 @@ export function genSea() {
     const t = w.t[I(x, y)];
     if (t === TR || t === RO) gnd(x, y, G);
   });
+  // Lagune: Steg durchs Wasser zur Grotte, daneben Vargas Flaggschiff, fest zwischen den Felsen (#106)
+  rect(20, 2, 42, 11, (x, y) => {
+    const e = Math.abs(y - 7) / 2 + (Math.sin(y * 1.7) + 1) * 0.6;
+    if (x >= 20 + e && x <= 42 - e) set(x, y, y < 3 ? RO : WA);
+  });
+  // Uferweg südlich der Lagune bis zum Strand im Osten
+  rect(19, 12, 46, 13, (x, y) => [TR, RO].includes(w.t[I(x, y)]) && gnd(x, y, x > 43 ? SA : G));
+  for (const [x, y] of [
+    [22, 9],
+    [24, 5],
+    [25, 10],
+    [32, 11],
+    [36, 11],
+    [40, 11],
+    [41, 7],
+    [37, 5],
+    [40, 4],
+    [26, 7],
+  ])
+    set(x, y, RO);
+  lm('flagship', 33, 7, 7, 4);
   lm('seacave', 27, 3, 7, 4);
   set(30, 6, EN);
   rect(30, 7, 30, 12, (x, y) => gnd(x, y, PLK));
+  rect(31, 8, 32, 9, (x, y) => gnd(x, y, PLK)); // Landungssteg am Bug
   rect(42, 4, 44, 6, (x, y) => gnd(x, y, G));
 
   // ---------- Bewohner, Truhen, Schilder ----------
@@ -205,8 +234,8 @@ export function genSea() {
     },
     {
       id: 'nerea',
-      x: 41.5,
-      y: 33.6,
+      x: 48.5,
+      y: 34.4,
       name: 'Nerea',
       col: '#8a6a4a',
       hair: '#2a1c12',
@@ -217,7 +246,7 @@ export function genSea() {
     { id: 'sabia', x: 25.5, y: 32.2, name: 'Sabia', col: '#c07a2a', hair: '#3a2210' },
     { id: 'liana', x: 34.5, y: 32.2, name: 'Liana', col: '#3a8a6a', hair: '#e0b050' },
     { id: 'brannelli', x: 34.5, y: 27.6, name: 'Brannelli', col: '#4a4a5a', hair: '#2a1a10' },
-    { id: 'grumo', x: 43.5, y: 34.5, name: 'Grumo', col: '#e8e8f0', hair: '#7a6a5a' },
+    { id: 'grumo', x: 41.5, y: 35.4, name: 'Grumo', col: '#e8e8f0', hair: '#7a6a5a' },
     { id: 'pimo', x: 28.5, y: 35.2, name: 'Pimo', col: '#c84a3a', hair: '#6b3d1c', kid: 1 },
     { id: 'brick', x: 44.5, y: 31.6, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
@@ -236,7 +265,7 @@ export function genSea() {
     32,
     'Warnung|Im Wald treiben sich Piraten herum. Wertsachen bitte nicht spazieren tragen.',
   );
-  sign(32, 40, 'Stadtrat|Kap Weißwind – Tor zur Welt. Die Welt ist übrigens rund, sagt Liana.');
+  sign(32, 38, 'Stadtrat|Kap Weißwind – Tor zur Welt. Die Welt ist übrigens rund, sagt Liana.');
   w.spawns = [
     ['pirate', 8, 21],
     ['pirate', 12, 35],
@@ -249,13 +278,32 @@ export function genSea() {
     ['bat', 21, 8],
     ['bat', 40, 9],
     ['pirate', 15, 8],
-    ['pirate', 38, 6],
+    ['pirate', 17, 11],
   ];
+  // unter Schiffen und Lagunenfelsen liegt Wasser
+  const wet = (x, y) => (w.g[I(x, y)] = WA);
+  for (const [k, ww, hh] of [
+    ['galleon', 7, 4],
+    ['galley', 6, 2],
+    ['sloop', 4, 3],
+    ['wreck', 4, 3],
+    ['flagship', 7, 4],
+  ]) {
+    const l = w.lm.find((m) => m.k === k);
+    rect(l.x, l.y, l.x + ww - 1, l.y + hh - 1, wet);
+  }
+  rect(20, 3, 42, 11, (x, y) => w.t[I(x, y)] === RO && wet(x, y));
   w.ow = true;
   w.safe = SEA_SAFE;
-  w.start = { x: 30.5, y: 41.5 };
+  w.start = { x: 43.5, y: 34.5 };
   w.home = { x: 30.5, y: 38.5 };
-  w.vortex = { x: 30, y: 41 };
+  w.vortex = { x: 43, y: 34 };
+  w.crossAt = { x: 30, y: 41 }; // Wegkreuzungen bleiben in der Südstadt
+  w.sea = { x0: 19, y0: 0, x1: W - 1, y1: H - 1 }; // Brandung
+  w.fog = [
+    { x0: 55 }, // graue Wand auf dem Meer
+    { x0: 16, y0: 0, x1: 46, y1: 13 }, // Lagune
+  ];
   w.song = 'sea';
   return w;
 }

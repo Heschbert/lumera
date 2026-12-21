@@ -289,7 +289,7 @@ function vortexNews() {
       say([
         '|Lumera ist nicht mehr, wie du es verlassen hast. Die Farben sind blass, als hätte jemand Asche darüber gestreut.',
         '|Am Leuchtturm steht Mira. Ysolde, eine alte Freundin von Aldren, hält dort jetzt die Wache.',
-        '|Der Zeitstrudel am Westrand des Dorfes ist geblieben. Er bringt dich zurück, wann immer du willst.',
+        '|Der Zeitstrudel unten am Strand ist geblieben. Er bringt dich zurück, wann immer du willst.',
       ]),
     900,
   );

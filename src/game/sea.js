@@ -70,7 +70,7 @@ export function seaArrive() {
   f.sea_arr = 1;
   store();
   const lines = [
-    '|Möwen. Teer. Ein Hafen voller Schiffe – und keins davon hat die Segel gesetzt.',
+    '|Teer. Salz. Ein Hafen voller Schiffe – und keins davon hat die Segel gesetzt.',
     '|Draußen auf dem Meer liegt eine graue Wand. Kein Nebel, wie du ihn kennst. Er bewegt sich gegen den Wind.',
     'Grumo|Das Graue Meer. Wer hineinfährt, kommt nicht zurück. Sogar die Admiralin ist mit der ganzen Flotte darin verschwunden.',
     'Grumo|Nur eine fährt noch raus: Maren, die Schmugglerin. Unten am Steg. Die ist entweder mutig oder verrückt.',
@@ -79,6 +79,8 @@ export function seaArrive() {
     lines.push(
       'Talia|(Sie starrt auf eine Galeere im Hafen, die Hand auf der verbundenen Schulter.) Lio … da. Auf der Ruderbank. Das ist Nerea. Meine Schwester.',
     );
+  // erst hinsehen, dann reden: Schiffe am Kai, dahinter die Nebelwand
+  game.camFocus = { x: 53 * 16, y: 33 * 16 };
   say(lines);
 }
 
@@ -181,7 +183,7 @@ export function talkVarga() {
     : 'Ihr die Wahrheit über Jonte sagen';
   say(
     [
-      '|Eine Frau in grauer Uniform steht im Nebel, als hätte sie auf dich gewartet. In ihrer Brust pocht ein schwarzer Kern.',
+      '|Eine Frau in grauer Uniform steht vor dem Bug ihres Schiffs, als hätte sie auf dich gewartet. In ihrer Brust pocht ein schwarzer Kern.',
       'Varga|Admiralin Varga. Kehr um, Junge. Das Graue Meer gehört mir. Es hat mir versprochen, meinen Sohn zurückzugeben.',
       'Varga|Zehn Jahre. Jonas war zwölf, als ihn die Welle holte. Der Mann in Schwarz sagt: Füttere das Meer mit Licht, und es gibt ihn frei.',
       '|Du denkst an den Kompass an Jontes Gürtel. „Für Jonas. Komm immer heim.“',
@@ -226,14 +228,14 @@ export function talkVarga() {
               ? [
                   '|„Dein Sohn lebt. Er heißt jetzt Jonte. Er ist Erster Maat auf der ‚Morgenstern‘. Er trägt deinen Kompass.“',
                   'Varga|… Lüg nicht. Lüg mich nicht an.',
-                  '|Ihr Säbel zittert. Dann fällt er in den Sand.',
+                  '|Ihr Säbel zittert. Dann fällt er auf die Planken.',
                   'Varga|Der Kompass. Ich habe ihn ihm zum zwölften Geburtstag geschenkt. Niemand weiß davon. Niemand.',
                   '|Sie greift sich an die Brust und reißt den Kern heraus. Er zischt, windet sich – und gleitet ins Wasser der Grotte.',
                   'Varga|Er ist nicht fort. Er ist hinab in die Tiefe. Dort unter meinem Schiff wartet er. Ich kann ihn nicht aufhalten. Du schon.',
                 ]
               : [
                   '|Du sagst nichts. Du ziehst das Schwert.',
-                  '|Varga kämpft wie jemand, der nichts mehr zu verlieren hat. Am Ende liegt sie auf den nassen Steinen.',
+                  '|Varga kämpft wie jemand, der nichts mehr zu verlieren hat. Am Ende liegt sie auf den nassen Planken.',
                   'Varga|Jonas … ich hab dich gesucht …',
                   '|Der Kern löst sich aus ihrer Brust und gleitet ins Wasser der Grotte. Tief unten, unter dem Flaggschiff, wartet er.',
                 ],

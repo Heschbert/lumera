@@ -221,9 +221,10 @@ export function addCrossNpcs(w) {
   const list = CROSS[w.id];
   if (!list || !w.vortex) return;
   w.npcs ||= [];
+  const at = w.crossAt || w.vortex;
   for (const d of list) {
     if (w.npcs.some((n) => n.id === d.id)) continue;
-    const [x, y] = freeSpot(w, w.vortex.x + d.dx, w.vortex.y + d.dy);
+    const [x, y] = freeSpot(w, at.x + d.dx, at.y + d.dy);
     const n = { ...d, x, y };
     delete n.dx;
     delete n.dy;

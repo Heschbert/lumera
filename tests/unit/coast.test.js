@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { genOver } from '../../src/world/overworld.js';
+import { genSea } from '../../src/world/sea.js';
 import { KL, LTR, SA, SOLID, WA } from '../../src/world/tiles.js';
 
 const w = genOver();
@@ -56,4 +57,19 @@ test('Küste (#106): niemand steht im Wasser oder in der Klippe', () => {
     if (n.x > 40 || n.y < 55 || n.y > 75) continue;
     assert.ok(at(n.x, n.y) !== WA && !SOLID.has(at(n.x, n.y)), n.id);
   }
+});
+
+test('Seefahrt (#106): Ankunft am Kai mit Schiffen im Bild, Flaggschiff im Wasser vor der Grotte', () => {
+  const m = genSea(),
+    ship = (k) => m.lm.find((l) => l.k === k),
+    see = (l) => Math.abs(l.x - m.start.x) < 12 && Math.abs(l.y - m.start.y) < 6;
+  assert.ok(see(ship('galley')) && see(ship('sloop')), 'zwei Schiffe bei der Ankunft im Bild');
+  assert.ok(m.fog[0].x0 - m.start.x < 13, 'Nebelwand bei der Ankunft im Bild');
+  const f = ship('flagship'),
+    v = m.npcs.find((n) => n.id === 'varga');
+  assert.ok(Math.hypot(f.x - v.x, f.y + 1 - v.y) < 4, 'Varga steht am Bug');
+  assert.equal(m.t[(f.y + 1) * m.w + 28], WA, 'Wasser neben dem Steg');
+  const wreck = ship('wreck'),
+    part = m.chests.find((c) => c.id === 'se:m2');
+  assert.ok(Math.hypot(wreck.x - part.x, wreck.y - part.y) < 5, 'Kartenteil bei den Wracks');
 });

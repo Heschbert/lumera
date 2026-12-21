@@ -26,6 +26,7 @@ import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, VOR, WA } from '../
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
+import { fogFx } from './ships.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
 import { addHens } from './hens.js';
 import { drawArmsScreen, drawArmsWorld, drawTutScreen, drawTutWorld } from './yard.js';
@@ -735,6 +736,7 @@ function drawWorld() {
     cx.fillText(f.t, f.x, f.y);
   }
   cx.globalAlpha = 1;
+  fogFx(game.world);
   drawBarks();
   // Dungeon: außerhalb des Raums abdunkeln. Nicht ganz schwarz, damit breite Telefone links und rechts
   // die Nachbarräume ahnen lassen, statt schwarzer Balken.

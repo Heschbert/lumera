@@ -34,7 +34,7 @@ export function isSea(w, x, y) {
       [0, d],
       [0, -d],
     ])
-      if (![WA, -1].includes(at(w, x + a, y + b))) return d;
+      if (![WA, -1].includes(at(w, x + a, y + b)) && w.g[(y + b) * w.w + x + a] !== WA) return d;
   return 5;
 }
 
@@ -240,7 +240,7 @@ export function coastFx(w, sx, sy, ex, ey) {
   const a = Math.max(y0, Math.floor(sy / TS)),
     b = Math.min(y1, Math.ceil(ey / TS));
   for (let y = a; y <= b; y++)
-    for (let x = x0; x <= x1; x++) {
+    for (let x = Math.max(x0, Math.floor(sx / TS)); x <= Math.min(x1, ex / TS); x++) {
       if (at(w, x, y) !== WA) continue;
       const run = (Math.sin(T * 1.1 + y * 0.55) + 1) * 2.6;
       if (at(w, x + 1, y) === SA) {
@@ -248,6 +248,12 @@ export function coastFx(w, sx, sy, ex, ey) {
         cx.fillRect((x + 1) * TS - 0.5, y * TS, run + 0.5, TS);
         cx.fillStyle = 'rgba(245,253,255,.9)';
         cx.fillRect((x + 1) * TS + run, y * TS, 1.6, TS);
+      }
+      if (at(w, x - 1, y) === SA) {
+        cx.fillStyle = 'rgba(42,169,216,.55)';
+        cx.fillRect(x * TS - run, y * TS, run + 0.5, TS);
+        cx.fillStyle = 'rgba(245,253,255,.9)';
+        cx.fillRect(x * TS - run - 1.6, y * TS, 1.6, TS);
       }
       if (at(w, x, y - 1) === KL) {
         cx.fillStyle = `rgba(245,253,255,${0.45 + Math.sin(T * 1.7 + x) * 0.25})`;

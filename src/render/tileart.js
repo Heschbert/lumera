@@ -1,4 +1,5 @@
 /** Prozedurale Kachel-Grafik (Boden, Objekte, Wahrzeichen). */
+import { drawShip } from './ships.js';
 import { SEA_COL, drawBench, drawBoat, drawCliff, drawLadder, isSea } from './coast.js';
 import { lookOf } from './epochlook.js';
 import { TS } from '../core/config.js';
@@ -215,7 +216,8 @@ export function drawGround(w, g, gid, x, y) {
     g.lineWidth = 1;
     const isW = (a, b) => {
       if (a < 0 || b < 0 || a >= w.w || b >= w.h) return true;
-      return w.t[b * w.w + a] === WA;
+      // auch unter Schiffen und Felsen im Meer (Bodenschicht Wasser) keine Uferkante
+      return w.t[b * w.w + a] === WA || w.g[b * w.w + a] === WA;
     };
     g.fillStyle = 'rgba(0,60,110,.28)';
     if (!isW(x, y - 1)) g.fillRect(px, py, 16, 5);
@@ -1235,6 +1237,7 @@ export function drawObj(w, g, t, x, y) {
 export function drawLandmark(g, l) {
   const px = l.x * TS,
     py = l.y * TS;
+  if (drawShip(g, l)) return;
   if (l.k === 'boat') return drawBoat(g, px, py);
   if (l.k === 'bench') return drawBench(g, px, py);
   if (l.k === 'temple') {
@@ -2795,18 +2798,17 @@ const SEA = {
     ]) {
       g.fillStyle = '#4a2e18';
       g.fillRect(px + mx, py + 26 - h, 2.5, h);
-      g.fillStyle = '#f6f1e2';
-      g.beginPath();
-      g.moveTo(px + mx - 14, py + 30 - h);
-      g.quadraticCurveTo(px + mx + 1, py + 26 - h + 4, px + mx + 16, py + 30 - h);
-      g.lineTo(px + mx + 14, py + 10 - h / 3);
-      g.quadraticCurveTo(px + mx + 1, py + 16 - h / 3, px + mx - 12, py + 10 - h / 3);
-      g.closePath();
-      g.fill();
-      g.fillStyle = 'rgba(0,0,0,.08)';
-      g.fillRect(px + mx + 4, py + 30 - h, 10, h / 2);
-      g.fillStyle = '#c83a2a';
-      g.fillRect(px + mx - 12, py + 18 - h / 1.6, 26, 3);
+      // Segel eingerollt: Kein Schiff läuft aus
+      for (const dy of [30, 46]) {
+        g.fillStyle = '#4a2e18';
+        g.fillRect(px + mx - 15, py + dy - h, 32, 1.6);
+        g.fillStyle = '#f6f1e2';
+        g.beginPath();
+        g.roundRect(px + mx - 14, py + dy + 1 - h, 30, 5, 2.5);
+        g.fill();
+        g.fillStyle = 'rgba(120,96,60,.7)';
+        for (let k = 0; k < 4; k++) g.fillRect(px + mx - 9 + k * 7, py + dy + 1 - h, 1, 5);
+      }
     }
     // Wimpel
     g.fillStyle = '#c83a2a';

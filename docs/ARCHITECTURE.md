@@ -120,6 +120,10 @@ veränderliche Daten gehören in `game` oder `view`.
   bewegt (`coastFx` aus `scene.js`): Brandung, Muscheln, Möwen (nur vor der Nacht oder im besten Ende) und graue Flecken
   (2 plus je Heiligtum einer, nach der Nacht sechs, mit `void_gone` keine). Texte an Boot und Bank über `w.acts` →
   `useProp`. Seerosen wachsen nicht mehr im Meer. Test: `tests/unit/coast.test.js`.
+- Kap Weißwind (v2.8): Der Zeitstrudel liegt auf dem Kai (43,34), `w.crossAt` hält die Wegkreuzungen in der Südstadt.
+  `render/ships.js`: `SHIPS` (Galeere mit Nerea, Fischerboot, Wracks, Flaggschiff) und `fogFx` (Nebelwand ab `w.fog[0].x0`,
+  Lagunennebel `w.fog[1]`, Sturmlaterne am Bug grau → golden; nach `done.nebel` dünner, nach `sea_end` fort). Unter Schiffen ist
+  die Bodenschicht `WA`, sonst entstehen Uferkanten. `seaArrive` schwenkt erst mit `camFocus` aufs Meer.
 
 ## Rendering
 

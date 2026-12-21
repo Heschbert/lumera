@@ -50,7 +50,8 @@ Kauf offen, voller Vorrat kostet nichts v2.6.1 (erledigt).
 ## Block S – Story „Wer ist Mira?“ (ab v2.7, Konzept: `docs/STORY-KONZEPT.md`, vom Nutzer beschlossen)
 Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Review-Fehler #112–#114.
 - **S0 #106 Orte zeigen, wovon geredet wird:** Küste von Lumera v2.7.0 (erledigt): Meer, Strand, Boot, Klippe mit Leiter,
-  Bank/Grab, graue Flecken. Offen: Kap Weißwind (Ankunft am Kai, Schiffe, Nebelwand), Nebelgrotte, Rußheim, Lumen City,
+  Bank/Grab, graue Flecken. Kap Weißwind und Nebelgrotte v2.8.0 (erledigt): Kai, Schiffe,
+  Wracks, Nebelwand, Lagune mit Flaggschiff. Offen: Rußheim, Lumen City,
   Textabgleich je Kapitel.
 - **S1 #107**, **S2 #108**, **S3 #109**, **S4 #110**, **S5 #111** offen.
 - Review 2 (`docs/GAMEPLAY-REVIEW-2.md`): #112–#120 offen; Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
