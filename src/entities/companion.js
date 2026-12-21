@@ -4,6 +4,7 @@
  * und beißt dann; im Kampf fällt er nur aus. Außerhalb des Kampfes wittert er
  * Truhen und schnüffelt am Boden. Lio kann ihn mit A streicheln.
  */
+import { digUp, nearDig } from '../game/dig.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
@@ -216,6 +217,27 @@ export function updCompanion(dt) {
       c.cd = d.cd;
       attack(c, e);
     }
+    return;
+  }
+  // Spürhund (#92): vergrabenen Schatz wittern, hinlaufen, scharren; mit Lio daneben ausgraben
+  const dg = careState(c.id) !== 'sad' && dP < 110 ? nearDig(c.x, c.y, 8 * TS) : null;
+  if (dg) {
+    const sx = dg.x * TS,
+      sy = dg.y * TS;
+    if (c.digAt !== dg.id) {
+      c.digAt = dg.id;
+      c.bark = 0.5;
+      sfx.bark();
+      floatTxt(c.x, c.y - 14, 'Wuff! Hier riecht was!', '#ffe0a0');
+    }
+    c.moving = walkTo(c, sx, sy + 4, d.sp, 6, dt);
+    const at = Math.hypot(c.x - sx, c.y - sy) < 40;
+    if (!c.moving) {
+      c.pose = 'sniff';
+      c.snT = 0.3;
+      if (Math.random() < dt * 8) burst(sx, sy + 4, '#a07a4a', 2, 30, 0.4, 1.5);
+    }
+    if ((at || !c.moving) && Math.hypot(game.P.x - sx, game.P.y - sy) < 30) digUp(dg);
     return;
   }
   // gewitterte Truhe zeigen, solange Lio in der Nähe ist

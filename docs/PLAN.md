@@ -104,7 +104,9 @@ Prüfen je Block auf iPhone (`--dev ip`) und Android (`--dev pixel`).
 **Meilenstein 2.0.0 erreicht** (v2.0.0).
 | #85 Sprechblasen, #86 Zeitdruck | ERLEDIGT in v2.1.0: Umgebungssprüche als Blasen, Zeitbalken bei drei Wahlen, Optionen kompakt |
 
-Offen aus dem Review: #89 Rätsel, #91 Erkundung, #92 Doggo-Spürhund, #93 Talente.
+| #92 Doggo-Spürhund | ERLEDIGT in v2.2.0: 26 vergrabene Schätze, Doggo wittert und gräbt (`game/dig.js`) |
+
+Offen aus dem Review: #89 Rätsel, #91 Erkundung, #93 Talente.
 
 ## Struktur steht
 Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L4) verschieben keine Spieldateien.

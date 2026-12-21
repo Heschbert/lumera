@@ -3,6 +3,7 @@
  * Aufgaben, Tagebuch, Karte, Reise, Optionen; darunter Weiterspielen und Hauptmenü. Alles DOM über el(), also ohne HTML-Strings; die Karte ist
  * ein eigenes Canvas aus ui/mapview.js.
  */
+import { digsFound } from '../game/dig.js';
 import { setVolumes } from '../audio/audio.js';
 import { ITEM_NAMES, store } from '../core/save.js';
 import { APP_VERSION } from '../core/config.js';
@@ -986,6 +987,15 @@ function compPanel() {
     ...(have.length
       ? have.map(compCard)
       : [el('p', {}, 'Noch niemand. Vielleicht braucht in der Steinzeit jemand deine Hilfe …')]),
+    // Spürhund (#92): wie viele vergrabene Schätze Doggo schon gefunden hat (5 in Lumera, je 3 in 7 Epochen)
+    have.length
+      ? el(
+          'div',
+          { class: 'stat' },
+          el('span', {}, 'Ausgegraben'),
+          el('b', {}, `${digsFound(S)} von 26`),
+        )
+      : null,
     allies.length ? el('h3', {}, 'Weggefährten') : null,
     ...allies.map(([id, name]) =>
       el(

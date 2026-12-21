@@ -479,6 +479,10 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   `feedComp`, `treatDrop` (12 % je Sieg), `careState` happy (Biss ×1,25) / ok / sad (langsamer, keine Spürnase).
   Streicheln +15 Laune, Kraulen im Menü +10.
 
+- Spürhund (#92, v2.2, `game/dig.js`): `digSpots(w)` legt je Oberwelt feste, frei zugängliche Grabstellen auf Wiesen
+  fest (Lumera 5, Epochen je 3, zusammen 26). Doggo wittert eine Stelle in 8 Kacheln (`nearDig`, nicht wenn er traurig
+  ist), läuft hin und scharrt; steht Lio daneben, gräbt er sie aus (`digUp`: Ausrüstung, Funken, Leckerli + Heiltrank,
+  in Lumera auch ein Lichtsplitter). Gefunden: `S.opened['dig:<welt>:<i>']`; das Menü zeigt „Ausgegraben n von 26“.
 ## Rückmeldungen im Bild
 - Aufgabenabschluss (`game/questfx.js`): `questWatch` vergleicht zweimal je Sekunde mit dem letzten Abbild;
   Bänder nach Art: side (klein, silberblau), step („Ziel erreicht“), chapter (groß, Licht), game (Geschichte fertig).
