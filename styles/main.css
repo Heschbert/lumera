@@ -41,7 +41,7 @@ html,body{margin:0;height:100%;width:100%;background:#0b0d14;overflow:hidden;tou
 #screen button{font:700 18px "Pixelify Sans",sans-serif;color:#2a1a08;background:linear-gradient(#ffe39a,#f0b44c);border:0;border-radius:14px;padding:12px 28px;min-width:220px;min-height:48px;box-shadow:0 5px 0 #8a5212}
 #screen button.sec{background:linear-gradient(#cfe6ff,#8fbbe8);box-shadow:0 5px 0 #2f5a8a}
 #screen .small{font-size:13px;color:#9aa6c4}
-#rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:var(--fullh,100lvh);z-index:20;background:#0b0d14;display:none;place-items:center;text-align:center;font:700 20px "Pixelify Sans",sans-serif;color:#ffe9a8;padding:30px}
+#rot{position:fixed;left:0;top:0;width:100vw;height:100vh;height:var(--fullh,100lvh);z-index:40;background:#0b0d14;display:none;place-items:center;text-align:center;font:700 20px "Pixelify Sans",sans-serif;color:#ffe9a8;padding:30px}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:grid}}
 .hide{display:none!important}
 #sa{position:fixed;left:0;top:0;width:0;height:0;padding-left:env(safe-area-inset-left);padding-top:env(safe-area-inset-top);padding-right:env(safe-area-inset-right);visibility:hidden}
@@ -371,6 +371,8 @@ body.talk #bL,#bL.off{display:none}
 #menu .nowbox small,#menu .nowbox b{flex-basis:100%}
 body.reporting #rot{display:none!important}
 #menu.reporting .tabs{display:none}
+/* hochkant gibt es aus dem Meldebildschirm nur einen Weg zurück: quer drehen */
+@media (orientation:portrait) and (pointer:coarse){#menu.reporting .rhead button.sec{display:none}}
 #menu.reporting .panel{width:100%;display:flex;flex-direction:column}
 #menu.reporting textarea.report{flex:1;min-height:120px}
 #menu .rhead{display:flex;align-items:center;gap:10px}

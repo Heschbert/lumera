@@ -13,7 +13,7 @@
  * (Pixeldichte 1, nach /tmp/lumera-<name>.png).
  *
  * Geräte: ip, se, pixel (Pixel 7), galaxy (Galaxy S9+), alle quer; hoch (iPhone 13 hochkant). Schritte: talk:<npc-id>, choose:<css-klasse der Antwort, z. B. tone-mit oder Index 0..3>,
- * dun:<dungeon-id>, travel:<welt>, tp:<x>,<y>, a (A-Taste), wait:<ms>, eval:<js-ausdruck>.
+ * dun:<dungeon-id>, travel:<welt>, tp:<x>,<y>, a (A-Taste), wait:<ms>, turn:hoch|quer, eval:<js-ausdruck>.
  */
 import { readFile } from 'node:fs/promises';
 import { phonePage, launch, serve } from './lib/browser.mjs';
@@ -110,7 +110,13 @@ try {
     } else if (cmd === 'tp') await p.evaluate(([x, y]) => window.__dbg.tp(+x, +y), v.split(','));
     else if (cmd === 'a') await p.tap('#bA');
     else if (cmd === 'wait') await p.waitForTimeout(+v);
-    else if (cmd === 'eval') console.log('eval  ' + JSON.stringify(await p.evaluate(v)));
+    else if (cmd === 'turn') {
+      // Gerät drehen: turn:hoch oder turn:quer
+      const { width: w, height: h } = p.viewportSize();
+      const [a, b] = [Math.min(w, h), Math.max(w, h)];
+      await p.setViewportSize(v === 'hoch' ? { width: a, height: b } : { width: b, height: a });
+      await p.waitForTimeout(400);
+    } else if (cmd === 'eval') console.log('eval  ' + JSON.stringify(await p.evaluate(v)));
     await p.waitForTimeout(150);
     await drain();
   }

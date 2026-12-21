@@ -158,6 +158,8 @@ export function reportPanel(h) {
       note =
         'Der Spielstand ist zu groß für den Link und liegt jetzt in deiner Zwischenablage. Füge ihn im Issue unter „Spielstand“ ein.';
     } else note = 'GitHub ist offen. Prüf den Text und tipp dort auf „Submit new issue“.';
+    if (matchMedia('(orientation: portrait)').matches)
+      note += ' Zum Weiterspielen das Gerät quer drehen.';
     window.open(url, '_blank', 'noopener');
     draft = '';
     h.refresh();

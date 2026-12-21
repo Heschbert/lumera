@@ -187,8 +187,14 @@ export function update(dt) {
   // Entwicklermodus: im Hochformat öffnet sich „Fehler melden“ (#25), auch mitten im
   // Gespräch oder im Menü (#64) – einmal je Drehung, erst wieder nach dem Querformat
   const portrait = window.matchMedia('(orientation: portrait)').matches;
-  if (!portrait) wasPortrait = false;
-  else if (
+  if (!portrait) {
+    // zurück ins Querformat: der hochkant geöffnete Meldebildschirm schließt sich, es geht weiter
+    if (wasPortrait && game.state === 'map') {
+      game.state = 'play';
+      closeMenu();
+    }
+    wasPortrait = false;
+  } else if (
     !wasPortrait &&
     (game.state === 'play' || game.state === 'map') &&
     (settings.dev || DEBUG)

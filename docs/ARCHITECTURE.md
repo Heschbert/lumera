@@ -424,6 +424,8 @@ veränderliche Daten gehören in `game` oder `view`.
 - `input/input.js` ignoriert Tasten, solange ein Textfeld den Fokus hat (`typing`).
 - Im Testmodus steht die Version im Meldefenster (`.rver`), nicht im Spiel; im Hochformat öffnet „Fehler melden“
   auch im Gespräch oder Menü, einmal je Drehung (`update.js`); `body.reporting` blendet Dialog und Drehhinweis aus.
+  Hochkant liegt `#rot` (z-index 40) über allem außer dem Intro; im Meldebildschirm fehlt hochkant „Zurück“,
+  zurück ins Querformat schließt `update.js` das Menü und das Spiel läuft weiter.
 
 ## Spielstand
 

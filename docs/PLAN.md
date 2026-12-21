@@ -27,6 +27,7 @@ Label `gameplay`: Vorschläge der Spielspaß-Sitzung; Label `entscheidung`: vorh
 A Spielstopper v1.33 · B Übersicht v1.34 · D BEIZ v1.35 · C Spielgefühl v1.36–1.37 · F Übungshof,
 Waffenplatz, Dorf v1.38–1.41 · G Meldungen v1.42 · E Doggo, Menü, Logo v1.43–1.44 · H Dialog/Funde/Minispiele
 v1.45–1.47 · I Start, Menüs, Spielwelt v1.48–1.50 · J Meldungen v1.51 · K Endgegner und Doggo-Pflege v1.52.
+Hochformat nur Drehhinweis, Meldebildschirm nur per Drehen verlassen v2.5.4 (erledigt).
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein
