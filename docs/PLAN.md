@@ -132,7 +132,7 @@ Reihenfolge: #51 (Bug) → #50 → #52. Danach Block E (#33, #27, #43).
 | #68 | Doggo als leichtes Tamagotchi | Sattheit/Laune, Leckerli, Wirkung auf Kampf und Spürnase, Erholung im Dorf |
 
 ## Nächste Sitzung
-Alle Blöcke A–H sind erledigt (#58 komplett mit v1.47.0). Neuer Chat: neue Issues holen
+Alle Blöcke A–K sind erledigt (Stand v1.52.1). Neuer Chat: neue Issues holen
 (`[Bug]` zuerst, dann `[Änderung]` nach Stufe), als Block H hier eintragen und abarbeiten.
 
 ## Reihenfolge
