@@ -98,6 +98,7 @@ Prüfen je Block auf iPhone (`--dev ip`) und Android (`--dev pixel`).
 | #87 Entscheidungen | ERLEDIGT in v1.60.0: sieben Wegkreuzungen mit Folgen über Epochen (`game/crossroads.js`) |
 | #88 Dungeon-Grundrisse | ERLEDIGT in v1.61.0: eigene Grundrisse der Epochen-Dungeons, Abkürzungen, ruhige Räume, Spielstand v10 |
 | #81 Szenen spielbar | ERLEDIGT in v1.62.0: Nacht der Leere (Staub, Gang zu Aldren) und Bricks Opfer (Wahl, Flucht) |
+| #90 Epochen-Optik | ERLEDIGT in v1.63.0: Rasen, Halme, Bäume und Randfelsen je Epoche (`render/epochlook.js`) |
 
 ## Struktur steht
 Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L4) verschieben keine Spieldateien.

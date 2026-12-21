@@ -1,4 +1,5 @@
 /** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
+import { lookOf } from './epochlook.js';
 import { drawBossFx } from '../entities/bosscore.js';
 import { drawFxScreen, drawFxWorld, introOn, introView, setIntroPt } from './fx.js';
 import { drawCompanion } from './companion.js';
@@ -744,12 +745,11 @@ function drawWorld() {
   return lights;
 }
 
-let treeCache = null,
-  treeSC = 0;
+/** Baumkronen je Epoche (#90), zwischengespeichert nach Aussehen und Bildschirmmaßstab. */
+const treeCaches = {};
 
-function buildTrees() {
-  treeSC = SC;
-  treeCache = [];
+function buildTrees(look) {
+  const treeCache = [];
   const r0 = 11;
   for (let v = 0; v < 3; v++) {
     const c = document.createElement('canvas'),
@@ -759,16 +759,17 @@ function buildTrees() {
     g.setTransform(SC, 0, 0, SC, 15 * SC, 17 * SC);
     const h = v === 0 ? 0.3 : v === 1 ? 0.6 : 0.9,
       r = r0;
-    const dark = h < 0.5 ? '#137a3a' : '#126f37',
-      mid = h < 0.5 ? '#21a64c' : '#1f9c49',
-      lite = h < 0.5 ? '#5fdc68' : '#58d464';
+    const T = look && look.tree;
+    const dark = T ? T[0] : h < 0.5 ? '#137a3a' : '#126f37',
+      mid = T ? T[1] : h < 0.5 ? '#21a64c' : '#1f9c49',
+      lite = T ? T[2] : h < 0.5 ? '#5fdc68' : '#58d464';
     g.beginPath();
     g.arc(0, 0, r, 0, 7);
     g.moveTo(-5.5 + r * 0.62, 2);
     g.arc(-5.5, 2, r * 0.62, 0, 7);
     g.moveTo(5.5 + r * 0.62, 2);
     g.arc(5.5, 2, r * 0.62, 0, 7);
-    g.strokeStyle = '#0c3a22';
+    g.strokeStyle = T ? T[3] : '#0c3a22';
     g.lineWidth = 2;
     g.stroke();
     g.fillStyle = dark;
@@ -787,8 +788,9 @@ function buildTrees() {
     g.beginPath();
     g.arc(-4, -6.5, 1.8, 0, 7);
     g.fill();
-    if (v === 2) {
-      g.fillStyle = '#ff5a4a';
+    const fruit = look ? look.fruit : '#ff5a4a';
+    if (v === 2 && fruit) {
+      g.fillStyle = fruit;
       [
         [3, 1],
         [-4, -1],
@@ -800,15 +802,18 @@ function buildTrees() {
         g.fill();
         g.fillStyle = 'rgba(255,255,255,.6)';
         g.fillRect(q - 0.6, w - 0.8, 0.6, 0.6);
-        g.fillStyle = '#ff5a4a';
+        g.fillStyle = fruit;
       });
     }
     treeCache.push(c);
   }
+  return treeCache;
 }
 
 function drawTree(x, y) {
-  if (!treeCache || treeSC !== SC) buildTrees();
+  const look = lookOf(game.world),
+    key = (look ? game.world.id : 'over') + ':' + SC;
+  const treeCache = (treeCaches[key] ||= buildTrees(look));
   const h = hash(x, y),
     px = x * TS + 8,
     py = y * TS + 6,

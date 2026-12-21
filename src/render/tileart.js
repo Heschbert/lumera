@@ -1,4 +1,5 @@
 /** Prozedurale Kachel-Grafik (Boden, Objekte, Wahrzeichen). */
+import { lookOf } from './epochlook.js';
 import { TS } from '../core/config.js';
 import { hash } from '../core/rng.js';
 import { game } from '../core/state.js';
@@ -234,7 +235,7 @@ export function drawGround(w, g, gid, x, y) {
     }
     return;
   }
-  const base = {
+  let base = {
     [G]: ['#5ccf4c', '#55c646'],
     [DG]: ['#3fb04c', '#3aa747'],
     [FL]: ['#62d34f', '#5bcb4a'],
@@ -252,6 +253,9 @@ export function drawGround(w, g, gid, x, y) {
     [MN]: ['#a8a6b0', '#a2a0aa'],
     [MT]: ['#7a8498', '#768094'],
   }[gid] || ['#5ccf4c', '#55c646'];
+  // Epochen-Rasen (#90): eigene Grundfarbe, Halme und dunkler Rasen etwas dunkler
+  const look = lookOf(w);
+  if (look && (gid === G || gid === DG || gid === FL)) base = look.g;
   const m = (Math.sin(x * 0.3) + Math.cos(y * 0.27)) * 0.5;
   shade(g, px, py, TS, TS, h < 0.5 ? base[0] : base[1]);
   g.fillStyle =
@@ -267,7 +271,11 @@ export function drawGround(w, g, gid, x, y) {
     for (let k = 0; k < 4; k++) {
       const a = hash(x * 3 + k, y * 5),
         b = hash(y * 3 + k, x * 7);
-      g.fillStyle = k % 2 ? 'rgba(20,90,30,.45)' : 'rgba(210,255,150,.5)';
+      g.fillStyle = look
+        ? look.blade[k % 2 ? 0 : 1]
+        : k % 2
+          ? 'rgba(20,90,30,.45)'
+          : 'rgba(210,255,150,.5)';
       g.fillRect(px + a * 14, py + b * 13, 1, 3);
     }
     if (hash(x * 3 + 1, y * 7 + 2) < 0.42) {
@@ -685,8 +693,9 @@ export function drawObj(w, g, t, x, y) {
     case LM: {
       if (t === LM) break;
       const gr = g.createLinearGradient(px, py, px, py + 16);
-      gr.addColorStop(0, '#b3aecb');
-      gr.addColorStop(1, '#6c668c');
+      const rk = (lookOf(w) || {}).rock || ['#b3aecb', '#6c668c'];
+      gr.addColorStop(0, rk[0]);
+      gr.addColorStop(1, rk[1]);
       g.fillStyle = gr;
       g.beginPath();
       g.roundRect(px, py, 16, 16, 3);

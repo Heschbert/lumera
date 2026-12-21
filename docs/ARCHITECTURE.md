@@ -117,6 +117,9 @@ veränderliche Daten gehören in `game` oder `view`.
 - Vorschau aller Sprites: `tools/sprites.html` (lokal über den Webserver öffnen,
   `?f=knight&z=8` filtert und vergrößert).
 
+- Aussehen je Epoche (#90, v1.63, `render/epochlook.js`): `LOOK[w.id]` gibt Rasenfarben und Halme (`drawGround` für
+  G/DG/FL), Randfelsen (`RO` in `drawObj`) und Baumkronen (`buildTrees(look)` in `scene.js`, Cache je Epoche und Maßstab).
+  Lumera und Dungeons haben keinen Eintrag und sehen aus wie zuvor.
 ## Effekte, Intro, Logo
 
 - `render/fx.js`: große Momente über `moment(art, x, y)` – `gate` (Tor/Tür geht auf, über
