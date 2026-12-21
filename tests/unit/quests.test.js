@@ -20,7 +20,7 @@ function everything() {
   const S = newSave();
   // Zähler und Stufen (Schwertstufe, Rüstung, Funken …) auf viel
   for (const [k, v] of Object.entries(S)) if (typeof v === 'number') S[k] = 99;
-  S.talents = { edge: 5 };
+  S.bless = { moss: 0, dune: 1, mammoth: 0, labyr: 1 };
   return { ...S, flags: all, done: all, opened: all, items: all, cleared: all, beacons: all };
 }
 

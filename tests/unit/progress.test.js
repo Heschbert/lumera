@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newSave, sanitizeSave } from '../../src/core/save.js';
+import { newSave } from '../../src/core/save.js';
 import { DIFFICULTIES, sanitizeSettings, settings } from '../../src/core/settings.js';
 import { game } from '../../src/core/state.js';
 import {
@@ -9,17 +9,15 @@ import {
   buyUpgrade,
   damageTaken,
   gainXp,
-  BRANCHES,
+  BLESSINGS,
   SKILL_COST,
-  learnTalent,
+  chooseBlessing,
   maxLight,
+  openBlessings,
   rank,
-  resetTalents,
-  restoreTalents,
+  reblessCost,
   skillCost,
-  talentFree,
   power,
-  spendPoint,
   stat,
   TALENTS,
   xpFor,
@@ -55,58 +53,50 @@ test('Einstellungen werden geprüft', () => {
   assert.equal(sanitizeSettings({ dev: true }).dev, true);
 });
 
-test('Talentbaum: Punkte je Stufe und Splitter, Voraussetzungen, Ränge', () => {
+test('Flammensegen (#100): acht Flammen, je zwei Segen, gültige Talente', () => {
   fresh();
-  assert.equal(talentFree(), 0);
-  assert.ok(learnTalent('edge'), 'ohne Punkt nicht lernbar');
-  game.S.shards = 1;
-  assert.equal(talentFree(), 1, 'ein Splitter = ein Punkt');
-  assert.equal(learnTalent('edge'), null);
-  assert.equal(rank('edge'), 1);
-  assert.ok(power('sword') > 1.04, 'Scharfe Klinge wirkt');
-  gainXp(100000);
-  assert.equal(talentFree(), game.S.lv - 1, 'ein Punkt je Stufenaufstieg');
-  assert.match(learnTalent('finisher'), /Braucht/, 'erst das Talent darüber');
-  assert.match(learnTalent('bombBag'), /Funkenmagnet/);
-  assert.equal(learnTalent('magnet'), null);
-  for (let i = 0; i < 3; i++) assert.equal(learnTalent('bombBag'), null);
-  assert.equal(rank('bombBag'), 3);
-  assert.equal(stat.maxBombs(), 50);
-  assert.match(learnTalent('bombBag'), /voll/);
-  game.S.lv = 3;
-  assert.match(learnTalent('storm'), /Stufe 14/);
-  assert.equal(new Set(TALENTS.map((t) => t.id)).size, TALENTS.length, 'eindeutige IDs');
-  for (const t of TALENTS) {
-    assert.ok(
-      BRANCHES.some((b) => b.id === t.br),
-      t.id,
-    );
-    if (t.req) assert.ok(TALENTS.find((x) => x.id === t.req).row < t.row, t.id);
-    assert.equal(typeof t.desc(1), 'string');
+  assert.equal(BLESSINGS.length, 8);
+  assert.equal(new Set(BLESSINGS.map((b) => b.at)).size, 8);
+  for (const b of BLESSINGS) {
+    assert.equal(b.opts.length, 2, b.at);
+    for (const o of b.opts)
+      for (const [id, r] of Object.entries(o.t)) {
+        const t = TALENTS.find((x) => x.id === id);
+        assert.ok(t, `${b.at}: ${id}`);
+        assert.ok(r >= 1 && r <= t.max, `${id} Rang ${r}`);
+      }
   }
+  for (const t of TALENTS) assert.equal(typeof t.desc(1), 'string');
+  // Erst nach der Flamme wird gefragt
+  assert.deepEqual(openBlessings(), []);
+  game.S.done.moss = true;
+  assert.deepEqual(
+    openBlessings().map((b) => b.at),
+    ['moss'],
+  );
+  assert.equal(chooseBlessing('moss', 5), false, 'nur 0 oder 1');
+  assert.ok(chooseBlessing('dune', 0));
+  assert.equal(rank('edge'), 4);
+  assert.ok(power('sword') > 1.15, 'Scharfe Klinge wirkt');
+  // gleiches Talent aus zwei Segen: der höhere Rang zählt
+  assert.ok(chooseBlessing('tv', 1));
+  assert.equal(rank('edge'), 4);
+  assert.equal(rank('storm'), 3);
 });
 
-test('Lichtkugel: Fähigkeiten kosten Licht, Zurücksetzen kostet Funken', () => {
+test('Lichtkugel: erste Fähigkeit liegt gleich auf der Kugel, Umwählen nimmt sie weg', () => {
   fresh();
-  game.S.shards = 5;
-  assert.equal(learnTalent('bolt'), null);
-  assert.equal(game.S.skill, 'bolt', 'erste Fähigkeit liegt gleich auf der Kugel');
+  assert.ok(chooseBlessing('mammoth', 0));
+  assert.equal(game.S.skill, 'bolt');
   assert.equal(skillCost('bolt'), SKILL_COST.bolt);
   assert.equal(maxLight(), 20);
-  game.S.sparks = 5;
-  assert.ok(resetTalents(), 'zu wenig Funken');
-  game.S.sparks = 100;
-  assert.equal(resetTalents(), null);
-  assert.equal(game.S.sparks, 80);
-  assert.equal(game.S.skill, null);
-  assert.equal(talentFree(), 5, 'Punkte bleiben erhalten');
-  // Rückgängig (#46: versehentliches Neuordnen beim Orakel)
-  const back = sanitizeSave(JSON.parse(JSON.stringify(game.S)));
-  assert.equal(back.talentBak.talents.bolt, 1, 'Sicherung übersteht Speichern und Laden');
-  assert.equal(restoreTalents(), null);
-  assert.equal(rank('bolt'), 1);
-  assert.equal(game.S.skill, 'bolt');
-  assert.ok(restoreTalents(), 'nur einmal');
+  // Das Orakel kehrt den Segen um: Heilung statt Lichtschlag
+  assert.ok(chooseBlessing('mammoth', 1));
+  assert.equal(rank('bolt'), 0);
+  assert.equal(game.S.skill, 'mend');
+  assert.ok(reblessCost() > 0);
+  game.S.shards = 2;
+  assert.equal(maxLight(), 24, 'Lichtsplitter geben Licht');
 });
 
 test('Schmied: Stufen kosten Erz und Funken', () => {
@@ -132,28 +122,23 @@ test('Schaden wächst mit der Gebietsstufe und sinkt durch Rüstung und Schwieri
   assert.ok(damageTaken(2, 1) < 12);
   settings.diff = 'easy';
   assert.ok(damageTaken(2, 1) < damageTaken(2, 1) + 1);
-  game.S.attr.dex = 60;
-  assert.equal(damageTaken(2, 0), 0, 'hohes Geschick weicht aus');
+  game.S.lv = 30;
+  assert.equal(damageTaken(2, 0), 0, 'mit der Stufe weicht Lio manchmal aus');
   assert.equal(damageTaken(0, 1), 0);
 });
 
-test('Erfahrung, Stufenaufstieg und Wertepunkte', () => {
+test('Erfahrung und Stufenaufstieg: Leben und Schaden wachsen fest (#100)', () => {
   fresh();
   assert.equal(game.S.max, 40);
+  const p0 = power('sword');
   assert.equal(gainXp(xpNext(1) - 1), 0);
   assert.equal(gainXp(1), 1);
   assert.equal(game.S.lv, 2);
-  assert.equal(game.S.pts, 5);
-  assert.equal(game.S.max, 44);
-  assert.ok(spendPoint('vit'));
-  assert.equal(game.S.max, 48);
-  assert.ok(!spendPoint('nope'));
-  const p0 = power('sword');
-  spendPoint('str');
+  assert.equal(game.S.max, 49);
   assert.ok(power('sword') > p0);
   addLife(15);
-  assert.equal(game.S.max, 63);
-  assert.equal(game.S.hp, 63);
+  assert.equal(game.S.max, 64);
+  assert.equal(game.S.hp, 64);
   gainXp(1e9);
   assert.equal(game.S.lv, 50);
 });

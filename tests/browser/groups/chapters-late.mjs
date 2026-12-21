@@ -5,6 +5,11 @@
  */
 export default async function ({ page, step, introDone, drain, talk, expect }) {
   await step('Kapitel 5: Feier, Ida, der dunkle Lio und die Wahl über Edda', async () => {
+    // Segen schon gewählt, sonst fragt das Spiel nach jeder gesetzten Flamme (#100)
+    await page.evaluate(async () => {
+      for (const b of (await import('/src/game/progress.js')).BLESSINGS)
+        window.__dbg.S.bless[b.at] = 0;
+    });
     await page.evaluate(() => window.__dbg.travel('elec'));
     await page.waitForTimeout(2600);
     await drain();
@@ -96,11 +101,9 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     const r = await page.evaluate(() => ({
       done: window.__svDone,
       f: window.__dbg.S.flags,
-      head: window.__dbg.S.eq.head && window.__dbg.S.eq.head.n,
-      inv: window.__dbg.S.inv.some((it) => it.n === 'Bricks Sonnenbrille'),
     }));
     expect(r.done === 1 && r.f.sven_saved && r.f.page_6, 'Svens Entscheidung fehlt');
-    expect(r.f.brick_dead && (r.head === 'Bricks Sonnenbrille' || r.inv), 'Bricks Abschied fehlt');
+    expect(r.f.brick_dead && r.f.glasses, 'Bricks Abschied fehlt');
     expect(r.f.city_end, 'Ende der Moderne fehlt');
   });
 

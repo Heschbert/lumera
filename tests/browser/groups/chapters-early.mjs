@@ -7,6 +7,8 @@ export default async function ({ page, step, drain, talk, expect }) {
   await step('Kapitel 0: Der Fremde am Waldpfad nach dem Moostempel (#94)', async () => {
     await page.evaluate(async () => {
       const d = window.__dbg;
+      // Segen schon gewählt, sonst fragt das Spiel nach jeder gesetzten Flamme (#100)
+      for (const b of (await import('/src/game/progress.js')).BLESSINGS) d.S.bless[b.at] = 0;
       if (d.world.id !== 'over') d.travel('over');
       await new Promise((r) => setTimeout(r, 1200));
       d.S.done.moss = true;

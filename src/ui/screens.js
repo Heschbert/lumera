@@ -414,7 +414,7 @@ function helpScreen(back = title) {
         el(
           'li',
           {},
-          'Gegner lassen Ausrüstung fallen: weiß ist normal, blau magisch, gelb selten, orange einzigartig. Anlegen, vergleichen und zerlegen im Menü → Inventar.',
+          'Gegner lassen Ausrüstung fallen: weiß ist normal, blau magisch, gelb selten, orange einzigartig. Bessere Teile legst du sofort an, schwächere werden zu Funken. Vier Plätze: Waffe, Rüstung, Amulett, Ring.',
         ),
         el(
           'li',

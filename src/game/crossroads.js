@@ -15,7 +15,7 @@ import { game } from '../core/state.js';
 import { ask, say } from '../ui/dialog.js';
 import { SOLID } from '../world/tiles.js';
 import { choose, chosen, consequence } from './choices.js';
-import { addToBag, potMax, rollItem } from './loot.js';
+import { lootText, potMax, rollItem, takeLoot } from './loot.js';
 import { areaLevel } from './progress.js';
 
 /** Figuren je Epoche. dx/dy: Wunschplatz relativ zum Zeitstrudel. */
@@ -243,7 +243,7 @@ const once = (f) => !game.S.flags[f] && (game.S.flags[f] = 1);
 
 function reward(min = 2, kind) {
   const it = rollItem(areaLevel(), { min, kind });
-  addToBag(it);
+  it.got = lootText(takeLoot(it));
   sfx.chest();
   return it;
 }
@@ -413,6 +413,7 @@ function talkHafen() {
             return say([
               'Pell|… Ja doch. Ich hab geschöpft, nicht gerudert. Zufrieden?',
               'Ove|Hier. Das lag im Beiboot. Uns bringt es kein Glück mehr. (' + it.n + ')',
+              '|' + it.got + '.',
             ]);
           }
           game.S.flags.x_garn_wrong = 1;
@@ -437,13 +438,14 @@ function talkEnkel() {
     return say([
       'Hafenarbeiter|Mein Urahn sagte immer: Wer dich versteckt, dem schuldest du dein Leben.',
     ]);
-  const it = reward(2, 'head');
+  const it = reward(2, 'body');
   consequence('x_deser', 'Seine Nachfahren schleppen heute Säcke in Kap Weißwind.');
   say([
     'Hafenarbeiter|Du trägst ja das Amulett aus der Geschichte. Ein Fremder hat meinen Urahn versteckt, in Aurelia.',
-    'Hafenarbeiter|Der Helm hängt seitdem bei uns an der Wand. Nimm ihn. Er gehört eher dir. (' +
+    'Hafenarbeiter|Der Harnisch hängt seitdem bei uns an der Wand. Nimm ihn. Er gehört eher dir. (' +
       it.n +
       ')',
+    '|' + it.got + '.',
   ]);
 }
 
@@ -536,7 +538,10 @@ function talkOtt() {
           game.S.flags.x_patent = 1;
           if (k === 0) {
             const it = reward(2);
-            return say(['Ott|Danke. Nimm das, aus meiner Werkstatt. (' + it.n + ')']);
+            return say([
+              'Ott|Danke. Nimm das, aus meiner Werkstatt. (' + it.n + ')',
+              '|' + it.got + '.',
+            ]);
           }
           say(['|Ott klappt das Heft zu. „Natürlich“, sagt er leise.']);
         },
@@ -566,7 +571,7 @@ function talkRiese() {
   consequence('x_seed', 'Aus dem Korn wurde der Riese im Stadtpark.');
   say([
     'Parkgärtner|Zwischen den Wurzeln steckte das hier. Als hätte es jemand für dich dort versteckt.',
-    '|Du erhältst: ' + it.n + '.',
+    '|Du erhältst: ' + it.got + '.',
   ]);
 }
 

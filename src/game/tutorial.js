@@ -149,8 +149,8 @@ const STEPS = [
     name: 'Menü',
     at: [12.5, 6.6],
     say: [
-      'Aldren|Zuletzt: Oben rechts ist das Menü. Aufgaben, Karte, Tagebuch – und später deine Talente.',
-      'Aldren|Wer Talente lernt, wirkt sie mit der blauen Lichtkugel. Öffne das Menü einmal und schließ es wieder.',
+      'Aldren|Zuletzt: Oben rechts ist das Menü. Dein Held, deine Reise, die Karte.',
+      'Aldren|Jede Flamme, die du befreist, schenkt dir einen Segen. Öffne das Menü einmal und schließ es wieder.',
     ],
     tip: '„Menü“ oben rechts: öffnen und schließen',
     hit: () => game.tut.menu && game.state === 'play',

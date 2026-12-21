@@ -1382,42 +1382,6 @@ body.talk #bL,
   flex-wrap: wrap;
   align-items: flex-start;
 }
-#menu .doll {
-  display: grid;
-  grid-template-columns: repeat(3, 52px);
-  grid-template-areas: 'ring1 head amulet' 'weapon body off' 'hands belt feet' '. ring2 .';
-  gap: 6px;
-}
-#menu .doll .s-head {
-  grid-area: head;
-}
-#menu .doll .s-amulet {
-  grid-area: amulet;
-}
-#menu .doll .s-weapon {
-  grid-area: weapon;
-}
-#menu .doll .s-body {
-  grid-area: body;
-}
-#menu .doll .s-off {
-  grid-area: off;
-}
-#menu .doll .s-hands {
-  grid-area: hands;
-}
-#menu .doll .s-belt {
-  grid-area: belt;
-}
-#menu .doll .s-feet {
-  grid-area: feet;
-}
-#menu .doll .s-ring1 {
-  grid-area: ring1;
-}
-#menu .doll .s-ring2 {
-  grid-area: ring2;
-}
 #menu .cell {
   position: relative;
   width: 52px;
@@ -1456,11 +1420,6 @@ body.talk #bL,
 #menu .cell.sel {
   background: rgba(255, 255, 255, 0.2);
   outline: 2px solid #fff;
-}
-#menu .bag {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, 52px);
-  gap: 6px;
 }
 #menu .idetail {
   flex: 1;
@@ -1521,11 +1480,6 @@ body.talk #bL,
 }
 #menu .chead b {
   font-size: 16px;
-}
-#menu .cslots {
-  display: flex;
-  gap: 6px;
-  margin: 8px 0;
 }
 #menu .mod.locked {
   color: #7a8296;
@@ -1750,41 +1704,6 @@ body.talk #bL,
   color: rgba(255, 255, 255, 0.75);
   text-shadow: 0 1px 2px #000;
 }
-#menu .budget {
-  display: flex;
-  gap: 8px;
-  margin: 6px 0 8px;
-}
-#menu .chip {
-  flex: 1;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  column-gap: 8px;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.05);
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  padding: 6px 10px;
-}
-#menu .chip b {
-  grid-row: span 2;
-  font-size: 24px;
-  color: #9aa6c4;
-}
-#menu .chip span {
-  font-weight: 700;
-}
-#menu .chip small {
-  font-size: 12px;
-  color: #9aa6c4;
-}
-#menu .chip.on {
-  border-color: #ffd77a;
-  background: rgba(255, 215, 122, 0.12);
-}
-#menu .chip.on b {
-  color: #ffd77a;
-}
 #menu .tabs .badge-n {
   display: inline-block;
   margin-left: 6px;
@@ -1799,12 +1718,6 @@ body.talk #bL,
 }
 #menu .tabs .badge-n.hide {
   display: none;
-}
-#menu .chip {
-  padding: 4px 10px;
-}
-#menu .chip b {
-  font-size: 22px;
 }
 #dlg .ch button i {
   font-style: normal;
@@ -1920,78 +1833,10 @@ body.talk #bL,
   border-left-color: #c8b8ff;
   font-style: italic;
 }
-#menu .tbr {
-  margin: 6px 0;
-}
-#menu .tbr button {
-  flex: 1;
-  padding: 6px 4px;
-}
-#menu .tinfo {
-  background: rgba(255, 255, 255, 0.05);
-  border: 2px solid rgba(255, 215, 122, 0.35);
-  border-radius: 10px;
-  padding: 8px 10px;
-  margin: 6px 0;
-}
-#menu .tinfo p {
-  font-size: 13px;
-  color: #cfd7ea;
-  margin: 3px 0;
-}
-#menu .tinfo .row {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-top: 6px;
-}
-#menu .tinfo button.dim {
-  opacity: 0.45;
-}
-#menu .tree {
-  display: grid;
-  gap: 6px;
-  margin: 8px 0;
-}
 #menu .trow {
   display: flex;
   gap: 6px;
   justify-content: center;
-}
-#menu .tnode {
-  flex: 0 1 48%;
-  display: grid;
-  gap: 2px;
-  white-space: normal;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.07);
-  color: #dfe6f5;
-  border: 2px solid rgba(255, 255, 255, 0.15);
-}
-#menu .tnode small {
-  font-size: 12px;
-  color: #9aa6c4;
-}
-#menu .tnode.have {
-  background: rgba(255, 215, 122, 0.16);
-  border-color: #c8a050;
-}
-#menu .tnode.skill {
-  border-style: dashed;
-  border-color: rgba(140, 200, 255, 0.7);
-}
-#menu .tnode.skill.have {
-  background: rgba(110, 180, 255, 0.18);
-}
-#menu .tnode.can {
-  box-shadow: 0 0 0 2px rgba(255, 215, 122, 0.55);
-}
-#menu .tnode.locked {
-  opacity: 0.4;
-}
-#menu .tnode.sel {
-  outline: 3px solid #fff;
 }
 /* Profile */
 #screen button.slot canvas.hero {
@@ -2215,20 +2060,8 @@ body.reporting #rot {
 #menu .grid2 .stat {
   font-size: 14px;
 }
-#menu .attrs .talent {
-  padding: 4px 0;
-  gap: 6px;
-}
-#menu .attrs .talent p {
-  font-size: 12px;
-  line-height: 1.25;
-}
 #menu .chaps .chap {
   margin: 2px 0;
-}
-#menu .budget .chip[onclick],
-#menu .budget .chip {
-  cursor: pointer;
 }
 @media (max-height: 360px) {
   #menu .subs {
@@ -2241,26 +2074,6 @@ body.reporting #rot {
   #menu h3 {
     margin: 4px 0;
   }
-}
-#menu .bagwrap {
-  flex: 0 0 auto;
-}
-#menu .bagwrap .bag {
-  grid-template-columns: repeat(8, 38px);
-  gap: 4px;
-}
-#menu .bagwrap .cell {
-  width: 38px;
-  height: 38px;
-}
-#menu .bagwrap .cell canvas {
-  max-width: 30px;
-  max-height: 30px;
-}
-#menu .bagwrap + .idetail {
-  min-width: 180px;
-  max-height: 270px;
-  overflow-y: auto;
 }
 #menu .chaps {
   display: grid;
@@ -2278,23 +2091,6 @@ body.reporting #rot {
   #menu .trow {
     gap: 4px;
     margin-bottom: 4px;
-  }
-  #menu .tnode {
-    padding: 3px 6px;
-    min-height: 0;
-    gap: 0;
-    font-size: 13px;
-    line-height: 1.2;
-  }
-  #menu .tnode small {
-    font-size: 11px;
-  }
-  #menu .tbr {
-    margin: 4px 0;
-  }
-  #menu .tbr button {
-    padding: 4px;
-    min-height: 30px;
   }
   #menu .nowbox {
     padding: 6px 10px;
@@ -2480,47 +2276,11 @@ body:has(#screen.title:not(.hide)) #goal {
     font-size: 11px;
   }
 }
-/* Talente (#62): Baum links, fester Kasten rechts */
-#menu .tgrid {
+/* Talente (#62): Baum links {
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
   gap: 10px;
   align-items: start;
-}
-#menu .tside {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-#menu .tside .tinfo {
-  margin: 0;
-}
-#menu .tside .hint {
-  margin: 0;
-  font-size: 12px;
-}
-#menu .tfree {
-  margin: 0;
-  font-size: 13px;
-  color: #cfd7ea;
-}
-#menu .tfree b {
-  font-size: 20px;
-  color: #ffd77a;
-  margin-right: 4px;
-}
-#menu .tmain .tbr {
-  margin-top: 0;
-}
-@media (max-width: 560px) {
-  #menu .tgrid {
-    grid-template-columns: 1fr;
-  }
-  #menu .tside {
-    position: static;
-  }
 }
 /* Tagebuch kompakt (#66) */
 #menu .dgroup {
@@ -2655,20 +2415,72 @@ body:has(#screen.title:not(.hide)) #goal {
     font-size: 12px;
   }
 }
-@media (max-width: 700px) {
-  #menu .tmain .tbr {
-    gap: 3px;
-  }
-  #menu .tmain .tbr button {
-    padding: 4px 3px;
-    font-size: 11px;
-    min-width: 0;
-    flex: 1 1 auto;
-  }
-  #menu .tmain .tbr .tn {
-    display: none;
-  }
-  #menu .tgrid {
-    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  }
+/* Reiter Held (#100): Werte links, vier Plätze und Details rechts */
+#menu .hstats {
+  flex: 1 1 0;
+  min-width: 0;
+}
+#menu .invtop.held > div:last-child {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#menu .doll4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 56px));
+  gap: 8px;
+}
+#menu .doll4 .cell {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+#menu .held .idetail {
+  min-width: 0;
+}
+#menu .invtop.held {
+  flex-wrap: nowrap;
+}
+#menu .blessrow {
+  display: grid;
+  grid-template-columns: 96px 1fr 1fr;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 5px;
+}
+#menu .blessrow.skills {
+  grid-template-columns: 96px repeat(3, 1fr);
+}
+#menu .blessrow small {
+  color: #ffd77a;
+  font:
+    600 13px 'Pixelify Sans',
+    sans-serif;
+}
+#menu .bless {
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  padding: 4px 8px;
+  min-height: 30px;
+  background: transparent;
+  color: inherit;
+  font:
+    600 13px 'Pixelify Sans',
+    sans-serif;
+  text-align: left;
+}
+#menu .bless.on {
+  border-color: #ffd77a;
+  background: rgba(255, 215, 122, 0.14);
+}
+#menu .bless.off {
+  opacity: 0.45;
+}
+#menu .bless.sel {
+  outline: 2px solid #9ff0c0;
+}
+#menu .bdesc {
+  min-height: 2.6em;
 }

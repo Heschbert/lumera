@@ -20,7 +20,7 @@ import { CB } from '../world/tiles.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { pick } from './house.js';
-import { heal, stat } from './progress.js';
+import { addLife, heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { broHints } from './quests.js';
 import { diaryPage } from './diary.js';
@@ -274,15 +274,15 @@ function shadeChoice() {
         let lines;
         if (k === 0) {
           f.shade_dead = 1;
-          S.pts += 5;
+          addLife(25, S);
           consequence(
             'el_shade',
-            'Seine Kraft ist jetzt deine (5 Attributpunkte). Die Waage neigt sich zum dunklen Ende.',
+            'Seine Kraft ist jetzt deine (+25 Leben). Die Waage neigt sich zum dunklen Ende.',
           );
           lines = [
             '|Du schlägst zu. Der Schatten zerfällt zu schwarzem Staub, und der Staub fließt in dich hinein.',
             '|Du fühlst dich stark. Stärker als je zuvor. Und sehr, sehr kalt.',
-            '|Du hast 5 Attributpunkte bekommen.',
+            '|Dein Leben steigt dauerhaft um 25.',
           ];
         } else if (k === 1) {
           f.shade_free = f.morrhan_weak = 1;

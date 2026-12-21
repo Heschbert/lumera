@@ -9,30 +9,17 @@
 import { game } from '../core/state.js';
 
 /** Ausrüstungsplätze in Anzeige-Reihenfolge: [Platz, Bezeichnung, Gegenstandsart]. */
+/** Die vier Ausrüstungsplätze (#100): [Platz, Name, Art]. */
 export const SLOTS = [
-  ['head', 'Kopf', 'head'],
-  ['amulet', 'Amulett', 'amulet'],
   ['weapon', 'Waffe', 'weapon'],
   ['body', 'Rüstung', 'body'],
-  ['off', 'Nebenhand', 'off'],
-  ['hands', 'Hände', 'hands'],
-  ['belt', 'Gürtel', 'belt'],
-  ['feet', 'Füße', 'feet'],
-  ['ring1', 'Ring', 'ring'],
-  ['ring2', 'Ring', 'ring'],
+  ['amulet', 'Amulett', 'amulet'],
+  ['ring', 'Ring', 'ring'],
 ];
-export const KINDS = ['head', 'amulet', 'weapon', 'body', 'off', 'hands', 'belt', 'feet', 'ring'];
-export const KIND_NAME = {
-  head: 'Kopfschutz',
-  amulet: 'Amulett',
-  weapon: 'Waffe',
-  body: 'Rüstung',
-  off: 'Nebenhand',
-  hands: 'Handschuhe',
-  belt: 'Gürtel',
-  feet: 'Schuhe',
-  ring: 'Ring',
-};
+export const KINDS = ['weapon', 'body', 'amulet', 'ring'];
+/** Arten, die es bis Spielstand-Version 10 gab (beim Laden zu Funken). */
+export const OLD_KINDS = ['head', 'off', 'hands', 'belt', 'feet'];
+export const KIND_NAME = { weapon: 'Waffe', body: 'Rüstung', amulet: 'Amulett', ring: 'Ring' };
 
 export const RARITY = [
   { name: 'Normal', col: '#e8e8e8' },
@@ -42,10 +29,8 @@ export const RARITY = [
   { name: 'Einzigartig', col: '#e8a040' },
 ];
 
-export const BAG_SIZE = 40;
-
-/** Plätze für Heiltränke: mit Gürtel doppelt so viele. */
-export const potMax = (S = game.S) => (S.eq.belt ? 8 : 4);
+/** Plätze für Heiltränke. */
+export const potMax = () => 6;
 
 /**
  * Eigenschaften: Anzeige, Grundwert und ob sie mit der Stufe wachsen.
@@ -57,10 +42,6 @@ export const MODS = {
   tool: { txt: (v) => `+${v} % Werkzeugschaden`, base: 6, scale: 1, suf: 'des Tüftlers' },
   def: { txt: (v) => `+${v} Abwehr`, base: 3, scale: 1, suf: 'des Schutzes' },
   life: { txt: (v) => `+${v} Leben`, base: 5, scale: 1, suf: 'des Lebens' },
-  str: { txt: (v) => `+${v} Stärke`, base: 1.5, scale: 1, suf: 'der Stärke' },
-  dex: { txt: (v) => `+${v} Geschick`, base: 1.5, scale: 1, suf: 'der Gewandtheit' },
-  vit: { txt: (v) => `+${v} Ausdauer`, base: 1.5, scale: 1, suf: 'der Ausdauer' },
-  spi: { txt: (v) => `+${v} Geist`, base: 1.5, scale: 1, suf: 'des Geistes' },
   crit: {
     txt: (v) => `+${v} % kritische Treffer`,
     base: 3,
@@ -76,15 +57,10 @@ export const MODS = {
 
 /** Welche Eigenschaften auf welcher Art vorkommen können. */
 const POOL = {
-  weapon: ['dmg', 'str', 'dex', 'crit', 'ls', 'life', 'luck'],
-  off: ['def', 'life', 'spi', 'tool', 'rng', 'vit'],
-  head: ['def', 'life', 'spi', 'vit', 'luck', 'regen'],
-  body: ['def', 'life', 'vit', 'str', 'regen'],
-  hands: ['def', 'str', 'dex', 'crit', 'rng', 'tool'],
-  belt: ['def', 'life', 'vit', 'regen', 'str'],
-  feet: ['def', 'spd', 'dex', 'vit', 'life'],
-  amulet: ['str', 'dex', 'vit', 'spi', 'life', 'luck', 'crit', 'ls', 'tool', 'rng'],
-  ring: ['str', 'dex', 'vit', 'spi', 'life', 'luck', 'crit', 'ls', 'regen'],
+  weapon: ['dmg', 'crit', 'ls', 'luck'],
+  body: ['def', 'life', 'regen', 'spd'],
+  amulet: ['tool', 'rng', 'life', 'luck', 'regen', 'ls'],
+  ring: ['crit', 'spd', 'rng', 'dmg', 'def', 'luck'],
 };
 
 /** Grundnamen je Art und Epoche (Lumera, Steinzeit … Zukunft). */
@@ -99,26 +75,6 @@ const BASES = {
     'Baseballschläger',
     'Plasmaklinge',
   ],
-  off: [
-    'Holzschild',
-    'Fellschild',
-    'Rundschild',
-    'Sturmlaterne',
-    'Stahlschild',
-    'Taschenlampe',
-    'Schutzschild',
-    'Energieschild',
-  ],
-  head: [
-    'Lederkappe',
-    'Fellmütze',
-    'Bronzehelm',
-    'Dreispitz',
-    'Schiebermütze',
-    'Melone',
-    'Basecap',
-    'Visierhelm',
-  ],
   body: [
     'Lederwams',
     'Fellumhang',
@@ -128,36 +84,6 @@ const BASES = {
     'Ledermantel',
     'Kapuzenpulli',
     'Raumanzug',
-  ],
-  hands: [
-    'Handschuhe',
-    'Fellhandschuhe',
-    'Lederriemen',
-    'Segelhandschuhe',
-    'Arbeitshandschuhe',
-    'Fahrerhandschuhe',
-    'Fingerlose Handschuhe',
-    'Servohandschuhe',
-  ],
-  belt: [
-    'Ledergürtel',
-    'Seilgürtel',
-    'Bronzegürtel',
-    'Schärpe',
-    'Werkzeuggürtel',
-    'Hosenträger',
-    'Gürteltasche',
-    'Energiegürtel',
-  ],
-  feet: [
-    'Stiefel',
-    'Fellschuhe',
-    'Sandalen',
-    'Seestiefel',
-    'Arbeitsstiefel',
-    'Lackschuhe',
-    'Turnschuhe',
-    'Magnetstiefel',
   ],
   amulet: [
     'Amulett',
@@ -212,24 +138,20 @@ const RARE_B = [
 /** Einzigartige Stücke: feste Eigenschaften (Faktor auf einen normalen Wurf). */
 export const UNIQUES = [
   { s: 'weapon', n: 'Aldrens Klinge', m: { dmg: 1.8, life: 1.2, regen: 1.5 } },
-  { s: 'amulet', n: 'Miras Muschel', m: { luck: 2, spi: 2, life: 1.2 } },
-  { s: 'feet', n: 'Bricks Tanzschuhe', m: { def: 1, spd: 1.5, dex: 2 } },
-  { s: 'head', n: 'Krohs Bärenhaupt', m: { def: 1.6, str: 2, life: 1.2 } },
-  { s: 'ring', n: 'Pytheras Auge', m: { crit: 1.6, spi: 2 } },
-  { s: 'body', n: 'Vargas Sturmmantel', m: { def: 1.6, vit: 2, rng: 1.5 } },
-  { s: 'hands', n: 'Hannas Zangen', m: { def: 1, tool: 2, str: 1.5 } },
-  { s: 'belt', n: 'Eddas Spule', m: { def: 1, regen: 2, spi: 1.5 } },
+  { s: 'amulet', n: 'Miras Muschel', m: { luck: 2, tool: 1.5, life: 1.2 } },
+  { s: 'ring', n: 'Bricks Kompass', m: { spd: 1.5, rng: 1.5, luck: 1 } },
+  { s: 'body', n: 'Krohs Bärenfell', m: { def: 2.5, life: 1.5, regen: 1 } },
+  { s: 'ring', n: 'Pytheras Auge', m: { crit: 1.6, tool: 1.5 } },
+  { s: 'body', n: 'Vargas Sturmmantel', m: { def: 2.5, life: 1.2, rng: 1.5 } },
+  { s: 'weapon', n: 'Hannas Hammer', m: { dmg: 1.6, crit: 1.2, tool: 1.2 } },
+  { s: 'amulet', n: 'Eddas Spule', m: { regen: 2, tool: 1.5, life: 1 } },
 ];
 
 /** Grundeigenschaft je Art: Waffen machen Schaden, Rüstteile schützen. */
 const IMPLICIT = {
   weapon: ['dmg', 1.4],
-  off: ['def', 1],
-  head: ['def', 0.8],
-  body: ['def', 1.6],
-  hands: ['def', 0.5],
-  belt: ['def', 0.5],
-  feet: ['def', 0.5],
+  // die Rüstung trägt jetzt allein, was früher Kopf, Hände, Gürtel und Füße schützten
+  body: ['def', 3.5],
 };
 
 /** Wert einer Eigenschaft auf Stufe lv (Faktor k um den Mittelwert). */
@@ -253,10 +175,7 @@ export const nextUid = () => {
   const used = new Set();
   const S = game.S;
   if (S) {
-    for (const it of S.inv || []) used.add(it.u);
     for (const it of Object.values(S.eq || {})) if (it) used.add(it.u);
-    for (const c of Object.values(S.comp?.have || {}))
-      for (const it of Object.values(c.eq || {})) if (it) used.add(it.u);
   }
   do uid = (uid + 1) % 1e9;
   while (used.has(uid));
@@ -309,58 +228,57 @@ export function gear(S = game.S) {
   return g;
 }
 
-/** Platz, auf den ein Gegenstand beim Anlegen kommt. */
-export function slotFor(it, S = game.S) {
-  if (it.s !== 'ring') return it.s;
-  if (!S.eq.ring1) return 'ring1';
-  if (!S.eq.ring2) return 'ring2';
-  return 'ring1';
-}
-
-/** Gegenstand aus dem Rucksack anlegen; das bisherige Teil wandert in den Rucksack. */
-export function equip(u, S = game.S) {
-  const i = S.inv.findIndex((x) => x.u === u);
-  if (i < 0) return false;
-  const it = S.inv[i];
-  const slot = slotFor(it, S);
-  const old = S.eq[slot];
-  S.inv.splice(i, 1);
-  if (old) S.inv.splice(i, 0, old);
-  S.eq[slot] = it;
-  return true;
-}
-
-/** Angelegtes Teil ablegen (nur wenn im Rucksack Platz ist). */
-export function unequip(slot, S = game.S) {
-  const it = S.eq[slot];
-  if (!it || S.inv.length >= BAG_SIZE) return false;
-  S.eq[slot] = null;
-  S.inv.push(it);
-  return true;
-}
-
 /** Was das Zerlegen einbringt: Funken, ab „selten“ auch Gluterz. */
 export const salvageValue = (it) => ({
   sparks: Math.round((2 + it.lv) * [1, 2, 4, 6, 8][it.r]),
   ore: it.r >= 2 ? 1 : 0,
 });
 
-/** Gegenstand aus dem Rucksack zerlegen. */
-export function salvage(u, S = game.S) {
-  const i = S.inv.findIndex((x) => x.u === u);
-  if (i < 0) return null;
-  const v = salvageValue(S.inv[i]);
-  S.inv.splice(i, 1);
-  S.sparks = Math.min(9999, S.sparks + v.sparks);
-  S.ore = Math.min(99, S.ore + v.ore);
+/** Wert eines Teils für den Vergleich: Summe der Eigenschaften, je Grundwert gewichtet. */
+export const score = (it) =>
+  it ? Object.entries(it.m).reduce((n, [k, v]) => n + v / MODS[k].base, 0) : -1;
+
+function credit(it, S, sign = 1) {
+  const v = salvageValue(it);
+  S.sparks = Math.max(0, Math.min(9999, S.sparks + sign * v.sparks));
+  S.ore = Math.max(0, Math.min(99, S.ore + sign * v.ore));
   return v;
 }
 
-/** In den Rucksack legen. @returns {boolean} ob Platz war */
-export function addToBag(it, S = game.S) {
-  if (S.inv.length >= BAG_SIZE) return false;
-  S.inv.push(it);
+/** Letzter Tausch (nicht gespeichert): { slot, old, it } – für „Zurücktauschen“. */
+export let lastSwap = null;
+
+/**
+ * Fund verarbeiten (#100, kein Rucksack): Ist das Teil besser als das angelegte, wird es angelegt und
+ * das alte zu Funken; sonst wird das neue zu Funken.
+ * @returns {{put:boolean, it:object, old:object|null, v:{sparks:number, ore:number}}}
+ */
+export function takeLoot(it, S = game.S) {
+  const slot = it.s;
+  const old = S.eq[slot] || null;
+  if (score(it) > score(old)) {
+    S.eq[slot] = it;
+    lastSwap = { slot, old, it };
+    return { put: true, it, old, v: old ? credit(old, S) : { sparks: 0, ore: 0 } };
+  }
+  return { put: false, it, old, v: credit(it, S) };
+}
+
+/** Letzten Tausch rückgängig machen: das alte Teil zurück, das neue wird zu Funken. */
+export function undoSwap(S = game.S) {
+  const w = lastSwap;
+  if (!w || !w.old || S.eq[w.slot] !== w.it) return false;
+  credit(w.old, S, -1);
+  credit(w.it, S);
+  S.eq[w.slot] = w.old;
+  lastSwap = null;
   return true;
+}
+
+/** Kurzer Text zu einem Fund für Meldungen. */
+export function lootText(r) {
+  const f = r.v.sparks ? ` (+${r.v.sparks} Funken${r.v.ore ? ', +1 Erz' : ''})` : '';
+  return r.put ? `${r.it.n} angelegt${f}` : `${r.it.n} → Funken${f}`;
 }
 
 /** Unterschied zweier Teile je Eigenschaft (für den Vergleich). */
@@ -378,6 +296,9 @@ export function compare(a, b) {
 
 const okStr = (v, max) => typeof v === 'string' && v.length > 0 && v.length <= max;
 
+/** Grundwert → [Eigenschaft, Faktor] (Stärke +1 war +3 % Schwertschaden usw.). */
+const OLD_MODS = { str: ['dmg', 3], dex: ['rng', 3], vit: ['life', 4], spi: ['tool', 3] };
+
 /** Gegenstand aus einem (unsicheren) Spielstand prüfen, oder null. */
 export function sanitizeItem(x) {
   if (!x || typeof x !== 'object' || Array.isArray(x)) return null;
@@ -388,9 +309,12 @@ export function sanitizeItem(x) {
   if (!x.m || typeof x.m !== 'object' || Array.isArray(x.m)) return null;
   const m = {};
   for (const k of Object.keys(x.m)) {
-    if (!Object.hasOwn(MODS, k)) continue;
     const v = x.m[k];
-    if (Number.isInteger(v) && v > 0 && v <= 2000) m[k] = v;
+    if (!Number.isInteger(v) || v <= 0 || v > 2000) continue;
+    // Grundwerte bis Version 10 werden zu den Eigenschaften, die sie verstärkten
+    const o = OLD_MODS[k];
+    if (o) m[o[0]] = (m[o[0]] || 0) + v * o[1];
+    else if (Object.hasOwn(MODS, k)) m[k] = (m[k] || 0) + v;
   }
   return { u: x.u, s: x.s, b: x.b, n: x.n, lv: x.lv, r: x.r, m };
 }

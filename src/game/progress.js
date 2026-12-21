@@ -1,6 +1,6 @@
 /**
- * Fortschritt: Stufen und Erfahrung, vier Grundwerte, Ausrüstung beim Schmied
- * und Talente aus Lichtsplittern. Alle davon abhängigen Spielwerte werden hier berechnet –
+ * Fortschritt: Stufen und Erfahrung, Ausrüstung beim Schmied und Flammensegen
+ * (feste Talentränge, `BLESSINGS`). Alle davon abhängigen Spielwerte werden hier berechnet –
  * der restliche Code fragt nur `stat.*` ab statt Zahlen fest einzubauen.
  */
 import { game } from '../core/state.js';
@@ -9,17 +9,10 @@ import { gear } from './loot.js';
 import { lightLife, shadowDmg } from './choices.js';
 
 /**
- * Talentbaum in drei Zweigen. Jeder Rang kostet einen Talentpunkt; Punkte gibt es
- * einen je Stufenaufstieg und einen je Lichtsplitter. `req` ist das Talent darüber
- * im Baum (mindestens Rang 1), `lv` die nötige Stufe, `row` die Zeile im Zweig.
+ * Wirkungstabelle der Talente: Ränge kommen nur noch aus den Flammensegen (`BLESSINGS`).
+ * `br`, `row`, `lv` und `req` stammen aus dem früheren Baum und dienen nur noch der Ordnung.
  * Fähigkeiten (`skill`) liegen auf der blauen Lichtkugel und kosten Licht.
  */
-export const BRANCHES = [
-  { id: 'blade', name: 'Klinge', desc: 'Nahkampf, Rolle und Abwehr' },
-  { id: 'hunt', name: 'Jäger', desc: 'Bogen, Bomben und Werkzeuge' },
-  { id: 'light', name: 'Lichtträger', desc: 'Licht-Magie und Heilung' },
-];
-
 export const TALENTS = [
   // Klinge
   {
@@ -315,78 +308,162 @@ export const stat = {
   guard: () => 4 * rank('guard'),
 };
 
-// ---------- Talentpunkte ----------
-
-/** Alle bisher erhaltenen Talentpunkte: einer je Stufenaufstieg, einer je Lichtsplitter. */
-export const talentTotal = (S = game.S) => S.lv - 1 + S.shards;
-/** Ausgegebene Talentpunkte. */
-export const talentSpent = (S = game.S) => TALENTS.reduce((n, t) => n + (S.talents[t.id] || 0), 0);
-/** Noch freie Talentpunkte. */
-export const talentFree = (S = game.S) => Math.max(0, talentTotal(S) - talentSpent(S));
+// ---------- Flammensegen (#100) ----------
 
 /**
- * Warum ein Talent gerade nicht steigen kann, oder null.
- * @returns {string|null}
+ * Flammensegen statt Talentbaum: Nach jeder befreiten Flamme der Geschichte wählt Lio einen von
+ * zwei Segen. Ein Segen setzt feste Ränge bekannter Talente (`TALENTS` bleibt die Wirkungstabelle);
+ * zwei Segen mit demselben Talent zählen mit dem höheren Rang. Acht Wahlen im ganzen Spiel.
  */
-export function talentBlock(id, S = game.S) {
-  const t = TALENTS.find((x) => x.id === id);
-  if (!t) return 'Unbekanntes Talent.';
-  const r = rank(id, S);
-  if (r >= t.max) return 'Schon voll ausgebaut.';
-  if (S.lv < t.lv) return `Erst ab Stufe ${t.lv}.`;
-  if (t.req && !rank(t.req, S))
-    return `Braucht zuerst „${TALENTS.find((x) => x.id === t.req).name}“.`;
-  if (talentFree(S) <= 0) return 'Kein Talentpunkt frei. Mit jeder Stufe gibt es einen.';
-  return null;
+export const BLESSINGS = [
+  {
+    at: 'moss',
+    flame: 'Moosflamme',
+    opts: [
+      {
+        n: 'Flinke Rolle',
+        d: 'Die Rolle ist fast doppelt so schnell wieder bereit.',
+        t: { swiftRoll: 3 },
+      },
+      { n: 'Herzblüte', d: 'Herzen heilen 40 % statt 20 % deines Lebens.', t: { heartBloom: 2 } },
+    ],
+  },
+  {
+    at: 'dune',
+    flame: 'Sandflamme',
+    opts: [
+      { n: 'Scharfe Klinge', d: 'Schwertschaden +20 %.', t: { edge: 4 } },
+      {
+        n: 'Adlerauge',
+        d: 'Pfeile und Würfe +25 %, Pfeile durchbohren einen Gegner.',
+        t: { aim: 5, pierce: 1 },
+      },
+    ],
+  },
+  {
+    at: 'mammoth',
+    flame: 'Urfeuer',
+    opts: [
+      {
+        n: 'Lichtschlag',
+        d: 'Fähigkeit: Ein Lichtring trifft alle Gegner um dich.',
+        t: { bolt: 3 },
+      },
+      { n: 'Heilung', d: 'Fähigkeit: Heilt ein Viertel deines Lebens.', t: { mend: 3 } },
+    ],
+  },
+  {
+    at: 'labyr',
+    flame: 'Orakelflamme',
+    opts: [
+      {
+        n: 'Wirbelwind',
+        d: 'Der Rundumschlag lädt schneller und trifft 40 % härter.',
+        t: { quickSpin: 3, storm: 2 },
+      },
+      {
+        n: 'Werkmeister',
+        d: 'Bomben, Haken und Wendeflügel +20 %, mehr Bomben tragen.',
+        t: { tinker: 4, bombBag: 3 },
+      },
+    ],
+  },
+  {
+    at: 'nebel',
+    flame: 'Sturmlaterne',
+    opts: [
+      { n: 'Eiserne Haut', d: 'Abwehr +16.', t: { guard: 4 } },
+      { n: 'Jagdinstinkt', d: '+9 % kritische Treffer.', t: { instinct: 3 } },
+    ],
+  },
+  {
+    at: 'mine',
+    flame: 'Glutherz',
+    opts: [
+      {
+        n: 'Laterne',
+        d: 'Fähigkeit: Ein Licht, das Dunkelheit und Schatten vertreibt.',
+        t: { lantern: 3 },
+      },
+      {
+        n: 'Sammler',
+        d: 'Funken fliegen dir zu, mehr Beute, mehr Pfeile tragen.',
+        t: { magnet: 2, luck: 3, quiver: 3 },
+      },
+    ],
+  },
+  {
+    at: 'plant',
+    flame: 'Funkenflamme',
+    opts: [
+      {
+        n: 'Schlussstreich',
+        d: 'Der dritte Kombo-Schlag trifft doppelt, der Rundumschlag zieht Gegner heran.',
+        t: { finisher: 3, pull: 1 },
+      },
+      {
+        n: 'Kettenlicht',
+        d: 'Lichtschlag (falls noch nicht da) und er springt auf drei weitere Gegner.',
+        t: { bolt: 2, chain: 3 },
+      },
+    ],
+  },
+  {
+    at: 'tv',
+    flame: 'Neonflamme',
+    opts: [
+      {
+        n: 'Sonnenherz',
+        d: 'Mehr Licht, es fließt schneller nach, Fähigkeiten kosten 30 % weniger.',
+        t: { sunheart: 3, well: 3 },
+      },
+      {
+        n: 'Klingensturm',
+        d: 'Schwertschaden +10 %, der Rundumschlag trifft 60 % härter.',
+        t: { edge: 2, storm: 3 },
+      },
+    ],
+  },
+];
+
+/** Segen zur Flamme `at`, oder undefined. */
+export const blessingAt = (at) => BLESSINGS.find((b) => b.at === at);
+
+/** Talentränge aus den gewählten Segen. */
+export function blessedTalents(bless) {
+  const out = {};
+  for (const b of BLESSINGS) {
+    const o = b.opts[bless[b.at]];
+    if (o) for (const [k, r] of Object.entries(o.t)) out[k] = Math.max(out[k] || 0, r);
+  }
+  return out;
 }
 
-/** Talent um einen Rang steigern. @returns {string|null} Fehlertext oder null bei Erfolg */
-export function learnTalent(id, S = game.S) {
-  const err = talentBlock(id, S);
-  if (err) return err;
-  S.talents[id] = rank(id, S) + 1;
-  const t = TALENTS.find((x) => x.id === id);
-  // Die erste gelernte Fähigkeit kommt gleich auf die Lichtkugel
-  if (t.skill && !S.skill) S.skill = id;
+/** Flammen, deren Segen noch nicht gewählt ist (z. B. nach dem Laden eines alten Spielstands). */
+export const openBlessings = (S = game.S) =>
+  BLESSINGS.filter((b) => S.done[b.at] && S.bless[b.at] === undefined);
+
+/** Segen `k` (0 oder 1) der Flamme `at` wählen; ersetzt eine frühere Wahl. */
+export function chooseBlessing(at, k, S = game.S) {
+  const b = blessingAt(at);
+  if (!b || !b.opts[k]) return false;
+  S.bless[at] = k;
+  S.talents = blessedTalents(S.bless);
+  // Die erste Fähigkeit kommt gleich auf die Lichtkugel; eine verlorene fällt herunter
+  const skills = TALENTS.filter((t) => t.skill && S.talents[t.id]).map((t) => t.id);
+  if (!skills.includes(S.skill)) S.skill = skills[0] || null;
   refreshStats(S);
-  return null;
+  return true;
 }
 
-/** Funken für das Neuverteilen beim Orakel: 10 je ausgegebenem Punkt, mindestens 20. */
-export const resetCost = (S = game.S) => Math.max(20, 10 * talentSpent(S));
-
-/** Alle Talente zurücksetzen (die Punkte bleiben). @returns {string|null} */
-export function resetTalents(S = game.S) {
-  if (!talentSpent(S)) return 'Du hast noch keine Talente gelernt.';
-  const c = resetCost(S);
-  if (S.sparks < c) return `Dafür brauchst du ${c} Funken.`;
-  S.sparks -= c;
-  S.talentBak = { talents: { ...S.talents }, skill: S.skill };
-  S.talents = {};
-  S.skill = null;
-  refreshStats(S);
-  return null;
-}
-
-/** Gibt es eine Verteilung, die das Orakel wiederherstellen kann? */
-export const hasTalentBackup = (S = game.S) =>
-  !talentSpent(S) && !!S.talentBak && Object.keys(S.talentBak.talents).length > 0;
-
-/** Letztes Neuordnen rückgängig machen (kostenlos, solange noch nichts neu verteilt wurde). */
-export function restoreTalents(S = game.S) {
-  if (!hasTalentBackup(S)) return 'Es gibt nichts wiederherzustellen.';
-  S.talents = { ...S.talentBak.talents };
-  S.skill = S.talentBak.skill;
-  S.talentBak = { talents: {}, skill: null };
-  refreshStats(S);
-  return null;
-}
+/** Funken für das Umwählen eines Segens beim Orakel. */
+export const reblessCost = (S = game.S) => 40 + 20 * Object.keys(S.bless).length;
 
 // ---------- Licht (blaue Kugel) ----------
 
 /** Höchstes Licht: wächst mit Stufe, Geist und Lichtquell. */
 export const maxLight = (S = game.S) =>
-  Math.round(20 + (S.lv - 1) + 2 * Math.max(0, attrOf('spi', S) - 10) + 4 * rank('well', S));
+  Math.round(20 + 1.5 * (S.lv - 1) + 2 * S.shards + 4 * rank('well', S));
 
 /** Licht, das je Sekunde nachfließt. */
 export const lightRegen = (S = game.S) => maxLight(S) * 0.035 * (1 + 0.15 * rank('well', S));
@@ -404,12 +481,8 @@ export const boltPower = (S = game.S) => 2 + 0.6 * (rank('bolt', S) - 1);
 /** Rüstungswert je Schmiedestufe. Er senkt jeden Treffer um Abwehr / (Abwehr + 50). */
 export const ARMOR_DEF = [0, 12, 30];
 
-/** Ausweichchance aus Geschick (höchstens 20 %). */
-export const dodgeChance = (S = game.S) =>
-  Math.min(0.2, Math.max(0, (attrOf('dex', S) - 10) * 0.004));
-
-/** Grundwert samt Boni der Ausrüstung. */
-export const attrOf = (id, S = game.S) => S.attr[id] + gear(S)[id];
+/** Ausweichchance: wächst langsam mit der Stufe (höchstens 10 %). */
+export const dodgeChance = (S = game.S) => Math.min(0.1, (S.lv - 1) * 0.002);
 
 /** Gesamte Abwehr aus Schmied-Rüstung und Ausrüstung. */
 export const defense = (S = game.S) =>
@@ -453,22 +526,7 @@ export function buyUpgrade(kind) {
 // ---------- Stufen und Grundwerte ----------
 
 export const MAX_LV = 50;
-/** Wertepunkte je Stufenaufstieg. */
-export const PTS_PER_LV = 5;
 
-/** Die vier Grundwerte. Startwert ist jeweils 10. */
-export const ATTRS = [
-  { id: 'str', name: 'Stärke', desc: 'Schwertschaden +3 % je Punkt über 10.' },
-  { id: 'dex', name: 'Geschick', desc: 'Pfeil- und Wurfschaden +3 %, Ausweichen +0,4 % je Punkt.' },
-  { id: 'vit', name: 'Ausdauer', desc: '+4 maximales Leben je Punkt über 10.' },
-  {
-    id: 'spi',
-    name: 'Geist',
-    desc: 'Schaden von Bomben, Haken und Wendeflügel +3 %, Heilung +3 %.',
-  },
-];
-
-/** Erfahrung, die von Stufe `lv` zur nächsten nötig ist. */
 export const xpNext = (lv) => Math.round(25 * lv ** 1.5 + 25);
 
 /** Stufe der Gebiete: Gegner werden mit ihr stärker und geben mehr Erfahrung. */
@@ -512,7 +570,8 @@ export const enemyHpMul = (L) => 1 + (L - 1) * 0.28;
 /** Maximales Leben aus Stufe, Ausdauer und gefundenen Lebenskristallen. */
 export function maxLife(S = game.S) {
   const g = gear(S);
-  const base = 40 + 4 * (S.lv - 1) + 4 * (S.attr.vit + g.vit - 10) + S.lifeBonus + g.life;
+  // je Stufe +9 (früher 4 plus verteilte Ausdauer), je Lichtsplitter +3
+  const base = 40 + 9 * (S.lv - 1) + 3 * S.shards + S.lifeBonus + g.life;
   // Kapitel 1: Wer Krohs Schattenkern mit Licht herauszieht, verliert bis zum Ende des Kapitels ein Viertel
   const drain = S.flags && S.flags.st_drain && !S.flags.st_end ? 0.75 : 1;
   return Math.round(base * (1 + lightLife(S)) * drain);
@@ -526,7 +585,7 @@ export function refreshStats(S = game.S) {
 
 /** Heilt einen Anteil des maximalen Lebens (Geist verstärkt Heilung). */
 export function heal(frac, S = game.S) {
-  const amt = Math.round(S.max * frac * (1 + (attrOf('spi', S) - 10) * 0.03));
+  const amt = Math.round(S.max * frac);
   S.hp = Math.min(S.max, S.hp + Math.max(1, amt));
 }
 
@@ -539,14 +598,14 @@ export function addLife(n, S = game.S) {
 
 /** Schadensfaktor des Helden je nach Waffe. */
 export function power(src, S = game.S) {
-  const lvm = (1 + (S.lv - 1) * 0.05) * (1 + shadowDmg(S));
+  // je Stufe +9 % (früher 5 % plus verteilte Grundwerte)
+  const lvm = (1 + (S.lv - 1) * 0.09) * (1 + shadowDmg(S));
   const g = gear(S);
-  const a = (id) => 1 + (S.attr[id] + g[id] - 10) * 0.03;
   const t = (id) => 0.05 * rank(id, S);
-  if (src === 'sword') return lvm * a('str') * (1 + g.dmg / 100 + t('edge'));
-  if (src === 'arrow' || src === 'rock') return lvm * a('dex') * (1 + g.rng / 100 + t('aim'));
-  if (src === 'light') return lvm * a('spi');
-  return lvm * a('spi') * (1 + g.tool / 100 + t('tinker'));
+  if (src === 'sword') return lvm * (1 + g.dmg / 100 + t('edge'));
+  if (src === 'arrow' || src === 'rock') return lvm * (1 + g.rng / 100 + t('aim'));
+  if (src === 'light') return lvm;
+  return lvm * (1 + g.tool / 100 + t('tinker'));
 }
 
 /** Erfahrung für einen besiegten Gegner mit Grund-Lebenskraft `base`. */
@@ -570,7 +629,6 @@ export function gainXp(n, S = game.S) {
   while (S.lv < MAX_LV && S.xp >= xpNext(S.lv)) {
     S.xp -= xpNext(S.lv);
     S.lv++;
-    S.pts += PTS_PER_LV;
     ups++;
   }
   if (S.lv >= MAX_LV) S.xp = 0;
@@ -579,14 +637,4 @@ export function gainXp(n, S = game.S) {
     S.hp = S.max;
   }
   return ups;
-}
-
-/** Einen Wertepunkt verteilen. @returns {boolean} */
-export function spendPoint(id, S = game.S) {
-  if (S.pts <= 0 || !ATTRS.some((a) => a.id === id)) return false;
-  S.pts--;
-  S.attr[id]++;
-  refreshStats(S);
-  if (id === 'vit') S.hp = Math.min(S.max, S.hp + 4);
-  return true;
 }

@@ -8,8 +8,8 @@
  */
 import { game } from './state.js';
 import { unpackSave } from './pack.js';
-import { TALENTS, maxLife } from '../game/progress.js';
-import { BAG_SIZE, SLOTS as EQ_SLOTS, sanitizeItem } from '../game/loot.js';
+import { BLESSINGS, TALENTS, blessedTalents, maxLife } from '../game/progress.js';
+import { OLD_KINDS, SLOTS as EQ_SLOTS, salvageValue, sanitizeItem, score } from '../game/loot.js';
 import { newComp, sanitizeComp } from '../game/companions.js';
 import { newStory, sanitizeStory } from '../game/choices.js';
 
@@ -17,7 +17,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -67,12 +67,12 @@ export function newSave() {
     pos: null,
     // seit v2
     ore: 0, // Erz für den Schmied
-    shards: 0, // gefundene Lichtsplitter (je einer ein Talentpunkt)
+    shards: 0, // gefundene Lichtsplitter (je einer +3 Leben, +2 Licht)
     swordLv: 1,
     armor: 0,
-    talents: {}, // seit v7: Rang je Talent (game/progress.js)
+    bless: {}, // seit v11: gewählter Flammensegen je Flamme (0 oder 1, game/progress.js)
+    talents: {}, // Talentränge, abgeleitet aus `bless` (beim Laden neu berechnet)
     skill: null, // Fähigkeit auf der Lichtkugel
-    talentBak: { talents: {}, skill: null }, // Verteilung vor dem letzten Neuordnen (Rückgängig beim Orakel)
     lp: 999, // Licht (wird auf das Höchste begrenzt)
     // seit v3
     bkeys: {}, // große Schlüssel je Dungeon
@@ -84,16 +84,13 @@ export function newSave() {
     pets: 0, // wie oft Mika gestreichelt wurde
     // Epochen
     ep: 'over', // Oberwelt, in der Lio gerade unterwegs ist
-    // seit v6: Stufen und Grundwerte
+    // seit v6: Stufen
     lv: 1,
     xp: 0,
-    pts: 0, // noch nicht verteilte Wertepunkte
-    attr: { str: 10, dex: 10, vit: 10, spi: 10 },
     lifeBonus: 0, // dauerhaft mehr Leben durch Lebenskräuter und -kristalle
-    // Ausrüstung und Rucksack (siehe game/loot.js)
+    // Ausrüstung: vier Plätze, kein Rucksack (seit v11, siehe game/loot.js)
     eq: Object.fromEntries(EQ_SLOTS.map(([k]) => [k, null])),
-    inv: [],
-    pots: 0, // Heiltränke im Gürtel
+    pots: 0, // Heiltränke
     comp: newComp(), // Begleiter (siehe game/companions.js)
     story: newStory(), // Entscheidungen, Waage, Tagebuch (siehe game/choices.js)
     saved: 0, // Zeitpunkt des letzten Speicherns (ms), für die Spielstand-Übersicht
@@ -323,6 +320,42 @@ function migrate(s) {
     }
     s = { ...s, tiles, keys, opened, cleared, visited };
   }
+  // v10 → v11 (#100): vier Ausrüstungsplätze, kein Rucksack, keine Begleiter-Ausrüstung. Je Platz
+  // bleibt das stärkste Teil, alles andere wird zu Funken. Bricks Sonnenbrille wird ein Andenken.
+  // Talente und Grundwerte entfallen; die Flammensegen wählt man im Spiel nach.
+  if (typeof s.v !== 'number' || s.v < 11) {
+    const flags = isObj(s.flags) ? { ...s.flags } : {};
+    const all = [];
+    if (isObj(s.eq)) for (const [k, it] of Object.entries(s.eq)) all.push([it, k]);
+    if (Array.isArray(s.inv)) for (const it of s.inv.slice(0, 200)) all.push([it, '']);
+    if (isObj(s.comp) && isObj(s.comp.have))
+      for (const c of Object.values(s.comp.have))
+        if (isObj(c) && isObj(c.eq)) for (const it of Object.values(c.eq)) all.push([it, '']);
+    const eq = {};
+    let sparks = typeof s.sparks === 'number' ? s.sparks : 0,
+      ore = typeof s.ore === 'number' ? s.ore : 0;
+    const drop = (it) => {
+      const v = salvageValue(it);
+      sparks += v.sparks;
+      ore += v.ore;
+    };
+    for (const [x, slot] of all) {
+      if (!isObj(x)) continue;
+      if (x.n === 'Bricks Sonnenbrille') {
+        flags.glasses = 1;
+        if (slot === 'head') flags.glassesOn = 1;
+        continue;
+      }
+      const it = sanitizeItem(OLD_KINDS.includes(x.s) ? { ...x, s: 'ring' } : x);
+      if (!it) continue;
+      if (OLD_KINDS.includes(x.s)) drop(it);
+      else if (score(it) > score(eq[it.s])) {
+        if (eq[it.s]) drop(eq[it.s]);
+        eq[it.s] = it;
+      } else drop(it);
+    }
+    s = { ...s, flags, eq, inv: [], sparks, ore, talents: {}, bless: {} };
+  }
   return s;
 }
 
@@ -381,25 +414,13 @@ export function sanitizeSave(input) {
   out.shards = int(s.shards, 0, 99, 0);
   out.swordLv = int(s.swordLv, 1, 3, 1);
   out.armor = int(s.armor, 0, 2, 0);
-  out.talents = cleanMap(s.talents, (v) => Number.isInteger(v) && v >= 1 && v <= 99);
-  for (const k of Object.keys(out.talents)) {
-    const t = TALENTS.find((x) => x.id === k);
-    if (!t) delete out.talents[k];
-    else out.talents[k] = Math.min(t.max, out.talents[k]);
-  }
-  out.skill = TALENTS.some((t) => t.skill && t.id === s.skill && out.talents[t.id])
-    ? s.skill
-    : null;
-  const bak = isObj(s.talentBak) ? s.talentBak : {};
-  out.talentBak = {
-    talents: cleanMap(bak.talents, (v) => Number.isInteger(v) && v >= 1 && v <= 99),
-    skill: TALENTS.some((t) => t.skill && t.id === bak.skill) ? bak.skill : null,
-  };
-  for (const k of Object.keys(out.talentBak.talents)) {
-    const t = TALENTS.find((x) => x.id === k);
-    if (!t) delete out.talentBak.talents[k];
-    else out.talentBak.talents[k] = Math.min(t.max, out.talentBak.talents[k]);
-  }
+  // Flammensegen: nur bekannte Flammen und Wahl 0 oder 1; die Talentränge folgen daraus
+  if (isObj(s.bless))
+    for (const b of BLESSINGS)
+      if (s.bless[b.at] === 0 || s.bless[b.at] === 1) out.bless[b.at] = s.bless[b.at];
+  out.talents = blessedTalents(out.bless);
+  const skills = TALENTS.filter((t) => t.skill && out.talents[t.id]).map((t) => t.id);
+  out.skill = skills.includes(s.skill) ? s.skill : skills[0] || null;
   out.lp = num(s.lp, 0, 999, 999);
   out.bkeys = cleanMap(s.bkeys, flagValue);
   out.beacons = cleanMap(s.beacons, flagValue);
@@ -411,11 +432,8 @@ export function sanitizeSave(input) {
   out.ep = EPOCH_IDS.includes(s.ep) ? s.ep : 'over';
   out.lv = int(s.lv, 1, 50, 1);
   out.xp = int(s.xp, 0, 1e7, 0);
-  out.pts = int(s.pts, 0, 250, 0);
-  if (isObj(s.attr))
-    for (const k of Object.keys(out.attr)) out.attr[k] = int(s.attr[k], 10, 300, 10);
   out.lifeBonus = int(s.lifeBonus, 0, 500, 0);
-  out.pots = int(s.pots, 0, 20, 0);
+  out.pots = int(s.pots, 0, 6, 0);
   const seen = new Set();
   const fresh = (x) => {
     const it = sanitizeItem(x);
@@ -428,12 +446,7 @@ export function sanitizeSave(input) {
       const it = fresh(s.eq[slot]);
       out.eq[slot] = it && it.s === kind ? it : null;
     }
-  if (Array.isArray(s.inv))
-    for (const x of s.inv.slice(0, BAG_SIZE)) {
-      const it = fresh(x);
-      if (it) out.inv.push(it);
-    }
-  out.comp = sanitizeComp(s.comp, fresh);
+  out.comp = sanitizeComp(s.comp);
   out.story = sanitizeStory(s.story);
   out.max = maxLife(out);
   out.hp = int(s.hp, 1, out.max, out.max);

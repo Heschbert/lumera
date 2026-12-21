@@ -245,7 +245,7 @@ function armWrestle() {
     ['Los geht’s!', 'Lieber nicht'],
     (k) => {
       if (k) return say(['Ulf|Kluge Entscheidung. Meine Arme sind wie Baumstämme.']);
-      const power = 0.25 + (S.swordLv - 1) * 0.15 + (S.attr.str - 10) * 0.02 + (S.lv - 1) * 0.01;
+      const power = 0.25 + (S.swordLv - 1) * 0.15 + (S.lv - 1) * 0.03;
       if (Math.random() < Math.min(0.85, power)) {
         S.flags.ulfBeaten = (S.flags.ulfBeaten || 0) + 1;
         store();

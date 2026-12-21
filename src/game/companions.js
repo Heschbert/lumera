@@ -5,12 +5,11 @@
  * Geschichte (Talia, Maren, Kessel, Ida, Kira, Robbi) laufen nicht mehr mit; ob
  * sie sich Lio angeschlossen haben, steht in den Flaggen `ally_<id>` (siehe `ally`).
  *
- * Spielstand: S.comp = { have: { doggo: { bond, eq: {body, trinket}, talk, pet } }, act, heart }
+ * Spielstand: S.comp = { have: { doggo: { bond, talk, pet } }, act, heart }
  * Laufzustand (nicht gespeichert): game.comp = { id, x, y, hp, max, down, cd, pose, ... }
  */
 import { DIFFICULTIES, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
-import { MODS } from './loot.js';
 import { areaLevel } from './progress.js';
 
 /** Wer mitläuft. `range`: Angriffsweite in Pixeln. */
@@ -48,12 +47,6 @@ export const ally = (id, S = game.S) => !!S.flags['ally_' + id];
 
 export const COMP_IDS = Object.keys(COMPANIONS);
 
-/** Ausrüstungsplätze der Begleiter und welche Arten dort passen. */
-export const COMP_SLOTS = [
-  ['trinket', 'Halsband', ['amulet', 'ring']],
-  ['body', 'Weste', ['body']],
-];
-
 /** Bindungspunkte für Bindungsstufe 1 … 5. */
 export const BOND_AT = [0, 15, 45, 90, 150, 230];
 export const BOND_MAX = 5;
@@ -69,34 +62,20 @@ export function bondLevel(p) {
   return lv;
 }
 
-/** Summe der Eigenschaften der Ausrüstung eines Begleiters. */
-export function compGear(c) {
-  const g = {};
-  for (const k of Object.keys(MODS)) g[k] = 0;
-  for (const it of Object.values(c?.eq || {})) {
-    if (!it) continue;
-    for (const [k, v] of Object.entries(it.m)) g[k] += v;
-  }
-  return g;
-}
-
-/** Werte eines Begleiters: Leben, Schaden je Treffer (wie Lio, in Zehnteln), Abwehr. */
+/**
+ * Werte eines Begleiters: Leben, Schaden je Treffer (wie Lio, in Zehnteln), Abwehr. Ohne eigene
+ * Ausrüstung (#100): Doggo wächst mit Lios Stufe und mit der Bindung.
+ */
 export function compStats(id, S = game.S) {
   const d = COMPANIONS[id];
   const c = S.comp.have[id];
-  const g = compGear(c);
+  const b = bondLevel(c ? c.bond : 0);
   const heart = S.comp.heart === id ? 1.15 : 1;
   const lv = S.lv;
   return {
-    max: Math.round((d.hp * (1 + (lv - 1) * 0.12) + g.life + g.vit * 3) * heart),
-    dmg:
-      d.dmg *
-      1.6 *
-      (1 + (lv - 1) * 0.05) *
-      (1 + (g.dmg + g.rng + g.tool) / 100) *
-      (1 + (g.str + g.dex) * 0.02) *
-      heart,
-    def: g.def,
+    max: Math.round(d.hp * (1 + (lv - 1) * 0.15) * (1 + 0.08 * b) * heart),
+    dmg: d.dmg * 1.6 * (1 + (lv - 1) * 0.07) * (1 + 0.08 * b) * heart,
+    def: 3 * b,
   };
 }
 
@@ -114,7 +93,6 @@ export function joinCompanion(id, S = game.S) {
   if (!COMPANIONS[id] || S.comp.have[id]) return false;
   S.comp.have[id] = {
     bond: 0,
-    eq: { body: null, trinket: null },
     talk: 0,
     pet: 0,
     food: 80,
@@ -168,29 +146,6 @@ export function addBond(id, n, S = game.S) {
   const mul = S.comp.heart === id ? 1.5 : 1;
   c.bond = Math.min(BOND_AT[BOND_MAX], c.bond + n * mul);
   return bondLevel(c.bond) > before;
-}
-
-/** Teil aus Lios Rucksack einem Begleiter anlegen; das alte wandert zurück. */
-export function compEquip(id, slot, u, S = game.S) {
-  const c = S.comp.have[id];
-  const def = COMP_SLOTS.find((s) => s[0] === slot);
-  const i = S.inv.findIndex((x) => x.u === u);
-  if (!c || !def || i < 0 || !def[2].includes(S.inv[i].s)) return false;
-  const it = S.inv.splice(i, 1)[0];
-  if (c.eq[slot]) S.inv.splice(i, 0, c.eq[slot]);
-  c.eq[slot] = it;
-  if (game.comp && game.comp.id === id) game.comp.max = compStats(id, S).max;
-  return true;
-}
-
-/** Teil eines Begleiters zurück in den Rucksack legen. */
-export function compUnequip(id, slot, S = game.S) {
-  const c = S.comp.have[id];
-  if (!c || !c.eq[slot] || S.inv.length >= 40) return false;
-  S.inv.push(c.eq[slot]);
-  c.eq[slot] = null;
-  if (game.comp && game.comp.id === id) game.comp.max = compStats(id, S).max;
-  return true;
 }
 
 /** Laufzustand des aktiven Begleiters neben Lio erzeugen (beim Weltwechsel und Wechsel). */
@@ -280,8 +235,8 @@ export function talkLine(id, S = game.S) {
   return { line, up };
 }
 
-/** Spielstand-Daten der Begleiter prüfen. `sanitizeItem` prüft ein Teil und verhindert doppelte Nummern. */
-export function sanitizeComp(x, sanitizeItem) {
+/** Spielstand-Daten der Begleiter prüfen. */
+export function sanitizeComp(x) {
   const out = newComp();
   if (!x || typeof x !== 'object') return out;
   const have = x.have && typeof x.have === 'object' ? x.have : {};
@@ -289,18 +244,12 @@ export function sanitizeComp(x, sanitizeItem) {
     const c = have[id];
     if (!c || typeof c !== 'object') continue;
     const bond = Number(c.bond);
-    const eq = { body: null, trinket: null };
-    for (const [slot, , kinds] of COMP_SLOTS) {
-      const it = c.eq && sanitizeItem(c.eq[slot]);
-      if (it && kinds.includes(it.s)) eq[slot] = it;
-    }
     const talk = Number(c.talk),
       pet = Number(c.pet),
       food = Number(c.food),
       mood = Number(c.mood);
     out.have[id] = {
       bond: Number.isFinite(bond) ? Math.max(0, Math.min(BOND_AT[BOND_MAX], bond)) : 0,
-      eq,
       talk: Number.isFinite(talk) ? Math.max(0, Math.min(1e9, talk)) : 0,
       pet: Number.isFinite(pet) ? Math.max(0, Math.min(1e9, pet)) : 0,
       // Pflege (#68); ältere Spielstände starten gut versorgt

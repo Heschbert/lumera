@@ -12,7 +12,7 @@ import { enterWorld, travel } from '../game/flow.js';
 import { EPOCHS } from '../world/epochs.js';
 import { genDungeonFull } from '../game/rooms.js';
 import { addLife, areaLevel, gainXp, xpNext } from '../game/progress.js';
-import { addToBag, potMax, rollItem } from '../game/loot.js';
+import { potMax, rollItem, takeLoot } from '../game/loot.js';
 import { COMP_IDS, addBond, joinCompanion } from '../game/companions.js';
 import { setTile } from '../render/chunks.js';
 import { PLACE } from '../render/hud.js';
@@ -131,9 +131,9 @@ export function devPanel(h) {
     row(
       'Beute',
       act('6 Teile', () => {
-        for (let i = 0; i < 6; i++) addToBag(rollItem(Math.max(1, areaLevel()), { boost: 0.5 }));
+        for (let i = 0; i < 6; i++) takeLoot(rollItem(Math.max(1, areaLevel()), { boost: 0.5 }));
       }),
-      act('Einzigartig', () => addToBag(rollItem(Math.max(1, areaLevel()), { r: 4 }))),
+      act('Einzigartig', () => takeLoot(rollItem(Math.max(1, areaLevel()), { r: 4 }))),
       act('Tränke voll', () => void (S.pots = potMax())),
     ),
     row(

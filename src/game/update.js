@@ -4,8 +4,9 @@ import { clubTick } from './beiz.js';
 import { actionButtons, closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
 import { heal, rank, stat } from './progress.js';
 import { castSkill, lightTick } from './skills.js';
-import { addToBag, gear, potMax, RARITY } from './loot.js';
+import { gear, potMax, RARITY, takeLoot } from './loot.js';
 import { hintTick } from './hints.js';
+import { blessTick } from './blessing.js';
 import { goalTick } from '../ui/goal.js';
 import { secretsTick } from './secrets.js';
 import { playSong, sfx, tone } from '../audio/audio.js';
@@ -245,6 +246,7 @@ export function update(dt) {
     if (game.P.hold.t <= 0) game.P.hold = null;
   }
   hintTick(dt);
+  blessTick(dt);
   if (game.tut) tutTick(dt);
   if (game.arms) armsTick(dt);
   questWatch(dt);
@@ -741,14 +743,13 @@ export function update(dt) {
         game.S.arrows = Math.min(stat.maxArrows(), game.S.arrows + 5);
         sfx.pick();
       } else if (p.k === 'loot') {
-        if (!addToBag(p.it)) {
-          p.got = 0;
-          p.t = 0.31;
-          if (!p.full) floatTxt(p.x, p.y - 12, 'Rucksack voll!', '#ffb0b0');
-          p.full = 1;
-          continue;
-        }
-        floatTxt(p.x, p.y - 12, p.it.n, RARITY[p.it.r].col);
+        const r = takeLoot(p.it);
+        floatTxt(
+          p.x,
+          p.y - 12,
+          r.put ? p.it.n + ' ▲' : `+${r.v.sparks} Funken`,
+          RARITY[p.it.r].col,
+        );
         sfx.pick();
       } else if (p.k === 'potion') {
         if (game.S.pots >= potMax()) {

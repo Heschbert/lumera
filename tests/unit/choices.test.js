@@ -184,6 +184,7 @@ test('Kapitel 6: Brick fehlt nach seinem Tod überall, alte Spielstände übersp
   old.flags.city_code = 1;
   const f = sanitizeSave(JSON.parse(JSON.stringify(old))).flags;
   assert.ok(f.ci_arr && f.ci_museum && f.ci_brick && !f.ci_sven);
+  // Bis v10 war die Sonnenbrille ein Kopfteil; seit v11 (#100) ist sie ein Andenken
   const glasses = {
     u: 7,
     s: 'head',
@@ -193,8 +194,13 @@ test('Kapitel 6: Brick fehlt nach seinem Tod überall, alte Spielstände übersp
     r: 4,
     m: {},
   };
-  const { sanitizeItem } = await import('../../src/game/loot.js');
-  assert.deepEqual(sanitizeItem(glasses), glasses, 'Sonnenbrille ohne Werte bleibt erhalten');
+  const v10 = { ...newSave(), v: 10, eq: { head: glasses } };
+  delete v10.bless;
+  const back = sanitizeSave(JSON.parse(JSON.stringify(v10)));
+  assert.ok(
+    back.flags.glasses && back.flags.glassesOn,
+    'Sonnenbrille bleibt als Andenken, aufgesetzt',
+  );
 });
 
 test('Kapitel 7: Enden hängen an Lios Entscheidungen', async () => {

@@ -17,7 +17,6 @@ import { CB, FO } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
-import { addToBag, nextUid } from './loot.js';
 import { diaryPage } from './diary.js';
 import { doorFx } from './rooms.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -66,8 +65,7 @@ export function talkCity(n) {
 }
 
 /** Trägt Lio Bricks Sonnenbrille? */
-const wearsGlasses = (S = game.S) => S.eq?.head?.n === GLASSES_NAME;
-const GLASSES_NAME = 'Bricks Sonnenbrille';
+const wearsGlasses = (S = game.S) => !!S.flags.glassesOn;
 /** Was Figuren zu Bricks Sonnenbrille sagen. */
 const GLASSES = {
   tom: 'Tom|Coole Brille. Nachts. Mutig. Der Typ, der hier immer rumstand, hatte genau so eine.',
@@ -400,17 +398,8 @@ function brickEnd(done) {
       f.brick_dead = 1;
       f.beizIn = 1;
       S.shards += 1;
-      const it = {
-        u: nextUid(),
-        s: 'head',
-        b: 'Sonnenbrille',
-        n: GLASSES_NAME,
-        lv: Math.max(1, Math.min(60, S.lv)),
-        r: 4,
-        m: {},
-      };
-      if (!S.eq.head) S.eq.head = it;
-      else if (!addToBag(it, S)) S.inv.push(it);
+      // Andenken statt Ausrüstung (#100): unter Held an- und ablegbar
+      f.glasses = f.glassesOn = 1;
       choose('ci_brick_dead', 0, {
         t: 'Brick war Bricius, der Gründer des Ordens der Glut. Im Fernsehturm hielt er die Leere auf.',
         k: 'Brick ist gestorben, damit du entkommst.',

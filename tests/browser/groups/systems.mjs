@@ -1,5 +1,5 @@
 /**
- * Rauchtest-Gruppe: Systeme und Menüs: Minispiele, Effekte, BEIZ, Waffenplatz, Talente, Spielstände, Testmodus.
+ * Rauchtest-Gruppe: Systeme und Menüs: Minispiele, Effekte, BEIZ, Waffenplatz, Flammensegen, Spielstände, Testmodus.
  * Läuft in einem eigenen Smartphone-Kontext mit eigenem Spielstand (siehe ../smoke.mjs);
  * Schritte setzen ihre Flaggen selbst und bauen nicht auf anderen Gruppen auf.
  */
@@ -334,25 +334,30 @@ export default async function ({ page, step, introDone, expect, base }) {
     );
   });
 
-  await step('Talentbaum: Lichtschlag lernen und mit der Lichtkugel wirken', async () => {
+  await step('Flammensegen (#100): nach dem Urfeuer Lichtschlag wählen und wirken', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;
       d.enterOver(40, 62);
       d.game.state = 'play';
-      Object.assign(d.S, { lv: 6, shards: 0, talents: {}, skill: null });
+      Object.assign(d.S, { lv: 6, shards: 0, talents: {}, bless: {}, skill: null });
     });
     await page.waitForTimeout(200);
     expect(!(await page.isVisible('#bL')), 'Lichtkugel ohne Fähigkeit sichtbar');
+    // Ist das Urfeuer befreit, fragt das Spiel in einer ruhigen Sekunde nach dem Segen
+    await page.evaluate(() => (window.__dbg.S.done.mammoth = true));
+    await page.waitForSelector('#dlg .ch button', { timeout: 4000 });
+    await page.tap('#dlg .ch button >> nth=0');
+    for (let i = 0; i < 20 && (await page.isVisible('#dlg')); i++) {
+      await page.tap('#dlg').catch(() => {});
+      await page.waitForTimeout(120);
+    }
+    const t = await page.evaluate(() => [window.__dbg.S.talents.bolt, window.__dbg.S.skill]);
+    expect(t[0] === 3 && t[1] === 'bolt', 'Lichtschlag nicht gewählt: ' + JSON.stringify(t));
     await page.tap('#bM');
     await page.waitForTimeout(200);
-    await page.tap('#menu .tabs [data-tab="talents"]');
-    await page.waitForTimeout(150);
-    await page.tap('#menu .tbr button:nth-child(3)');
-    await page.tap('#menu .tnode[data-t="bolt"]');
-    await page.tap('#menu [data-learn="bolt"]');
-    await page.waitForTimeout(150);
-    const t = await page.evaluate(() => [window.__dbg.S.talents.bolt, window.__dbg.S.skill]);
-    expect(t[0] === 1 && t[1] === 'bolt', 'Lichtschlag nicht gelernt: ' + JSON.stringify(t));
+    await page.tap('#menu .tabs [data-tab="char"]');
+    await page.tap('#menu .subs [data-sub="bless"]');
+    expect(await page.isVisible('#menu .bless.on'), 'Segen fehlt im Menü');
     await page.tap('#menu .tabs .close');
     await page.waitForTimeout(200);
     expect(await page.isVisible('#bL'), 'Lichtkugel fehlt');

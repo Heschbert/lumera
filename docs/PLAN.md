@@ -38,7 +38,10 @@ Leistung ältere Smartphones: `play.mjs --cpu N` und Schritt `perf:<ms>`; Lichte
 Block „Nichts verdeckt das Spiel“: #96 Dialogkamera hebt Sprecher über die Box, #97 Nachtszene schwenkt zum
 Fremden (Text „am Weg zum Leuchtturm“ statt Klippen), #99 Richtungspfeil weicht den Knöpfen aus, #101 Tipps
 kurz und erst nach dem Kampf, #98 Meldefenster mit Art (Fehler/Änderung + Stufe), öffnet die Vorlage vorausgefüllt v2.5.9 (erledigt).
-Offen: #100 Menü einfacher (v2.6.0) – erst Skizzen mit dem Nutzer abstimmen.
+#100 Menü einfacher (Variante B, vom Nutzer gewählt): drei Reiter (Held · Reise · Optionen), vier Ausrüstungsplätze
+ohne Rucksack (Besseres wird angelegt, sonst Funken, „Zurücktauschen“), keine Grundwerte, Flammensegen statt
+Talentbaum (8 Flammen × 2 Segen, Orakel kehrt einen um), Doggo ohne Ausrüstung, Sonnenbrille als Andenken,
+Spielstand v11 mit Umstellung v2.6.0 (erledigt).
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

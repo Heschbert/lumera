@@ -204,7 +204,7 @@ function killEnemy(e) {
     bossDefeated(e);
     return;
   }
-  // Glückskind-Talent verschiebt den Wurf Richtung Beute
+  // Sammler-Segen (Glückskind) verschiebt den Wurf Richtung Beute
   const r = Math.random() * (1 - stat.dropBonus());
   if (r < 0.28) game.pick.push({ k: 'spark', v: 1, x: e.x, y: e.y, t: 0 });
   else if (r < 0.36) game.pick.push({ k: 'spark', v: 5, x: e.x, y: e.y, t: 0 });

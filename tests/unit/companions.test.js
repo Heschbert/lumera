@@ -10,9 +10,7 @@ import {
   ally,
   bondLevel,
   compDamage,
-  compEquip,
   compStats,
-  compUnequip,
   joinCompanion,
   leaveCompanion,
   petDoggo,
@@ -20,7 +18,6 @@ import {
   setHeart,
   talkLine,
 } from '../../src/game/companions.js';
-import { addToBag } from '../../src/game/loot.js';
 
 const fresh = () => {
   game.S = newSave();
@@ -81,22 +78,16 @@ test('Bindung: Stufen, Herz zählt mehr, Kraulen und Streicheln', () => {
   assert.equal(bondLevel(S.comp.have.doggo.bond), 5);
 });
 
-test('Doggo trägt Halsband und Weste aus dem Rucksack', () => {
+test('Doggo wächst mit Lios Stufe und der Bindung (#100: ohne eigene Ausrüstung)', () => {
   const S = fresh();
   joinCompanion('doggo');
-  const vest = { u: 11, s: 'body', b: 'Weste', n: 'Weste', lv: 5, r: 1, m: { life: 20 } };
-  const ring = { u: 12, s: 'ring', b: 'Ring', n: 'Ring', lv: 5, r: 1, m: { vit: 2 } };
-  addToBag(vest);
-  addToBag(ring);
   const base = compStats('doggo');
-  assert.equal(compEquip('doggo', 'trinket', 11), false, 'Weste ist kein Halsband');
-  assert.equal(compEquip('doggo', 'weapon', 11), false, 'kein Waffenplatz');
-  assert.ok(compEquip('doggo', 'body', 11));
-  assert.ok(compEquip('doggo', 'trinket', 12), 'Ringe gehen ans Halsband');
-  assert.equal(S.inv.length, 0);
-  assert.equal(compStats('doggo').max, base.max + 20 + 6);
-  assert.ok(compUnequip('doggo', 'body'));
-  assert.equal(S.inv[0].u, 11);
+  S.lv = 10;
+  const lv10 = compStats('doggo');
+  assert.ok(lv10.max > base.max && lv10.dmg > base.dmg);
+  addBond('doggo', 99999);
+  const bonded = compStats('doggo');
+  assert.ok(bonded.max > lv10.max && bonded.def > 0);
 });
 
 test('Begleiter nehmen Schaden nach Gebietsstufe und Abwehr', () => {
@@ -122,11 +113,13 @@ test('Spielstand v8 → v9: Fenn wird Doggo, die anderen werden Weggefährten', 
   const out = sanitizeSave(JSON.parse(JSON.stringify(s)));
   assert.deepEqual(Object.keys(out.comp.have), ['doggo']);
   assert.equal(out.comp.have.doggo.bond, 50);
-  assert.equal(out.comp.have.doggo.eq.body.u, 2);
   assert.equal(out.comp.act, 'doggo');
   assert.equal(out.comp.heart, 'doggo');
   assert.ok(out.flags.ally_maren);
-  assert.deepEqual(out.inv.map((x) => x.u).sort(), [1, 3, 4], 'Ausrüstung zurück im Rucksack');
+  // seit v11 (#100) trägt Lio die Ausrüstung der Begleiter, das Beste je Platz
+  assert.equal(out.eq.body.u, 2);
+  assert.equal(out.eq.ring.u, 4);
+  assert.ok([1, 3].includes(out.eq.weapon.u));
 });
 
 test('Spielstand: Begleiter werden geprüft', () => {
@@ -147,8 +140,7 @@ test('Spielstand: Begleiter werden geprüft', () => {
   const out = sanitizeSave(JSON.parse(JSON.stringify(s)));
   assert.deepEqual(Object.keys(out.comp.have), ['doggo']);
   assert.equal(out.comp.have.doggo.bond, BOND_AT[5]);
-  assert.equal(out.comp.have.doggo.eq.body, null, 'Ring ist keine Weste');
-  assert.equal(out.comp.have.doggo.eq.trinket, null, 'Nummer schon im Rucksack');
+  assert.equal(out.comp.have.doggo.eq, undefined, 'keine Begleiter-Ausrüstung mehr');
   assert.equal(out.comp.act, '');
   assert.equal(out.comp.heart, 'doggo');
 });

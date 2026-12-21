@@ -1,6 +1,6 @@
 /**
- * Pausemenü mit Reitern in einer Seitenleiste: Held, Inventar, Talente, Begleiter,
- * Aufgaben, Tagebuch, Karte, Reise, Optionen; darunter Weiterspielen und Hauptmenü. Alles DOM über el(), also ohne HTML-Strings; die Karte ist
+ * Pausemenü mit drei Reitern in einer Seitenleiste (#100): Held (Übersicht, Segen, Taschen, Doggo),
+ * Reise (Jetzt, Geschichte, Aufgaben, Tagebuch, Karte) und Optionen; darunter Weiterspielen und Hauptmenü. Alles DOM über el(), also ohne HTML-Strings; die Karte ist
  * ein eigenes Canvas aus ui/mapview.js.
  */
 import { digsFound } from '../game/dig.js';
@@ -12,42 +12,29 @@ import { BUTTON_SIZES, DIFFICULTIES, diff, saveSettings, settings } from '../cor
 import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
 import {
-  ATTRS,
-  BRANCHES,
-  TALENTS,
+  BLESSINGS,
   areaLevel,
-  attrOf,
   defense,
-  dodgeChance,
-  learnTalent,
   knownSkills,
   maxLight,
-  rank,
+  openBlessings,
   skillCost,
-  talentBlock,
-  talentFree,
-  talentTotal,
   nextUpgrade,
   power,
   refreshStats,
-  spendPoint,
   xpNext,
 } from '../game/progress.js';
 import { goHome } from '../game/flow.js';
 import {
-  BAG_SIZE,
   KIND_NAME,
   MODS,
   RARITY,
   SLOTS,
   compare,
-  equip,
   gear,
+  lastSwap,
   potMax,
-  salvage,
-  salvageValue,
-  slotFor,
-  unequip,
+  undoSwap,
 } from '../game/loot.js';
 import { itemIcon } from './itemicon.js';
 import {
@@ -55,13 +42,10 @@ import {
   BOND_MAX,
   COMPANIONS,
   COMP_IDS,
-  COMP_SLOTS,
   SPECIAL_AT,
   bondLevel,
   canSwitch,
-  compEquip,
   compStats,
-  compUnequip,
   ALLY_NAMES,
   ally,
   setActive,
@@ -106,10 +90,7 @@ const ARMOR_NAME = ['Reisekleidung', 'Lederwams', 'Schuppenpanzer'];
 /** Reiter in der Seitenleiste, nach Wichtigkeit geordnet. */
 const TABS = [
   ['char', 'Held'],
-  ['gear', 'Inventar'],
-  ['talents', 'Talente'],
-  ['quests', 'Aufgaben'],
-  ['diary', 'Tagebuch'],
+  ['quests', 'Reise'],
   ['options', 'Optionen'],
 ];
 
@@ -120,18 +101,15 @@ const TABS = [
 const SUBS = {
   char: [
     ['over', 'Übersicht'],
-    ['attr', 'Werte'],
+    ['bless', 'Segen'],
+    ['bag', 'Taschen'],
     ['doggo', 'Doggo', () => game.S.comp.have.doggo],
-  ],
-  gear: [
-    ['eq', 'Ausrüstung'],
-    ['bag', 'Rucksack'],
-    ['supp', 'Vorräte'],
   ],
   quests: [
     ['now', 'Jetzt'],
     ['story', 'Geschichte'],
     ['list', 'Aufgaben'],
+    ['diary', 'Tagebuch'],
     ['map', 'Karte'],
   ],
   diary: [
@@ -144,7 +122,7 @@ const SUBS = {
     ['dev', 'Test', () => settings.dev || DEBUG],
   ],
 };
-const sub = { char: 'over', gear: 'eq', quests: 'now', diary: 'choices', options: 'game' };
+const sub = { char: 'over', quests: 'now', diary: 'choices', options: 'game' };
 
 /** Leiste der Unterreiter oben im Feld. */
 function subBar(tab) {
@@ -178,7 +156,6 @@ let tabBar = null;
 let homeBtn = null,
   noSaveBtn = null;
 const heldBadge = el('span', { class: 'badge-n hide' });
-const talBadge = el('span', { class: 'badge-n hide' });
 let current = 'char';
 let mapBack = 'quests';
 let onClose = () => {};
@@ -378,6 +355,7 @@ function journeyPanel() {
 
 /** Reiter Aufgaben: Jetzt (Ziel und Sammelstand), Geschichte, alle Aufgaben, Karte. */
 function questsPanel() {
+  if (sub.quests === 'diary') return [subBar('quests'), ...diaryPanel()];
   return [subBar('quests'), ...journeyPanel()];
 }
 
@@ -437,43 +415,6 @@ function questList() {
 const pct = (f) => Math.round(f * 100) + ' %';
 
 /** Wie viel Lio gerade verteilen kann (Zahl für das Abzeichen am Reiter). */
-const spendable = (S = game.S) => S.pts;
-
-/** Kasten oben im Reiter Held: was steht zum Ausgeben bereit? */
-function budgetBox() {
-  const S = game.S;
-  const tp = talentFree(S);
-  const chip = (on, big, label, small, go) =>
-    el(
-      'div',
-      { class: 'chip' + (on ? ' on' : ''), onclick: go },
-      el('b', {}, big),
-      el('span', {}, label),
-      el('small', {}, small),
-    );
-  return el(
-    'div',
-    { class: 'budget' },
-    chip(
-      S.pts > 0,
-      String(S.pts),
-      S.pts === 1 ? 'Punkt frei' : 'Punkte frei',
-      S.pts > 0 ? 'Tippen: bei den Werten verteilen' : 'Nächste Stufe: 5 neue',
-      () => {
-        sub.char = 'attr';
-        show('char');
-      },
-    ),
-    chip(
-      tp > 0,
-      String(tp),
-      tp === 1 ? 'Talentpunkt' : 'Talentpunkte',
-      tp > 0 ? 'Tippen: zu den Talenten' : 'Nächste Stufe: 1 neuer',
-      () => show('talents'),
-    ),
-  );
-}
-
 const LEAN_TEXT = {
   gleich: 'Die Waage steht ruhig. Noch hat dich nichts in eine Richtung gezogen.',
   licht: 'Die Waage neigt sich zum Licht. Menschen vertrauen dir schneller.',
@@ -514,7 +455,10 @@ function scaleBox(small) {
  */
 function diaryPanel() {
   const st = game.S.story;
-  const out = [scaleBox(true), subBar('diary')];
+  // Unterreiter nur, wenn es fremde Seiten gibt (sonst stünde ein einzelner Knopf da)
+  const pages = PAGES.some((_, i) => game.S.flags['page_' + (i + 1)]);
+  const out = [scaleBox(true), pages ? subBar('diary') : null];
+  if (!pages) sub.diary = 'choices';
   if (sub.diary === 'pages') {
     PAGES.forEach((t, i) => {
       if (!game.S.flags['page_' + (i + 1)]) return;
@@ -572,168 +516,234 @@ function diaryPanel() {
 }
 
 /** Charakter: Stufe, Erfahrung, Grundwerte zum Verteilen und was sie bewirken. */
-function charPanel() {
-  const S = game.S;
-  const row = (label, value) =>
-    el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, value));
-  const next = xpNext(S.lv);
-  const g = gear();
-  const attrs = ATTRS.map((a) =>
-    el(
-      'div',
-      { class: 'talent' },
-      el(
-        'div',
-        {},
-        el('b', {}, `${a.name}: ${attrOf(a.id)}` + (g[a.id] ? ` (+${g[a.id]})` : '')),
-        el('p', {}, a.desc),
-      ),
-      S.pts > 0
-        ? el(
-            'button',
-            {
-              onclick: () => {
-                if (spendPoint(a.id)) {
-                  store();
-                  show('char');
-                }
-              },
-            },
-            '+1',
-          )
-        : el('span', { class: 'badge' }, String(S.attr[a.id])),
-    ),
-  );
-  const L = areaLevel();
-  if (sub.char === 'doggo') return [subBar('char'), ...compPanel()];
-  if (sub.char === 'attr')
-    return [
-      subBar('char'),
-      el(
-        'p',
-        { class: 'hint' },
-        S.pts > 0
-          ? `Du hast ${S.pts} freie ${S.pts === 1 ? 'Punkt' : 'Punkte'}. Tippe auf +1, um sie zu verteilen.`
-          : 'Mit jeder Stufe bekommst du 5 Punkte zum Verteilen.',
-      ),
-      el('div', { class: 'grid2 attrs' }, ...attrs),
-      el(
-        'div',
-        { class: 'grid2' },
-        row('Schwertschaden', pct(power('sword'))),
-        row('Pfeile und Würfe', pct(power('arrow'))),
-        row('Bomben, Haken', pct(power('bomb'))),
-        row('Abwehr', String(defense())),
-        row('Ausweichen', pct(dodgeChance())),
-        row('Licht', String(maxLight())),
-        g.crit ? row('Kritische Treffer', g.crit + ' %') : null,
-        g.ls ? row('Lebensraub', g.ls + ' %') : null,
-        g.spd ? row('Lauftempo', '+' + g.spd + ' %') : null,
-        g.luck ? row('Bessere Beute', '+' + g.luck + ' %') : null,
-        g.regen ? row('Erholung', `+${g.regen} Leben / 5 s`) : null,
-      ),
-    ];
-  return [
-    subBar('char'),
-    budgetBox(),
-    S.lv < 50 ? bar(S.xp / next) : bar(1),
-    el(
-      'p',
-      { class: 'hint' },
-      `Lio · Stufe ${S.lv} · ` +
-        (S.lv < 50 ? `Erfahrung ${S.xp} / ${next}` : 'Höchste Stufe erreicht'),
-    ),
-    row('Leben', `${Math.ceil(S.hp)} / ${S.max}`),
-    row('Gefahr hier', `Gebietsstufe ${L}` + (L > S.lv + 2 ? ' – vorsichtig!' : '')),
-    scaleBox(true),
-  ];
-}
-
-/** Ausgewähltes Teil im Inventar: { from: 'eq'|'inv', key: Platz oder Nummer }. */
+/** Gewählter Ausrüstungsplatz in der Übersicht. */
 let picked = null;
+
+const statRow = (label, value) =>
+  el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, value));
 
 /** Eigenschaften eines Teils als Zeilen. */
 function modLines(it) {
   return Object.entries(it.m).map(([k, v]) => el('div', { class: 'mod' }, MODS[k].txt(v)));
 }
 
-/** Zeilen „besser/schlechter“ gegenüber dem angelegten Teil. */
-function compareLines(it, other) {
-  if (!other) return [el('p', { class: 'hint' }, 'Der Platz ist frei.')];
-  const diff = compare(it, other);
-  if (!diff.length) return [el('p', { class: 'hint' }, 'Gleich stark wie das angelegte Teil.')];
-  return diff.map(([k, d]) =>
-    el(
-      'div',
-      { class: d > 0 ? 'mod up' : 'mod down' },
-      (d > 0 ? '▲ ' : '▼ ') + MODS[k].txt(Math.abs(d)).replace(/^\+/, ''),
-    ),
-  );
-}
-
-/** Kasten mit Name, Werten, Vergleich und Knöpfen zum gewählten Teil. */
-function itemDetail() {
+/** Kasten zum gewählten Platz: Werte, und nach einem Tausch „Zurücktauschen“ mit Vergleich. */
+function slotDetail() {
   const S = game.S;
-  if (!picked) return el('p', { class: 'hint idetail' }, 'Tippe auf ein Teil, um es anzusehen.');
-  const it = picked.from === 'eq' ? S.eq[picked.key] : S.inv.find((x) => x.u === picked.key);
-  if (!it) {
-    picked = null;
-    return itemDetail();
-  }
-  const name = el('b', { class: 'iname r' + it.r }, it.n);
-  const head = el(
-    'div',
-    {},
-    name,
+  if (!picked)
+    return el(
+      'p',
+      { class: 'hint idetail' },
+      'Bessere Funde legst du sofort an, schwächere werden zu Funken. Tippe auf einen Platz für Details.',
+    );
+  const it = S.eq[picked];
+  const label = SLOTS.find((x) => x[0] === picked)[1];
+  if (!it) return el('p', { class: 'hint idetail' }, `${label}: noch nichts gefunden.`);
+  const parts = [
+    el('b', { class: 'iname r' + it.r }, it.n),
     el('p', { class: 'hint' }, `${RARITY[it.r].name} · ${KIND_NAME[it.s]} · Stufe ${it.lv}`),
-  );
-  const act = (label, f) =>
-    el(
-      'button',
-      {
-        onclick: () => {
-          f();
-          refreshStats();
-          store();
-          show('gear');
-        },
-      },
-      label,
-    );
-  const parts = [head, ...modLines(it)];
-  if (picked.from === 'inv') {
-    parts.push(el('h4', {}, 'Im Vergleich'), ...compareLines(it, S.eq[slotFor(it)]));
-    const v = salvageValue(it);
+    ...modLines(it),
+  ];
+  const w = lastSwap;
+  if (w && w.slot === picked && w.it === it && w.old) {
     parts.push(
-      el(
-        'div',
-        { class: 'iact' },
-        act('Anlegen', () => {
-          equip(it.u);
-          picked = { from: 'eq', key: Object.keys(S.eq).find((k) => S.eq[k]?.u === it.u) };
-        }),
-        act(`Zerlegen (+${v.sparks} Funken${v.ore ? `, +${v.ore} Erz` : ''})`, () => {
-          salvage(it.u);
-          picked = null;
-        }),
+      el('h4', {}, `Statt ${w.old.n}:`),
+      ...compare(it, w.old).map(([k, d]) =>
+        el(
+          'div',
+          { class: d > 0 ? 'mod up' : 'mod down' },
+          (d > 0 ? '▲ ' : '▼ ') + MODS[k].txt(Math.abs(d)).replace(/^\+/, ''),
+        ),
       ),
-    );
-  } else {
-    const full = S.inv.length >= BAG_SIZE;
-    parts.push(
       el(
         'div',
         { class: 'iact' },
-        full
-          ? el('p', { class: 'hint' }, 'Der Rucksack ist voll.')
-          : act('Ablegen', () => {
-              unequip(picked.key);
-              picked = { from: 'inv', key: it.u };
-            }),
+        el(
+          'button',
+          {
+            onclick: () => {
+              undoSwap();
+              refreshStats();
+              store();
+              show('char');
+            },
+          },
+          'Zurücktauschen',
+        ),
       ),
     );
   }
   return el('div', { class: 'idetail' }, ...parts);
+}
+
+/** Reiter Held (#100): Werte, vier Ausrüstungsplätze, Segen, Taschen und Doggo. */
+function charPanel() {
+  const S = game.S;
+  if (sub.char === 'doggo') return [subBar('char'), ...compPanel()];
+  if (sub.char === 'bless') return [subBar('char'), ...blessPanel()];
+  if (sub.char === 'bag') return [subBar('char'), ...bagPanel()];
+  const next = xpNext(S.lv);
+  const g = gear();
+  const L = areaLevel();
+  const extras = [
+    g.crit && `Krit ${g.crit} %`,
+    g.spd && `Tempo +${g.spd} %`,
+    g.ls && `Lebensraub ${g.ls} %`,
+    g.regen && `Erholung +${g.regen}/5 s`,
+    g.luck && `Beute +${g.luck} %`,
+  ].filter(Boolean);
+  const stats = el(
+    'div',
+    { class: 'hstats' },
+    S.lv < 50 ? bar(S.xp / next) : bar(1),
+    el(
+      'p',
+      { class: 'hint' },
+      `Lio · Stufe ${S.lv} · ` + (S.lv < 50 ? `Erfahrung ${S.xp} / ${next}` : 'Höchste Stufe'),
+    ),
+    statRow('Leben', `${Math.ceil(S.hp)} / ${S.max}`),
+    // Schaden von Schwert / Pfeilen in Prozent des Grundwerts
+    statRow('Schaden', `${Math.round(power('sword') * 100)} / ${pct(power('arrow'))}`),
+    statRow('Abwehr · Licht', `${defense()} · ${maxLight()}`),
+    statRow('Gefahr hier', `Gebietsstufe ${L}` + (L > S.lv + 2 ? ' – vorsichtig!' : '')),
+    // Boni der Ausrüstung in einer Zeile, damit die Seite auch auf kleinen Handys passt
+    extras.length ? el('p', { class: 'hint' }, extras.join(' · ')) : null,
+  );
+  const doll = el(
+    'div',
+    { class: 'doll4' },
+    ...SLOTS.map(([slot, label, kind]) =>
+      cell(
+        S.eq[slot],
+        picked === slot,
+        () => {
+          picked = picked === slot ? null : slot;
+          show('char');
+        },
+        kind,
+        label,
+      ),
+    ),
+  );
+  return [
+    subBar('char'),
+    el('div', { class: 'invtop held' }, stats, el('div', {}, doll, slotDetail())),
+  ];
+}
+
+/** Angetippter Segen im Reiter Segen ([Flamme, 0|1]); seine Beschreibung steht unten. */
+let blessPick = null;
+
+/**
+ * Segen der befreiten Flammen, je Zeile die Flamme und beide Segen als Knöpfe (gewählt golden,
+ * der andere blass). Antippen zeigt die Wirkung. Oben die Lichtkugel, falls es Fähigkeiten gibt.
+ */
+function blessPanel() {
+  const S = game.S;
+  const freed = BLESSINGS.filter((b) => S.done[b.at]);
+  const rows = freed.map((b) =>
+    el(
+      'div',
+      { class: 'blessrow' },
+      el('small', {}, b.flame),
+      ...b.opts.map((o, k) =>
+        el(
+          'button',
+          {
+            class:
+              'bless' +
+              (S.bless[b.at] === k ? ' on' : S.bless[b.at] === undefined ? '' : ' off') +
+              (blessPick && blessPick[0] === b.at && blessPick[1] === k ? ' sel' : ''),
+            onclick: () => {
+              blessPick = [b.at, k];
+              show('char');
+            },
+          },
+          o.n,
+        ),
+      ),
+    ),
+  );
+  const pick = blessPick && BLESSINGS.find((b) => b.at === blessPick[0]);
+  const left = BLESSINGS.length - freed.length;
+  return [
+    skillsBox(),
+    freed.length
+      ? null
+      : el('p', {}, 'Jede Flamme, die du befreist, schenkt dir einen von zwei Segen.'),
+    ...rows,
+    pick
+      ? el(
+          'p',
+          { class: 'hint bdesc' },
+          `${pick.opts[blessPick[1]].n}: ${pick.opts[blessPick[1]].d}` +
+            (S.bless[pick.at] === blessPick[1] ? '' : ' (nicht gewählt)'),
+        )
+      : el('p', { class: 'hint bdesc' }, 'Tippe auf einen Segen für seine Wirkung.'),
+    openBlessings().length
+      ? el('p', { class: 'hint warn' }, 'Ein Segen wartet: Weiterspielen, dann wählst du ihn.')
+      : null,
+    left
+      ? el('p', { class: 'hint' }, `Noch ${left} ${left === 1 ? 'Flamme' : 'Flammen'} zu befreien.`)
+      : null,
+  ];
+}
+
+/** Werkzeuge, Vorräte, Schmied und Andenken. */
+function bagPanel() {
+  const S = game.S;
+  const tools = ITEM_NAMES.filter((n) => S.items[n]).map((n) =>
+    el('div', { class: 'item' }, icon('icon_' + n, 2), el('span', {}, ITEM_LABEL[n])),
+  );
+  const up = (kind) => {
+    const u = nextUpgrade(kind);
+    return u ? `bei Hadra ${u.name} (${u.ore} Erz, ${u.sparks} Funken)` : 'Höchste Stufe';
+  };
+  return [
+    el(
+      'div',
+      { class: 'items tools' },
+      ...(tools.length ? tools : [el('p', {}, 'Noch keine Werkzeuge gefunden.')]),
+    ),
+    el(
+      'div',
+      { class: 'grid2' },
+      statRow('Heiltränke', `${S.pots} / ${potMax()}`),
+      statRow('Bomben · Pfeile', `${S.bombs} · ${S.arrows}`),
+      statRow('Funken · Gluterz', `${S.sparks} · ${S.ore}`),
+      statRow('Lichtsplitter', String(S.shards)),
+      statRow('Linsen', `${S.lenses}/4`),
+      S.trade > 0 && S.trade < TRADE_ITEMS.length
+        ? statRow('Tauschgegenstand', TRADE_ITEMS[S.trade])
+        : null,
+      statRow('Schwert', SWORD_NAME[S.swordLv]),
+      statRow('Rüstung', ARMOR_NAME[S.armor]),
+    ),
+    el('p', { class: 'hint' }, `Schwert: ${up('sword')} · Rüstung: ${up('armor')}`),
+    S.flags.glasses
+      ? el(
+          'div',
+          { class: 'talent' },
+          el(
+            'div',
+            {},
+            el('b', {}, 'Bricks Sonnenbrille'),
+            el('p', {}, 'Ein Andenken. Manche erkennen sie wieder.'),
+          ),
+          el(
+            'button',
+            {
+              onclick: () => {
+                S.flags.glassesOn = S.flags.glassesOn ? 0 : 1;
+                store();
+                show('char');
+              },
+            },
+            S.flags.glassesOn ? 'Absetzen' : 'Aufsetzen',
+          ),
+        )
+      : null,
+  ];
 }
 
 /** Ein Feld mit Symbol; leer zeigt es die Art blass. */
@@ -747,93 +757,6 @@ function cell(it, sel, onclick, kind, label) {
   return c;
 }
 
-/** Inventar: Puppe mit zehn Plätzen, Rucksack, Werkzeuge und Vorräte. */
-function gearPanel() {
-  const S = game.S;
-  const pick = (from, key) => () => {
-    picked = picked && picked.from === from && picked.key === key ? null : { from, key };
-    show('gear');
-  };
-  const doll = el(
-    'div',
-    { class: 'doll' },
-    ...SLOTS.map(([slot, label, kind]) => {
-      const c = cell(
-        S.eq[slot],
-        picked?.from === 'eq' && picked.key === slot,
-        pick('eq', slot),
-        kind,
-        label,
-      );
-      c.classList.add('s-' + slot);
-      return c;
-    }),
-  );
-  const bag = el(
-    'div',
-    { class: 'bag' },
-    ...Array.from({ length: BAG_SIZE }, (_, i) => {
-      const it = S.inv[i];
-      return it
-        ? cell(it, picked?.from === 'inv' && picked.key === it.u, pick('inv', it.u))
-        : el('div', { class: 'cell empty' });
-    }),
-  );
-  const tools = ITEM_NAMES.filter((n) => S.items[n]).map((n) =>
-    el('div', { class: 'item' }, icon('icon_' + n, 2), el('span', {}, ITEM_LABEL[n])),
-  );
-  const row = (label, value) =>
-    el('div', { class: 'stat' }, el('span', {}, label), el('b', {}, value));
-  const up = (kind) => {
-    const u = nextUpgrade(kind);
-    return u ? `bei Hadra ${u.name} (${u.ore} Erz, ${u.sparks} Funken)` : 'Höchste Stufe';
-  };
-  if (sub.gear === 'bag')
-    return [
-      subBar('gear'),
-      el(
-        'div',
-        { class: 'invtop' },
-        el(
-          'div',
-          { class: 'bagwrap' },
-          el('small', { class: 'hint' }, `Rucksack ${S.inv.length}/${BAG_SIZE}`),
-          bag,
-        ),
-        itemDetail(),
-      ),
-    ];
-  if (sub.gear === 'supp')
-    return [
-      subBar('gear'),
-      el(
-        'div',
-        { class: 'items tools' },
-        ...(tools.length ? tools : [el('p', {}, 'Noch keine Werkzeuge gefunden.')]),
-      ),
-      el(
-        'div',
-        { class: 'grid2' },
-        row('Heiltränke (H)', `${S.pots} / ${potMax()}`),
-        row('Bomben', String(S.bombs)),
-        row('Pfeile', String(S.arrows)),
-        row('Funken', String(S.sparks)),
-        row('Gluterz', String(S.ore)),
-        row('Lichtsplitter', String(S.shards)),
-        row('Linsen', `${S.lenses}/4`),
-        S.trade > 0 && S.trade < TRADE_ITEMS.length
-          ? row('Tauschgegenstand', TRADE_ITEMS[S.trade])
-          : null,
-        row('Schwert', SWORD_NAME[S.swordLv]),
-        row('Rüstung', ARMOR_NAME[S.armor]),
-      ),
-      el('p', { class: 'hint' }, `Schwert: ${up('sword')} · Rüstung: ${up('armor')}`),
-    ];
-  return [subBar('gear'), el('div', { class: 'invtop' }, doll, itemDetail())];
-}
-
-/** Ausgewählter Ausrüstungsplatz eines Begleiters: { id, slot } oder null. */
-let compPick = null;
 /** Zuletzt gesagte Zeile im Begleiter-Reiter. */
 let compSaid = null;
 
@@ -865,44 +788,6 @@ function compCard(id) {
         )
       : null;
   const sw = canSwitch();
-  const slots = COMP_SLOTS.map(([slot, label, kinds]) => {
-    const it = c.eq[slot];
-    const sel = compPick && compPick.id === id && compPick.slot === slot;
-    return cell(
-      it,
-      sel,
-      () => {
-        compPick = sel ? null : { id, slot };
-        show('char');
-      },
-      kinds[0],
-      label,
-    );
-  });
-  let picker = null;
-  if (compPick && compPick.id === id) {
-    const [slot, label, kinds] = COMP_SLOTS.find((x) => x[0] === compPick.slot);
-    const fit = S.inv.filter((x) => kinds.includes(x.s));
-    const cur = c.eq[slot];
-    picker = el(
-      'div',
-      { class: 'idetail' },
-      cur ? el('b', { class: 'iname r' + cur.r }, cur.n) : el('b', {}, `${label}: frei`),
-      ...(cur ? modLines(cur) : []),
-      cur ? btn('Ablegen', () => compUnequip(id, slot), S.inv.length < BAG_SIZE) : null,
-      el('h4', {}, fit.length ? 'Aus dem Rucksack anlegen:' : 'Nichts Passendes im Rucksack.'),
-      el(
-        'div',
-        { class: 'bag' },
-        ...fit.map((it) =>
-          cell(it, false, () => {
-            compEquip(id, slot, it.u);
-            redo();
-          }),
-        ),
-      ),
-    );
-  }
   return el(
     'div',
     { class: 'comp' + (active ? ' on' : '') },
@@ -958,7 +843,6 @@ function compCard(id) {
     el(
       'div',
       { class: 'crow' },
-      el('div', { class: 'cslots' }, ...slots),
       el(
         'div',
         { class: 'iact' },
@@ -981,7 +865,6 @@ function compCard(id) {
           : btn('♥ Herzensgefährte', () => setHeart(id)),
       ),
     ),
-    picker,
   );
 }
 
@@ -1018,200 +901,26 @@ function compPanel() {
   ];
 }
 
-/** Gewählter Zweig und gewähltes Talent im Reiter Talente. */
-let talBranch = 'blade';
-let talPick = null;
-
-/**
- * Reiter Talente: drei Zweige zum Umschalten, darin der Baum als Raster
- * (Zeile = Stufe im Baum). Antippen zeigt oben Beschreibung und Lernen-Knopf.
- */
-function talentsPanel() {
-  const S = game.S;
-  const free = talentFree(S);
-  const t = TALENTS.find((x) => x.id === talPick && x.br === talBranch) || null;
-  const seg = el(
-    'div',
-    { class: 'seg tbr' },
-    ...BRANCHES.map((b) => {
-      const n = TALENTS.filter((x) => x.br === b.id).reduce((m, x) => m + rank(x.id), 0);
-      return el(
-        'button',
-        {
-          class: b.id === talBranch ? 'on' : '',
-          onclick: () => {
-            talBranch = b.id;
-            talPick = null;
-            reTal();
-          },
-        },
-        b.name,
-        el('small', { class: 'tn' }, ` · ${n}`),
-      );
-    }),
-  );
-  const info = t ? talentInfo(t) : el('p', { class: 'hint' }, branchHint());
-  const rows = [0, 1, 2, 3].map((row) =>
-    el(
-      'div',
-      { class: 'trow' },
-      ...TALENTS.filter((x) => x.br === talBranch && x.row === row).map((x) => {
-        const r = rank(x.id);
-        const blocked = talentBlock(x.id);
-        const open = !blocked || r > 0 || /Talentpunkt/.test(blocked);
-        return el(
-          'button',
-          {
-            class:
-              'tnode' +
-              (r ? ' have' : '') +
-              (open ? '' : ' locked') +
-              (x.skill ? ' skill' : '') +
-              (x.id === talPick ? ' sel' : '') +
-              (!blocked ? ' can' : ''),
-            data: { t: x.id },
-            onclick: () => {
-              talPick = x.id;
-              reTal();
-            },
-          },
-          el('b', {}, x.name),
-          el(
-            'small',
-            {},
-            `${r} / ${x.max}` + (!blocked ? '  +' : x.req && !open ? ` · ab Stufe ${x.lv}` : ''),
-          ),
-        );
-      }),
-    ),
-  );
-  // Zwei Spalten (#62): links Zweige und Baum, rechts ein fester Kasten mit Punkten,
-  // Beschreibung und „Lernen“ – ein Klick ändert nur den Kasten, nichts springt.
-  return [
-    el(
-      'div',
-      { class: 'tgrid' },
-      el('div', { class: 'tmain' }, seg, el('div', { class: 'tree' }, ...rows), skillsBox()),
-      el(
-        'div',
-        { class: 'tside' },
-        el(
-          'p',
-          { class: 'tfree' },
-          el('b', {}, String(free)),
-          ` von ${talentTotal(S)} Punkten frei`,
-        ),
-        info,
-        el('p', { class: 'hint' }, 'Einen Punkt gibt es je Stufe und je Lichtsplitter.'),
-      ),
-    ),
-  ];
-}
-
-/** Talentseite neu zeichnen, ohne dass die Scrollposition springt (#62). */
-function reTal() {
-  const y = panel.scrollTop;
-  show('talents');
-  panel.scrollTop = y;
-}
-
-const branchHint = () =>
-  ({
-    blade: 'Klinge: Schwert, Rundumschlag, Rolle und Abwehr. Tippe ein Talent an.',
-    hunt: 'Jäger: Bogen, Bomben, Haken und Beute. Tippe ein Talent an.',
-    light:
-      'Lichtträger: Fähigkeiten für die blaue Lichtkugel unten rechts. Sie kosten Licht, das langsam nachfließt.',
-  })[talBranch];
-
-/** Kasten mit Beschreibung des gewählten Talents und dem Lernen-Knopf. */
-function talentInfo(t) {
-  const r = rank(t.id);
-  const err = talentBlock(t.id);
-  const msg = el('p', { class: 'hint' }, err || '');
-  return el(
-    'div',
-    { class: 'tinfo' },
-    el('b', {}, `${t.name} · Rang ${r} / ${t.max}`),
-    r ? el('p', {}, 'Jetzt: ' + t.desc(r)) : null,
-    r < t.max ? el('p', {}, (r ? 'Nächster Rang: ' : '') + t.desc(r + 1)) : null,
-    err && r < t.max ? msg : null,
-    el(
-      'div',
-      { class: 'row' },
-      r < t.max
-        ? el(
-            'button',
-            {
-              class: err ? 'dim' : '',
-              data: { learn: t.id },
-              onclick: () => {
-                const e = learnTalent(t.id);
-                if (e) msg.textContent = e;
-                else {
-                  store();
-                  reTal();
-                }
-              },
-            },
-            r ? 'Rang +1' : 'Lernen',
-          )
-        : null,
-      t.skill && r && game.S.skill !== t.id
-        ? el(
-            'button',
-            {
-              onclick: () => {
-                game.S.skill = t.id;
-                store();
-                reTal();
-              },
-            },
-            'Auf die Lichtkugel',
-          )
-        : null,
-      t.skill && r && game.S.skill === t.id
-        ? el('span', { class: 'badge' }, 'auf der Lichtkugel')
-        : null,
-    ),
-  );
-}
-
-/** Gelernte Fähigkeiten und was auf der Lichtkugel liegt. */
 function skillsBox() {
   const ks = knownSkills();
   if (!ks.length) return null;
+  // eine Zeile: welche Fähigkeit auf der blauen Kugel liegt (Knopf unten rechts, Taste F)
   return el(
     'div',
-    {},
-    el('h3', {}, 'Lichtkugel'),
-    el(
-      'p',
-      { class: 'hint' },
-      'Tippe die blaue Kugel unten rechts (Tastatur: F), um die gewählte Fähigkeit zu wirken.',
-    ),
+    { class: 'blessrow skills' },
+    el('small', {}, 'Lichtkugel'),
     ...ks.map((k) =>
       el(
-        'div',
-        { class: 'talent' + (game.S.skill === k.id ? ' have' : '') },
-        el(
-          'div',
-          {},
-          el('b', {}, k.name),
-          el('p', {}, `${skillCost(k.id)} Licht · Rang ${rank(k.id)}`),
-        ),
-        game.S.skill === k.id
-          ? el('span', { class: 'badge' }, 'gewählt')
-          : el(
-              'button',
-              {
-                onclick: () => {
-                  game.S.skill = k.id;
-                  store();
-                  reTal();
-                },
-              },
-              'Wählen',
-            ),
+        'button',
+        {
+          class: 'bless' + (game.S.skill === k.id ? ' on' : ''),
+          onclick: () => {
+            game.S.skill = k.id;
+            store();
+            show('char');
+          },
+        },
+        `${k.name} · ${skillCost(k.id)} Licht`,
       ),
     ),
   );
@@ -1343,6 +1052,10 @@ function show(tab, part) {
   // Frühere Reiter: „Reise“ steckt in Aufgaben, „Begleiter“ unter Held
   if (tab === 'journey') tab = 'quests';
   if (tab === 'comp') [tab, part] = ['char', 'doggo'];
+  // Frühere Reiter (bis v2.5): Inventar und Talente stecken unter Held, das Tagebuch unter Reise
+  if (tab === 'gear') [tab, part] = ['char', 'over'];
+  if (tab === 'talents') [tab, part] = ['char', 'bless'];
+  if (tab === 'diary') [tab, part] = ['quests', 'diary'];
   if (part && sub[tab]) sub[tab] = part;
   // Die Karte öffnet bildschirmfüllend; „Verkleinern“ führt zurück zum vorigen Reiter
   if (tab === 'map' && current !== 'map') mapBack = current;
@@ -1352,13 +1065,10 @@ function show(tab, part) {
   document.body.classList.toggle('reporting', tab === 'report');
   current = tab;
   for (const b of tabBar.children) b.classList.toggle('on', b.dataset.tab === tab);
-  // Abzeichen am Reiter Held: es gibt etwas zu verteilen
-  const n = spendable();
-  heldBadge.textContent = n > 0 ? String(game.S.pts || '!') : '';
+  // Abzeichen am Reiter Held: ein Segen wartet auf die Wahl
+  const n = openBlessings().length;
+  heldBadge.textContent = n > 0 ? '!' : '';
   heldBadge.classList.toggle('hide', n <= 0);
-  const tp = talentFree();
-  talBadge.textContent = tp > 0 ? String(tp) : '';
-  talBadge.classList.toggle('hide', tp <= 0);
   panel.classList.toggle('mapmode', tab === 'map');
   const build = {
     char: charPanel,
@@ -1370,8 +1080,6 @@ function show(tab, part) {
       }),
     ],
     quests: questsPanel,
-    gear: gearPanel,
-    talents: talentsPanel,
     options: optionsPanel,
     report: () => reportPanel({ refresh: () => show('report'), back: () => show('options') }),
   }[tab];
@@ -1423,7 +1131,6 @@ export function initMenu(h) {
     ...TABS.filter(([id]) => id !== 'report' || DEBUG || settings.dev).map(([id, name]) => {
       const b = el('button', { onclick: () => show(id) }, name);
       if (id === 'char') b.append(heldBadge);
-      if (id === 'talents') b.append(talBadge);
       b.dataset.tab = id;
       return b;
     }),

@@ -214,23 +214,27 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Fortschritt, Ausrüstung, Entscheidungen
 
-- `game/loot.js`: Ausrüstung und Beute im Stil von Diablo. Zehn Plätze (`SLOTS`, in
-  `S.eq`), Rucksack mit 40 Feldern (`S.inv`), fünf Seltenheiten (`RARITY`), Eigenschaften
-  (`MODS`, mit Obergrenzen) und Grundnamen je Epoche. `rollItem` würfelt ein Teil, `gear`
-  summiert die angelegten Teile, `equip`/`unequip`/`salvage` verändern den Spielstand,
-  `sanitizeItem` prüft Teile aus dem Speicher. Heiltränke liegen in `S.pots` (`potMax`).
-  Gegner lassen Beute in `entities/combat.js` (`dropLoot`) fallen; das Menü zeigt sie im
-  Reiter Inventar, Symbole kommen aus `ui/itemicon.js`.
+- `game/loot.js` (seit v2.6, #100): vier Plätze (`SLOTS`: Waffe, Rüstung, Amulett, Ring, in `S.eq`),
+  kein Rucksack. Fünf Seltenheiten (`RARITY`), Eigenschaften (`MODS`, mit Obergrenzen), Grundnamen je
+  Epoche, benannte Einzelstücke (`UNIQUES`). `rollItem` würfelt ein Teil, `gear` summiert die angelegten.
+  Jeder Fund geht durch `takeLoot`: Ist er besser (`score`: Eigenschaften je Grundwert gewichtet),
+  wird er angelegt und das alte Teil zu Funken (`salvageValue`), sonst wird er selbst zu Funken.
+  `undoSwap` tauscht den letzten Tausch zurück (`lastSwap`, nicht gespeichert); `lootText` für Meldungen.
+  `sanitizeItem` prüft Teile aus dem Speicher und rechnet alte Grundwerte um (`OLD_MODS`: Stärke → Schwertschaden
+  usw.). Heiltränke in `S.pots` (`potMax` = 6). Gegner lassen Beute in `entities/combat.js` fallen; das
+  Menü zeigt die Plätze unter Held → Übersicht, Symbole aus `ui/itemicon.js`. Bricks Sonnenbrille ist
+  ein Andenken (`flags.glasses`, `glassesOn`), unter Held → Taschen auf- und absetzbar.
 - `game/companions.js` (#33, v1.43.0): Nur Doggo läuft mit (`COMPANIONS.doggo`). Spielstand
   `S.comp` (`have.doggo`, `act`, `heart`), Werte (`compStats`), Bindung (`addBond`, `bondLevel`,
-  Spezial ab Stufe 3, `petDoggo` alle 30 s), Halsband und Weste (`COMP_SLOTS`), Kraulen (`talkLine`).
+  Spezial ab Stufe 3, `petDoggo` alle 30 s), Kraulen (`talkLine`). Seit v2.6 ohne eigene Ausrüstung:
+  `compStats` wächst mit Lios Stufe und der Bindungsstufe.
   Gefährten der Geschichte (Talia, Maren, Kessel, Ida, Kira, Robbi) laufen nicht mit:
   `joinCompanion`/`leaveCompanion` setzen dafür `ally_<id>`/`gone_<id>`, abgefragt mit `ally(id)`.
   `entities/companion.js` steuert Doggo (`game.comp.pose`: stand/sit/sniff/lie; folgt schräg
   hinten, setzt sich nach 1,2 s, legt sich nach 9 s, bellt vor dem Biss, wittert Truhen,
   `petCompanion` über A in `entities/player.js`). `render/companion.js` zeichnet ihn je Pose.
   Doggo findet Lio in der Steinzeit (`fennpup` in `world/stone.js`). Spielstand v9 macht aus
-  `fenn` `doggo`, aus den übrigen Begleitern Flaggen und legt deren Ausrüstung in den Rucksack.
+  `fenn` `doggo`, aus den übrigen Begleitern Flaggen; v11 gibt deren Ausrüstung an Lio (bestes Teil je Platz).
 - `game/choices.js`: Entscheidungen und Tagebuch. `S.story` hält die Waage (`light`,
   `shadow`), die getroffene Wahl je Entscheidung (`ch`), wie Figuren Lios Ton in Erinnerung
   haben (`mem`) und das Tagebuch (`log`). `choose(id, k, {t, k, tone, light, shadow, npc})`
@@ -238,22 +242,25 @@ veränderliche Daten gehören in `game` oder `view`.
   Licht gibt mehr Leben (`lightLife`, in `maxLife`) und Nachlass bei Händlern (`price`),
   Schatten mehr Schaden (`shadowDmg`, in `power`). Auswahlknöpfe mit Ton: `ask()` in
   `ui/dialog.js` nimmt Optionen als `{ t, tone }` (`ehrlich`, `mit`, `hart`, `still`).
-  Das Menü zeigt alles im Reiter Tagebuch, die Waage auch im Reiter Held.
-- `game/progress.js`: Stufen und Erfahrung (`gainXp`, `xpNext`, bis Stufe 50), vier
-  Grundwerte (`S.attr`: Stärke, Geschick, Ausdauer, Geist; 5 Punkte je Stufe), Leben in
-  Punkten (`maxLife`, `refreshStats`, `heal`, `addLife`; `S.max` ist abgeleitet),
-  Gebietsstufen (`areaLevel`) für Gegnerstärke und Erfahrung, Schaden nach
-  Gebietsstufe/Abwehr/Ausweichen (`damageTaken`) und Heldenschaden (`power`). Dazu Schmied-Stufen
-  (Gluterz + Funken) und der Talentbaum: `BRANCHES` (Klinge, Jäger, Lichtträger) und `TALENTS` mit
-  Rängen (`S.talents[id]`, `max`), Zeile `row`, Voraussetzung `req` und Mindeststufe `lv`.
-  Talentpunkte werden abgeleitet (`talentTotal` = Stufe − 1 + gefundene Lichtsplitter `S.shards`,
-  `talentFree`, `talentBlock`, `learnTalent`); Zurücksetzen gegen Funken (`resetTalents`) bei Pythera
-  bzw. nach `an_sealed` bei Pimon (`oracleReset` in `game/anti.js`). Fähigkeiten (`skill: 1`)
+  Das Menü zeigt alles unter Reise → Tagebuch, die Waage auch dort.
+- `game/progress.js`: Stufen und Erfahrung (`gainXp`, `xpNext`, bis Stufe 50). Keine Grundwerte mehr
+  (seit v2.6): Leben (`maxLife`: 40 + 9 je Stufe + 3 je Lichtsplitter + Boni) und Schaden (`power`: +9 % je
+  Stufe) wachsen fest; Ausweichen 0,2 % je Stufe (höchstens 10 %); Licht 20 + 1,5 je Stufe + 2 je Splitter.
+  `refreshStats`, `heal`, `addLife`; `S.max` ist abgeleitet. Gebietsstufen (`areaLevel`) für Gegnerstärke
+  und Erfahrung, Schaden nach Gebietsstufe/Abwehr/Ausweichen (`damageTaken`). Dazu Schmied-Stufen
+  (Gluterz + Funken).
+- Flammensegen (#100, v2.6): `BLESSINGS` in `game/progress.js` – acht Flammen der Geschichte (Moos, Sand,
+  Urfeuer, Orakel, Sturmlaterne, Glutherz, Funken, Neon), je zwei Segen. Ein Segen setzt feste Ränge aus
+  `TALENTS` (die Tabelle bleibt die Wirkungsliste); `S.bless[at]` = 0 oder 1, `S.talents` wird daraus
+  abgeleitet (`blessedTalents`, gleiches Talent: höherer Rang). `chooseBlessing`, `openBlessings`.
+  `game/blessing.js` (`blessTick` in `update.js`) fragt in einer ruhigen Sekunde nach jeder befreiten Flamme
+  ohne Segen – auch nach dem Laden alter Stände. Pythera bzw. nach `an_sealed` Pimon kehren gegen Funken
+  einen der drei zuletzt gewählten Segen um (`oracleRebless` in `game/anti.js`, `reblessCost`).
+  Aufgabe „Die Flammensegen“ (`bless` in `game/quests.js`). Fähigkeiten (`skill: 1`)
   liegen auf der blauen Lichtkugel (`S.skill`) und kosten Licht (`S.lp`, `maxLight`, `lightRegen`,
   `skillCost`). Gewirkt wird in `game/skills.js` (`castSkill`: Lichtschlag, Heilung, Laterne;
   `lightTick`), Knopf `#bL` bzw. Taste F; die Laterne vergrößert den Lichtkreis (`darkness` in
-  `render/tools.js`). Menü-Reiter „Talente“ (`talentsPanel` in `ui/menu.js`). Spielstand v7 gibt
-  früher für Talente ausgegebene Splitter zurück. Spielwerte wie Rollen-Abklingzeit,
+  `render/tools.js`). Menü: Held → Segen (`blessPanel` in `ui/menu.js`). Spielwerte wie Rollen-Abklingzeit,
   Aufsammel-Radius oder Vorratsgrenzen kommen **nur** über `stat.*` – nie fest im Code.
 
 ## Geschichte: Kapitel 0–7 (Ablauf je Epoche)
@@ -312,7 +319,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Volt, die Lampen fressen Erinnerungen), Ida am Funkturm (`el_ida`, schließt sich als Weggefährtin an).
   `shadeTick` (aus `update.js`) startet im Umspannwerk (`SUBSTATION` in `world/elec.js`) Gespräch und
   Kampf gegen den dunklen Lio (Gegnertyp `shade`, Leben und Schaden wachsen mit Lio, gezeichnet mit
-  Lios Sprite und `SHADE_LOOK`). Danach: vernichten (`shade_dead`, 5 Attributpunkte), gehen lassen
+  Lios Sprite und `SHADE_LOOK`). Danach: vernichten (`shade_dead`, +25 Leben), gehen lassen
   (`morrhan_weak`) oder umarmen (nur bei höchstens zwei zerschlagenen Kernen, `coresBroken`;
   `no_dark_end`, Schatten-Waage auf 0). `el_shade` öffnet die Schranke. `eddaScene` nach dem Dynamo:
   zerschlagen (`edda_dead`) oder Idas Signal (`edda_saved`, Lampen leuchten danach weiter).
@@ -348,14 +355,14 @@ veränderliche Daten gehören in `game` oder `view`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit, Zielanzeige (`goal`) und Zielpfeil
   (`arrow`; aus = „Frei erkunden“, die Zielanzeige wird blass); eigener Speicher-Schlüssel,
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
-- `ui/menu.js`: Pausemenü mit sechs Reitern in einer Seitenleiste; darunter Weiterspielen und
+- `ui/menu.js`: Pausemenü mit drei Reitern in einer Seitenleiste (seit v2.6, #100); darunter Weiterspielen und
   Hauptmenü (zweimal tippen: speichert und kehrt zum Titel zurück). Seit v1.44.0 (#27) hat jeder
   Reiter Unterreiter (`SUBS`, Zustand in `sub`, Leiste `subBar(tab)`, CSS `.subs`), damit jede Seite
-  auf einen iPhone-Bildschirm quer passt: Held (Übersicht · Werte · Doggo, sobald er dabei ist),
-  Inventar (Ausrüstung · Rucksack · Vorräte), Talente, Aufgaben (Jetzt · Geschichte · Aufgaben ·
-  Karte), Tagebuch, Optionen (Spiel · Ton & Tasten · Test im Entwicklermodus).
-  `openMenu(tab, part)`/`show(tab, part)` springen direkt auf einen Unterreiter; alte Namen
-  `journey` und `comp` werden umgeleitet. Die Karte öffnet
+  auf einen iPhone-Bildschirm quer passt: Held (Übersicht mit Werten und vier Plätzen · Segen ·
+  Taschen · Doggo, sobald er dabei ist), Reise (Jetzt · Geschichte · Aufgaben · Tagebuch · Karte),
+  Optionen (Spiel · Ton & Tasten · Test im Entwicklermodus). `openMenu(tab, part)`/`show(tab, part)`
+  springen direkt auf einen Unterreiter; alte Namen (`journey`, `comp`, `gear`, `talents`, `diary`)
+  werden umgeleitet. Die Karte öffnet
   bildschirmfüllend (`#menu.mapfull`, ✕ zurück zum vorigen Reiter, ▶ weiterspielen).
   „Fehler melden“ steht im Entwicklermodus unter Optionen · Test und geht auch im Hochformat
   (`body.reporting` blendet den Drehhinweis aus).
@@ -445,7 +452,7 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Spielstand
 
-`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 7; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum).
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 11; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100)).
 Profile: `S.name` (`cleanName`), `slotInfo` liefert den geprüften Stand mit, `writeSlot`/`freeSlot` zum Kopieren,
 `exportText`/`importText` für Dateien (JSON oder gepackter Stand aus einem Fehlerbericht). Im Titel
 (`ui/screens.js`) zeigt jede Karte Bild, Name, Epoche, Stufe, Fortschritt (`progressPct`), Waage und Spielzeit;
@@ -550,7 +557,6 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Hauptmenü (`title()` in `ui/screens.js`): zwei Spalten mit festem Rand (`max(28px, Notch + 18px)`), links Logo und
   „Weiterspielen“, rechts Spielstände als Karten.
 - Pausemenü: „Hauptmenü“ fragt nach „Speichern & beenden“ oder „Ohne Speichern beenden“ (`noSaveBtn`).
-- Talente: Baum links, fester Kasten rechts (`.tside`); `reTal()` behält die Scrollposition.
 - Tagebuch: Unterreiter „Entscheidungen“/„Fremde Seiten“, Einträge als `<details>` je Zeit und Frage.
 
 ## Tests und Werkzeuge

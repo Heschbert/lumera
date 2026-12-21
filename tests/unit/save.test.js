@@ -9,7 +9,8 @@ import {
   SAVE_VERSION,
 } from '../../src/core/save.js';
 import { packSave } from '../../src/core/pack.js';
-import { maxLife } from '../../src/game/progress.js';
+import { chooseBlessing, maxLife, openBlessings } from '../../src/game/progress.js';
+import { game } from '../../src/core/state.js';
 import { rollItem } from '../../src/game/loot.js';
 
 test('neuer Spielstand ist gültig und bleibt beim Prüfen gleich', () => {
@@ -24,15 +25,15 @@ test('Spielstand übersteht JSON-Rundreise mit Fortschritt', () => {
     hp: 37,
     lv: 4,
     xp: 12,
-    pts: 3,
     lifeBonus: 15,
     sparks: 42,
     flames: 2,
     sel: 'bow',
     time: 123.5,
   });
-  s.attr.vit = 12;
-  s.max = 40 + 12 + 8 + 15;
+  s.max = 40 + 27 + 15;
+  s.bless.moss = 0;
+  s.talents = { swiftRoll: 3 };
   s.items.sword = s.items.bow = true;
   s.done.moss = true;
   s.keys.moss = 1;
@@ -160,31 +161,28 @@ test('neue Felder werden begrenzt', () => {
     armor: -3,
     sel: 'glove',
     lv: 99,
-    attr: { str: 5, dex: 'x', vit: 1000 },
     hp: 9999,
   });
   assert.equal(s.swordLv, 3);
   assert.equal(s.armor, 0);
   assert.equal(s.lv, 50);
-  assert.deepEqual(s.attr, { str: 10, dex: 10, vit: 300, spi: 10 });
   assert.equal(s.max, maxLife(s));
   assert.equal(s.hp, s.max, 'Leben nie über dem Maximum');
   assert.equal(s.sel, 'bombs', 'Kraftreif ist passiv und nicht auf B legbar');
 });
 
-test('Spielstand v6: Talente bleiben, Splitter kommen zurück', () => {
+test('Spielstand v6: Splitter kommen zurück, Talente entfallen seit v11', () => {
   const s = sanitizeSave({
     v: 6,
     items: {},
     shards: 1,
     talents: { quickSpin: 1, luck: 1, foo: 1 },
   });
-  assert.deepEqual(s.talents, { quickSpin: 1, luck: 1 });
+  assert.deepEqual(s.talents, {}, 'Ränge kommen nur noch aus Flammensegen (#100)');
   assert.equal(s.shards, 4, '1 übrig + 2 + 1 zurück');
   assert.equal(s.skill, null);
   const t = sanitizeSave({ v: 7, items: {}, talents: { bolt: 9 }, skill: 'bolt', lp: -4 });
-  assert.equal(t.talents.bolt, 5, 'Rang höchstens das Maximum');
-  assert.equal(t.skill, 'bolt');
+  assert.equal(t.skill, null, 'ohne Segen keine Fähigkeit');
   assert.equal(t.lp, 0);
 });
 
@@ -199,7 +197,7 @@ test('v2-Spielstand: Kachel-Änderungen der Oberwelt werden auf die neue Breite 
   assert.deepEqual(s.tiles.moss, { 5: 13 });
 });
 
-test('v8 → v9: Fenn wird Doggo, andere Begleiter werden Weggefährten, Ausrüstung in den Rucksack', () => {
+test('v8 → v9 → v11: Fenn wird Doggo, andere werden Weggefährten, ihre Ausrüstung kommt zu Lio', () => {
   const item = (kind) => rollItem(3, { kind, r: 1 });
   const [w1, b1, w2, t2] = [item('weapon'), item('body'), item('weapon'), item('amulet')];
   const old = {
@@ -222,12 +220,52 @@ test('v8 → v9: Fenn wird Doggo, andere Begleiter werden Weggefährten, Ausrüs
   assert.equal(s.comp.act, 'doggo');
   assert.equal(s.comp.heart, '');
   assert.ok(s.flags.ally_talia && s.flags.gone_doggo, 'Flaggen fehlen');
-  assert.equal(s.comp.have.doggo.eq.body.u, b1.u);
-  for (const it of [w1, w2, t2])
-    assert.ok(
-      s.inv.some((x) => x.u === it.u),
-      it.s + ' nicht im Rucksack',
-    );
+  // v11 (#100): keine Begleiter-Ausrüstung, kein Rucksack – das Beste je Platz trägt Lio
+  assert.equal(s.comp.have.doggo.eq, undefined);
+  assert.equal(s.eq.body.u, b1.u);
+  assert.equal(s.eq.amulet.u, t2.u);
+  assert.ok([w1.u, w2.u].includes(s.eq.weapon.u));
+  assert.ok(s.sparks > old.sparks, 'die schwächere Waffe wurde zu Funken');
+  assert.equal(s.inv, undefined);
+});
+
+test('v10 → v11 (#100): vier Plätze, Grundwerte werden Eigenschaften, Segen werden nachgewählt', () => {
+  const it = (u, sl, m, r = 1) => ({ u, s: sl, b: 'Teil', n: 'Teil ' + u, lv: 5, r, m });
+  const old = {
+    ...newSave(),
+    v: 10,
+    eq: {
+      head: it(1, 'head', { def: 4 }),
+      weapon: it(2, 'weapon', { dmg: 8, str: 2 }),
+      ring1: it(3, 'ring', { crit: 3 }),
+      ring2: it(4, 'ring', { crit: 3, luck: 8 }),
+    },
+    inv: [it(5, 'weapon', { dmg: 4 }), it(6, 'feet', { spd: 4 })],
+    talents: { edge: 5 },
+    attr: { str: 30, dex: 10, vit: 10, spi: 10 },
+    pts: 4,
+    done: { moss: true, dune: true },
+    sparks: 0,
+  };
+  delete old.bless;
+  const s = sanitizeSave(JSON.parse(JSON.stringify(old)));
+  assert.deepEqual(Object.keys(s.eq).sort(), ['amulet', 'body', 'ring', 'weapon']);
+  assert.equal(s.eq.weapon.u, 2);
+  assert.equal(s.eq.weapon.m.dmg, 8 + 2 * 3, 'Stärke +2 wird +6 % Schwertschaden');
+  assert.equal(s.eq.ring.u, 4, 'der stärkere Ring bleibt');
+  assert.ok(s.sparks > 0, 'Kopf, Füße, zweiter Ring und alte Waffe werden Funken');
+  assert.deepEqual(s.talents, {});
+  assert.equal(s.attr, undefined);
+  assert.equal(s.pts, undefined);
+  game.S = s;
+  assert.deepEqual(
+    openBlessings(s).map((b) => b.at),
+    ['moss', 'dune'],
+    'Segen der befreiten Flammen werden nachgewählt',
+  );
+  assert.ok(chooseBlessing('moss', 1, s));
+  assert.deepEqual(s.talents, { heartBloom: 2 });
+  assert.equal(sanitizeSave(JSON.parse(JSON.stringify(s))).bless.moss, 1);
 });
 
 test('v9 → v10 (#88): Epochen-Dungeons beginnen frisch, besiegte behalten zwei Schlüssel', () => {

@@ -3,18 +3,17 @@ import assert from 'node:assert/strict';
 import { newSave, sanitizeSave } from '../../src/core/save.js';
 import { game } from '../../src/core/state.js';
 import {
-  BAG_SIZE,
   KINDS,
   MODS,
-  addToBag,
-  equip,
   gear,
+  lootText,
   rollItem,
   rollRarity,
-  salvage,
-  unequip,
+  salvageValue,
+  takeLoot,
+  undoSwap,
 } from '../../src/game/loot.js';
-import { attrOf, defense, maxLife, refreshStats } from '../../src/game/progress.js';
+import { defense, maxLife, refreshStats } from '../../src/game/progress.js';
 
 /** Fester Zufall für wiederholbare Würfe. */
 function seeded(seed) {
@@ -55,72 +54,46 @@ test('Gegenstände: jede Art, gültige Werte, wachsen mit der Stufe', () => {
   assert.ok(Object.keys(u.m).length >= 2);
 });
 
-test('Anlegen, Ablegen, Zerlegen und Werte', () => {
+test('Funde (#100): besser wird angelegt, schwächer wird zu Funken, Zurücktauschen', () => {
   game.S = newSave();
   const S = game.S;
   const base = maxLife(S);
-  const ring = { u: 1, s: 'ring', b: 'Ring', n: 'Ring', lv: 5, r: 1, m: { vit: 5, life: 10 } };
-  const ring2 = { ...ring, u: 2, m: { str: 3 } };
-  const armor = { u: 3, s: 'body', b: 'Wams', n: 'Wams', lv: 5, r: 0, m: { def: 9 } };
-  for (const it of [ring, ring2, armor]) assert.ok(addToBag(it));
-  assert.ok(equip(1) && equip(2) && equip(3));
-  assert.equal(S.eq.ring1.u, 1);
-  assert.equal(S.eq.ring2.u, 2);
-  assert.equal(S.inv.length, 0);
+  const armor = { u: 3, s: 'body', b: 'Wams', n: 'Wams', lv: 5, r: 0, m: { def: 9, life: 10 } };
+  let r = takeLoot(armor);
+  assert.ok(r.put && !r.old && S.eq.body === armor, 'leerer Platz: anlegen');
   refreshStats(S);
-  assert.equal(S.max, base + 5 * 4 + 10);
-  assert.equal(attrOf('str'), 13);
+  assert.equal(S.max, base + 10);
   assert.equal(defense(), 9);
-  // Ein drittes Teil gleicher Art tauscht und legt das alte in den Rucksack.
-  const better = { ...armor, u: 4, m: { def: 20 } };
-  addToBag(better);
-  equip(4);
-  assert.equal(S.eq.body.u, 4);
-  assert.deepEqual(
-    S.inv.map((x) => x.u),
-    [3],
-  );
-  assert.ok(unequip('ring2'));
-  assert.equal(S.eq.ring2, null);
+  const worse = { ...armor, u: 4, m: { def: 3 } };
   const sp = S.sparks;
-  const v = salvage(3);
-  assert.ok(v.sparks > 0 && S.sparks === sp + v.sparks);
-  assert.equal(
-    S.inv.some((x) => x.u === 3),
-    false,
-  );
+  r = takeLoot(worse);
+  assert.ok(!r.put && S.eq.body === armor, 'schwächer: nicht anlegen');
+  assert.equal(S.sparks, sp + salvageValue(worse).sparks);
+  const better = { ...armor, u: 5, m: { def: 30 } };
+  r = takeLoot(better);
+  assert.ok(r.put && r.old === armor && S.eq.body === better);
+  assert.equal(S.sparks, sp + salvageValue(worse).sparks + salvageValue(armor).sparks);
+  assert.match(lootText(r), /angelegt/);
+  // Zurücktauschen: altes Teil zurück, Funken verrechnet
+  assert.ok(undoSwap(S));
+  assert.equal(S.eq.body, armor);
+  assert.equal(S.sparks, sp + salvageValue(worse).sparks + salvageValue(better).sparks);
+  assert.equal(undoSwap(S), false, 'nur einmal');
   // Obergrenzen
-  S.eq.feet = { u: 9, s: 'feet', b: 'S', n: 'S', lv: 1, r: 2, m: { spd: 90 } };
+  S.eq.ring = { u: 9, s: 'ring', b: 'R', n: 'R', lv: 1, r: 2, m: { spd: 90 } };
   assert.equal(gear(S).spd, MODS.spd.cap);
-});
-
-test('Rucksack: voll ist voll', () => {
-  game.S = newSave();
-  for (let i = 0; i < BAG_SIZE; i++) assert.ok(addToBag(rollItem(3)));
-  assert.equal(addToBag(rollItem(3)), false);
-  assert.equal(game.S.inv.length, BAG_SIZE);
-  assert.equal(new Set(game.S.inv.map((x) => x.u)).size, BAG_SIZE, 'Nummern eindeutig');
 });
 
 test('Spielstand: Ausrüstung wird geprüft', () => {
   const s = newSave();
-  const ok = { u: 5, s: 'head', b: 'Kappe', n: 'Kappe', lv: 4, r: 1, m: { def: 4, life: 6 } };
-  s.eq.head = ok;
-  s.eq.feet = { ...ok, u: 6 }; // falsche Art für den Platz
-  s.inv = [
-    { ...ok, u: 5 }, // doppelt
-    { u: 7, s: 'ring', b: 'R', n: 'R', lv: 3, r: 9, m: {} }, // Seltenheit ungültig
-    { u: 8, s: 'ring', b: 'R', n: 'R', lv: 3, r: 1, m: { evil: 9999, str: 1e9 } },
-    'Unsinn',
-  ];
+  const ok = { u: 5, s: 'ring', b: 'Ring', n: 'Ring', lv: 4, r: 1, m: { crit: 4, life: 6 } };
+  s.eq.ring = ok;
+  s.eq.weapon = { ...ok, u: 6 }; // falsche Art für den Platz
+  s.eq.body = { u: 7, s: 'body', b: 'R', n: 'R', lv: 3, r: 9, m: {} }; // Seltenheit ungültig
+  s.eq.amulet = { u: 8, s: 'amulet', b: 'R', n: 'R', lv: 3, r: 1, m: { evil: 9999, life: 1e9 } };
   const out = sanitizeSave(JSON.parse(JSON.stringify(s)));
-  assert.equal(out.eq.head.u, 5);
-  assert.equal(out.eq.feet, null);
-  assert.ok(!out.inv.some((x) => x.u === 5));
-  for (const it of out.inv) {
-    assert.ok(it.r >= 0 && it.r <= 4);
-    assert.equal(it.m.evil, undefined);
-    for (const v of Object.values(it.m)) assert.ok(v < 1e6);
-  }
-  assert.ok(out.inv.length <= BAG_SIZE);
+  assert.equal(out.eq.ring.u, 5);
+  assert.equal(out.eq.weapon, null);
+  assert.equal(out.eq.body, null);
+  assert.deepEqual(out.eq.amulet.m, {}, 'unbekannt und unsinnig groß fallen weg');
 });

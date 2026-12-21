@@ -14,15 +14,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { ANTI_GATE } from '../world/anti.js';
 import { MAR } from '../world/tiles.js';
 import { pick } from './house.js';
-import {
-  hasTalentBackup,
-  heal,
-  resetCost,
-  resetTalents,
-  restoreTalents,
-  stat,
-  talentSpent,
-} from './progress.js';
+import { BLESSINGS, chooseBlessing, heal, reblessCost, stat } from './progress.js';
 import { TS } from '../core/config.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
@@ -92,9 +84,9 @@ export function talkAnti(n) {
   if (n.id === 'talia0') return (talkTalia(), true);
   if (n.id === 'pythera') return (talkPythera(), true);
   if (n.id === 'kleon') return (talkKleon(), true);
-  // Nach Pytheras Weggang spielt Pimon Orakel – und kann tatsächlich Talente neu ordnen
-  if (n.id === 'pimon' && f.an_sealed && (talentSpent(S) || hasTalentBackup(S)))
-    return (oracleReset('Pimon'), true);
+  // Nach Pytheras Weggang spielt Pimon Orakel – und kann tatsächlich einen Segen umkehren
+  if (n.id === 'pimon' && f.an_sealed && Object.keys(S.bless).length)
+    return (oracleRebless('Pimon'), true);
   if (n.id === 'brick' && f.an_sealed && !f.an_brick) {
     f.an_brick = 1;
     store();
@@ -321,7 +313,7 @@ function talkPythera() {
       '|Sie bricht ab, die Hände an den Schläfen. „Geh ins Archiv bei der Agora. Frag Kleon nach dem Orden der Glut.“',
     ]);
   }
-  if (talentSpent(game.S) || hasTalentBackup(game.S)) return oracleReset('Pythera');
+  if (Object.keys(game.S.bless).length) return oracleRebless('Pythera');
   say([
     pick('pyth_wait', [
       'Pythera|Das Archiv. Kleon. Geh.',
@@ -330,55 +322,39 @@ function talkPythera() {
   ]);
 }
 
-/** Das Orakel ordnet Lios Talente neu: alle Punkte zurück, gegen Funken. */
-function oracleReset(who) {
-  const c = resetCost();
-  if (hasTalentBackup()) {
-    // Versehentlich neu geordnet? Dann geht es hier kostenlos zurück.
-    return ask(
-      who,
-      who === 'Pimon'
-        ? 'Du hast neulich alles durcheinandergewirbeln lassen. Soll ich es wieder hinstellen, wie es war? Kostenlos!'
-        : 'Deine alte Verteilung ist noch in meinem Blick. Soll ich sie zurückholen? Es kostet nichts.',
-      ['Nein', 'Zurückholen'],
-      (k) => {
-        if (k !== 1) return say([`${who}|Dann bleibt es, wie es ist.`]);
-        const err = restoreTalents();
-        if (err) return say([`${who}|${err}`]);
-        store();
-        sfx.secret();
-        burst(game.P.x, game.P.y, '#cfe8ff', 24, 90);
-        say([`${who}|Erledigt. Alles steht wieder, wie es war.`]);
-      },
-    );
-  }
+/**
+ * Das Orakel kehrt einen Flammensegen um (#100): statt des gewählten gilt der andere. Zur Wahl
+ * stehen die drei zuletzt gewählten; „Nein“ steht vorn, damit schnelles Tippen nichts ändert (#46).
+ */
+function oracleRebless(who) {
+  const S = game.S,
+    c = reblessCost();
+  const mine = BLESSINGS.filter((b) => S.bless[b.at] !== undefined).slice(-3);
   const tx =
     who === 'Pimon'
-      ? `Ich bin jetzt das Orakel! Ich sehe … deine Talente. Soll ich sie durcheinanderwirbeln? Kostet ${c} Funken. Für Honigkuchen.`
-      : `Ich sehe jeden Weg, den du hättest gehen können. Willst du einen anderen? Es kostet ${c} Funken.`;
-  // „Nein“ steht vorn und es gibt eine Rückfrage: schnelles Weitertippen darf nichts zurücksetzen (#46)
-  ask(who, tx, ['Nein', 'Neu ordnen'], (k) => {
-    if (k !== 1) return say([`${who}|Dann bleibt es, wie es ist.`]);
-    ask(
-      who,
-      'Alle Talente kommen zurück in den Vorrat. Wirklich?',
-      ['Nein', 'Ja, neu ordnen'],
-      (k2) => {
-        if (k2 !== 1) return say([`${who}|Dann bleibt es, wie es ist.`]);
-        const err = resetTalents();
-        if (err) return say([`${who}|${err}`]);
-        store();
-        sfx.secret();
-        burst(game.P.x, game.P.y, '#cfe8ff', 24, 90);
-        say([
-          who === 'Pimon'
-            ? 'Pimon|Uuuund … weg! Hat geklappt? Hat geklappt! Ich sag es keinem, wie.'
-            : 'Pythera|Es ist getan. Deine Punkte warten auf dich. Verteile sie im Menü unter Talente.',
-          '|Tipp: Komm vorher zurück, solange du nichts neu verteilt hast, und ich hole die alte Verteilung kostenlos zurück.',
-        ]);
-      },
-    );
-  });
+      ? `Ich bin jetzt das Orakel! Ich kann einen Segen umdrehen. Kostet ${c} Funken. Für Honigkuchen.`
+      : `Ich sehe den Weg, den du nicht gewählt hast. Einen Segen kann ich umkehren, für ${c} Funken.`;
+  ask(
+    who,
+    tx,
+    ['Nein', ...mine.map((b) => `${b.opts[S.bless[b.at]].n} → ${b.opts[1 - S.bless[b.at]].n}`)],
+    (k) => {
+      if (!k) return say([`${who}|Dann bleibt es, wie es ist.`]);
+      if (S.sparks < c) return say([`${who}|Dafür brauchst du ${c} Funken.`]);
+      const b = mine[k - 1];
+      S.sparks -= c;
+      chooseBlessing(b.at, 1 - S.bless[b.at]);
+      store();
+      sfx.secret();
+      burst(game.P.x, game.P.y, '#cfe8ff', 24, 90);
+      say([
+        who === 'Pimon'
+          ? 'Pimon|Uuuund … umgedreht! Hat geklappt? Hat geklappt! Ich sag es keinem, wie.'
+          : 'Pythera|Es ist getan. Was du hattest, ist fort. Das andere gehört jetzt dir.',
+        `|Neuer Segen: ${b.opts[S.bless[b.at]].n}.`,
+      ]);
+    },
+  );
 }
 
 /** Kleon im Tempelarchiv: das Bild des Ordensgründers, dann versiegelt Pythera den Tempel. */

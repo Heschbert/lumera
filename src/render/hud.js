@@ -108,7 +108,7 @@ function drawLifeOrb(u) {
   cx.fillText(life, 24 * u, 7 * u);
   cx.font = `700 ${10 * u}px "Pixelify Sans"`;
   cx.fillStyle = lv ? '#ffe680' : '#bfe6ff';
-  cx.fillText(`Stufe ${S.lv}` + (S.pts ? `  +${S.pts}` : ''), 100 * u, 7 * u);
+  cx.fillText(`Stufe ${S.lv}`, 100 * u, 7 * u);
   // Erfahrungsbalken
   const xf = S.lv >= 50 ? 1 : Math.min(1, S.xp / xpNext(S.lv));
   cx.fillStyle = 'rgba(255,255,255,.15)';

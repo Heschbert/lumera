@@ -653,17 +653,17 @@ export const QUESTS = [
     ],
   },
   {
-    id: 'shards',
-    title: 'Der Talentbaum',
-    start: (S) => S.shards > 0 || S.lv > 1 || Object.keys(S.talents).length > 0,
+    id: 'bless',
+    title: 'Die Flammensegen',
+    start: (S) => !!S.done.moss,
     steps: [
       {
-        text: 'Lerne ein Talent im Menü unter „Talente“.',
-        done: (S) => Object.keys(S.talents).length > 0,
+        text: 'Wähle den Segen der Moosflamme.',
+        done: (S) => S.bless.moss !== undefined,
       },
       {
-        text: 'Verteile fünf Talentpunkte.',
-        done: (S) => Object.values(S.talents).reduce((n, r) => n + r, 0) >= 5,
+        text: 'Sammle vier Flammensegen.',
+        done: (S) => Object.keys(S.bless).length >= 4,
       },
     ],
   },

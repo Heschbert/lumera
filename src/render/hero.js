@@ -155,7 +155,7 @@ export function drawHero() {
   const spr = facingSprite('hero', d, phase);
   const era = game.over && game.over.id !== 'over' ? ERA_LOOK[game.over.id] : null;
   drawSprite(spr.name, 0, 8, { flip: spr.flip, swap: era, swapKey: era && game.over.id });
-  if (d !== 1 && game.S.eq?.head?.n === 'Bricks Sonnenbrille') {
+  if (d !== 1 && game.S.flags.glassesOn) {
     // Bricks Sonnenbrille: schwarze Gläser mit einem Lichtpunkt
     cx.fillStyle = '#0a0a10';
     if (d === 0) cx.fillRect(-3, -5, 6, 2);

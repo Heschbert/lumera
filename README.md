@@ -62,12 +62,13 @@ Lio entscheidet, ob er rettet oder vernichtet. Wer stirbt, kommt nicht zurück.
 - **15 Dungeons und 5 Höhlen** voller Rätsel: Schiebeblöcke, Kristalle, Fackeln, Runensteine,
   verschlossene Flügel – und am Ende jeweils ein eigener Boss.
 - **Werkzeuge, die die Welt öffnen:** Bomben, Flossen, Bogen, Enterhaken, Laterne, Kraftreif, Wendeflügel.
-- **Rollenspiel-Tiefe:** Stufen bis 50, vier Grundwerte, Beute in fünf Seltenheiten
-  und ein Talentbaum mit drei Zweigen. Die blaue Lichtkugel wirkt Lichtschlag, Heilung und Laterne.
+- **Rollenspiel ohne Ballast:** Stufen bis 50, vier Ausrüstungsplätze mit Beute in fünf Seltenheiten
+  (Besseres wird sofort angelegt) und acht Flammensegen: Jede befreite Flamme schenkt einen von zwei
+  Segen. Die blaue Lichtkugel wirkt Lichtschlag, Heilung und Laterne.
 - **Fürs Smartphone gemacht** (iPhone und Android): Querformat, große Tasten, Joystick, Vollbild als Web-App,
   drei Profile, Spielstand als Datei sichern.
 
-<p align="center"><img src="docs/bilder/talente.webp" alt="Der Talentbaum im Menü: Zweig Lichtträger mit Lichtschlag, Lichtquell, Herzblüte und Heilung." width="620"></p>
+<p align="center"><img src="docs/bilder/segen.webp" alt="Die Flammensegen im Menü: je Flamme zwei Segen, der gewählte leuchtet golden." width="620"></p>
 
 ## Spielen
 

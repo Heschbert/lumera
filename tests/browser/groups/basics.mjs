@@ -385,13 +385,15 @@ export default async function ({ page, step, drain, expect, base }) {
     await page.tap('.maptop button:first-child');
     await page.waitForTimeout(150);
     expect(await page.isVisible('#menu .tabs'), 'Verkleinern führt nicht ins Menü zurück');
-    // #27: sechs Reiter, Unterreiter, jede Seite passt auf einen Bildschirm
+    // #100: drei Reiter, Unterreiter, jede Seite passt auf einen Bildschirm
     const tabs = await page.$$eval('#menu .tabs [data-tab]', (b) => b.map((x) => x.dataset.tab));
-    expect(tabs.join() === 'char,gear,talents,quests,diary,options', 'Reiter: ' + tabs);
+    expect(tabs.join() === 'char,quests,options', 'Reiter: ' + tabs);
     for (const [t, s] of [
-      ['char', 'attr'],
-      ['gear', 'bag'],
+      ['char', 'over'],
+      ['char', 'bless'],
+      ['char', 'bag'],
       ['quests', 'story'],
+      ['quests', 'diary'],
     ]) {
       await page.tap(`#menu .tabs [data-tab="${t}"]`);
       await page.tap(`#menu .subs [data-sub="${s}"]`);

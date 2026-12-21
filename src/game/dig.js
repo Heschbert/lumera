@@ -11,7 +11,7 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst, floatTxt } from '../entities/combat.js';
 import { DG, FL, G, SOLID } from '../world/tiles.js';
-import { addToBag, potMax, rollItem } from './loot.js';
+import { lootText, potMax, rollItem, takeLoot } from './loot.js';
 import { areaLevel } from './progress.js';
 
 const COUNT = { over: 5 },
@@ -77,8 +77,7 @@ export function digUp(s) {
   let text;
   if (kind === 'gear') {
     const it = rollItem(areaLevel(), { min: 2 });
-    addToBag(it);
-    text = it.n;
+    text = lootText(takeLoot(it));
   } else if (kind === 'treat') {
     S.comp.treats = Math.min(99, (S.comp.treats || 0) + 2);
     S.pots = Math.min(potMax(), S.pots + 1);

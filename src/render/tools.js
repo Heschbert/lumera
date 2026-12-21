@@ -19,7 +19,7 @@ export function nightFactor(t = game.S ? game.S.time : 0) {
 /** Dunkelheit der aktuellen Szene: Deckkraft `a` und Lichtradius `r` um den Helden. */
 export function darkness() {
   const d = darkBase();
-  // Die Laterne aus dem Talentbaum hält die Dunkelheit weit zurück
+  // Die Laterne (Flammensegen) hält die Dunkelheit weit zurück
   if (game.P && game.P.lamp > 0) d.r = Math.max(d.r, 130);
   return d;
 }
