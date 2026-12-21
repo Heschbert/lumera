@@ -4,7 +4,7 @@ Lumera ist eine statische Web-App ohne Build-Schritt: Der Browser lädt `index.h
 die Styles aus `styles/main.css` und das Spiel als native ES-Module ab `src/main.js`.
 Keine Laufzeit-Abhängigkeiten, keine Bild- oder Audiodateien – alles wird per Code erzeugt.
 In der Wurzel liegt nur, was dort liegen muss (`index.html`, `sw.js` für den Geltungsbereich, Manifest,
-`.nojekyll`, ESLint- und Netlify-Einstellung); Icons und Schriften in `assets/`, Doku in `docs/`.
+`.nojekyll`, ESLint-Einstellung); Icons und Schriften in `assets/`, Doku in `docs/`.
 Epochen folgen einem Muster: `world/<id>.js` (Karte, Orte, Bewohner) und `game/<id>.js` (Ankunft, Gespräche,
 Entscheidungen) mit id = stone, anti, sea, steam, elec, city, space; Lumera: `world/overworld.js`,
 `world/regions.js`, `game/prologue.js`, `game/story.js`.

@@ -39,7 +39,7 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 - ERLEDIGT: Epochen einheitlich nach Id: `world/<id>.js` und `game/<id>.js` für stone, anti, sea, steam, elec, city, space.
 - ERLEDIGT: Wurzel: `icon-*.png` und `fonts/` nach `assets/`, `ARCHITECTURE.md` nach `docs/`, Prettier-Einstellung in
   `package.json`; Pfade in index.html, manifest, sw.js, CSS, Tools anpassen. Bleiben in der Wurzel (technisch nötig):
-  index.html, sw.js (Geltungsbereich), manifest, .nojekyll, eslint.config.js, netlify.toml (Netlify liest nur dort).
+  index.html, sw.js (Geltungsbereich), manifest, .nojekyll, eslint.config.js.
 - ERLEDIGT: 7 tote Funktionen/Konstanten entfernt, 67 unnötige `export` gestrichen; `diaryPage` aus der
   Steinzeit-Datei nach `game/diary.js`.
 
@@ -65,8 +65,8 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
   und Ordnertabelle. CONTRIBUTING: Ablauf mit Issues, Labels und Stufen; Issue-Vorlagen für Bug und Änderung.
 - `docs/ARCHITECTURE.md`: Versions-Anhänge (v1.42–v1.52) in Themenabschnitte (Kampf und Bosse, Doggo,
   Rückmeldungen, Dialog, Start und Menüs, Tests und Werkzeuge); langer Fortschrittsabschnitt in drei geteilt.
-- Netlify: Projekt „lumera-leuchtfeuer“ existiert noch, daher bleibt `netlify.toml` in der Wurzel (Netlify liest
-  nur dort). Wird es nicht mehr gebraucht, können Datei und `.netlify/` in `.gitignore` weg (Nutzer fragen).
+- Netlify: Der Nutzer hat entschieden, dass das Projekt „lumera-leuchtfeuer“ wegkommt (er löscht es selbst);
+  `netlify.toml` und der `.netlify/`-Eintrag in `.gitignore` sind in v1.58.1 entfernt. Live nur noch GitHub Pages.
 
 **L5 Android – ERLEDIGT in v1.56.0** (Vorgabe des Nutzers: alle gängigen Smartphones)
 - `tools/lib/browser.mjs`: Geräte ip, se, pixel (Pixel 7), galaxy (Galaxy S9+), `phonePage`; `play.mjs --dev pixel|galaxy`.
