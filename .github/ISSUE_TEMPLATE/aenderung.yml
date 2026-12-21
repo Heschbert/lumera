@@ -20,3 +20,13 @@ body:
         - 4 BEIZ
     validations:
       required: true
+  - type: input
+    id: wo
+    attributes:
+      label: Wo im Spiel?
+  - type: textarea
+    id: save
+    attributes:
+      label: Spielstand (optional)
+      description: Wird von „Fehler melden“ im Spiel ausgefüllt (beginnt mit lumera-save:1:)
+      render: text

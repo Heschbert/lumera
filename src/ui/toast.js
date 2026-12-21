@@ -13,8 +13,8 @@ box.addEventListener('pointerdown', (e) => {
 
 let timer = 0;
 
-/** Zeigt einen Tipp für einige Sekunden (antippen schließt ihn). */
-export function showHint(text, secs = 9) {
+/** Zeigt einen Tipp kurz an, je nach Länge 4–8 Sekunden (antippen schließt ihn). */
+export function showHint(text, secs = Math.min(8, 3 + text.length / 14)) {
   txt.textContent = text;
   box.classList.remove('hide');
   clearTimeout(timer);

@@ -315,6 +315,38 @@ function star5(x, y, r) {
  * außerhalb des Bildes, zeigt ein Pfeil am Rand in seine Richtung; ist es im
  * Bild, schwebt ein kleiner Stern darüber.
  */
+/** Flächen der sichtbaren Bildschirmknöpfe in Leinwand-Pixeln, alle halbe Sekunde neu gelesen. */
+let btnRects = [],
+  btnAt = -1;
+function buttonRects() {
+  if (Math.abs(game.tm - btnAt) < 0.5) return btnRects;
+  btnAt = game.tm;
+  btnRects = [];
+  for (const b of document.querySelectorAll('.btn')) {
+    const r = b.getBoundingClientRect();
+    if (r.width && r.height && getComputedStyle(b).visibility !== 'hidden')
+      btnRects.push([r.left * DPR, r.top * DPR, r.right * DPR, r.bottom * DPR]);
+  }
+  return btnRects;
+}
+
+/**
+ * Rückt einen Punkt zur Bildmitte hin, bis er mit Abstand `m` neben allen Knöpfen liegt (#99:
+ * zeigt das Ziel nach rechts unten, lag der Pfeil sonst unter A, B und den Symbolen).
+ */
+function clearOfButtons(x, y, m) {
+  const cxm = cv.width / 2,
+    cym = cv.height / 2,
+    rs = buttonRects();
+  for (let t = 1; t > 0.2; t -= 0.03) {
+    const px = cxm + (x - cxm) * t,
+      py = cym + (y - cym) * t;
+    if (!rs.some((r) => px > r[0] - m && px < r[2] + m && py > r[1] - m && py < r[3] + m))
+      return [px, py];
+  }
+  return [x, y];
+}
+
 /** Geglätteter Zustand des Richtungspfeils (Winkel, Sichtbarkeit, letzter Zeitpunkt). */
 const arrow = { ang: null, a: 0, star: 0, tm: 0 };
 
@@ -414,7 +446,12 @@ function drawGoalArrow(u) {
     // Goldener Pfeil ohne Scheibe, pulsiert leicht und zeigt nach außen
     const pulse = 1.4 + Math.sin(game.tm * 4) * 0.1;
     cx.globalAlpha = arrow.a * 0.92;
-    cx.translate(ex + (gx - c * 26 * u - ex) * gl, ey + (gy - s * 26 * u - ey) * gl);
+    const [ax, ay] = clearOfButtons(
+      ex + (gx - c * 26 * u - ex) * gl,
+      ey + (gy - s * 26 * u - ey) * gl,
+      22 * u,
+    );
+    cx.translate(ax, ay);
     cx.rotate(arrow.ang);
     cx.scale(pulse * u, pulse * u);
     cx.shadowColor = g.pinned ? 'rgba(90,210,255,.7)' : 'rgba(255,200,90,.6)';

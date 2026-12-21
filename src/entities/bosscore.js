@@ -76,8 +76,7 @@ export const armored = (e) => !!WEAK[e.t] && e.boss && !(e.open > 0) && e.st !==
 
 /** Hinweis, womit sich der Panzer dieses Bosses öffnen lässt. */
 export const weakTip = (t) =>
-  WEAK[t] &&
-  `Die Klinge prallt am Panzer ab. ${TOOL_TXT[WEAK[t][0]]} legt die Schwachstelle frei – dann zuschlagen!`;
+  WEAK[t] && `Panzer! ${TOOL_TXT[WEAK[t][0]]} legt die Schwachstelle frei.`;
 
 /** Schaden eines Treffers am Boss nach Panzer und Schwachstelle (aus `hitEnemy`). */
 export function bossArmor(e, src, dmg) {

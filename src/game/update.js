@@ -219,6 +219,8 @@ export function update(dt) {
     }
     inp.bp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
     if (game.P.hold) game.P.hold.t -= dt;
+    // Kamera rückt Sprecher und Lio über die Dialogbox (#96)
+    clampCam(false);
     return;
   }
   if (game.state !== 'play') {

@@ -9,6 +9,7 @@ export const game = {
   hs: 0,
   flash: 0,
   night: 0, // Nacht der Leere (Kapitel 0): erzwungene Dunkelheit
+  camFocus: null, // Blickziel der Kamera während eines Dialogs ({x, y} in Pixeln), endet mit dem Dialog
   aldrenDown: 0, // Aldren liegt am Boden (Zwischensequenz)
   clouds: null,
   state: 'title',

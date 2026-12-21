@@ -502,7 +502,7 @@ function epilogue() {
   else if (f.end_dark)
     lines.push(
       '|Lumera ist grau. Niemand erkennt dich mehr. Die Kinder laufen weg, wenn du kommst.',
-      '|In einer Nacht, viele Jahre früher, steht ein Fremder mit Kapuze auf den Klippen von Lumera und sieht zum Leuchtturm hinüber.',
+      '|In einer Nacht, viele Jahre früher, steht ein Fremder mit Kapuze am Weg zum Leuchtturm von Lumera und sieht zum Feuer hinauf.',
       '|Er weiß, was jetzt geschehen wird. Er war dabei.',
     );
   else

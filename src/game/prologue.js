@@ -4,7 +4,7 @@
  * Morrhan greift den Leuchtturm an, Aldren stirbt, Mira wird grau, und das
  * Amulett der Glut reißt Lio an den Anfang der Zeit.
  *
- * Flaggen: amulet (Amulett erhalten), c0_stranger (Fremder auf den Klippen),
+ * Flaggen: amulet (Amulett erhalten), c0_stranger (Fremder am Leuchtturm),
  * c0_grey (Mira ist grau), c0_night (die Nacht ist vorbei, Lumera halb grau).
  */
 import { sfx } from '../audio/audio.js';
@@ -162,7 +162,7 @@ function talkMiraGrey() {
     ],
   ];
   const lines = [...L[Math.min(n, L.length - 1)], ...giveShells(S)];
-  // Seite 8: Mira hat sie auf den Klippen gefunden, wo der Fremde stand
+  // Seite 8: Mira hat sie am Leuchtturmweg gefunden, wo der Fremde stand
   if (n >= 1 && !f.page_8)
     return say(lines, () =>
       diaryPage(
@@ -173,7 +173,7 @@ function talkMiraGrey() {
               ? 'Mira|Wenn du noch mehr Muscheln findest … bringst du sie mir?'
               : 'Mira|Da waren auch Muscheln. Früher. Ich wollte sieben. Für eine Kette.',
           ]),
-        'Mira|Das hier lag auf den Klippen. Da, wo der Mann stand. Es riecht nach nichts. Willst du es haben?',
+        'Mira|Das hier lag oben am Leuchtturmweg. Da, wo der Mann stand. Es riecht nach nichts. Willst du es haben?',
       ),
     );
   say(lines);
@@ -228,11 +228,14 @@ export function nightOfVoid() {
 }
 
 function nightTalk() {
+  // #97: die Kamera schwenkt zum Fremden, damit man sieht, von wem Mira spricht
+  const [sx, sy] = NIGHT_AT.stranger;
+  game.camFocus = { x: sx * TS, y: sy * TS };
   // #81: kurze Blöcke, dazwischen Bild und Ton; die Wahl ist eine Handlung (nightAct)
   say(
     [
       '|Die Nacht ist still. Zu still. Über dir knistert das Leuchtfeuer, sonst nichts.',
-      'Mira|Lio … Lio, wach auf. Da steht jemand auf den Klippen.',
+      'Mira|Lio … Lio, wach auf. Da oben am Weg zum Leuchtturm steht jemand.',
       'Aldren|Bleibt hinter mir, ihr beiden. – Wer bist du? Was willst du an meinem Leuchtturm?',
     ],
     () => {
@@ -354,7 +357,7 @@ function nightChoice(k) {
   const S = game.S,
     p = NIGHT_PICK[k];
   choose('c0_night', k, {
-    t: 'In der Nacht der Leere stand ein Fremder auf den Klippen. Der Staub kroch auf Mira zu.',
+    t: 'In der Nacht der Leere stand ein Fremder am Leuchtturm. Der Staub kroch auf Mira zu.',
     k: p.k,
     tone: ['mit', 'hart', 'ehrlich'][k],
     light: p.light || 0,

@@ -19,10 +19,10 @@ import { checkGate, collectBossLoot, updRoom } from './rooms.js';
 import { repairKeys } from './repair.js';
 import { resetTools } from './tools.js';
 import { spawnCompanion } from './companions.js';
-import { syncNpcs } from './story.js';
+import { syncNpcs, visibleNpcs } from './story.js';
 import { buildLayer } from '../render/chunks.js';
 import { DPR, SC, VH, VW } from '../render/view.js';
-import { ask, say } from '../ui/dialog.js';
+import { ask, dlg, say, speaking } from '../ui/dialog.js';
 import { EPOCHS, applyEpochState, epochOpen } from '../world/epochs.js';
 import { applySaved } from '../world/world.js';
 import { genInterior, interiorAt } from '../world/interiors.js';
@@ -295,8 +295,38 @@ function vortexNews() {
   );
 }
 
+/** Bei offenem Dialog steht die unterste Figur höchstens so tief (Anteil der Bildhöhe; darunter liegt die Box). */
+const DLG_FREE = 0.46;
+let lastDlg = false,
+  camGlide = 0;
+
+/**
+ * Worauf die Kamera schaut (#96, #97): ohne Dialog der Held; mit Dialog die Mitte zwischen Held und
+ * Sprecher oder ein Blickziel der Szene (`game.camFocus`, z. B. der Fremde am Leuchtturm).
+ */
+function camFocus() {
+  const P = game.P;
+  if (!dlg) {
+    game.camFocus = null;
+    return { x: P.x, y: P.y, low: P.y, dlg: false };
+  }
+  // Blickziel der Szene in Pixeln, Figuren stehen in Kacheln
+  const n = !game.camFocus && visibleNpcs().find(speaking);
+  const at = game.camFocus || (n && { x: n.x * TS, y: n.y * TS });
+  if (!at) return { x: P.x, y: P.y, low: P.y, dlg: true };
+  // Blickziel der Szene: das Ziel muss frei stehen, Lio darf dafür tiefer rücken
+  if (game.camFocus) return { x: (at.x + P.x) / 2, y: at.y, low: at.y, dlg: true };
+  const ax = at.x,
+    ay = at.y;
+  // zu weit weg: nur den Sprecher zeigen
+  if (Math.abs(ax - P.x) > VW * 0.8 || Math.abs(ay - P.y) > VH * 0.4)
+    return { x: ax, y: ay, low: ay, dlg: true };
+  return { x: (ax + P.x) / 2, y: (ay + P.y) / 2, low: Math.max(ay, P.y), dlg: true };
+}
+
 export function clampCam(snap) {
   let tx, ty;
+  const f = camFocus();
   if (game.room && game.world.id !== 'over') {
     tx = game.roomCam.x - VW / 2;
     ty = game.roomCam.y - VH / 2 + 6;
@@ -307,19 +337,25 @@ export function clampCam(snap) {
       H = game.world.h * TS;
     const btnW = (180 * DPR) / SC;
     const shift = Math.max(0, Math.min((VW - W) / 2, btnW / 2));
-    tx = W <= VW ? (W - VW) / 2 + shift : Math.max(0, Math.min(W - VW, game.P.x - VW / 2));
-    ty = H <= VH ? (H - VH) / 2 + 4 : Math.max(0, Math.min(H - VH, game.P.y - VH / 2));
+    tx = W <= VW ? (W - VW) / 2 + shift : Math.max(0, Math.min(W - VW, f.x - VW / 2));
+    ty = H <= VH ? (H - VH) / 2 + 4 : Math.max(0, Math.min(H - VH, f.y - VH / 2));
+    if (f.dlg) ty = Math.max(ty, f.low + TS - VH * DLG_FREE);
   } else {
-    tx = game.P.x - VW / 2 + game.P.vx * 0.1;
-    ty = game.P.y - VH / 2 + game.P.vy * 0.08;
+    tx = f.x - VW / 2 + (f.dlg ? 0 : game.P.vx * 0.1);
+    ty = f.y - VH / 2 + (f.dlg ? 0 : game.P.vy * 0.08);
+    if (f.dlg) ty = Math.max(ty, f.low + TS - VH * DLG_FREE);
     tx = Math.max(0, Math.min(game.world.w * TS - VW, tx));
-    ty = Math.max(0, Math.min(game.world.h * TS - VH, ty));
+    // mit Dialog darf das Bild über den Kartenrand hinaus, damit niemand unter der Box steht
+    ty = Math.max(0, Math.min(game.world.h * TS - VH * (f.dlg ? 1 - DLG_FREE : 1), ty));
   }
+  // Wechsel zwischen Dialog und Spiel: Kamera gleitet statt zu springen
+  if (f.dlg !== lastDlg) camGlide = 40;
+  lastDlg = f.dlg;
   if (snap) {
     game.cam.x = tx;
     game.cam.y = ty;
   } else {
-    const ck = game.room ? 0.2 : 1;
+    const ck = game.room ? 0.2 : camGlide-- > 0 ? 0.1 : 1;
     game.cam.x += (tx - game.cam.x) * ck;
     game.cam.y += (ty - game.cam.y) * ck;
   }

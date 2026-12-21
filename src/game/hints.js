@@ -20,32 +20,22 @@ const BOSS_WAIT = 25;
 const GOAL_WAIT = 300;
 
 const BOSS_TIPS = {
-  golem: 'Lock den Golem gegen eine Wand. Danach ist er kurz benommen – jetzt zuschlagen!',
-  wyrm: 'Nur wenn der Wurm aus dem Sand kommt, kannst du ihn treffen. Roll durch den Steinring.',
-  hydra: 'Bleib in Bewegung und triff die Hydra mit Pfeilen oder dem Schwert, wenn sie nah ist.',
-  dimmer: 'Ein Pfeil bricht seinen Schild – oder vier Schwerthiebe. Dann hast du kurz Zeit.',
-  frostgolem:
-    'Risse im Boden warnen vor Eisdornen, Schatten vor Eiszapfen. Kracht er gegen die Wand, ist er lange benommen.',
-  moorhydra:
-    'Triff sie, solange sie aufgetaucht ist. Meide die grünen Lachen – mit einer Rolle kommst du gefahrlos durch.',
-  rustking: 'Nach seinem Ausfallschritt braucht er einen Moment. Dann zuschlagen und wieder weg.',
-  stormwyrm:
-    'Leuchtet sein Schatten auf, roll zur Seite. Danach steht er eine Weile am Boden – deine Chance.',
-  warden: 'Nach dem Ausfallschritt ist der Ritter kurz offen. Weich aus und schlag dann zu.',
-  mammoth:
-    'Schatten am Boden warnen vor Felsbrocken. Rennt der Bär gegen die Wand, ist er benommen – jetzt zuschlagen!',
-  taurox:
-    'Schnaubt der Stier, stürmt er gleich los. Weich zur Seite aus und schlag zu, wenn er steht.',
-  kraken:
-    'Die Krake schwimmt hin und her und spuckt Tinte. Bleib in Bewegung und triff sie, wenn sie dir nah kommt.',
-  umbra:
-    'Der Schattenstern versteckt sich als Schatten. Leuchtet der Ring auf, stürzt er herab – weg da! Danach ist er kurz verwundbar.',
-  glitch:
-    'Der Störgeist schwebt hin und her und schießt pinke Kugeln. Weich aus, schlag die Drohnen weg und triff ihn, wenn er nah ist.',
-  dynamo:
-    'Leuchten Stellen am Boden auf, schlägt dort gleich ein Blitz ein – geh weg! Prallt es gegen die Wand, ist es benommen.',
-  automaton:
-    'Zischt der Koloss, rollt er gleich los. Weich aus – kracht er gegen die Wand, steht er still. Jetzt zuschlagen!',
+  golem: 'Lock ihn gegen die Wand, dann zuschlagen.',
+  wyrm: 'Triff ihn, wenn er auftaucht.',
+  hydra: 'In Bewegung bleiben, nah zuschlagen.',
+  dimmer: 'Pfeil bricht den Schild.',
+  frostgolem: 'Risse und Schatten meiden. An die Wand locken.',
+  moorhydra: 'Triff sie aufgetaucht. Durch Lachen rollen.',
+  rustking: 'Nach dem Ausfallschritt zuschlagen.',
+  stormwyrm: 'Schatten leuchtet: wegrollen, dann zuschlagen.',
+  warden: 'Ausweichen, dann zuschlagen.',
+  mammoth: 'Schatten meiden. An die Wand locken.',
+  taurox: 'Schnaubt er: zur Seite, dann zuschlagen.',
+  kraken: 'In Bewegung bleiben, nah zuschlagen.',
+  umbra: 'Ring leuchtet: weg da! Danach zuschlagen.',
+  glitch: 'Drohnen wegschlagen, nah zuschlagen.',
+  dynamo: 'Leuchtender Boden: weg da! An die Wand locken.',
+  automaton: 'Zischt er: ausweichen. An die Wand locken.',
 };
 
 let roomKey = '';
@@ -79,8 +69,8 @@ function toolTip(def) {
   const w = game.world;
   const here = need.find((t) => w.chests.some((c) => c.it === t && !game.S.opened[c.id]));
   if (here)
-    return `Hier brauchst du ${TOOL_NAME[here]}. ${here === 'lantern' ? 'Sie' : 'Er'} liegt in einer Truhe hier in diesem Ort – schau in die Räume, in denen du noch nicht warst, und komm dann zurück.`;
-  return `Hier brauchst du ${need.map((t) => TOOL_NAME[t] || t).join(' oder ')}. Das findest du erst später – komm dann wieder.`;
+    return `Hier fehlt ${TOOL_NAME[here]}. ${here === 'lantern' ? 'Sie' : 'Er'} liegt in einer Truhe in diesem Ort.`;
+  return `Hier fehlt ${need.map((t) => TOOL_NAME[t] || t).join(' oder ')}. Komm später wieder.`;
 }
 
 /** Tipp für das Rätsel im aktuellen Raum (oder null). */
@@ -94,32 +84,45 @@ function puzzleTip(def) {
     // Varianten (#23): Abgrund als Brücke, mehr Blöcke als Platten
     const extra =
       n('O') && n('B') > n('_')
-        ? ' Ein Block im Abgrund füllt ihn – so wird er zum Weg.'
+        ? ' Ein Block im Abgrund wird zum Weg.'
         : n('B') > n('_')
-          ? ' Nicht jeder Block gehört auf eine Platte.'
+          ? ' Nicht jeder Block muss auf eine Platte.'
           : '';
-    return (
-      'Auf jede Druckplatte gehört ein Block. Lauf gegen einen Block oder drück A davor. Steckt einer fest: Raum kurz verlassen, dann springen alle zurück.' +
-      extra
-    );
+    return 'Auf jede Platte ein Block: dagegen laufen. Festgesteckt? Raum kurz verlassen.' + extra;
   }
   if (def.pz === 'torches')
     return it.lantern
-      ? 'Alle Fackeln im Raum wollen brennen. Wähl die Laterne und drück B vor einer Fackel.'
-      : 'Diese Fackeln brauchen eine Flamme. Vielleicht findest du später ein Werkzeug dafür.';
+      ? 'Alle Fackeln anzünden: Laterne wählen, B drücken.'
+      : 'Die Fackeln brauchen Feuer. Komm später wieder.';
   if (def.pz === 'crystal' && def.timed && (it.bow || it.boomerang))
-    return 'Die Kristalle erlöschen nach ein paar Sekunden wieder. Triff alle schnell nacheinander – am besten mit dem Bogen.';
+    return 'Alle Kristalle schnell nacheinander treffen, am besten mit Pfeilen.';
   if (def.pz === 'crystal')
     return it.bow || it.boomerang || it.hook
-      ? 'Der Kristall reagiert auf Treffer – auch aus der Ferne mit Pfeil, Wendeflügel oder Haken.'
-      : 'Der Kristall ist zu weit weg. Ein Werkzeug, das aus der Ferne trifft, würde helfen.';
+      ? 'Den Kristall aus der Ferne treffen.'
+      : 'Der Kristall braucht ein Fernwerkzeug. Komm später wieder.';
   return null;
+}
+
+/** Ein Tipp, der gerade nicht passt (Kampf), wartet hier, bis Ruhe ist (#101). */
+let pending = null;
+let calmT = 0;
+
+/** Ruhe: kein Gegner (außer dem Boss) in der Nähe, Lio nicht gerade getroffen. */
+function calm() {
+  const P = game.P;
+  if (!P || P.inv > 0) return false;
+  const r = 6 * TS;
+  return !game.ents.some(
+    (e) => e.hp > 0 && !e.boss && Math.abs(e.x - P.x) < r && Math.abs(e.y - P.y) < r,
+  );
 }
 
 function hint(id, text) {
   if (shown.has(id) || !text) return;
   shown.add(id);
-  showHint(text);
+  // Bosstipps sind ein paar Wörter und kommen sofort; alles andere wartet auf Ruhe
+  if (id === 'boss' || id === 'weak' || calmT > 1.5) showHint(text);
+  else pending = text;
 }
 
 /** Steht Lio vor einem schweren Stein oder Abgrund und fehlt das Werkzeug, sagt ein Tipp, wo es liegt. */
@@ -140,16 +143,8 @@ function obstacleTip(dt, w) {
   const need = (t === RK && !S.items.glove) || (t === PIT && !S.items.hook);
   nearT = need ? nearT + dt : 0;
   if (nearT < 1.2) return;
-  if (t === RK)
-    hint(
-      'rk',
-      'Ein schwerer Stein. Den Kraftreif findest du in der Ruinenhalle – komm dann hierher zurück.',
-    );
-  else
-    hint(
-      'pit',
-      'Ein tiefer Abgrund. Mit dem Enterhaken aus der Frostfeste ziehst du dich an Hakenpfosten hinüber.',
-    );
+  if (t === RK) hint('rk', 'Zu schwer. Der Kraftreif liegt in der Ruinenhalle.');
+  else hint('pit', 'Zu tief. Der Enterhaken liegt in der Frostfeste.');
 }
 
 /** Jedes Bild im Spiel (ohne Dialog) aufrufen. */
@@ -163,9 +158,15 @@ export function hintTick(dt) {
     bossT = 0;
     hurtSeen = game.S.hp;
     shown = new Set([...shown].filter((s) => s.startsWith('goal:')));
+    pending = null;
     if (game.P) game.P.pushFail = 0;
   }
   roomT += dt;
+  calmT = calm() ? calmT + dt : 0;
+  if (pending && calmT > 1.5) {
+    showHint(pending);
+    pending = null;
+  }
   // Hindernis, für das noch ein Werkzeug fehlt (#39)
   obstacleTip(dt, w);
   // Rätselraum
@@ -178,13 +179,10 @@ export function hintTick(dt) {
   ) {
     if (roomT > (toolTip(def) ? TOOL_WAIT : PUZZLE_WAIT)) hint('pz', puzzleTip(def));
     if (def.pz === 'plates' && game.P.pushFail >= 3)
-      hint(
-        'stuck',
-        'Ein Block steckt fest? Geh kurz aus dem Raum – dann stehen alle Blöcke wieder am Anfang.',
-      );
+      hint('stuck', 'Block steckt fest? Raum kurz verlassen.');
   }
   if (def && def.dark && !game.S.items.lantern && roomT > 15)
-    hint('dark', 'Stockdunkel hier. Mit einer Laterne sähest du mehr.');
+    hint('dark', 'Stockdunkel. Eine Laterne würde helfen.');
   // Bosskampf
   if (game.boss && game.boss.hp > 0) {
     bossT += dt;
@@ -202,6 +200,6 @@ export function hintTick(dt) {
   goalT += dt;
   if (goal && goalT > GOAL_WAIT && goalShown !== goal && w.id === 'over') {
     goalShown = goal;
-    showHint('Nächstes Ziel: ' + goal + ' (Alle Aufgaben stehen im Menü.)');
+    hint('goal:' + goal, 'Ziel: ' + goal);
   }
 }

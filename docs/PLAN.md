@@ -35,6 +35,10 @@ Spielstart ~17 → 9 Seiten, Ankünfte Dampf 8 → 5 und Antike 6 → 3, Nachbar
 Statusfeld auf niedrigen Bildschirmen kleiner (DJ-Pult bei 750×342 frei) v2.5.7 (erledigt).
 Leistung ältere Smartphones: `play.mjs --cpu N` und Schritt `perf:<ms>`; Lichtebene in Viertelauflösung
 (Dungeon bei CPU ÷4: 37 → 55 fps, ÷6: 19 → 37 fps; Lumera und Oberwelt 55–60 fps auf ip, se, pixel, galaxy) v2.5.8 (erledigt).
+Block „Nichts verdeckt das Spiel“: #96 Dialogkamera hebt Sprecher über die Box, #97 Nachtszene schwenkt zum
+Fremden (Text „am Weg zum Leuchtturm“ statt Klippen), #99 Richtungspfeil weicht den Knöpfen aus, #101 Tipps
+kurz und erst nach dem Kampf, #98 Meldefenster mit Art (Fehler/Änderung + Stufe), öffnet die Vorlage vorausgefüllt v2.5.9 (erledigt).
+Offen: #100 Menü einfacher (v2.6.0) – erst Skizzen mit dem Nutzer abstimmen.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

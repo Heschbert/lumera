@@ -57,7 +57,7 @@ function deviceText() {
 }
 
 /** Der ganze Bericht als Markdown. `save` ist der gepackte Spielstand oder ein Hinweis. */
-function reportBody(text, save) {
+function reportBody(text) {
   const S = game.S;
   const errs = recentErrors();
   const lines = recentLines();
@@ -97,20 +97,44 @@ function reportBody(text, save) {
       '```',
     );
   if (lines.length) out.push('', '### Letzte Dialoge', ...lines.map((l) => '> ' + l + '  '));
-  out.push(
-    '',
-    '<details><summary>Spielstand (im Testmodus unter „Einfügen & laden“ einspielbar)</summary>',
-    '',
-    '```',
-    save,
-    '```',
-    '</details>',
-  );
   return out.join('\n');
 }
 
-const issueUrl = (title, body) =>
-  `https://github.com/${REPO}/issues/new?labels=bug&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+/** Art der Meldung (#98): Fehler oder Änderung mit Stufe; bestimmt Vorlage, Titel und Labels. */
+const KINDS = {
+  bug: { name: 'Fehler', tag: '[Bug] ', template: 'bug.yml', labels: 'bug' },
+  change: {
+    name: 'Änderung',
+    tag: '[Änderung] ',
+    template: 'aenderung.yml',
+    labels: 'enhancement',
+  },
+};
+/** Stufen wie in der Issue-Vorlage `aenderung.yml` (Text muss genau passen). */
+const STUFEN = ['1 Spielstopper', '2 Übersicht', '3 gehobener/runder', '4 BEIZ'];
+let kind = 'bug';
+let stufe = 2;
+
+/**
+ * Adresse für ein neues Issue: öffnet direkt die passende Vorlage (keine Vorlagenwahl, bei der
+ * GitHub den Text verwirft) und füllt ihre Felder `was`, `wo`, `save` und `stufe` vor.
+ */
+export function issueUrl(title, body, where, save, k = kind, st = stufe) {
+  const K = KINDS[k];
+  const q = {
+    template: K.template,
+    title,
+    labels: K.labels + (k === 'change' ? ',stufe-' + st : ''),
+    was: body,
+    wo: where,
+    save,
+  };
+  if (k === 'change') q.stufe = STUFEN[st - 1];
+  const qs = Object.entries(q)
+    .map(([a, b]) => a + '=' + encodeURIComponent(b))
+    .join('&');
+  return `https://github.com/${REPO}/issues/new?${qs}`;
+}
 
 /** Spielstand im Voraus packen, damit der Tipp auf „Senden“ synchron bleibt (iOS blockt sonst das neue Fenster). */
 function prepare() {
@@ -135,9 +159,11 @@ export function reportPanel(h) {
   box.spellcheck = true;
   box.setAttribute('autocapitalize', 'sentences');
   box.value = draft;
-  box.placeholder = 'Was ist passiert, was hast du erwartet?';
+  box.placeholder =
+    kind === 'bug' ? 'Was ist passiert, was hast du erwartet?' : 'Was soll anders werden?';
   box.addEventListener('input', () => (draft = box.value));
-  const title = () => '[Bug] ' + (draft.trim().split('\n')[0].slice(0, 70) || 'Fehler im Spiel');
+  const title = () =>
+    KINDS[kind].tag + (draft.trim().split('\n')[0].slice(0, 70) || KINDS[kind].name + ' im Spiel');
   const copy = (txt) => {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
   };
@@ -147,14 +173,12 @@ export function reportPanel(h) {
       return h.refresh();
     }
     const save = packed || '(Spielstand noch nicht bereit)';
-    let url = issueUrl(title(), reportBody(draft, save));
+    const body = reportBody(draft);
+    let url = issueUrl(title(), body, whereText(), save);
     if (url.length > MAX_URL) {
       // Zu lang für die Adresse: Spielstand in die Zwischenablage, im Issue einfügen
       copy(save);
-      url = issueUrl(
-        title(),
-        reportBody(draft, '(Spielstand ist in deiner Zwischenablage – bitte hier einfügen)'),
-      );
+      url = issueUrl(title(), body, whereText(), '');
       note =
         'Der Spielstand ist zu groß für den Link und liegt jetzt in deiner Zwischenablage. Füge ihn im Issue unter „Spielstand“ ein.';
     } else note = 'GitHub ist offen. Prüf den Text und tipp dort auf „Submit new issue“.';
@@ -173,6 +197,31 @@ export function reportPanel(h) {
       // Version gut sichtbar im Meldefenster statt dauernd im Spiel (#77)
       el('span', { class: 'rver' }, `Version ${APP_VERSION}`),
     ),
+    // Art der Meldung (#98); bei Änderung dazu die Stufe
+    el(
+      'div',
+      { class: 'seg report-kind' },
+      ...Object.entries(KINDS).map(([k, K]) =>
+        el(
+          'button',
+          { class: kind === k ? 'on' : '', onclick: () => ((kind = k), h.refresh()) },
+          K.name,
+        ),
+      ),
+    ),
+    kind === 'change'
+      ? el(
+          'div',
+          { class: 'seg report-kind' },
+          ...STUFEN.map((t, i) =>
+            el(
+              'button',
+              { class: stufe === i + 1 ? 'on' : '', onclick: () => ((stufe = i + 1), h.refresh()) },
+              t,
+            ),
+          ),
+        )
+      : null,
     // nur noch Senden; „Bericht kopieren“ brauchte niemand (#75)
     el(
       'div',

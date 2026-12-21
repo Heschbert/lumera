@@ -117,6 +117,13 @@ veränderliche Daten gehören in `game` oder `view`.
   erst, wenn ein Chunk ins Bild kommt. Höchstens `MAX_CHUNKS` liegen gleichzeitig im
   Speicher; der am längsten unbenutzte wird wiederverwendet. Pro Bild werden nur
   sichtbare Chunks kopiert.
+- Kamera bei Dialogen (#96, #97): `camFocus` in `game/flow.js` zielt auf die Mitte zwischen Lio und dem
+  Sprecher und hebt das Bild, bis die unterste Figur über der Dialogbox steht (`DLG_FREE`); eine Szene kann
+  mit `game.camFocus = {x, y}` (Pixel) ein eigenes Blickziel setzen, es endet mit dem Dialog.
+- Richtungspfeil (#99): `clearOfButtons` in `render/hud.js` rückt ihn zur Bildmitte, bis er neben allen
+  sichtbaren `.btn` liegt.
+- Tipps (#101, `game/hints.js`): kurz (Bosstipps wenige Wörter); außer Bosstipps warten sie, bis 1,5 s lang
+  kein Gegner in der Nähe ist und Lio nicht getroffen wurde (`calm`). Anzeige 4–8 s je nach Länge.
 - Licht: `render/tools.js → darkness()` liefert Dunkelheit und Lichtradius (Tag/Nacht auf
   der Oberwelt, dunkle Räume, Höhlen, Laterne). Fackeln, Säulen und Kristalle sind Lichtquellen.
   Die Lichtebene `lightC` hat Viertelauflösung (`LIGHT_DIV` in `render/view.js`) und wird weich hochskaliert
@@ -422,11 +429,13 @@ veränderliche Daten gehören in `game` oder `view`.
 - Reiter „Fehler melden“ (`ui/report.js`, sichtbar mit `?debug` oder im Testmodus): Der Spieler
   beschreibt den Fehler, dazu kommen Version, Ort (Welt, Kachel, Raum), Ziel, Held, Werkzeuge,
   Begleiter, Gerät, die letzten Laufzeitfehler und Dialogzeilen (`core/log.js`) und der gepackte
-  Spielstand (`core/pack.js`: `lumera-save:1:` + deflate-raw + Base64). „An GitHub senden“ öffnet ein
-  vorausgefülltes Issue mit dem Label `bug` in `REPO` (`core/config.js`); ist der Link zu lang, kommt
-  der Spielstand in die Zwischenablage. Der Spielstand wird schon beim Öffnen des Reiters gepackt,
+  Spielstand (`core/pack.js`: `lumera-save:1:` + deflate-raw + Base64). Oben wählt man die Art: Fehler oder Änderung
+  mit Stufe 1–4 (#98). „An GitHub senden“ öffnet direkt die passende Vorlage (`template=bug.yml|aenderung.yml`,
+  sonst verwirft GitHub am Handy den Text bei der Vorlagenwahl) und füllt deren Felder `was`, `wo`, `save`,
+  `stufe` vor; Titel `[Bug]`/`[Änderung]` und Labels (`bug` bzw. `enhancement,stufe-N`) stehen fest
+  (`issueUrl`, Test `report.test.js`). Ist der Link zu lang, kommt der Spielstand in die Zwischenablage. Der Spielstand wird schon beim Öffnen des Reiters gepackt,
   damit der Tipp auf „Senden“ synchron bleibt (sonst blockt iOS das neue Fenster).
-- Berichte lesen: `gh api 'repos/Heschbert/lumera/issues?labels=bug'`. Den Spielstand aus einem
+- Berichte lesen: `gh api 'repos/Heschbert/lumera/issues?state=open'`. Den Spielstand aus einem
   Bericht spielt der Testmodus unter „Einfügen & laden“ wieder ein.
 - `input/input.js` ignoriert Tasten, solange ein Textfeld den Fokus hat (`typing`).
 - Im Testmodus steht die Version im Meldefenster (`.rver`), nicht im Spiel; im Hochformat öffnet „Fehler melden“
