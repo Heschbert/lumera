@@ -71,6 +71,17 @@ export const TALENTS = [
     desc: (r) => `Der dritte Kombo-Schlag trifft mit Stärke ${3 + r} statt 3.`,
   },
   {
+    // #93: sichtbare Wirkung statt Prozent
+    id: 'pull',
+    br: 'blade',
+    row: 2,
+    max: 1,
+    lv: 8,
+    req: 'guard',
+    name: 'Sog',
+    desc: () => 'Der Rundumschlag zieht Gegner im Umkreis zu dir heran.',
+  },
+  {
     id: 'storm',
     br: 'blade',
     row: 3,
@@ -149,6 +160,17 @@ export const TALENTS = [
     name: 'Jagdinstinkt',
     desc: (r) => `+${3 * r} % kritische Treffer.`,
   },
+  {
+    // #93: Pfeile durchschlagen
+    id: 'pierce',
+    br: 'hunt',
+    row: 3,
+    max: 2,
+    lv: 12,
+    req: 'tinker',
+    name: 'Durchschlag',
+    desc: (r) => `Pfeile fliegen durch bis zu ${r + 1} Gegner.`,
+  },
   // Lichtträger
   {
     id: 'bolt',
@@ -202,6 +224,17 @@ export const TALENTS = [
     name: 'Laterne',
     desc: (r) =>
       `Fähigkeit: Ein Lichtkreis für ${4 + 2 * r} s. Gegner darin erstarren ${1 + 0.5 * r} s. Kostet ${SKILL_COST.lantern} Licht.`,
+  },
+  {
+    // #93: der Lichtschlag springt über
+    id: 'chain',
+    br: 'light',
+    row: 2,
+    max: 3,
+    lv: 8,
+    req: 'heartBloom',
+    name: 'Kettenlicht',
+    desc: (r) => `Der Lichtschlag springt auf ${r} Gegner außerhalb des Rings über.`,
   },
   {
     id: 'sunheart',

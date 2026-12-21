@@ -467,3 +467,4 @@ body:has(#screen.title:not(.hide)) #goal{display:none!important}
 #menu .tabs .home.nosave{background:rgba(40,30,50,.92);border-color:rgba(200,190,220,.45);color:#e8e0f0;font-size:12px}
 #menu .care{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 4px}
 @media (max-height:360px){#menu .opt{padding:3px 0;gap:6px}#menu .opt .seg button{min-height:30px;padding:3px 10px;font-size:13px}#menu .opt>span{font-size:14px}#menu .panel p.hint{margin:2px 0;font-size:12px}}
+@media (max-width:700px){#menu .tmain .tbr{gap:3px}#menu .tmain .tbr button{padding:4px 3px;font-size:11px;min-width:0;flex:1 1 auto}#menu .tmain .tbr .tn{display:none}#menu .tgrid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}

@@ -1,6 +1,6 @@
 /** Der Held: Werte, Aktionen (Angriff, Rundumschlag, Rolle, Gegenstände) und Interaktion. */
 import { doorFx } from '../game/rooms.js';
-import { stat } from '../game/progress.js';
+import { rank, stat } from '../game/progress.js';
 import { noise, sfx, tone } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { USABLE, store } from '../core/save.js';
@@ -221,6 +221,18 @@ export function spinAttack() {
   game.P.trail = [];
   game.P.dmg = (3 + stat.swordBonus()) * stat.spinMul();
   game.P.kb = 1.6;
+  // Sog (#93): Gegner im Umkreis werden herangezogen, mitten in die Klinge
+  if (rank('pull'))
+    for (const e of game.ents) {
+      const dx = game.P.x - e.x,
+        dy = game.P.y - e.y,
+        d = Math.hypot(dx, dy);
+      if (e.boss || e.hp <= 0 || d > 72 || d < 14) continue;
+      e.kx = (dx / d) * 190;
+      e.ky = (dy / d) * 190;
+      e.kt = 0.16;
+      burst(e.x, e.y, '#ffe0a0', 4, 40, 0.3, 1.5);
+    }
   [0, 0.05, 0.1].forEach((d, i) => tone(500 + i * 200, 0.12, 'triangle', 0.04, 300, d));
   noise(0.25, 0.08, 2500);
   game.shake = 0.1;

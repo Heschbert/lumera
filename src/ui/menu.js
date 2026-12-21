@@ -1045,7 +1045,8 @@ function talentsPanel() {
             reTal();
           },
         },
-        `${b.name} · ${n}`,
+        b.name,
+        el('small', { class: 'tn' }, ` · ${n}`),
       );
     }),
   );

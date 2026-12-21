@@ -178,3 +178,24 @@ test('Schwachstellen (#83): Panzer hält die Klinge ab, das Werkzeug öffnet ihn
   hitEnemy(e, 1, 100, 100, 'bomb');
   assert.ok(!armored(e), 'nach der Pause öffnet die Bombe wieder');
 });
+
+test('Talente mit sichtbarer Wirkung (#93): Sog zieht heran, Kettenlicht springt über', async () => {
+  const { spinAttack } = await import('../../src/entities/player.js');
+  const { castSkill } = await import('../../src/game/skills.js');
+  arena();
+  game.S.talents = { pull: 1 };
+  const e = mkEnemy('slime', 150, 100);
+  game.ents.push(e);
+  spinAttack();
+  assert.ok(e.kx < 0 && e.kt > 0, 'Sog zieht nicht heran');
+  arena();
+  game.S.talents = { bolt: 1, chain: 1 };
+  game.S.skill = 'bolt';
+  game.S.lp = 50;
+  const a = mkEnemy('slime', 110, 100),
+    b = mkEnemy('slime', 170, 100);
+  game.ents.push(a, b);
+  const hp = b.hp;
+  castSkill('bolt');
+  assert.ok(b.hp < hp, 'Kettenlicht springt nicht über');
+});

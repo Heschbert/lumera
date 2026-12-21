@@ -2,7 +2,7 @@
 import { careTick } from './companions.js';
 import { clubTick } from './beiz.js';
 import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
-import { heal, maxLight, skillCost, stat } from './progress.js';
+import { heal, maxLight, rank, skillCost, stat } from './progress.js';
 import { castSkill, lightTick } from './skills.js';
 import { addToBag, gear, potMax, RARITY } from './loot.js';
 import { hintTick } from './hints.js';
@@ -676,8 +676,13 @@ export function update(dt) {
     s.y = ny;
     if (s.pl) {
       for (const e of game.ents) {
-        if (e.hp > 0 && Math.hypot(e.x - s.x, e.y - s.y) < e.r + 3) {
+        if (e.hp > 0 && Math.hypot(e.x - s.x, e.y - s.y) < e.r + 3 && !(s.hits && s.hits.has(e))) {
           hitEnemy(e, s.dmg, s.x - s.vx, s.y - s.vy, s.k === 'thrown' ? 'rock' : 'arrow');
+          // Durchschlag (#93): Pfeile fliegen durch weitere Gegner
+          if (s.k === 'arrow' && (s.hits ||= new Set()).size < rank('pierce') && !e.boss) {
+            s.hits.add(e);
+            continue;
+          }
           s.life = 0;
           break;
         }

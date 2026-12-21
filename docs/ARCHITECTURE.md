@@ -477,6 +477,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   wenn weniger als 3 da sind; `hints.js` nennt nach 4 abgeprallten Hieben das Werkzeug (`weakTip`).
 - Tests: `tests/unit/combat.test.js` (Treffer, Gift, Bosswerte, Phase, Sieg, Standfestigkeit, Boss-Herzen, Schwachstellen), Rauchtest „Neue Bosse“.
 
+- Talente mit sichtbarer Wirkung (#93, v2.4): `pull` „Sog“ (Klinge, `spinAttack` zieht Gegner in 72 px heran),
+  `pierce` „Durchschlag“ (Jäger, Pfeile fliegen durch bis zu Rang + 1 Gegner, `s.hits` in `update.js`), `chain`
+  „Kettenlicht“ (Lichtträger, der Lichtschlag springt auf Rang Gegner in 90 px um Getroffene, 60 % Stärke).
 ## Doggo
 - Einziger Begleiter (`game/companions.js`, Zeichnung `render/companion.js`, KI `entities/companion.js`):
   0,76-fach, folgt in 26 px Abstand, greift nur Gegner bis 72 px um Lio an, Biss alle 1,1 s. Doggo stirbt nie.

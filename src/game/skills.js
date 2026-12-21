@@ -73,7 +73,28 @@ export function castSkill() {
     tone(880, 0.18, 'triangle', 0.05, 600);
     noise(0.2, 0.06, 3000);
     game.shake = Math.max(game.shake, 0.08);
-    for (const e of near(BOLT_R)) hitEnemy(e, boltPower(), P.x, P.y, 'light', 1.3);
+    const hit = near(BOLT_R);
+    for (const e of hit) hitEnemy(e, boltPower(), P.x, P.y, 'light', 1.3);
+    // Kettenlicht (#93): springt von getroffenen Gegnern auf weitere außerhalb des Rings
+    let jumps = rank('chain');
+    for (const e of game.ents) {
+      if (jumps <= 0) break;
+      if (e.hp <= 0 || hit.includes(e)) continue;
+      const from = hit.find((h) => Math.hypot(h.x - e.x, h.y - e.y) < 90);
+      if (!from) continue;
+      jumps--;
+      for (let k = 1; k < 6; k++)
+        burst(
+          from.x + ((e.x - from.x) * k) / 6,
+          from.y + ((e.y - from.y) * k) / 6,
+          '#cfe8ff',
+          2,
+          20,
+          0.3,
+          1.5,
+        );
+      hitEnemy(e, boltPower() * 0.6, from.x, from.y, 'light', 1);
+    }
   } else if (id === 'mend') {
     heal(0.1 + 0.05 * rank('mend'));
     burst(P.x, P.y, '#9affc8', 18, 60, 0.7, 2, -40);
