@@ -96,6 +96,7 @@ export function interact() {
   // Mitten im Kampf schlägt A zu, statt ein Gespräch zu beginnen (#65)
   if (
     game.arena ||
+    game.sink || // sinkendes Deck: A schlägt die Balken weg
     game.nightAct || // Nacht der Leere: A schlägt nach dem Fremden, Gespräche sind gesperrt
     game.ents.some((e) => e.hp > 0 && Math.hypot(e.x - game.P.x, e.y - game.P.y) < 56)
   )

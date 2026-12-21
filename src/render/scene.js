@@ -27,7 +27,7 @@ import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
 import { drawMemory, drawRift } from './memory.js';
-import { fogFx } from './ships.js';
+import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
 import { metroFx, metroGround } from './metro.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
 import { addHens } from './hens.js';
@@ -125,6 +125,7 @@ function drawWorld() {
   coastFx(w, sx, sy, ex, ey);
   metroGround(w);
   drawRift();
+  sinkFx();
   // water shimmer + torches + entrances
   const tx0 = Math.floor(sx / TS),
     ty0 = Math.floor(sy / TS),
@@ -246,7 +247,7 @@ function drawWorld() {
       lights.push([fx, lb.y * TS + 26, 40]);
     }
   }
-  if (w.id === 'sea' && game.S.done.nebel) {
+  if (w.id === 'sea' && game.S.done.nebel && !lanternOut()) {
     // Leuchtturm: Feuer in der Laterne und kreisender Lichtkegel
     const fr = w.lm.find((l) => l.k === 'farol');
     const lx = (fr.x + 1) * TS,
@@ -740,6 +741,7 @@ function drawWorld() {
   }
   cx.globalAlpha = 1;
   fogFx(game.world);
+  sinkTop();
   metroFx(game.world, lights);
   drawBarks();
   // Dungeon: außerhalb des Raums abdunkeln. Nicht ganz schwarz, damit breite Telefone links und rechts

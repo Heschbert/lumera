@@ -45,7 +45,7 @@ export function drawNPC(n) {
     cx.rotate(side * 0.05 * Math.min(1, talk.t * 5));
     cx.translate(0, -8);
   }
-  if (n.id === 'aldren' && game.aldrenDown) cx.rotate(Math.PI / 2);
+  if ((n.id === 'aldren' && game.aldrenDown) || (n.crew && !n.free)) cx.rotate(Math.PI / 2);
   if (n.id === 'mirag') cx.globalAlpha = 0.8;
   // Tänzer in der BEIZ wippen im Takt
   const dancer = game.world.club && DANCERS.has(n.id);

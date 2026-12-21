@@ -13,7 +13,7 @@ import { ELEC_GATE, genElec } from './elec.js';
 import { CITY_GATE, genCity } from './city.js';
 import { SPACE_GATE, genSpace } from './space.js';
 import { STONE_GATE, genStone } from './stone.js';
-import { CB, G, MAR, MT } from './tiles.js';
+import { CB, G, MAR, MT, WA } from './tiles.js';
 
 export const EPOCHS = {
   over: { name: 'Mittelalter', place: 'Lumera', gen: genOver },
@@ -84,6 +84,14 @@ export function epochOpen(id, S) {
  * gespeichert ist (z. B. die Palisade öffnet sich, sobald das Feuer brennt).
  */
 export function applyEpochState(w, S) {
+  if (w.id === 'sea' && S.flags.sea_lost && S.done.nebel) {
+    // Story S5: Vom Flaggschiff ragen nur noch Mastspitzen aus dem Wasser
+    const l = w.lm.find((m) => m.k === 'flagship');
+    if (l) {
+      l.k = 'sunken';
+      for (let y = l.y; y < l.y + 4; y++) for (let x = l.x; x < l.x + 7; x++) w.t[y * w.w + x] = WA;
+    }
+  }
   const open = (gate, g) => gate.forEach(([x, y]) => (w.t[y * w.w + x] = g));
   if (w.id === 'stone' && S.flags.st_fire) open(STONE_GATE, G);
   if (w.id === 'anti' && S.flags.an_sealed) open(ANTI_GATE, MAR);

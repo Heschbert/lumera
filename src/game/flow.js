@@ -193,6 +193,19 @@ function gotEpochFire(id, n) {
       'Kommandantin Sola wartet im Atrium der Mondstation.',
     ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
+  if (id === 'nebel' && game.S.flags.sea_lost)
+    // Story S5: Die Flamme ist verloren, das Flaggschiff versunken
+    return say(
+      ['|Die Sturmlaterne ist aus. Der Nebel bleibt. Maren wartet am Steg im Hafen.'],
+      () =>
+        transition(() => {
+          const en = game.over.ent.find((e) => e.d === id);
+          applyEpochState(game.over, game.S);
+          buildLayer(game.over);
+          enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
+          store();
+        }),
+    );
   if (id === 'tv' && game.quiet) {
     // Nach Bricks Tod (#108): kein Jubel, keine Beuteliste, keine Musik – nur der Weg hinaus
     game.quiet = 0;

@@ -203,8 +203,39 @@ export default async function ({ page, step, drain, talk, expect }) {
     await page.evaluate(async () => {
       (await import('/src/game/sea.js')).krakenScene(() => (window.__krDone = 1));
     });
+    // „Zu spät“ (#111): Deck, sinkendes Schiff; Broder wird befreit, dann holt das Wasser Lio ein
+    const until = async (fn, was) => {
+      for (const end = Date.now() + 30000; Date.now() < end;) {
+        if (await page.evaluate(fn)) return;
+        await drain();
+        await page.waitForTimeout(100);
+      }
+      throw new Error('Zu spät: ' + was);
+    };
+    await until(() => !!window.__dbg.game.sink, 'das Deck sinkt nicht');
+    expect(await page.evaluate(() => window.__dbg.world.id === 'deck'), 'Lio ist nicht an Deck');
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate(() => {
+        const g = window.__dbg,
+          n = g.world.npcs.find((m) => m.id === 'broder');
+        g.P.x = n.x * 16 - 14;
+        g.P.y = n.y * 16;
+        g.P.atk = 0;
+      });
+      await page.waitForTimeout(120);
+      await page.evaluate(() => (window.__dbg.P.atk = 0.2));
+      await page.waitForTimeout(350);
+    }
+    expect(await page.evaluate(() => !!window.__dbg.S.flags.sea_s_broder), 'Broder nicht frei');
+    await page.evaluate(() => (window.__dbg.game.sink.t = window.__dbg.game.sink.total));
+    await until(() => !!window.__krDone, 'keine Rettung ins Boot');
+    // zurück an den Hafen (das macht sonst gotEpochFire)
+    await page.evaluate(() => {
+      window.__dbg.S.done.nebel = true;
+      window.__dbg.travel('sea');
+    });
+    await page.waitForTimeout(2600);
     await drain();
-    await page.evaluate(() => (window.__dbg.S.done.nebel = true));
     await talk('marena');
     await drain();
     await page.waitForTimeout(200);
@@ -216,6 +247,7 @@ export default async function ({ page, step, drain, talk, expect }) {
     }));
     expect(r.done === 1 && r.f.page_3, 'Tagebuchseite 3 fehlt');
     expect(r.f.varga_alive && !r.f.jonte_gone, 'Varga sollte leben');
+    expect(r.f.sea_lost && !r.f.sea_s_henk && !r.f.sea_s_tjark, 'Verlust der Sturmlaterne fehlt');
     expect(r.f.sea_end && r.f.ally_maren && r.f.ally_talia, 'Ende der Seefahrt stimmt nicht');
   });
   await step('Kapitel 4: Hanna, die Zeugen und die Liste der Vierzig', async () => {

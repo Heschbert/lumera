@@ -54,7 +54,8 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   Wracks, Nebelwand, Lagune mit Flaggschiff. Rußheim (Fabrikhof, Hochofen, Schlote)
   und Lumen City (Neonnacht, Turm, grauer Straßenzug) v2.9.0 (erledigt). Offen: Textabgleich der übrigen Orte.
 - **S1 #107, S2 #108, S3 #109, S4 #110** v3.0.0 (erledigt): Miras Preis, Morrhans Auftritte, Atrium, Flammenfalle, Enden, Hinweise.
-- **S5 #111** Seefahrt „Zu spät“ offen (bis dahin kurzer Auftritt Morrhans nach dem Kraken).
+- **S5 #111** v3.1.0 (erledigt): Seefahrt „Zu spät“: Morrhan löscht die Sturmlaterne, Flucht vom sinkenden Flaggschiff,
+  drei Männer zu retten, Tafel der Vermissten, Mastspitzen im Nebel. Damit ist die Story um Mira vollständig.
 - Review 2 (`docs/GAMEPLAY-REVIEW-2.md`): #112 Zielansage, #113 Ersatz je Platz, #114 Andenken-Regal v2.8.1 (erledigt);
   #115–#120 offen; Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
 

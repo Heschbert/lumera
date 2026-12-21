@@ -250,6 +250,39 @@ export function genSea() {
     { id: 'pimo', x: 28.5, y: 35.2, name: 'Pimo', col: '#c84a3a', hair: '#6b3d1c', kid: 1 },
     { id: 'brick', x: 44.5, y: 31.6, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
+  // Vermisstentafel am Kai (Story S5) und wer von ihnen zurückkam
+  lm('board', 41, 33);
+  w.acts = { '41,33': 'missing' };
+  w.npcs.push(
+    {
+      id: 'broder',
+      x: 44.5,
+      y: 36.5,
+      name: 'Broder',
+      col: '#4a5a7a',
+      hair: '#c9c3b5',
+      after: 'sea_s_broder',
+    },
+    {
+      id: 'henk',
+      x: 42.6,
+      y: 36.4,
+      name: 'Henk',
+      col: '#7a4a3a',
+      hair: '#7a6a5a',
+      after: 'sea_s_henk',
+    },
+    {
+      id: 'tjark',
+      x: 44.6,
+      y: 32.8,
+      name: 'Tjark',
+      col: '#c8a04a',
+      hair: '#e0b050',
+      kid: 1,
+      after: 'sea_s_tjark',
+    },
+  );
   const sign = (x, y, txt) => {
     set(x, y, SG);
     w.signs.push({ x, y, txt });

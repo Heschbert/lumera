@@ -73,6 +73,7 @@ import { morrhanTick, novaTick } from './space.js';
 import { meetTick, meetWatch } from './stranger.js';
 import { nightTick } from './prologue.js';
 import { vistaTick } from './vistas.js';
+import { sinkTick } from './sinking.js';
 import { flightTick, morrhanOffer } from './city.js';
 import { ambientTick } from './ambient.js';
 import { barkTick } from '../render/barks.js';
@@ -596,6 +597,7 @@ export function update(dt) {
   meetWatch();
   vistaTick();
   novaTick();
+  sinkTick(dt);
   meetTick(dt);
   nightTick(dt);
   flightTick(dt);

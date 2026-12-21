@@ -19,8 +19,7 @@ import { heal, stat } from './progress.js';
 import { ally, joinCompanion, leaveCompanion } from './companions.js';
 import { diaryPage } from './diary.js';
 import { payPrice, priceHint } from './memory.js';
-import { mkEnemy } from '../entities/enemies.js';
-import { burst } from '../entities/combat.js';
+import { CREW, tooLate } from './sinking.js';
 
 const LINES = {
   brannelli: [
@@ -36,6 +35,7 @@ const LINES = {
   ],
   grumo: [
     'Grumo|Ahoi! Ich bin Grumo, Matrose. Ich kann jeden Knoten. Außer den in meinem Magen bei Sturm.',
+    'Grumo|Mein Bruder Henk ist auf dem Flaggschiff. Er steht drüben auf der Tafel. Das hat nichts zu bedeuten. Gar nichts.',
     'Grumo|Zitronen essen! Sonst fallen dir auf See die Zähne aus. Sagt der Schiffsarzt.',
     'Grumo|Mein Ur-Ur-Opa hat Steine getragen, mein Opa Disken geworfen. Ich ziehe Taue. Die Familie wird immer stärker.',
   ],
@@ -54,6 +54,7 @@ const LINES = {
 
 /** Gespräche der Seefahrt. Liefert true, wenn hier geantwortet wurde. */
 export function talkSea(n) {
+  const f = game.S.flags;
   if (n.id === 'marena') return (talkMaren(), true);
   if (n.id === 'jonte') return (talkJonte(), true);
   if (n.id === 'varga') return (talkVarga(), true);
@@ -62,6 +63,16 @@ export function talkSea(n) {
   if (n.id === 'ottavio') return (talkOttavio(), true);
   if (n.id === 'sabia') return (talkSabia(), true);
   if (n.id === 'leona') return (talkLeona(), true);
+  if (CREW.some((c) => c.id === n.id)) return (talkCrew(n), true);
+  if (n.id === 'grumo' && f.sea_lost)
+    return (
+      say([
+        f.sea_s_henk
+          ? 'Grumo|Henk schnarcht wieder so laut, dass die Möwen wegfliegen. Mein Bruder. Danke, Junge. Danke.'
+          : 'Grumo|Henk konnte jeden Knoten. Außer dem letzten. … Lass mich ein bisschen aufs Wasser schauen, ja?',
+      ]),
+      true
+    );
   if (LINES[n.id]) return (say([pick('se_' + n.id, LINES[n.id])]), true);
   return false;
 }
@@ -118,7 +129,9 @@ function talkMaren() {
   say([
     'Maren|' +
       pick('maren_end', [
-        'Die Sturmlaterne brennt. Die Fischer singen schon Lieder über dich. Schiefe Lieder.',
+        f.sea_lost
+          ? 'Keiner singt ein Lied über diese Nacht. Aber alle wissen, dass du gelaufen bist.'
+          : 'Die Sturmlaterne brennt. Die Fischer singen schon Lieder über dich. Schiefe Lieder.',
         f.jonte_gone
           ? 'Jonte ist fort. Ich habe ihm nie gesagt, dass er der beste Maat war, den ich je hatte.'
           : 'Jonte und seine Mutter reden. Stundenlang. Ich glaube, das tut beiden gut.',
@@ -175,6 +188,44 @@ function talkBrick() {
       `Brick|Kartenteile? Bring mir alle drei. Mit einem halben Ozean kann ich nichts anfangen. (${mapParts(S)}/3)`,
     ]);
   say([pick('se_brick', LINES.brick)]);
+}
+
+/** Die geretteten Männer am Kai. */
+function talkCrew(n) {
+  say([
+    pick(
+      'crew_' + n.id,
+      {
+        broder: [
+          'Broder|Vierzig Jahre Steuermann, und dann rettet mich einer, der das Schwert hält wie ein Ruder.',
+          'Broder|Ich habe die Laterne ausgehen sehen. So eine Dunkelheit gibt es sonst nicht.',
+        ],
+        henk: [
+          'Henk|Grumo hat geweint. Er sagt, das war die Zwiebel. Welche Zwiebel?',
+          'Henk|Drei Schläge. Ich hab mitgezählt. Beim dritten hab ich wieder Luft bekommen.',
+        ],
+        tjark: [
+          'Tjark|Ich bin elf! Ich hatte überhaupt keine Angst. … Bleibst du noch kurz hier?',
+          'Tjark|Wenn ich groß bin, renne ich auch zu Leuten hin statt weg.',
+        ],
+      }[n.id],
+    ),
+  ]);
+}
+
+/** Die Tafel am Kai: vorher Vermisste, danach, wer zurückkam. */
+export function missingBoard() {
+  const f = game.S.flags;
+  say([
+    f.sea_lost
+      ? 'Tafel am Kai|' +
+        CREW.map((c) => (f['sea_s_' + c.id] ? `${c.name}: ZURÜCK` : `${c.name}, ${c.job} †`)).join(
+          ' · ',
+        )
+      : 'Tafel am Kai|VERMISST, Flotte der Admiralin: ' +
+        CREW.map((c) => `${c.name}, ${c.job}`).join(' · '),
+  ]);
+  return true;
 }
 
 /** Admiralin Varga vor der Nebelgrotte: Wahrheit oder Schweigen. */
@@ -249,37 +300,13 @@ export function talkVarga() {
   );
 }
 
-/** Nach dem Kraken steht Morrhan im Wasser und sagt fast nichts (Story S2). */
-function morrhanAtSea(next) {
-  const P = game.P;
-  const e = mkEnemy('morrhan', P.x + 30, P.y - 14);
-  e.ghost = 1;
-  game.ents = [e];
-  burst(e.x, e.y, '#6a6478', 26, 60, 1.2, 2.5);
-  say(
-    [
-      '|Auf dem Wasser steht Morrhan. Es trägt ihn, als hätte es Angst vor ihm.',
-      game.S.flags.varga_alive
-        ? 'Morrhan|„Eine Mutter erkennt ihr Kind. Immer.“ Hat sie das gesagt?'
-        : 'Morrhan|Zehn Jahre hat sie gesucht. Er stand am Steg, und sie ist vorbeigesegelt.',
-      '|Er sagt lange nichts. Seine Hand liegt auf einem Medaillon.',
-      'Morrhan|Nimm deine Flamme mit, Junge. Trag sie gut. Du machst das besser, als ich dachte.',
-    ],
-    () => {
-      burst(e.x, e.y, '#6a6478', 30, 70, 1.2, 2.5);
-      game.ents = [];
-      next();
-    },
-  );
-}
-
-/** Nach dem Schattenkraken: eine Seite aus Elias' Tagebuch. */
+/** Nach dem Schattenkraken: zu spät (Story S5), dann eine Seite aus Elias' Tagebuch. */
 export function krakenScene(done) {
-  morrhanAtSea(() =>
+  tooLate(() =>
     diaryPage(
       3,
       done,
-      '|In der Kapitänskajüte des Flaggschiffs, zwischen nassen Seekarten, liegt ein trockenes Blatt. Kein Wasser hat es berührt.',
+      '|Zwischen den Trümmern treibt ein Blatt Papier. Es ist trocken. Kein Tropfen hat es berührt.',
     ),
   );
 }
@@ -342,9 +369,19 @@ function seaFinale() {
   f.sea_end = 1;
   S.sparks = Math.min(9999, S.sparks + 100);
   S.shards += 1;
-  const lines = [
-    'Maren|Die Sturmlaterne brennt wieder. Der Nebel zieht sich zurück, und eins nach dem anderen tauchen die Schiffe auf.',
-  ];
+  const saved = CREW.filter((c) => f['sea_s_' + c.id]).length;
+  const lines = f.sea_lost
+    ? [
+        'Maren|Die Laterne ist aus, und der Nebel bleibt. Du bist zu spät gekommen. Ich auch.',
+        saved === 3
+          ? 'Maren|Aber drei Männer sitzen in der Küche meines Kochs und essen seine Suppe. Freiwillig. Das warst du.'
+          : saved
+            ? 'Maren|Nicht alle sind zurück. Ich habe die Namen auf der Tafel selbst durchgestrichen. Es war nicht deine Hand, die losgelassen hat.'
+            : 'Maren|Ich habe die drei Namen auf der Tafel durchgestrichen. Frag mich nicht, wie das geht.',
+      ]
+    : [
+        'Maren|Die Sturmlaterne brennt wieder. Der Nebel zieht sich zurück, und eins nach dem anderen tauchen die Schiffe auf.',
+      ];
   if (f.varga_dead) {
     f.jonte_gone = 1;
     lines.push(

@@ -297,7 +297,9 @@ export function morrhanFight(done) {
       '|Umbra zerfällt zu Sternenstaub. Hinter ihm, am Hauptschalter: Morrhan. Er lächelt dich an wie einen alten Freund.',
       'Morrhan|Vom ersten Feuer bis zum letzten Stern. Ich konnte die Flammen nie tragen. Das kann nur das Amulett.',
       '|Er hebt die Hand. Das Amulett reißt sich von deinem Hals los und fliegt zu ihm.',
-      'Morrhan|Danke, Junge. Du hast mir alles gebracht.',
+      game.S.flags.sea_lost
+        ? 'Morrhan|Danke, Junge. Du hast mir alles gebracht. Sogar den letzten Funken der Sturmlaterne.'
+        : 'Morrhan|Danke, Junge. Du hast mir alles gebracht.',
     ],
     () => trapSprung(done, opts),
   );
@@ -663,6 +665,10 @@ function epilogue() {
             ? '|Mira sitzt am Strand und dreht die Muscheln ihrer Kette zwischen den Fingern. Sie ist grau und still. Manchmal flüstert sie deinen Namen.'
             : '|Mira sitzt am Strand. Sie ist grau und still, aber sie lächelt, wenn du kommst.',
       '|Der Zeitstrudel bleibt offen. Irgendwo darin ist ein Platz leer, der einmal neben dir war.',
+    );
+  if (f.sea_lost && !f.end_dark)
+    lines.push(
+      '|In Kap Weißwind brennt seit dieser Nacht wieder ein Licht auf dem Meer. Der Nebel ist fort.',
     );
   lines.push(
     `|${b.saved} Schattenträger hast du gerettet, ${b.broken} Kerne zerschlagen. Dein Tagebuch erzählt den Rest.`,

@@ -29,7 +29,9 @@ export function blessTick(dt) {
     'Die ' + b.flame,
     b.at === 'tv' && beiz
       ? 'An der Tür hängt noch sein Haken. Du hängst nichts daran. In dir wird es warm. Welchen Segen gibt er dir mit?'
-      : 'Die Flamme brennt in dir weiter. Wähle ihren Segen – er bleibt dir.',
+      : b.at === 'nebel' && S.flags.sea_lost
+        ? 'Die Laterne ist aus. Aber ein Funke glimmt noch in deinem Amulett. Wähle seinen Segen.'
+        : 'Die Flamme brennt in dir weiter. Wähle ihren Segen – er bleibt dir.',
     b.opts.map((o) => `${o.n}: ${o.d}`),
     (k) => {
       chooseBlessing(b.at, k);

@@ -9,6 +9,9 @@ In der Hafenstadt Kap Weißwind verschwinden Schiffe im **Grauen Meer**, einem N
 - Brick taucht als Schiffskoch auf. Er liest die Ordenskarte, als hätte er sie selbst gezeichnet, und weicht jeder Frage aus.
 - Die Karte führt zum Flaggschiff der Admiralin **Varga**, das im Grauen Meer treibt. Die Sturmlaterne im Bug brennt grau.
 - Entern, Kampf über drei Decks bis zur Kapitänskajüte (Verlies).
+- **Zu spät (v3.1):** Während Lio gegen den Kraken kämpft, steht Morrhan am Bug und löscht die Sturmlaterne. Es bleibt nur ein letzter Funke.
+  Das Flaggschiff bricht. Lio flieht über das Deck, unter den Masten liegen Steuermann Broder, Matrose Henk (Grumos Bruder)
+  und Schiffsjunge Tjark (11). Wen er nicht befreit, der ertrinkt. Der Nebel über dem Grauen Meer bleibt für immer.
 
 ### Schattenträgerin: Admiralin Varga
 

@@ -305,9 +305,14 @@ veränderliche Daten gehören in `game` oder `view`.
   - `render/memory.js`: Erinnerungsbilder (`game.memFx`), Abendlicht (`game.dusk`), Riss im Reaktor (`game.rift`).
   - `game/stage.js`: `stage(o, play)` blendet um, stellt Gäste auf, versteckt Bewohner, räumt mit `end()` auf.
   - Die vier Töne: `hum()` in `audio.js`; `♪ ♪ ♪ ♪` im Dialogtext lässt sie erklingen, `– – ♪ ♪` nur die letzten beiden.
-  - Szenen: Leiter (`ladderEvening`), Morrhan in der Arena (`morrhanArena`, `an_mor`), nach dem Kraken (`morrhanAtSea`), Angebot vor
+  - Szenen: Leiter (`ladderEvening`), Morrhan in der Arena (`morrhanArena`, `an_mor`), nach dem Kraken (`tooLate`), Angebot vor
     dem Fernsehturm (`morrhanOffer`, `ci_offer`, angenommen: `ci_deal`), Stille nach Bricks Tod (`game.quiet`, Neonsegen erst in der BEIZ),
     Nova im Atrium (`novaTick`, `sp_nova`), Flammenfalle (`trapSprung`, `amu_taken`), Enden mit sichtbaren Figuren (`castFinale`).
+  - „Zu spät“ (`game/sinking.js`, #111): nach dem Kraken Szene an Deck (`genDeck`, Welt `deck`), Morrhan löscht die Laterne
+    (`sea_lost`), dann `game.sink`: `sinkTick` flutet das Deck von Westen in `SINK_T` Sekunden, drei Schläge befreien je einen aus
+    `CREW` (`sea_s_<id>`). Lio stirbt dort nicht. Danach `gotEpochFire` mit eigenem Text, `applyEpochState` versenkt das
+    Flaggschiff, Gerettete stehen am Kai, die Tafel (`missingBoard`) nennt die Toten. Alte Spielstände ohne `sea_lost` bleiben, wie sie sind.
+  - `game.stageFocus` lenkt die Kamera auf Seiten ohne sichtbaren Sprecher.
   - Nach dem besten Ende steht Mira nur mit voller Kette am Strand (`mirah` in `npcShown`), sonst ist er leer.
 - Wegkreuzungen (#87, v1.60, `game/crossroads.js`): je Epoche eine kurze Begegnung mit Wahl und sichtbarer Folge
   (`CROSS`: Figuren mit Wunschplatz relativ zum Zeitstrudel, `addCrossNpcs` in `epochWorld` sucht ein freies Feld;

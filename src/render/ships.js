@@ -200,12 +200,72 @@ const SHIPS = {
     g.lineWidth = 1;
     box(g, '#1c1c24', x - 21, y + 8, 7, 9); // Laternenkasten
   },
+  /** Was vom Flaggschiff bleibt: zwei schiefe Mastspitzen und Treibholz. */
+  sunken(g, x, y) {
+    g.strokeStyle = '#26262e';
+    g.lineWidth = 3;
+    for (const [a, b, c] of [
+      [34, 40, 26],
+      [74, 46, 62],
+    ]) {
+      g.beginPath();
+      g.moveTo(x + a, y + b);
+      g.lineTo(x + c, y + b - 34);
+      g.moveTo(x + c - 7, y + b - 22);
+      g.lineTo(x + c + 15, y + b - 26);
+      g.stroke();
+      foam(g, x + a - 9, y + b, 18);
+    }
+    poly(g, 'rgba(150,152,164,.8)', [
+      [x + 56, y + 23],
+      [x + 78, y + 20],
+      [x + 70, y + 36],
+    ]);
+    g.lineWidth = 1;
+    for (const [a, b] of [
+      [6, 30],
+      [52, 54],
+      [94, 34],
+    ])
+      box(g, '#5a4636', x + a, y + b, 12, 2.4);
+  },
+  /** Vermisstentafel am Kai (1×1). */
+  board(g, x, y) {
+    box(g, 'rgba(0,0,0,.25)', x, y + 13, 16, 2);
+    box(g, '#5a3a20', x + 1, y - 2, 2, 17);
+    box(g, '#5a3a20', x + 13, y - 2, 2, 17);
+    box(g, '#7a5230', x - 1, y - 12, 18, 13);
+    box(g, '#e8dcc0', x + 1, y - 10, 14, 9);
+    for (let k = 0; k < 3; k++) box(g, '#3a2a1a', x + 3, y - 8.4 + k * 2.6, 10 - k * 2, 1);
+  },
+  /** Reling des Decks (`w` Felder breit). */
+  deckrail(g, x, y, l) {
+    box(g, '#2c1c10', x, y + 6, l.w * TS, 10);
+    box(g, '#7a5230', x, y + 2, l.w * TS, 4);
+    box(g, '#a87444', x, y + 2, l.w * TS, 1.2);
+    for (let k = 0; k < l.w * 2; k++) box(g, '#5a3a20', x + k * 8 + 2, y + 6, 3, 9);
+  },
+  /** Ein Feld eines gestürzten Masts. */
+  deckmast(g, x, y) {
+    box(g, 'rgba(0,0,0,.3)', x + 3, y, 13, TS);
+    box(g, '#4a3220', x + 2, y, 11, TS);
+    box(g, '#7a5634', x + 3, y, 5, TS);
+    box(g, '#2c1c10', x + 2, y + 6, 11, 1.4);
+    box(g, 'rgba(190,190,200,.7)', x - 3, y + 9, 9, 6);
+  },
+  /** Fuß der Sturmlaterne am Bug; das Licht zeichnet `sinkFx`. */
+  decklantern(g, x, y) {
+    box(g, '#1c1c24', x + 6, y - 6, 4, 20);
+    box(g, '#2c2c38', x + 1, y - 22, 14, 17);
+    box(g, '#0e0e14', x + 3, y - 20, 10, 13);
+    box(g, '#1c1c24', x - 1, y - 25, 18, 4);
+  },
 };
 
 /** Zeichnet ein Schiff, wenn das Wahrzeichen eines ist. @returns {boolean} */
 export function drawShip(g, l) {
   const f = SHIPS[l.k];
-  if (f) f(g, l.x * TS, l.y * TS);
+  if (f) f(g, l.x * TS, l.y * TS, l);
   return !!f;
 }
 
@@ -263,7 +323,7 @@ export function fogFx(w) {
   if (!w.fog) return;
   stormLantern(w);
   const S = game.S,
-    k = S.flags.sea_end ? 0 : S.done.nebel ? 0.35 : 1;
+    k = lanternOut() ? 0.85 : S.flags.sea_end ? 0 : S.done.nebel ? 0.35 : 1;
   if (!k) return;
   const T = game.tm,
     X0 = game.cam.x,
@@ -304,4 +364,74 @@ export function fogFx(w) {
     }
   }
   cx.globalAlpha = 1;
+}
+
+/** Ist die Sturmlaterne verloren (Story S5)? Erst nach dem Finale brennt sie wieder. */
+export const lanternOut = (S = game.S) =>
+  !!S.flags.sea_lost && !(S.flags.space_end && !S.flags.end_dark);
+
+/** Das sinkende Deck: Laterne, Wasserfront, Balken über den Eingeklemmten, Regen. */
+export function sinkFx() {
+  const w = game.world;
+  if (w.id !== 'deck') return;
+  const T = game.tm,
+    l = w.lm.find((m) => m.k === 'decklantern');
+  if (!game.S.flags.sea_lost) {
+    const x = l.x * TS + 8,
+      y = l.y * TS - 14,
+      r = cx.createRadialGradient(x, y, 1, x, y, 54);
+    r.addColorStop(0, 'rgba(255,206,96,.8)');
+    r.addColorStop(1, 'rgba(255,206,96,0)');
+    cx.fillStyle = r;
+    cx.fillRect(x - 54, y - 54, 108, 108);
+    cx.fillStyle = '#ffe9a8';
+    cx.fillRect(x - 3, y - 4, 6, 8);
+  }
+  const s = game.sink;
+  if (s) {
+    const x = s.front * TS;
+    cx.fillStyle = 'rgba(20,60,96,.5)';
+    cx.fillRect(x - 40, 4 * TS, 40, 9 * TS);
+    for (let y = 4; y <= 12; y++) {
+      const o = Math.sin(T * 5 + y * 1.3) * 5;
+      cx.fillStyle = 'rgba(238,250,255,.9)';
+      cx.fillRect(x + o - 3, y * TS, 5, TS);
+      cx.fillStyle = 'rgba(238,250,255,.4)';
+      cx.fillRect(x + o - 16, y * TS + 5, 12, 3);
+    }
+  }
+}
+
+/** Über den Figuren: Balken auf den Eingeklemmten und Regen. */
+export function sinkTop() {
+  const w = game.world,
+    T = game.tm;
+  if (w.id !== 'deck') return;
+  for (const n of w.npcs) {
+    if (!n.crew || n.free) continue;
+    // gestürzte Rah: mit jedem Hieb kürzer
+    const x = n.x * TS,
+      y = n.y * TS,
+      k = 1 - (n.hits || 0) * 0.28;
+    cx.save();
+    cx.translate(x, y + 4);
+    cx.rotate(-0.35);
+    cx.fillStyle = '#3a2616';
+    cx.fillRect(-20 * k, -3, 40 * k, 8);
+    cx.fillStyle = '#7a5634';
+    cx.fillRect(-20 * k, -3, 40 * k, 3);
+    cx.restore();
+    cx.strokeStyle = `rgba(255,233,168,${0.5 + Math.sin(T * 6) * 0.3})`;
+    cx.lineWidth = 1.2;
+    cx.beginPath();
+    cx.ellipse(x, y + 6, 15, 6, 0, 0, 7);
+    cx.stroke();
+  }
+  cx.lineWidth = 1;
+  cx.fillStyle = 'rgba(190,210,235,.4)';
+  for (let k = 0; k < 40; k++) {
+    const x = game.cam.x + ((k * 71 + T * 90) % (VW + 20)),
+      y = game.cam.y + ((k * 43 + T * 260) % (VH + 20));
+    cx.fillRect(x, y, 1, 7);
+  }
 }

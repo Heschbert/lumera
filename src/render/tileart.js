@@ -743,6 +743,22 @@ export function drawObj(w, g, t, x, y) {
     }
     case BU: {
       sh();
+      if (w.id === 'deck') {
+        // Kiste an Deck, mit dem Schwert zu zerschlagen
+        g.fillStyle = '#8a5c34';
+        g.fillRect(px + 1, py, 14, 14);
+        g.fillStyle = '#b07a44';
+        g.fillRect(px + 1, py, 14, 5);
+        g.strokeStyle = '#4a2e18';
+        g.lineWidth = 1.4;
+        g.strokeRect(px + 1.7, py + 0.7, 12.6, 12.6);
+        g.beginPath();
+        g.moveTo(px + 2, py + 13);
+        g.lineTo(px + 14, py + 5);
+        g.stroke();
+        g.lineWidth = 1;
+        break;
+      }
       g.fillStyle = '#24903a';
       g.beginPath();
       g.arc(px + 8, py + 8, 7, 0, 7);

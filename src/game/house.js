@@ -3,6 +3,7 @@
  * Gäste drinnen und Möbel, mit denen man etwas tun kann. Viele Figuren haben
  * mehrere Sätze und sagen nicht zweimal hintereinander dasselbe.
  */
+import { missingBoard } from './sea.js';
 import { barDrink, punchBag, talkBeiz } from './beiz.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
@@ -358,6 +359,7 @@ export function useProp(kind) {
       ),
       true
     );
+  if (kind === 'missing') return missingBoard();
   if (kind === 'fire') return stoneFire();
   if (kind === 'valve') return steamValve();
   if (kind === 'code') return cityTerminal();

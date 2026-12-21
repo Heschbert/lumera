@@ -1,4 +1,5 @@
 /** Dungeon-Räume: Betreten, Türen schließen/öffnen, Rätsel, Bosskämpfe. */
+import { lootText, takeLoot } from './loot.js';
 import { bossIntro, moment } from '../render/fx.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -265,6 +266,9 @@ export function collectBossLoot() {
     } else if (p.k === 'shard') {
       S.shards += 1;
       names.push('Lichtsplitter');
+    } else if (p.k === 'loot') {
+      // Ausrüstung des Bosses ging früher verloren, wenn Lio sie liegen ließ
+      names.push(lootText(takeLoot(p.it, S)));
     } else continue;
     p.got = 1;
   }

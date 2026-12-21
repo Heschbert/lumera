@@ -26,7 +26,8 @@ export const SEA_COL = {
 /** Gehört das Wasserfeld zum Meer? 0 = nein (Fluss, Teich), sonst Tiefe 1–5. */
 export function isSea(w, x, y) {
   const s = w.sea;
-  if (w.id !== 'sea' && !(s && x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1)) return 0;
+  if (w.id !== 'sea' && w.id !== 'deck' && !(s && x >= s.x0 && x <= s.x1 && y >= s.y0 && y <= s.y1))
+    return 0;
   for (let d = 1; d <= 4; d++)
     for (const [a, b] of [
       [d, 0],
