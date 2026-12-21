@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { genOver } from '../../src/world/overworld.js';
+import { genCity } from '../../src/world/city.js';
+import { genSteam } from '../../src/world/steam.js';
 import { genSea } from '../../src/world/sea.js';
 import { KL, LTR, SA, SOLID, WA } from '../../src/world/tiles.js';
 
@@ -72,4 +74,22 @@ test('Seefahrt (#106): Ankunft am Kai mit Schiffen im Bild, Flaggschiff im Wasse
   const wreck = ship('wreck'),
     part = m.chests.find((c) => c.id === 'se:m2');
   assert.ok(Math.hypot(wreck.x - part.x, wreck.y - part.y) < 5, 'Kartenteil bei den Wracks');
+});
+
+test('Rußheim und Lumen City (#106): Schlote, Neon und grauer Straßenzug schon bei der Ankunft im Bild', () => {
+  const near = (m, k) =>
+    m.lm.filter(
+      (l) => l.k === k && Math.abs(l.x - m.start.x) < 12 && Math.abs(l.y - m.start.y) < 8,
+    );
+  const st = genSteam(),
+    ci = genCity();
+  assert.ok(near(st, 'stack').length >= 4, 'Schornsteine');
+  assert.ok(
+    st.lm.some((l) => l.k === 'furnace'),
+    'Hochofen',
+  );
+  assert.ok(near(ci, 'neonhouse').length >= 2, 'Neonhäuser');
+  assert.ok(ci.grey.x0 - ci.start.x < 12, 'grauer Straßenzug');
+  const tower = ci.lm.find((l) => l.k === 'tvtower');
+  assert.ok(tower.y * 16 - 128 >= 0, 'Turmspitze liegt auf der Karte');
 });

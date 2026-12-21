@@ -1,5 +1,6 @@
 /** Prozedurale Kachel-Grafik (Boden, Objekte, Wahrzeichen). */
 import { drawShip } from './ships.js';
+import { drawMetro } from './metro.js';
 import { SEA_COL, drawBench, drawBoat, drawCliff, drawLadder, isSea } from './coast.js';
 import { lookOf } from './epochlook.js';
 import { TS } from '../core/config.js';
@@ -261,6 +262,7 @@ export function drawGround(w, g, gid, x, y) {
   }[gid] || ['#5ccf4c', '#55c646'];
   // Epochen-Rasen (#90): eigene Grundfarbe, Halme und dunkler Rasen etwas dunkler
   const look = lookOf(w);
+  if (gid === AS && w.id === 'steam') base = ['#5d554e', '#574f49']; // Ruß statt violetter Asche
   if (look && (gid === G || gid === DG || gid === FL)) base = look.g;
   const m = (Math.sin(x * 0.3) + Math.cos(y * 0.27)) * 0.5;
   shade(g, px, py, TS, TS, h < 0.5 ? base[0] : base[1]);
@@ -1237,7 +1239,7 @@ export function drawObj(w, g, t, x, y) {
 export function drawLandmark(g, l) {
   const px = l.x * TS,
     py = l.y * TS;
-  if (drawShip(g, l)) return;
+  if (drawShip(g, l) || drawMetro(g, l)) return;
   if (l.k === 'boat') return drawBoat(g, px, py);
   if (l.k === 'bench') return drawBench(g, px, py);
   if (l.k === 'temple') {

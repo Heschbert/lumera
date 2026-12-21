@@ -78,7 +78,7 @@ export function talkSteam(n) {
     return (
       say([
         'Fritz|Die Liste der Vierzig? Die Namen von dem Unglück? Die hat keiner mehr. Der Baron hat alle Zeitungen aufkaufen lassen.',
-        'Fritz|Aber im Zeitungsstapel hinterm Rathaus liegt noch ein altes Blatt. Und auf dem Armenfriedhof im Park stehen Kreuze. Und die Gewerkschaft hatte auch eine Liste, im Haus im Südosten.',
+        'Fritz|Aber in den Zeitungsstapeln am Weg zum Park liegt noch ein altes Blatt. Und auf dem Armenfriedhof im Park stehen Kreuze. Und die Gewerkschaft hatte auch eine Liste, im Haus im Südosten.',
       ]),
       true
     );

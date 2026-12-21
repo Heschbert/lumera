@@ -1,0 +1,53 @@
+/**
+ * Ausblicke (#106, „Kein Satz ohne Bild“): Betritt Lio zum ersten Mal einen großen Ort, schwenkt die
+ * Kamera kurz hin, dazu ein Satz. Je Ausblick einmal (Flagge `v_<id>`).
+ */
+import { TS } from '../core/config.js';
+import { store } from '../core/save.js';
+import { game } from '../core/state.js';
+import { dlg, say } from '../ui/dialog.js';
+
+/** id, Welt, Bedingung am Ort, Blickziel (Feld), Text; `until`: danach nicht mehr zeigen. */
+export const VISTAS = [
+  {
+    id: 'steam',
+    w: 'steam',
+    below: 13.5,
+    until: (S) => S.done.mine,
+    at: [35.5, 5],
+    tx: '|Der Fabrikhof. Schlote, Bänder, Eisen. Dazwischen der Hochofen – und die Glut darin ist grau.',
+  },
+  {
+    id: 'city',
+    w: 'city',
+    below: 14.5,
+    until: (S) => S.done.tv,
+    at: [30.5, 4],
+    tx: 'Kira|Da oben sitzt er. Glitch. Von da sendet er in jeden Bildschirm der Stadt.',
+  },
+  {
+    id: 'sea',
+    w: 'sea',
+    below: 13.5,
+    until: (S) => S.flags.sea_varga,
+    at: [34.5, 7],
+    tx: '|Zwischen den Felsen liegt ein graues Kriegsschiff. Die Laterne an seinem Bug brennt ohne Farbe.',
+  },
+];
+
+/** Jedes Bild im Spiel (ohne Dialog). */
+export function vistaTick() {
+  const S = game.S,
+    w = game.world;
+  if (!w || !w.ow || dlg || game.state !== 'play' || game.fadeDir) return;
+  const v = VISTAS.find(
+    (x) => x.w === w.id && game.P.y < x.below * TS && !S.flags['v_' + x.id] && !x.until(S),
+  );
+  // nicht mitten im Kampf
+  if (!v || game.ents.some((e) => e.hp > 0 && Math.hypot(e.x - game.P.x, e.y - game.P.y) < 70))
+    return;
+  S.flags['v_' + v.id] = 1;
+  store();
+  game.camFocus = { x: v.at[0] * TS, y: v.at[1] * TS };
+  say([v.tx]);
+}

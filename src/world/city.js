@@ -132,6 +132,22 @@ export function genCity() {
   gnd(30, 41, VOR);
   w.g[I(30, 41)] = CB;
 
+  // Pflaster statt Wiese, eine zweite Straße im Süden und Neonhäuser (#106)
+  rect(16, 19, 47, 43, (x, y) => [G, FL].includes(w.t[I(x, y)]) && gnd(x, y, CB));
+  rect(16, 42, 47, 43, (x, y) => (x < 29 || x > 31) && gnd(x, y, RD));
+  for (const [x, y] of [
+    [23, 38],
+    [34, 38],
+    [24, 21],
+    [33, 20],
+  ])
+    lm('neonhouse', x, y, 3, 3);
+  lm('car', 19, 42, 2, 1);
+  lm('car', 41, 43, 2, 1);
+  lm('streetlight', 27, 41);
+  lm('streetlight', 33, 41);
+  w.grey = { x0: 37, y0: 34, x1: 47, y1: 44 }; // der ausgelöschte Straßenzug
+
   // ---------- Geheimnisse ----------
   // Felsnische im Wald, Eingang mit Felsbrocken (Bomben)
   rect(11, 38, 15, 42, (x, y) => set(x, y, RO));
@@ -150,13 +166,18 @@ export function genCity() {
     const t = w.t[I(x, y)];
     if (t === TR || t === RO) gnd(x, y, G);
   });
-  lm('tvtower', 27, 3, 7, 4);
-  set(30, 6, EN);
-  rect(30, 7, 30, 12, (x, y) => gnd(x, y, CB));
-  rect(42, 4, 44, 6, (x, y) => gnd(x, y, G));
+  // Vorplatz; der Turm steht so weit südlich, dass die ganze Höhe bis zur Spitze auf die Karte passt (#106)
+  rect(17, 2, 44, 13, (x, y) => gnd(x, y, CB));
+  rect(17, 12, 44, 13, (x, y) => gnd(x, y, x < 29 || x > 31 ? RD : CB));
+  rect(27, 0, 33, 1, (x, y) => set(x, y, RO)); // kein Baum vor der Turmkugel
+  lm('tvtower', 27, 8, 7, 4);
+  set(30, 11, EN);
+  for (const x of [18, 22, 36, 40]) lm('neonhouse', x, 8, 3, 3);
+  for (const x of [17, 21, 25, 33, 37]) lm('neonhouse', x, 3, 3, 3);
+  for (const x of [26, 34]) lm('streetlight', x, 11);
 
   // ---------- Bewohner, Truhen, Schilder ----------
-  w.ent = [{ x: 30, y: 6, d: 'tv' }];
+  w.ent = [{ x: 30, y: 11, d: 'tv' }];
   w.acts = { '32,22': 'code' };
   w.chests = [
     { id: 'ci:hp', x: 13.5, y: 40.5, it: 'hp' },
@@ -173,6 +194,9 @@ export function genCity() {
     { id: 'erna', x: 22.5, y: 34.6, name: 'Erna', col: '#8a6a9a', hair: '#e8e8f0' },
     { id: 'jonas', x: 28.5, y: 35.2, name: 'Jonas', col: '#3a8a6a', hair: '#6b3d1c', kid: 1 },
     { id: 'kurator', x: MUSEUM.x, y: MUSEUM.y, name: 'Kurator', col: '#3a3a4a', hair: '#c9c3b5' },
+    // Sie laufen mitten durch den grauen Straßenzug und merken es nicht
+    { id: 'pass1', x: 41.5, y: 35.6, name: 'Passantin', col: '#5a6a8a', hair: '#3a2a1a' },
+    { id: 'pass2', x: 40.5, y: 41.4, name: 'Passant', col: '#7a4a4a', hair: '#1a1a1a' },
     { id: 'brick', x: BRICK.x, y: BRICK.y, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
   const sign = (x, y, txt) => {
@@ -200,11 +224,15 @@ export function genCity() {
     ['bot', 54, 31],
     ['drone', 52, 38],
     ['slime', 10, 28],
-    ['drone', 21, 8],
-    ['bat', 40, 9],
+    ['drone', 20, 12],
+    ['bat', 41, 12],
     ['bot', 15, 8],
     ['bot', 46, 6],
   ];
+  // auch unter Laternen, Häusern und Schildern kein Rasen
+  const paved = (x, y) => [G, FL].includes(w.g[I(x, y)]) && (w.g[I(x, y)] = CB);
+  rect(16, 19, 47, 43, paved);
+  rect(17, 2, 44, 13, paved);
   w.ow = true;
   w.safe = CITY_SAFE;
   w.start = { x: 30.5, y: 41.5 };

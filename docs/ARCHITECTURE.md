@@ -125,6 +125,13 @@ veränderliche Daten gehören in `game` oder `view`.
   Lagunennebel `w.fog[1]`, Sturmlaterne am Bug grau → golden; nach `done.nebel` dünner, nach `sea_end` fort). Unter Schiffen ist
   die Bodenschicht `WA`, sonst entstehen Uferkanten. `seaArrive` schwenkt erst mit `camFocus` aufs Meer.
 
+- Rußheim und Lumen City (v2.9): `render/metro.js` mit `drawMetro` (Schlote, Hochofen, Walzhalle, Bänder, Kreuze, Zeitungen,
+  Neonhäuser), `metroGround` (Bänder, Glut grau → rot, grauer Straßenzug `w.grey` bis `done.tv`) und `metroFx` (Rauch und Ruß
+  nur bis `done.mine`, Neon). Rußboden ist `AS` mit eigener Farbe. Lumen City ist immer Nacht (`darkBase`). Der Fernsehturm
+  steht bei y 8 (Eingang 30,11), damit die Spitze auf die Karte passt.
+- `game/vistas.js`: Ausblicke. Beim ersten Betreten schwenkt die Kamera (`camFocus`) auf Hochofen, Fernsehturm oder Flaggschiff,
+  dazu ein Satz; Flagge `v_<id>`.
+
 ## Rendering
 
 - Statische Welt wird in Chunks (16×16 Kacheln, `render/chunks.js`) vorgezeichnet –

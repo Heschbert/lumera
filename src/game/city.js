@@ -24,6 +24,14 @@ import { RH, RW, TS } from '../core/config.js';
 import { burst, floatTxt, hurtPlayer } from '../entities/combat.js';
 
 const LINES = {
+  pass1: [
+    'Passantin|(Sie sieht nicht vom Bildschirm auf.) Grau? Hier war doch schon immer alles grau.',
+    'Passantin|Welche Straße? Ach, die. Ich glaube, ich hab mal hier gewohnt. Oder?',
+  ],
+  pass2: [
+    'Passant|(Er wischt über ein Foto. Darauf ist niemand mehr.) Komisch. Ich dachte, da war wer.',
+    'Passant|Nicht stören. Ich hab gleich hundert Prozent.',
+  ],
   ben: [
     'Ben|Ben, Bauleiter. Der Bauzaun geht nur mit Code auf. Den Code hat das Computersystem. Das Computersystem spinnt.',
     'Ben|Wir sollten den Fernsehturm streichen. Jetzt streicht er uns – alle Termine.',

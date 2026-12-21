@@ -27,6 +27,7 @@ import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
 import { fogFx } from './ships.js';
+import { metroFx, metroGround } from './metro.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
 import { addHens } from './hens.js';
 import { drawArmsScreen, drawArmsWorld, drawTutScreen, drawTutWorld } from './yard.js';
@@ -121,6 +122,7 @@ function drawWorld() {
     prewarmLayer(w, sx, sy, ex, ey);
   }
   coastFx(w, sx, sy, ex, ey);
+  metroGround(w);
   // water shimmer + torches + entrances
   const tx0 = Math.floor(sx / TS),
     ty0 = Math.floor(sy / TS),
@@ -287,10 +289,9 @@ function drawWorld() {
     cx.stroke();
     const lo = w.lm.find((l) => l.k === 'loco');
     if (S.flags.steam_valve) puff(lo.x * TS + 11, lo.y * TS - 14, 0.8, 0, 'rgba(240,240,245,A)');
+    // Solange die Fabrik läuft, glühen die Fenster (Rauch: metroFx); nach dem Sieg steht sie still
     const fa = w.lm.find((l) => l.k === 'factory');
-    if (S.done.mine) {
-      puff(fa.x * TS + 15, fa.y * TS - 44, 0.35, 0, 'rgba(60,56,62,A)');
-      puff(fa.x * TS + 6 * TS - 17, fa.y * TS - 44, 0.35, 0.5, 'rgba(60,56,62,A)');
+    if (!S.done.mine) {
       cx.fillStyle = `rgba(255,190,90,${0.55 + Math.sin(game.tm * 3) * 0.1})`;
       for (let k = 0; k < 6; k++) cx.fillRect(fa.x * TS + 5 + k * 15, fa.y * TS + 27, 9, 9);
     }
@@ -737,6 +738,7 @@ function drawWorld() {
   }
   cx.globalAlpha = 1;
   fogFx(game.world);
+  metroFx(game.world, lights);
   drawBarks();
   // Dungeon: außerhalb des Raums abdunkeln. Nicht ganz schwarz, damit breite Telefone links und rechts
   // die Nachbarräume ahnen lassen, statt schwarzer Balken.

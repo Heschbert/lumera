@@ -28,7 +28,7 @@ function darkBase() {
   const w = game.world,
     lantern = game.S.items.lantern;
   if (w.ow) {
-    const n = Math.max(nightFactor() * 0.5, game.night * 0.72);
+    const n = Math.max(nightFactor() * 0.5, game.night * 0.72, w.id === 'city' ? 0.46 : 0); // Lumen City: immer Neonnacht
     return { a: n, r: lantern ? 96 : 70 };
   }
   if (game.room && game.room.def.dark) return { a: 0.95, r: lantern ? 82 : 30 };

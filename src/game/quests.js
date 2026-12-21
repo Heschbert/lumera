@@ -393,7 +393,7 @@ export const QUESTS = [
     start: (S) => !!S.flags.steam_hid,
     steps: [
       {
-        text: 'Sammle die Namen der vierzig Toten: ein altes Extrablatt im Zeitungsstapel hinterm Rathaus, die Kreuze auf dem Armenfriedhof im Stadtpark und die Liste im Gewerkschaftshaus im Südosten. Fritz weiß mehr.',
+        text: 'Sammle die Namen der vierzig Toten: ein altes Extrablatt in den Zeitungsstapeln am Weg zum Park, die Kreuze auf dem Armenfriedhof im Stadtpark und die Liste im Gewerkschaftshaus im Südosten. Fritz weiß mehr.',
         short: (S) => `Liste der Vierzig ${fortyFound(S)}/3`,
         done: (S) => fortyFound(S) >= 3,
       },

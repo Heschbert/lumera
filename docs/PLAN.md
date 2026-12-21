@@ -51,8 +51,8 @@ Kauf offen, voller Vorrat kostet nichts v2.6.1 (erledigt).
 Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Review-Fehler #112–#114.
 - **S0 #106 Orte zeigen, wovon geredet wird:** Küste von Lumera v2.7.0 (erledigt): Meer, Strand, Boot, Klippe mit Leiter,
   Bank/Grab, graue Flecken. Kap Weißwind und Nebelgrotte v2.8.0 (erledigt): Kai, Schiffe,
-  Wracks, Nebelwand, Lagune mit Flaggschiff. Offen: Rußheim, Lumen City,
-  Textabgleich je Kapitel.
+  Wracks, Nebelwand, Lagune mit Flaggschiff. Rußheim (Fabrikhof, Hochofen, Schlote)
+  und Lumen City (Neonnacht, Turm, grauer Straßenzug) v2.9.0 (erledigt). Offen: Textabgleich der übrigen Orte.
 - **S1 #107**, **S2 #108**, **S3 #109**, **S4 #110**, **S5 #111** offen.
 - Review 2 (`docs/GAMEPLAY-REVIEW-2.md`): #112 Zielansage, #113 Ersatz je Platz, #114 Andenken-Regal v2.8.1 (erledigt);
   #115–#120 offen; Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.

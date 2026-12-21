@@ -138,6 +138,22 @@ export function genSteam() {
   gnd(30, 41, VOR);
   w.g[I(30, 41)] = CB;
 
+  // Ruß statt Rasen: In der Fabrikstadt wächst nichts mehr (#106)
+  rect(16, 19, 46, 43, (x, y) => [G, FL].includes(w.t[I(x, y)]) && gnd(x, y, AS));
+  for (const [x, y] of [
+    [24, 41],
+    [36, 41],
+    [26, 43],
+    [40, 43],
+    [18, 35],
+    [44, 35],
+    [34, 38],
+    [26, 38],
+    [34, 20],
+    [27, 21],
+  ])
+    lm('stack', x, y);
+
   // ---------- Geheimnisse ----------
   // Felsnische im Park, Eingang mit Felsbrocken (Bomben)
   rect(11, 38, 15, 42, (x, y) => set(x, y, RO));
@@ -156,10 +172,29 @@ export function genSteam() {
     const t = w.t[I(x, y)];
     if (t === TR || t === RO) gnd(x, y, G);
   });
+  // Fabrikhof: Walzhallen, Förderbänder, Schlote und der Hochofen über der Zeche (#106)
+  rect(14, 3, 47, 13, (x, y) => gnd(x, y, AS));
+  lm('mill', 17, 3, 6, 4);
+  lm('furnace', 36, 5, 5, 4);
+  lm('belt', 18, 9, 6, 1);
+  lm('belt', 32, 11, 6, 1);
+  lm('belt', 20, 12, 6, 1);
+  for (const [x, y] of [
+    [15, 7],
+    [24, 7],
+    [26, 10],
+    [34, 8],
+    [42, 9],
+    [45, 11],
+    [16, 12],
+    [46, 7],
+  ])
+    lm('stack', x, y);
+  lm('coal', 39, 11, 2, 2);
   lm('minegate', 27, 3, 7, 4);
   set(30, 6, EN);
   rect(30, 7, 30, 12, (x, y) => gnd(x, y, RL));
-  rect(42, 4, 44, 6, (x, y) => gnd(x, y, G));
+  rect(42, 4, 44, 6, (x, y) => gnd(x, y, AS));
 
   // ---------- Bewohner, Truhen, Schilder ----------
   w.ent = [{ x: 30, y: 6, d: 'mine' }];
@@ -211,6 +246,18 @@ export function genSteam() {
     { id: 'fritz', x: 28.5, y: 35.2, name: 'Fritz', col: '#8a6a3a', hair: '#6b3d1c', kid: 1 },
     { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
+  // Armenfriedhof im Park (Blatt 2) und Zeitungsstapel (Blatt 1): sichtbar, wovon Fritz erzählt
+  for (const [x, y] of [
+    [2, 32],
+    [4, 32],
+    [6, 32],
+    [5, 35],
+    [2, 35],
+  ])
+    lm('cross', x, y);
+  rect(2, 33, 6, 34, (x, y) => gnd(x, y, DG));
+  lm('papers', 19, 34);
+  lm('papers', 21, 34);
   const sign = (x, y, txt) => {
     set(x, y, SG);
     w.signs.push({ x, y, txt });
@@ -240,6 +287,10 @@ export function genSteam() {
     ['bot', 15, 8],
     ['bot', 46, 6],
   ];
+  // auch unter Laternen, Häusern und Schildern kein Rasen
+  const paved = (x, y) => [G, FL].includes(w.g[I(x, y)]) && (w.g[I(x, y)] = AS);
+  rect(16, 19, 46, 43, paved);
+  rect(14, 3, 47, 13, paved);
   w.ow = true;
   w.safe = STEAM_SAFE;
   w.start = { x: 30.5, y: 41.5 };
