@@ -93,6 +93,7 @@ Prüfen je Block auf iPhone (`--dev ip`) und Android (`--dev pixel`).
 | Issue | Stand |
 |---|---|
 | #82 Kampfbalance | ERLEDIGT in v1.57.0: Standfestigkeit, Boss-Herzen nur „Entspannt“, Bot `tools/fight.mjs` |
+| #83 Boss-Schwachstellen | ERLEDIGT in v1.58.0: Panzer, Werkzeug öffnet, Munitionsnachschub, Hinweis |
 
 ## Struktur steht
 Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L4) verschieben keine Spieldateien.

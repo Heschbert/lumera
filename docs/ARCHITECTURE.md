@@ -437,7 +437,13 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   Schlägen (`kb > 1`: Kombo-Ende, Rundumschlag) unterbrechen; Rückstoß höchstens alle `POISE_CD` (0,9 s).
   Herz alle drei Bosstreffer nur auf „Entspannt“; `bossHelp` legt auf Normal nur unter 30 % Leben alle 20 s
   ein Herz hin, auf „Heldenhaft“ nie. Messlatte: `tools/fight.mjs` (siehe Tests und Werkzeuge).
-- Tests: `tests/unit/combat.test.js` (Treffer, Gift, Bosswerte, Phase, Sieg, Standfestigkeit, Boss-Herzen), Rauchtest „Neue Bosse“.
+- Schwachstellen (#83, v1.58): `WEAK` in `bosscore.js` ordnet jedem Boss (außer Schattenhüter und Morrhan) Werkzeug-
+  Quellen zu (`bomb`, `arrow`, `hook`, `boom`; Epochen-Bosse nur Bomben/Pfeile). `bossArmor` (aus `hitEnemy`): gepanzert
+  trifft alles nur zu `ARMOR` (30 %, „Abgeprallt“), ein Werkzeugtreffer öffnet für `OPEN_T` (3 s, Taumel 0,9 s, `OPEN_MUL`),
+  danach hält der Panzer `SHUT_T` (3 s) auch dem Werkzeug stand. Benommene Bosse (`st === 'stun'`) gelten als offen.
+  `drawBossFx`: goldener Ring offen, Stahlschimmer gepanzert. `bossAmmo` (enemies.js) legt alle 6 s Pfeile/Bomben hin,
+  wenn weniger als 3 da sind; `hints.js` nennt nach 4 abgeprallten Hieben das Werkzeug (`weakTip`).
+- Tests: `tests/unit/combat.test.js` (Treffer, Gift, Bosswerte, Phase, Sieg, Standfestigkeit, Boss-Herzen, Schwachstellen), Rauchtest „Neue Bosse“.
 
 ## Doggo
 - Einziger Begleiter (`game/companions.js`, Zeichnung `render/companion.js`, KI `entities/companion.js`):
@@ -486,6 +492,6 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - `tools/fight.mjs`: Kampf-Bot als Balance-Messlatte, `node tools/fight.mjs [--dodge] [--why] [--diff easy|normal|hard]
   moss:1,0:1 mammoth:1,0:10 …` (Dungeon:Raum:Stufe; Werte je Stufe, ohne Ausrüstung und Tränke). Er hält Abstand
   nach Gegnergröße und schlägt; `--dodge` weicht Ausholen, Bodenfeldern, Geschossen und Schockwellen aus,
-  `--why` protokolliert jeden Treffer. Ziel auf Normal: ohne Ausweichen gehen Bosse meist verloren.
+  `--tools` gibt Bogen, Bomben, Haken und Wendeflügel und zielt auf die Schwachstelle, `--why` protokolliert jeden Treffer. Ziel auf Normal: ohne Ausweichen gehen Bosse meist verloren.
 - `tools/release.sh`: formatieren, prüfen, Version setzen, Commit, Push, CI abwarten (nur auf `main`).
 - CI (`.github/workflows/ci.yml`): Lint+Unit und Rauchtest als parallele Jobs.

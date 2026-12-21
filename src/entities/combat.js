@@ -14,6 +14,7 @@ import { setTile } from '../render/chunks.js';
 import { hideScreen, screen } from '../ui/screens.js';
 import { fireAt } from '../game/tools.js';
 import { compKill } from './companion.js';
+import { bossArmor } from './bosscore.js';
 import { BO, BU, CR, DRY, FO, TOU } from '../world/tiles.js';
 
 export function burst(x, y, col, n = 10, sp = 60, life = 0.5, sz = 2, gr = 0) {
@@ -135,6 +136,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   const g = gear();
   const crit = own && Math.random() < (g.crit + stat.crit()) / 100;
   if (crit) dmg *= 2;
+  dmg = bossArmor(e, src, dmg);
   e.hp -= dmg;
   e.lastSrc = src;
   if (own && g.ls && game.S.hp < game.S.max)

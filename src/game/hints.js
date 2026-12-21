@@ -9,6 +9,7 @@ import { showHint } from '../ui/toast.js';
 import { currentGoal } from './quests.js';
 import { puzzleSolved } from './tools.js';
 import { TS } from '../core/config.js';
+import { weakTip } from '../entities/bosscore.js';
 import { PIT, RK } from '../world/tiles.js';
 
 /** Sekunden in einem ungelösten Rätselraum, bis ein Tipp kommt. */
@@ -185,6 +186,8 @@ export function hintTick(dt) {
   // Bosskampf
   if (game.boss && game.boss.hp > 0) {
     bossT += dt;
+    // Panzer (#83): nach ein paar abgeprallten Hieben sagen, welches Werkzeug hilft
+    if ((game.boss.clank || 0) >= 4) hint('weak', weakTip(game.boss.t));
     if (game.S.hp < hurtSeen - game.S.max * 0.3 || bossT > BOSS_WAIT)
       hint('boss', BOSS_TIPS[game.boss.t]);
   }

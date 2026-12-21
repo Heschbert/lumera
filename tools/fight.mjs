@@ -17,8 +17,11 @@ for (let i = 2; i < process.argv.length; i++) {
   if (!a.startsWith('--')) args._.push(a);
   else if (a === '--dodge') args.dodge = true;
   else if (a === '--why') args.why = true;
+  else if (a === '--tools') args.tools = true;
   else args[a.slice(2)] = process.argv[++i];
 }
+const face0 = (st) =>
+  Math.abs(st.dx) > Math.abs(st.dy) ? (st.dx > 0 ? 'KeyD' : 'KeyA') : st.dy > 0 ? 'KeyS' : 'KeyW';
 const DANGER = ['wind', 'charge', 'dash', 'lunge', 'strike', 'spin', 'slam', 'rise'];
 
 const server = await serve();
@@ -45,7 +48,7 @@ try {
     const [dun, room, lv] = goal.split(':');
     const [rx, ry] = room.split(',').map(Number);
     await p.evaluate(
-      async ([d, lv, rx, ry, diff]) => {
+      async ([d, lv, rx, ry, diff, tools]) => {
         const m = await import('/src/game/progress.js');
         const { settings } = await import('/src/core/settings.js');
         const D = window.__dbg,
@@ -53,17 +56,22 @@ try {
         settings.diff = diff;
         S.lv = lv;
         S.attr = { str: 10 + 3 * (lv - 1), dex: 10, vit: 10 + 2 * (lv - 1), spi: 10 };
-        S.items = { sword: true };
+        S.items = tools
+          ? { sword: true, bow: true, bombs: true, hook: true, boomerang: true }
+          : { sword: true };
+        S.arrows = tools ? 20 : 0;
+        S.bombs = tools ? 10 : 0;
         S.sel = null;
         S.pots = 0;
         S.done = {};
         S.cleared = {};
         m.refreshStats();
         S.hp = S.max;
+        window.__weak = await import('/src/entities/bosscore.js');
         D.enterDun(d);
         D.tp(rx * 15 + 7, ry * 11 + 8);
       },
-      [dun, +lv, rx, ry, args.diff || 'normal'],
+      [dun, +lv, rx, ry, args.diff || 'normal', !!args.tools],
     );
     await p.waitForTimeout(300);
     const t0 = Date.now();
@@ -115,7 +123,7 @@ try {
           }
         }
         for (const s of g.shots) {
-          if (s.mine) continue;
+          if (s.mine || s.pl) continue;
           const d = Math.hypot(s.x - P.x, s.y - P.y);
           if (s.warn > 0 && d < (s.area || 14) + 10) {
             away(s.x, s.y, 1);
@@ -133,6 +141,8 @@ try {
         }
         const danger = now ? 'roll' : soon ? 'flee' : '';
         const b = es.find((e) => e.boss);
+        const weak = (b && window.__weak && window.__weak.WEAK[b.t]) || [];
+        const arm = !!b && !!window.__weak && window.__weak.armored(b) && !b.hide && !(b.shut > 0);
         return {
           n: es.length,
           hp: D.S.hp,
@@ -142,12 +152,15 @@ try {
           dy: n ? n.y - P.y : 0,
           d: bd,
           r: n ? n.r : 0,
+          weak,
+          arm,
+          sel: D.S.sel,
           danger,
           ex,
           ey,
           boss: b ? Math.round((b.hp / b.max) * 100) : null,
           why: b
-            ? `${b.st}/${b.mv || ''} d=${Math.round(Math.hypot(b.x - P.x, b.y - P.y))} ` +
+            ? `${b.st}/${b.mv || ''}${b.open > 0 ? ' OFFEN' : ''} pf=${D.S.arrows} bo=${D.S.bombs} d=${Math.round(Math.hypot(b.x - P.x, b.y - P.y))} ` +
               g.shots
                 .filter((s) => !s.mine && Math.hypot(s.x - P.x, s.y - P.y) < 30)
                 .map((s) => s.k + (s.warn > 0 ? '~' : ''))
@@ -186,6 +199,48 @@ try {
         await p.waitForTimeout(st.danger === 'roll' ? 250 : 120);
         for (const k of keys) await p.keyboard.up(k);
         continue;
+      }
+      // Werkzeug auf die Schwachstelle (#83): Pfeil/Wendeflügel/Haken aus der Ferne, Bombe vor die Füße
+      if (args.tools && st.arm && st.weak.length) {
+        const k = ['arrow', 'boom', 'hook', 'bomb'].find((x) => st.weak.includes(x));
+        const sel = { arrow: 'bow', boom: 'boomerang', hook: 'hook', bomb: 'bombs' }[k];
+        if (st.sel !== sel) await p.evaluate((x) => (window.__dbg.S.sel = x), sel);
+        const aligned = Math.min(Math.abs(st.dx), Math.abs(st.dy)) < 10;
+        if (k === 'bomb' ? st.d < st.r + 24 : aligned && st.d < 120) {
+          await p.keyboard.down(face0(st));
+          await p.waitForTimeout(30);
+          await p.keyboard.up(face0(st));
+          await p.keyboard.press('KeyX');
+          if (k === 'bomb') {
+            const back =
+              Math.abs(st.dx) > Math.abs(st.dy)
+                ? st.dx > 0
+                  ? 'KeyA'
+                  : 'KeyD'
+                : st.dy > 0
+                  ? 'KeyW'
+                  : 'KeyS';
+            await p.keyboard.down(back);
+            await p.waitForTimeout(700);
+            await p.keyboard.up(back);
+          }
+          continue;
+        }
+        if (k !== 'bomb' && !aligned) {
+          // auf eine Linie mit dem Boss gehen
+          const key =
+            Math.abs(st.dx) < Math.abs(st.dy)
+              ? st.dx > 0
+                ? 'KeyD'
+                : 'KeyA'
+              : st.dy > 0
+                ? 'KeyS'
+                : 'KeyW';
+          await p.keyboard.down(key);
+          await p.waitForTimeout(90);
+          await p.keyboard.up(key);
+          continue;
+        }
       }
       // Abstand halten wie ein Spieler: knapp außerhalb des Körpers, innerhalb der Klinge
       const far = st.d > st.r + 17,

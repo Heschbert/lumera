@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { game } from '../../src/core/state.js';
 import { newSave } from '../../src/core/save.js';
 import { hitEnemy, hurtPlayer } from '../../src/entities/combat.js';
-import { bossBuff, bossTick } from '../../src/entities/bosscore.js';
+import { OPEN_T, SHUT_T, WEAK, armored, bossBuff, bossTick } from '../../src/entities/bosscore.js';
 import { BOSS_SUB, BOSS_TIER, ED, mkEnemy } from '../../src/entities/enemies.js';
 import { genDungeonFull } from '../../src/game/rooms.js';
 
@@ -149,4 +149,32 @@ test('Boss-Herzen (#82): nur auf „Entspannt“ lässt jeder dritte Treffer ein
     assert.equal(game.pick.filter((p) => p.k === 'heart').length, want, diffId);
   }
   settings.diff = 'normal';
+});
+
+test('Schwachstellen (#83): Panzer hält die Klinge ab, das Werkzeug öffnet ihn auf Zeit', () => {
+  arena();
+  for (const t of Object.keys(WEAK)) assert.ok(ED[t] && ED[t].boss, 'kein Boss: ' + t);
+  const e = mkEnemy('golem', 120, 100);
+  assert.ok(armored(e));
+  let hp = e.hp;
+  hitEnemy(e, 1, 100, 100, 'sword');
+  const armoredHit = hp - e.hp;
+  e.inv = 0;
+  hp = e.hp;
+  hitEnemy(e, 1, 100, 100, 'bomb');
+  assert.ok(!armored(e) && e.stun > 0, 'Bombe öffnet nicht');
+  e.inv = 0;
+  hp = e.hp;
+  hitEnemy(e, 1, 100, 100, 'sword');
+  assert.ok(hp - e.hp > armoredHit * 3, 'offen trifft die Klinge nicht voll');
+  // Fenster läuft ab, danach hält der Panzer eine Weile auch der Bombe stand
+  for (let t = 0; t < OPEN_T + 0.1; t += 0.05) bossTick(e, 0.05);
+  assert.ok(armored(e) && e.shut > 0, 'Panzer schließt nicht');
+  e.inv = 0;
+  hitEnemy(e, 1, 100, 100, 'bomb');
+  assert.ok(armored(e), 'sofort wieder offen (Dauer-Taumel)');
+  for (let t = 0; t < SHUT_T + 0.1; t += 0.05) bossTick(e, 0.05);
+  e.inv = 0;
+  hitEnemy(e, 1, 100, 100, 'bomb');
+  assert.ok(!armored(e), 'nach der Pause öffnet die Bombe wieder');
 });

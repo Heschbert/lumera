@@ -1,5 +1,5 @@
 /** Gegner: Werte (ED), Erzeugung und Verhalten (KI) inklusive Bosse. */
-import { bossBuff, bossTick, bossTime } from './bosscore.js';
+import { WEAK, bossBuff, bossTick, bossTime } from './bosscore.js';
 import { sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { diff } from '../core/settings.js';
@@ -1059,10 +1059,32 @@ const BOSS_AI = {
 };
 
 /**
+ * Munition für die Schwachstelle (#83): Fehlen Pfeile oder Bomben, liegt alle 6 s Nachschub im Raum,
+ * damit der Panzer nie unlösbar wird.
+ */
+function bossAmmo(e, dt) {
+  const w = WEAK[e.t],
+    S = game.S;
+  if (!w) return;
+  e.at = (e.at ?? 3) - dt;
+  if (e.at > 0) return;
+  e.at = 6;
+  const need = [
+    ['arrow', 'bow', 'arrows'],
+    ['bomb', 'bombs', 'bombs'],
+  ].find(([k, it, n]) => w.includes(k) && S.items[it] && S[n] < 3);
+  if (!need || game.pick.some((p) => p.k === need[0])) return;
+  const [x, y] = roomPoint(2.5);
+  game.pick.push({ k: need[0], x, y, t: 0 });
+  burst(x, y, '#ffd76a', 8, 40);
+}
+
+/**
  * Hilfe im Bosskampf: Wer wenig Leben hat, findet ab und zu ein Herz im Raum
  * (auf „Entspannt“ lässt zudem jeder dritte Treffer am Boss eins fallen, siehe combat.js).
  */
 function bossHelp(e, dt) {
+  bossAmmo(e, dt);
   // #82: seltener und erst bei wenig Leben; auf „Heldenhaft“ gar nicht
   const h = diff().heart;
   if (h < 1) return;

@@ -9,7 +9,8 @@
  */
 import { tone } from '../audio/audio.js';
 import { game } from '../core/state.js';
-import { burst, hurtPlayer } from './combat.js';
+import { sfx } from '../audio/audio.js';
+import { burst, floatTxt, hurtPlayer } from './combat.js';
 
 const BOSS_SIZE = 1.5,
   BOSS_HIT = 1.4,
@@ -34,9 +35,85 @@ export function bossBuff(e, tier = 1) {
 /** Zeitfaktor für die KI: in der zweiten Phase läuft alles schneller. */
 export const bossTime = (e) => (e.boss && e.p2 ? RAGE_SPEED : 1);
 
+/**
+ * Schwachstellen (#83): Jeder Boss trägt einen Panzer, an dem die Klinge abprallt (`ARMOR`).
+ * Ein Treffer mit dem passenden Werkzeug (Quelle wie in `hitEnemy`: bomb, arrow, hook, boom) legt
+ * ihn für `OPEN_T` Sekunden frei und lässt den Boss taumeln; dann trifft alles voll (`OPEN_MUL`).
+ * Danach hält der Panzer `SHUT_T` Sekunden lang auch dem Werkzeug stand.
+ * Die Bosse der Epochen verlangen nur Bomben oder Pfeile, die Lio sicher schon hat.
+ * Der Schattenhüter (`dimmer`) hat seinen eigenen Schild und bleibt außen vor.
+ */
+export const WEAK = {
+  golem: ['bomb'],
+  wyrm: ['bomb'],
+  hydra: ['arrow'],
+  frostgolem: ['hook'],
+  moorhydra: ['arrow'],
+  rustking: ['bomb'],
+  stormwyrm: ['boom', 'arrow'],
+  mammoth: ['bomb'],
+  taurox: ['arrow'],
+  kraken: ['bomb'],
+  automaton: ['arrow'],
+  dynamo: ['arrow'],
+  glitch: ['bomb'],
+  umbra: ['arrow', 'bomb'],
+};
+export const ARMOR = 0.3,
+  OPEN_T = 3,
+  OPEN_MUL = 1.15,
+  /** Nach dem Schließen hält der Panzer so lange auch dem Werkzeug stand (kein Dauer-Taumel). */
+  SHUT_T = 3;
+const TOOL_TXT = {
+  bomb: 'Eine Bombe',
+  arrow: 'Ein Pfeil',
+  hook: 'Der Haken',
+  boom: 'Der Wendeflügel',
+};
+
+/** Gilt der Panzer gerade? (offen nach Werkzeugtreffer oder wenn der Boss ohnehin benommen ist) */
+export const armored = (e) => !!WEAK[e.t] && e.boss && !(e.open > 0) && e.st !== 'stun';
+
+/** Hinweis, womit sich der Panzer dieses Bosses öffnen lässt. */
+export const weakTip = (t) =>
+  WEAK[t] &&
+  `Die Klinge prallt am Panzer ab. ${TOOL_TXT[WEAK[t][0]]} legt die Schwachstelle frei – dann zuschlagen!`;
+
+/** Schaden eines Treffers am Boss nach Panzer und Schwachstelle (aus `hitEnemy`). */
+export function bossArmor(e, src, dmg) {
+  const w = WEAK[e.t];
+  if (!e.boss || !w) return dmg;
+  if (w.includes(src) && !(e.shut > 0)) {
+    if (!(e.open > 0)) {
+      e.stun = Math.max(e.stun || 0, 0.9);
+      floatTxt(e.x, e.y - e.r - 14, 'Schwachstelle!', '#ffd76a');
+      burst(e.x, e.y, '#ffd76a', 26, 150, 0.6, 2.5);
+      sfx.secret();
+      game.shake = Math.max(game.shake || 0, 0.3);
+    }
+    e.open = OPEN_T;
+    return dmg;
+  }
+  if (!armored(e)) return dmg * OPEN_MUL;
+  e.clank = (e.clank || 0) + 1;
+  if (!(game.tm - (e.clankAt ?? -9) < 1.2)) {
+    e.clankAt = game.tm;
+    floatTxt(e.x, e.y - e.r - 10, 'Abgeprallt', '#b8c4d8');
+    tone(900, 0.08, 'square', 0.03, -300);
+  }
+  return dmg * ARMOR;
+}
+
 /** Jedes Bild für Bosse: Phasenwechsel und Schockwelle. */
 export function bossTick(e, dt) {
   if (!e.boss || e.hp <= 0) return;
+  if (e.open > 0) {
+    e.open -= dt;
+    if (e.open <= 0) {
+      e.shut = SHUT_T;
+      floatTxt(e.x, e.y - e.r - 10, 'Panzer schließt sich', '#b8c4d8');
+    }
+  } else if (e.shut > 0) e.shut -= dt;
   // Phasenwechsel (`e.p2` setzt combat.js beim Treffer): härter und kurz unverwundbar
   if (e.p2 && !e.rage) {
     e.rage = 1;
@@ -68,7 +145,20 @@ export function bossTick(e, dt) {
 
 /** Ankündigung der Schockwelle (im Weltkoordinatensystem, vor dem Boss gezeichnet). */
 export function drawBossFx(cx, e) {
-  if (!e.boss || e.hp <= 0 || !e.rage) return;
+  if (!e.boss || e.hp <= 0) return;
+  if (WEAK[e.t]) {
+    // offen: goldener, pulsierender Ring; gepanzert: schwacher Stahlschimmer
+    const open = !armored(e);
+    const k = open ? 0.55 + 0.35 * Math.sin(game.tm * 14) : 0.18;
+    cx.save();
+    cx.strokeStyle = open ? `rgba(255,215,106,${k})` : `rgba(184,196,216,${k})`;
+    cx.lineWidth = open ? 2 : 1;
+    cx.beginPath();
+    cx.ellipse(e.x, e.y + e.r * 0.5, e.r + 4, (e.r + 4) * 0.6, 0, 0, 7);
+    cx.stroke();
+    cx.restore();
+  }
+  if (!e.rage) return;
   if (e.wave > 0) {
     // Ring zieht sich zur Reichweite zusammen: je voller, desto näher der Aufschlag
     const k = 1 - e.wave / WAVE_WARN,
