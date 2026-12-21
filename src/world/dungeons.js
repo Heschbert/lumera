@@ -54,6 +54,7 @@ const DOOR_TILES = { o: FO, l: LK, b: CR, e: GT, q: QD, k: BKD, s: SEAL, z: GT }
 import { PAL, mkWorld } from './world.js';
 import { addWings } from './wings.js';
 import { applyLayouts } from './layouts.js';
+import { addEpochCaves } from './epochcaves.js';
 
 export const DUN = {
   moss: {
@@ -1097,6 +1098,7 @@ DUN.reactor = {
 
 addWings(DUN);
 applyLayouts(DUN);
+addEpochCaves(DUN);
 
 /** Bevorzugte Startpunkte der Gegner im Raum (in Kacheln, Raum-lokal). */
 const SPAWN_AT = [

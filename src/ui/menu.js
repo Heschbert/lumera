@@ -4,6 +4,7 @@
  * ein eigenes Canvas aus ui/mapview.js.
  */
 import { digsFound } from '../game/dig.js';
+import { ECAVES } from '../world/epochcaves.js';
 import { setVolumes } from '../audio/audio.js';
 import { ITEM_NAMES, store } from '../core/save.js';
 import { APP_VERSION } from '../core/config.js';
@@ -211,8 +212,17 @@ function tallies() {
     side: [side.filter((q) => q.finished).length, QUESTS.filter(isSide).length],
     beacons: count(o.beacons || [], (b) => S.beacons[b.id]),
     chests: count(o.chests || [], (c) => S.opened[c.id]),
-    caves: count(caves, (c) => visitedWorld(c.d)),
-    secrets: [[S.pets > 0, S.flags.bushspirit, S.flags.wish].filter(Boolean).length, 3],
+    // Höhlen in Lumera und je eine in den Epochen (#91)
+    caves: [
+      caves.filter((c) => visitedWorld(c.d)).length +
+        Object.keys(ECAVES).filter((ep) => visitedWorld('k_' + ep)).length,
+      caves.length + Object.keys(ECAVES).length,
+    ],
+    // Geheimnisse: Katze, Buschgeist, Sternschnuppe und Doggos ausgegrabene Schätze (#92)
+    secrets: [
+      [S.pets > 0, S.flags.bushspirit, S.flags.wish].filter(Boolean).length + digsFound(S),
+      3 + 26,
+    ],
   };
 }
 

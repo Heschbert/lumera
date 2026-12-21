@@ -106,7 +106,9 @@ Prüfen je Block auf iPhone (`--dev ip`) und Android (`--dev pixel`).
 
 | #92 Doggo-Spürhund | ERLEDIGT in v2.2.0: 26 vergrabene Schätze, Doggo wittert und gräbt (`game/dig.js`) |
 
-Offen aus dem Review: #89 Rätsel, #91 Erkundung, #93 Talente.
+| #91 Erkundung | ERLEDIGT in v2.3.0: je Epoche eine Höhle mit eigenem Rätsel und Preis, Sammelstand erweitert |
+
+Offen aus dem Review: #89 Rätsel mit Werkzeugen, #93 Talente.
 
 ## Struktur steht
 Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L4) verschieben keine Spieldateien.

@@ -97,6 +97,11 @@ veränderliche Daten gehören in `game` oder `view`.
   Raum betritt (`openShortcuts` in `game/rooms.js`). Jeder Grundriss hat zwei Schlosstüren; Spielstand v10 setzt diese
   Dungeons zurück (Kacheln, Truhen, Räume) und gibt besiegten zwei Schlüssel. Die Dungeon-Karte zeigt nur Legenden-
   einträge, die es dort gibt; die Infozeile steht oben.
+- Höhlen der Epochen (#91, v2.3, `world/epochcaves.js`): `addEpochCaves(DUN)` legt `k_<epoche>` an (ein Raum, eigenes
+  Schieberätsel `PUZ`, Preis Herzstück oder Lichtsplitter). `placeEpochCave(w)` (in `epochWorld`) setzt den Eingang
+  (`CV` im Felsrahmen) auf den am weitesten vom Strudel entfernten offenen 5×5-Platz, den eine Breitensuche vom
+  Strudel erreicht (Tore und Büsche zählen als passierbar). Sammelstand: Höhlen zählen Lumera + Epochen, Geheimnisse
+  zusätzlich Doggos 26 Grabstellen.
 ## Rendering
 
 - Statische Welt wird in Chunks (16×16 Kacheln, `render/chunks.js`) vorgezeichnet –
