@@ -48,10 +48,8 @@ function talkAldren() {
   if (!S.items.sword) {
     say(
       [
-        'Aldren|Da bist du ja. Mira hat schon dreimal gefragt, ob du noch schläfst.',
-        'Aldren|Fünfzehn Jahre. Als ich dich aus dem Boot gezogen habe, warst du kleiner als die Laterne hier.',
-        'Aldren|Ein Leuchtturmwärter muss mehr können als Öl nachfüllen. Er muss das Licht auch verteidigen können.',
-        'Aldren|Hier. Die Klinge habe ich bei Hadra schmieden lassen. Und das hier … trägst du ab heute immer.',
+        'Aldren|Da bist du ja. Fünfzehn Jahre – als ich dich aus dem Boot gezogen habe, warst du kleiner als die Laterne hier.',
+        'Aldren|Ein Wärter muss das Licht auch verteidigen können. Die Klinge hat Hadra geschmiedet. Und das hier … trägst du ab heute immer.',
       ],
       () => {
         S.items.sword = true;
@@ -59,14 +57,12 @@ function talkAldren() {
         game.P.hold = { it: 'sword', t: 1.4 };
         sfx.chest();
         const mission = [
-          'Aldren|Die Fischer reden von grauen Flecken im Meer. Und im Moosforst sollen Bäume verblassen, einfach so.',
-          'Aldren|Ich will wissen, was da los ist. Sieh im alten Moostempel nach, am Ende des Waldpfads im Nordwesten.',
+          'Aldren|Graue Flecken im Meer, verblassende Bäume im Moosforst. Sieh im alten Moostempel nach, am Ende des Waldpfads im Nordwesten.',
           'Aldren|Und Lio – wenn du verletzt bist, komm zurück. Hier am Leuchtturm kannst du dich ausruhen.',
         ];
         say(
           [
-            '|Du erhältst: die Glutklinge und das Amulett der Glut.',
-            '|Das Amulett ist warm, als hätte es eben noch in einer Hand gelegen. In seiner Mitte flackert ein winziges Licht.',
+            '|Du erhältst die Glutklinge und das Amulett der Glut. Es ist warm, als hätte es eben noch in einer Hand gelegen.',
           ],
           () => {
             store();

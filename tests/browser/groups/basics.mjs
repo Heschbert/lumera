@@ -18,7 +18,7 @@ export default async function ({ page, step, drain, expect, base }) {
 
   await step('Prolog und Spielstart', async () => {
     await page.tap('#slot1');
-    for (let i = 0; i < 5; i++) await page.tap('#nx');
+    while (await page.isVisible('#nx')) await page.tap('#nx');
     await page.waitForTimeout(1200);
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Enter');

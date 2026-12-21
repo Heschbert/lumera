@@ -437,11 +437,8 @@ function helpScreen(back = title) {
 
 function startIntro() {
   const pages = [
-    'Lumera ist ein kleines Dorf an einer Bucht. Über den Klippen steht ein alter Leuchtturm, und sein Feuer ist noch nie erloschen.',
-    'Meister Aldren hütet es seit über vierzig Jahren. Er hat dich aufgenommen, als du klein warst – dich und deine Schwester Mira.',
-    'Du bist Lio, fünfzehn Jahre alt, Aldrens Lehrling. Heute bekommst du deine erste Klinge.',
-    'Die Fischer sagen, das Meer habe graue Flecken bekommen. Aldren sagt, das seien nur Algen.',
-    'Er lügt nicht oft. Aber diesmal hat er dabei nicht gelächelt.',
+    'Lumera, ein Dorf an einer Bucht. Über den Klippen brennt der alte Leuchtturm, seit jeher. Meister Aldren hütet ihn – und dich, Lio, und deine Schwester Mira, seit ihr klein wart.',
+    'Heute bekommst du deine erste Klinge. Die Fischer sagen, das Meer habe graue Flecken. Aldren sagt, das seien nur Algen. Diesmal hat er dabei nicht gelächelt.',
   ];
   let i = 0;
   const show = () => {
@@ -485,8 +482,7 @@ function startGame(cont) {
     setTimeout(
       () =>
         say([
-          '|Ein heller Morgen am Leuchtturm. Meister Aldren wartet gleich neben dir.',
-          '|Bewege dich mit dem Joystick links. Drücke A, um mit Aldren zu sprechen.',
+          '|Ein heller Morgen am Leuchtturm. Aldren wartet neben dir: Joystick links zum Laufen, A zum Sprechen.',
         ]),
       600,
     );

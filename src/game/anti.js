@@ -138,9 +138,7 @@ export function antArrive() {
   say(
     [
       '|Salz in der Luft, Marmor in der Sonne. Eine Stadt, größer als alles, was du je gesehen hast. Dann: überall Speere.',
-      'Kassos|Keine Bewegung! Aus dem Wirbel gefallen, fremde Kleider, ein Amulett, das leuchtet. Ein Spion!',
-      '|„Ich bin kein Spion. Ich heiße Lio, ich komme aus Lumera …“',
-      'Kassos|Lumera? Nie gehört. Für Spione gibt es in Aurelia nur ein Gericht: die Arena. Bringt ihn ins Stadion!',
+      'Kassos|Keine Bewegung! Fremde Kleider, ein Amulett, das leuchtet – ein Spion! Für Spione gibt es in Aurelia nur ein Gericht: die Arena.',
     ],
     () => {
       f.an_spy = 1;
@@ -148,8 +146,7 @@ export function antArrive() {
       transition(() => {
         enterWorld(game.world, ARENA.x, ARENA.y, 1);
         say([
-          '|Die Wachen stoßen dich in den Sand des Stadions. Auf den Rängen johlen Menschen.',
-          '|Neben dir steht eine Frau mit Rundschild und kurzem Schwert. Sie mustert dich, als wärst du ein Problem.',
+          '|Die Wachen stoßen dich in den Sand des Stadions. Neben dir steht eine Frau mit Rundschild und mustert dich, als wärst du ein Problem.',
         ]);
       });
     },

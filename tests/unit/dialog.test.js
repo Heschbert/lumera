@@ -42,3 +42,18 @@ test('Dialoge: keine Textwand – höchstens 4 Seiten am Stück (#84)', () => {
       if (b.n > MAX) long.push(`${f}:${b.line} (${b.n})`);
   assert.deepEqual(long, [], 'zu lange Dialogblöcke');
 });
+
+test('Spielstart: höchstens 3 Erzähltafeln, kurze Begrüßung (ui/screens.js)', () => {
+  const src = readFileSync(new URL('../../src/ui/screens.js', import.meta.url), 'utf8');
+  const intro = src.slice(src.indexOf('function startIntro'));
+  const [pages] = blocks(intro.replace(/const pages = \[/, 'say(['));
+  assert.ok(pages && pages.n >= 1 && pages.n <= 3, `Erzähltafeln: ${pages && pages.n}`);
+  const start = src.slice(src.indexOf('function startGame'), src.indexOf('export function ending'));
+  for (const b of blocks(start)) assert.ok(b.n <= 1, `startGame: ${b.n} Seiten Begrüßung`);
+});
+
+test('Prolog bis zum Auftrag: höchstens 2 Seiten je Block (game/prologue.js, talkAldren)', () => {
+  const src = readFileSync(new URL('prologue.js', DIR), 'utf8');
+  const part = src.slice(src.indexOf('function talkAldren'), src.indexOf('if (shrinesDone(S))'));
+  for (const b of blocks(part)) assert.ok(b.n <= 2, `prologue.js talkAldren (${b.n} Seiten)`);
+});

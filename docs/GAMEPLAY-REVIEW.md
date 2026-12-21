@@ -83,7 +83,7 @@ Fremden auf den Klippen vor; im Spiel steht er nur stumm herum. **Vorschlag:** n
 eine kurze, spielbare Begegnung mit Morrhan (er nimmt etwas mit, Lio kann nichts tun), oder ein
 Vorgriff auf die Nacht ganz am Anfang.
 
-## Kleinere Beobachtungen (ohne eigenes Issue)
+## Kleinere Beobachtungen (ohne eigenes Issue, alle erledigt in v2.5.7)
 - Dungeonräume (15×11) füllen auf breiten iPhones nur die Mitte; links und rechts viel Schwarz.
 - Statusfeld oben links ist groß (Leben, Stufe, drei Vorräte) und deckt Spielfläche ab.
 - Beim Ankommen in einer Epoche ~3 s Reise plus 8–13 Dialogseiten, bevor man laufen darf.

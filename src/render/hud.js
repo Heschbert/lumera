@@ -167,8 +167,9 @@ function drawStatusEdge() {
 export function drawHUD() {
   if (game.state === 'title' || game.state === 'end') return;
   drawStatusEdge();
-  const u = DPR * Math.max(1, Math.min(1.4, innerHeight / 390));
-  const pad = 14 * u;
+  // Statusfeld: auf niedrigen Bildschirmen (Safari mit Leisten) kleiner, damit es weniger Spielfläche deckt
+  const u = DPR * Math.max(0.8, Math.min(1.3, innerHeight / 430));
+  const pad = 10 * u;
   cx.save();
   const left = pad + hudL * DPR;
   cx.translate(left, pad + hudT * DPR);

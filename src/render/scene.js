@@ -734,15 +734,20 @@ function drawWorld() {
   }
   cx.globalAlpha = 1;
   drawBarks();
-  // dungeon: darken outside room
+  // Dungeon: außerhalb des Raums abdunkeln. Nicht ganz schwarz, damit breite Telefone links und rechts
+  // die Nachbarräume ahnen lassen, statt schwarzer Balken.
   if (game.room && game.world.id !== 'over') {
     const rx = game.room.x * RW * TS,
       ry = game.room.y * RH * TS;
-    cx.fillStyle = '#07080c';
-    cx.fillRect(game.cam.x - 10, game.cam.y - 10, rx - game.cam.x + 10, VH + 20);
-    cx.fillRect(rx + RW * TS, game.cam.y - 10, VW, VH + 20);
-    cx.fillRect(game.cam.x - 10, game.cam.y - 10, VW + 20, ry - game.cam.y + 10);
-    cx.fillRect(game.cam.x - 10, ry + RH * TS, VW + 20, VH);
+    cx.fillStyle = 'rgba(7,8,12,.8)';
+    const x0 = game.cam.x - 10,
+      y0 = game.cam.y - 10,
+      x1 = game.cam.x + VW + 10,
+      y1 = game.cam.y + VH + 10;
+    cx.fillRect(x0, y0, x1 - x0, Math.max(0, ry - y0));
+    cx.fillRect(x0, ry + RH * TS, x1 - x0, Math.max(0, y1 - ry - RH * TS));
+    cx.fillRect(x0, ry, Math.max(0, rx - x0), RH * TS);
+    cx.fillRect(rx + RW * TS, ry, Math.max(0, x1 - rx - RW * TS), RH * TS);
   }
   return lights;
 }

@@ -95,25 +95,22 @@ export function steamArrive() {
   say(
     [
       '|Ruß in der Luft, Ruß auf den Dächern, Ruß in deinem Mund. Schornsteine, so weit du sehen kannst.',
-      'Wachmann|DU! Der Brandstifter ist zurück! Ich hab dich gesehen, letzte Woche am Kohlenhof! ALARM!',
-      '|Eine Hand packt dich am Kragen und zieht dich in eine Gasse.',
+      'Wachmann|DU! Der Brandstifter ist zurück! ALARM! – Da packt dich eine Hand am Kragen und zieht dich in eine Gasse.',
     ],
     () =>
       transition(() => {
         enterWorld(game.world, ENGINEER.x - 1.2, ENGINEER.y + 0.6, 0);
         say(
           [
-            'Hanna|Psst! Die suchen dich. Ich bin Hanna, Erfinderin. Du siehst aus wie der Junge, der die Stellwerke anzündet. Aber deine Augen sind nicht schwarz.',
-            '|Hinter dir zischt ein kleiner Roboter aus Kupfer, mit einem Kessel als Bauch. Hanna: „Das ist Kessel. Er mag dich. Er mag fast niemanden.“',
-            'Hanna|Arbeiter verschwinden in Baron Stahls Fabrik und kommen als Automaten zurück. Mit grauen Augen. Mein Vater ist vor drei Wochen hineingegangen.',
-            'Hanna|Wenn du nicht der Brandstifter bist, finde heraus, wer es ist. Frag Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof.',
+            'Hanna|Psst! Ich bin Hanna. Du siehst aus wie der Junge, der die Stellwerke anzündet – aber deine Augen sind nicht schwarz. Das zischende Ding da ist Kessel. Er mag dich.',
+            'Hanna|Arbeiter gehen in Baron Stahls Fabrik und kommen als Automaten zurück, mit grauen Augen. Mein Vater ist vor drei Wochen hineingegangen.',
           ],
           () => {
             f.steam_hid = f.steam_met = 1;
             joinCompanion('kessel');
             store();
             say([
-              'Hanna|Und such die Liste der Vierzig. Die Namen der Arbeiter, die beim großen Unglück gestorben sind. Ich glaube, sie ist der Schlüssel zum Baron.',
+              'Hanna|Finde den echten Brandstifter: Frag Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof. Und such die Liste der Vierzig – die Toten des großen Unglücks.',
             ]);
           },
         );
