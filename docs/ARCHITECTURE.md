@@ -523,8 +523,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   großen Entscheidungen. Abschaltbar: Optionen → Zeitdruck (`settings.timed`).
 ## Start, Titel und Menüs
 - Start-Animation (`ui/intro.js`): hält bei `HOLD` an, „Antippen zum Starten“; Tippen vorher springt ans Ende.
-  Acht Flammen auf einem Kreis, große Flamme in der Mitte. Während des Intros trägt `body` die Klasse `introrun`,
-  der Drehhinweis `#rot` ist dann aus. Höhe aus `--fullh` (`syncFullHeight` in `render/view.js`): als Web-App im
+  Acht Flammen auf einem Kreis ohne Lichthöfe, große Flamme mit kleinem Schein, Name ohne Schein (Safari zeichnete
+  ihn als gelben Schweif). Läuft nur quer: im Hochformat trägt `body` `introwait`, `#rot` liegt dann über dem
+  Intro (z-index 40), die Zeit steht und Tippen wirkt nicht; nach dem Drehen `introrun`, `#rot` ist aus. Höhe aus `--fullh` (`syncFullHeight` in `render/view.js`): als Web-App im
   Hochformat `screen.height`, weil iOS dort eine zu kleine Fensterhöhe meldet. Läuft auch bei „Bewegung reduzieren“.
 - Hauptmenü (`title()` in `ui/screens.js`): zwei Spalten mit festem Rand (`max(28px, Notch + 18px)`), links Logo und
   „Weiterspielen“, rechts Spielstände als Karten.

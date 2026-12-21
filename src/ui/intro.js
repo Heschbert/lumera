@@ -2,8 +2,9 @@
  * Kurze Intro-Animation beim Öffnen der App (gut drei Sekunden, Antippen springt ans Ende):
  * In der Mitte wächst eine Flamme (ohne Aufstieg, ohne Funkenregen – #79), acht Flammen in den Farben
  * der Epochen entzünden sich im Kreis, dann leuchtet der Name auf und alles blendet in
- * den Titel über – erst nach Antippen (#70). Eigenes Canvas über dem Titelbildschirm, keine
- * Abhängigkeit vom Spiel. In automatisierten Tests entfällt sie.
+ * den Titel über – erst nach Antippen (#70). Läuft nur im Querformat; im Hochformat steht davor
+ * allein der Drehhinweis. Nur die große Flamme hat einen (kleinen) Schein, der Name keinen.
+ * Eigenes Canvas über dem Titelbildschirm, keine Abhängigkeit vom Spiel. In automatisierten Tests entfällt sie.
  */
 
 /** Farben der acht Flammen: Mittelalter, Steinzeit, Antike, Seefahrt, Industrie, Elektrizität, Moderne, Zukunft. */
@@ -23,17 +24,22 @@ const DUR = 3.6,
 const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 const span = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 
-/** Eine flackernde Flamme aus drei Schichten (Pixel-Look durch kleine Rechtecke). */
-function flame(g, x, y, s, col, t, seed) {
+/**
+ * Eine flackernde Flamme aus drei Schichten. `halo`: Radius des Lichthofs in Flammengrößen
+ * (0 = keiner; nur die große Flamme in der Mitte hat einen kleinen Schein).
+ */
+function flame(g, x, y, s, col, t, seed, halo = 0) {
   const f = (k) => 1 + Math.sin(t * (9 + k) + seed * 3.1 + k) * 0.12;
   g.save();
   g.translate(x, y);
-  // Lichthof
-  const halo = g.createRadialGradient(0, -s * 0.6, 0, 0, -s * 0.6, s * 3.2);
-  halo.addColorStop(0, col + '66');
-  halo.addColorStop(1, col + '00');
-  g.fillStyle = halo;
-  g.fillRect(-s * 3.2, -s * 3.8, s * 6.4, s * 6.4);
+  if (halo > 0) {
+    const r = s * halo;
+    const glow = g.createRadialGradient(0, -s * 0.8, 0, 0, -s * 0.8, r);
+    glow.addColorStop(0, col + '40');
+    glow.addColorStop(1, col + '00');
+    g.fillStyle = glow;
+    g.fillRect(-r, -s * 0.8 - r, r * 2, r * 2);
+  }
   const layer = (w, h, c) => {
     g.fillStyle = c;
     g.beginPath();
@@ -60,12 +66,18 @@ export function playIntro(done = () => {}, force = false) {
   cv.id = 'intro';
   cv.setAttribute('aria-label', 'Lumera – Die acht Flammen');
   document.body.append(cv);
-  // Drehhinweis erst nach dem Intro (#60)
-  document.body.classList.add('introrun');
+  // Die Animation läuft nur quer. Im Hochformat steht allein der Drehhinweis über dunklem Grund
+  // (`introwait`); die Zeit hält an und läuft nach dem Drehen von dort weiter (am Anfang: von vorn).
+  const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
+  const wait = (on) => {
+    document.body.classList.toggle('introwait', on);
+    document.body.classList.toggle('introrun', !on);
+  };
+  wait(portrait.matches);
   const g = cv.getContext('2d');
   // Zeitleiste hält am Ende der Animation an, bis angetippt wird (#70);
   // Tippen vorher springt nur ans Ende, Tippen danach blendet zum Hauptmenü über.
-  let t0 = null,
+  let last = null,
     raw = 0,
     jump = 0,
     go = null,
@@ -74,11 +86,12 @@ export function playIntro(done = () => {}, force = false) {
     if (over) return;
     over = true;
     cv.remove();
-    document.body.classList.remove('introrun');
+    document.body.classList.remove('introrun', 'introwait');
     removeEventListener('keydown', onKey, true);
     done();
   };
   const tap = () => {
+    if (portrait.matches) return;
     if (raw + jump < HOLD - 0.05) jump = HOLD - raw;
     else if (go === null) {
       go = raw;
@@ -104,8 +117,11 @@ export function playIntro(done = () => {}, force = false) {
   }));
   const frame = (ms) => {
     if (over) return;
-    if (t0 === null) t0 = ms;
-    raw = (ms - t0) / 1000;
+    // Zeit läuft nur quer; im Hochformat (vor dem Antippen) wartet das Intro hinter dem Drehhinweis
+    const hold = go === null && portrait.matches;
+    if (hold !== document.body.classList.contains('introwait')) wait(hold);
+    if (last !== null && !hold) raw += Math.min(0.1, (ms - last) / 1000);
+    last = ms;
     const t = go === null ? Math.min(HOLD, raw + jump) : HOLD + (raw - go);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     // tatsächliche Größe der Leinwand (bis unter die Home-Leiste, #79)
@@ -144,7 +160,7 @@ export function playIntro(done = () => {}, force = false) {
     const pulse = 1 + Math.sin(raw * 2.2) * 0.04;
     const mainS = (5 + grow * 25) * u * pulse;
     // Fußpunkt so, dass die Mitte der großen Flamme genau in der Kreismitte liegt (#79)
-    flame(g, cx, fy + mainS, mainS, '#ffb84a', raw, 0);
+    flame(g, cx, fy + mainS, mainS, '#ffb84a', raw, 0, 1.6);
     // 2) Acht Flammen entzünden sich auf einem echten Kreis, gleich weit auseinander (1.3 – 2.3 s)
     FLAMES.forEach((col, i) => {
       const on = ease(span(t, 1.3 + i * 0.12, 1.55 + i * 0.12));
@@ -174,11 +190,9 @@ export function playIntro(done = () => {}, force = false) {
       gold.addColorStop(0, '#fff6d0');
       gold.addColorStop(0.55, '#ffd77a');
       gold.addColorStop(1, '#e89a3a');
-      g.shadowColor = 'rgba(255,170,60,.85)';
-      g.shadowBlur = 26 * u;
+      // ohne Schein: Safari zeichnet Canvas-Schatten ungeskaliert, der gelbe Schweif lief über den Text
       g.fillStyle = gold;
       g.fillText('LUMERA', cx, ny);
-      g.shadowBlur = 0;
       g.fillStyle = '#bfe6ff';
       g.font = `700 ${Math.round(16 * u)}px "Pixelify Sans", sans-serif`;
       if ('letterSpacing' in g) g.letterSpacing = `${Math.round(3 * u)}px`;

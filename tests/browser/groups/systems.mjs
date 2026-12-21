@@ -433,6 +433,44 @@ export default async function ({ page, step, introDone, expect, base }) {
     );
   });
 
+  await step(
+    'Intro: im Hochformat nur der Drehhinweis, die Animation startet erst quer',
+    async () => {
+      const quer = page.viewportSize();
+      const hoch = { width: quer.height, height: quer.width };
+      await page.setViewportSize(hoch);
+      await page.evaluate(async () => {
+        window.__intro = 0;
+        (await import('/src/ui/intro.js')).playIntro(() => (window.__intro = 1), true);
+      });
+      await page.waitForTimeout(400);
+      await page.touchscreen.tap(hoch.width / 2, hoch.height / 2);
+      const wartet = await page.evaluate(() => ({
+        cls: document.body.className,
+        rot: getComputedStyle(document.querySelector('#rot')).zIndex,
+      }));
+      expect(
+        wartet.cls.includes('introwait') && wartet.rot === '40',
+        'wartet nicht: ' + JSON.stringify(wartet),
+      );
+      await page.setViewportSize(quer);
+      await page.waitForTimeout(200);
+      expect(
+        await page.evaluate(() => document.body.classList.contains('introrun')),
+        'läuft quer nicht',
+      );
+      // Antippen springt ans Ende, zweites Antippen startet
+      await page.touchscreen.tap(quer.width / 2, quer.height / 2);
+      await page.waitForTimeout(150);
+      await page.touchscreen.tap(quer.width / 2, quer.height / 2);
+      await page.waitForTimeout(900);
+      expect(
+        await page.evaluate(() => window.__intro === 1 && !document.querySelector('#intro')),
+        'Intro endet nicht',
+      );
+    },
+  );
+
   await step('Ohne ?debug gibt es keinen Debug-Zugang', async () => {
     await page.goto(base);
     await page.waitForSelector('#slot1');
