@@ -110,7 +110,9 @@ Prüfen je Block auf iPhone (`--dev ip`) und Android (`--dev pixel`).
 
 | #93 Talente | ERLEDIGT in v2.4.0: Sog, Durchschlag, Kettenlicht; Talentseite auf dem SE lesbar |
 
-Offen aus dem Review: #89 Rätsel mit Werkzeugen.
+| #89 Werkzeug-Rätsel | ERLEDIGT in v2.5.0: Zeitkristalle in fünf Epochen-Dungeons (nur mit Bogen/Wendeflügel lösbar) |
+
+Alle Issues aus dem Gameplay-Review sind erledigt.
 
 ## Struktur steht
 Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L4) verschieben keine Spieldateien.

@@ -91,6 +91,10 @@ veränderliche Daten gehören in `game` oder `view`.
   muss `solvePlates` (`tests/unit/helpers/sokoban.js`) bestehen; die Truhe `$` zählt dabei als Hindernis.
   `puzzleTip` in `game/hints.js` ergänzt Hinweise zu Abgründen und überzähligen Blöcken.
 
+- Zeitkristalle (#89, v2.5): Räume mit `timed` (Sekunden) in `world/layouts.js` (`TIMED`, `CRY_MAPS`, fünf ruhige Räume
+  der Epochen-Dungeons): `hitCrystal` setzt den Kristall dort ungespeichert und merkt sich die Zeit in `game.cryLit`;
+  `crystalTick` (aus `update.js`) löscht ihn nach Ablauf, bis das Rätsel gelöst ist – dann bleiben alle an. Hinweis
+  in `hints.js`. Preis: Lichtsplitter.
 - Grundrisse der Epochen-Dungeons (#88, v1.61, `world/layouts.js`): `applyLayouts(DUN)` (nach `addWings`) ordnet die
   Räume von mammoth, labyr, nebel, mine, plant, tv und reactor neu an (5×2, 3×4, 2×5, Ring, Spirale …), ergänzt ruhige
   Räume ohne Kampf (`quiet`) und Abkürzungen: Türtyp `z` (Gitter `GT`), öffnet sich dauerhaft, sobald Lio den zweiten

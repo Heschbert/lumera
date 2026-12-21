@@ -21,6 +21,77 @@ const OLD = {
   B: '1,0',
 };
 
+/**
+ * Zeitkristalle (#89): Kristalle auf Inseln hinter Abgründen erlöschen nach `timed` Sekunden wieder;
+ * nur wer alle schnell nacheinander mit Pfeil oder Wendeflügel trifft, löst das Rätsel (game/tools.js).
+ */
+const TIMED = (m, l) => ({
+  chest: 's50',
+  l,
+  pz: 'crystal',
+  timed: 5,
+  pzNeed: 'bow|boomerang',
+  pzChest: 'shard',
+  m,
+});
+const CRY_MAPS = {
+  V1: [
+    '.............',
+    '.OOO.....OOO.',
+    '.OCO.....OCO.',
+    '.OOO.....OOO.',
+    '.............',
+    '.OOO.....OOO.',
+    '.OCO..%..OCO.',
+    '.OOO.....OOO.',
+    '.............',
+  ],
+  V2: [
+    '.............',
+    '.OOO.....OOO.',
+    '.OCO.....OCO.',
+    '.OOO.....OOO.',
+    '.............',
+    '..%..........',
+    '...OOO.OOO...',
+    '...OCO.OCO...',
+    '...OOO.OOO...',
+  ],
+  V3: [
+    '.............',
+    'OOO.......OOO',
+    'OCO.......OCO',
+    'OOO.......OOO',
+    '.............',
+    '.............',
+    '.....%.......',
+    '.OOO.....OOO.',
+    '.OCO.....OCO.',
+  ],
+  V4: [
+    '...OOO.OOO...',
+    '...OCO.OCO...',
+    '...OOO.OOO...',
+    '.............',
+    '.............',
+    '.OOO.....OOO.',
+    '.OCO..%..OCO.',
+    '.OOO.....OOO.',
+    '.............',
+  ],
+  V5: [
+    '.............',
+    '.OOO.........',
+    '.OCO.........',
+    '.OOO.....OOO.',
+    '.........OCO.',
+    '..%......OOO.',
+    '.............',
+    '....OOO......',
+    '....OCO......',
+  ],
+};
+
 /** Ruhiger Raum ohne Gegner: Atempause mit kleiner Belohnung. */
 const QUIET = (l = 'statues') => ({ chest: 's50', l, quiet: 1 });
 
@@ -41,7 +112,7 @@ export const LAYOUTS = {
       B: '0,1',
       H: '4,1',
     },
-    extra: { '4,0': QUIET('pool') },
+    extra: { '4,0': TIMED(CRY_MAPS.V1, 'pool') },
     doors: [
       '3,1>3,0:o',
       '3,1>2,1:o',
@@ -71,7 +142,7 @@ export const LAYOUTS = {
       H: '2,1',
       B: '0,0',
     },
-    extra: { '1,1': QUIET('pillars') },
+    extra: { '1,1': TIMED(CRY_MAPS.V2, 'pillars') },
     doors: [
       '1,3>0,3:o',
       '1,3>2,3:o',
@@ -102,7 +173,7 @@ export const LAYOUTS = {
       H: '4,0',
       B: '4,1',
     },
-    extra: { '0,1': QUIET('pool') },
+    extra: { '0,1': TIMED(CRY_MAPS.V3, 'pool') },
     doors: [
       '2,1>1,1:o',
       '2,1>3,1:o',
@@ -190,7 +261,7 @@ export const LAYOUTS = {
       P: '1,1',
       B: '1,0',
     },
-    extra: { '0,0': QUIET('pillars') },
+    extra: { '0,0': TIMED(CRY_MAPS.V4, 'pillars') },
     doors: [
       '0,4>1,4:o',
       '0,4>0,3:l',
@@ -220,7 +291,7 @@ export const LAYOUTS = {
       P: '1,2',
       B: '1,1',
     },
-    extra: { '0,1': QUIET('pillars'), '0,2': { l: 'pool' }, '2,1': QUIET('pool') },
+    extra: { '0,1': QUIET('pillars'), '0,2': { l: 'pool' }, '2,1': TIMED(CRY_MAPS.V5, 'pool') },
     doors: [
       '3,2>2,2:o',
       '3,2>3,1:o',

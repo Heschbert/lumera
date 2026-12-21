@@ -39,7 +39,7 @@ import { giveItem } from './items.js';
 import { DEBUG } from '../core/debug.js';
 import { settings } from '../core/settings.js';
 import { checkGate, genDungeonFull, openEyeDoors, roomTick, updRoom } from './rooms.js';
-import { cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
+import { crystalTick, cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
 import { inp, jv, keyAxis } from '../input/input.js';
 import { setTile } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
@@ -604,6 +604,7 @@ export function update(dt) {
   nightTick(dt);
   flightTick(dt);
   ambientTick(dt);
+  crystalTick();
   barkTick(dt);
   // shots
   for (const s of game.shots) {

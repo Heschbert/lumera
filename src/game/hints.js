@@ -107,6 +107,8 @@ function puzzleTip(def) {
     return it.lantern
       ? 'Alle Fackeln im Raum wollen brennen. Wähl die Laterne und drück B vor einer Fackel.'
       : 'Diese Fackeln brauchen eine Flamme. Vielleicht findest du später ein Werkzeug dafür.';
+  if (def.pz === 'crystal' && def.timed && (it.bow || it.boomerang))
+    return 'Die Kristalle erlöschen nach ein paar Sekunden wieder. Triff alle schnell nacheinander – am besten mit dem Bogen.';
   if (def.pz === 'crystal')
     return it.bow || it.boomerang || it.hook
       ? 'Der Kristall reagiert auf Treffer – auch aus der Ferne mit Pfeil, Wendeflügel oder Haken.'
