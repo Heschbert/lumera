@@ -9,6 +9,8 @@ import {
   SAVE_VERSION,
 } from '../../src/core/save.js';
 import { packSave } from '../../src/core/pack.js';
+import { maxLife } from '../../src/game/progress.js';
+import { rollItem } from '../../src/game/loot.js';
 
 test('neuer Spielstand ist gültig und bleibt beim Prüfen gleich', () => {
   const s = newSave();
@@ -127,4 +129,103 @@ test('Version 8: alte Dorf-Kachelreste fallen weg, der Rest der Oberwelt bleibt'
   const t = sanitizeSave({ ...newSave(), v: 7, tiles: { over: { [village]: 0, [far]: 0 } } });
   assert.equal(t.tiles.over[village], undefined);
   assert.equal(t.tiles.over[far], 0);
+});
+
+test('Spielstand v1 wird auf das aktuelle Format übernommen', () => {
+  const v1 = {
+    items: { sword: true, bombs: true },
+    max: 10,
+    hp: 7,
+    flames: 1,
+    done: { moss: true },
+  };
+  const s = sanitizeSave(v1);
+  assert.equal(s.v, SAVE_VERSION);
+  assert.equal(s.lenses, 0);
+  assert.equal(s.lifeBonus, 20, 'zwei gefundene Herzen werden zu 20 Leben');
+  assert.equal(s.max, 60);
+  assert.equal(s.lv, 1);
+  assert.equal(s.items.sword, true);
+  assert.equal(s.items.hook, false);
+  assert.equal(s.swordLv, 1);
+  assert.equal(s.armor, 0);
+  assert.deepEqual(s.talents, {});
+});
+
+test('neue Felder werden begrenzt', () => {
+  const s = sanitizeSave({
+    v: 6,
+    items: {},
+    swordLv: 9,
+    armor: -3,
+    sel: 'glove',
+    lv: 99,
+    attr: { str: 5, dex: 'x', vit: 1000 },
+    hp: 9999,
+  });
+  assert.equal(s.swordLv, 3);
+  assert.equal(s.armor, 0);
+  assert.equal(s.lv, 50);
+  assert.deepEqual(s.attr, { str: 10, dex: 10, vit: 300, spi: 10 });
+  assert.equal(s.max, maxLife(s));
+  assert.equal(s.hp, s.max, 'Leben nie über dem Maximum');
+  assert.equal(s.sel, 'bombs', 'Kraftreif ist passiv und nicht auf B legbar');
+});
+
+test('Spielstand v6: Talente bleiben, Splitter kommen zurück', () => {
+  const s = sanitizeSave({
+    v: 6,
+    items: {},
+    shards: 1,
+    talents: { quickSpin: 1, luck: 1, foo: 1 },
+  });
+  assert.deepEqual(s.talents, { quickSpin: 1, luck: 1 });
+  assert.equal(s.shards, 4, '1 übrig + 2 + 1 zurück');
+  assert.equal(s.skill, null);
+  const t = sanitizeSave({ v: 7, items: {}, talents: { bolt: 9 }, skill: 'bolt', lp: -4 });
+  assert.equal(t.talents.bolt, 5, 'Rang höchstens das Maximum');
+  assert.equal(t.skill, 'bolt');
+  assert.equal(t.lp, 0);
+});
+
+test('v2-Spielstand: Kachel-Änderungen der Oberwelt werden auf die neue Breite umgerechnet', () => {
+  // Kachel (x=63, y=60) in der alten 100er-Breite
+  const s = sanitizeSave({
+    v: 2,
+    items: {},
+    tiles: { over: { [60 * 100 + 63]: 0 }, moss: { 5: 13 } },
+  });
+  assert.deepEqual(Object.keys(s.tiles.over), [String(60 * 150 + 63)]);
+  assert.deepEqual(s.tiles.moss, { 5: 13 });
+});
+
+test('v8 → v9: Fenn wird Doggo, andere Begleiter werden Weggefährten, Ausrüstung in den Rucksack', () => {
+  const item = (kind) => rollItem(3, { kind, r: 1 });
+  const [w1, b1, w2, t2] = [item('weapon'), item('body'), item('weapon'), item('amulet')];
+  const old = {
+    ...newSave(),
+    v: 8,
+    comp: {
+      have: {
+        fenn: { lv: 3, eq: { weapon: w1, body: b1, trinket: null } },
+        talia: { lv: 2, eq: { weapon: w2, body: null, trinket: t2 } },
+      },
+      act: 'fenn',
+      heart: 'talia',
+    },
+    inv: [],
+    flags: { gone_fenn: 1 },
+  };
+  const s = sanitizeSave(JSON.parse(JSON.stringify(old)));
+  assert.ok(s.comp.have.doggo, 'Doggo fehlt');
+  assert.ok(!s.comp.have.fenn && !s.comp.have.talia, 'alte Begleiter laufen noch mit');
+  assert.equal(s.comp.act, 'doggo');
+  assert.equal(s.comp.heart, '');
+  assert.ok(s.flags.ally_talia && s.flags.gone_doggo, 'Flaggen fehlen');
+  assert.equal(s.comp.have.doggo.eq.body.u, b1.u);
+  for (const it of [w1, w2, t2])
+    assert.ok(
+      s.inv.some((x) => x.u === it.u),
+      it.s + ' nicht im Rucksack',
+    );
 });

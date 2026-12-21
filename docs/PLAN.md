@@ -43,16 +43,22 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 - ERLEDIGT: 7 tote Funktionen/Konstanten entfernt, 67 unnötige `export` gestrichen; `diaryPage` aus der
   Steinzeit-Datei nach `game/diary.js`.
 
-**L2 Tests**
-- Löser schneller (tote Felder, kompakte Schlüssel) → Unit-Tests in wenigen Sekunden.
-- Rauchtest auf emuliertem iPhone (quer, Touch), Schritte nach Bereichen gruppiert, Laufzeit messen.
-- Neue Unit-Tests für Kernsysteme: Spielstand/Migration aller Versionen, Quests (jede erreichbar/abschließbar),
-  Kampf/Schaden, Boss-Werte, Rätsel-Lösbarkeit aller Rätselarten, Menü-Reiter (Browser).
-
-**L3 Ablauf**
-- `npm run check` (Lint + Unit) für zwischendurch; `release.sh` macht alles einmal, CI wiederholt die volle Prüfung.
-- CI: schnelle Prüfung und Browsertest als getrennte Jobs (parallel), Chromium-Cache.
-- CLAUDE.md als knappe Checkliste.
+**L2 Tests und L3 Ablauf – ERLEDIGT in v1.54.0** (zusammen, weil Rauchtest, CI und release.sh ineinandergreifen)
+- Unit-Tests 65 s → 11 s: Schieberätsel-Löser mit toten Feldern und kompakten Schlüsseln; der bisher „von Hand
+  geprüfte“ 4-Block-Raum (ruin 0,1) wird jetzt auch gelöst, in eigener Datei parallel (`puzzles-big.test.js`).
+- Neue Tests: `combat.test.js` (Treffer, Schonzeit, Rolle, Gift, Bosswerte, zweite Phase, Sieg),
+  `quests.test.js` (Ids, Zielorte gültig, jede Aufgabe abschließbar, Epochen-Kette), Migration v8→v9,
+  Fackel- und Kristallrätsel erreichbar. Spielstand- und Aufgabentests aus `progress.test.js` in ihre Themendateien.
+  `tests/unit/helpers/dom-stub.js` macht DOM-Module (Kampf, Räume) in Node testbar.
+- Rauchtest 222 s → ~90 s: vier unabhängige Gruppen parallel, je ein emuliertes iPhone 13 (quer, Touch,
+  Web-App 844×390), Tippen statt Klicken, neuer Schritt Joystick per Touch; gemeinsame `drain`/`talk`-Hilfen
+  statt neun Kopien; Gruppenauswahl `npm run test:browser -- Kapitel`.
+- `tools/lib/browser.mjs`: Server und iPhone-Kontext für Rauchtest und `play.mjs` (vorher doppelt).
+- CI: zwei parallele Jobs (Lint+Unit, Browser), Chromium-Cache, alte Läufe werden abgebrochen.
+- `release.sh`: bricht ab, wenn nicht auf `main` oder hinter `origin/main`; erkennt fehlgeschlagenen Push
+  (vorher meldete es Erfolg). `npm run check` für zwischendurch. CLAUDE.md als Checkliste.
+- Befund für später (kein Umbau, Verhalten bleibt): In Safari mit Leisten (750×342) liegt der DJ-Pult der BEIZ
+  unter der Lebensanzeige; in der Web-App (844×390) nicht.
 
 **L4 Doku**
 - README: oben Spieler (spielen, offline, melden), unten Entwickler (Start, Befehle, Ordner).

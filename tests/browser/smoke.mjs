@@ -3,89 +3,37 @@
  * Chromium und spielt die wichtigsten Abläufe an. Schlägt fehl bei JS-Fehlern,
  * CSP-Verstößen oder fehlenden Dateien.
  *
- * Aufruf: npm run test:browser
+ * Aufruf: npm run test:browser [-- Gruppenname]
+ * Vier Gruppen laufen parallel, jede in einem eigenen emulierten iPhone 13 (quer, Touch,
+ * Web-App-Vollbild 844×390) mit eigenem Spielstand. Gruppen bauen nicht aufeinander auf.
  * Chromium-Pfad optional über CHROMIUM_PATH.
  */
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright-core';
+import { iphonePage, launch, serve } from '../../tools/lib/browser.mjs';
 
-const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const TYPES = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.woff2': 'font/woff2',
-  '.png': 'image/png',
-  '.webmanifest': 'application/manifest+json',
-};
-
-const server = createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  const file = join(ROOT, path.endsWith('/') ? path + 'index.html' : path);
-  if (!file.startsWith(ROOT)) return res.writeHead(403).end();
-  try {
-    const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
-    res.end(body);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/`;
-
-const executablePath =
-  process.env.CHROMIUM_PATH ||
-  (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
-const browser = await chromium.launch({ executablePath });
-const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
-
-const problems = [];
-page.on('pageerror', (e) => problems.push('JS-Fehler: ' + e.message));
-page.on('console', (m) => m.type() === 'error' && problems.push('Konsole: ' + m.text()));
-page.on('response', (r) => r.status() >= 400 && problems.push(`HTTP ${r.status()}: ${r.url()}`));
-
-let failed = 0;
-async function step(name, fn) {
-  try {
-    await fn();
-    console.log('ok   ' + name);
-  } catch (e) {
-    failed++;
-    console.log('FAIL ' + name + '\n     ' + e.message);
-    // Zustand zur Fehlersuche (z. B. auf langsamen CI-Rechnern)
-    const info = await page
-      .evaluate(() => {
-        const d = window.__dbg;
-        const dlg = document.querySelector('#dlg');
-        return JSON.stringify({
-          body: document.body.className,
-          state: d?.game.state,
-          world: d?.world.id,
-          hp: d && [d.S.hp, d.S.max, d.S.lv],
-          dlg: dlg && !dlg.classList.contains('hide') ? dlg.innerText.slice(0, 120) : '',
-        });
-      })
-      .catch(() => '');
-    if (info) console.log('     Zustand: ' + info);
-  }
-}
-/** Wartet, bis eine laufende Boss-Vorstellung vorbei ist (sie kommt bei jedem Kampf). */
-const introDone = () =>
-  page.evaluate(async () => {
-    const m = await import('/src/render/fx.js');
-    for (let i = 0; i < 80 && m.fxState().intro; i++) await new Promise((r) => setTimeout(r, 100));
-  });
+const server = await serve();
+const base = server.base;
+const browser = await launch();
 
 const expect = (cond, msg) => {
   if (!cond) throw new Error(msg);
 };
 
-try {
+/** Neues Spiel in der Debug-Version bis zur Steuerung (Gruppen außer der ersten). */
+async function startGame(page) {
+  await page.goto(base + '?debug');
+  await page.waitForSelector('#slot1');
+  await page.tap('#slot1');
+  for (let i = 0; i < 5; i++) await page.tap('#nx');
+  await page.waitForTimeout(1200);
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(250);
+  }
+  if (!(await page.evaluate(() => !!window.__dbg.P))) throw new Error('kein Held');
+}
+
+/** Grundlagen */
+async function group0({ page, step, drain }) {
   await step('Titel lädt mit lokalen Schriften', async () => {
     await page.goto(base + '?debug');
     await page.waitForSelector('#slot1');
@@ -99,8 +47,8 @@ try {
   });
 
   await step('Prolog und Spielstart', async () => {
-    await page.click('#slot1');
-    for (let i = 0; i < 5; i++) await page.click('#nx');
+    await page.tap('#slot1');
+    for (let i = 0; i < 5; i++) await page.tap('#nx');
     await page.waitForTimeout(1200);
     for (let i = 0; i < 4; i++) {
       await page.keyboard.press('Enter');
@@ -110,13 +58,6 @@ try {
   });
 
   await step('Übungshof: Aldren bietet Übung an, ablehnen und abbrechen geht (#41)', async () => {
-    const drain = async () => {
-      for (let i = 0; i < 40; i++) {
-        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(100);
-      }
-    };
     const talkAldren = () =>
       page.evaluate(async () => {
         const d = window.__dbg;
@@ -127,7 +68,7 @@ try {
     // 1. ablehnen: kein Übungshof, Steuerung kurz erklärt
     await talkAldren();
     await drain();
-    await page.click('#dlg .ch button >> nth=1');
+    await page.tap('#dlg .ch button >> nth=1');
     await drain();
     const skip = await page.evaluate(() => ({
       w: window.__dbg.world.id,
@@ -139,7 +80,7 @@ try {
     // 2. üben, dann bei Aldren abbrechen: zurück am Leuchtturm, Leihgaben weg
     await talkAldren();
     await drain();
-    await page.click('#dlg .ch button >> nth=0');
+    await page.tap('#dlg .ch button >> nth=0');
     await page.waitForTimeout(1200);
     await drain();
     const inside = await page.evaluate(() => ({
@@ -151,7 +92,7 @@ try {
       const d = window.__dbg;
       (await import('/src/game/npcs.js')).talk(d.world.npcs[0]);
     });
-    await page.click('#dlg .ch button >> nth=1');
+    await page.tap('#dlg .ch button >> nth=1');
     await page.waitForTimeout(1500);
     await drain();
     await page.waitForTimeout(800);
@@ -199,6 +140,27 @@ try {
       await page.keyboard.press('Space');
       await page.waitForTimeout(60);
     }
+  });
+
+  await step('Touch: Joystick ziehen bewegt Lio, A-Taste schlägt zu', async () => {
+    const box = await page.locator('#joy').boundingBox();
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, x, y) =>
+      cdp.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+      });
+    const x0 = await page.evaluate(() => window.__dbg.P.x);
+    const cx = box.x + box.width * 0.4,
+      cy = box.y + box.height * 0.6;
+    await touch('touchStart', cx, cy);
+    for (let i = 1; i <= 4; i++) await touch('touchMove', cx + i * 15, cy);
+    await page.waitForTimeout(400);
+    await touch('touchEnd');
+    const x1 = await page.evaluate(() => window.__dbg.P.x);
+    expect(x1 > x0, `Joystick bewegt Lio nicht (${x0} → ${x1})`);
+    await page.tap('#bA');
+    await cdp.detach();
   });
 
   await step('Alle Dungeons und Höhlen betretbar', async () => {
@@ -368,12 +330,12 @@ try {
       d.S.arrows = 7;
       d.S.sel = 'bombs';
     });
-    await page.click('#bS');
+    await page.tap('#bS');
     await page.waitForTimeout(150);
     expect(await page.isVisible('#wheel'), 'Leiste öffnet sich nicht');
     const n = await page.locator('#wheel .slot').count();
     expect(n >= 4, `zu wenige Werkzeuge in der Leiste (${n})`);
-    await page.click('#wheel .slot:nth-child(2)');
+    await page.tap('#wheel .slot:nth-child(2)');
     await page.waitForTimeout(150);
     expect(!(await page.isVisible('#wheel')), 'Leiste schließt nicht');
     expect((await page.evaluate(() => window.__dbg.S.sel)) === 'bow', 'Bogen nicht gewählt');
@@ -437,20 +399,20 @@ try {
     await page.waitForTimeout(300);
     expect(await page.isVisible('#goal'), 'Zielanzeige fehlt');
     expect(((await page.textContent('#goal')) || '').length > 4, 'Zielanzeige leer');
-    await page.click('#goal');
+    await page.tap('#goal');
     await page.waitForTimeout(200);
     expect(await page.isVisible('#menu .nowbox'), 'Reise-Überblick fehlt');
     expect(!(await page.isVisible('#bA')), 'Tasten liegen über dem Menü');
-    await page.click('#goalMapBtn');
+    await page.tap('#goalMapBtn');
     await page.waitForTimeout(300);
     const snap = () =>
       page.$eval('.mapcv', (c) => c.toDataURL().length + ':' + c.toDataURL().slice(-200));
     const a = await snap();
-    await page.click('.mapctl button:first-child');
+    await page.tap('.mapctl button:first-child');
     await page.waitForTimeout(150);
     expect(a !== (await snap()), 'Zoom ändert die Karte nicht');
     expect(!(await page.isVisible('#menu .tabs')), 'Karte ist nicht bildschirmfüllend');
-    await page.click('.maptop button:first-child');
+    await page.tap('.maptop button:first-child');
     await page.waitForTimeout(150);
     expect(await page.isVisible('#menu .tabs'), 'Verkleinern führt nicht ins Menü zurück');
     // #27: sechs Reiter, Unterreiter, jede Seite passt auf einen Bildschirm
@@ -461,12 +423,12 @@ try {
       ['gear', 'bag'],
       ['quests', 'story'],
     ]) {
-      await page.click(`#menu .tabs [data-tab="${t}"]`);
-      await page.click(`#menu .subs [data-sub="${s}"]`);
+      await page.tap(`#menu .tabs [data-tab="${t}"]`);
+      await page.tap(`#menu .subs [data-sub="${s}"]`);
       const fit = await page.$eval('#menu .panel', (p) => p.scrollHeight - p.clientHeight);
       expect(fit <= 2, `${t}/${s} ist ${fit}px zu hoch`);
     }
-    await page.click('#menu .tabs .close');
+    await page.tap('#menu .tabs .close');
     await page.waitForTimeout(150);
     expect(await page.isVisible('#bA'), 'Tasten kommen nach dem Menü nicht zurück');
     expect(
@@ -578,7 +540,7 @@ try {
     });
     expect(res === -1, 'Auswahl ohne Tippen');
     await page.waitForSelector('#dlg .ch button.tone-mit', { timeout: 4000 });
-    await page.click('#dlg .ch button.tone-mit');
+    await page.tap('#dlg .ch button.tone-mit');
     const ok = await page.evaluate(async () => {
       const st = window.__dbg.S.story;
       const m = await import('/src/ui/menu.js');
@@ -591,7 +553,10 @@ try {
     });
     expect(ok, 'Entscheidung nicht gespeichert');
   });
+}
 
+/** Kapitel 0–4 */
+async function group1({ page, step, drain, talk }) {
   await step('Kapitel 0: Die Nacht der Leere führt in die Steinzeit', async () => {
     await page.evaluate(async () => {
       const d = window.__dbg;
@@ -603,7 +568,7 @@ try {
     for (let i = 0; i < 80; i++) {
       const w = await page.evaluate(() => window.__dbg.world.id);
       if (w === 'stone') break;
-      if (await page.isVisible('#dlg .ch button')) await page.click('#dlg .ch button >> nth=2');
+      if (await page.isVisible('#dlg .ch button')) await page.tap('#dlg .ch button >> nth=2');
       else await page.keyboard.press('Enter');
       await page.waitForTimeout(150);
     }
@@ -616,18 +581,6 @@ try {
   });
 
   await step('Kapitel 1: Ula, Lis Zeichen, Bruk und die Wahl über Kroh', async () => {
-    const drain = async (n = 40) => {
-      for (let i = 0; i < n; i++) {
-        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(120);
-      }
-    };
-    const talk = (id) =>
-      page.evaluate(async (id) => {
-        const m = await import('/src/game/npcs.js');
-        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
-      }, id);
     await page.waitForTimeout(1800);
     await drain();
     await talk('ula0');
@@ -635,7 +588,7 @@ try {
     await talk('li');
     for (let i = 0; i < 3; i++) {
       await drain();
-      await page.click(`#dlg .ch button >> nth=${i}`);
+      await page.tap(`#dlg .ch button >> nth=${i}`);
       await page.waitForTimeout(200);
     }
     await drain();
@@ -650,7 +603,7 @@ try {
       return d.S.max;
     });
     await drain();
-    await page.click('#dlg .ch button.tone-mit');
+    await page.tap('#dlg .ch button.tone-mit');
     await page.waitForTimeout(200);
     await drain();
     const r = await page.evaluate(() => {
@@ -662,6 +615,307 @@ try {
     expect(r.max < max0, 'Kraftverlust nach der Rettung fehlt');
   });
 
+  await step('Kapitel 2: Arena, Orakel, Archiv und die Wahrheit über Pythera', async () => {
+    await page.evaluate(() => {
+      const d = window.__dbg;
+      d.S.flags.st_end = 1;
+      d.S.hp = d.S.max;
+      d.travel('anti');
+    });
+    await page.waitForTimeout(2600);
+    await drain();
+    await page.waitForTimeout(900);
+    await drain();
+    expect(await page.evaluate(() => window.__dbg.S.flags.an_spy), 'Verhaftung fehlt');
+    await talk('judge');
+    await drain();
+    await page.tap('#dlg .ch button >> nth=0');
+    for (let w = 0; w < 4; w++) {
+      await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        const d = window.__dbg;
+        d.S.hp = d.S.max;
+        for (const e of d.game.ents) if (e.arena) e.hp = 0;
+      });
+    }
+    await page.waitForTimeout(300);
+    await drain();
+    for (const id of ['thea', 'pythera', 'kleon']) {
+      await talk(id);
+      await drain();
+      await page.waitForTimeout(200);
+      await drain();
+    }
+    const mid = await page.evaluate(() => ({
+      f: window.__dbg.S.flags,
+      talia: !!window.__dbg.S.flags.ally_talia,
+    }));
+    expect(mid.f.an_arena && mid.f.an_council && mid.f.an_sealed, 'Hauptweg der Antike hängt');
+    expect(mid.talia, 'Talia ist nicht mitgekommen');
+    await page.evaluate(async () => {
+      (await import('/src/game/anti.js')).pytheraScene(() => (window.__pyDone = 1));
+    });
+    await drain();
+    await page.tap('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => (window.__dbg.S.done.labyr = true));
+    await talk('thea');
+    await drain();
+    await page.tap('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__pyDone,
+      f: window.__dbg.S.flags,
+      ch: window.__dbg.S.story.ch,
+    }));
+    expect(r.done === 1 && r.f.an_proph && r.f.page_2, 'Pytheras Prophezeiung fehlt');
+    expect(r.ch.an_truth === 1 && r.f.ant_end && !r.f.talia_hurt, 'Ende der Antike stimmt nicht');
+  });
+
+  await step('Kapitel 3: Ordenskarte, Varga und Marens Abschied vom Hafen', async () => {
+    await page.evaluate(() => window.__dbg.travel('sea'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await talk('marena');
+    await drain();
+    await page.evaluate(() => {
+      for (const id of ['se:m1', 'se:m2', 'se:m3']) window.__dbg.S.opened[id] = 1;
+    });
+    await talk('brick');
+    await drain();
+    expect(
+      await page.evaluate(() => window.__dbg.S.flags.sea_map),
+      'Brick hat die Karte nicht gelesen',
+    );
+    await talk('varga');
+    await drain();
+    await page.tap('#dlg .ch button.tone-ehrlich');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(async () => {
+      (await import('/src/game/sea.js')).krakenScene(() => (window.__krDone = 1));
+    });
+    await drain();
+    await page.evaluate(() => (window.__dbg.S.done.nebel = true));
+    await talk('marena');
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__krDone,
+      f: window.__dbg.S.flags,
+      comp: window.__dbg.S.comp.have,
+    }));
+    expect(r.done === 1 && r.f.page_3, 'Tagebuchseite 3 fehlt');
+    expect(r.f.varga_alive && !r.f.jonte_gone, 'Varga sollte leben');
+    expect(r.f.sea_end && r.f.ally_maren && r.f.ally_talia, 'Ende der Seefahrt stimmt nicht');
+  });
+  await step('Kapitel 4: Hanna, die Zeugen und die Liste der Vierzig', async () => {
+    await page.evaluate(() => window.__dbg.travel('steam'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await page.waitForTimeout(900);
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    for (const id of ['otto', 'marlene', 'gruber']) {
+      await talk(id);
+      await drain();
+    }
+    const mid = await page.evaluate(() => ({
+      f: window.__dbg.S.flags,
+      kessel: !!window.__dbg.S.flags.ally_kessel,
+    }));
+    expect(mid.f.steam_hid && mid.f.steam_wit && mid.kessel, 'Hanna, Zeugen oder Kessel fehlen');
+    await page.evaluate(async () => {
+      for (const id of ['sm:l1', 'sm:l2', 'sm:l3']) window.__dbg.S.opened[id] = 1;
+      (await import('/src/game/steam.js')).stahlScene(() => (window.__stDone = 1));
+    });
+    await drain();
+    await page.tap('#dlg .ch button.tone-mit');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => {
+      window.__dbg.S.flags.steam_valve = 1;
+      window.__dbg.S.done.mine = true;
+    });
+    await talk('hedda');
+    await drain();
+    const r = await page.evaluate(() => ({ done: window.__stDone, f: window.__dbg.S.flags }));
+    expect(r.done === 1 && r.f.stahl_freed && r.f.page_4, 'Stahls Entscheidung fehlt');
+    expect(r.f.steam_end, 'Ende der Industrie fehlt');
+  });
+}
+
+/** Kapitel 5–7 */
+async function group2({ page, step, introDone, drain, talk }) {
+  await step('Kapitel 5: Feier, Ida, der dunkle Lio und die Wahl über Edda', async () => {
+    await page.evaluate(() => window.__dbg.travel('elec'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await talk('ida');
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => {
+      const g = window.__dbg.game;
+      g.P.x = 50.5 * 16;
+      g.P.y = 36 * 16;
+    });
+    await page.waitForTimeout(500);
+    await drain();
+    await page.tap('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.waitForTimeout(600);
+    await introDone();
+    const fight = await page.evaluate(() => !!window.__dbg.game.shade?.e);
+    expect(fight, 'Der dunkle Lio erscheint nicht');
+    await page.evaluate(() => {
+      const e = window.__dbg.game.shade.e;
+      e.hp = 0;
+      e.dead = 0.3;
+    });
+    await page.waitForTimeout(400);
+    await drain();
+    await page.tap('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(async () =>
+      (await import('/src/game/elec.js')).eddaScene(() => (window.__edDone = 1)),
+    );
+    await drain();
+    await page.tap('#dlg .ch button.tone-mit');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => (window.__dbg.S.done.plant = true));
+    await talk('kurt');
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__edDone,
+      f: window.__dbg.S.flags,
+      ida: !!window.__dbg.S.flags.ally_ida,
+    }));
+    expect(r.ida && r.f.el_shade && r.f.morrhan_weak, 'Ida oder der Schatten fehlen');
+    expect(r.done === 1 && r.f.edda_saved && r.f.page_5, 'Eddas Entscheidung fehlt');
+    expect(r.f.elec_end, 'Ende der Elektrizität fehlt');
+  });
+
+  await step('Kapitel 6: Kira, Museum, Bricks Geheimnis, Sven und Bricks Opfer', async () => {
+    await page.evaluate(() => window.__dbg.travel('city'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    await talk('kurator');
+    await drain();
+    await talk('brick');
+    await drain();
+    const mid = await page.evaluate(() => ({
+      f: window.__dbg.S.flags,
+      kira: !!window.__dbg.S.flags.ally_kira,
+    }));
+    expect(mid.kira && mid.f.ci_museum && mid.f.ci_brick, 'Kira, Museum oder Brick fehlen');
+    await page.evaluate(async () =>
+      (await import('/src/game/city.js')).svenScene(() => (window.__svDone = 1)),
+    );
+    await drain();
+    await page.tap('#dlg .ch button.tone-mit');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => {
+      window.__dbg.S.flags.city_code = 1;
+      window.__dbg.S.done.tv = true;
+    });
+    await talk('lina');
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__svDone,
+      f: window.__dbg.S.flags,
+      head: window.__dbg.S.eq.head && window.__dbg.S.eq.head.n,
+      inv: window.__dbg.S.inv.some((it) => it.n === 'Bricks Sonnenbrille'),
+    }));
+    expect(r.done === 1 && r.f.sven_saved && r.f.page_6, 'Svens Entscheidung fehlt');
+    expect(r.f.brick_dead && (r.head === 'Bricks Sonnenbrille' || r.inv), 'Bricks Abschied fehlt');
+    expect(r.f.city_end, 'Ende der Moderne fehlt');
+  });
+
+  await step('Kapitel 7: Elias, Robbi, Sola, Morrhan und ein Ende', async () => {
+    await page.evaluate(() => window.__dbg.travel('space'));
+    await page.waitForTimeout(3600);
+    await drain();
+    await page.waitForTimeout(300);
+    await drain();
+    for (const id of ['elias', 'nova', 'robbi', 'sola']) {
+      await talk(id);
+      await drain();
+      await page.waitForTimeout(200);
+      await drain();
+    }
+    const mid = await page.evaluate(() => window.__dbg.S.flags);
+    expect(mid.sp_elias && mid.page_7 && mid.sp_robbi && mid.sp_sola, 'Vorgeschichte fehlt');
+    await page.evaluate(() => window.__dbg.enterDun('reactor'));
+    await page.waitForTimeout(900);
+    await page.evaluate(async () => {
+      window.__dbg.game.ents = [];
+      window.__dbg.game.boss = null;
+      (await import('/src/game/space.js')).morrhanFight(() => (window.__morDone = 1));
+    });
+    await drain();
+    await page.tap('#dlg .ch button.tone-hart');
+    await page.waitForTimeout(200);
+    await drain();
+    for (let k = 0; k < 2; k++) {
+      await introDone();
+      await page.evaluate(() => {
+        const m = window.__dbg.game.mor;
+        if (m) {
+          m.e.hp = 0;
+          m.e.dead = 0.3;
+        }
+      });
+      await page.waitForTimeout(400);
+      await drain();
+    }
+    await page.tap('#dlg .ch button.tone-ehrlich');
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({ done: window.__morDone, f: window.__dbg.S.flags }));
+    expect(r.done === 1 && r.f.sp_final && r.f.end_normal, 'Ende fehlt');
+  });
+
+  await step('Miras Muscheln und Tagebuchseite 8', async () => {
+    await page.evaluate(() => {
+      for (const k of ['st', 'an', 'se', 'sm', 'el', 'ci', 'sp'])
+        delete window.__dbg.S.opened[k + ':shell'];
+      Object.assign(window.__dbg.S.flags, {
+        mira_shells: 0,
+        mira_chain: 0,
+        page_8: 0,
+        mira_gone: 0,
+      });
+      window.__dbg.travel('over');
+    });
+    await page.waitForTimeout(2500);
+    await drain();
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      for (const k of ['st', 'an', 'se', 'sm', 'el', 'ci', 'sp']) d.S.opened[k + ':shell'] = 1;
+      const m = await import('/src/game/npcs.js');
+      m.talk(d.world.npcs.find((n) => n.id === 'mirag'));
+    });
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    const f = await page.evaluate(() => window.__dbg.S.flags);
+    expect(f.mira_shells === 7 && f.mira_chain && f.page_8, 'Muschelkette oder Seite 8 fehlt');
+  });
+}
+
+/** Systeme und Menüs */
+async function group3({ page, step, introDone }) {
   await step('Feuer bohren: Wischen bringt das Feuer, Aufhören schließt (#58)', async () => {
     const open = () =>
       page.evaluate(async () => {
@@ -670,7 +924,7 @@ try {
         m.openMinigame('fire', () => (window.__fire = 1));
       });
     await open();
-    await page.click('#drillQuit');
+    await page.tap('#drillQuit');
     expect(
       !(await page.isVisible('#drill')) && !(await page.evaluate(() => window.__fire)),
       'Aufhören',
@@ -707,7 +961,7 @@ try {
       await page.waitForSelector('#drill', { timeout: 2000 });
       await page.mouse.click(420, 200);
       await page.waitForTimeout(900);
-      await page.click('#drillQuit');
+      await page.tap('#drillQuit');
       expect(!(await page.isVisible('#drill')), k + ' bleibt offen');
       expect(
         await page.evaluate(() => window.__dbg.game.state !== 'mini'),
@@ -724,381 +978,6 @@ try {
     await page.keyboard.up('Space');
     await page.waitForTimeout(3600);
     expect(await page.evaluate(() => window.__disc === 1), 'Diskus-Rekord nicht erreicht');
-  });
-
-  await step('Kapitel 2: Arena, Orakel, Archiv und die Wahrheit über Pythera', async () => {
-    const drain = async (n = 40) => {
-      for (let i = 0; i < n; i++) {
-        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(120);
-      }
-    };
-    const talk = (id) =>
-      page.evaluate(async (id) => {
-        const m = await import('/src/game/npcs.js');
-        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
-      }, id);
-    await page.evaluate(() => {
-      const d = window.__dbg;
-      d.S.flags.st_end = 1;
-      d.S.hp = d.S.max;
-      d.travel('anti');
-    });
-    await page.waitForTimeout(2600);
-    await drain();
-    await page.waitForTimeout(900);
-    await drain();
-    expect(await page.evaluate(() => window.__dbg.S.flags.an_spy), 'Verhaftung fehlt');
-    await talk('judge');
-    await drain();
-    await page.click('#dlg .ch button >> nth=0');
-    for (let w = 0; w < 4; w++) {
-      await page.waitForTimeout(300);
-      await page.evaluate(() => {
-        const d = window.__dbg;
-        d.S.hp = d.S.max;
-        for (const e of d.game.ents) if (e.arena) e.hp = 0;
-      });
-    }
-    await page.waitForTimeout(300);
-    await drain();
-    for (const id of ['thea', 'pythera', 'kleon']) {
-      await talk(id);
-      await drain();
-      await page.waitForTimeout(200);
-      await drain();
-    }
-    const mid = await page.evaluate(() => ({
-      f: window.__dbg.S.flags,
-      talia: !!window.__dbg.S.flags.ally_talia,
-    }));
-    expect(mid.f.an_arena && mid.f.an_council && mid.f.an_sealed, 'Hauptweg der Antike hängt');
-    expect(mid.talia, 'Talia ist nicht mitgekommen');
-    await page.evaluate(async () => {
-      (await import('/src/game/anti.js')).pytheraScene(() => (window.__pyDone = 1));
-    });
-    await drain();
-    await page.click('#dlg .ch button.tone-still');
-    await page.waitForTimeout(200);
-    await drain();
-    await page.evaluate(() => (window.__dbg.S.done.labyr = true));
-    await talk('thea');
-    await drain();
-    await page.click('#dlg .ch button.tone-still');
-    await page.waitForTimeout(200);
-    await drain();
-    const r = await page.evaluate(() => ({
-      done: window.__pyDone,
-      f: window.__dbg.S.flags,
-      ch: window.__dbg.S.story.ch,
-    }));
-    expect(r.done === 1 && r.f.an_proph && r.f.page_2, 'Pytheras Prophezeiung fehlt');
-    expect(r.ch.an_truth === 1 && r.f.ant_end && !r.f.talia_hurt, 'Ende der Antike stimmt nicht');
-  });
-
-  await step('Kapitel 3: Ordenskarte, Varga und Marens Abschied vom Hafen', async () => {
-    const drain = async (n = 50) => {
-      for (let i = 0; i < n; i++) {
-        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(120);
-      }
-    };
-    const talk = (id) =>
-      page.evaluate(async (id) => {
-        const m = await import('/src/game/npcs.js');
-        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
-      }, id);
-    await page.evaluate(() => window.__dbg.travel('sea'));
-    await page.waitForTimeout(2600);
-    await drain();
-    await talk('marena');
-    await drain();
-    await page.evaluate(() => {
-      for (const id of ['se:m1', 'se:m2', 'se:m3']) window.__dbg.S.opened[id] = 1;
-    });
-    await talk('brick');
-    await drain();
-    expect(
-      await page.evaluate(() => window.__dbg.S.flags.sea_map),
-      'Brick hat die Karte nicht gelesen',
-    );
-    await talk('varga');
-    await drain();
-    await page.click('#dlg .ch button.tone-ehrlich');
-    await page.waitForTimeout(200);
-    await drain();
-    await page.evaluate(async () => {
-      (await import('/src/game/sea.js')).krakenScene(() => (window.__krDone = 1));
-    });
-    await drain();
-    await page.evaluate(() => (window.__dbg.S.done.nebel = true));
-    await talk('marena');
-    await drain();
-    await page.waitForTimeout(200);
-    await drain();
-    const r = await page.evaluate(() => ({
-      done: window.__krDone,
-      f: window.__dbg.S.flags,
-      comp: window.__dbg.S.comp.have,
-    }));
-    expect(r.done === 1 && r.f.page_3, 'Tagebuchseite 3 fehlt');
-    expect(r.f.varga_alive && !r.f.jonte_gone, 'Varga sollte leben');
-    expect(r.f.sea_end && r.f.ally_maren && r.f.ally_talia, 'Ende der Seefahrt stimmt nicht');
-  });
-
-  await step('Kapitel 4: Hanna, die Zeugen und die Liste der Vierzig', async () => {
-    const drain = async (n = 60) => {
-      for (let i = 0; i < n; i++) {
-        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(110);
-      }
-    };
-    const talk = (id) =>
-      page.evaluate(async (id) => {
-        const m = await import('/src/game/npcs.js');
-        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
-      }, id);
-    await page.evaluate(() => window.__dbg.travel('steam'));
-    await page.waitForTimeout(2600);
-    await drain();
-    await page.waitForTimeout(900);
-    await drain();
-    await page.waitForTimeout(200);
-    await drain();
-    for (const id of ['otto', 'marlene', 'gruber']) {
-      await talk(id);
-      await drain();
-    }
-    const mid = await page.evaluate(() => ({
-      f: window.__dbg.S.flags,
-      kessel: !!window.__dbg.S.flags.ally_kessel,
-    }));
-    expect(mid.f.steam_hid && mid.f.steam_wit && mid.kessel, 'Hanna, Zeugen oder Kessel fehlen');
-    await page.evaluate(async () => {
-      for (const id of ['sm:l1', 'sm:l2', 'sm:l3']) window.__dbg.S.opened[id] = 1;
-      (await import('/src/game/steam.js')).stahlScene(() => (window.__stDone = 1));
-    });
-    await drain();
-    await page.click('#dlg .ch button.tone-mit');
-    await page.waitForTimeout(200);
-    await drain();
-    await page.evaluate(() => {
-      window.__dbg.S.flags.steam_valve = 1;
-      window.__dbg.S.done.mine = true;
-    });
-    await talk('hedda');
-    await drain();
-    const r = await page.evaluate(() => ({ done: window.__stDone, f: window.__dbg.S.flags }));
-    expect(r.done === 1 && r.f.stahl_freed && r.f.page_4, 'Stahls Entscheidung fehlt');
-    expect(r.f.steam_end, 'Ende der Industrie fehlt');
-  });
-
-  await step('Kapitel 5: Feier, Ida, der dunkle Lio und die Wahl über Edda', async () => {
-    const drain = async (n = 60) => {
-      for (let i = 0; i < n; i++) {
-        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(110);
-      }
-    };
-    const talk = (id) =>
-      page.evaluate(async (id) => {
-        const m = await import('/src/game/npcs.js');
-        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
-      }, id);
-    await page.evaluate(() => window.__dbg.travel('elec'));
-    await page.waitForTimeout(2600);
-    await drain();
-    await talk('ida');
-    await drain();
-    await page.waitForTimeout(200);
-    await drain();
-    await page.evaluate(() => {
-      const g = window.__dbg.game;
-      g.P.x = 50.5 * 16;
-      g.P.y = 36 * 16;
-    });
-    await page.waitForTimeout(500);
-    await drain();
-    await page.click('#dlg .ch button.tone-still');
-    await page.waitForTimeout(200);
-    await drain();
-    await page.waitForTimeout(600);
-    await introDone();
-    const fight = await page.evaluate(() => !!window.__dbg.game.shade?.e);
-    expect(fight, 'Der dunkle Lio erscheint nicht');
-    await page.evaluate(() => {
-      const e = window.__dbg.game.shade.e;
-      e.hp = 0;
-      e.dead = 0.3;
-    });
-    await page.waitForTimeout(400);
-    await drain();
-    await page.click('#dlg .ch button.tone-still');
-    await page.waitForTimeout(200);
-    await drain();
-    await page.evaluate(async () =>
-      (await import('/src/game/elec.js')).eddaScene(() => (window.__edDone = 1)),
-    );
-    await drain();
-    await page.click('#dlg .ch button.tone-mit');
-    await page.waitForTimeout(200);
-    await drain();
-    await page.evaluate(() => (window.__dbg.S.done.plant = true));
-    await talk('kurt');
-    await drain();
-    const r = await page.evaluate(() => ({
-      done: window.__edDone,
-      f: window.__dbg.S.flags,
-      ida: !!window.__dbg.S.flags.ally_ida,
-    }));
-    expect(r.ida && r.f.el_shade && r.f.morrhan_weak, 'Ida oder der Schatten fehlen');
-    expect(r.done === 1 && r.f.edda_saved && r.f.page_5, 'Eddas Entscheidung fehlt');
-    expect(r.f.elec_end, 'Ende der Elektrizität fehlt');
-  });
-
-  await step('Kapitel 6: Kira, Museum, Bricks Geheimnis, Sven und Bricks Opfer', async () => {
-    const drain = async (n = 80) => {
-      for (let i = 0; i < n; i++) {
-        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(100);
-      }
-    };
-    const talk = (id) =>
-      page.evaluate(async (id) => {
-        const m = await import('/src/game/npcs.js');
-        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
-      }, id);
-    await page.evaluate(() => window.__dbg.travel('city'));
-    await page.waitForTimeout(2600);
-    await drain();
-    await page.waitForTimeout(200);
-    await drain();
-    await talk('kurator');
-    await drain();
-    await talk('brick');
-    await drain();
-    const mid = await page.evaluate(() => ({
-      f: window.__dbg.S.flags,
-      kira: !!window.__dbg.S.flags.ally_kira,
-    }));
-    expect(mid.kira && mid.f.ci_museum && mid.f.ci_brick, 'Kira, Museum oder Brick fehlen');
-    await page.evaluate(async () =>
-      (await import('/src/game/city.js')).svenScene(() => (window.__svDone = 1)),
-    );
-    await drain();
-    await page.click('#dlg .ch button.tone-mit');
-    await page.waitForTimeout(200);
-    await drain();
-    await page.evaluate(() => {
-      window.__dbg.S.flags.city_code = 1;
-      window.__dbg.S.done.tv = true;
-    });
-    await talk('lina');
-    await drain();
-    const r = await page.evaluate(() => ({
-      done: window.__svDone,
-      f: window.__dbg.S.flags,
-      head: window.__dbg.S.eq.head && window.__dbg.S.eq.head.n,
-      inv: window.__dbg.S.inv.some((it) => it.n === 'Bricks Sonnenbrille'),
-    }));
-    expect(r.done === 1 && r.f.sven_saved && r.f.page_6, 'Svens Entscheidung fehlt');
-    expect(r.f.brick_dead && (r.head === 'Bricks Sonnenbrille' || r.inv), 'Bricks Abschied fehlt');
-    expect(r.f.city_end, 'Ende der Moderne fehlt');
-  });
-
-  await step('Kapitel 7: Elias, Robbi, Sola, Morrhan und ein Ende', async () => {
-    const drain = async (n = 80) => {
-      for (let i = 0; i < n; i++) {
-        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(100);
-      }
-    };
-    const talk = (id) =>
-      page.evaluate(async (id) => {
-        const m = await import('/src/game/npcs.js');
-        m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
-      }, id);
-    await page.evaluate(() => window.__dbg.travel('space'));
-    await page.waitForTimeout(3600);
-    await drain();
-    await page.waitForTimeout(300);
-    await drain();
-    for (const id of ['elias', 'nova', 'robbi', 'sola']) {
-      await talk(id);
-      await drain();
-      await page.waitForTimeout(200);
-      await drain();
-    }
-    const mid = await page.evaluate(() => window.__dbg.S.flags);
-    expect(mid.sp_elias && mid.page_7 && mid.sp_robbi && mid.sp_sola, 'Vorgeschichte fehlt');
-    await page.evaluate(() => window.__dbg.enterDun('reactor'));
-    await page.waitForTimeout(900);
-    await page.evaluate(async () => {
-      window.__dbg.game.ents = [];
-      window.__dbg.game.boss = null;
-      (await import('/src/game/space.js')).morrhanFight(() => (window.__morDone = 1));
-    });
-    await drain();
-    await page.click('#dlg .ch button.tone-hart');
-    await page.waitForTimeout(200);
-    await drain();
-    for (let k = 0; k < 2; k++) {
-      await introDone();
-      await page.evaluate(() => {
-        const m = window.__dbg.game.mor;
-        if (m) {
-          m.e.hp = 0;
-          m.e.dead = 0.3;
-        }
-      });
-      await page.waitForTimeout(400);
-      await drain();
-    }
-    await page.click('#dlg .ch button.tone-ehrlich');
-    await page.waitForTimeout(200);
-    await drain();
-    const r = await page.evaluate(() => ({ done: window.__morDone, f: window.__dbg.S.flags }));
-    expect(r.done === 1 && r.f.sp_final && r.f.end_normal, 'Ende fehlt');
-  });
-
-  await step('Miras Muscheln und Tagebuchseite 8', async () => {
-    const drain = async (n = 80) => {
-      for (let i = 0; i < n; i++) {
-        if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(100);
-      }
-    };
-    await page.evaluate(() => {
-      for (const k of ['st', 'an', 'se', 'sm', 'el', 'ci', 'sp'])
-        delete window.__dbg.S.opened[k + ':shell'];
-      Object.assign(window.__dbg.S.flags, {
-        mira_shells: 0,
-        mira_chain: 0,
-        page_8: 0,
-        mira_gone: 0,
-      });
-      window.__dbg.travel('over');
-    });
-    await page.waitForTimeout(2500);
-    await drain();
-    await page.evaluate(async () => {
-      const d = window.__dbg;
-      for (const k of ['st', 'an', 'se', 'sm', 'el', 'ci', 'sp']) d.S.opened[k + ':shell'] = 1;
-      const m = await import('/src/game/npcs.js');
-      m.talk(d.world.npcs.find((n) => n.id === 'mirag'));
-    });
-    await drain();
-    await page.waitForTimeout(200);
-    await drain();
-    const f = await page.evaluate(() => window.__dbg.S.flags);
-    expect(f.mira_shells === 7 && f.mira_chain && f.page_8, 'Muschelkette oder Seite 8 fehlt');
   });
 
   await step(
@@ -1376,17 +1255,17 @@ try {
     });
     await page.waitForTimeout(200);
     expect(!(await page.isVisible('#bL')), 'Lichtkugel ohne Fähigkeit sichtbar');
-    await page.click('#bM');
+    await page.tap('#bM');
     await page.waitForTimeout(200);
-    await page.click('#menu .tabs [data-tab="talents"]');
+    await page.tap('#menu .tabs [data-tab="talents"]');
     await page.waitForTimeout(150);
-    await page.click('#menu .tbr button:nth-child(3)');
-    await page.click('#menu .tnode[data-t="bolt"]');
-    await page.click('#menu [data-learn="bolt"]');
+    await page.tap('#menu .tbr button:nth-child(3)');
+    await page.tap('#menu .tnode[data-t="bolt"]');
+    await page.tap('#menu [data-learn="bolt"]');
     await page.waitForTimeout(150);
     const t = await page.evaluate(() => [window.__dbg.S.talents.bolt, window.__dbg.S.skill]);
     expect(t[0] === 1 && t[1] === 'bolt', 'Lichtschlag nicht gelernt: ' + JSON.stringify(t));
-    await page.click('#menu .tabs .close');
+    await page.tap('#menu .tabs .close');
     await page.waitForTimeout(200);
     expect(await page.isVisible('#bL'), 'Lichtkugel fehlt');
     const r = await page.evaluate(async () => {
@@ -1398,7 +1277,7 @@ try {
       d.S.lp = 999;
       return { hp: e.hp, i: d.game.ents.length - 1 };
     });
-    await page.click('#bL');
+    await page.tap('#bL');
     await page.waitForTimeout(250);
     const after = await page.evaluate(
       (i) => ({ hp: window.__dbg.game.ents[i]?.hp ?? -1, lp: window.__dbg.S.lp }),
@@ -1410,7 +1289,7 @@ try {
   await step('Debug: Fehler melden – Tippen im Textfeld steuert nicht das Spiel', async () => {
     await page.evaluate(async () => (await import('/src/ui/menu.js')).openMenu('report'));
     await page.waitForTimeout(200);
-    await page.click('textarea.report');
+    await page.tap('textarea.report');
     await page.keyboard.type('Menü bleibt offen');
     const r = await page.evaluate(() => ({
       open: !document.getElementById('menu').classList.contains('hide'),
@@ -1424,9 +1303,12 @@ try {
   });
 
   await step('Spielstand wird gespeichert und geprüft geladen', async () => {
-    const ok = await page.evaluate(() => {
+    const ok = await page.evaluate(async () => {
+      const m = await import('/src/core/save.js');
+      window.__dbg.S.items.sword = true;
+      m.store();
       const raw = JSON.parse(localStorage.getItem('lumera-v1'));
-      return raw && raw.v === 9 && raw.items.sword === true && raw.lv >= 1;
+      return raw && raw.v === m.SAVE_VERSION && raw.items.sword === true && raw.lv >= 1;
     });
     expect(ok, 'Spielstand fehlt oder ist unvollständig');
   });
@@ -1438,17 +1320,17 @@ try {
       (await import('/src/ui/screens.js')).title();
     });
     await page.waitForSelector('#prof1');
-    await page.click('#prof1');
+    await page.tap('#prof1');
     await page.fill('#profName', 'Probe');
-    await page.click('#profRename');
-    await page.click('#profCopy');
-    await page.click('#profBack');
+    await page.tap('#profRename');
+    await page.tap('#profCopy');
+    await page.tap('#profBack');
     await page.waitForSelector('#prof2');
     const t = (await page.textContent('#slot1')) + '|' + (await page.textContent('#slot2'));
     expect(t.includes('Probe') && t.includes('(Kopie)') && t.includes('%'), t);
-    await page.click('#prof2');
-    await page.click('#profDel');
-    await page.click('#profDel');
+    await page.tap('#prof2');
+    await page.tap('#profDel');
+    await page.tap('#profDel');
     await page.waitForSelector('#slot2');
     expect((await page.textContent('#slot2')).includes('Neues Spiel'), 'Kopie nicht gelöscht');
   });
@@ -1468,12 +1350,91 @@ try {
     await page.waitForSelector('#slot1');
     expect(await page.evaluate(() => window.__dbg === undefined), '__dbg sichtbar');
   });
+}
 
-  await step('Keine Fehler, CSP-Verstöße oder fehlenden Dateien', async () => {
-    expect(problems.length === 0, problems.join('\n     '));
-  });
+const GROUPS = [
+  ['Grundlagen', group0],
+  ['Kapitel 0–4', group1],
+  ['Kapitel 5–7', group2],
+  ['Systeme und Menüs', group3],
+];
+
+/**
+ * Jede Gruppe läuft in einem eigenen iPhone-Kontext (eigener Spielstand), alle parallel.
+ * Ausgabe gesammelt je Gruppe, damit sie lesbar bleibt.
+ */
+let failed = 0;
+async function runGroup([name, fn], first) {
+  const { ctx, page, problems } = await iphonePage(browser, { app: true });
+  const log = ['== ' + name];
+  const step = async (title, body) => {
+    const t0 = Date.now();
+    try {
+      await body();
+      log.push(`ok   ${title} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
+    } catch (e) {
+      failed++;
+      log.push('FAIL ' + title + '\n     ' + e.message);
+      // Zustand zur Fehlersuche (z. B. auf langsamen CI-Rechnern)
+      const info = await page
+        .evaluate(() => {
+          const d = window.__dbg;
+          const dlg = document.querySelector('#dlg');
+          return JSON.stringify({
+            body: document.body.className,
+            state: d?.game.state,
+            world: d?.world.id,
+            hp: d && [d.S.hp, d.S.max, d.S.lv],
+            dlg: dlg && !dlg.classList.contains('hide') ? dlg.innerText.slice(0, 120) : '',
+          });
+        })
+        .catch(() => '');
+      if (info) log.push('     Zustand: ' + info);
+    }
+  };
+  /** Dialog weitertippen (wie am iPhone), bis er zu ist oder eine Auswahl wartet. */
+  const drain = async (n = 80) => {
+    for (let i = 0; i < n; i++) {
+      if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+      await page.tap('#dlg').catch(() => {});
+      await page.waitForTimeout(100);
+    }
+  };
+  /** Gespräch mit einer Figur der aktuellen Welt beginnen. */
+  const talk = (id) =>
+    page.evaluate(async (id) => {
+      const m = await import('/src/game/npcs.js');
+      m.talk(window.__dbg.world.npcs.find((n) => n.id === id));
+    }, id);
+  /** Wartet, bis eine laufende Boss-Vorstellung vorbei ist (sie kommt bei jedem Kampf). */
+  const introDone = () =>
+    page.evaluate(async () => {
+      const m = await import('/src/render/fx.js');
+      for (let i = 0; i < 80 && m.fxState().intro; i++)
+        await new Promise((r) => setTimeout(r, 100));
+    });
+  try {
+    if (!first) await step('Spielstart', () => startGame(page));
+    await fn({ page, step, introDone, drain, talk });
+    await step('Keine Fehler, CSP-Verstöße oder fehlenden Dateien', async () => {
+      expect(problems.length === 0, problems.join('\n     '));
+    });
+  } finally {
+    await ctx.close();
+  }
+  return log.join('\n');
+}
+
+const t0 = Date.now();
+try {
+  // Optional nur Gruppen, deren Name den Suchtext enthält: node tests/browser/smoke.mjs Kapitel
+  const only = process.argv[2];
+  const run = GROUPS.filter(([name]) => !only || name.includes(only));
+  const logs = await Promise.all(run.map((g) => runGroup(g, g === GROUPS[0])));
+  console.log(logs.join('\n'));
 } finally {
   await browser.close();
   server.close();
 }
+console.log(`${failed ? 'FEHLER' : 'fertig'} nach ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 process.exit(failed ? 1 : 0);

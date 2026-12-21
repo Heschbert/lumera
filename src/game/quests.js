@@ -8,6 +8,7 @@ import { ELIAS, PILOT, SOLA } from '../world/space.js';
 import { FLINTS } from '../world/stone.js';
 import { MAP_PARTS } from '../world/sea.js';
 import { FORTY } from '../world/steam.js';
+import { EPOCHS, EPOCH_ENDS } from '../world/epochs.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
 export const flints = (S) => FLINTS.filter((f) => S.opened[f.id]).length;
@@ -725,18 +726,8 @@ export const CHAPTERS = [
   'Die Sternenflamme',
 ];
 
-/** Aufgaben der Kapitel 1–7, in Reihenfolge der Epochen. */
-const EPOCH_QUESTS = ['stone', 'anti', 'sea', 'steam', 'elec', 'city', 'space'];
-/** Flagge, mit der das Kapitel der jeweiligen Epoche abgeschlossen ist. */
-const EPOCH_DONE = [
-  'st_end',
-  'ant_end',
-  'sea_end',
-  'steam_end',
-  'elec_end',
-  'city_end',
-  'space_end',
-];
+/** Aufgaben der Kapitel 1–7, in Reihenfolge der Epochen (Id der Aufgabe = Id der Epoche). */
+const EPOCH_QUESTS = Object.keys(EPOCHS).slice(1);
 
 /**
  * Ziel für Anzeige und Richtungspfeil in der aktuellen Epoche: in Lumera die
@@ -787,7 +778,7 @@ export function chapterTally(S) {
     return [q ? q.steps.filter((st) => st.done).length : 0, total];
   };
   return CHAPTERS.map((_, i) =>
-    i ? count(EPOCH_QUESTS[i - 1], EPOCH_DONE[i - 1]) : count('main'),
+    i ? count(EPOCH_QUESTS[i - 1], EPOCH_ENDS[i - 1]) : count('main'),
   );
 }
 
@@ -810,7 +801,7 @@ export function mainProgress(S) {
   // Nach Kapitel 0 führt die Aufgabe der nächsten Epoche die Hauptgeschichte weiter
   for (let i = 0; i < EPOCH_QUESTS.length; i++) {
     const q = all.find((x) => x.id === EPOCH_QUESTS[i]);
-    if (S.flags[EPOCH_DONE[i]] || (q && q.finished)) continue;
+    if (S.flags[EPOCH_ENDS[i]] || (q && q.finished)) continue;
     const ch = i + 1;
     if (!q)
       return pack(

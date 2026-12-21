@@ -1,0 +1,42 @@
+/** Gemeinsames für die Schieberätsel-Tests (puzzles*.test.js). */
+import { DUN } from '../../../src/world/dungeons.js';
+import { solvePlates } from './sokoban.js';
+
+/** Felder direkt hinter den Türen eines Raums, durch die man hereinkommt. */
+export function entries(id, k) {
+  const out = [];
+  for (const s of DUN[id].doors) {
+    const [a, rest] = s.split('>');
+    const [b, ty] = rest.split(':');
+    if (a !== k && b !== k) continue;
+    if (ty === 'q') continue; // öffnet sich erst, wenn das Rätsel gelöst ist
+    const other = a === k ? b : a;
+    const [kx, ky] = k.split(',').map(Number);
+    const [ox, oy] = other.split(',').map(Number);
+    if (ox < kx) out.push([0, 4]);
+    else if (ox > kx) out.push([12, 4]);
+    else if (oy < ky) out.push([6, 0]);
+    else out.push([6, 8]);
+  }
+  if (k === DUN[id].st) out.push([6, 8]);
+  return out;
+}
+
+/** Alle Schieberätsel-Räume mit Blockanzahl. */
+export function plateRooms() {
+  const out = [];
+  for (const id of Object.keys(DUN))
+    for (const [k, r] of Object.entries(DUN[id].rooms)) {
+      if (r.pz !== 'plates' || !r.m) continue;
+      out.push({ id, k, r, blocks: r.m.join('').split('B').length - 1 });
+    }
+  return out;
+}
+
+/** Ist das Rätsel von einem Zugang aus lösbar? (Truhe `$` steht im Weg, `%` erscheint erst danach.) */
+export function plateSolvable({ id, k, r }) {
+  const ent = entries(id, k);
+  if (!ent.length) return 'Raum hat keinen Zugang';
+  const m = r.m.map((row) => row.replace('$', '#'));
+  return solvePlates(m, ent, { glove: id === 'ruin' }) || 'keine Lösung gefunden';
+}

@@ -15,12 +15,8 @@
  * Geräte: ip, se (quer), hoch (iPhone 13 hochkant). Schritte: talk:<npc-id>, choose:<css-klasse der Antwort, z. B. tone-mit oder Index 0..3>,
  * dun:<dungeon-id>, travel:<welt>, tp:<x>,<y>, a (A-Taste), wait:<ms>, eval:<js-ausdruck>.
  */
-import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { chromium, devices } from 'playwright-core';
+import { iphonePage, launch, serve } from './lib/browser.mjs';
 
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {
@@ -29,43 +25,16 @@ for (let i = 2; i < process.argv.length; i++) {
   if (v === undefined || v.startsWith('--')) args[k] = true;
   else ((args[k] = v), i++);
 }
+
+const server = await serve();
+const base = server.base + '?debug';
+const browser = await launch();
 // hoch: startet quer (der Drehhinweis würde den Start verdecken) und dreht vor den Schritten ins Hochformat
-const DEV = { ip: 'iPhone 13 landscape', se: 'iPhone SE landscape', hoch: 'iPhone 13 landscape' }[
-  args.dev || 'ip'
-];
-
-const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const TYPES = {
-  '.html': 'text/html',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.woff2': 'font/woff2',
-  '.png': 'image/png',
-};
-const server = createServer(async (req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
-  const file = join(ROOT, path.endsWith('/') ? path + 'index.html' : path);
-  if (!file.startsWith(ROOT)) return res.writeHead(403).end();
-  try {
-    const body = await readFile(file);
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' });
-    res.end(body);
-  } catch {
-    res.writeHead(404).end();
-  }
+const { page: p, problems } = await iphonePage(browser, {
+  dev: args.dev === 'se' ? 'se' : 'ip',
+  dpr: +(args.dpr || 1),
 });
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/?debug`;
-
-const executablePath =
-  process.env.CHROMIUM_PATH ||
-  (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
-const browser = await chromium.launch({ executablePath });
-const ctx = await browser.newContext({ ...devices[DEV], deviceScaleFactor: +(args.dpr || 1) });
-const p = await ctx.newPage();
-const errs = [];
-p.on('pageerror', (e) => errs.push(e.message));
-p.on('console', (m) => m.type() === 'error' && errs.push('Konsole: ' + m.text()));
+const errs = problems;
 const lines = [];
 
 /** Dialoge weitertippen, bis keiner mehr offen ist oder eine Auswahl wartet. */

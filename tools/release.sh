@@ -11,14 +11,16 @@ LOG=$(mktemp)
 fail() { echo "FEHLER: $1"; tail -n 40 "$LOG"; exit 1; }
 run() { "$@" >"$LOG" 2>&1 || return 1; }
 
+[ "$(git branch --show-current)" = main ] || { echo "FEHLER: nicht auf main (git checkout main)"; exit 1; }
+git fetch -q origin main && git merge -q --ff-only origin/main || { echo "FEHLER: main weicht von origin/main ab"; exit 1; }
 PREV=$(git rev-parse HEAD)
 run npm run format || fail "prettier"
 run npm run lint || fail "lint"
-timeout 200 node --test tests/unit/*.test.js >"$LOG" 2>&1 || { grep -E "not ok|Error|expected|actual" "$LOG" | head -30; fail "Unit-Tests"; }
+timeout 90 node --test tests/unit/*.test.js >"$LOG" 2>&1 || { grep -E "not ok|Error|expected|actual" "$LOG" | head -30; fail "Unit-Tests"; }
 echo "unit  $(grep -E '^# pass' "$LOG")"
 if [ "$FAST" != "--fast" ]; then
-  timeout 290 node tests/browser/smoke.mjs >"$LOG" 2>&1 || { grep -A3 "^FAIL" "$LOG" | head -30; fail "Browsertests"; }
-  echo "smoke $(grep -c '^ok' "$LOG") ok"
+  timeout 240 node tests/browser/smoke.mjs >"$LOG" 2>&1 || { grep -A3 "^FAIL" "$LOG" | head -30; fail "Browsertests"; }
+  echo "smoke $(grep -c '^ok' "$LOG") ok, $(tail -n 1 "$LOG")"
 fi
 if [ "$VER" != "-" ]; then
   OLD=$(node -p "require('./package.json').version")
@@ -27,7 +29,9 @@ if [ "$VER" != "-" ]; then
 fi
 git add -A
 git -c user.name=Heschbert -c user.email=Heschbert@users.noreply.github.com commit -q -F "$MSG" || fail "commit"
-for i in 1 2 3 4; do git push -q origin main && break; sleep $((i * 2)); done || fail "push"
+PUSHED=""
+for i in 1 2 3 4; do git push -q origin main && PUSHED=1 && break; sleep $((i * 2)); done
+[ -n "$PUSHED" ] || fail "push"
 SHA=$(git rev-parse HEAD)
 echo "commit ${SHA:0:7}"
 R=""

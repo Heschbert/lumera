@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SAVE_VERSION, newSave, sanitizeSave } from '../../src/core/save.js';
+import { newSave, sanitizeSave } from '../../src/core/save.js';
 import { DIFFICULTIES, sanitizeSettings, settings } from '../../src/core/settings.js';
 import { game } from '../../src/core/state.js';
 import {
@@ -18,7 +18,6 @@ import {
   restoreTalents,
   skillCost,
   talentFree,
-  maxLife,
   power,
   spendPoint,
   stat,
@@ -26,7 +25,6 @@ import {
   xpFor,
   xpNext,
 } from '../../src/game/progress.js';
-import { CHAPTERS, QUESTS, curProgress, mainProgress, questStatus } from '../../src/game/quests.js';
 
 const fresh = () => {
   game.S = newSave();
@@ -34,47 +32,6 @@ const fresh = () => {
   game.over = null;
   settings.diff = 'normal';
 };
-
-test('Spielstand v1 wird auf das aktuelle Format übernommen', () => {
-  const v1 = {
-    items: { sword: true, bombs: true },
-    max: 10,
-    hp: 7,
-    flames: 1,
-    done: { moss: true },
-  };
-  const s = sanitizeSave(v1);
-  assert.equal(s.v, SAVE_VERSION);
-  assert.equal(s.lenses, 0);
-  assert.equal(s.lifeBonus, 20, 'zwei gefundene Herzen werden zu 20 Leben');
-  assert.equal(s.max, 60);
-  assert.equal(s.lv, 1);
-  assert.equal(s.items.sword, true);
-  assert.equal(s.items.hook, false);
-  assert.equal(s.swordLv, 1);
-  assert.equal(s.armor, 0);
-  assert.deepEqual(s.talents, {});
-});
-
-test('neue Felder werden begrenzt', () => {
-  const s = sanitizeSave({
-    v: 6,
-    items: {},
-    swordLv: 9,
-    armor: -3,
-    sel: 'glove',
-    lv: 99,
-    attr: { str: 5, dex: 'x', vit: 1000 },
-    hp: 9999,
-  });
-  assert.equal(s.swordLv, 3);
-  assert.equal(s.armor, 0);
-  assert.equal(s.lv, 50);
-  assert.deepEqual(s.attr, { str: 10, dex: 10, vit: 300, spi: 10 });
-  assert.equal(s.max, maxLife(s));
-  assert.equal(s.hp, s.max, 'Leben nie über dem Maximum');
-  assert.equal(s.sel, 'bombs', 'Kraftreif ist passiv und nicht auf B legbar');
-});
 
 test('Einstellungen werden geprüft', () => {
   assert.deepEqual(
@@ -150,22 +107,6 @@ test('Lichtkugel: Fähigkeiten kosten Licht, Zurücksetzen kostet Funken', () =>
   assert.ok(restoreTalents(), 'nur einmal');
 });
 
-test('Spielstand v6: Talente bleiben, Splitter kommen zurück', () => {
-  const s = sanitizeSave({
-    v: 6,
-    items: {},
-    shards: 1,
-    talents: { quickSpin: 1, luck: 1, foo: 1 },
-  });
-  assert.deepEqual(s.talents, { quickSpin: 1, luck: 1 });
-  assert.equal(s.shards, 4, '1 übrig + 2 + 1 zurück');
-  assert.equal(s.skill, null);
-  const t = sanitizeSave({ v: 7, items: {}, talents: { bolt: 9 }, skill: 'bolt', lp: -4 });
-  assert.equal(t.talents.bolt, 5, 'Rang höchstens das Maximum');
-  assert.equal(t.skill, 'bolt');
-  assert.equal(t.lp, 0);
-});
-
 test('Schmied: Stufen kosten Erz und Funken', () => {
   fresh();
   assert.ok(buyUpgrade('sword'));
@@ -223,61 +164,6 @@ test('Erfahrung: Nachzügler holen auf, Überflieger lernen wenig', () => {
   assert.ok(xpFor(18, true, 10, 10) > xpFor(18, false, 10, 10));
 });
 
-test('Aufgaben folgen dem Spielstand', () => {
-  fresh();
-  let main = questStatus(game.S).find((q) => q.id === 'main');
-  assert.equal(main.current, 0);
-  game.S.items.sword = true;
-  game.S.done.moss = true;
-  main = questStatus(game.S).find((q) => q.id === 'main');
-  assert.equal(main.current, 2);
-  assert.equal(new Set(QUESTS.map((q) => q.id)).size, QUESTS.length);
-});
-
-test('v2-Spielstand: Kachel-Änderungen der Oberwelt werden auf die neue Breite umgerechnet', () => {
-  // Kachel (x=63, y=60) in der alten 100er-Breite
-  const s = sanitizeSave({
-    v: 2,
-    items: {},
-    tiles: { over: { [60 * 100 + 63]: 0 }, moss: { 5: 13 } },
-  });
-  assert.deepEqual(Object.keys(s.tiles.over), [String(60 * 150 + 63)]);
-  assert.deepEqual(s.tiles.moss, { 5: 13 });
-});
-
-test('Hauptgeschichte: Kapitel, Kurzziel und Kartenort für jeden Schritt', () => {
-  const S = newSave();
-  let mp = mainProgress(S);
-  assert.equal(mp.done, 0);
-  assert.equal(mp.ch, 0);
-  assert.deepEqual(mp.cur.at, [33.5, 62.5]);
-  for (const st of mp.steps) {
-    assert.ok(st.short.length <= 30, 'Kurzziel zu lang: ' + st.short);
-    assert.ok(st.ch >= 0 && st.ch < CHAPTERS.length);
-    assert.ok(st.at, 'kein Kartenort: ' + st.text);
-  }
-  S.items.sword = true;
-  Object.assign(S.done, { moss: 1, dune: 1, tide: 1 });
-  mp = mainProgress(S);
-  assert.equal(mp.ch, 0);
-  assert.equal(mp.cur.short, 'Zurück zu Aldren');
-  // Nach der Nacht der Leere: Kapitel 1, erst zum Zeitstrudel, dann die Steinzeit-Aufgabe
-  S.flags.c0_night = 1;
-  mp = mainProgress(S);
-  assert.equal(mp.ch, 1);
-  assert.deepEqual(mp.cur.at, [28.5, 66.5]);
-  S.flags.ep_stone = 1;
-  mp = mainProgress(S);
-  assert.equal(mp.ch, 1);
-  assert.equal(mp.cur.short, 'Zu Ula');
-  assert.equal(curProgress(S, 'over').cur.short, 'Zum Zeitstrudel');
-  assert.equal(curProgress(S, 'stone').cur.short, 'Zu Ula');
-  for (const f of ['st_end', 'ant_end', 'sea_end', 'steam_end', 'elec_end', 'city_end'])
-    S.flags[f] = 1;
-  S.flags.ep_space = 1;
-  assert.equal(mainProgress(S).ch, 7);
-});
-
 test('Versionsnummer im Spiel stimmt mit package.json überein', async () => {
   const { readFile } = await import('node:fs/promises');
   const { APP_VERSION } = await import('../../src/core/config.js');
@@ -301,16 +187,4 @@ test('Schwierigkeit wirkt spürbar auf Schaden, Gegner und Heilung (#18)', () =>
   const hi = damageTaken(2, 0.99);
   assert.ok(hi >= lo * 3, `Heldenhaft trifft mindestens dreimal so hart (${lo} → ${hi})`);
   settings.diff = 'normal';
-});
-
-test('Kapitelzählung: nie 0/0, fertige Epochen zählen voll (#51)', async () => {
-  const { chapterTally, storyShare, CHAPTERS } = await import('../../src/game/quests.js');
-  const s = newSave();
-  const t = chapterTally(s);
-  assert.equal(t.length, CHAPTERS.length);
-  for (const [a, b] of t) assert.ok(b > 0 && a <= b);
-  s.flags.st_end = 1;
-  const [a, b] = chapterTally(s)[1];
-  assert.equal(a, b);
-  assert.ok(storyShare(s) > 0 && storyShare(s) < 1);
 });
