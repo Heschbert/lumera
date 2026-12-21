@@ -9,7 +9,8 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 - Ausnahme BEIZ (Lios Club in Lumera): bewusstes Kontrastprogramm, dort ist vorerst alles erlaubt –
   Drogen, Glücksspiel, Rotlicht, derber Ton. Sexuelles nur angedeutet, nie explizit.
   Vor dem richtigen Release wird das Spiel auf U18-Inhalte geprüft.
-- Der Nutzer spielt am iPhone: Browserprüfungen zuerst auf emuliertem iPhone (quer, Tippen).
+- Das Spiel muss auf allen gängigen Smartphones laufen (der Nutzer spielt am iPhone): Browserprüfungen auf
+  emuliertem iPhone zuerst, dazu Android (Pixel 7, Galaxy S9+), immer quer und mit Tippen.
 - Keine Modellnamen in Commits oder Code.
 
 ## Ablauf pro Block (Checkliste)
@@ -24,8 +25,8 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 
 ## Befehle
 - `npm run check` = Lint + Unit-Tests · `npm run test:browser [-- Gruppe]` Rauchtest (4 Gruppen parallel,
-  emuliertes iPhone 13 quer mit Touch; Gruppe z. B. `Kapitel` für einen Teil) · `npm run format`
-- iPhone-Lauf: `node tools/play.mjs --dev ip|se|hoch --flags '{"st_end":1}' --world stone --do 'talk:ula choose:tone-mit' --watch 'st_*' [--lines] [--shot name]`
+  quer mit Touch: iPhone 13, Grundlagen zusätzlich auf Pixel 7; Gruppe z. B. `Kapitel` oder `Android`) · `npm run format`
+- Gerätelauf: `node tools/play.mjs --dev ip|se|pixel|galaxy|hoch --flags '{"st_end":1}' --world stone --do 'talk:ula choose:tone-mit' --watch 'st_*' [--lines] [--shot name]`
   (Screenshots nur bei neuer Grafik, Pixeldichte 1). Gemeinsame Browser-Hilfen: `tools/lib/browser.mjs`.
 - Release: Nachricht in eine Datei schreiben (mit den Attributionszeilen der Sitzung), dann
   `tools/release.sh 1.53.0 /pfad/nachricht.txt` (Version `-` = unverändert, `--fast` ohne Browsertests; CI prüft trotzdem alles).

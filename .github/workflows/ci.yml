@@ -28,7 +28,7 @@ jobs:
       - run: npm test
 
   browser:
-    name: Browser-Rauchtest (iPhone)
+    name: Browser-Rauchtest (iPhone und Android)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

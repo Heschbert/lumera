@@ -68,6 +68,12 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 - Netlify: Projekt „lumera-leuchtfeuer“ existiert noch, daher bleibt `netlify.toml` in der Wurzel (Netlify liest
   nur dort). Wird es nicht mehr gebraucht, können Datei und `.netlify/` in `.gitignore` weg (Nutzer fragen).
 
+**L5 Android – ERLEDIGT in v1.56.0** (Vorgabe des Nutzers: alle gängigen Smartphones)
+- `tools/lib/browser.mjs`: Geräte ip, se, pixel (Pixel 7), galaxy (Galaxy S9+), `phonePage`; `play.mjs --dev pixel|galaxy`.
+- Rauchtest: Gruppe „Grundlagen“ zusätzlich auf Pixel 7 (Web-App 915×412), Laufzeit unverändert ~90 s.
+- Entscheidung: nicht alle Gruppen doppelt (Laufzeit); Android-Abweichungen zeigen sich in Start, Steuerung,
+  Menü, Werkzeugen und Dungeons. Galaxy S9+ (658×320, kleinster Bildschirm) per `play.mjs` prüfbar.
+
 **Danach:** Block L abgeschlossen. Nächste Sitzungen: `[Bug]`-Issues, dann `gameplay`-Vorschläge nach Freigabe.
 
 ## Struktur steht

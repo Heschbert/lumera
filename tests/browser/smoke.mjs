@@ -4,11 +4,12 @@
  * CSP-Verstößen oder fehlenden Dateien.
  *
  * Aufruf: npm run test:browser [-- Gruppenname]
- * Vier Gruppen laufen parallel, jede in einem eigenen emulierten iPhone 13 (quer, Touch,
- * Web-App-Vollbild 844×390) mit eigenem Spielstand. Gruppen bauen nicht aufeinander auf.
+ * Fünf Gruppen laufen parallel, jede in einem eigenen emulierten Smartphone (quer, Touch, Web-App-Vollbild)
+ * mit eigenem Spielstand: vier auf dem iPhone 13 (844×390), die Grundlagen zusätzlich auf dem Pixel 7 (915×412).
+ * Gruppen bauen nicht aufeinander auf.
  * Chromium-Pfad optional über CHROMIUM_PATH.
  */
-import { iphonePage, launch, serve } from '../../tools/lib/browser.mjs';
+import { phonePage, launch, serve } from '../../tools/lib/browser.mjs';
 
 const server = await serve();
 const base = server.base;
@@ -1354,6 +1355,7 @@ async function group3({ page, step, introDone }) {
 
 const GROUPS = [
   ['Grundlagen', group0],
+  ['Grundlagen auf Android (Pixel 7)', group0, 'pixel'],
   ['Kapitel 0–4', group1],
   ['Kapitel 5–7', group2],
   ['Systeme und Menüs', group3],
@@ -1364,8 +1366,8 @@ const GROUPS = [
  * Ausgabe gesammelt je Gruppe, damit sie lesbar bleibt.
  */
 let failed = 0;
-async function runGroup([name, fn], first) {
-  const { ctx, page, problems } = await iphonePage(browser, { app: true });
+async function runGroup([name, fn, dev = 'ip'], first) {
+  const { ctx, page, problems } = await phonePage(browser, { dev, app: true });
   const log = ['== ' + name];
   const step = async (title, body) => {
     const t0 = Date.now();
@@ -1430,7 +1432,7 @@ try {
   // Optional nur Gruppen, deren Name den Suchtext enthält: node tests/browser/smoke.mjs Kapitel
   const only = process.argv[2];
   const run = GROUPS.filter(([name]) => !only || name.includes(only));
-  const logs = await Promise.all(run.map((g) => runGroup(g, g === GROUPS[0])));
+  const logs = await Promise.all(run.map((g) => runGroup(g, g[1] === group0)));
   console.log(logs.join('\n'));
 } finally {
   await browser.close();

@@ -37,8 +37,13 @@ export async function serve() {
   return { base: `http://127.0.0.1:${server.address().port}/`, close: () => server.close() };
 }
 
-/** Geräte: ip = iPhone 13 quer, se = iPhone SE quer (beide mit Touch). */
-export const DEVICES = { ip: 'iPhone 13 landscape', se: 'iPhone SE landscape' };
+/** Geräte (alle quer, mit Touch): iPhone 13, iPhone SE, Pixel 7, Galaxy S9+. */
+export const DEVICES = {
+  ip: 'iPhone 13 landscape',
+  se: 'iPhone SE landscape',
+  pixel: 'Pixel 7 landscape',
+  galaxy: 'Galaxy S9+ landscape',
+};
 
 /** Startet Chromium (vorinstalliert unter /opt/pw-browsers oder CHROMIUM_PATH). */
 export function launch() {
@@ -49,13 +54,14 @@ export function launch() {
 }
 
 /**
- * Neue Seite auf einem emulierten iPhone (Pixeldichte 1, schneller als 3).
- * `app`: als Web-App vom Home-Bildschirm (Vollbild ohne Safari-Leisten, iPhone 13: 844×390).
+ * Neue Seite auf einem emulierten Smartphone (Pixeldichte 1, schneller als 3).
+ * `app`: als Web-App vom Home-Bildschirm (Vollbild ohne Browserleisten, z. B. iPhone 13: 844×390).
  * `problems` sammelt JS-Fehler, Konsolenfehler und fehlende Dateien.
  */
-export async function iphonePage(browser, { dev = 'ip', dpr = 1, app = false } = {}) {
+export async function phonePage(browser, { dev = 'ip', dpr = 1, app = false } = {}) {
   const d = devices[DEVICES[dev]];
-  const full = app && d.screen && { width: d.screen.height, height: d.screen.width };
+  const s = app && d.screen;
+  const full = s && { width: Math.max(s.width, s.height), height: Math.min(s.width, s.height) };
   const ctx = await browser.newContext({
     ...d,
     ...(full ? { viewport: full } : {}),

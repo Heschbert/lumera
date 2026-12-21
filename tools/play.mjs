@@ -1,7 +1,7 @@
 /**
  * iPhone-Testlauf mit knapper Ausgabe (für schnelle Prüfungen ohne eigenes Skript).
  *
- *   node tools/play.mjs [--dev ip|se] [--flags '{"st_end":1}'] [--world space]
+ *   node tools/play.mjs [--dev ip|se|pixel|galaxy|hoch] [--flags '{"st_end":1}'] [--world space]
  *        [--do 'talk:elias talk:nova choose:tone-mit dun:reactor wait:900 eval:<js> a'] [--shot name]
  *        [--watch 'sp_*,page_8'] [--save datei] [--dpr 2]
  *
@@ -12,11 +12,11 @@
  * Flaggen, gesehene Dialogzeilen (mit --lines) und Fehler. Screenshot nur mit --shot
  * (Pixeldichte 1, nach /tmp/lumera-<name>.png).
  *
- * Geräte: ip, se (quer), hoch (iPhone 13 hochkant). Schritte: talk:<npc-id>, choose:<css-klasse der Antwort, z. B. tone-mit oder Index 0..3>,
+ * Geräte: ip, se, pixel (Pixel 7), galaxy (Galaxy S9+), alle quer; hoch (iPhone 13 hochkant). Schritte: talk:<npc-id>, choose:<css-klasse der Antwort, z. B. tone-mit oder Index 0..3>,
  * dun:<dungeon-id>, travel:<welt>, tp:<x>,<y>, a (A-Taste), wait:<ms>, eval:<js-ausdruck>.
  */
 import { readFile } from 'node:fs/promises';
-import { iphonePage, launch, serve } from './lib/browser.mjs';
+import { phonePage, launch, serve } from './lib/browser.mjs';
 
 const args = {};
 for (let i = 2; i < process.argv.length; i++) {
@@ -30,8 +30,8 @@ const server = await serve();
 const base = server.base + '?debug';
 const browser = await launch();
 // hoch: startet quer (der Drehhinweis würde den Start verdecken) und dreht vor den Schritten ins Hochformat
-const { page: p, problems } = await iphonePage(browser, {
-  dev: args.dev === 'se' ? 'se' : 'ip',
+const { page: p, problems } = await phonePage(browser, {
+  dev: ['se', 'pixel', 'galaxy'].includes(args.dev) ? args.dev : 'ip',
   dpr: +(args.dpr || 1),
 });
 const errs = problems;

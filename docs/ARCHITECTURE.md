@@ -469,9 +469,10 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - `npm run check`: ESLint + Prettier und die Unit-Tests (`tests/unit/*.test.js`, Node, ~11 s). Module mit DOM
   laden über `tests/unit/helpers/dom-stub.js`. Lösbarkeit: `helpers/sokoban.js` (Schieberätsel per Breitensuche
   mit toten Feldern), `helpers/plates.js`; 4-Block-Räume in `puzzles-big.test.js` (läuft parallel).
-- `npm run test:browser`: `tests/browser/smoke.mjs`, vier eigenständige Gruppen (Grundlagen, Kapitel 0–4,
-  Kapitel 5–7, Systeme und Menüs) parallel in je einem emulierten iPhone 13 (quer, Touch, Web-App 844×390).
+- `npm run test:browser`: `tests/browser/smoke.mjs`, eigenständige Gruppen (Grundlagen, Kapitel 0–4,
+  Kapitel 5–7, Systeme und Menüs) parallel in je einem emulierten iPhone 13 (quer, Touch, Web-App 844×390);
+  die Grundlagen laufen zusätzlich auf einem Pixel 7 (915×412). Geräte in `DEVICES` (`tools/lib/browser.mjs`).
   Jede Gruppe startet ein neues Spiel; Schritte setzen ihre Flaggen selbst. Hilfen `drain`, `talk`, `introDone`.
-- `tools/lib/browser.mjs`: statischer Server und iPhone-Kontext für Rauchtest und `tools/play.mjs`.
+- `tools/lib/browser.mjs`: statischer Server und Smartphone-Kontext (`phonePage`) für Rauchtest und `tools/play.mjs`.
 - `tools/release.sh`: formatieren, prüfen, Version setzen, Commit, Push, CI abwarten (nur auf `main`).
 - CI (`.github/workflows/ci.yml`): Lint+Unit und Rauchtest als parallele Jobs.

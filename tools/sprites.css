@@ -1,2 +1,9 @@
-body{background:#2b2f3f;color:#eee;font:14px system-ui;margin:16px}
-canvas{image-rendering:pixelated}
+body {
+  background: #2b2f3f;
+  color: #eee;
+  font: 14px system-ui;
+  margin: 16px;
+}
+canvas {
+  image-rendering: pixelated;
+}

@@ -64,7 +64,7 @@ Lio entscheidet, ob er rettet oder vernichtet. Wer stirbt, kommt nicht zurück.
 - **Werkzeuge, die die Welt öffnen:** Bomben, Flossen, Bogen, Enterhaken, Laterne, Kraftreif, Wendeflügel.
 - **Rollenspiel-Tiefe:** Stufen bis 50, vier Grundwerte, Beute in fünf Seltenheiten
   und ein Talentbaum mit drei Zweigen. Die blaue Lichtkugel wirkt Lichtschlag, Heilung und Laterne.
-- **Fürs iPhone gemacht:** Querformat, große Tasten, Joystick, Vollbild als Web-App,
+- **Fürs Smartphone gemacht** (iPhone und Android): Querformat, große Tasten, Joystick, Vollbild als Web-App,
   drei Profile, Spielstand als Datei sichern.
 
 <p align="center"><img src="docs/bilder/talente.webp" alt="Der Talentbaum im Menü: Zweig Lichtträger mit Lichtschlag, Lichtquell, Herzblüte und Heilung." width="620"></p>
@@ -73,7 +73,7 @@ Lio entscheidet, ob er rettet oder vernichtet. Wer stirbt, kommt nicht zurück.
 
 **Im Browser:** <https://heschbert.github.io/lumera/>
 
-**Auf dem iPhone wie eine App:** Seite in Safari öffnen → *Teilen* → *Zum Home-Bildschirm*.
+**Wie eine App:** auf dem iPhone in Safari *Teilen* → *Zum Home-Bildschirm*, auf Android in Chrome ⋮ → *Zum Startbildschirm hinzufügen*.
 Dann startet Lumera im Vollbild und im Querformat. Der Spielstand bleibt auf dem Gerät.
 
 | Aktion | Touch | Tastatur |
@@ -91,7 +91,7 @@ Dann startet Lumera im Vollbild und im Querformat. Der Spielstand bleibt auf dem
 
 1. **Einmal mit Netz öffnen** und kurz warten, bis das Spiel läuft. Dabei lädt Lumera alle Dateien
    auf das Gerät (rund ein paar Megabyte).
-2. Auf dem iPhone: *Teilen* → *Zum Home-Bildschirm*, dann immer über dieses Symbol starten.
+2. Zum Home-Bildschirm hinzufügen (siehe oben), dann immer über dieses Symbol starten.
 3. Ab jetzt läuft das Spiel auch ohne Netz, Spielstände liegen sowieso auf dem Gerät.
 4. Vor dem Flug einmal mit Netz öffnen: so kommen auch neue Versionen aufs Gerät.
 
@@ -113,8 +113,8 @@ Alle Grafiken, Musik und Klänge entstehen per Code.
 npm install             # nur Werkzeuge für Prüfungen (Node.js 22)
 npm start               # http://localhost:8000 (python3 -m http.server)
 npm run check           # Lint + Unit-Tests, ~15 s – für zwischendurch
-npm run test:browser    # Rauchtest: emuliertes iPhone quer mit Touch, ~90 s
-node tools/play.mjs --world stone --do 'talk:ula' --watch 'st_*'   # gezielter iPhone-Lauf
+npm run test:browser    # Rauchtest: emuliertes iPhone und Android quer mit Touch, ~90 s
+node tools/play.mjs --world stone --do 'talk:ula' --watch 'st_*'   # gezielter Lauf (--dev ip|se|pixel|galaxy)
 ```
 
 Alles läuft bei jedem Push in der CI. Mit `?debug` gibt es einen Testmodus (`window.__dbg`, Karten-Editor mit **E**).

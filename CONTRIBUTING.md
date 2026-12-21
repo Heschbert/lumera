@@ -26,7 +26,7 @@ node tools/play.mjs --save spielstand.txt --do 'wait:500' --lines
 3. Zwischendurch `npm run check` (Lint + Unit-Tests, ~15 s), gezielt prüfen mit `node tools/play.mjs`.
 4. Vor dem Push alles: `npm run format`, `npm run check`, `npm run test:browser` – oder in einem Schritt
    `tools/release.sh <version> <nachrichtendatei>` (formatiert, prüft, setzt die Version, committet, pusht, wartet auf CI).
-5. Die CI prüft jeden Push und Pull Request: Lint + Unit-Tests und der Rauchtest auf emuliertem iPhone laufen parallel.
+5. Die CI prüft jeden Push und Pull Request: Lint + Unit-Tests und der Rauchtest auf emuliertem iPhone und Android laufen parallel.
 
 ## Regeln
 
