@@ -48,8 +48,13 @@ export default async function ({ page, step, drain, talk, expect }) {
       const pr = await import('/src/game/prologue.js');
       pr.nightOfVoid();
     });
-    for (let i = 0; i < 80; i++) {
-      const w = await page.evaluate(() => window.__dbg.world.id);
+    // spielbar (#81): Lio bleibt stehen (der Staub erreicht Mira: Wahl 2) und geht dann zu Aldren
+    for (let i = 0; i < 120; i++) {
+      const w = await page.evaluate(() => {
+        const d = window.__dbg;
+        if (d.game.nightAldren) d.tp(33, 63);
+        return d.world.id;
+      });
       if (w === 'stone') break;
       if (await page.isVisible('#dlg .ch button')) await page.tap('#dlg .ch button >> nth=2');
       else await page.keyboard.press('Enter');

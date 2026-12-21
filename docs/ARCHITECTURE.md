@@ -232,6 +232,12 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Geschichte: Kapitel 0–7 (Ablauf je Epoche)
 
+- Spielbare Schlüsselszenen (#81, v1.62): Nacht der Leere (`prologue.js`): nach kurzen Textblöcken kriecht Staub sichtbar
+  auf Mira zu (`game.nightAct`, `nightTick`): zu Mira laufen = Wahl 0, nach dem Fremden schlagen = 1, nach `NIGHT_DUST_T`
+  (6,5 s) = 2 (erstarrt). Danach geht Lio selbst zu Aldren (`game.nightAldren`, spätestens nach 25 s). Bricks Opfer
+  (`city.js`): Wahl `ci_brick_last` („Komm mit!“ / „Ich halte sie mit dir auf!“), dann Flucht vor der Leere im Bossraum
+  des Fernsehturms (`brickFlight`/`flightTick`, Front von Osten in `FLIGHT_T` = 7 s; Tor wird geöffnet; außerhalb des
+  Turms entfällt die Flucht). Beide Ticks laufen aus `update.js`; `talk()` ist währenddessen gesperrt.
 - Wegkreuzungen (#87, v1.60, `game/crossroads.js`): je Epoche eine kurze Begegnung mit Wahl und sichtbarer Folge
   (`CROSS`: Figuren mit Wunschplatz relativ zum Zeitstrudel, `addCrossNpcs` in `epochWorld` sucht ein freies Feld;
   `talkCross` aus `npcs.js`). Jede Wahl setzt `choose(id, k)` und die Flagge `<id>_<k>`, an der Folge-Figuren hängen:

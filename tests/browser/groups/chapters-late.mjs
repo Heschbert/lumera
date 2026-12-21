@@ -78,6 +78,15 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     await page.tap('#dlg .ch button.tone-mit');
     await page.waitForTimeout(200);
     await drain();
+    // Bricks letzte Worte: eine Wahl (#81), die Flucht entfällt außerhalb des Fernsehturms
+    for (let i = 0; i < 60; i++) {
+      const st = await page.evaluate(() => window.__dbg.S.story.ch.ci_brick_last);
+      if (st !== undefined && !(await page.isVisible('#dlg'))) break;
+      if (await page.isVisible('#dlg .ch button')) await page.tap('#dlg .ch button >> nth=0');
+      else if (await page.isVisible('#dlg')) await page.tap('#dlg');
+      await page.waitForTimeout(120);
+    }
+    await drain();
     await page.evaluate(() => {
       window.__dbg.S.flags.city_code = 1;
       window.__dbg.S.done.tv = true;

@@ -70,6 +70,8 @@ import { arenaTick } from './anti.js';
 import { shadeTick } from './elec.js';
 import { morrhanTick } from './space.js';
 import { meetTick, meetWatch } from './stranger.js';
+import { nightTick } from './prologue.js';
+import { flightTick } from './city.js';
 import { talkVarga } from './sea.js';
 import { questWatch } from './questfx.js';
 
@@ -597,6 +599,8 @@ export function update(dt) {
   morrhanTick();
   meetWatch();
   meetTick(dt);
+  nightTick(dt);
+  flightTick(dt);
   // shots
   for (const s of game.shots) {
     if (s.warn > 0) {

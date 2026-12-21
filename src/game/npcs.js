@@ -21,6 +21,8 @@ import { talkStone } from './stone.js';
 import { talkPrologue, talkYsolde } from './prologue.js';
 
 export function talk(n) {
+  // spielbare Augenblicke der Nacht der Leere (#81): kein Gespräch dazwischen
+  if (game.nightAct || game.nightAldren) return;
   if (game.world.id === 'tut') return tutTalk();
   if (game.world.id === 'arms') return armsTalk();
   if (talkCross(n)) return;

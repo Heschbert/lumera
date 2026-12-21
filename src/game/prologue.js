@@ -10,7 +10,7 @@
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
-import { ask, say } from '../ui/dialog.js';
+import { ask, dlg, say } from '../ui/dialog.js';
 import { choose, consequence } from './choices.js';
 import { diaryPage } from './diary.js';
 import { transition, travel } from './flow.js';
@@ -18,7 +18,8 @@ import { pick } from './house.js';
 import { flamesSaved } from '../world/epochs.js';
 import { stoneArrive } from './stone.js';
 import { shellsFound } from './quests.js';
-import { burst } from '../entities/combat.js';
+import { burst, floatTxt } from '../entities/combat.js';
+import { TS } from '../core/config.js';
 import { startTutorial } from './tutorial.js';
 
 /** Alle drei Heiligtümer erkundet? Dann bricht die Nacht herein. */
@@ -231,39 +232,109 @@ export function nightOfVoid() {
 }
 
 function nightTalk() {
+  // #81: kurze Blöcke, dazwischen Bild und Ton; die Wahl ist eine Handlung (nightAct)
   say(
     [
       '|Die Nacht ist still. Zu still. Über dir knistert das Leuchtfeuer, sonst nichts.',
       'Mira|Lio … Lio, wach auf. Da steht jemand auf den Klippen.',
-      '|Eine Gestalt in einem langen Kapuzenmantel. Wo sie steht, ist das Gras grau geworden.',
-      'Aldren|Bleibt hinter mir, ihr beiden.',
-      'Aldren|Wer bist du? Was willst du an meinem Leuchtturm?',
-      'Fremder|Dein Leuchtturm. Dein Feuer. Ihr klammert euch an eure kleinen Flammen, als könnten sie die Nacht aufhalten.',
-      // #94: Wer ihm am Waldpfad begegnet ist, wird wiedererkannt
-      ...(game.S.flags.c0_meet
-        ? [
-            'Fremder|Da ist es ja wieder, das kleine Licht. Hell genug inzwischen.',
-            'Aldren|Lio … du kennst ihn?',
-          ]
-        : [
-            'Fremder|… Dieses Amulett. Am Hals des Jungen.',
-            'Fremder|Der Orden der Glut. Ich dachte, ihr wärt längst ausgestorben.',
-          ]),
-      'Aldren|Lio. Was auch gleich passiert – lass das Amulett nicht los.',
-      '|Der Fremde hebt die Hand. Grauer Staub wirbelt auf und kriecht über den Boden – direkt auf Mira zu.',
+      'Aldren|Bleibt hinter mir, ihr beiden. – Wer bist du? Was willst du an meinem Leuchtturm?',
     ],
-    () =>
-      ask(
-        '',
-        'Der Staub ist schnell. Du hast nur einen Augenblick.',
+    () => {
+      burst(30.5 * 16, 60.5 * 16, '#6a6478', 24, 50, 1.2, 2.5);
+      say(
         [
-          { t: 'Mira wegreißen', tone: 'mit' },
-          { t: 'Auf den Fremden losgehen', tone: 'hart' },
-          { t: 'Nach Aldren rufen', tone: 'ehrlich' },
+          'Fremder|Dein Feuer. Ihr klammert euch an eure kleinen Flammen, als könnten sie die Nacht aufhalten.',
+          // #94: Wer ihm am Waldpfad begegnet ist, wird wiedererkannt
+          ...(game.S.flags.c0_meet
+            ? ['Fremder|Da ist es ja wieder, das kleine Licht. Hell genug inzwischen.']
+            : [
+                'Fremder|… Dieses Amulett. Der Orden der Glut. Ich dachte, ihr wärt längst ausgestorben.',
+              ]),
+          '|Er hebt die Hand. Grauer Staub kriecht über den Boden – direkt auf Mira zu.',
         ],
-        nightChoice,
-      ),
+        startNightAct,
+      );
+    },
   );
+}
+
+/** Wo der Fremde, Mira und Aldren in der Nacht stehen (Kacheln). */
+const NIGHT_AT = { stranger: [30.5, 60.5], mira: [35.8, 62.6], aldren: [33.5, 62.5] };
+/** Sekunden, bis der Staub Mira erreicht (dann hat Lio gezögert und nach Aldren gerufen). */
+export const NIGHT_DUST_T = 6.5;
+
+/**
+ * Spielbarer Augenblick (#81): Der Staub kriecht sichtbar auf Mira zu. Lio rennt zu ihr (Wahl 0),
+ * schlägt nach dem Fremden (1) oder erstarrt, bis der Staub da ist (2).
+ */
+function startNightAct() {
+  game.P.x = 34.5 * TS;
+  game.P.y = 64.8 * TS;
+  const [x, y] = NIGHT_AT.stranger;
+  game.nightAct = { t: 0, x: x * TS, y: y * TS, cry: 0.6 };
+  // kein Hinweisfenster: es läge genau über Mira und dem Fremden
+  game.floats.push({
+    x: game.P.x,
+    y: game.P.y - 20,
+    t: 'Zu Mira! Oder auf ihn los!',
+    c: '#ffe9a8',
+    life: 2.4,
+  });
+}
+
+/** Gang zum sterbenden Aldren (#81): erst wenn Lio bei ihm ist, spricht er. */
+function startAldrenWalk() {
+  game.P.x = 37.5 * TS;
+  game.P.y = 66.5 * TS;
+  game.nightAldren = { t: 0, call: 0.8 };
+}
+
+/** Jedes Bild (aus update.js): die beiden spielbaren Teile der Nacht. */
+export function nightTick(dt) {
+  if (game.state !== 'play' || dlg) return;
+  const P = game.P,
+    near = ([x, y], r) => Math.hypot(P.x - x * TS, P.y - y * TS) < r;
+  const a = game.nightAct;
+  if (a) {
+    a.t += dt;
+    const [mx, my] = NIGHT_AT.mira,
+      k = Math.min(1, dt / Math.max(0.05, NIGHT_DUST_T - a.t + dt));
+    a.x += (mx * TS - a.x) * k;
+    a.y += (my * TS - a.y) * k;
+    // dichte, kriechende Staubwolke: gut sichtbar, auch im Dunkeln
+    if (Math.random() < dt * 40) burst(a.x, a.y, '#a4a4b2', 5, 34, 1.3, 3.2);
+    a.cry -= dt;
+    if (a.cry <= 0) {
+      a.cry = 1.6;
+      floatTxt(mx * TS, my * TS - 18, 'Lio!', '#ffd0d8');
+    }
+    const pick = near(NIGHT_AT.mira, 20)
+      ? 0
+      : P.atk > 0 && near(NIGHT_AT.stranger, 30)
+        ? 1
+        : a.t >= NIGHT_DUST_T
+          ? 2
+          : -1;
+    if (pick >= 0) {
+      game.nightAct = null;
+      nightChoice(pick);
+    }
+    return;
+  }
+  const w = game.nightAldren;
+  if (w) {
+    w.t += dt;
+    w.call -= dt;
+    const [ax, ay] = NIGHT_AT.aldren;
+    if (w.call <= 0) {
+      w.call = 2.2;
+      floatTxt(ax * TS, ay * TS - 12, 'Lio …', '#d8d8e0');
+    }
+    if (near(NIGHT_AT.aldren, 22) || w.t > 25) {
+      game.nightAldren = null;
+      aldrenLast();
+    }
+  }
 }
 
 const NIGHT_PICK = [
@@ -278,7 +349,7 @@ const NIGHT_PICK = [
     shadow: 1,
   },
   {
-    k: 'Du hast nach Aldren gerufen.',
+    k: 'Du bist erstarrt und hast nur nach Aldren gerufen.',
     line: '|„ALDREN!“ Er ist schon da, bevor du seinen Namen zu Ende gerufen hast.',
   },
 ];
@@ -319,19 +390,25 @@ function nightChoice(k) {
             '|Hinter dir ein leiser Laut. Mira steht ganz still. Ihre Haare, ihre Hände, ihr Kleid – alles wird grau.',
             'Mira|Lio …? Ich … wie … wie heiße ich?',
             'Fremder|Eine Flamme weniger.',
-            '|Dann ist er fort, als hätte es ihn nie gegeben.',
-            '|Aldren liegt am Fuß des Leuchtturms. Sein Atem geht flach.',
-            'Aldren|Lio. Hör zu. Das Amulett … es ist älter als dieses Dorf. Älter als alles hier.',
-            'Aldren|Er wird zu den anderen Feuern gehen. Zu allen. Bis zum allerersten.',
-            'Aldren|Halt es fest. Und lauf nicht weg … vor dem, was kommt.',
-            '|Aldrens Hand wird schwer in deiner. Das Amulett an deinem Hals wird glühend heiß.',
-            '|Die Luft reißt auf wie Stoff. Ein Strudel aus Licht und Schwärze öffnet sich – und zieht dich hinein.',
+            '|Dann ist er fort. Eine Welle aus Kälte wirft dich zu Boden. Aldren liegt am Fuß des Leuchtturms.',
           ],
-          endNight,
+          startAldrenWalk,
         );
       },
     );
   });
+}
+
+function aldrenLast() {
+  say(
+    [
+      'Aldren|Lio. Hör zu. Das Amulett … es ist älter als dieses Dorf. Er wird zu den anderen Feuern gehen. Bis zum allerersten.',
+      'Aldren|Halt es fest. Und lauf nicht weg … vor dem, was kommt.',
+      '|Aldrens Hand wird schwer in deiner. Das Amulett an deinem Hals wird glühend heiß.',
+      '|Die Luft reißt auf wie Stoff. Ein Strudel aus Licht und Schwärze öffnet sich – und zieht dich hinein.',
+    ],
+    endNight,
+  );
 }
 
 function endNight() {

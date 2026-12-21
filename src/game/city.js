@@ -13,12 +13,15 @@ import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
 import { CITY_GATE } from '../world/city.js';
-import { CB } from '../world/tiles.js';
+import { CB, FO } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { addToBag, nextUid } from './loot.js';
 import { diaryPage } from './diary.js';
+import { doorFx } from './rooms.js';
+import { RH, RW, TS } from '../core/config.js';
+import { burst, floatTxt, hurtPlayer } from '../entities/combat.js';
 
 const LINES = {
   ben: [
@@ -295,26 +298,110 @@ export function svenScene(done) {
   );
 }
 
-/** Die Leere bricht durch. Brick hält sie auf. */
+/** Die Leere bricht durch. Brick hält sie auf (#81: Wahl und Flucht spielbar). */
 function brickScene(done) {
-  const S = game.S,
-    f = S.flags;
   game.shake = 0.6;
   sfx.boss();
   say(
     [
-      '|Der Boden bebt. Durch die Wand des Turms reißt ein Spalt, und dahinter ist … nichts. Kein Dunkel. Einfach nichts.',
-      '|Die Leere. Sie fließt in den Raum wie kaltes Wasser.',
-      'Brick|Lio! Weg da!',
-      '|Brick steht im Türrahmen. Er nimmt die Sonnenbrille ab. Zum ersten Mal siehst du seine Augen. Sie leuchten wie die Orakelflamme.',
-      'Brick|Hier. Mein Splitter. Zweitausendfünfhundert Jahre hat er mich am Leben gehalten. Jetzt brauchst du ihn mehr.',
-      '|Er drückt dir einen warmen, goldenen Splitter in die Hand. Und seine Sonnenbrille.',
-      'Brick|Und die Brille. Nicht zerkratzen. Die hat mehr gesehen als jedes Museum.',
-      '|„Komm mit!“',
-      'Brick|Kann ich nicht. Ohne Splitter bin ich nur ein alter Mann. Aber ein alter Mann kann eine Tür zuhalten.',
-      'Brick|Weißt du, was ich nie gemacht habe? Einen Club aufgemacht. Mach du das für mich. Mit guter Musik. Und einem strengen Türsteher.',
-      'Kira|LIO! JETZT!',
-      '|Kira zieht dich zur Treppe. Hinter dir stemmt sich Brick gegen die Leere. Er lacht. Er lacht wirklich.',
+      '|Der Boden bebt. Durch die Wand des Turms reißt ein Spalt, und dahinter ist … nichts. Einfach nichts.',
+      '|Die Leere fließt in den Raum wie kaltes Wasser.',
+      '|Brick steht im Türrahmen. Er nimmt die Sonnenbrille ab. Seine Augen leuchten wie die Orakelflamme.',
+      'Brick|Hier. Mein Splitter, zweitausendfünfhundert Jahre alt. Und die Brille. Nicht zerkratzen.',
+    ],
+    () =>
+      ask(
+        'Brick',
+        'Geh, Lio.',
+        [
+          { t: '„Komm mit!“', tone: 'mit' },
+          { t: '„Ich halte sie mit dir auf!“', tone: 'hart' },
+        ],
+        (k) => {
+          choose('ci_brick_last', k, {
+            t: 'Im Fernsehturm brach die Leere durch. Brick blieb an der Tür.',
+            k:
+              k === 0 ? 'Du hast ihn gebeten mitzukommen.' : 'Du wolltest an seiner Seite bleiben.',
+            tone: k === 0 ? 'mit' : 'hart',
+            npc: 'brick',
+          });
+          say(
+            [
+              k === 0
+                ? 'Brick|Kann ich nicht. Ohne Splitter bin ich nur ein alter Mann. Aber ein alter Mann kann eine Tür zuhalten.'
+                : 'Brick|Du? Du hältst noch ganz andere Türen auf, Kleiner. Diese hier ist meine.',
+              'Brick|Mach einen Club auf, für mich. Gute Musik. Strenger Türsteher.',
+              'Kira|LIO! JETZT! Zur Treppe!',
+            ],
+            () => brickFlight(() => brickEnd(done)),
+          );
+        },
+      ),
+  );
+}
+
+/** Sekunden, die die Leere bis zur Treppe braucht; danach zieht Kira Lio mit. */
+export const FLIGHT_T = 7;
+
+/**
+ * Flucht (#81): Von Osten fließt die Leere durch den Raum, Lio rennt zur Treppe im Westen.
+ * Nur im Bossraum des Fernsehturms; sonst (z. B. im Test) geht es gleich weiter.
+ */
+function brickFlight(next) {
+  const r = game.room;
+  if (game.world.id !== 'tv' || !r) return next();
+  // Das Tor des Bossraums steht noch (der Dungeon gilt erst nach der Szene als erledigt): auf
+  if (game.shutTiles) {
+    game.shutTiles.forEach(([x, y]) => setTile(game.world, x, y, FO));
+    doorFx(game.shutTiles);
+    game.shutTiles = null;
+  }
+  game.shutPend = false;
+  game.flight = { t: 0, k: r.k, ox: r.x * RW * TS, oy: r.y * RH * TS, next, hit: 0 };
+}
+
+/** Jedes Bild (aus update.js): Front der Leere, Treffer, Ziel erreicht. */
+export function flightTick(dt) {
+  const fl = game.flight;
+  if (!fl || game.state !== 'play') return;
+  fl.t += dt;
+  const front = fl.ox + RW * TS * (1 - Math.min(1, fl.t / FLIGHT_T));
+  // dichte, dunkle Front und Schleier dahinter
+  for (let i = 0; i < 6; i++) {
+    const y = fl.oy + TS + Math.random() * (RH - 2) * TS;
+    burst(
+      front + Math.random() * 6,
+      y,
+      Math.random() < 0.5 ? '#0a0610' : '#3a2a5a',
+      1,
+      30,
+      0.9,
+      3.5,
+    );
+  }
+  if (Math.random() < 0.5) {
+    const y = fl.oy + TS + Math.random() * (RH - 2) * TS;
+    burst(front + Math.random() * (fl.ox + RW * TS - front), y, '#05030a', 1, 10, 1.2, 4);
+  }
+  const left = game.room && game.room.k !== fl.k;
+  if (!left && game.P.x > front - 6 && !fl.hit) {
+    fl.hit = 1;
+    hurtPlayer(1, game.P.x + 20, game.P.y);
+    floatTxt(game.P.x, game.P.y - 20, 'Kira reißt dich weiter!', '#ffd0e8');
+  }
+  if (left || fl.hit || fl.t > FLIGHT_T + 0.5) {
+    game.flight = null;
+    game.shake = 0.5;
+    fl.next();
+  }
+}
+
+function brickEnd(done) {
+  const S = game.S,
+    f = S.flags;
+  say(
+    [
+      '|Hinter dir stemmt sich Brick gegen die Leere. Er lacht. Er lacht wirklich.',
       '|Dann schließt sich der Spalt. Und Brick ist nicht mehr da.',
     ],
     () => {
