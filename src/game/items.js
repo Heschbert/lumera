@@ -1,7 +1,6 @@
 /** Gegenstände: Truhen, Belohnungen und Laden. */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
-import { price } from './choices.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
 import { showBanner } from './flow.js';
@@ -129,14 +128,4 @@ export function openChest(c) {
   game.S.opened[c.id] = 1;
   store();
   giveItem(c.it);
-}
-
-export function buy(c, fn) {
-  if (game.S.sparks >= price(c)) {
-    game.S.sparks -= price(c);
-    fn();
-    sfx.pick();
-    store();
-    say(['Mavi|Danke! Viel Glück da draußen.']);
-  } else say(['Mavi|Das reicht leider nicht. Komm mit mehr Funken wieder!']);
 }

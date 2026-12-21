@@ -7,9 +7,12 @@ export function drawQuestCard(cx, cv, u) {
   const c = game.questCard;
   if (!c) return;
   const age = (c.show || SHOW) - c.life;
+  // #103: Art auf einen Blick – Nebenaufgabe grün mit Haken, Hauptgeschichte gold mit Stern;
+  // alle Bänder durchscheinend, damit das Spiel darunter sichtbar bleibt
   const side = c.kind === 'side',
     whole = c.kind === 'game',
-    col = side ? '#a8c8f0' : '#ffd77a';
+    col = side ? '#8fe0a8' : '#ffd77a',
+    fill = side ? 'rgba(10,32,20,.5)' : c.big ? 'rgba(40,26,8,.68)' : 'rgba(34,24,10,.55)';
   const a = Math.min(1, age * 4, c.life * 2.5);
   const slide = (1 - Math.min(1, age * 3.5)) ** 2;
   const w = Math.min(cv.width * 0.75, (whole ? 480 : c.big ? 420 : side ? 280 : 340) * u),
@@ -27,8 +30,8 @@ export function drawQuestCard(cx, cv, u) {
       : c.big
         ? 'rgba(255,215,122,.45)'
         : side
-          ? 'rgba(168,200,240,.12)'
-          : 'rgba(255,215,122,.25)',
+          ? 'rgba(143,224,168,.1)'
+          : 'rgba(255,215,122,.2)',
   );
   g.addColorStop(1, 'rgba(255,215,122,0)');
   cx.fillStyle = g;
@@ -47,27 +50,36 @@ export function drawQuestCard(cx, cv, u) {
   cx.lineTo(L - n, B);
   cx.lineTo(L, y);
   cx.closePath();
-  cx.fillStyle = 'rgba(28,20,12,.88)';
+  cx.fillStyle = fill;
   cx.fill();
   cx.lineWidth = 2 * u;
   cx.strokeStyle = col;
   cx.stroke();
-  // Haken-Siegel links
+  // Siegel links: Haken im Kreis (Nebenaufgabe) oder Stern (Hauptgeschichte)
   const sx = L + h * 0.55,
     r = h * 0.32,
     pop = 1 + Math.max(0, 0.35 - Math.abs(age - 0.35)) * 1.5;
-  cx.beginPath();
-  cx.arc(sx, y, r * pop, 0, Math.PI * 2);
   cx.fillStyle = col;
-  cx.fill();
-  cx.strokeStyle = '#3a2410';
-  cx.lineWidth = 3 * u;
-  cx.lineCap = 'round';
   cx.beginPath();
-  cx.moveTo(sx - r * 0.45, y + r * 0.02);
-  cx.lineTo(sx - r * 0.1, y + r * 0.38);
-  cx.lineTo(sx + r * 0.5, y - r * 0.35);
-  cx.stroke();
+  if (side) cx.arc(sx, y, r * pop, 0, Math.PI * 2);
+  else
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5,
+        rr = r * pop * (i % 2 ? 0.5 : 1.25);
+      cx.lineTo(sx + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+  cx.closePath();
+  cx.fill();
+  if (side) {
+    cx.strokeStyle = '#123a20';
+    cx.lineWidth = 3 * u;
+    cx.lineCap = 'round';
+    cx.beginPath();
+    cx.moveTo(sx - r * 0.45, y + r * 0.02);
+    cx.lineTo(sx - r * 0.1, y + r * 0.38);
+    cx.lineTo(sx + r * 0.5, y - r * 0.35);
+    cx.stroke();
+  }
   // Text
   const tx = sx + r + 12 * u,
     maxW = R - tx - 6 * u;

@@ -49,7 +49,7 @@ export function questWatch(dt) {
       if (chapter) chapterDone = true;
       queue.push({
         kind: chapter ? 'chapter' : 'side',
-        head: chapter ? 'Kapitel abgeschlossen' : 'Nebenaufgabe erfüllt',
+        head: chapter ? 'Hauptgeschichte · Kapitel abgeschlossen' : 'Nebenaufgabe erfüllt',
         t: q.t,
         big: chapter,
       });
@@ -69,7 +69,7 @@ export function questWatch(dt) {
         const last = mp.steps[mp.done - 1];
         queue.push({
           kind: 'step',
-          head: 'Ziel erreicht',
+          head: 'Hauptgeschichte · Ziel erreicht',
           t: last ? last.short : CHAPTERS[mp.ch] || '',
           big: false,
         });

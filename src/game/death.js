@@ -2,7 +2,7 @@
 import { playSong, sfx } from '../audio/audio.js';
 import { game } from '../core/state.js';
 import { DEATH_T } from '../render/death.js';
-import { fallScreen, hideScreen } from '../ui/screens.js';
+import { fallScreen, fallStart, hideScreen } from '../ui/screens.js';
 import { enterWorld } from './flow.js';
 import { genDungeonFull } from './rooms.js';
 
@@ -14,6 +14,7 @@ export function die() {
   const boss = game.ents.some((e) => e.boss && e.hp > 0);
   // Lios Fall als kurze Szene (render/death.js), erst danach die Tafel
   game.death = { t: 0, boss };
+  fallStart();
   game.shake = 0.5;
   playSong(null);
   sfx.die();

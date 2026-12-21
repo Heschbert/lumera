@@ -167,6 +167,18 @@ export function updCompanion(dt) {
   // Schwanz wedelt mehr, wenn Lio nah ist oder er gestreichelt wird
   const dP = Math.hypot(game.P.x - c.x, game.P.y - c.y);
   c.wag += dt * (c.pet > 0 ? 22 : dP < 30 ? 12 : 6);
+  // BEIZ (#104): Doggo bleibt drinnen am Eingang sitzen und schaut Lio nach
+  if (game.world.inside === 'beiz' && game.world.start) {
+    const sx = (game.world.start.x - 1.2) * TS,
+      sy = (game.world.start.y - 0.6) * TS;
+    if (!c.stay || c.stay.w !== game.world) c.stay = { w: game.world };
+    c.x = sx;
+    c.y = sy;
+    c.pose = 'sit';
+    c.dir = Math.atan2(game.P.y - c.y, game.P.x - c.x);
+    return;
+  }
+  c.stay = null;
   if (dP > 130 || game.fadeDir) catchUp(c);
   if (c.down > 0) {
     c.down -= dt;

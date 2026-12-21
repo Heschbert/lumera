@@ -50,6 +50,12 @@ const FALL_LINES = {
   normal: 'Der Boden ist kalt. Die Dunkelheit wartet nicht.',
 };
 
+/** Beginn der Todesszene (#102): Tasten, Ziel und Tipp verschwinden, nur das Bild bleibt. */
+export function fallStart() {
+  showTouch(false);
+  document.body.classList.add('falling');
+}
+
 /** Tafel „Gefallen…“ nach der Todesszene (game/death.js). */
 export function fallScreen(boss, onUp) {
   screen(
@@ -62,6 +68,7 @@ export function fallScreen(boss, onUp) {
 
 export function hideScreen() {
   scr.classList.add('hide');
+  document.body.classList.remove('falling');
   showTouch(true);
   setTimeout(readLayout, 30);
 }

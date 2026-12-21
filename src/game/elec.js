@@ -6,6 +6,7 @@
  * entscheidet Idas Signal über Edda. Nebenbei: Eddas verschwundener Bruder,
  * Friedas Klappenschrank und ein Elektromotor für Kessel.
  */
+import { shop } from './shop.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -546,57 +547,48 @@ function callDone() {
 
 /** Hanne: Kiosk mit Limonade, Knallkörpern und Pfeilen. */
 function talkHanne() {
-  const S = game.S,
-    opts = [],
-    acts = [];
-  const buy = (c, fn) => () => {
-    if (S.sparks < price(c))
-      return say(['Hanne|Das reicht nicht, Schätzchen. Komm wieder, wenn du flüssig bist.']);
-    S.sparks -= price(c);
-    fn();
-    sfx.pick();
-    store();
-    say([
-      pick('hanne_thx', [
-        'Hanne|Danke schön! Die Zeitung gibt es gratis dazu. Ist von gestern.',
-        'Hanne|Beehren Sie uns bald wieder! Das sage ich zu allen. Zu dir meine ich es ernst.',
-      ]),
-    ]);
-  };
-  opts.push('Limonade und Brezel (heilt viel) – 5');
-  acts.push(buy(5, () => heal(0.35)));
-  if (S.items.bombs) {
-    opts.push('5 Knallkörper – 15');
-    acts.push(buy(15, () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5))));
-  }
-  if (S.items.bow) {
-    opts.push('10 Pfeile – 15');
-    acts.push(buy(15, () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10))));
-  }
-  if (S.flags.el_arr && !S.flags.el_h3) {
-    opts.push('Nach Eddas Bruder fragen');
-    acts.push(() =>
-      hintDone('el_h3', [
-        'Hanne|Theo Volt? Ich hebe alle Zeitungen auf, Schätzchen. Alle. Warte …',
-        'Hanne|Hier, vor zwanzig Jahren, eine Kleinanzeige: „Scherenschleifer Theo, Armenviertel. Weiß nicht, woher er kommt. Fragt nach einer Lampe.“',
-      ]),
-    );
-  }
-  opts.push('Nur die Schlagzeilen lesen');
-  acts.push(() =>
-    say([
-      S.done.plant
-        ? 'Hanne|„Volthafen wieder dunkel!“ – „Bürger erinnern sich an ihre Namen!“ – „Charleston gefährlich für Kniegelenke?“'
-        : 'Hanne|„Edda Volt besiegt die Nacht!“ – „Vergesslichkeit in der Stadt: Ärzte ratlos“ – „Charleston gefährlich für Kniegelenke?“',
-    ]),
-  );
-  ask(
+  const S = game.S;
+  shop(
     'Hanne',
     pick('hanne_hi', [
       `Kiosk am Platz! Du hast ${S.sparks} Funken. Was darf es sein?`,
       `Zeitungen, Limo, Knallkörper! ${S.sparks} Funken – such dir was aus.`,
     ]),
-    opts,
-    (k) => acts[k](),
+    [
+      { t: 'Limonade und Brezel (heilt viel)', c: 5, fn: () => heal(0.35), got: 'Geheilt' },
+      S.items.bombs && {
+        t: '5 Knallkörper',
+        c: 15,
+        full: () => S.bombs >= stat.maxBombs(),
+        fn: () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5)),
+        got: '+5 Bomben',
+      },
+      S.items.bow && {
+        t: '10 Pfeile',
+        c: 15,
+        full: () => S.arrows >= stat.maxArrows(),
+        fn: () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10)),
+        got: '+10 Pfeile',
+      },
+      S.flags.el_arr &&
+        !S.flags.el_h3 && {
+          t: 'Nach Eddas Bruder fragen',
+          act: () =>
+            hintDone('el_h3', [
+              'Hanne|Theo Volt? Ich hebe alle Zeitungen auf, Schätzchen. Alle. Warte …',
+              'Hanne|Hier, vor zwanzig Jahren, eine Kleinanzeige: „Scherenschleifer Theo, Armenviertel. Weiß nicht, woher er kommt. Fragt nach einer Lampe.“',
+            ]),
+        },
+      {
+        t: 'Nur die Schlagzeilen lesen',
+        act: () =>
+          say([
+            S.done.plant
+              ? 'Hanne|„Volthafen wieder dunkel!“ – „Bürger erinnern sich an ihre Namen!“ – „Charleston gefährlich für Kniegelenke?“'
+              : 'Hanne|„Edda Volt besiegt die Nacht!“ – „Vergesslichkeit in der Stadt: Ärzte ratlos“ – „Charleston gefährlich für Kniegelenke?“',
+          ]),
+      },
+    ].filter(Boolean),
+    { poor: 'Das reicht nicht, Schätzchen. Komm wieder, wenn du flüssig bist.' },
   );
 }

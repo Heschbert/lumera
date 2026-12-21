@@ -7,7 +7,7 @@ import { addLife, buyUpgrade, nextUpgrade, stat } from './progress.js';
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
-import { buy } from './items.js';
+import { shop } from './shop.js';
 import { ask, say } from '../ui/dialog.js';
 import { talkStory, talkVillageExtra, ysoldeHint } from './story.js';
 import { pick, talkHouse } from './house.js';
@@ -88,34 +88,41 @@ export function talk(n) {
     return;
   }
   if (n.id === 'mavi') {
-    const opts = [];
-    const acts = [];
-    if (game.S.items.bombs) {
-      opts.push('5 Bomben – 15');
-      acts.push(() => buy(15, () => (game.S.bombs = Math.min(stat.maxBombs(), game.S.bombs + 5))));
-    }
-    if (game.S.items.bow) {
-      opts.push('10 Pfeile – 15');
-      acts.push(() =>
-        buy(15, () => (game.S.arrows = Math.min(stat.maxArrows(), game.S.arrows + 10))),
-      );
-    }
-    if (!f.shopHeart) {
-      opts.push('Lebenskristall (+15 Leben) – 150');
-      acts.push(() =>
-        buy(150, () => {
-          f.shopHeart = 1;
-          addLife(15);
-        }),
-      );
-    }
-    opts.push('Nichts');
-    acts.push(() => say(['Mavi|Komm wieder, wenn du mehr Funken hast!']));
-    ask(
+    const S = game.S;
+    shop(
       'Mavi',
-      'Willkommen in Mavis Laden! Du hast ' + game.S.sparks + ' Funken. Was darf es sein?',
-      opts,
-      (k) => acts[k](),
+      'Willkommen in Mavis Laden! Du hast ' + S.sparks + ' Funken. Was darf es sein?',
+      [
+        S.items.bombs && {
+          t: '5 Bomben',
+          c: 15,
+          full: () => S.bombs >= stat.maxBombs(),
+          fn: () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5)),
+          got: '+5 Bomben',
+        },
+        S.items.bow && {
+          t: '10 Pfeile',
+          c: 15,
+          full: () => S.arrows >= stat.maxArrows(),
+          fn: () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10)),
+          got: '+10 Pfeile',
+        },
+        !f.shopHeart && {
+          t: 'Lebenskristall (+15 Leben)',
+          c: 150,
+          full: () => !!f.shopHeart,
+          fn: () => {
+            f.shopHeart = 1;
+            addLife(15);
+          },
+          got: '+15 Leben',
+        },
+        { t: 'Nichts', act: () => say(['Mavi|Danke! Viel Glück da draußen.']) },
+      ].filter(Boolean),
+      {
+        poor: 'Das reicht leider nicht. Komm mit mehr Funken wieder!',
+        full: 'Mehr passt nicht in deine Taschen.',
+      },
     );
     return;
   }

@@ -379,6 +379,34 @@ export default async function ({ page, step, introDone, expect, base }) {
     expect(after.hp < r.hp, 'Lichtschlag trifft nicht: ' + JSON.stringify([r, after]));
   });
 
+  await step(
+    'Händler: nach dem Kauf bleibt das Angebot offen, voll kostet nichts (#105)',
+    async () => {
+      await page.evaluate(async () => {
+        const d = window.__dbg;
+        Object.assign(d.S, { sparks: 100, bombs: 0 });
+        d.S.items.bombs = true;
+        (await import('/src/game/npcs.js')).talk({ id: 'mavi', name: 'Mavi', x: 40, y: 60 });
+      });
+      for (let i = 0; i < 3; i++) {
+        await page.waitForSelector('#dlg .ch button', { timeout: 3000 });
+        await page.tap('#dlg .ch button >> nth=0');
+      }
+      await page.waitForSelector('#dlg .ch button', { timeout: 3000 });
+      const r = await page.evaluate(() => ({
+        tx: document.querySelector('#dlg').innerText,
+        bombs: window.__dbg.S.bombs,
+        sparks: window.__dbg.S.sparks,
+      }));
+      expect(r.bombs === 15 && r.tx.includes('Noch etwas?'), 'Laden: ' + JSON.stringify(r));
+      await page.tap('#dlg .ch button >> nth=-1');
+      for (let i = 0; i < 10 && (await page.isVisible('#dlg')); i++) {
+        await page.tap('#dlg').catch(() => {});
+        await page.waitForTimeout(100);
+      }
+    },
+  );
+
   await step('Debug: Fehler melden – Tippen im Textfeld steuert nicht das Spiel', async () => {
     await page.evaluate(async () => (await import('/src/ui/menu.js')).openMenu('report'));
     await page.waitForTimeout(200);

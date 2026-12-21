@@ -57,7 +57,7 @@ function deviceText() {
 }
 
 /** Der ganze Bericht als Markdown. `save` ist der gepackte Spielstand oder ein Hinweis. */
-function reportBody(text) {
+function reportBody(text, save, k = kind, st = stufe) {
   const S = game.S;
   const errs = recentErrors();
   const lines = recentLines();
@@ -67,6 +67,7 @@ function reportBody(text) {
   const out = [
     '### Beschreibung',
     text.trim() || '(keine Beschreibung)',
+    ...(k === 'change' ? ['', `**Stufe:** ${STUFEN[st - 1]}`] : []),
     '',
     '### Spiel',
     `- **Version:** ${APP_VERSION} · ${new Date().toISOString()}`,
@@ -97,43 +98,50 @@ function reportBody(text) {
       '```',
     );
   if (lines.length) out.push('', '### Letzte Dialoge', ...lines.map((l) => '> ' + l + '  '));
+  out.push(
+    '',
+    '<details><summary>Spielstand (im Testmodus unter „Einfügen & laden“ einspielbar)</summary>',
+    '',
+    '```',
+    save,
+    '```',
+    '</details>',
+  );
   return out.join('\n');
 }
 
-/** Art der Meldung (#98): Fehler oder Änderung mit Stufe; bestimmt Vorlage, Titel und Labels. */
+/** Art der Meldung (#98): Fehler oder Änderung mit Stufe; bestimmt Titel und Labels. */
 const KINDS = {
-  bug: { name: 'Fehler', tag: '[Bug] ', template: 'bug.yml', labels: 'bug' },
-  change: {
-    name: 'Änderung',
-    tag: '[Änderung] ',
-    template: 'aenderung.yml',
-    labels: 'enhancement',
-  },
+  bug: { name: 'Fehler', tag: '[Bug] ', labels: 'bug' },
+  change: { name: 'Änderung', tag: '[Änderung] ', labels: 'enhancement' },
 };
-/** Stufen wie in der Issue-Vorlage `aenderung.yml` (Text muss genau passen). */
+/** Stufen für Änderungen (CONTRIBUTING.md). */
 const STUFEN = ['1 Spielstopper', '2 Übersicht', '3 gehobener/runder', '4 BEIZ'];
 let kind = 'bug';
 let stufe = 2;
 
 /**
- * Adresse für ein neues Issue: öffnet direkt die passende Vorlage (keine Vorlagenwahl, bei der
- * GitHub den Text verwirft) und füllt ihre Felder `was`, `wo`, `save` und `stufe` vor.
+ * Adresse für ein neues Issue: Titel, Labels und der ganze Bericht im Text (`body`). Bewusst ohne
+ * Issue-Vorlage: mit Vorlagen zeigt GitHub am iPhone erst eine Auswahl, danach kommt der Text leer an
+ * (#104, #105 aus v2.5.9). Das Repository hat darum keine Vorlagen mehr.
  */
-export function issueUrl(title, body, where, save, k = kind, st = stufe) {
-  const K = KINDS[k];
-  const q = {
-    template: K.template,
-    title,
-    labels: K.labels + (k === 'change' ? ',stufe-' + st : ''),
-    was: body,
-    wo: where,
-    save,
-  };
-  if (k === 'change') q.stufe = STUFEN[st - 1];
-  const qs = Object.entries(q)
-    .map(([a, b]) => a + '=' + encodeURIComponent(b))
-    .join('&');
-  return `https://github.com/${REPO}/issues/new?${qs}`;
+export function issueUrl(title, body, k = kind, st = stufe) {
+  const labels = KINDS[k].labels + (k === 'change' ? ',stufe-' + st : '');
+  return (
+    `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}` +
+    `&labels=${encodeURIComponent(labels)}&body=${encodeURIComponent(body)}`
+  );
+}
+
+/** Titel aus dem ersten Satz der Beschreibung, an einer Wortgrenze gekürzt (höchstens 60 Zeichen). */
+export function issueTitle(text, k = kind) {
+  const first = text
+    .trim()
+    .split(/\n|(?<=[.!?])\s/)[0]
+    .trim();
+  let t = first.length > 60 ? first.slice(0, 60).replace(/\s+\S*$/, '') + ' …' : first;
+  if (!t) t = KINDS[k].name + ' im Spiel';
+  return KINDS[k].tag + t;
 }
 
 /** Spielstand im Voraus packen, damit der Tipp auf „Senden“ synchron bleibt (iOS blockt sonst das neue Fenster). */
@@ -162,8 +170,7 @@ export function reportPanel(h) {
   box.placeholder =
     kind === 'bug' ? 'Was ist passiert, was hast du erwartet?' : 'Was soll anders werden?';
   box.addEventListener('input', () => (draft = box.value));
-  const title = () =>
-    KINDS[kind].tag + (draft.trim().split('\n')[0].slice(0, 70) || KINDS[kind].name + ' im Spiel');
+  const title = () => issueTitle(draft);
   const copy = (txt) => {
     if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
   };
@@ -173,12 +180,14 @@ export function reportPanel(h) {
       return h.refresh();
     }
     const save = packed || '(Spielstand noch nicht bereit)';
-    const body = reportBody(draft);
-    let url = issueUrl(title(), body, whereText(), save);
+    let url = issueUrl(title(), reportBody(draft, save));
     if (url.length > MAX_URL) {
       // Zu lang für die Adresse: Spielstand in die Zwischenablage, im Issue einfügen
       copy(save);
-      url = issueUrl(title(), body, whereText(), '');
+      url = issueUrl(
+        title(),
+        reportBody(draft, '(Spielstand ist in deiner Zwischenablage – bitte hier einfügen)'),
+      );
       note =
         'Der Spielstand ist zu groß für den Link und liegt jetzt in deiner Zwischenablage. Füge ihn im Issue unter „Spielstand“ ein.';
     } else note = 'GitHub ist offen. Prüf den Text und tipp dort auf „Submit new issue“.';

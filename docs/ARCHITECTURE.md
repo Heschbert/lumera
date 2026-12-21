@@ -194,7 +194,7 @@ veränderliche Daten gehören in `game` oder `view`.
   „Bewegung reduzieren“ und in Tests). `playIntro(done, force)`.
 - App-Logo: `node tools/logo.mjs` schreibt `assets/icon-512.png` und `assets/icon-180.png`: Pixel-Flamme im 48er Raster (im Skript), ganzzahlig vergrößert.
 - Schwierigkeit: `DIFFICULTIES` in `core/settings.js` (Schaden, Lebenskraft und Tempo der Gegner,
-  Herzen, Erfahrung; nach dem Fallen immer volles Leben); Lios Fall spielt `render/death.js` (`game.death`, Dauer `DEATH_T`), danach die Tafel, abgefragt über `diff()`.
+  Herzen, Erfahrung; nach dem Fallen immer volles Leben); Lios Fall spielt `render/death.js` (`game.death`, Dauer `DEATH_T`), danach die Tafel, abgefragt über `diff()`. Während des Falls (#102) zeichnet `render()` kein HUD und `fallStart` (`ui/screens.js`) blendet Tasten, Ziel, Tipp und Dialog aus (`body.falling`).
 
 ## BEIZ
 
@@ -233,13 +233,15 @@ veränderliche Daten gehören in `game` oder `view`.
   `entities/companion.js` steuert Doggo (`game.comp.pose`: stand/sit/sniff/lie; folgt schräg
   hinten, setzt sich nach 1,2 s, legt sich nach 9 s, bellt vor dem Biss, wittert Truhen,
   `petCompanion` über A in `entities/player.js`). `render/companion.js` zeichnet ihn je Pose.
+  In der BEIZ (#104) bleibt Doggo drinnen links neben dem Eingang sitzen (`updCompanion`, `world.inside === 'beiz'`).
   Doggo findet Lio in der Steinzeit (`fennpup` in `world/stone.js`). Spielstand v9 macht aus
   `fenn` `doggo`, aus den übrigen Begleitern Flaggen; v11 gibt deren Ausrüstung an Lio (bestes Teil je Platz).
 - `game/choices.js`: Entscheidungen und Tagebuch. `S.story` hält die Waage (`light`,
   `shadow`), die getroffene Wahl je Entscheidung (`ch`), wie Figuren Lios Ton in Erinnerung
   haben (`mem`) und das Tagebuch (`log`). `choose(id, k, {t, k, tone, light, shadow, npc})`
   hält eine Wahl einmalig fest, `consequence(id, text)` trägt nach, was daraus wurde.
-  Licht gibt mehr Leben (`lightLife`, in `maxLife`) und Nachlass bei Händlern (`price`),
+  Licht gibt mehr Leben (`lightLife`, in `maxLife`) und Nachlass bei Händlern (`price`; Läden laufen über
+  `shop()` in `game/shop.js`: nach einem Kauf „Noch etwas?“, voller Vorrat kostet nichts, #105),
   Schatten mehr Schaden (`shadowDmg`, in `power`). Auswahlknöpfe mit Ton: `ask()` in
   `ui/dialog.js` nimmt Optionen als `{ t, tone }` (`ehrlich`, `mit`, `hart`, `still`).
   Das Menü zeigt alles unter Reise → Tagebuch, die Waage auch dort.
@@ -437,10 +439,10 @@ veränderliche Daten gehören in `game` oder `view`.
   beschreibt den Fehler, dazu kommen Version, Ort (Welt, Kachel, Raum), Ziel, Held, Werkzeuge,
   Begleiter, Gerät, die letzten Laufzeitfehler und Dialogzeilen (`core/log.js`) und der gepackte
   Spielstand (`core/pack.js`: `lumera-save:1:` + deflate-raw + Base64). Oben wählt man die Art: Fehler oder Änderung
-  mit Stufe 1–4 (#98). „An GitHub senden“ öffnet direkt die passende Vorlage (`template=bug.yml|aenderung.yml`,
-  sonst verwirft GitHub am Handy den Text bei der Vorlagenwahl) und füllt deren Felder `was`, `wo`, `save`,
-  `stufe` vor; Titel `[Bug]`/`[Änderung]` und Labels (`bug` bzw. `enhancement,stufe-N`) stehen fest
-  (`issueUrl`, Test `report.test.js`). Ist der Link zu lang, kommt der Spielstand in die Zwischenablage. Der Spielstand wird schon beim Öffnen des Reiters gepackt,
+  mit Stufe 1–4 (#98). „An GitHub senden“ öffnet ein neues Issue mit dem ganzen
+  Bericht im Text (`body`), Titel aus dem ersten Satz (`issueTitle`, `[Bug]`/`[Änderung]`) und Labels (`bug` bzw.
+  `enhancement,stufe-N`) (`issueUrl`, Test `report.test.js`). Das Repository hat bewusst keine Issue-Vorlagen:
+  Mit Vorlagen (v2.5.9) schaltete GitHub am iPhone eine Auswahl davor und der Text kam leer an (#104, #105). Ist der Link zu lang, kommt der Spielstand in die Zwischenablage. Der Spielstand wird schon beim Öffnen des Reiters gepackt,
   damit der Tipp auf „Senden“ synchron bleibt (sonst blockt iOS das neue Fenster).
 - Berichte lesen: `gh api 'repos/Heschbert/lumera/issues?state=open'`. Den Spielstand aus einem
   Bericht spielt der Testmodus unter „Einfügen & laden“ wieder ein.
@@ -522,8 +524,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   in Lumera auch ein Lichtsplitter). Gefunden: `S.opened['dig:<welt>:<i>']`; das Menü zeigt „Ausgegraben n von 26“.
 ## Rückmeldungen im Bild
 - Aufgabenabschluss (`game/questfx.js`): `questWatch` vergleicht zweimal je Sekunde mit dem letzten Abbild;
-  Bänder nach Art: side (klein, silberblau), step („Ziel erreicht“), chapter (groß, Licht), game (Geschichte fertig).
-  Warteschlange, erst ohne Dialog und Intro; gezeichnet von `drawQuestCard` in `hud.js`.
+  Bänder nach Art (#103, durchscheinend): side (klein, grün, Haken im Kreis, „Nebenaufgabe erfüllt“), step
+  („Hauptgeschichte · Ziel erreicht“, gold, Stern), chapter (groß, gold, Stern, Licht), game (Geschichte fertig).
+  Warteschlange, erst ohne Dialog und Intro; gezeichnet von `drawQuestCard` in `render/questcard.js`.
 - Kapitelzählung: `chapterTally`/`storyShare` (`game/quests.js`) zählen jedes Kapitel aus seiner Aufgabe,
   abgeschlossene Epochen über `EPOCH_ENDS` voll.
 - Zustände am Rand (`drawStatusEdge`): roter Blitz bei Treffern (`game.hurtFx`), Herzschlag unter 25 % Leben, Gift grün.

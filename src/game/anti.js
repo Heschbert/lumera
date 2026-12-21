@@ -4,9 +4,10 @@
  * findet im Archiv das Bild des Ordensgründers und steigt in den versiegelten
  * Tempelberg. Dazu Maras Markt, Sophrons Rätsel und der Diskuswurf.
  */
+import { shop } from './shop.js';
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
-import { choose, consequence, price } from './choices.js';
+import { choose, consequence } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -562,45 +563,38 @@ function finish(k) {
 
 /** Mara: Markt mit Oliven, Tonbomben und Bronzepfeilen. */
 function talkMara() {
-  const S = game.S,
-    opts = [],
-    acts = [];
-  const buy = (c, fn) => () => {
-    if (S.sparks < price(c))
-      return say(['Mara|Das reicht nicht, mein Freund. Auf der Agora wird nicht angeschrieben.']);
-    S.sparks -= price(c);
-    fn();
-    sfx.pick();
-    store();
-    say([
-      pick('mara_thx', [
-        'Mara|Ein gutes Geschäft für uns beide! Vor allem für mich.',
-        'Mara|Möge es dir Glück bringen. Und mir Kundschaft.',
-      ]),
-    ]);
-  };
-  opts.push('Oliven und Brot (heilt viel) – 5');
-  acts.push(buy(5, () => heal(0.35)));
-  if (S.items.bombs) {
-    opts.push('5 Tonbomben – 15');
-    acts.push(buy(15, () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5))));
-  }
-  if (S.items.bow) {
-    opts.push('10 Bronzepfeile – 15');
-    acts.push(buy(15, () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10))));
-  }
-  opts.push('Nur schauen');
-  acts.push(() =>
-    say(['Mara|Schauen kostet nichts. Noch nicht. Der Rat denkt über eine Schausteuer nach.']),
-  );
-  ask(
+  const S = game.S;
+  shop(
     'Mara',
     pick('mara_hi', [
       `Frisch vom Markt! Du hast ${S.sparks} Funken. Was darf es sein?`,
       `Oliven, Ton, Bronze – alles da! ${S.sparks} Funken in der Tasche?`,
     ]),
-    opts,
-    (k) => acts[k](),
+    [
+      { t: 'Oliven und Brot (heilt viel)', c: 5, fn: () => heal(0.35), got: 'Geheilt' },
+      S.items.bombs && {
+        t: '5 Tonbomben',
+        c: 15,
+        full: () => S.bombs >= stat.maxBombs(),
+        fn: () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5)),
+        got: '+5 Bomben',
+      },
+      S.items.bow && {
+        t: '10 Bronzepfeile',
+        c: 15,
+        full: () => S.arrows >= stat.maxArrows(),
+        fn: () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10)),
+        got: '+10 Pfeile',
+      },
+      {
+        t: 'Nur schauen',
+        act: () =>
+          say([
+            'Mara|Schauen kostet nichts. Noch nicht. Der Rat denkt über eine Schausteuer nach.',
+          ]),
+      },
+    ].filter(Boolean),
+    { poor: 'Das reicht nicht, mein Freund. Auf der Agora wird nicht angeschrieben.' },
   );
 }
 

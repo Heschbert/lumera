@@ -2484,3 +2484,9 @@ body:has(#screen.title:not(.hide)) #goal {
 #menu .bdesc {
   min-height: 2.6em;
 }
+/* Lios Fall (#102): nichts außer der Szene, keine Anzeigen */
+body.falling #goal,
+body.falling #hint,
+body.falling #dlg {
+  display: none !important;
+}

@@ -42,6 +42,10 @@ kurz und erst nach dem Kampf, #98 Meldefenster mit Art (Fehler/Änderung + Stufe
 ohne Rucksack (Besseres wird angelegt, sonst Funken, „Zurücktauschen“), keine Grundwerte, Flammensegen statt
 Talentbaum (8 Flammen × 2 Segen, Orakel kehrt einen um), Doggo ohne Ausrüstung, Sonnenbrille als Andenken,
 Spielstand v11 mit Umstellung v2.6.0 (erledigt).
+Block „Melden und Feinschliff“: Fehler melden wieder mit Text im Link (Vorlagen entfernt, sie leerten die Meldung
+am iPhone), Titel aus dem ersten Satz; #102 Fall ohne Anzeigen; #103 Aufgabenbänder durchscheinend, Nebenaufgaben
+grün mit Haken, Hauptgeschichte gold mit Stern; #104 Doggo sitzt in der BEIZ am Eingang; #105 Läden bleiben nach dem
+Kauf offen, voller Vorrat kostet nichts v2.6.1 (erledigt).
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

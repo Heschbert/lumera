@@ -5,9 +5,10 @@
  * wer er wirklich ist. Im Fernsehturm entscheidet Lio über Sven Kahl, und
  * Brick opfert sich. Dazu Kemals Imbiss, Mias Selfie und das Terminal.
  */
+import { shop } from './shop.js';
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
-import { choose, consequence, price } from './choices.js';
+import { choose, consequence } from './choices.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -452,45 +453,36 @@ function cityFinale() {
 
 /** Kemal: Imbiss mit Pommes, Feuerwerk und Pfeilen. */
 function talkKemal() {
-  const S = game.S,
-    opts = [],
-    acts = [];
-  const buy = (c, fn) => () => {
-    if (S.sparks < price(c))
-      return say(['Kemal|Tut mir leid, Kartenzahlung geht gerade nicht. Und bar reicht es nicht.']);
-    S.sparks -= price(c);
-    fn();
-    sfx.pick();
-    store();
-    say([
-      pick('kemal_thx', [
-        'Kemal|Guten Appetit! Mit allem und scharf, wie immer.',
-        'Kemal|Danke dir! Komm wieder, für Stammkunden gibt es Extra-Soße.',
-      ]),
-    ]);
-  };
-  opts.push('Pommes und Apfelschorle (heilt viel) – 5');
-  acts.push(buy(5, () => heal(0.35)));
-  if (S.items.bombs) {
-    opts.push('5 Feuerwerkskörper – 15');
-    acts.push(buy(15, () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5))));
-  }
-  if (S.items.bow) {
-    opts.push('10 Carbonpfeile – 15');
-    acts.push(buy(15, () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10))));
-  }
-  opts.push('Nur die Karte anschauen');
-  acts.push(() =>
-    say(['Kemal|Lies ruhig. Die Karte hat 48 Gerichte. Alle bestellen trotzdem Pommes.']),
-  );
-  ask(
+  const S = game.S;
+  shop(
     'Kemal',
     pick('kemal_hi', [
       `Kemals Imbiss, 24 Stunden offen! Du hast ${S.sparks} Funken. Was darf es sein?`,
       `Hunger? ${S.sparks} Funken – dafür gibt es hier richtig was.`,
     ]),
-    opts,
-    (k) => acts[k](),
+    [
+      { t: 'Pommes und Apfelschorle (heilt viel)', c: 5, fn: () => heal(0.35), got: 'Geheilt' },
+      S.items.bombs && {
+        t: '5 Feuerwerkskörper',
+        c: 15,
+        full: () => S.bombs >= stat.maxBombs(),
+        fn: () => (S.bombs = Math.min(stat.maxBombs(), S.bombs + 5)),
+        got: '+5 Bomben',
+      },
+      S.items.bow && {
+        t: '10 Carbonpfeile',
+        c: 15,
+        full: () => S.arrows >= stat.maxArrows(),
+        fn: () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10)),
+        got: '+10 Pfeile',
+      },
+      {
+        t: 'Nur die Karte anschauen',
+        act: () =>
+          say(['Kemal|Lies ruhig. Die Karte hat 48 Gerichte. Alle bestellen trotzdem Pommes.']),
+      },
+    ].filter(Boolean),
+    { poor: 'Tut mir leid, Kartenzahlung geht gerade nicht. Und bar reicht es nicht.' },
   );
 }
 

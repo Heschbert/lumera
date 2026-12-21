@@ -1004,7 +1004,8 @@ export function render() {
   }
   cx.drawImage(view.vigC, 0, 0);
   drawSecrets(cx, cv.width, cv.height, (x, y) => [(x - camX) * SC, (y - camY) * SC]);
-  if (!introOn()) drawHUD();
+  // Beim Fall (#102) nur Schwarz: keine Lebensanzeige, kein Bossbalken
+  if (!introOn() && !game.death) drawHUD();
   drawTutScreen();
   drawArmsScreen();
   if (game.state === 'map') {
