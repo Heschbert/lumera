@@ -180,7 +180,7 @@ veränderliche Daten gehören in `game` oder `view`.
   „Bewegung reduzieren“ und in Tests). `playIntro(done, force)`.
 - App-Logo: `node tools/logo.mjs` schreibt `assets/icon-512.png` und `assets/icon-180.png`: Pixel-Flamme im 48er Raster (im Skript), ganzzahlig vergrößert.
 - Schwierigkeit: `DIFFICULTIES` in `core/settings.js` (Schaden, Lebenskraft und Tempo der Gegner,
-  Herzen, Leben nach dem Fallen, Erfahrung), abgefragt über `diff()`.
+  Herzen, Erfahrung; nach dem Fallen immer volles Leben); Lios Fall spielt `render/death.js` (`game.death`, Dauer `DEATH_T`), danach die Tafel, abgefragt über `diff()`.
 
 ## BEIZ
 

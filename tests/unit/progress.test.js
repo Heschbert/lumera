@@ -174,7 +174,7 @@ test('Versionsnummer im Spiel stimmt mit package.json überein', async () => {
 });
 
 test('Schwierigkeit wirkt spürbar auf Schaden, Gegner und Heilung (#18)', () => {
-  const keys = ['dmg', 'hp', 'sp', 'heart', 'revive', 'xp'];
+  const keys = ['dmg', 'hp', 'sp', 'heart', 'xp'];
   const { easy, normal, hard } = DIFFICULTIES;
   for (const k of keys) {
     assert.ok(typeof easy[k] === 'number' && typeof hard[k] === 'number', k);

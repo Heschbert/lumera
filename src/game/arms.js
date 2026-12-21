@@ -306,7 +306,7 @@ export function armsDefeat() {
   const A = game.arms;
   if (!A || game.world.id !== 'arms') return false;
   const S = game.S;
-  S.hp = Math.max(1, Math.ceil(S.max * 0.5));
+  S.hp = S.max; // wie nach jedem Fallen: volles Leben (#95)
   game.P.inv = 2;
   transition(() => {
     endFight();

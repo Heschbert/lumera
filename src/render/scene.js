@@ -2,6 +2,7 @@
 import { drawBarks } from './barks.js';
 import { lookOf } from './epochlook.js';
 import { drawBossFx } from '../entities/bosscore.js';
+import { drawDeath } from './death.js';
 import { drawFxScreen, drawFxWorld, introOn, introView, setIntroPt } from './fx.js';
 import { drawCompanion } from './companion.js';
 import { drawSecrets } from '../game/secrets.js';
@@ -981,6 +982,7 @@ export function render() {
     if (iv.z > 1.001) cx.drawImage(cv, x0, y0, w, h, 0, 0, cv.width, cv.height);
     setIntroPt((bx - x0) * iv.z, (by - y0) * iv.z);
   }
+  drawDeath(camX, camY);
   drawFxScreen();
   // vignette
   if (!view.vigC) {

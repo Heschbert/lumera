@@ -3,6 +3,7 @@ import { stat } from '../game/progress.js';
 import { game } from '../core/state.js';
 import { drawSprite, facingSprite, hasSprite } from './sprites.js';
 import { cx, view } from './view.js';
+import { deathFall } from './death.js';
 
 export function drawHeart(g, x, y, s, fill) {
   g.save();
@@ -117,6 +118,12 @@ export function drawHero() {
   }
   cx.save();
   cx.translate(p.x, p.y);
+  // gefallen: Lio sackt zur Seite weg
+  const fall = deathFall();
+  if (fall > 0) {
+    cx.translate(0, fall * 4);
+    cx.rotate(fall * (p.dir === 3 ? -1.45 : 1.45));
+  }
   if (p.roll > 0) {
     const k = Math.sin((1 - p.roll / 0.3) * Math.PI);
     cx.scale(1 + k * 0.15, 1 - k * 0.28);

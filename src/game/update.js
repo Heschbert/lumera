@@ -250,6 +250,11 @@ export function update(dt) {
   }
   if (game.state !== 'play') {
     inp.ap = inp.bp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
+    // Lios Fall: die Welt steht, nur die Szene läuft weiter (render/death.js)
+    if (game.death) {
+      game.death.t += dt;
+      if (game.shake > 0) game.shake -= dt;
+    }
     return;
   }
   if (introOn()) {

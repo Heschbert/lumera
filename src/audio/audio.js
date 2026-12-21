@@ -108,6 +108,13 @@ export const sfx = {
     noise(0.1, 0.06, 1200);
   },
   talk: () => tone(520 + Math.random() * 80, 0.03, 'square', 0.02),
+  // Lio fällt: tiefer, sinkender Klang, Rauschen, ein letzter hoher Ton (#95)
+  die: () => {
+    tone(220, 1.4, 'sawtooth', 0.07, -170);
+    tone(110, 2, 'triangle', 0.09, -70, 0.1);
+    noise(0.8, 0.12, 300);
+    tone(1320, 0.9, 'sine', 0.025, -900, 0.6);
+  },
   boss: () => {
     tone(110, 0.6, 'sawtooth', 0.08, -30);
     tone(116, 0.6, 'sawtooth', 0.06, -30);
