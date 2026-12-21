@@ -434,40 +434,28 @@ export default async function ({ page, step, introDone, expect, base }) {
   });
 
   await step(
-    'Intro: im Hochformat nur der Drehhinweis, die Animation startet erst quer',
+    'Intro: läuft auch im Hochformat zuerst ganz, erst danach der Drehhinweis',
     async () => {
       const quer = page.viewportSize();
       const hoch = { width: quer.height, height: quer.width };
+      const rot = () =>
+        page.evaluate(() => getComputedStyle(document.querySelector('#rot')).display);
       await page.setViewportSize(hoch);
       await page.evaluate(async () => {
         window.__intro = 0;
         (await import('/src/ui/intro.js')).playIntro(() => (window.__intro = 1), true);
       });
-      await page.waitForTimeout(400);
-      await page.touchscreen.tap(hoch.width / 2, hoch.height / 2);
-      const wartet = await page.evaluate(() => ({
-        cls: document.body.className,
-        rot: getComputedStyle(document.querySelector('#rot')).zIndex,
-      }));
-      expect(
-        wartet.cls.includes('introwait') && wartet.rot === '40',
-        'wartet nicht: ' + JSON.stringify(wartet),
-      );
+      await page.waitForTimeout(1500);
+      expect((await rot()) === 'none', 'Drehhinweis während des Intros');
+      expect(await page.evaluate(() => !!document.querySelector('#intro')), 'Intro läuft nicht');
+      // ohne Antippen: nach der Animation (gut 3 s), kurzer Pause und Ausblenden kommt der Hinweis
+      for (let i = 0; i < 40 && !(await page.evaluate(() => window.__intro)); i++)
+        await page.waitForTimeout(150);
+      expect(await page.evaluate(() => window.__intro === 1), 'Intro endet im Hochformat nicht');
+      expect((await rot()) !== 'none', 'kein Drehhinweis nach dem Intro');
       await page.setViewportSize(quer);
       await page.waitForTimeout(200);
-      expect(
-        await page.evaluate(() => document.body.classList.contains('introrun')),
-        'läuft quer nicht',
-      );
-      // Antippen springt ans Ende, zweites Antippen startet
-      await page.touchscreen.tap(quer.width / 2, quer.height / 2);
-      await page.waitForTimeout(150);
-      await page.touchscreen.tap(quer.width / 2, quer.height / 2);
-      await page.waitForTimeout(900);
-      expect(
-        await page.evaluate(() => window.__intro === 1 && !document.querySelector('#intro')),
-        'Intro endet nicht',
-      );
+      expect((await rot()) === 'none', 'Drehhinweis quer');
     },
   );
 

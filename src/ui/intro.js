@@ -2,8 +2,8 @@
  * Kurze Intro-Animation beim Öffnen der App (gut drei Sekunden, Antippen springt ans Ende):
  * In der Mitte wächst eine Flamme (ohne Aufstieg, ohne Funkenregen – #79), acht Flammen in den Farben
  * der Epochen entzünden sich im Kreis, dann leuchtet der Name auf und alles blendet in
- * den Titel über – erst nach Antippen (#70). Läuft nur im Querformat; im Hochformat steht davor
- * allein der Drehhinweis. Nur die große Flamme hat einen (kleinen) Schein, der Name keinen.
+ * den Titel über – erst nach Antippen (#70). Läuft immer zuerst und ganz, auch im Hochformat; dort folgt
+ * danach ohne Antippen der Drehhinweis. Nur die große Flamme hat einen (kleinen) Schein, der Name keinen.
  * Eigenes Canvas über dem Titelbildschirm, keine Abhängigkeit vom Spiel. In automatisierten Tests entfällt sie.
  */
 
@@ -19,7 +19,8 @@ const FLAMES = [
   '#bfe8ff',
 ];
 const DUR = 3.6,
-  HOLD = DUR - 0.5;
+  HOLD = DUR - 0.5,
+  PORTRAIT_REST = 1.2;
 
 const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 const span = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -61,19 +62,19 @@ function flame(g, x, y, s, col, t, seed, halo = 0) {
  */
 export function playIntro(done = () => {}, force = false) {
   // Läuft auch bei „Bewegung reduzieren“ (iPhone), sonst fehlt es dort ganz (#53).
-  if (!force && navigator.webdriver) return done();
+  // `introrun` steht schon im HTML, damit der Drehhinweis nicht vor dem Intro aufblitzt
+  if (!force && navigator.webdriver) {
+    document.body.classList.remove('introrun');
+    return done();
+  }
   const cv = document.createElement('canvas');
   cv.id = 'intro';
   cv.setAttribute('aria-label', 'Lumera – Die acht Flammen');
   document.body.append(cv);
-  // Die Animation läuft nur quer. Im Hochformat steht allein der Drehhinweis über dunklem Grund
-  // (`introwait`); die Zeit hält an und läuft nach dem Drehen von dort weiter (am Anfang: von vorn).
+  // Das Intro läuft immer zuerst und ganz, auch im Hochformat; der Drehhinweis kommt erst danach.
+  // Im Hochformat geht es am Ende ohne Antippen weiter (dann direkt in den Drehhinweis).
   const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
-  const wait = (on) => {
-    document.body.classList.toggle('introwait', on);
-    document.body.classList.toggle('introrun', !on);
-  };
-  wait(portrait.matches);
+  document.body.classList.add('introrun');
   const g = cv.getContext('2d');
   // Zeitleiste hält am Ende der Animation an, bis angetippt wird (#70);
   // Tippen vorher springt nur ans Ende, Tippen danach blendet zum Hauptmenü über.
@@ -86,12 +87,11 @@ export function playIntro(done = () => {}, force = false) {
     if (over) return;
     over = true;
     cv.remove();
-    document.body.classList.remove('introrun', 'introwait');
+    document.body.classList.remove('introrun');
     removeEventListener('keydown', onKey, true);
     done();
   };
   const tap = () => {
-    if (portrait.matches) return;
     if (raw + jump < HOLD - 0.05) jump = HOLD - raw;
     else if (go === null) {
       go = raw;
@@ -117,10 +117,7 @@ export function playIntro(done = () => {}, force = false) {
   }));
   const frame = (ms) => {
     if (over) return;
-    // Zeit läuft nur quer; im Hochformat (vor dem Antippen) wartet das Intro hinter dem Drehhinweis
-    const hold = go === null && portrait.matches;
-    if (hold !== document.body.classList.contains('introwait')) wait(hold);
-    if (last !== null && !hold) raw += Math.min(0.1, (ms - last) / 1000);
+    if (last !== null) raw += Math.min(0.1, (ms - last) / 1000);
     last = ms;
     const t = go === null ? Math.min(HOLD, raw + jump) : HOLD + (raw - go);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -215,8 +212,12 @@ export function playIntro(done = () => {}, force = false) {
     g.fillStyle = vig;
     g.fillRect(0, 0, W, H);
     g.globalAlpha = 1;
-    // Aufforderung, sobald die Animation steht
-    if (go === null && t >= HOLD) {
+    // Hochformat: kurz stehen lassen, dann ohne Antippen weiter in den Drehhinweis
+    if (go === null && t >= HOLD && portrait.matches) {
+      if (raw + jump >= HOLD + PORTRAIT_REST) tap();
+    }
+    // Aufforderung, sobald die Animation steht (nur quer, hochkant gibt es nichts zu starten)
+    else if (go === null && t >= HOLD) {
       g.globalAlpha = 0.55 + Math.sin(raw * 4) * 0.35;
       g.fillStyle = '#f4ead2';
       g.font = `600 ${Math.round(14 * u)}px "Pixelify Sans", sans-serif`;
