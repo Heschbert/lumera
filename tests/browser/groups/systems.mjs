@@ -447,6 +447,12 @@ export default async function ({ page, step, introDone, expect, base }) {
       });
       await page.waitForTimeout(1500);
       expect((await rot()) === 'none', 'Drehhinweis während des Intros');
+      expect(
+        await page.evaluate(
+          () => getComputedStyle(document.getElementById('bA')).visibility === 'hidden',
+        ),
+        'Steuertasten während des Intros sichtbar',
+      );
       expect(await page.evaluate(() => !!document.querySelector('#intro')), 'Intro läuft nicht');
       // ohne Antippen: nach der Animation (gut 3 s), kurzer Pause und Ausblenden kommt der Hinweis
       for (let i = 0; i < 40 && !(await page.evaluate(() => window.__intro)); i++)

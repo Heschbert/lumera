@@ -525,7 +525,8 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Start-Animation (`ui/intro.js`): hält bei `HOLD` an, „Antippen zum Starten“; Tippen vorher springt ans Ende.
   Acht Flammen auf einem Kreis ohne Lichthöfe, große Flamme mit kleinem Schein, Name ohne Schein (Safari zeichnete
   ihn als gelben Schweif). Läuft immer zuerst und ganz, auch im Hochformat: `body` trägt `introrun` schon im HTML,
-  damit `#rot` nicht vor dem Intro aufblitzt; hochkant geht es nach `HOLD` + `PORTRAIT_REST` ohne Antippen weiter in den Drehhinweis.
+  damit vor dem Intro (auch während die Skripte laden) weder `#rot` noch Tasten aufblitzen (alles außer `#intro`
+  ist dann unsichtbar); hochkant geht es nach `HOLD` + `PORTRAIT_REST` ohne Antippen weiter in den Drehhinweis.
   Höhe aus `--fullh` (`syncFullHeight` in `render/view.js`): als Web-App im
   Hochformat `screen.height`, weil iOS dort eine zu kleine Fensterhöhe meldet. Läuft auch bei „Bewegung reduzieren“.
 - Hauptmenü (`title()` in `ui/screens.js`): zwei Spalten mit festem Rand (`max(28px, Notch + 18px)`), links Logo und
