@@ -170,3 +170,6 @@ const touchUI = ['joy', 'bA', 'bR', 'bB', 'bS', 'bM', 'bU', 'bH', 'bL'].map((i) 
 export function showTouch(v) {
   touchUI.forEach((e) => e.classList.toggle('hide', !v));
 }
+
+/** Gerät hochkant? (für Testmodus und Drehhinweis) */
+export const isPortrait = () => window.matchMedia('(orientation: portrait)').matches;

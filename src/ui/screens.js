@@ -44,6 +44,22 @@ export function screen(...nodes) {
   showTouch(false);
 }
 
+/** Letzte Worte auf der Tafel, je nachdem, wer Lio gefällt hat. */
+const FALL_LINES = {
+  boss: 'Es war stärker. Diesmal.',
+  normal: 'Der Boden ist kalt. Die Dunkelheit wartet nicht.',
+};
+
+/** Tafel „Gefallen…“ nach der Todesszene (game/death.js). */
+export function fallScreen(boss, onUp) {
+  screen(
+    el('h1', { class: 'big fall' }, 'Gefallen…'),
+    el('p', { class: 'fall' }, FALL_LINES[boss ? 'boss' : 'normal']),
+    el('p', { class: 'fall' }, 'Das Licht in dir glimmt noch. Steh wieder auf, Lio.'),
+    el('button', { id: 'cont', class: 'fall', onclick: onUp }, 'Weiter'),
+  );
+}
+
 export function hideScreen() {
   scr.classList.add('hide');
   showTouch(true);

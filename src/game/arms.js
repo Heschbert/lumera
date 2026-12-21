@@ -16,7 +16,6 @@ import { game } from '../core/state.js';
 import { burst, floatTxt } from '../entities/combat.js';
 import { ED, mkEnemy } from '../entities/enemies.js';
 import { buildLayer, setTile } from '../render/chunks.js';
-import { cv, cx } from '../render/view.js';
 import { ask, say } from '../ui/dialog.js';
 import { DUN } from '../world/dungeons.js';
 import { BO, BU, CR, CRY, DRY, DW, EY, FO, LM, PIT, POST, RK, TOU, WA } from '../world/tiles.js';
@@ -24,7 +23,6 @@ import { mkWorld } from '../world/world.js';
 import { enterWorld, transition } from './flow.js';
 import { AREA_LV, enemyHpMul } from './progress.js';
 import { presentBoss } from './rooms.js';
-import { drawYardLight } from './tutorial.js';
 
 const W = 45,
   H = 11;
@@ -354,27 +352,5 @@ export function armsTick(dt) {
     }
 }
 
-/** Morgenlicht und Fackeln (Welt). */
-export function drawArmsWorld() {
-  if (!game.arms || game.world.id !== 'arms') return;
-  drawYardLight(W, H, TORCHES);
-}
-
-/** Kurzer Hinweis oben, solange nicht gekämpft wird (Bildschirm). */
-export function drawArmsScreen() {
-  const A = game.arms;
-  if (!A || game.world.id !== 'arms' || A.fight) return;
-  const u = cv.height / 400;
-  const tip = 'Alle Werkzeuge geliehen · Aldren: Arena oder gehen';
-  cx.save();
-  cx.font = `700 ${10 * u}px "Pixelify Sans"`;
-  cx.textAlign = 'center';
-  const tw = cx.measureText(tip).width + 24 * u;
-  cx.fillStyle = 'rgba(40,26,14,.72)';
-  cx.beginPath();
-  cx.roundRect(cv.width / 2 - tw / 2, 10 * u, tw, 20 * u, 7 * u);
-  cx.fill();
-  cx.fillStyle = '#f4e6c4';
-  cx.fillText(tip, cv.width / 2, 24 * u);
-  cx.restore();
-}
+/** Für die Zeichnung (render/yard.js): Größe und Fackeln des Waffenplatzes. */
+export const ARMS_YARD = { W, H, TORCHES };

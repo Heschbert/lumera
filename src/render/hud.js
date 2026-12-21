@@ -10,7 +10,7 @@ import { visibleNpcs } from '../game/story.js';
 import { dlg } from '../ui/dialog.js';
 import { DPR, SC, cv, cx, hudL, hudR, hudT } from './view.js';
 import { drawSprite } from './sprites.js';
-import { drawQuestCard } from '../game/questfx.js';
+import { drawQuestCard } from './questcard.js';
 import {
   AS,
   BEA,

@@ -1,8 +1,8 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
 import { careTick } from './companions.js';
 import { clubTick } from './beiz.js';
-import { closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
-import { heal, maxLight, rank, skillCost, stat } from './progress.js';
+import { actionButtons, closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
+import { heal, rank, stat } from './progress.js';
 import { castSkill, lightTick } from './skills.js';
 import { addToBag, gear, potMax, RARITY } from './loot.js';
 import { hintTick } from './hints.js';
@@ -40,7 +40,7 @@ import { DEBUG } from '../core/debug.js';
 import { settings } from '../core/settings.js';
 import { checkGate, genDungeonFull, openEyeDoors, roomTick, updRoom } from './rooms.js';
 import { crystalTick, cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
-import { inp, jv, keyAxis } from '../input/input.js';
+import { inp, isPortrait, jv, keyAxis } from '../input/input.js';
 import { setTile } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
 import { dlg, dlgAdvance, dlgTick, say, speaking } from '../ui/dialog.js';
@@ -132,33 +132,6 @@ function drinkPotion() {
   burst(game.P.x, game.P.y, '#ff6a7a', 14, 60);
 }
 
-let potShown = -1;
-const bH = document.getElementById('bH');
-/** Trankzahl auf dem Knopf aktuell halten. */
-function potButton() {
-  if (!bH || potShown === game.S.pots) return;
-  potShown = game.S.pots;
-  bH.lastChild.textContent = String(potShown);
-  bH.classList.toggle('dim', potShown === 0);
-}
-
-let lightShown = '';
-const bL = document.getElementById('bL');
-/** Blaue Lichtkugel: Füllstand und Name der Fähigkeit auf dem Knopf. */
-function lightButton() {
-  if (!bL) return;
-  const S = game.S;
-  const f = S.skill ? Math.max(0, Math.min(1, S.lp / maxLight(S))) : 0;
-  const key = (S.skill || '') + Math.round(f * 40) + (S.lp >= skillCost(S.skill || 'bolt'));
-  if (key === lightShown) return;
-  lightShown = key;
-  bL.classList.toggle('off', !S.skill);
-  bL.classList.toggle('dim', !!S.skill && S.lp < skillCost(S.skill));
-  bL.style.setProperty('--f', String(f));
-  bL.lastChild.textContent = SKILL_LABEL[S.skill] || '';
-}
-const SKILL_LABEL = { bolt: 'Schlag', mend: 'Heilen', lantern: 'Laterne' };
-
 let regenT = 0;
 /** Lebensregeneration der Ausrüstung: alle 5 Sekunden. */
 function regenTick(dt) {
@@ -186,7 +159,7 @@ export function update(dt) {
   game.S.time += dt;
   // Entwicklermodus: im Hochformat öffnet sich „Fehler melden“ (#25), auch mitten im
   // Gespräch oder im Menü (#64) – einmal je Drehung, erst wieder nach dem Querformat
-  const portrait = window.matchMedia('(orientation: portrait)').matches;
+  const portrait = isPortrait();
   if (!portrait) {
     // zurück ins Querformat: der hochkant geöffnete Meldebildschirm schließt sich, es geht weiter
     if (wasPortrait && game.state === 'map') {
@@ -355,9 +328,8 @@ export function update(dt) {
     inp.lp = 0;
     if (!game.P.carry) castSkill();
   }
-  potButton();
+  actionButtons();
   lightTick(dt);
-  lightButton();
   regenTick(dt);
   if (inp.pick) {
     pickNth(inp.pick);

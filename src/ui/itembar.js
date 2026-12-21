@@ -9,6 +9,7 @@ import { game } from '../core/state.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { el } from './dom.js';
 import { ITEM_LABEL } from './menu.js';
+import { maxLight, skillCost } from '../game/progress.js';
 
 /** Vorrat eines Werkzeugs (oder null, wenn es keinen gibt). */
 function ammo(n) {
@@ -113,4 +114,37 @@ export function selectItem(n) {
   if (game.S.sel !== n) sfx.place();
   game.S.sel = n;
   refreshItemUI();
+}
+
+let potShown = -1;
+const bH = document.getElementById('bH');
+/** Trankzahl auf dem Knopf aktuell halten. */
+function potButton() {
+  if (!bH || potShown === game.S.pots) return;
+  potShown = game.S.pots;
+  bH.lastChild.textContent = String(potShown);
+  bH.classList.toggle('dim', potShown === 0);
+}
+
+let lightShown = '';
+const bL = document.getElementById('bL');
+/** Blaue Lichtkugel: Füllstand und Name der Fähigkeit auf dem Knopf. */
+function lightButton() {
+  if (!bL) return;
+  const S = game.S;
+  const f = S.skill ? Math.max(0, Math.min(1, S.lp / maxLight(S))) : 0;
+  const key = (S.skill || '') + Math.round(f * 40) + (S.lp >= skillCost(S.skill || 'bolt'));
+  if (key === lightShown) return;
+  lightShown = key;
+  bL.classList.toggle('off', !S.skill);
+  bL.classList.toggle('dim', !!S.skill && S.lp < skillCost(S.skill));
+  bL.style.setProperty('--f', String(f));
+  bL.lastChild.textContent = SKILL_LABEL[S.skill] || '';
+}
+const SKILL_LABEL = { bolt: 'Schlag', mend: 'Heilen', lantern: 'Laterne' };
+
+/** Trank- und Lichtknopf aktuell halten (jedes Bild aus game/update.js). */
+export function actionButtons() {
+  potButton();
+  lightButton();
 }

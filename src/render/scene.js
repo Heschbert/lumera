@@ -1,11 +1,11 @@
 /** Szene zusammensetzen: Welt, Figuren, Licht, Vignette und Effekte. */
 import { drawBarks } from './barks.js';
 import { lookOf } from './epochlook.js';
-import { drawBossFx } from '../entities/bosscore.js';
+import { drawBossFx } from './bossfx.js';
 import { drawDeath } from './death.js';
 import { drawFxScreen, drawFxWorld, introOn, introView, setIntroPt } from './fx.js';
 import { drawCompanion } from './companion.js';
-import { drawSecrets } from '../game/secrets.js';
+import { drawSecrets } from './secrets.js';
 import { RH, RW, TS } from '../core/config.js';
 import { hash } from '../core/rng.js';
 import { game } from '../core/state.js';
@@ -27,8 +27,7 @@ import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
 import { addHens } from './hens.js';
-import { drawTutScreen, drawTutWorld } from '../game/tutorial.js';
-import { drawArmsScreen, drawArmsWorld } from '../game/arms.js';
+import { drawArmsScreen, drawArmsWorld, drawTutScreen, drawTutWorld } from './yard.js';
 
 /** BEIZ: blinkende Tanzfläche und kreisende Scheinwerfer. */
 function drawClub(w) {

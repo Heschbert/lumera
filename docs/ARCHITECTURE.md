@@ -32,6 +32,11 @@ main.js ──► ui/screens ──► game/* ──► entities/* ──► wor
 (`tests/unit/`) direkt in Node.js. `tests/unit/layers.test.js` wacht darüber: `world/` importiert nur `world/`
 und `core/`; `core/` nur `core/`, mit einer Ausnahme: `core/save.js` prüft Teile des Spielstands mit den
 DOM-freien Funktionen aus `game/progress.js`, `game/loot.js`, `game/companions.js` und `game/choices.js`.
+Seit v2.5.6 prüft der Test außerdem, dass `game/` und `entities/` weder zeichnen (`cx`/`cv`) noch das DOM
+anfassen (`document`, `window`, `el()`): Zeichnungen liegen in `render/` (z. B. `yard.js` für Übungshof und
+Waffenplatz, `questcard.js`, `secrets.js`, `bossfx.js`, `death.js`), Tafeln und Knöpfe in `ui/` (`fallScreen` in
+`screens.js`, `actionButtons` in `itembar.js`), `isPortrait()` in `input/`. Die Spielmodule geben dafür nur
+Zustand heraus (`TUT_YARD`, `ARMS_YARD`, `secretFx()`, `SHOW`, `WAVE_R`). Lios Fall steuert `game/death.js`.
 `entities/` und `game/` greifen gegenseitig aufeinander zu (Treffer lösen Beute, Erfahrung, Bossende aus);
 Module mit DOM testet Node über `tests/unit/helpers/dom-stub.js`.
 

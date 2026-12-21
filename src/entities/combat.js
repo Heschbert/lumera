@@ -4,15 +4,12 @@ import { diff } from '../core/settings.js';
 import { arenaKill, armsDefeat } from '../game/arms.js';
 import { areaLevel, damageTaken, gainXp, power, stat, xpFor } from '../game/progress.js';
 import { gear, rollItem } from '../game/loot.js';
-import { playSong, sfx } from '../audio/audio.js';
-import { DEATH_T } from '../render/death.js';
+import { sfx } from '../audio/audio.js';
+import { die } from '../game/death.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
-import { el } from '../ui/dom.js';
-import { enterWorld } from '../game/flow.js';
-import { bossDefeated, genDungeonFull, doorFx } from '../game/rooms.js';
+import { bossDefeated, doorFx } from '../game/rooms.js';
 import { setTile } from '../render/chunks.js';
-import { hideScreen, screen } from '../ui/screens.js';
 import { fireAt } from '../game/tools.js';
 import { compKill } from './companion.js';
 import { bossArmor } from './bosscore.js';
@@ -75,46 +72,6 @@ export function hurtPlayer(dmg, fx, fy, poison = 0) {
     if (armsDefeat()) return;
     die();
   }
-}
-
-/** Letzte Worte auf der Tafel, je nachdem, wer Lio gefällt hat. */
-const FALL_LINES = {
-  boss: 'Es war stärker. Diesmal.',
-  normal: 'Der Boden ist kalt. Die Dunkelheit wartet nicht.',
-};
-
-function die() {
-  game.state = 'dead';
-  game.P.poison = 0;
-  game.S.deaths++;
-  const boss = game.ents.some((e) => e.boss && e.hp > 0);
-  // Lios Fall als kurze Szene (render/death.js), erst danach die Tafel
-  game.death = { t: 0, boss };
-  game.shake = 0.5;
-  playSong(null);
-  sfx.die();
-  setTimeout(() => {
-    const revive = () => {
-      hideScreen();
-      game.death = null;
-      // nach jedem Tod volles Leben, auf jeder Schwierigkeit (#95)
-      game.S.hp = game.S.max;
-      if (!game.world.ow && !game.world.inside) {
-        const w = genDungeonFull(game.world.id);
-        enterWorld(w, w.start.x, w.start.y, 1);
-      } else {
-        game.vortexIn = true;
-        enterWorld(game.over, game.over.start.x, game.over.start.y, 0);
-      }
-      game.state = 'play';
-    };
-    screen(
-      el('h1', { class: 'big fall' }, 'Gefallen…'),
-      el('p', { class: 'fall' }, FALL_LINES[boss ? 'boss' : 'normal']),
-      el('p', { class: 'fall' }, 'Das Licht in dir glimmt noch. Steh wieder auf, Lio.'),
-      el('button', { id: 'cont', class: 'fall', onclick: revive }, 'Weiter'),
-    );
-  }, DEATH_T * 1000);
 }
 
 /** Mindestabstand zwischen zwei Rückstößen eines Gegners in Sekunden (#82). */

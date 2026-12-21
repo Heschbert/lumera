@@ -1,0 +1,36 @@
+/** Lio fällt: Szene (render/death.js), dann die Tafel (ui/screens.js → fallScreen), dann Neustart. */
+import { playSong, sfx } from '../audio/audio.js';
+import { game } from '../core/state.js';
+import { DEATH_T } from '../render/death.js';
+import { fallScreen, hideScreen } from '../ui/screens.js';
+import { enterWorld } from './flow.js';
+import { genDungeonFull } from './rooms.js';
+
+/** Aus `hurtPlayer`, wenn das Leben auf 0 fällt. */
+export function die() {
+  game.state = 'dead';
+  game.P.poison = 0;
+  game.S.deaths++;
+  const boss = game.ents.some((e) => e.boss && e.hp > 0);
+  // Lios Fall als kurze Szene (render/death.js), erst danach die Tafel
+  game.death = { t: 0, boss };
+  game.shake = 0.5;
+  playSong(null);
+  sfx.die();
+  setTimeout(() => fallScreen(boss, revive), DEATH_T * 1000);
+}
+
+/** „Weiter“: zurück an den Anfang des Dungeons oder ins Dorf, immer mit vollem Leben (#95). */
+function revive() {
+  hideScreen();
+  game.death = null;
+  game.S.hp = game.S.max;
+  if (!game.world.ow && !game.world.inside) {
+    const w = genDungeonFull(game.world.id);
+    enterWorld(w, w.start.x, w.start.y, 1);
+  } else {
+    game.vortexIn = true;
+    enterWorld(game.over, game.over.start.x, game.over.start.y, 0);
+  }
+  game.state = 'play';
+}

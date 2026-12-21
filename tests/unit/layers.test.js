@@ -34,3 +34,18 @@ test('Spielstand mit allen Abhängigkeiten lädt ohne DOM', async () => {
   assert.ok(m.sanitizeSave(m.newSave()));
   for (const d of SAVE_DEPS) await import(`../../src/${d}`);
 });
+
+test('game/ und entities/ zeichnen nicht und fassen das DOM nicht an (render/ und ui/ tun das)', () => {
+  const bad =
+    /\b(cx|cv|document|window|localStorage)\.|\bgetContext\(|\bmatchMedia\(|\bel\(|from '\.\.\/ui\/dom\.js'/;
+  const bareView = /import \{[^}]*\b(cx|cv)\b[^}]*\} from '\.\.\/render\/view\.js'/;
+  for (const dir of ['game', 'entities'])
+    for (const f of readdirSync(new URL(dir, SRC))) {
+      if (!f.endsWith('.js')) continue;
+      const src = readFileSync(new URL(`${dir}/${f}`, SRC), 'utf8');
+      const lines = src.split('\n').filter((l) => !/^\s*(\/\/|\*|\/\*\*)/.test(l));
+      const hit = lines.find((l) => bad.test(l));
+      assert.ok(!hit, `${dir}/${f}: ${hit && hit.trim()}`);
+      assert.ok(!bareView.test(src), `${dir}/${f} holt cx/cv aus render/view.js`);
+    }
+});

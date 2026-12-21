@@ -14,7 +14,6 @@ import { game } from '../core/state.js';
 import { burst, floatTxt } from '../entities/combat.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { buildLayer, setTile } from '../render/chunks.js';
-import { cv, cx } from '../render/view.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { CR, DW, FO, LM, RK } from '../world/tiles.js';
 import { mkWorld } from '../world/world.js';
@@ -56,7 +55,7 @@ const PROPS = [
 ];
 const TORCHES = PROPS.filter((p) => p[0] === 'torch');
 
-const at = ([x, y]) => [(x + 0.5) * TS, (y + 0.5) * TS];
+export const at = ([x, y]) => [(x + 0.5) * TS, (y + 0.5) * TS];
 const near = (p, r) => Math.hypot(game.P.x - at(p)[0], game.P.y - at(p)[1]) < r;
 const dummies = () => game.ents.filter((e) => e.t === 'dummy');
 const struck = () => dummies().some((e) => e.fl > 0);
@@ -383,138 +382,5 @@ function finishTutorial(skipped) {
   );
 }
 
-/** Morgenlicht, Staub, Fackelschein und der Kreidekreis ums Ziel (Weltkoordinaten). */
-/** Morgenlicht, Fackelschein und Staub über einem Sandhof der Größe w×h (auch Waffenplatz). */
-export function drawYardLight(W, H, TORCHES) {
-  const tm = game.tm;
-  cx.save();
-  // schräge Lichtbahnen durch die Palisade
-  cx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 4; i++) {
-    const x0 = (i * 7 + 2) * TS + Math.sin(tm * 0.3 + i) * 6;
-    const g = cx.createLinearGradient(x0, 0, x0 + 40, H * TS);
-    g.addColorStop(0, 'rgba(255,214,150,.13)');
-    g.addColorStop(1, 'rgba(255,214,150,0)');
-    cx.fillStyle = g;
-    cx.beginPath();
-    cx.moveTo(x0, 0);
-    cx.lineTo(x0 + 22, 0);
-    cx.lineTo(x0 + 22 + 70, H * TS);
-    cx.lineTo(x0 + 70, H * TS);
-    cx.fill();
-  }
-  // Fackelschein, flackernd
-  for (const [, x, y] of TORCHES) {
-    const f = 0.8 + 0.2 * Math.sin(tm * 9 + x) * Math.sin(tm * 5.3 + y);
-    const px = (x + 0.5) * TS,
-      py = y * TS - 2;
-    const g = cx.createRadialGradient(px, py, 1, px, py, 30 * f);
-    g.addColorStop(0, 'rgba(255,150,60,.35)');
-    g.addColorStop(1, 'rgba(255,150,60,0)');
-    cx.fillStyle = g;
-    cx.fillRect(px - 32, py - 32, 64, 64);
-  }
-  // Staub im Licht
-  cx.fillStyle = 'rgba(255,240,200,.55)';
-  for (let i = 0; i < 26; i++) {
-    const a = (i * 97.3) % (W * TS),
-      b = (i * 53.7) % (H * TS);
-    const x = (a + tm * (4 + (i % 5))) % (W * TS),
-      y = (b + Math.sin(tm * 0.7 + i) * 6 + tm * 2) % (H * TS);
-    cx.globalAlpha = 0.3 + 0.3 * Math.sin(tm * 1.3 + i);
-    cx.fillRect(x, y, 1, 1);
-  }
-  cx.restore();
-}
-
-export function drawTutWorld() {
-  const T = game.tut;
-  if (!T || game.world.id !== 'tut') return;
-  const tm = game.tm;
-  drawYardLight(W, H, TORCHES);
-  const st = STEPS[T.step];
-  if (!st || !st.ring || T.ph !== 'task') return;
-  const [x, y] = at(SPOT[st.ring]);
-  const p = 0.5 + 0.5 * Math.sin(tm * 4);
-  cx.save();
-  cx.strokeStyle = `rgba(255,246,220,${0.55 + 0.35 * p})`;
-  cx.lineWidth = 1.5;
-  cx.setLineDash([3, 2]);
-  cx.lineDashOffset = -tm * 8;
-  cx.beginPath();
-  cx.ellipse(x, y + 4, 11 + p * 2, 6 + p, 0, 0, 7);
-  cx.stroke();
-  // Pfeil darüber
-  cx.setLineDash([]);
-  cx.fillStyle = '#fff4d8';
-  const ay = y - 16 - Math.abs(Math.sin(tm * 4)) * 3;
-  cx.beginPath();
-  cx.moveTo(x - 3, ay);
-  cx.lineTo(x + 3, ay);
-  cx.lineTo(x, ay + 4);
-  cx.fill();
-  cx.restore();
-}
-
-/** Übungskarte oben: Fortschritt als Punkte, Station, Merksatz und Zähler (Bildschirm). */
-export function drawTutScreen() {
-  const T = game.tut;
-  if (!T || game.world.id !== 'tut' || dlg) return;
-  const st = STEPS[T.step];
-  const free = T.ph === 'free';
-  if (!free && (!st || (T.ph !== 'task' && T.ph !== 'praise'))) return;
-  const u = cv.height / 400;
-  const title = free ? 'Freies Üben' : `${st.name}`;
-  const tip = free ? 'Üb, was du willst · Aldren ansprechen: gehen' : st.tip;
-  const need = (st && st.need) || 1;
-  cx.save();
-  cx.textAlign = 'center';
-  cx.font = `700 ${13 * u}px "Pixelify Sans"`;
-  const tw = Math.max(cx.measureText(tip).width + 36 * u, 190 * u);
-  const x = cv.width / 2,
-    y = 10 * u,
-    h = 52 * u;
-  // Pergament mit Holzrand
-  cx.fillStyle = 'rgba(40,26,14,.85)';
-  cx.beginPath();
-  cx.roundRect(x - tw / 2 - 3 * u, y - 3 * u, tw + 6 * u, h + 6 * u, 9 * u);
-  cx.fill();
-  const g = cx.createLinearGradient(0, y, 0, y + h);
-  g.addColorStop(0, '#f4e6c4');
-  g.addColorStop(1, '#e2cc9c');
-  cx.fillStyle = g;
-  cx.beginPath();
-  cx.roundRect(x - tw / 2, y, tw, h, 7 * u);
-  cx.fill();
-  // Fortschrittspunkte
-  const n = STEPS.length,
-    gap = 11 * u;
-  for (let i = 0; i < n; i++) {
-    const px = x + (i - (n - 1) / 2) * gap,
-      py = y + 9 * u;
-    const doneDot = free || i < T.step || (i === T.step && T.ph === 'praise');
-    const cur = !free && i === T.step && T.ph === 'task';
-    cx.fillStyle = doneDot ? '#c0402a' : cur ? '#6b4424' : 'rgba(107,68,36,.3)';
-    const r = (cur ? 3.2 + Math.sin(game.tm * 5) * 0.6 : 2.6) * u;
-    cx.beginPath();
-    cx.moveTo(px, py - r);
-    cx.lineTo(px + r, py);
-    cx.lineTo(px, py + r);
-    cx.lineTo(px - r, py);
-    cx.fill();
-  }
-  cx.font = `700 ${11 * u}px "Pixelify Sans"`;
-  cx.fillStyle = '#6b4424';
-  const done = T.ph === 'praise';
-  cx.fillText(
-    free
-      ? title
-      : `${title}${need > 1 ? `  ${Math.min(T.cnt, need)} / ${need}` : ''}${done ? '  ✓' : ''}`,
-    x,
-    y + 27 * u,
-  );
-  cx.font = `700 ${13 * u}px "Pixelify Sans"`;
-  cx.fillStyle = '#3a2414';
-  cx.fillText(tip, x, y + 44 * u);
-  cx.restore();
-}
+/** Für die Zeichnung (render/yard.js): Hofgröße, Fackeln, Schritte und Ziele. */
+export const TUT_YARD = { W, H, TORCHES, STEPS, SPOT };

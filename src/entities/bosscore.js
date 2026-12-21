@@ -12,12 +12,12 @@ import { game } from '../core/state.js';
 import { sfx } from '../audio/audio.js';
 import { burst, floatTxt, hurtPlayer } from './combat.js';
 
+export const WAVE_WARN = 0.9,
+  WAVE_R = 46;
 const BOSS_SIZE = 1.5,
   BOSS_HIT = 1.4,
   BOSS_HP = 1.8,
-  RAGE_SPEED = 1.3,
-  WAVE_WARN = 0.9,
-  WAVE_R = 46;
+  RAGE_SPEED = 1.3;
 
 /** Beim Erzeugen eines Bosses: größer und zäher, je nach Bedeutung (`BOSS_TIER` 1–3). */
 export function bossBuff(e, tier = 1) {
@@ -140,39 +140,5 @@ export function bossTick(e, dt) {
   if (e.waveCd <= 0 && Math.hypot(game.P.x - e.x, game.P.y - e.y) < WAVE_R * 2.2) {
     e.wave = WAVE_WARN;
     tone(220, 0.5, 'triangle', 0.04, 140);
-  }
-}
-
-/** Ankündigung der Schockwelle (im Weltkoordinatensystem, vor dem Boss gezeichnet). */
-export function drawBossFx(cx, e) {
-  if (!e.boss || e.hp <= 0) return;
-  if (WEAK[e.t]) {
-    // offen: goldener, pulsierender Ring; gepanzert: schwacher Stahlschimmer
-    const open = !armored(e);
-    const k = open ? 0.55 + 0.35 * Math.sin(game.tm * 14) : 0.18;
-    cx.save();
-    cx.strokeStyle = open ? `rgba(255,215,106,${k})` : `rgba(184,196,216,${k})`;
-    cx.lineWidth = open ? 2 : 1;
-    cx.beginPath();
-    cx.ellipse(e.x, e.y + e.r * 0.5, e.r + 4, (e.r + 4) * 0.6, 0, 0, 7);
-    cx.stroke();
-    cx.restore();
-  }
-  if (!e.rage) return;
-  if (e.wave > 0) {
-    // Ring zieht sich zur Reichweite zusammen: je voller, desto näher der Aufschlag
-    const k = 1 - e.wave / WAVE_WARN,
-      R = WAVE_R + e.r;
-    cx.save();
-    cx.strokeStyle = `rgba(255,60,60,${0.35 + k * 0.5})`;
-    cx.lineWidth = 2;
-    cx.beginPath();
-    cx.ellipse(e.x, e.y + e.r * 0.5, R, R * 0.6, 0, 0, 7);
-    cx.stroke();
-    cx.fillStyle = `rgba(255,60,60,${0.08 + k * 0.18})`;
-    cx.beginPath();
-    cx.ellipse(e.x, e.y + e.r * 0.5, R * k, R * 0.6 * k, 0, 0, 7);
-    cx.fill();
-    cx.restore();
   }
 }
