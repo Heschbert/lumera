@@ -39,5 +39,5 @@ node tools/play.mjs --save spielstand.txt --do 'wait:500' --lines
 - **Epochen einheitlich:** `src/world/<id>.js` (Karte) und `src/game/<id>.js` (Ablauf) mit der Epochen-Id.
 - Neue Inhalte mit `npm test` gegenprüfen: Die Tests stellen sicher, dass alles erreichbar,
   jedes Rätsel lösbar und jede Aufgabe abschließbar bleibt.
-- Neue Abläufe bekommen einen Schritt im Rauchtest (`tests/browser/smoke.mjs`, passende Gruppe, eigenständig).
+- Neue Abläufe bekommen einen Schritt im Rauchtest (`tests/browser/groups/*.mjs`, passende Gruppe, eigenständig).
 - Commits und Kommentare auf Deutsch; Code-Bezeichner kurz und englisch.

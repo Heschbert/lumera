@@ -74,6 +74,10 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 - Entscheidung: nicht alle Gruppen doppelt (Laufzeit); Android-Abweichungen zeigen sich in Start, Steuerung,
   Menü, Werkzeugen und Dungeons. Galaxy S9+ (658×320, kleinster Bildschirm) per `play.mjs` prüfbar.
 
+**L6 Rauchtest aufgeteilt – ERLEDIGT in v1.57.0**
+- `tests/browser/smoke.mjs` (1 440 Zeilen) ist nur noch der Läufer (126 Zeilen); Schritte in `tests/browser/groups/`
+  basics, chapters-early, chapters-late, systems. Weniger Konflikte, wenn zwei Sitzungen Schritte ergänzen.
+
 **Danach:** Block L abgeschlossen. Nächste Sitzungen: `[Bug]`-Issues, dann `gameplay`-Vorschläge nach Freigabe.
 
 ## Struktur steht

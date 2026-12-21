@@ -1,0 +1,197 @@
+/**
+ * Rauchtest-Gruppe: Kapitel 0–4 (Lumera bis Industrie).
+ * Läuft in einem eigenen Smartphone-Kontext mit eigenem Spielstand (siehe ../smoke.mjs);
+ * Schritte setzen ihre Flaggen selbst und bauen nicht auf anderen Gruppen auf.
+ */
+export default async function ({ page, step, drain, talk, expect }) {
+  await step('Kapitel 0: Die Nacht der Leere führt in die Steinzeit', async () => {
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      if (d.world.id !== 'over') d.travel('over');
+      await new Promise((r) => setTimeout(r, 1200));
+      const pr = await import('/src/game/prologue.js');
+      pr.nightOfVoid();
+    });
+    for (let i = 0; i < 80; i++) {
+      const w = await page.evaluate(() => window.__dbg.world.id);
+      if (w === 'stone') break;
+      if (await page.isVisible('#dlg .ch button')) await page.tap('#dlg .ch button >> nth=2');
+      else await page.keyboard.press('Enter');
+      await page.waitForTimeout(150);
+    }
+    const r = await page.evaluate(() => {
+      const d = window.__dbg;
+      return { w: d.world.id, f: d.S.flags, ch: d.S.story.ch.c0_night, night: d.game.night };
+    });
+    expect(r.w === 'stone', 'nicht in der Steinzeit: ' + r.w);
+    expect(r.f.c0_night && r.f.c0_grey && r.ch === 2 && !r.night, 'Nacht nicht sauber beendet');
+  });
+
+  await step('Kapitel 1: Ula, Lis Zeichen, Bruk und die Wahl über Kroh', async () => {
+    await page.waitForTimeout(1800);
+    await drain();
+    await talk('ula0');
+    await drain();
+    await talk('li');
+    for (let i = 0; i < 3; i++) {
+      await drain();
+      await page.tap(`#dlg .ch button >> nth=${i}`);
+      await page.waitForTimeout(200);
+    }
+    await drain();
+    await talk('bruk');
+    await drain();
+    const mid = await page.evaluate(() => window.__dbg.S.flags);
+    expect(mid.st_ula && mid.st_lang, 'Ula oder Lis Zeichen fehlen');
+    const max0 = await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.S.flags.st_sab = 1;
+      (await import('/src/game/stone.js')).krohScene(() => (window.__krohDone = 1));
+      return d.S.max;
+    });
+    await drain();
+    await page.tap('#dlg .ch button.tone-mit');
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => {
+      const d = window.__dbg;
+      return { done: window.__krohDone, f: d.S.flags, ch: d.S.story.ch.st_kroh, max: d.S.max };
+    });
+    expect(r.done === 1 && r.ch === 1, 'Kroh-Wahl nicht abgeschlossen');
+    expect(r.f.kroh_saved && r.f.st_drain && r.f.page_1, 'Folgen der Wahl fehlen');
+    expect(r.max < max0, 'Kraftverlust nach der Rettung fehlt');
+  });
+
+  await step('Kapitel 2: Arena, Orakel, Archiv und die Wahrheit über Pythera', async () => {
+    await page.evaluate(() => {
+      const d = window.__dbg;
+      d.S.flags.st_end = 1;
+      d.S.hp = d.S.max;
+      d.travel('anti');
+    });
+    await page.waitForTimeout(2600);
+    await drain();
+    await page.waitForTimeout(900);
+    await drain();
+    expect(await page.evaluate(() => window.__dbg.S.flags.an_spy), 'Verhaftung fehlt');
+    await talk('judge');
+    await drain();
+    await page.tap('#dlg .ch button >> nth=0');
+    for (let w = 0; w < 4; w++) {
+      await page.waitForTimeout(300);
+      await page.evaluate(() => {
+        const d = window.__dbg;
+        d.S.hp = d.S.max;
+        for (const e of d.game.ents) if (e.arena) e.hp = 0;
+      });
+    }
+    await page.waitForTimeout(300);
+    await drain();
+    for (const id of ['thea', 'pythera', 'kleon']) {
+      await talk(id);
+      await drain();
+      await page.waitForTimeout(200);
+      await drain();
+    }
+    const mid = await page.evaluate(() => ({
+      f: window.__dbg.S.flags,
+      talia: !!window.__dbg.S.flags.ally_talia,
+    }));
+    expect(mid.f.an_arena && mid.f.an_council && mid.f.an_sealed, 'Hauptweg der Antike hängt');
+    expect(mid.talia, 'Talia ist nicht mitgekommen');
+    await page.evaluate(async () => {
+      (await import('/src/game/anti.js')).pytheraScene(() => (window.__pyDone = 1));
+    });
+    await drain();
+    await page.tap('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => (window.__dbg.S.done.labyr = true));
+    await talk('thea');
+    await drain();
+    await page.tap('#dlg .ch button.tone-still');
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__pyDone,
+      f: window.__dbg.S.flags,
+      ch: window.__dbg.S.story.ch,
+    }));
+    expect(r.done === 1 && r.f.an_proph && r.f.page_2, 'Pytheras Prophezeiung fehlt');
+    expect(r.ch.an_truth === 1 && r.f.ant_end && !r.f.talia_hurt, 'Ende der Antike stimmt nicht');
+  });
+
+  await step('Kapitel 3: Ordenskarte, Varga und Marens Abschied vom Hafen', async () => {
+    await page.evaluate(() => window.__dbg.travel('sea'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await talk('marena');
+    await drain();
+    await page.evaluate(() => {
+      for (const id of ['se:m1', 'se:m2', 'se:m3']) window.__dbg.S.opened[id] = 1;
+    });
+    await talk('brick');
+    await drain();
+    expect(
+      await page.evaluate(() => window.__dbg.S.flags.sea_map),
+      'Brick hat die Karte nicht gelesen',
+    );
+    await talk('varga');
+    await drain();
+    await page.tap('#dlg .ch button.tone-ehrlich');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(async () => {
+      (await import('/src/game/sea.js')).krakenScene(() => (window.__krDone = 1));
+    });
+    await drain();
+    await page.evaluate(() => (window.__dbg.S.done.nebel = true));
+    await talk('marena');
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({
+      done: window.__krDone,
+      f: window.__dbg.S.flags,
+      comp: window.__dbg.S.comp.have,
+    }));
+    expect(r.done === 1 && r.f.page_3, 'Tagebuchseite 3 fehlt');
+    expect(r.f.varga_alive && !r.f.jonte_gone, 'Varga sollte leben');
+    expect(r.f.sea_end && r.f.ally_maren && r.f.ally_talia, 'Ende der Seefahrt stimmt nicht');
+  });
+  await step('Kapitel 4: Hanna, die Zeugen und die Liste der Vierzig', async () => {
+    await page.evaluate(() => window.__dbg.travel('steam'));
+    await page.waitForTimeout(2600);
+    await drain();
+    await page.waitForTimeout(900);
+    await drain();
+    await page.waitForTimeout(200);
+    await drain();
+    for (const id of ['otto', 'marlene', 'gruber']) {
+      await talk(id);
+      await drain();
+    }
+    const mid = await page.evaluate(() => ({
+      f: window.__dbg.S.flags,
+      kessel: !!window.__dbg.S.flags.ally_kessel,
+    }));
+    expect(mid.f.steam_hid && mid.f.steam_wit && mid.kessel, 'Hanna, Zeugen oder Kessel fehlen');
+    await page.evaluate(async () => {
+      for (const id of ['sm:l1', 'sm:l2', 'sm:l3']) window.__dbg.S.opened[id] = 1;
+      (await import('/src/game/steam.js')).stahlScene(() => (window.__stDone = 1));
+    });
+    await drain();
+    await page.tap('#dlg .ch button.tone-mit');
+    await page.waitForTimeout(200);
+    await drain();
+    await page.evaluate(() => {
+      window.__dbg.S.flags.steam_valve = 1;
+      window.__dbg.S.done.mine = true;
+    });
+    await talk('hedda');
+    await drain();
+    const r = await page.evaluate(() => ({ done: window.__stDone, f: window.__dbg.S.flags }));
+    expect(r.done === 1 && r.f.stahl_freed && r.f.page_4, 'Stahls Entscheidung fehlt');
+    expect(r.f.steam_end, 'Ende der Industrie fehlt');
+  });
+}

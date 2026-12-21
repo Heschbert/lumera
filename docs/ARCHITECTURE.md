@@ -472,7 +472,8 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - `npm run test:browser`: `tests/browser/smoke.mjs`, eigenständige Gruppen (Grundlagen, Kapitel 0–4,
   Kapitel 5–7, Systeme und Menüs) parallel in je einem emulierten iPhone 13 (quer, Touch, Web-App 844×390);
   die Grundlagen laufen zusätzlich auf einem Pixel 7 (915×412). Geräte in `DEVICES` (`tools/lib/browser.mjs`).
-  Jede Gruppe startet ein neues Spiel; Schritte setzen ihre Flaggen selbst. Hilfen `drain`, `talk`, `introDone`.
+  Jede Gruppe startet ein neues Spiel; Schritte setzen ihre Flaggen selbst. Schritte in `tests/browser/groups/`
+  (basics, chapters-early, chapters-late, systems); `smoke.mjs` ist nur der Läufer mit `drain`, `talk`, `introDone`, `expect`.
 - `tools/lib/browser.mjs`: statischer Server und Smartphone-Kontext (`phonePage`) für Rauchtest und `tools/play.mjs`.
 - `tools/release.sh`: formatieren, prüfen, Version setzen, Commit, Push, CI abwarten (nur auf `main`).
 - CI (`.github/workflows/ci.yml`): Lint+Unit und Rauchtest als parallele Jobs.

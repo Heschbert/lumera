@@ -24,7 +24,7 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 6. Issues mit Version und Commit schließen, Block in `docs/PLAN.md` als erledigt markieren.
 
 ## Befehle
-- `npm run check` = Lint + Unit-Tests · `npm run test:browser [-- Gruppe]` Rauchtest (4 Gruppen parallel,
+- `npm run check` = Lint + Unit-Tests · `npm run test:browser [-- Gruppe]` Rauchtest (5 Gruppen parallel,
   quer mit Touch: iPhone 13, Grundlagen zusätzlich auf Pixel 7; Gruppe z. B. `Kapitel` oder `Android`) · `npm run format`
 - Gerätelauf: `node tools/play.mjs --dev ip|se|pixel|galaxy|hoch --flags '{"st_end":1}' --world stone --do 'talk:ula choose:tone-mit' --watch 'st_*' [--lines] [--shot name]`
   (Screenshots nur bei neuer Grafik, Pixeldichte 1). Gemeinsame Browser-Hilfen: `tools/lib/browser.mjs`.
@@ -46,6 +46,6 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 - Entscheidungen: `choose(id, k, {t, k, tone, light, shadow, npc})` + `consequence`; Tagebuch: `diaryPage(n, …)` (`game/diary.js`),
   Texte in `PAGES` (`game/choices.js`).
 - Aufgaben: `game/quests.js` (Id = Epochen-Id); alte Spielstände: Migration in `core/save.js` + Test in `tests/unit/save.test.js`.
-- Tests: Schritt in `tests/browser/smoke.mjs` in der passenden Gruppe (Kapitel 0–4 / 5–7, eigenständig: Flaggen
+- Tests: Schritt in `tests/browser/groups/` (chapters-early: Kapitel 0–4, chapters-late: 5–7; eigenständig: Flaggen
   selbst setzen), Unit-Test in `tests/unit/` (DOM-Module mit `import './helpers/dom-stub.js'`).
 - Doku: Abschnitt in `docs/ARCHITECTURE.md`, Version in `package.json` und `src/core/config.js` (macht `release.sh`).
