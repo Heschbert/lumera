@@ -20,7 +20,8 @@ import { joinCompanion } from './companions.js';
 import { enterWorld, transition, travel } from './flow.js';
 import { presentBoss } from './rooms.js';
 import { diaryPage } from './diary.js';
-import { lostCount } from './memory.js';
+import { MEMORIES, isLost, lostCount } from './memory.js';
+import { MORRHAN } from './stage.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -290,6 +291,7 @@ export function morrhanFight(done) {
   ];
   if (pages)
     opts.push({ t: '„Tag 1. Nova hat heute zum ersten Mal den Reaktor gesehen …“', tone: 'mit' });
+  castFinale('morrhan');
   say(
     [
       '|Umbra zerfällt zu Sternenstaub. Hinter ihm, am Hauptschalter: Morrhan. Er lächelt dich an wie einen alten Freund.',
@@ -308,6 +310,7 @@ function trapSprung(done, opts) {
   game.shake = 0.8;
   sfx.boss();
   S.flags.amu_taken = 1;
+  castFinale('riss');
   say(
     [
       '|Alle Flammen, die du gerettet hast, lodern in seiner Faust. Im Herzen des Reaktors reißt die Luft auf wie Stoff.',
@@ -351,6 +354,9 @@ function startMorrhan(done) {
   const S = game.S;
   const rx = game.room.x * RW * TS,
     ry = game.room.y * RH * TS;
+  const rift = game.rift;
+  clearFinale();
+  game.rift = rift; // der Riss bleibt während des Kampfs offen
   const e = mkEnemy('morrhan', rx + 7.5 * TS, ry + 3.5 * TS);
   e.hp = e.max = Math.round(e.max * 3);
   e.dmg = 2 + Math.floor(S.lv / 12);
@@ -370,6 +376,8 @@ export function morrhanTick() {
   if (!m) return;
   if (game.state === 'dead' || !game.world || game.world.id !== 'reactor') {
     game.mor = null;
+    game.rift = null;
+    game.S.flags.amu_taken = 0;
     if (game.boss && game.boss.t === 'morrhan') game.boss = null;
     return;
   }
@@ -399,7 +407,46 @@ export function morrhanTick() {
   game.boss = null;
   game.ents = [];
   game.shots = [];
-  endingChoice(m.done);
+  castFinale('riss');
+  castFinale('morrhan');
+  endingChoice(() => {
+    clearFinale();
+    m.done();
+  });
+}
+
+/** Figuren und Riss im Finale sichtbar machen (Story S3): Morrhan am Boden, später Mira neben Lio. */
+function castFinale(who) {
+  const w = game.world,
+    r = game.room;
+  if (!r || !w) return;
+  const cx = r.x * RW + RW / 2,
+    cy = r.y * RH + RH / 2;
+  w.npcs ||= [];
+  if (who === 'riss') game.rift = { x: cx * TS, y: (cy - 2.4) * TS, t: game.tm };
+  if (who === 'morrhan') {
+    w.npcs.push({ ...MORRHAN, x: cx - 1.8, y: cy - 0.6, guest: 1 });
+    game.P.x = (cx + 0.4) * TS;
+    game.P.y = (cy + 0.4) * TS;
+    game.P.dir = 1;
+  }
+  if (who === 'mira')
+    w.npcs.push({
+      id: 'miraF',
+      name: 'Mira',
+      col: '#8c8c92',
+      hair: '#b4b4b8',
+      kid: 1,
+      x: cx + 1.8,
+      y: cy,
+      guest: 1,
+    });
+}
+
+/** Bühne des Finales abräumen. */
+function clearFinale() {
+  game.rift = null;
+  if (game.world?.npcs) game.world.npcs = game.world.npcs.filter((n) => !n.guest);
 }
 
 /** Die drei Enden. Angeboten wird, was Lios Reise möglich gemacht hat. */
@@ -465,7 +512,8 @@ function endBest(done) {
       'Morrhan|Sie hat mich gefragt, wie sie heißt. Und ich habe ihr das Licht genommen. Zuerst ihr.',
       '|Schritte. Mira steht im Reaktor, grau von Kopf bis Fuß. Sie ist dir gefolgt, durch alle Zeiten. Sie summt. ♪ ♪ – –',
     ],
-    () =>
+    () => {
+      castFinale('mira');
       say(
         [
           '|Morrhan hebt den Kopf. Er summt die letzten beiden Töne. – – ♪ ♪',
@@ -479,12 +527,18 @@ function endBest(done) {
               '|Am Pult greift der junge Elias nach dem Starthebel. Morrhan legt seine Hand auf die eigene, jüngere.',
               'Morrhan|Lass los. Geh nach Hause. Sie hat dir ein Bild gemalt.',
               '|Dann tritt er in den Riss. Das Letzte, was du von ihm siehst, ist ein Lächeln. Der Riss schließt sich. Der Unfall geschieht nie.',
-              '|Mira hält deine Hand. Sie wird leicht, wie Sand. „Wenn ich nie weg war … war ich dann nie bei dir?“',
             ],
-            done,
+            () =>
+              say(
+                [
+                  '|Mira hält deine Hand. Sie wird leicht, wie Sand. „Wenn ich nie weg war … war ich dann nie bei dir?“',
+                ],
+                done,
+              ),
           );
         },
-      ),
+      );
+    },
   );
 }
 
@@ -502,6 +556,19 @@ function endNormal(done) {
   );
   store();
   const lost = lostCount(S);
+  // weiß sie nicht mehr, dass sie einen Bruder hat, geht sie für einen Fremden
+  const stranger =
+    lost >= 5 ||
+    isLost(
+      MEMORIES.find((m) => m.id === 'edda'),
+      S,
+    );
+  const bye = stranger
+    ? 'Mira|Ich kenne dich nicht. Aber du weinst um mich. Das reicht.'
+    : lost
+      ? 'Mira|Ich weiß nicht mehr alles. Aber dass du mein Bruder bist, das hab ich mir gemerkt. Ganz fest.'
+      : 'Mira|Ich hab nichts vergessen, Lio. Kein bisschen. Darum kann ich gehen.';
+  castFinale('mira');
   say(
     [
       '|Der Riss wächst. Ein Siegel braucht ein lebendes Herz, flüstert die Leere. Eines, das freiwillig hineingeht.',
@@ -516,13 +583,9 @@ function endNormal(done) {
     () =>
       say(
         [
-          lost >= 5
-            ? 'Mira|Ich kenne dich nicht. Aber du weinst um mich. Das reicht.'
-            : lost
-              ? 'Mira|Ich weiß nicht mehr alles. Aber dass du mein Bruder bist, das hab ich mir gemerkt. Ganz fest.'
-              : 'Mira|Ich hab nichts vergessen, Lio. Kein bisschen. Darum kann ich gehen.',
+          bye,
           f.mira_chain
-            ? 'Mira|Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.'
+            ? '|„Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.“ Dann geht sie hinein.'
             : '|Sie summt. ♪ ♪ ♪ ♪ Dann geht sie hinein, bevor du sie festhalten kannst.',
           '|Im letzten Licht sieht Morrhan ihr Gesicht. Er streckt die Hand aus. „… Nova?“',
           '|Der Riss schließt sich. Morrhan kniet vor einer leeren Wand, das Medaillon ist dunkel. Dann ist auch er still.',

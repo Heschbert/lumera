@@ -71,7 +71,7 @@ const PICS = {
       O('#ffffff', -14 + k * 4, 12 - Math.abs(Math.sin(t * 6 + k)) * 7, 1.2);
   },
   stahl() {
-    sky('#ffe6b0', '#f0c888');
+    sky('#7a9ac0', '#3f6488');
     cx.fillStyle = '#f2c8a4';
     cx.beginPath();
     cx.ellipse(0, 14, 24, 13, 0, 0, 7);
@@ -153,6 +153,18 @@ const PICS = {
 
 /** Zeichnet das laufende Erinnerungsbild (Bildschirmkoordinaten, nach allem anderen). */
 export function drawMemory() {
+  if (game.dusk) {
+    // Abendlicht der Leiter-Szene
+    cx.save();
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    cx.globalCompositeOperation = 'multiply';
+    const g = cx.createLinearGradient(0, 0, cv.width, cv.height * 0.4);
+    g.addColorStop(0, '#ff9a5a');
+    g.addColorStop(1, '#ffc890');
+    cx.fillStyle = g;
+    cx.fillRect(0, 0, cv.width, cv.height);
+    cx.restore();
+  }
   const m = game.memFx;
   if (!m) return;
   m.t += Math.max(0, Math.min(0.1, game.tm - (m.last ?? game.tm)));
@@ -199,4 +211,41 @@ export function drawMemory() {
       );
     }
   cx.restore();
+}
+
+/** Der Riss im Reaktor (`game.rift`, Weltkoordinaten): ein schwarzer Spalt mit violettem Rand. */
+export function drawRift() {
+  const r = game.rift;
+  if (!r) return;
+  const T = game.tm,
+    k = Math.min(1, (T - r.t) / 1.2),
+    edge = (s, c) => {
+      cx.fillStyle = c;
+      cx.beginPath();
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2,
+          j = 1 + Math.sin(i * 7.3 + T * 5) * 0.2;
+        cx.lineTo(r.x + Math.cos(a) * 9 * s * j * k, r.y + Math.sin(a) * 24 * s * j * k);
+      }
+      cx.fill();
+    };
+  const g = cx.createRadialGradient(r.x, r.y, 4, r.x, r.y, 60);
+  g.addColorStop(0, `rgba(150,80,230,${0.5 * k})`);
+  g.addColorStop(1, 'rgba(150,80,230,0)');
+  cx.fillStyle = g;
+  cx.fillRect(r.x - 60, r.y - 60, 120, 120);
+  edge(1.3, '#8a4ac8');
+  edge(1.08, '#e0c8ff');
+  edge(0.92, '#05030a');
+  for (let i = 0; i < 10; i++) {
+    const p = (T * 0.5 + i / 10) % 1,
+      a = i * 2.4;
+    R(
+      `rgba(200,170,255,${p})`,
+      r.x + Math.cos(a) * 50 * (1 - p),
+      r.y + Math.sin(a) * 40 * (1 - p),
+      1.6,
+      1.6,
+    );
+  }
 }

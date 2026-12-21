@@ -465,11 +465,7 @@ function miraPanel() {
       el(
         'small',
         {},
-        lost
-          ? 'fort – die Muschel dieser Zeit bringt es zurück'
-          : shell
-            ? 'von einer Muschel gehalten'
-            : '',
+        lost ? 'fort. Ihre Muschel holt es zurück.' : shell ? 'von einer Muschel gehalten' : '',
       ),
     );
   });
@@ -496,7 +492,7 @@ function diaryPanel() {
   const pages = PAGES.some((_, i) => game.S.flags['page_' + (i + 1)]);
   const out = [scaleBox(true), pages || game.S.flags.c0_night ? subBar('diary') : null];
   if (!pages && sub.diary === 'pages') sub.diary = 'choices';
-  if (sub.diary === 'mira') return [...out, ...miraPanel()];
+  if (sub.diary === 'mira') return [subBar('diary'), ...miraPanel()]; // ohne Waage, damit alles auf eine Seite passt
   if (sub.diary === 'pages') {
     // Zähler und Fährte (#109): Ohne alle Seiten lässt sich Morrhan am Ende nicht überzeugen
     const have = PAGES.filter((_, i) => game.S.flags['page_' + (i + 1)]).length;

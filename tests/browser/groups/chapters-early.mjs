@@ -130,7 +130,23 @@ export default async function ({ page, step, drain, talk, expect }) {
     }
     await page.waitForTimeout(300);
     await drain();
-    for (const id of ['thea', 'pythera', 'kleon']) {
+    await talk('thea');
+    // Morrhan in der leeren Arena (Story S2): umblenden, reden, eine Wahl, zurück
+    for (let i = 0; i < 140; i++) {
+      const st = await page.evaluate(() => ({
+        f: window.__dbg.S.flags.an_mor,
+        free: !window.__dbg.world.npcs.some((n) => n.guest || n.hidden),
+      }));
+      if (st.f && st.free && !(await page.isVisible('#dlg'))) break;
+      if (await page.isVisible('#dlg .ch button')) await page.tap('#dlg .ch button.tone-mit');
+      else if (await page.isVisible('#dlg')) await page.tap('#dlg');
+      await page.waitForTimeout(90);
+    }
+    expect(
+      await page.evaluate(() => window.__dbg.S.flags.mem_known),
+      'Morrhan hat den Preis nicht erklärt',
+    );
+    for (const id of ['pythera', 'kleon']) {
       await talk(id);
       await drain();
       await page.waitForTimeout(200);

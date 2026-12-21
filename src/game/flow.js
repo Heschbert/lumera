@@ -334,6 +334,9 @@ function camFocus() {
   // Blickziel der Szene in Pixeln, Figuren stehen in Kacheln
   const n = !game.camFocus && visibleNpcs().find(speaking);
   const at = game.camFocus || (n && { x: n.x * TS, y: n.y * TS });
+  // Story-Bühne (game/stage.js): ohne Sprecher bleibt der Blick auf der Szene
+  const sf = game.stageFocus;
+  if (sf && !game.camFocus) return { x: sf.x, y: sf.y, low: sf.low, dlg: true };
   if (!at) return { x: P.x, y: P.y, low: P.y, dlg: true };
   // Blickziel der Szene: das Ziel muss frei stehen, Lio darf dafür tiefer rücken
   if (game.camFocus) return { x: (at.x + P.x) / 2, y: at.y, low: at.y, dlg: true };

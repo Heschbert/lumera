@@ -263,7 +263,15 @@ export function ladderEvening() {
   const f = game.S.flags;
   if (f.c0_ladder) return nightOfVoid();
   stage(
-    { x: 28.3, y: 60.4, dir: 2, night: 0.3, keep: ['mira'], move: { mira: [26.4, 60.4] } },
+    {
+      x: 28.3,
+      y: 60.4,
+      dir: 2,
+      dusk: 1,
+      night: 0.25,
+      keep: ['mira'],
+      move: { mira: [26.4, 60.4] },
+    },
     (end) =>
       say(
         [

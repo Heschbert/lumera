@@ -107,7 +107,7 @@ export function payPrice(id, next) {
   store();
   const first = S.flags.mem_known
     ? '|Das Amulett glüht. Es holt sich sein Licht, und du weißt, woher.'
-    : '|Das Amulett glüht. Es zieht Licht von irgendwoher. Nicht aus dir.';
+    : '|Und da ist noch etwas. Das Amulett zieht Licht von irgendwoher. Nicht aus dir.';
   say([first], () => {
     showMemory(id, !held);
     moment('light');

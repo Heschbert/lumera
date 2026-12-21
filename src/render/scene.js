@@ -26,7 +26,7 @@ import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, VOR, WA } from '../
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
-import { drawMemory } from './memory.js';
+import { drawMemory, drawRift } from './memory.js';
 import { fogFx } from './ships.js';
 import { metroFx, metroGround } from './metro.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
@@ -124,6 +124,7 @@ function drawWorld() {
   }
   coastFx(w, sx, sy, ex, ey);
   metroGround(w);
+  drawRift();
   // water shimmer + torches + entrances
   const tx0 = Math.floor(sx / TS),
     ty0 = Math.floor(sy / TS),

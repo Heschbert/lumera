@@ -53,7 +53,8 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   Bank/Grab, graue Flecken. Kap Weißwind und Nebelgrotte v2.8.0 (erledigt): Kai, Schiffe,
   Wracks, Nebelwand, Lagune mit Flaggschiff. Rußheim (Fabrikhof, Hochofen, Schlote)
   und Lumen City (Neonnacht, Turm, grauer Straßenzug) v2.9.0 (erledigt). Offen: Textabgleich der übrigen Orte.
-- **S1 #107**, **S2 #108**, **S3 #109**, **S4 #110**, **S5 #111** offen.
+- **S1 #107, S2 #108, S3 #109, S4 #110** v3.0.0 (erledigt): Miras Preis, Morrhans Auftritte, Atrium, Flammenfalle, Enden, Hinweise.
+- **S5 #111** Seefahrt „Zu spät“ offen (bis dahin kurzer Auftritt Morrhans nach dem Kraken).
 - Review 2 (`docs/GAMEPLAY-REVIEW-2.md`): #112 Zielansage, #113 Ersatz je Platz, #114 Andenken-Regal v2.8.1 (erledigt);
   #115–#120 offen; Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
 

@@ -305,7 +305,7 @@ export function morrhanOffer() {
               );
               store();
               const grey = () => {
-                if (mira) ((mira.col = '#8c8c92'), (mira.hair = '#b4b4b8'));
+                if (mira) ((mira.id = 'miraF'), (mira.col = '#8c8c92'), (mira.hair = '#b4b4b8'));
                 burst(girl.x * TS, girl.y * TS, '#9a9aa4', 30, 40, 1.4, 2.5, -20);
                 sfx.door();
               };
@@ -323,16 +323,19 @@ export function morrhanOffer() {
               ][k];
               say(answer, () => {
                 grey();
-                say(
-                  [
-                    'Mira|Lio …? Wie heiße ich noch …',
-                    '|Dann ist sie fort. Morrhan starrt auf die Stelle, an der sie stand. Als hätte er etwas gehört. Dann geht auch er.',
-                    k === 2
-                      ? 'Brick|Nur ein Kratzer. Kein Wort zu Kira. Und jetzt hoch mit dir, Kleiner. Bevor ich es mir anders überlege.'
-                      : 'Kira|Wer war das Mädchen? … Lio. Du zitterst.',
-                  ],
-                  () => end(),
-                );
+                say(['Mira|Lio …? Wie heiße ich noch …'], () => {
+                  if (mira) mira.hidden = 1;
+                  burst(girl.x * TS, girl.y * TS, '#9a9aa4', 40, 60, 1.4, 2.5, -20);
+                  say(
+                    [
+                      '|Dann ist sie fort. Morrhan starrt auf die Stelle, an der sie stand. Als hätte er etwas gehört. Dann geht auch er.',
+                      k === 2
+                        ? 'Brick|Nur ein Kratzer. Kein Wort zu Kira. Und jetzt hoch mit dir, Kleiner. Bevor ich es mir anders überlege.'
+                        : 'Kira|Wer war das Mädchen? … Lio. Du zitterst.',
+                    ],
+                    () => end(),
+                  );
+                });
               });
             },
           ),

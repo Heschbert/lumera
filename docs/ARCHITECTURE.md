@@ -297,6 +297,18 @@ veränderliche Daten gehören in `game` oder `view`.
   (`city.js`): Wahl `ci_brick_last` („Komm mit!“ / „Ich halte sie mit dir auf!“), dann Flucht vor der Leere im Bossraum
   des Fernsehturms (`brickFlight`/`flightTick`, Front von Osten in `FLIGHT_T` = 7 s; Tor wird geöffnet; außerhalb des
   Turms entfällt die Flucht). Beide Ticks laufen aus `update.js`; `talk()` ist währenddessen gesperrt.
+- **„Wer ist Mira?“ (v3.0, #107–#110, Konzept `docs/STORY-KONZEPT.md`): Mira ist Nova.** Bausteine:
+  - `game/memory.js`: `MEMORIES` (sechs Erinnerungen, je gerettetem Schattenträger eine, mit Muschel derselben Zeit). `payPrice(id, next)`
+    nach jeder Rettung: Bild leuchtet auf und verlischt (`mem_<id>`), eine gefundene Muschel hält es oder holt es später zurück
+    (`isLost`, `lostCount`). `priceHint` nennt den Preis vor der Wahl, sobald `mem_known` gesetzt ist. `miraNews` markiert Lumera im Strudel.
+    Alte Spielstände ohne `mem_*` gelten als gehalten. Miras Sätze dazu in `talkMiraGrey`; Menü Reise → Tagebuch → Mira.
+  - `render/memory.js`: Erinnerungsbilder (`game.memFx`), Abendlicht (`game.dusk`), Riss im Reaktor (`game.rift`).
+  - `game/stage.js`: `stage(o, play)` blendet um, stellt Gäste auf, versteckt Bewohner, räumt mit `end()` auf.
+  - Die vier Töne: `hum()` in `audio.js`; `♪ ♪ ♪ ♪` im Dialogtext lässt sie erklingen, `– – ♪ ♪` nur die letzten beiden.
+  - Szenen: Leiter (`ladderEvening`), Morrhan in der Arena (`morrhanArena`, `an_mor`), nach dem Kraken (`morrhanAtSea`), Angebot vor
+    dem Fernsehturm (`morrhanOffer`, `ci_offer`, angenommen: `ci_deal`), Stille nach Bricks Tod (`game.quiet`, Neonsegen erst in der BEIZ),
+    Nova im Atrium (`novaTick`, `sp_nova`), Flammenfalle (`trapSprung`, `amu_taken`), Enden mit sichtbaren Figuren (`castFinale`).
+  - Nach dem besten Ende steht Mira nur mit voller Kette am Strand (`mirah` in `npcShown`), sonst ist er leer.
 - Wegkreuzungen (#87, v1.60, `game/crossroads.js`): je Epoche eine kurze Begegnung mit Wahl und sichtbarer Folge
   (`CROSS`: Figuren mit Wunschplatz relativ zum Zeitstrudel, `addCrossNpcs` in `epochWorld` sucht ein freies Feld;
   `talkCross` aus `npcs.js`). Jede Wahl setzt `choose(id, k)` und die Flagge `<id>_<k>`, an der Folge-Figuren hängen:

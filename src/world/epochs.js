@@ -45,7 +45,7 @@ export const flamesSaved = (S) => EPOCH_ENDS.filter((f) => S.flags[f]).length;
 
 /** Wie grau Lumera ist (0 = bunt): nach der Nacht der Leere, mit jeder Flamme weniger. */
 export function greyLevel(S) {
-  if (!S.flags.c0_night) return 0;
+  if (!S.flags.c0_night || S.flags.void_gone) return 0;
   return Math.max(0, 0.7 - flamesSaved(S) * 0.1);
 }
 

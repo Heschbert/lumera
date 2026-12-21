@@ -338,7 +338,7 @@ function morrhanArena() {
   const f = game.S.flags;
   if (f.an_mor) return;
   const [ax, ay] = [ARENA.x, ARENA.y];
-  stage({ x: ax, y: ay, night: 0.62, cast: [{ ...MORRHAN, x: ax, y: ay - 2.6 }] }, (end) => {
+  stage({ x: ax, y: ay, night: 1, cast: [{ ...MORRHAN, x: ax, y: ay - 1.9 }] }, (end) => {
     playSong(null);
     say(
       [
@@ -384,7 +384,7 @@ function morrhanArena() {
                       ? 'Morrhan|Das habe ich auch gesagt. Am Anfang.'
                       : 'Morrhan|… Nova. Das hat mich lange keiner mehr gefragt. Sie hat Steine gesammelt. Sterne, hat sie gesagt.',
                     '|Er steht auf und klopft sich den Sand vom Mantel. Dann ist er fort.',
-                    '|In deiner Tasche klimpern Muscheln. Mira sagt immer: Muscheln vergessen das Meer nie.',
+                    '|Muscheln vergessen das Meer nie, sagt Mira immer. Vielleicht vergessen sie auch sonst nichts.',
                   ],
                   () => end(() => playSong(game.world.song || 'over')),
                 );
