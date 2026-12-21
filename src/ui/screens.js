@@ -421,7 +421,7 @@ function helpScreen(back = title) {
         el(
           'li',
           {},
-          'Gegner lassen Ausrüstung fallen: weiß ist normal, blau magisch, gelb selten, orange einzigartig. Bessere Teile legst du sofort an, schwächere werden zu Funken. Vier Plätze: Waffe, Rüstung, Amulett, Ring.',
+          'Gegner lassen Ausrüstung fallen: weiß ist normal, blau magisch, gelb selten, orange einzigartig. Besseres legst du sofort an, das alte Teil bleibt als Ersatz (Menü → Held). Einzigartige Stücke gehen nie verloren.',
         ),
         el(
           'li',

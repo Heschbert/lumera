@@ -5,7 +5,7 @@
  */
 import { game } from '../core/state.js';
 import { DIFFICULTIES, settings } from '../core/settings.js';
-import { gear } from './loot.js';
+import { gear, growUniques } from './loot.js';
 import { lightLife, shadowDmg } from './choices.js';
 
 /**
@@ -633,6 +633,7 @@ export function gainXp(n, S = game.S) {
   }
   if (S.lv >= MAX_LV) S.xp = 0;
   if (ups) {
+    growUniques(S);
     refreshStats(S);
     S.hp = S.max;
   }

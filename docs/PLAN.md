@@ -54,7 +54,8 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   Wracks, Nebelwand, Lagune mit Flaggschiff. Offen: Rußheim, Lumen City,
   Textabgleich je Kapitel.
 - **S1 #107**, **S2 #108**, **S3 #109**, **S4 #110**, **S5 #111** offen.
-- Review 2 (`docs/GAMEPLAY-REVIEW-2.md`): #112–#120 offen; Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
+- Review 2 (`docs/GAMEPLAY-REVIEW-2.md`): #112 Zielansage, #113 Ersatz je Platz, #114 Andenken-Regal v2.8.1 (erledigt);
+  #115–#120 offen; Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

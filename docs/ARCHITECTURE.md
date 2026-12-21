@@ -231,9 +231,12 @@ veränderliche Daten gehören in `game` oder `view`.
 - `game/loot.js` (seit v2.6, #100): vier Plätze (`SLOTS`: Waffe, Rüstung, Amulett, Ring, in `S.eq`),
   kein Rucksack. Fünf Seltenheiten (`RARITY`), Eigenschaften (`MODS`, mit Obergrenzen), Grundnamen je
   Epoche, benannte Einzelstücke (`UNIQUES`). `rollItem` würfelt ein Teil, `gear` summiert die angelegten.
-  Jeder Fund geht durch `takeLoot`: Ist er besser (`score`: Eigenschaften je Grundwert gewichtet),
-  wird er angelegt und das alte Teil zu Funken (`salvageValue`), sonst wird er selbst zu Funken.
-  `undoSwap` tauscht den letzten Tausch zurück (`lastSwap`, nicht gespeichert); `lootText` für Meldungen.
+  Jeder Fund geht durch `takeLoot` (`where`: eq/alt/relic/melt): Ist er besser (`score`), wird er angelegt, das alte Teil
+  bleibt je Platz als Ersatz (`S.alt`, #113) und nur der frühere Ersatz wird zu Funken (`salvageValue`). Schwächeres
+  ersetzt höchstens einen schwächeren Ersatz. `swapAlt` tauscht jederzeit; trägt Lio bewusst das schwächere Teil
+  (`pinned`), landen Funde nur noch im Ersatz. Einzelstücke (#114) kommen ins Andenken-Regal (`S.relics`, `wearRelic`) statt
+  zu Funken, fallen erst, wenn Lio die Figur kennt (`UNIQUES[].f`), jedes nur einmal, und wachsen mit Lios Stufe
+  (`growUniques`). Menü: `slotDetail`/`swapCard` in `ui/menu.js`. `lootText` für Meldungen.
   `sanitizeItem` prüft Teile aus dem Speicher und rechnet alte Grundwerte um (`OLD_MODS`: Stärke → Schwertschaden
   usw.). Heiltränke in `S.pots` (`potMax` = 6). Gegner lassen Beute in `entities/combat.js` fallen; das
   Menü zeigt die Plätze unter Held → Übersicht, Symbole aus `ui/itemicon.js`. Bricks Sonnenbrille ist

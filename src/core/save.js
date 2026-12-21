@@ -9,7 +9,15 @@
 import { game } from './state.js';
 import { unpackSave } from './pack.js';
 import { BLESSINGS, TALENTS, blessedTalents, maxLife } from '../game/progress.js';
-import { OLD_KINDS, SLOTS as EQ_SLOTS, salvageValue, sanitizeItem, score } from '../game/loot.js';
+import {
+  OLD_KINDS,
+  UNIQUES,
+  growUniques,
+  SLOTS as EQ_SLOTS,
+  salvageValue,
+  sanitizeItem,
+  score,
+} from '../game/loot.js';
 import { newComp, sanitizeComp } from '../game/companions.js';
 import { newStory, sanitizeStory } from '../game/choices.js';
 
@@ -90,6 +98,8 @@ export function newSave() {
     lifeBonus: 0, // dauerhaft mehr Leben durch Lebenskräuter und -kristalle
     // Ausrüstung: vier Plätze, kein Rucksack (seit v11, siehe game/loot.js)
     eq: Object.fromEntries(EQ_SLOTS.map(([k]) => [k, null])),
+    alt: Object.fromEntries(EQ_SLOTS.map(([k]) => [k, null])), // Ersatz je Platz (#113)
+    relics: {}, // Andenken-Regal: Einzelstücke nach Namen (#114)
     pots: 0, // Heiltränke
     comp: newComp(), // Begleiter (siehe game/companions.js)
     story: newStory(), // Entscheidungen, Waage, Tagebuch (siehe game/choices.js)
@@ -399,8 +409,9 @@ export function sanitizeSave(input) {
   const out = newSave();
 
   out.sparks = int(s.sparks, 0, 9999, 0);
-  out.bombs = int(s.bombs, 0, 30, 0);
-  out.arrows = int(s.arrows, 0, 60, 0);
+  // Obergrenzen mit Segen (stat.maxBombs, stat.maxArrows)
+  out.bombs = int(s.bombs, 0, 50, 0);
+  out.arrows = int(s.arrows, 0, 99, 0);
   // Besiegte Gegnerarten (Waffenübungsplatz): Art → höchste Gebietsstufe
   out.beat = cleanMap(s.beat, (v) => Number.isInteger(v) && v >= 1 && v <= 99);
   out.flames = int(s.flames, 0, 3, 0);
@@ -446,6 +457,19 @@ export function sanitizeSave(input) {
       const it = fresh(s.eq[slot]);
       out.eq[slot] = it && it.s === kind ? it : null;
     }
+  if (isObj(s.alt))
+    for (const [slot, , kind] of EQ_SLOTS) {
+      const it = fresh(s.alt[slot]);
+      out.alt[slot] = it && it.s === kind && it.r !== 4 ? it : null;
+    }
+  // Andenken-Regal: nur bekannte Einzelstücke, jedes einmal
+  if (isObj(s.relics))
+    for (const u of UNIQUES) {
+      const it = Object.hasOwn(s.relics, u.n) ? fresh(s.relics[u.n]) : null;
+      const worn = Object.values(out.eq).some((x) => x && x.r === 4 && x.n === u.n);
+      if (it && it.r === 4 && it.n === u.n && it.s === u.s && !worn) out.relics[u.n] = it;
+    }
+  growUniques(out);
   out.comp = sanitizeComp(s.comp);
   out.story = sanitizeStory(s.story);
   out.max = maxLife(out);

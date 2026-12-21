@@ -633,6 +633,15 @@ export function update(dt) {
     if (s.pl && t === EY) {
       const tx = Math.floor(nx / TS),
         ty = Math.floor(ny / TS);
+      // #112: Vor der Nacht der Leere bleiben die Augen am Aschentor blind (Lio soll erst zu Aldren)
+      if (game.world.id === 'over' && !game.S.flags.c0_night) {
+        s.life = 0;
+        burst(nx, ny, '#8a8a94', 10, 40);
+        say([
+          '|Der Pfeil prallt ab. Das steinerne Auge bleibt blind. Als würde es auf etwas warten.',
+        ]);
+        continue;
+      }
       setTile(game.world, tx, ty, EYD, true);
       s.life = 0;
       burst(nx, ny, '#3fbf5a', 14, 60);
@@ -747,7 +756,9 @@ export function update(dt) {
         floatTxt(
           p.x,
           p.y - 12,
-          r.put ? p.it.n + ' ▲' : `+${r.v.sparks} Funken`,
+          { eq: p.it.n + ' ▲', alt: p.it.n + ' → Ersatz', relic: p.it.n + ' → Andenken' }[
+            r.where
+          ] || `+${r.v.sparks} Funken`,
           RARITY[p.it.r].col,
         );
         sfx.pick();

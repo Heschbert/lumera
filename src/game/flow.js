@@ -130,7 +130,7 @@ export function gotFlame() {
     ],
     tide: [
       'Das Blau der Flüsse und Seen leuchtet wieder.',
-      'Alle drei Flammen brennen! Geh zum Aschentor im Norden und weck die steinernen Augen mit deinen Pfeilen.',
+      'Alle drei Leuchtfeuer brennen! Aber in jedem Heiligtum lag derselbe graue Staub. Kehr zu Aldren am Leuchtturm zurück.',
     ],
   }[id];
   game.P.hold = { it: 'flame', t: 2 };

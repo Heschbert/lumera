@@ -32,9 +32,10 @@ import {
   SLOTS,
   compare,
   gear,
-  lastSwap,
   potMax,
-  undoSwap,
+  pinned,
+  swapAlt,
+  wearRelic,
 } from '../game/loot.js';
 import { itemIcon } from './itemicon.js';
 import {
@@ -527,53 +528,76 @@ function modLines(it) {
   return Object.entries(it.m).map(([k, v]) => el('div', { class: 'mod' }, MODS[k].txt(v)));
 }
 
-/** Kasten zum gewählten Platz: Werte, und nach einem Tausch „Zurücktauschen“ mit Vergleich. */
+/** Was sich ändert, wenn Lio `it` statt `cur` trägt: grüne und rote Werte in einer Zeile. */
+function diffLine(it, cur) {
+  const d = compare(it, cur);
+  return el(
+    'p',
+    { class: 'diff' },
+    ...(d.length
+      ? d.map(([k, v]) =>
+          el(
+            'span',
+            { class: v > 0 ? 'mod up' : 'mod down' },
+            (v > 0 ? '▲ ' : '▼ ') + MODS[k].txt(Math.abs(v)).replace(/^\+/, ''),
+          ),
+        )
+      : [el('span', { class: 'mod' }, 'gleiche Werte')]),
+  );
+}
+
+/** Anderes Teil für den Platz (Ersatz oder Andenken) mit Vergleich und Knopf „Anlegen“. */
+function swapCard(it, cur, label, wear) {
+  return el(
+    'div',
+    { class: 'swapc' },
+    el(
+      'div',
+      { class: 'swaph' },
+      el('span', {}, el('small', {}, label + ' '), el('b', { class: 'iname r' + it.r }, it.n)),
+      el(
+        'button',
+        {
+          onclick: () => {
+            wear();
+            refreshStats();
+            store();
+            show('char');
+          },
+        },
+        'Anlegen',
+      ),
+    ),
+    diffLine(it, cur),
+  );
+}
+
+/** Kasten zum gewählten Platz: angelegtes Teil, Ersatz (#113) und passende Andenken (#114). */
 function slotDetail() {
   const S = game.S;
   if (!picked)
     return el(
       'p',
       { class: 'hint idetail' },
-      'Bessere Funde legst du sofort an, schwächere werden zu Funken. Tippe auf einen Platz für Details.',
+      'Bessere Funde legst du sofort an, das alte Teil bleibt als Ersatz. Tippe auf einen Platz zum Tauschen.',
     );
-  const it = S.eq[picked];
+  const it = S.eq[picked],
+    alt = S.alt[picked];
   const label = SLOTS.find((x) => x[0] === picked)[1];
-  if (!it) return el('p', { class: 'hint idetail' }, `${label}: noch nichts gefunden.`);
-  const parts = [
-    el('b', { class: 'iname r' + it.r }, it.n),
-    el('p', { class: 'hint' }, `${RARITY[it.r].name} · ${KIND_NAME[it.s]} · Stufe ${it.lv}`),
-    ...modLines(it),
-  ];
-  const w = lastSwap;
-  if (w && w.slot === picked && w.it === it && w.old) {
-    parts.push(
-      el('h4', {}, `Statt ${w.old.n}:`),
-      ...compare(it, w.old).map(([k, d]) =>
-        el(
-          'div',
-          { class: d > 0 ? 'mod up' : 'mod down' },
-          (d > 0 ? '▲ ' : '▼ ') + MODS[k].txt(Math.abs(d)).replace(/^\+/, ''),
-        ),
-      ),
-      el(
-        'div',
-        { class: 'iact' },
-        el(
-          'button',
-          {
-            onclick: () => {
-              undoSwap();
-              refreshStats();
-              store();
-              show('char');
-            },
-          },
-          'Zurücktauschen',
-        ),
-      ),
-    );
-  }
-  return el('div', { class: 'idetail' }, ...parts);
+  const relics = Object.values(S.relics).filter((x) => x.s === picked);
+  if (!it && !alt && !relics.length)
+    return el('p', { class: 'hint idetail' }, `${label}: noch nichts gefunden.`);
+  return el(
+    'div',
+    { class: 'idetail' },
+    it && el('b', { class: 'iname r' + it.r }, it.n),
+    it && el('p', { class: 'hint' }, `${RARITY[it.r].name} · ${KIND_NAME[it.s]} · Stufe ${it.lv}`),
+    it && el('p', { class: 'diff' }, ...modLines(it)),
+    alt && swapCard(alt, it, 'Ersatz', () => swapAlt(picked)),
+    ...relics.map((x) => swapCard(x, it, 'Andenken', () => wearRelic(x.n))),
+    pinned(picked) &&
+      el('p', { class: 'hint' }, 'Von dir gewählt: Neue Funde landen nur noch im Ersatz.'),
+  );
 }
 
 /** Reiter Held (#100): Werte, vier Ausrüstungsplätze, Segen, Taschen und Doggo. */

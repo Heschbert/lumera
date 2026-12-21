@@ -1462,6 +1462,41 @@ body.talk #bL,
 #menu .mod.down {
   color: #ff7a6a;
 }
+/* Eigenschaften und Vergleich platzsparend nebeneinander (#113) */
+#menu .diff {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  margin: 3px 0 0;
+}
+#menu .diff .mod {
+  font-size: 12px;
+}
+#menu .swapc {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+#menu .swaph {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#menu .swaph .iname {
+  font-size: 13px;
+}
+#menu .swaph button {
+  min-height: 34px;
+  min-width: 0;
+  padding: 4px 10px;
+  font-size: 13px;
+  flex: none;
+}
+#menu .swaph span {
+  flex: 1 1 118px;
+}
 #menu .iact {
   display: flex;
   gap: 8px;

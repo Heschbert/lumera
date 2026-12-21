@@ -1,5 +1,5 @@
 /**
- * Ausrüstung und Beute im Stil von Diablo: zehn Ausrüstungsplätze, Gegenstände
+ * Ausrüstung und Beute: vier Ausrüstungsplätze mit je einem Ersatz, Andenken-Regal, Gegenstände
  * in fünf Seltenheiten mit zufälligen Eigenschaften, deren Stärke mit der
  * Gegenstandsstufe wächst. Die Namen folgen der Epoche, aus der ein Stück stammt.
  *
@@ -135,16 +135,19 @@ const RARE_B = [
   'schwur',
 ];
 
-/** Einzigartige Stücke: feste Eigenschaften (Faktor auf einen normalen Wurf). */
+/**
+ * Einzigartige Stücke: feste Eigenschaften (Faktor auf einen normalen Wurf). `f`: Flagge, ab der Lio die
+ * Figur und ihre Geschichte kennt; vorher fällt das Stück nicht (#114).
+ */
 export const UNIQUES = [
-  { s: 'weapon', n: 'Aldrens Klinge', m: { dmg: 1.8, life: 1.2, regen: 1.5 } },
-  { s: 'amulet', n: 'Miras Muschel', m: { luck: 2, tool: 1.5, life: 1.2 } },
-  { s: 'ring', n: 'Bricks Kompass', m: { spd: 1.5, rng: 1.5, luck: 1 } },
-  { s: 'body', n: 'Krohs Bärenfell', m: { def: 2.5, life: 1.5, regen: 1 } },
-  { s: 'ring', n: 'Pytheras Auge', m: { crit: 1.6, tool: 1.5 } },
-  { s: 'body', n: 'Vargas Sturmmantel', m: { def: 2.5, life: 1.2, rng: 1.5 } },
-  { s: 'weapon', n: 'Hannas Hammer', m: { dmg: 1.6, crit: 1.2, tool: 1.2 } },
-  { s: 'amulet', n: 'Eddas Spule', m: { regen: 2, tool: 1.5, life: 1 } },
+  { s: 'weapon', n: 'Aldrens Klinge', f: 'c0_night', m: { dmg: 1.8, life: 1.2, regen: 1.5 } },
+  { s: 'amulet', n: 'Miras Muschel', f: 'c0_night', m: { luck: 2, tool: 1.5, life: 1.2 } },
+  { s: 'ring', n: 'Bricks Kompass', f: 'st_end', m: { spd: 1.5, rng: 1.5, luck: 1 } },
+  { s: 'body', n: 'Krohs Bärenfell', f: 'st_kroh', m: { def: 2.5, life: 1.5, regen: 1 } },
+  { s: 'ring', n: 'Pytheras Auge', f: 'an_pyth', m: { crit: 1.6, tool: 1.5 } },
+  { s: 'body', n: 'Vargas Sturmmantel', f: 'sea_varga', m: { def: 2.5, life: 1.2, rng: 1.5 } },
+  { s: 'weapon', n: 'Hannas Hammer', f: 'steam_hid', m: { dmg: 1.6, crit: 1.2, tool: 1.2 } },
+  { s: 'amulet', n: 'Eddas Spule', f: 'el_arr', m: { regen: 2, tool: 1.5, life: 1 } },
 ];
 
 /** Grundeigenschaft je Art: Waffen machen Schaden, Rüstteile schützen. */
@@ -166,7 +169,7 @@ const pick = (arr, rnd) => arr[Math.floor(rnd() * arr.length)];
 /** Seltenheit würfeln. `boost` (0…1) schiebt in Richtung selten. */
 export function rollRarity(rnd = Math.random, boost = 0, min = 0) {
   const r = rnd() * (1 - Math.min(0.6, boost));
-  const out = r < 0.02 ? 4 : r < 0.12 ? 2 : r < 0.45 ? 1 : 0;
+  const out = r < 0.04 ? 4 : r < 0.12 ? 2 : r < 0.45 ? 1 : 0;
   return Math.max(min, out);
 }
 
@@ -175,7 +178,8 @@ export const nextUid = () => {
   const used = new Set();
   const S = game.S;
   if (S) {
-    for (const it of Object.values(S.eq || {})) if (it) used.add(it.u);
+    for (const o of [S.eq, S.alt, S.relics])
+      for (const it of Object.values(o || {})) if (it) used.add(it.u);
   }
   do uid = (uid + 1) % 1e9;
   while (used.has(uid));
@@ -189,9 +193,14 @@ export const nextUid = () => {
  */
 export function rollItem(lv, o = {}) {
   const rnd = o.rnd || Math.random;
-  const r = o.r ?? rollRarity(rnd, o.boost || 0, o.min || 0);
+  let r = o.r ?? rollRarity(rnd, o.boost || 0, o.min || 0);
+  // Einzelstücke: nur von Figuren, die Lio schon kennt, und jedes nur einmal (#114)
+  const S = game.S;
+  const uniq = r === 4 && UNIQUES.filter((u) => !S || (S.flags[u.f] && !ownsUnique(u.n, S)));
+  const fit = uniq && uniq.filter((u) => !o.kind || u.s === o.kind);
+  if (r === 4 && !fit.length) r = 2;
   if (r === 4) {
-    const u = pick(UNIQUES, rnd);
+    const u = pick(fit, rnd);
     const m = {};
     for (const [k, f] of Object.entries(u.m)) m[k] = modValue(k, lv, f * (0.9 + rnd() * 0.2));
     return { u: nextUid(), s: u.s, b: BASES[u.s][eraOf(lv)], n: u.n, lv, r, m };
@@ -245,40 +254,92 @@ function credit(it, S, sign = 1) {
   return v;
 }
 
-/** Letzter Tausch (nicht gespeichert): { slot, old, it } – für „Zurücktauschen“. */
-export let lastSwap = null;
+/** Einzelstück (Seltenheit 4)? Die werden nie eingeschmolzen, sie kommen ins Andenken-Regal (#114). */
+const isRelic = (it) => !!it && it.r === 4;
 
-/**
- * Fund verarbeiten (#100, kein Rucksack): Ist das Teil besser als das angelegte, wird es angelegt und
- * das alte zu Funken; sonst wird das neue zu Funken.
- * @returns {{put:boolean, it:object, old:object|null, v:{sparks:number, ore:number}}}
- */
-export function takeLoot(it, S = game.S) {
-  const slot = it.s;
-  const old = S.eq[slot] || null;
-  if (score(it) > score(old)) {
-    S.eq[slot] = it;
-    lastSwap = { slot, old, it };
-    return { put: true, it, old, v: old ? credit(old, S) : { sparks: 0, ore: 0 } };
+/** Besitzt Lio das Einzelstück schon (angelegt oder im Regal)? */
+const ownsUnique = (n, S) =>
+  !!S && (!!S.relics?.[n] || Object.values(S.eq).some((it) => isRelic(it) && it.n === n));
+
+/** Abgelegtes Teil verstauen: Einzelstücke ins Regal, sonst in den Ersatz; der frühere Ersatz wird zu Funken. */
+function stash(it, S) {
+  if (!it) return { sparks: 0, ore: 0 };
+  if (isRelic(it)) {
+    S.relics[it.n] = it;
+    return { sparks: 0, ore: 0 };
   }
-  return { put: false, it, old, v: credit(it, S) };
+  const old = S.alt[it.s];
+  S.alt[it.s] = it;
+  return old ? credit(old, S) : { sparks: 0, ore: 0 };
 }
 
-/** Letzten Tausch rückgängig machen: das alte Teil zurück, das neue wird zu Funken. */
-export function undoSwap(S = game.S) {
-  const w = lastSwap;
-  if (!w || !w.old || S.eq[w.slot] !== w.it) return false;
-  credit(w.old, S, -1);
-  credit(w.it, S);
-  S.eq[w.slot] = w.old;
-  lastSwap = null;
+/** Trägt Lio in diesem Platz bewusst das schwächere Teil? Dann drängt sich kein Fund auf. */
+export const pinned = (slot, S = game.S) =>
+  !!S.eq[slot] && !!S.alt[slot] && score(S.alt[slot]) > score(S.eq[slot]);
+
+/**
+ * Fund verarbeiten (#100, #113): Besseres wird angelegt, das alte Teil bleibt als Ersatz liegen. Schwächeres
+ * wird Ersatz, wenn es besser ist als der bisherige, sonst zu Funken. Einzelstücke gehen nie verloren.
+ * @returns {{put:boolean, where:'eq'|'alt'|'relic'|'melt', it:object, old:object|null, v:{sparks:number, ore:number}}}
+ */
+export function takeLoot(it, S = game.S) {
+  const slot = it.s,
+    old = S.eq[slot] || null,
+    none = { sparks: 0, ore: 0 };
+  if (isRelic(it) && ownsUnique(it.n, S))
+    return { put: false, where: 'melt', it, old, v: credit(it, S) };
+  if (!pinned(slot, S) && score(it) > score(old)) {
+    S.eq[slot] = it;
+    return { put: true, where: 'eq', it, old, v: stash(old, S) };
+  }
+  if (isRelic(it)) {
+    S.relics[it.n] = it;
+    return { put: false, where: 'relic', it, old, v: none };
+  }
+  if (score(it) > score(S.alt[slot])) return { put: false, where: 'alt', it, old, v: stash(it, S) };
+  return { put: false, where: 'melt', it, old, v: credit(it, S) };
+}
+
+/** Angelegtes Teil und Ersatz tauschen (Menü, jederzeit). */
+export function swapAlt(slot, S = game.S) {
+  const it = S.alt[slot],
+    cur = S.eq[slot];
+  if (!it) return false;
+  S.alt[slot] = null;
+  S.eq[slot] = it;
+  stash(cur, S);
   return true;
+}
+
+/** Einzelstück aus dem Regal anlegen; das bisherige Teil wird Ersatz. */
+export function wearRelic(n, S = game.S) {
+  const it = S.relics[n];
+  if (!it) return false;
+  delete S.relics[n];
+  const cur = S.eq[it.s];
+  S.eq[it.s] = it;
+  stash(cur, S);
+  return true;
+}
+
+/** Einzelstücke wachsen mit Lios Stufe (bei jedem Aufstieg und beim Laden). */
+export function growUniques(S = game.S) {
+  for (const it of [...Object.values(S.eq), ...Object.values(S.relics || {})]) {
+    const u = isRelic(it) && UNIQUES.find((x) => x.n === it.n);
+    if (!u || it.lv >= S.lv) continue;
+    it.lv = S.lv;
+    for (const [k, f] of Object.entries(u.m))
+      it.m[k] = Math.max(it.m[k] || 0, modValue(k, it.lv, f));
+  }
 }
 
 /** Kurzer Text zu einem Fund für Meldungen. */
 export function lootText(r) {
   const f = r.v.sparks ? ` (+${r.v.sparks} Funken${r.v.ore ? ', +1 Erz' : ''})` : '';
-  return r.put ? `${r.it.n} angelegt${f}` : `${r.it.n} → Funken${f}`;
+  const to = { eq: ' angelegt', alt: ' → Ersatz', relic: ' → Andenken', melt: ' → Funken' }[
+    r.where
+  ];
+  return r.it.n + to + f;
 }
 
 /** Unterschied zweier Teile je Eigenschaft (für den Vergleich). */

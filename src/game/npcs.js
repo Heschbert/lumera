@@ -62,6 +62,10 @@ export function talk(n) {
       t = [
         'Brann|Mit diesen Flossen kommst du über den Fluss! Im Nordosten liegt ein See mit einem alten Schrein auf einer Insel.',
       ];
+    else if (!game.S.flags.c0_night)
+      t = [
+        'Brann|Alle drei Heiligtümer! Junge, das muss Aldren hören. Er steht unten am Leuchtturm.',
+      ];
     else if (!game.S.flags.gate)
       t = [
         'Brann|Drei Flammen und ein Bogen. Am Aschentor im Norden wachen zwei steinerne Augen. Weck sie mit Pfeilen.',

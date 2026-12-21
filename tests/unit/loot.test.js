@@ -11,7 +11,11 @@ import {
   rollRarity,
   salvageValue,
   takeLoot,
-  undoSwap,
+  UNIQUES,
+  growUniques,
+  pinned,
+  swapAlt,
+  wearRelic,
 } from '../../src/game/loot.js';
 import { defense, maxLife, refreshStats } from '../../src/game/progress.js';
 
@@ -54,31 +58,42 @@ test('Gegenstände: jede Art, gültige Werte, wachsen mit der Stufe', () => {
   assert.ok(Object.keys(u.m).length >= 2);
 });
 
-test('Funde (#100): besser wird angelegt, schwächer wird zu Funken, Zurücktauschen', () => {
+/** Einfaches Teil für die Tests. */
+const part = (u, m, s = 'body', r = 0) => ({ u, s, b: 'Wams', n: 'Teil ' + u, lv: 5, r, m });
+
+test('Funde (#100, #113): besser wird angelegt, das alte Teil bleibt als Ersatz und jederzeit tauschbar', () => {
   game.S = newSave();
   const S = game.S;
   const base = maxLife(S);
-  const armor = { u: 3, s: 'body', b: 'Wams', n: 'Wams', lv: 5, r: 0, m: { def: 9, life: 10 } };
+  const armor = part(3, { def: 9, life: 10 });
   let r = takeLoot(armor);
   assert.ok(r.put && !r.old && S.eq.body === armor, 'leerer Platz: anlegen');
   refreshStats(S);
   assert.equal(S.max, base + 10);
   assert.equal(defense(), 9);
-  const worse = { ...armor, u: 4, m: { def: 3 } };
-  const sp = S.sparks;
-  r = takeLoot(worse);
-  assert.ok(!r.put && S.eq.body === armor, 'schwächer: nicht anlegen');
-  assert.equal(S.sparks, sp + salvageValue(worse).sparks);
-  const better = { ...armor, u: 5, m: { def: 30 } };
+  const better = part(5, { def: 30 });
   r = takeLoot(better);
-  assert.ok(r.put && r.old === armor && S.eq.body === better);
-  assert.equal(S.sparks, sp + salvageValue(worse).sparks + salvageValue(armor).sparks);
+  assert.ok(r.put && S.eq.body === better && S.alt.body === armor, 'altes Teil wird Ersatz');
+  assert.equal(S.sparks, 0);
   assert.match(lootText(r), /angelegt/);
-  // Zurücktauschen: altes Teil zurück, Funken verrechnet
-  assert.ok(undoSwap(S));
-  assert.equal(S.eq.body, armor);
-  assert.equal(S.sparks, sp + salvageValue(worse).sparks + salvageValue(better).sparks);
-  assert.equal(undoSwap(S), false, 'nur einmal');
+  const worse = part(4, { def: 3 });
+  r = takeLoot(worse);
+  assert.equal(r.where, 'melt', 'schwächer als der Ersatz: Funken');
+  assert.equal(S.sparks, salvageValue(worse).sparks);
+  // Bosse werfen zwei Teile: beide Plätze behalten ihren Ersatz
+  const ring = part(6, { crit: 4, spd: 5 }, 'ring');
+  takeLoot(ring);
+  takeLoot(part(7, { dmg: 30 }, 'ring'));
+  takeLoot(part(8, { def: 60 }));
+  assert.ok(S.alt.ring === ring && S.alt.body === better);
+  // Tauschen geht hin und zurück und übersteht das Laden
+  assert.ok(swapAlt('ring'));
+  assert.ok(S.eq.ring === ring && S.alt.ring.u === 7 && pinned('ring'));
+  const back = sanitizeSave(JSON.parse(JSON.stringify(S)));
+  assert.ok(back.eq.ring.u === 6 && back.alt.ring.u === 7);
+  // Selbst gewählt: ein besserer Fund verdrängt das Teil nicht
+  r = takeLoot(part(9, { dmg: 60 }, 'ring'));
+  assert.ok(r.where === 'alt' && S.eq.ring === ring && S.alt.ring.u === 9);
   // Obergrenzen
   S.eq.ring = { u: 9, s: 'ring', b: 'R', n: 'R', lv: 1, r: 2, m: { spd: 90 } };
   assert.equal(gear(S).spd, MODS.spd.cap);
@@ -96,4 +111,33 @@ test('Spielstand: Ausrüstung wird geprüft', () => {
   assert.equal(out.eq.weapon, null);
   assert.equal(out.eq.body, null);
   assert.deepEqual(out.eq.amulet.m, {}, 'unbekannt und unsinnig groß fallen weg');
+});
+
+test('Einzelstücke (#114): nie Funken, nur bei bekannter Figur, jedes einmal, wachsen mit', () => {
+  game.S = newSave();
+  const S = game.S;
+  const rnd = seeded(11);
+  assert.equal(rollItem(5, { rnd, r: 4 }).r, 2, 'vor der Nacht kennt Lio noch keine Geschichte');
+  S.flags.c0_night = 1;
+  const a = rollItem(5, { rnd, r: 4, kind: 'weapon' });
+  assert.equal(a.n, 'Aldrens Klinge');
+  takeLoot(a);
+  assert.equal(rollItem(5, { rnd, r: 4, kind: 'weapon' }).r, 2, 'jedes nur einmal');
+  const sp = S.sparks;
+  const big = part(50, { dmg: 500 }, 'weapon', 2);
+  const r = takeLoot(big);
+  assert.ok(r.put && S.relics['Aldrens Klinge'] === a && S.sparks === sp, 'verdrängt: ins Regal');
+  const dmg = a.m.dmg;
+  S.lv = 20;
+  growUniques(S);
+  assert.ok(a.lv === 20 && a.m.dmg > dmg, 'wächst mit Lios Stufe');
+  const back = sanitizeSave(JSON.parse(JSON.stringify(S)));
+  assert.equal(back.relics['Aldrens Klinge'].lv, 20);
+  assert.ok(wearRelic('Aldrens Klinge'));
+  assert.ok(S.eq.weapon === a && S.alt.weapon === big && !S.relics['Aldrens Klinge']);
+  // schwächer als das Angelegte: ebenfalls ins Regal, nicht zu Funken
+  S.eq.amulet = part(51, { life: 900 }, 'amulet', 2);
+  const m = rollItem(20, { rnd, r: 4, kind: 'amulet' });
+  assert.equal(takeLoot(m).where, 'relic');
+  for (const u of UNIQUES) assert.ok(u.f, u.n);
 });
