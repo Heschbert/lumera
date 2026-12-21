@@ -1059,14 +1059,18 @@ const BOSS_AI = {
 };
 
 /**
- * Hilfe im Bosskampf: Wer wenig Herzen hat, findet ab und zu ein Herz im Raum,
- * und jeder dritte Treffer am Boss lässt eins fallen (siehe combat.js).
+ * Hilfe im Bosskampf: Wer wenig Leben hat, findet ab und zu ein Herz im Raum
+ * (auf „Entspannt“ lässt zudem jeder dritte Treffer am Boss eins fallen, siehe combat.js).
  */
 function bossHelp(e, dt) {
+  // #82: seltener und erst bei wenig Leben; auf „Heldenhaft“ gar nicht
+  const h = diff().heart;
+  if (h < 1) return;
   e.ht = (e.ht ?? 10) - dt;
   if (e.ht > 0) return;
-  e.ht = 10;
-  if (game.S.hp > game.S.max / 2 || game.pick.filter((p) => p.k === 'heart').length >= 2) return;
+  e.ht = h > 1 ? 10 : 20;
+  if (game.S.hp > game.S.max * (h > 1 ? 0.5 : 0.3) || game.pick.some((p) => p.k === 'heart'))
+    return;
   const [x, y] = roomPoint(2.5);
   game.pick.push({ k: 'heart', x, y, t: 0 });
   burst(x, y, '#ff8a9a', 10, 50);

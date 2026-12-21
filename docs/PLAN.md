@@ -86,6 +86,14 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 
 **Danach:** Block L abgeschlossen. Nächste Sitzungen: `[Bug]`-Issues, dann `gameplay`-Vorschläge nach Freigabe.
 
+## Block M – Gameplay (Meilenstein 2.0.0, Grundlage `docs/GAMEPLAY-REVIEW.md`)
+Reihenfolge: #82 → #83 → #87/#94 → #88/#81 → #90; kleinere (#84, #85, #86, #89, #91, #92, #93) dazwischen.
+#94: Variante 1 (spielbare Begegnung mit Morrhan nach dem Moostempel). 2.0.0 erst, wenn der Meilenstein fertig ist.
+Prüfen je Block auf iPhone (`--dev ip`) und Android (`--dev pixel`).
+| Issue | Stand |
+|---|---|
+| #82 Kampfbalance | ERLEDIGT in v1.57.0: Standfestigkeit, Boss-Herzen nur „Entspannt“, Bot `tools/fight.mjs` |
+
 ## Struktur steht
 Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L4) verschieben keine Spieldateien.
 - Epochen: `src/world/<id>.js` (Karte) und `src/game/<id>.js` (Ablauf, Gespräche) mit

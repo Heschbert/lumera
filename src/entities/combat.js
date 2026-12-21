@@ -100,6 +100,9 @@ function die() {
   }, 900);
 }
 
+/** Mindestabstand zwischen zwei Rückstößen eines Gegners in Sekunden (#82). */
+export const POISE_CD = 0.9;
+
 export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   if (e.inv > 0 || e.hp <= 0) return;
   if (e.hide) return;
@@ -138,11 +141,16 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
     game.S.hp = Math.min(game.S.max, game.S.hp + Math.max(1, Math.round((dmg * 10 * g.ls) / 100)));
   e.inv = e.boss ? 0.3 : 0.2;
   const a = Math.atan2(e.y - fy, e.x - fx);
-  if (!e.boss) {
+  // Standfestigkeit (#82): Wer ausholt, lässt sich nur von starken Schlägen (Kombo-Ende,
+  // Rundumschlag) unterbrechen, und Rückstoß wirkt höchstens alle POISE_CD Sekunden.
+  // Sonst hielt Draufhauen jeden Gegner im Dauer-Taumel, und Ausweichen lohnte nie.
+  const busy = e.st === 'wind' || e.st === 'lunge';
+  if (!e.boss && (kb > 1 || (!busy && game.tm - (e.kbAt ?? -9) >= POISE_CD))) {
+    e.kbAt = game.tm;
     e.kx = Math.cos(a) * 200 * kb;
     e.ky = Math.sin(a) * 200 * kb;
     e.kt = 0.14 + kb * 0.04;
-    if (e.st === 'wind' || e.st === 'lunge') {
+    if (busy) {
       e.st = 'idle';
       e.tt = 0.6;
     }
@@ -170,7 +178,8 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
     crit ? '#ff7a3a' : !own ? '#9ad0ff' : kb > 1 ? '#ffb24a' : '#fff',
   );
   game.shake = Math.max(game.shake, e.boss ? 0.14 : 0.08 * kb);
-  if (e.boss && e.hp > 0 && ++e.hits % 3 === 0 && game.S.hp < game.S.max)
+  // Herzen aus dem Boss nur auf „Entspannt“ (#82); sonst heilte jeder dritte Treffer.
+  if (e.boss && e.hp > 0 && ++e.hits % 3 === 0 && diff().heart > 1 && game.S.hp < game.S.max)
     game.pick.push({
       k: 'heart',
       x: e.x + (game.P.x - e.x) * 0.5,

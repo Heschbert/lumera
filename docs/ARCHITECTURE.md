@@ -433,7 +433,11 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   ×1,55/×1,8/×2,05 nach `BOSS_TIER`). Ab halbem Leben `e.p2` (combat.js, „Zorn erwacht!“): `bossTime` macht die KI
   30 % schneller, `bossTick` erhöht den Schaden und löst die Schockwelle aus (Ring 0,9 s Vorwarnung, `drawBossFx`).
 - Bossraum (`updRoom`): beim Betreten steht Lio 2,2 Kacheln im Raum, das Tor schließt nach der Vorstellung.
-- Tests: `tests/unit/combat.test.js` (Treffer, Gift, Bosswerte, Phase, Sieg), Rauchtest „Neue Bosse“.
+- Balance (#82, v1.57): Standfestigkeit in `hitEnemy` – wer ausholt (`wind`/`lunge`), lässt sich nur von starken
+  Schlägen (`kb > 1`: Kombo-Ende, Rundumschlag) unterbrechen; Rückstoß höchstens alle `POISE_CD` (0,9 s).
+  Herz alle drei Bosstreffer nur auf „Entspannt“; `bossHelp` legt auf Normal nur unter 30 % Leben alle 20 s
+  ein Herz hin, auf „Heldenhaft“ nie. Messlatte: `tools/fight.mjs` (siehe Tests und Werkzeuge).
+- Tests: `tests/unit/combat.test.js` (Treffer, Gift, Bosswerte, Phase, Sieg, Standfestigkeit, Boss-Herzen), Rauchtest „Neue Bosse“.
 
 ## Doggo
 - Einziger Begleiter (`game/companions.js`, Zeichnung `render/companion.js`, KI `entities/companion.js`):
@@ -479,5 +483,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   Jede Gruppe startet ein neues Spiel; Schritte setzen ihre Flaggen selbst. Schritte in `tests/browser/groups/`
   (basics, chapters-early, chapters-late, systems); `smoke.mjs` ist nur der Läufer mit `drain`, `talk`, `introDone`, `expect`.
 - `tools/lib/browser.mjs`: statischer Server und Smartphone-Kontext (`phonePage`) für Rauchtest und `tools/play.mjs`.
+- `tools/fight.mjs`: Kampf-Bot als Balance-Messlatte, `node tools/fight.mjs [--dodge] [--why] [--diff easy|normal|hard]
+  moss:1,0:1 mammoth:1,0:10 …` (Dungeon:Raum:Stufe; Werte je Stufe, ohne Ausrüstung und Tränke). Er hält Abstand
+  nach Gegnergröße und schlägt; `--dodge` weicht Ausholen, Bodenfeldern, Geschossen und Schockwellen aus,
+  `--why` protokolliert jeden Treffer. Ziel auf Normal: ohne Ausweichen gehen Bosse meist verloren.
 - `tools/release.sh`: formatieren, prüfen, Version setzen, Commit, Push, CI abwarten (nur auf `main`).
 - CI (`.github/workflows/ci.yml`): Lint+Unit und Rauchtest als parallele Jobs.

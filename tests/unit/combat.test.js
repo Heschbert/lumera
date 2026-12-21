@@ -107,3 +107,46 @@ test('Gegner: in der Schonzeit kein zweiter Treffer', () => {
   hitEnemy(e, 1, 100, 100, 'sword');
   assert.equal(e.hp, hp);
 });
+
+test('Standfestigkeit (#82): Ausholen hält leichten Schlägen stand, Rückstoß nicht im Dauertakt', () => {
+  arena();
+  const e = mkEnemy('knight', 120, 100);
+  e.st = 'wind';
+  e.tt = 0.4;
+  hitEnemy(e, 0.1, 100, 100, 'sword');
+  assert.equal(e.st, 'wind', 'leichter Schlag bricht das Ausholen ab');
+  assert.ok(!(e.kt > 0), 'beim Ausholen zurückgestoßen');
+  e.inv = 0;
+  hitEnemy(e, 0.1, 100, 100, 'sword', 1.6);
+  assert.equal(e.st, 'idle', 'Kombo-Ende unterbricht nicht');
+  // zweiter leichter Rückstoß kurz danach bleibt aus
+  e.st = 'walk';
+  e.kt = 0;
+  e.inv = 0;
+  game.tm = 0.3;
+  hitEnemy(e, 0.1, 100, 100, 'sword');
+  assert.ok(!(e.kt > 0), 'Rückstoß im Dauertakt');
+  game.tm = 1.5;
+  e.inv = 0;
+  hitEnemy(e, 0.1, 100, 100, 'sword');
+  assert.ok(e.kt > 0, 'nach der Pause wieder Rückstoß');
+});
+
+test('Boss-Herzen (#82): nur auf „Entspannt“ lässt jeder dritte Treffer ein Herz fallen', async () => {
+  const { settings } = await import('../../src/core/settings.js');
+  for (const [diffId, want] of [
+    ['normal', 0],
+    ['easy', 1],
+  ]) {
+    arena();
+    settings.diff = diffId;
+    game.S.hp = 1;
+    const e = mkEnemy('golem', 120, 100);
+    for (let i = 0; i < 3; i++) {
+      e.inv = 0;
+      hitEnemy(e, 0.01, 100, 100, 'sword');
+    }
+    assert.equal(game.pick.filter((p) => p.k === 'heart').length, want, diffId);
+  }
+  settings.diff = 'normal';
+});
