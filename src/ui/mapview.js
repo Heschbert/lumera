@@ -200,9 +200,10 @@ function drawDungeon(g, W, H) {
   g.fillRect(0, 0, W, H);
   label(g, w.pal.name, W / 2, 30, 18, '#ffe9a8');
   if (!d || !d.rooms) return;
-  const s = Math.min((W - 40) / d.gw, (H - 104) / d.gh, 110),
+  // Platz oben für Titel und Infozeile, unten für die Legende (kann auf kleinen Geräten umbrechen)
+  const s = Math.min((W - 40) / d.gw, (H - 124) / d.gh, 110),
     mx = W / 2 - (d.gw * s) / 2,
-    my = 42 + (H - 104 - d.gh * s) / 2;
+    my = 60 + (H - 124 - d.gh * s) / 2;
   const vis = (k) => S.visited[w.id + ':' + k];
   const mid = (k) => {
     const [x, y] = k.split(',').map(Number);
@@ -216,6 +217,7 @@ function drawDungeon(g, W, H) {
     e: '#7fe0ff',
     q: '#c9a0ff',
     s: '#ff5a8a',
+    z: '#9ad0a0',
   };
   for (const dr of d.doors || []) {
     const [ab, ty] = dr.split(':'),
@@ -269,13 +271,10 @@ function drawDungeon(g, W, H) {
     if (here) dot(g, cx2, cy2 + (r.boss ? s * 0.22 : 0), 5, '#fff');
   }
   const total = Object.keys(d.rooms).length;
-  label(
-    g,
-    `Schlüssel ${S.keys[w.id] || 0} · Amulett ${S.bkeys[w.id] ? '✓' : 'fehlt'} · Räume ${seenN}/${total}`,
-    W / 2,
-    H - 34,
-    13,
-  );
+  const amulet = w.chests.some((c) => c.it === 'bkey')
+    ? ` · Amulett ${S.bkeys[w.id] ? '✓' : 'fehlt'}`
+    : '';
+  label(g, `Schlüssel ${S.keys[w.id] || 0}${amulet} · Räume ${seenN}/${total}`, W / 2, 50, 13);
 }
 
 /** Baut die Karte für das Menü-Panel. */
@@ -348,13 +347,21 @@ export function mapView(h = {}) {
         'div',
         { class: 'maplegend' },
         chip('#2bd3c5', 'Lio', 1),
-        chip('#ffd24a', 'Schlüsseltür'),
-        chip('#ff9a3a', 'Wächtertor'),
-        chip('#c9a0ff', 'Rätseltür'),
-        chip('#c08060', 'Bombenwand'),
-        chip('#7fe0ff', 'Auge'),
+        // nur, was es in diesem Dungeon gibt (sonst bricht die Legende auf kleinen Geräten um)
+        ...[
+          ['l', '#ffd24a', 'Schlüsseltür'],
+          ['k', '#ff9a3a', 'Wächtertor'],
+          ['q', '#c9a0ff', 'Rätseltür'],
+          ['b', '#c08060', 'Bombenwand'],
+          ['e', '#7fe0ff', 'Auge'],
+          ['z', '#9ad0a0', 'Abkürzung'],
+        ]
+          .filter(([t]) => (game.world.def?.doors || []).some((d) => d.endsWith(':' + t)))
+          .map(([, c, n]) => chip(c, n)),
         chip('#e8b04a', 'Truhe', 1),
-        chip('#ff9a3a', 'Amulett'),
+        ...((game.world.chests || []).some((c) => c.it === 'bkey')
+          ? [chip('#ff9a3a', 'Amulett')]
+          : []),
       );
   const cur = game.S && curProgress(game.S, game.over ? game.over.id : 'over').cur;
   const info =

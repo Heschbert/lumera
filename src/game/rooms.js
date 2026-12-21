@@ -4,7 +4,7 @@ import { playSong, sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
-import { burst } from '../entities/combat.js';
+import { burst, floatTxt } from '../entities/combat.js';
 import { BOSS_SUB, BOSS_TIER, ED, mkEnemy } from '../entities/enemies.js';
 import { buildLayer, setTile } from '../render/chunks.js';
 import { ending } from '../ui/screens.js';
@@ -49,6 +49,7 @@ export function updRoom(force) {
   game.room = { x: rx, y: ry, k, def };
   game.roomIn = { x: game.P.x, y: game.P.y, k };
   game.S.visited[game.world.id + ':' + k] = 1;
+  openShortcuts(k);
   if (prev) resetBlocks(prev.k);
   resetBlocks(k);
   game.ents = game.ents.filter((e) => false);
@@ -147,6 +148,19 @@ export function roomTick() {
       const c = game.world.chests.find((c) => c.hidden === game.room.k);
       if (c) burst(c.x * TS, c.y * TS, '#ffe78a', 20, 60);
     }
+  }
+}
+
+/** Abkürzungen (#88): Betritt Lio den Raum hinter einem z-Gitter, geht es für immer auf. */
+function openShortcuts(k) {
+  for (const d of game.world.doors || []) {
+    if (d.ty !== 'z' || d.b !== k) continue;
+    const [x, y] = d.tiles[0];
+    if (game.world.t[y * game.world.w + x] !== GT) continue;
+    d.tiles.forEach(([tx, ty]) => setTile(game.world, tx, ty, FO, true));
+    doorFx(d.tiles);
+    sfx.secret();
+    floatTxt(game.P.x, game.P.y - 20, 'Abkürzung frei', '#9ad0a0');
   }
 }
 

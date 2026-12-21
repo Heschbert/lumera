@@ -47,10 +47,13 @@ function stuck(id) {
         const ok = (dr.ty !== 'l' && dr.ty !== 'k') || open.has(i);
         const toolOk = !dr.tool || !own.has(dr.tool) || tools.has(dr.tool);
         if (!ok || !toolOk) continue;
-        for (const [x, y] of [
-          [dr.a, dr.b],
-          [dr.b, dr.a],
-        ])
+        // Abkürzung (z) nur von der Rückseite her
+        for (const [x, y] of dr.ty === 'z'
+          ? [[dr.b, dr.a]]
+          : [
+              [dr.a, dr.b],
+              [dr.b, dr.a],
+            ])
           if (rooms.has(x) && !rooms.has(y)) {
             rooms.add(y);
             again = true;

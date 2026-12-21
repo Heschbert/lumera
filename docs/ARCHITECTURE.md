@@ -91,6 +91,12 @@ veränderliche Daten gehören in `game` oder `view`.
   muss `solvePlates` (`tests/unit/helpers/sokoban.js`) bestehen; die Truhe `$` zählt dabei als Hindernis.
   `puzzleTip` in `game/hints.js` ergänzt Hinweise zu Abgründen und überzähligen Blöcken.
 
+- Grundrisse der Epochen-Dungeons (#88, v1.61, `world/layouts.js`): `applyLayouts(DUN)` (nach `addWings`) ordnet die
+  Räume von mammoth, labyr, nebel, mine, plant, tv und reactor neu an (5×2, 3×4, 2×5, Ring, Spirale …), ergänzt ruhige
+  Räume ohne Kampf (`quiet`) und Abkürzungen: Türtyp `z` (Gitter `GT`), öffnet sich dauerhaft, sobald Lio den zweiten
+  Raum betritt (`openShortcuts` in `game/rooms.js`). Jeder Grundriss hat zwei Schlosstüren; Spielstand v10 setzt diese
+  Dungeons zurück (Kacheln, Truhen, Räume) und gibt besiegten zwei Schlüssel. Die Dungeon-Karte zeigt nur Legenden-
+  einträge, die es dort gibt; die Infozeile steht oben.
 ## Rendering
 
 - Statische Welt wird in Chunks (16×16 Kacheln, `render/chunks.js`) vorgezeichnet –

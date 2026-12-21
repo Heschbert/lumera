@@ -229,3 +229,23 @@ test('v8 → v9: Fenn wird Doggo, andere Begleiter werden Weggefährten, Ausrüs
       it.s + ' nicht im Rucksack',
     );
 });
+
+test('v9 → v10 (#88): Epochen-Dungeons beginnen frisch, besiegte behalten zwei Schlüssel', () => {
+  const old = {
+    ...newSave(),
+    v: 9,
+    tiles: { mammoth: { 5: 1 }, moss: { 7: 2 } },
+    opened: { 'mammoth:0,0': 1, 'moss:0,1': 1 },
+    cleared: { 'labyr:1,1': 1 },
+    visited: { 'mammoth:1,2': 1 },
+    keys: { mammoth: 1, moss: 1 },
+    done: { labyr: true },
+  };
+  const s = sanitizeSave(old);
+  assert.ok(!s.tiles.mammoth && s.tiles.moss, 'Kacheln');
+  assert.ok(!s.opened['mammoth:0,0'] && s.opened['moss:0,1'], 'Truhen');
+  assert.ok(!s.cleared['labyr:1,1'] && !s.visited['mammoth:1,2'], 'Räume');
+  assert.equal(s.keys.mammoth, 0);
+  assert.equal(s.keys.labyr, 2);
+  assert.equal(s.keys.moss, 1);
+});

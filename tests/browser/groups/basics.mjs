@@ -471,8 +471,12 @@ export default async function ({ page, step, drain, expect, base }) {
         d.game.ents.length = 0;
         c.joinCompanion('doggo');
         c.setActive('doggo');
-        await sl(2500);
-        const sits = d.game.comp && d.game.comp.pose === 'sit';
+        // setzt sich nach 1,2 s Stillstand; auf langsamen CI-Rechnern bis zu 5 s abwarten
+        let sits = false;
+        for (let t = 0; t < 50 && !sits; t++) {
+          await sl(100);
+          sits = !!d.game.comp && d.game.comp.pose === 'sit';
+        }
         const bond = d.S.comp.have.doggo.bond;
         d.S.time += 60;
         dc.petCompanion();

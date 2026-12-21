@@ -49,9 +49,11 @@ export const ROOM_CHARS = {
 };
 
 /** Türarten: offen, Schlüssel, Bombe, Auge, Rätsel, großer Schlüssel, Siegel. */
-const DOOR_TILES = { o: FO, l: LK, b: CR, e: GT, q: QD, k: BKD, s: SEAL };
+// z: Abkürzung (#88), ein Gitter, das sich von der Rückseite her öffnet (game/rooms.js)
+const DOOR_TILES = { o: FO, l: LK, b: CR, e: GT, q: QD, k: BKD, s: SEAL, z: GT };
 import { PAL, mkWorld } from './world.js';
 import { addWings } from './wings.js';
+import { applyLayouts } from './layouts.js';
 
 export const DUN = {
   moss: {
@@ -1094,6 +1096,7 @@ DUN.reactor = {
 };
 
 addWings(DUN);
+applyLayouts(DUN);
 
 /** Bevorzugte Startpunkte der Gegner im Raum (in Kacheln, Raum-lokal). */
 const SPAWN_AT = [

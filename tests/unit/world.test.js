@@ -254,7 +254,9 @@ function solvable(def, startItems) {
             (d.ty === 'e' && have.has('bow')) ||
             (d.ty === 'q' && def.rooms[from].pz && canSolve(from, have)) ||
             (d.ty === 'k' && have.has('bkey')) ||
-            (d.ty === 's' && have.has('lenses')));
+            (d.ty === 's' && have.has('lenses')) ||
+            // Abkürzung: geht nur von der Rückseite (zweiter Raum) auf
+            (d.ty === 'z' && from === d.b));
         if (open) {
           rooms.add(rooms.has(d.a) ? d.b : d.a);
           grew = true;
@@ -290,7 +292,7 @@ for (const id of Object.keys(DUN)) {
       const [a, rest] = s.split('>');
       const [b, ty] = rest.split(':');
       assert.ok(rooms.includes(a) && rooms.includes(b), `Tür ${s} verbindet echte Räume`);
-      assert.ok('olbeqks'.includes(ty), `Türtyp ${ty}`);
+      assert.ok('olbeqksz'.includes(ty), `Türtyp ${ty}`);
       const [ax, ay] = a.split(',').map(Number);
       const [bx, by] = b.split(',').map(Number);
       assert.equal(Math.abs(ax - bx) + Math.abs(ay - by), 1, `Tür ${s} verbindet Nachbarn`);

@@ -17,7 +17,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -305,8 +305,29 @@ function migrate(s) {
       comp: { have, act: map(s.comp.act) || (have.doggo ? 'doggo' : ''), heart: map(s.comp.heart) },
     };
   }
+  // v9 → v10: Die Dungeons der Epochen haben eigene Grundrisse (#88, world/layouts.js). Gespeicherte
+  // Kacheln, Truhen und Räume passen nicht mehr; der Dungeon beginnt frisch. Wer den Boss schon
+  // besiegt hat, bekommt beide Schlüssel, damit die Schlosstüren beim Wiederkommen aufgehen.
+  if (typeof s.v !== 'number' || s.v < 10) {
+    const pick = (o, id) =>
+      isObj(o) ? Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith(id + ':'))) : o;
+    const tiles = isObj(s.tiles) ? { ...s.tiles } : s.tiles;
+    const keys = isObj(s.keys) ? { ...s.keys } : {};
+    let { opened, cleared, visited } = s;
+    for (const id of EPOCH_DUNS) {
+      if (isObj(tiles)) delete tiles[id];
+      opened = pick(opened, id);
+      cleared = pick(cleared, id);
+      visited = pick(visited, id);
+      keys[id] = isObj(s.done) && s.done[id] ? 2 : 0;
+    }
+    s = { ...s, tiles, keys, opened, cleared, visited };
+  }
   return s;
 }
+
+/** Dungeons der Epochen, die Version 10 neu anordnet (#88). */
+const EPOCH_DUNS = ['mammoth', 'labyr', 'nebel', 'mine', 'plant', 'tv', 'reactor'];
 
 /** Dorfbereich, dessen Kachel-Änderungen Version 8 verwirft. */
 const VILLAGE_OLD = { x0: 22, y0: 47, x1: 61, y1: 75 };
