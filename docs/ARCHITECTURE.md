@@ -495,6 +495,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   „Später“, „Nein danke“ …) tragen `.exit` und stehen per CSS unten rechts; der DOM-Index für `cb` bleibt.
 - Neue Antworten sind `ARM_MS` (0,45 s) gesperrt, damit Weitertippen nicht ungewollt wählt (im Test aus).
 
+- Dialog-Diät (#84, v2.0): höchstens 4 Seiten am Stück; längere Szenen werden mit einem Effekt (Beben, Blitz) in
+  Blöcke geteilt, Ankünfte sind kurz. `tests/unit/dialog.test.js` zählt die Seiten jedes `say([...])` in `src/game/`
+  und schlägt ab 7 an (Wenn-dann-Alternativen zählen doppelt).
 ## Start, Titel und Menüs
 - Start-Animation (`ui/intro.js`): hält bei `HOLD` an, „Antippen zum Starten“; Tippen vorher springt ans Ende.
   Acht Flammen auf einem Kreis, große Flamme in der Mitte. Während des Intros trägt `body` die Klasse `introrun`,

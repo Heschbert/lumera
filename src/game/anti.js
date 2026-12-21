@@ -101,9 +101,7 @@ export function talkAnti(n) {
     return (
       say([
         '|Du siehst Brick lange an. Die dunkle Brille. Genau wie auf dem Bild im Archiv.',
-        'Brick|Was? Hab ich was im Gesicht?',
-        '|„Das Bild des Gründers. Er trägt deine Brille.“',
-        'Brick|Ach, das. Modeerscheinung. Gab es damals öfter. Hat sich nur nicht durchgesetzt.',
+        'Brick|Was? Hab ich was im Gesicht? – Das Bild? Ach, die Brille. Modeerscheinung. Hat sich nur nicht durchgesetzt.',
         'Brick|Und jetzt geh. Der Berg wartet nicht. Und ich hab Pause.',
       ]),
       true
@@ -139,12 +137,10 @@ export function antArrive() {
   if (f.an_spy) return;
   say(
     [
-      '|Salz in der Luft, Möwen, Marmor in der Sonne. Eine Stadt – größer als alles, was du je gesehen hast.',
-      '|Speere. Plötzlich sind überall Speere.',
+      '|Salz in der Luft, Marmor in der Sonne. Eine Stadt, größer als alles, was du je gesehen hast. Dann: überall Speere.',
       'Kassos|Keine Bewegung! Aus dem Wirbel gefallen, fremde Kleider, ein Amulett, das leuchtet. Ein Spion!',
       '|„Ich bin kein Spion. Ich heiße Lio, ich komme aus Lumera …“',
-      'Kassos|Lumera? Nie gehört. Das sagen sie alle. In Aurelia gibt es für Spione nur ein Gericht: die Arena.',
-      'Kassos|Überlebst du, darf der Rat über dich urteilen. Bringt ihn ins Stadion!',
+      'Kassos|Lumera? Nie gehört. Für Spione gibt es in Aurelia nur ein Gericht: die Arena. Bringt ihn ins Stadion!',
     ],
     () => {
       f.an_spy = 1;
@@ -272,12 +268,10 @@ function talkThea() {
     store();
     return say(
       [
-        'Thea|Ich bin Thea, Archontin des Rates. Du hast die Arena überlebt – der Rat erklärt dich für frei.',
-        'Thea|Aber ich will ehrlich sein: Wir haben dich nicht aus Mitleid freigesprochen.',
-        'Thea|Unser Orakel, Pythera, sagt seit Wochen nur noch Untergang voraus. Und es hat noch nie geirrt.',
-        'Thea|Gestern hat sie einen Namen geflüstert. Deinen Namen. Lio.',
+        'Thea|Ich bin Thea, Archontin des Rates. Du hast die Arena überlebt – du bist frei. Aber nicht aus Mitleid.',
+        'Thea|Unser Orakel Pythera sagt seit Wochen nur Untergang voraus. Gestern hat sie einen Namen geflüstert. Deinen.',
         '|„Darf ich um etwas bitten? Die Gladiatorin Talia hat mir in der Arena das Leben gerettet. Gebt ihr die Freiheit.“',
-        'Thea|… Du bist kaum einen Tag hier und feilschst schon mit dem Rat. Gut. Talia ist frei.',
+        'Thea|Kaum einen Tag hier und feilschst schon mit dem Rat. Gut. Talia ist frei.',
       ],
       () => {
         joinCompanion('talia');
@@ -325,13 +319,9 @@ function talkPythera() {
     store();
     return say([
       '|Eine Frau in weißem Gewand. Ihre Augen glimmen violett, wie Morrhans Augen in der Nacht der Leere.',
-      'Pythera|Lio. Lehrling des Leuchtturms. Lumera, die Stadt am Meer, die noch nicht gebaut ist.',
-      'Pythera|Ich sehe ein Mädchen mit Muscheln im Haar. Mira. Sie hat ihren Namen vergessen. Du nicht.',
-      '|„Woher weißt du das?“',
-      'Pythera|Ich sehe alles. Jede Zukunft. Gleichzeitig. Es ist … so laut.',
-      'Pythera|Am Ende musst du geben, was du am meisten liebst – oder …',
-      '|Sie bricht ab und presst die Hände gegen die Schläfen.',
-      'Pythera|Geh ins Archiv beim Tempel der Agora. Frag Kleon nach dem Orden der Glut. Sieh dir an, wer dich hierher gebracht hat.',
+      'Pythera|Lio. Ich sehe ein Mädchen mit Muscheln im Haar. Mira. Sie hat ihren Namen vergessen. Du nicht.',
+      'Pythera|Ich sehe jede Zukunft, gleichzeitig. Es ist so laut. Am Ende musst du geben, was du am meisten liebst – oder …',
+      '|Sie bricht ab, die Hände an den Schläfen. „Geh ins Archiv bei der Agora. Frag Kleon nach dem Orden der Glut.“',
     ]);
   }
   if (talentSpent(game.S) || hasTalentBackup(game.S)) return oracleReset('Pythera');
@@ -414,12 +404,9 @@ function talkKleon() {
     ]);
   say(
     [
-      'Kleon|Der Orden der Glut? Niemand fragt nach dem Orden. Komm mit.',
-      '|Kleon führt dich zwischen Regalen hindurch zu einer Wand. Dort hängt ein verblasstes Bild.',
-      'Kleon|Bricius, Gründer des Ordens. Er schwor, die heiligen Flammen zu hüten, durch alle Zeiten. Dann verschwand er.',
-      '|Der Mann auf dem Bild trägt einen schwarzen Mantel. Und eine dunkle Brille, die es in dieser Zeit nicht geben kann.',
-      '|Du kennst diese Brille.',
-      '|Da bebt der Boden. Staub rieselt von der Decke. Vom Berg her ein Donnern, dann Stille.',
+      'Kleon|Der Orden der Glut? Niemand fragt nach dem Orden. – Hier. Bricius, sein Gründer. Er schwor, die Flammen zu hüten, durch alle Zeiten.',
+      '|Der Mann auf dem Bild trägt einen schwarzen Mantel. Und eine dunkle Brille, die es in dieser Zeit nicht geben kann. Du kennst diese Brille.',
+      '|Da bebt der Boden. Vom Berg her ein Donnern, dann Stille.',
       'Kleon|Die Orakelflamme … Sieh doch, oben auf dem Berg. Sie ist grau!',
     ],
     sealTemple,

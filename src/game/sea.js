@@ -92,8 +92,7 @@ function talkMaren() {
       'Maren|Maren. Kapitänin der „Morgenstern“. Schmugglerin, sagen die Leute. Ich sage: Händlerin ohne Papiere.',
       'Maren|Du willst ins Graue Meer? Gut. Ich auch. Die Admiralin hat die ganze Flotte hineingeführt, und meine Mannschaft hat Brüder auf diesen Schiffen.',
       'Maren|Aber ohne Karte finde ich das Flaggschiff nie. Es gibt eine alte Karte, in drei Teile gerissen. Die Fischer erzählen davon.',
-      'Maren|Ein Teil soll beim alten Leuchtturm liegen, einer am Schiffsfriedhof bei den Wracks, einer in der Perlentaucher-Bucht im Süden.',
-      'Maren|Bring sie zu meinem Koch. Er sagt, er kann Karten lesen. Er sagt auch, er kann kochen.',
+      'Maren|Ein Teil liegt beim alten Leuchtturm, einer bei den Wracks, einer in der Perlentaucher-Bucht. Bring sie meinem Koch. Er sagt, er kann Karten lesen. Und kochen.',
     ]);
   }
   if (!f.sea_map)
@@ -160,12 +159,10 @@ function talkBrick() {
     game.shake = 0.2;
     store();
     return say([
-      '|Du legst die drei Teile vor Brick auf ein Fass. Sie passen genau aneinander. In der Ecke: eine kleine eingeritzte Flamme.',
-      'Brick|Hm. Nordnordost durch die Klippen, dann an der zweiten Felsnase rechts. Die Strömung zieht nach links, also gegenhalten.',
+      '|Du legst die drei Teile vor Brick auf ein Fass. Sie passen genau. In der Ecke: eine eingeritzte Flamme und ein verblasstes „B.“, dreihundert Jahre alt.',
+      'Brick|Nordnordost durch die Klippen, an der zweiten Felsnase rechts, gegen die Strömung halten.',
       '|„Du liest die Karte, als hättest du sie selbst gezeichnet.“',
-      'Brick|Ich lese viel. Speisekarten, Gästelisten, Karten. Ist alles dasselbe.',
-      '|Unten in der Ecke steht eine Unterschrift. Verblasst, aber lesbar: „B.“ – und eine Jahreszahl, dreihundert Jahre alt.',
-      "Brick|Die Unterschrift? Irgendein B. Gibt viele B's. Bäcker. Bootsleute. Und jetzt raus mit dir, der Schlagbaum ist offen. Ich hab einen Eintopf auf dem Feuer.",
+      'Brick|Ich lese viel. Und das B? Gibt viele Bs. Bäcker, Bootsleute. Raus mit dir, der Schlagbaum ist offen.',
     ]);
   }
   if (f.sea_met && !f.sea_map)

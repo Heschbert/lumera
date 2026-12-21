@@ -127,10 +127,8 @@ function talkUla() {
     store();
     return say([
       'Ula|(Sie legt dir ein Fell um die Schultern und zeigt auf sich.) Ula.',
-      '|Sie zeigt auf dich und wartet.',
-      '|„Lio“, sagst du.',
-      'Ula|Li-o. (Sie lächelt. Dann zeigt sie nach Norden, ins Dorf, und bläst sich warm in die Hände.)',
-      'Ula|(Sie zeigt auf eine bemalte Felswand im Dorf. Dann auf ihren Mund. Dann auf dich.)',
+      '|Sie zeigt auf dich und wartet. „Lio“, sagst du.',
+      'Ula|Li-o. (Sie lächelt und zeigt auf eine bemalte Felswand im Dorf. Dann auf ihren Mund. Dann auf dich.)',
       '|Du verstehst: Dort kannst du lernen, wie man hier spricht.',
     ]);
   }
@@ -198,10 +196,8 @@ function talkBruk() {
     f.st_met = 1;
     store();
     return say([
-      'Bruk|UGH! Ula sagt, Fremder lag im Raureif am Himmelsloch. Fremder versteht jetzt? Gut!',
-      'Bruk|Du siehst aus wie Bruks Enkel. Nur sauberer. Und mit glänzendem Stock.',
-      'Bruk|Hör, Fremder: Unser Feuer ist aus. Letzter Winter hat zwei Kinder geholt. Ohne Feuer – kalt, dunkel, Angst.',
-      'Bruk|Ein Mann in Schwarz kam. Er sagt: Feuer lockt großen Hunger. Kein Feuer, kein Hunger. Manche glauben ihm.',
+      'Bruk|UGH! Fremder versteht jetzt? Gut! Du siehst aus wie Bruks Enkel. Nur sauberer.',
+      'Bruk|Unser Feuer ist aus. Letzter Winter hat zwei Kinder geholt. Ein Mann in Schwarz sagt: Feuer lockt großen Hunger. Manche glauben ihm.',
       'Bruk|Bruk glaubt nicht. Für Feuer braucht man drei Dinge: Feuerstein, Zunder, trockenes Holz.',
       'Bruk|Feuerstein im Urwald im Westen. Zunder in Steppe im Osten, bei großen Katzen. Holz in Felsloch im Südwesten – Felsbrocken davor.',
     ]);
@@ -274,14 +270,10 @@ function sabotage() {
       () =>
         say(
           [
-            '|Mitten in der Nacht weckt dich die Kälte. Kein Knistern mehr. Das Feuer ist aus.',
-            'Ula|(Sie kniet an der Asche und hebt eine Handvoll nassen Schnee.) Nicht Wind. Hand.',
-            'Bruk|Wer?! WER tötet Feuer?!',
-            '|Im Raureif führen Spuren nach Norden. Große Füße. Ein Speer, der nachgeschleift wurde.',
-            'Gru|Kroh-Speer. Kroh-Füße.',
-            'Ula|Kroh hat Sohn verloren. Letzter Winter. Seitdem Kroh redet mit Mann in Schwarz.',
-            'Pi|Kroh hatte Stein in Hand. Schwarzer Stein. Stein war kalt, Pi hat gefühlt.',
-            'Bruk|Palisade ist offen. Kroh ist in Bärenhöhle. Fremder, du hast Feuer gemacht. Du holst Feuer zurück.',
+            '|Mitten in der Nacht weckt dich die Kälte. Das Feuer ist aus. Ula hebt nassen Schnee aus der Asche: „Nicht Wind. Hand.“',
+            '|Im Raureif führen Spuren nach Norden. Große Füße, ein nachgeschleifter Speer. Gru knurrt: „Kroh-Speer. Kroh-Füße.“',
+            'Ula|Kroh hat Sohn verloren. Seitdem Kroh redet mit Mann in Schwarz. Pi hat schwarzen Stein in Krohs Hand gesehen. Kalt.',
+            'Bruk|Palisade offen. Kroh in Bärenhöhle. Fremder, du hast Feuer gemacht. Du holst Feuer zurück.',
           ],
           () => {
             S.flags.st_sab = 1;

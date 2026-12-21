@@ -257,9 +257,8 @@ export function talkVillageExtra(n) {
   if (n.id === 'tamo' && f.sealSeen && !f.tamoGone) {
     say(
       [
-        'Tamo|Du hast das Siegel gesehen. Dann weißt du es also.',
-        'Tamo|Ich war sein Lehrling. Aldo, der letzte Wärter des Leuchtturms – der, den ihr heute den Verlöscher nennt.',
-        'Tamo|Ich habe dich zum Tor geschickt, damit er dich prüfen kann. Und das Siegel … das Siegel habe ich gesetzt.',
+        'Tamo|Du hast das Siegel gesehen. Ich war Aldos Lehrling – des letzten Wärters, den ihr heute den Verlöscher nennt.',
+        'Tamo|Ich habe dich zum Tor geschickt, damit er dich prüfen kann. Und das Siegel habe ich gesetzt.',
         'Tamo|Vier Linsen brechen es. Sie liegen dort, wo das alte Licht hingeweht wurde: Eis, Moor, Ruinen und Wolken.',
         'Tamo|Ob du sie findest, liegt nicht mehr bei mir. Leb wohl, Lio.',
       ],

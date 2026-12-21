@@ -94,10 +94,8 @@ export function steamArrive() {
   if (f.steam_hid) return;
   say(
     [
-      '|Ruß. Ruß in der Luft, Ruß auf den Dächern, Ruß in deinem Mund. Schornsteine, so weit du sehen kannst.',
-      'Wachmann|DU! Du schon wieder! Alarm! ALARM! Der Brandstifter ist zurück!',
-      '|„Ich war noch nie hier!“',
-      'Wachmann|Lügner! Ich hab dich gesehen. Letzte Woche, am Kohlenhof. Mit diesen Augen!',
+      '|Ruß in der Luft, Ruß auf den Dächern, Ruß in deinem Mund. Schornsteine, so weit du sehen kannst.',
+      'Wachmann|DU! Der Brandstifter ist zurück! Ich hab dich gesehen, letzte Woche am Kohlenhof! ALARM!',
       '|Eine Hand packt dich am Kragen und zieht dich in eine Gasse.',
     ],
     () =>
@@ -105,13 +103,10 @@ export function steamArrive() {
         enterWorld(game.world, ENGINEER.x - 1.2, ENGINEER.y + 0.6, 0);
         say(
           [
-            'Hanna|Psst! Still. Die suchen dich. Ich bin Hanna. Erfinderin. Das hier ist meine Werkstatt, so halb.',
-            'Hanna|Du siehst aus wie er. Der Junge, der die Stellwerke anzündet. Gleiches Gesicht. Aber deine Augen sind nicht schwarz.',
-            '|Etwas zischt hinter dir. Ein kleiner Roboter aus Kupfer und Messing, mit einem Kessel als Bauch, sieht dich mit zwei Lampenaugen an.',
-            'Hanna|Das ist Kessel. Mein bester Bau. Er mag dich. Er mag fast niemanden.',
-            'Hanna|In Rußheim verschwinden die Arbeiter in der Fabrik von Baron Stahl. Sie kommen als Automaten zurück. Mit grauen Augen.',
-            'Hanna|Mein Vater ist vor drei Wochen hineingegangen.',
-            'Hanna|Wenn du nicht der Brandstifter bist, dann finde heraus, wer es ist. Frag die Leute, die ihn gesehen haben: Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof.',
+            'Hanna|Psst! Die suchen dich. Ich bin Hanna, Erfinderin. Du siehst aus wie der Junge, der die Stellwerke anzündet. Aber deine Augen sind nicht schwarz.',
+            '|Hinter dir zischt ein kleiner Roboter aus Kupfer, mit einem Kessel als Bauch. Hanna: „Das ist Kessel. Er mag dich. Er mag fast niemanden.“',
+            'Hanna|Arbeiter verschwinden in Baron Stahls Fabrik und kommen als Automaten zurück. Mit grauen Augen. Mein Vater ist vor drei Wochen hineingegangen.',
+            'Hanna|Wenn du nicht der Brandstifter bist, finde heraus, wer es ist. Frag Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof.',
           ],
           () => {
             f.steam_hid = f.steam_met = 1;
@@ -217,8 +212,7 @@ export function stahlScene(done) {
   if (list) opts.push({ t: 'Ihm die Namen der Vierzig vorlesen', tone: 'mit' });
   say(
     [
-      '|Der Große Automat bricht zusammen. Zwischen Zahnrädern und Dampf steht ein Mann im zerrissenen Gehrock. Baron Corvin Stahl.',
-      '|In seiner Brust pocht ein schwarzer Kern. Seine Hände sind aus Eisen. Er bemerkt es nicht.',
+      '|Der Große Automat bricht zusammen. Dazwischen steht Baron Corvin Stahl. Seine Hände sind aus Eisen, in seiner Brust pocht ein schwarzer Kern.',
       'Baron Stahl|Vierzig. Vierzig Männer und Frauen, in einer Nacht. Der Kessel ist geplatzt, und ich habe am Abend vorher gesagt: Er hält noch.',
       'Baron Stahl|Nie wieder. Nie wieder soll ein Mensch in diesem Feuer stehen. Maschinen werden nicht müde. Maschinen sterben nicht.',
       'Baron Stahl|Ich rette sie. Verstehst du nicht? Ich rette sie alle.',

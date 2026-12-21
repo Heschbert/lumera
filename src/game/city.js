@@ -84,14 +84,10 @@ export function cityArrive() {
   game.shake = 0.3;
   say(
     [
-      '|Nacht. Neonlicht. Und Stille. Ein ganzer Straßenzug ist grau, als hätte jemand die Farbe herausgesaugt.',
-      '|Die Menschen gehen mitten hindurch. Sie schauen auf ihre Bildschirme. Sie merken nichts.',
-      '|Über dir surrt etwas. Ein roter Lichtkegel tastet nach dir. Eine Drohne.',
-      '|Jemand reißt dich am Arm hinter eine Bushaltestelle.',
-      'Kira|Runter! Die scannt Gesichter. Und wen sie scannt, den löscht Glitch.',
-      'Kira|Ich bin Kira. Ich laufe. Über Dächer, durch Hinterhöfe, schneller als die Drohnen. Meistens.',
-      'Kira|Glitch ist ein Programm. Es frisst sich durch die Netze und löscht Menschen. Aus Fotos, aus Akten, aus Erinnerungen. Meine beste Freundin hieß … ich weiß es nicht mehr. Ich weiß nur, dass es sie gab.',
-      'Kira|Du siehst aus wie einer, der Ärger sucht. Gut. Ich komme mit.',
+      '|Nacht. Neonlicht. Ein ganzer Straßenzug ist grau. Die Menschen gehen mitten hindurch und schauen auf ihre Bildschirme.',
+      '|Ein roter Lichtkegel tastet nach dir – eine Drohne. Jemand reißt dich hinter eine Bushaltestelle.',
+      'Kira|Runter! Die scannt Gesichter, und wen sie scannt, den löscht Glitch. Aus Fotos, aus Akten, aus Erinnerungen.',
+      'Kira|Ich bin Kira. Meine beste Freundin hieß … ich weiß es nicht mehr. Du suchst Ärger? Gut. Ich komme mit.',
     ],
     () => {
       f.ci_arr = 1;
@@ -157,14 +153,10 @@ function talkBrick() {
   f.ci_brick = 1;
   store();
   say([
-    'Brick|Du warst im Museum. Ich seh es an deinem Gesicht.',
-    'Brick|Ja. Das bin ich. Bricius. Ich habe den Orden der Glut gegründet, damals in Aurelia. Vor zweitausendfünfhundert Jahren.',
-    'Brick|Ein Splitter der Orakelflamme steckt in mir. Er lässt mich nicht sterben. Ich habe Kaiser kommen und gehen sehen. Kriege. Pest. Discomusik.',
-    'Brick|Pythera hat mir damals etwas gezeigt: einen Jungen, der durch die Zeit reist und die Flammen rettet. Dich.',
-    'Brick|Alles, was ich getan habe, diente einem Zweck: dich hierher zu bringen. Die Briefe des Ordens. Die Karte. Der Türsteherjob in Lumera.',
-    '|„Du hast mich benutzt.“',
-    'Brick|Ja. Und ich hab dich gern gehabt. Beides ist wahr. So ist das, wenn man lange lebt.',
-    'Brick|Die Leere bricht heute Nacht im Fernsehturm durch. Kira kann das Terminal am Bauzaun knacken. Ich komme nach. Versprochen.',
+    'Brick|Du warst im Museum. Ja, das bin ich. Bricius. Ich habe den Orden der Glut gegründet, vor zweitausendfünfhundert Jahren.',
+    'Brick|Ein Splitter der Orakelflamme lässt mich nicht sterben. Kaiser, Kriege, Pest, Discomusik. Und Pythera hat mir einen Jungen gezeigt, der die Flammen rettet. Dich.',
+    'Brick|Benutzt habe ich dich? Ja. Und ich hab dich gern gehabt. Beides ist wahr.',
+    'Brick|Heute Nacht bricht die Leere im Fernsehturm durch. Kira knackt das Terminal am Bauzaun. Ich komme nach. Versprochen.',
   ]);
 }
 
@@ -250,11 +242,9 @@ export function svenScene(done) {
   if (kira) opts.push({ t: 'Mit Kira den Code knacken und Glitch umschreiben', tone: 'mit' });
   say(
     [
-      '|Glitch zerfällt in flackernde Pixel. Hinter einem Wall aus Bildschirmen sitzt ein junger Mann im Kapuzenpulli. Sven Kahl.',
-      '|Auf allen Bildschirmen dasselbe Foto: eine junge Frau. Bei jedem Flackern verschwindet ein Stück von ihr.',
-      'Sven|Meine Schwester. Ich habe Glitch geschrieben, um Arbeit zu sparen. Es hat ihre Stelle gestrichen. Sie ist weggezogen und ruft nicht mehr an.',
-      'Sven|Die Leere hat gesagt, sie kann das löschen. Die Vergangenheit. Alles, was ich falsch gemacht habe.',
-      'Sven|Und dann muss ich mich nie wieder daran erinnern.',
+      '|Glitch zerfällt in Pixel. Hinter einem Wall aus Bildschirmen sitzt Sven Kahl. Auf allen dasselbe Foto einer jungen Frau, das bei jedem Flackern zerfällt.',
+      'Sven|Meine Schwester. Glitch hat ihre Stelle gestrichen, mein Programm. Sie ist weggezogen und ruft nicht mehr an.',
+      'Sven|Die Leere kann das löschen. Die Vergangenheit. Dann muss ich mich nie wieder erinnern.',
       '|In seiner Brust pocht ein schwarzer Kern, im Takt eines Cursors.',
     ],
     () =>

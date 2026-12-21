@@ -75,13 +75,10 @@ export function spaceArrive() {
     enterWorld(game.world, GREENHOUSE.x, GREENHOUSE.y, 0);
     say(
       [
-        '|Erde unter den Füßen. Echte Erde. Über dir eine Glaskuppel, dahinter schwarzer Himmel und ein blauer Planet.',
-        '|Eine Sirene. „Eindringling in Kuppel B. Eindringling in Kuppel B.“',
-        'Sola|Keine Bewegung! Hände so, dass ich sie sehe.',
-        'Sola|Kommandantin Sola, Mondstation Lumen. Und du bist entweder ein Saboteur oder der schlechteste Tourist des Jahrhunderts.',
-        '|„Ich komme aus der Vergangenheit. Morgen startet euer Reaktor. Und dann stirbt hier ein Kind, und daraus wird etwas, das alle Zeiten auffrisst.“',
-        'Sola|… Morgen startet der Reaktor, das stimmt. Das weiß jeder auf der Station. Der Rest klingt nach Raumkoller.',
-        'Sola|Beweise es mir. Bis dahin bleibst du auf der Station. Und lass die Finger von meinem Reaktor.',
+        '|Erde unter den Füßen. Über dir eine Glaskuppel, dahinter der blaue Planet. Eine Sirene: „Eindringling in Kuppel B.“',
+        'Sola|Keine Bewegung! Kommandantin Sola, Mondstation Lumen. Du bist entweder ein Saboteur oder der schlechteste Tourist des Jahrhunderts.',
+        '|„Morgen startet euer Reaktor. Dann stirbt hier ein Kind, und daraus wird etwas, das alle Zeiten auffrisst.“',
+        'Sola|Der Reaktorstart stimmt. Der Rest klingt nach Raumkoller. Beweise es mir – und lass die Finger von meinem Reaktor.',
       ],
       () => {
         f.sp_arr = f.space_met = 1;
@@ -112,10 +109,8 @@ function talkElias() {
   f.sp_elias = 1;
   store();
   say([
-    'Elias|Hallo! Du bist der Junge aus der Kuppel? Die ganze Station redet über dich. Ich bin Elias. Elias Morr. Chefwissenschaftler.',
-    '|Du kennst dieses Gesicht. Die Nase, die Stirn, die Art, wie er den Kopf schief legt.',
-    '|In der Nacht der Leere, auf den Klippen von Lumera, hat dich dieses Gesicht angesehen. Älter. Grau. Mit violetten Augen.',
-    '|Morrhan.',
+    'Elias|Hallo! Du bist der Junge aus der Kuppel? Ich bin Elias. Elias Morr. Chefwissenschaftler.',
+    '|Du kennst dieses Gesicht. Auf den Klippen von Lumera hat es dich angesehen. Älter. Grau. Mit violetten Augen. Morrhan.',
     'Elias|Alles in Ordnung? Du bist ganz blass. Nova, gib dem Jungen mal einen Schluck Wasser.',
     'Nova|Papa, der sieht aus wie der Junge aus meinen Träumen. Der mit dem Licht.',
   ]);
@@ -203,28 +198,33 @@ function convinceSola() {
   const n = pageCount(S);
   say(
     [
-      `|Du legst Sola die Seiten aus Elias' Tagebuch auf den Tisch. ${n} Stück, aus ${n} verschiedenen Zeiten.`,
-      'Sola|Das ist Dr. Morrs Handschrift. Auf Papier, das tausend Jahre alt ist. Und hier: „Ich habe die Messwerte geglättet.“',
+      `|Du legst Sola ${n} Seiten aus Elias' Tagebuch hin, aus ${n} verschiedenen Zeiten. Seine Handschrift: „Ich habe die Messwerte geglättet.“`,
       ...(f.sp_robbi && f.sven_saved
-        ? [
-            'Robbi|PIEP. ICH HABE DIE ORIGINALWERTE WIEDERHERGESTELLT. DER REAKTOR IST INSTABIL. 94 PROZENT.',
-          ]
+        ? ['Robbi|PIEP. ORIGINALWERTE WIEDERHERGESTELLT. DER REAKTOR IST INSTABIL. 94 PROZENT.']
         : ['Robbi|PIEP. BESTÄTIGT. DIE MESSWERTE WURDEN VERÄNDERT.']),
-      'Sola|… Gut. Ich glaube dir. Der Start wird abgesagt. Ich spreche sofort mit Elias.',
-      '|In diesem Moment geht ein Ruck durch die Station. Die Lampen flackern violett.',
-      'Durchsage|Reaktorstart eingeleitet. Reaktorstart eingeleitet. Countdown: zehn Minuten.',
-      'Sola|Was? Wer hat das …',
-      '|Auf dem Monitor: ein Mann in schwarzem Mantel an der Luftschleuse. Grau, gebeugt, mit violetten Augen. Er sieht direkt in die Kamera.',
-      'Morrhan|Es muss geschehen, Junge. Sonst gibt es mich nicht. Und wenn es mich nicht gibt, finde ich sie nie wieder.',
-      'Sola|Ich öffne dir die Schleuse. Geh. Halt ihn auf.',
+      'Sola|… Ich glaube dir. Der Start wird abgesagt.',
+      '|Ein Ruck geht durch die Station. Die Lampen flackern violett. „Reaktorstart eingeleitet. Countdown: zehn Minuten.“',
     ],
     () => {
-      f.sp_sola = 1;
-      for (const [x, y] of SPACE_GATE) setTile(game.over, x, y, MT);
-      sfx.flame();
       game.shake = 0.5;
-      store();
-      say(['|Im Norden zischt die Luftschleuse und gleitet auf. Dahinter: der Sternenreaktor.']);
+      sfx.boss();
+      say(
+        [
+          '|Auf dem Monitor: ein grauer Mann in schwarzem Mantel an der Luftschleuse. Violette Augen. Er sieht direkt in die Kamera.',
+          'Morrhan|Es muss geschehen, Junge. Sonst gibt es mich nicht. Und dann finde ich sie nie wieder.',
+          'Sola|Ich öffne dir die Schleuse. Geh. Halt ihn auf.',
+        ],
+        () => {
+          f.sp_sola = 1;
+          for (const [x, y] of SPACE_GATE) setTile(game.over, x, y, MT);
+          sfx.flame();
+          game.shake = 0.5;
+          store();
+          say([
+            '|Im Norden zischt die Luftschleuse und gleitet auf. Dahinter: der Sternenreaktor.',
+          ]);
+        },
+      );
     },
   );
 }
@@ -389,16 +389,20 @@ function endBest(done) {
     [
       '|Schritte. Robbi rollt herein, und auf seinem Rücken sitzt ein Mädchen im Nachthemd. Nova.',
       'Nova|Papa? … Nein. Du bist nicht Papa. Du siehst nur so aus. Nur ganz traurig.',
-      '|Morrhan starrt sie an. Lange. Dann streckt er die Hand aus und berührt ihre Wange.',
-      'Morrhan|Deine Stimme. Ich hatte vergessen, wie sie klingt, wenn sie nicht ruft.',
-      '|Er steht auf. Am Pult, auf der anderen Seite des Raums, rennt der junge Elias herein und greift nach dem Starthebel.',
-      'Morrhan|Elias. Lass los.',
-      '|Der junge Elias erstarrt. Er sieht sich selbst in die Augen. Alt. Zerbrochen.',
-      'Morrhan|Du hast die Werte geglättet. Ich weiß es. Ich war du. Nimm deine Tochter und geh nach Hause.',
-      '|Dann tritt Morrhan in den Riss. Das letzte, was du von ihm siehst, ist ein Lächeln.',
-      '|Der Riss schließt sich. Der Countdown verstummt. Die Leere hat es nie gegeben.',
+      '|Morrhan berührt ihre Wange. „Ich hatte vergessen, wie deine Stimme klingt, wenn sie nicht ruft.“',
+      '|Am Pult greift der junge Elias nach dem Starthebel. Er sieht sich selbst in die Augen. Alt. Zerbrochen.',
     ],
-    done,
+    () => {
+      game.flash = 0.6;
+      say(
+        [
+          'Morrhan|Elias. Lass los. Du hast die Werte geglättet. Ich war du. Nimm deine Tochter und geh nach Hause.',
+          '|Dann tritt Morrhan in den Riss. Das letzte, was du von ihm siehst, ist ein Lächeln.',
+          '|Der Riss schließt sich. Der Countdown verstummt. Die Leere hat es nie gegeben.',
+        ],
+        done,
+      );
+    },
   );
 }
 

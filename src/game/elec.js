@@ -82,14 +82,10 @@ export function elecArrive() {
   f.el_arr = 1;
   store();
   say([
-    '|Musik. Eine Blaskapelle, Fähnchen, Hüte. Auf dem Platz drängen sich Hunderte Menschen.',
-    'Edda Volt|Bürgerinnen und Bürger von Volthafen! Heute Nacht wird es zum ersten Mal in der Geschichte dieser Stadt nicht dunkel. Nie wieder!',
-    '|Sie zieht an einem Hebel. Hunderte Glühbirnen flammen auf, auf einmal, in jeder Straße. Die Menge jubelt.',
-    'Edda Volt|Als ich klein war, hat sich mein Bruder Theo in einer dunklen Nacht verlaufen. Man hat ihn nie gefunden. Kein Kind soll sich je wieder im Dunkeln verlieren.',
-    '|Neben dir steht eine Frau unter einer Laterne und sieht sich suchend um.',
-    'Frau|Wie hieß noch … mein Junge. Er war doch eben noch … wie hieß er denn?',
-    '|Das Licht summt. Es ist ein hungriges Summen.',
-    '|Ein Botenjunge drückt dir einen Zettel in die Hand: „Komm zum Funkturm im Osten. Ich höre Stimmen im Äther, die nach dir rufen. – Ida“',
+    '|Musik, Fähnchen, Hunderte Menschen. Edda Volt zieht an einem Hebel – und in jeder Straße flammen Glühbirnen auf.',
+    'Edda Volt|Volthafen wird nie wieder dunkel! Mein Bruder Theo hat sich als Kind im Dunkeln verlaufen. Kein Kind soll das je wieder.',
+    '|Neben dir sucht eine Frau unter einer Laterne. „Wie hieß noch … mein Junge?“ Das Licht summt. Hungrig.',
+    '|Ein Botenjunge drückt dir einen Zettel in die Hand: „Komm zum Funkturm im Osten. – Ida“',
   ]);
 }
 
@@ -100,13 +96,9 @@ function talkIda() {
   say(
     [
       'Ida|Da bist du. Ich bin Ida, die Funkerin. Setz die Kopfhörer auf. Hör zu.',
-      '|Rauschen. Dann Stimmen, viele, durcheinander. Eine Zahl: „Startfenster in vier Stunden.“ Ein Alarm.',
-      '|Und dann, ganz klar, eine Kinderstimme: „Papa? Papa, bist du da? Es ist so dunkel hier.“',
-      'Ida|Diese Stimme kommt aus einer Zeit, die es noch nicht gibt. Ich weiß nicht, wie. Ich weiß nur, dass sie jede Nacht ruft.',
-      '|Das Rauschen wird lauter. Dann eine zweite Stimme. Deine eigene, nur kälter.',
-      '|„Mitternacht. Umspannwerk. Komm allein, Lio.“',
-      'Ida|Das warst du. Oder einer, der so klingt. Allein gehst du da aber nicht hin. Ich komme mit.',
-      'Ida|Und noch etwas: Je heller die Stadt wird, desto mehr Leute vergessen Dinge. Erst Kleinigkeiten. Dann Namen. Das ist kein Zufall.',
+      '|Rauschen, Stimmen, ein Alarm. Dann eine Kinderstimme: „Papa? Es ist so dunkel hier.“ Aus einer Zeit, die es noch nicht gibt.',
+      '|Dann deine eigene Stimme, nur kälter: „Mitternacht. Umspannwerk. Komm allein, Lio.“',
+      'Ida|Allein gehst du da nicht hin. Ich komme mit. Und merk dir: Je heller die Stadt, desto mehr Leute vergessen Namen.',
     ],
     () => {
       f.el_ida = 1;

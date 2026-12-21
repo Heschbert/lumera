@@ -433,8 +433,7 @@ export function talkYsolde(hint) {
   if (!S.flags.ys_met) {
     S.flags.ys_met = 1;
     return rest([
-      'Ysolde|Lio. Du lebst. Den Sternen sei Dank.',
-      'Ysolde|Ich bin Ysolde. Aldren und ich haben vor vierzig Jahren zusammen hier oben das Feuer gehütet.',
+      'Ysolde|Lio. Du lebst. Ich bin Ysolde. Aldren und ich haben vor vierzig Jahren zusammen hier oben das Feuer gehütet.',
       'Ysolde|Wir haben ihn am Kliff begraben. Mit Blick aufs Meer, so wie er es wollte.',
       'Ysolde|Ich bleibe bei Mira. Und ich halte die Laterne an, bis das Leuchtfeuer wieder brennt.',
       'Ysolde|Was immer dich fortgerissen hat – es bringt dich auch zurück. Komm her, wenn du Ruhe brauchst.',
