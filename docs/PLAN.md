@@ -78,6 +78,12 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 - `tests/browser/smoke.mjs` (1 440 Zeilen) ist nur noch der Läufer (126 Zeilen); Schritte in `tests/browser/groups/`
   basics, chapters-early, chapters-late, systems. Weniger Konflikte, wenn zwei Sitzungen Schritte ergänzen.
 
+**L7 Schichtgrenzen – ERLEDIGT in v1.58.0**
+- Bestand: `world/` sauber; `core/save.js` nutzt vier DOM-freie Prüffunktionen aus `game/` (gewollt);
+  `entities/` ↔ `game/` eng verflochten (Kampf → Beute, Erfahrung, Bossende).
+- Entscheidung: nichts umbauen (Kampfcode gehört gerade der Gameplay-Sitzung), sondern den Ist-Zustand als Regel
+  festhalten: `tests/unit/layers.test.js`, Abschnitt „Schichten“ in der Architektur angepasst.
+
 **Danach:** Block L abgeschlossen. Nächste Sitzungen: `[Bug]`-Issues, dann `gameplay`-Vorschläge nach Freigabe.
 
 ## Struktur steht

@@ -29,7 +29,11 @@ main.js ──► ui/screens ──► game/* ──► entities/* ──► wor
 | `ui/` | Dialogfenster, Vollbild-Bildschirme, DOM-Baukasten `el()` | ja |
 
 `core/` und `world/` sind bewusst frei von DOM und Canvas (nur `save.js` nutzt – abgesichert – `localStorage`). Deshalb laufen die Unit-Tests
-(`tests/unit/`) direkt in Node.js.
+(`tests/unit/`) direkt in Node.js. `tests/unit/layers.test.js` wacht darüber: `world/` importiert nur `world/`
+und `core/`; `core/` nur `core/`, mit einer Ausnahme: `core/save.js` prüft Teile des Spielstands mit den
+DOM-freien Funktionen aus `game/progress.js`, `game/loot.js`, `game/companions.js` und `game/choices.js`.
+`entities/` und `game/` greifen gegenseitig aufeinander zu (Treffer lösen Beute, Erfahrung, Bossende aus);
+Module mit DOM testet Node über `tests/unit/helpers/dom-stub.js`.
 
 ## Zustand
 
