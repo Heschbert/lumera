@@ -33,6 +33,8 @@ Doggo-Rauchtest robust (wartet auf Ereignisse, Schleime bleiben bei Lio), Strukt
 Strukturumbau: Zeichnen/DOM aus game/ und entities/ nach render/, ui/, input/, Schichttest erweitert v2.5.6 (erledigt).
 Spielstart ~17 → 9 Seiten, Ankünfte Dampf 8 → 5 und Antike 6 → 3, Nachbarräume im Dungeon abgedunkelt statt schwarz,
 Statusfeld auf niedrigen Bildschirmen kleiner (DJ-Pult bei 750×342 frei) v2.5.7 (erledigt).
+Leistung ältere Smartphones: `play.mjs --cpu N` und Schritt `perf:<ms>`; Lichtebene in Viertelauflösung
+(Dungeon bei CPU ÷4: 37 → 55 fps, ÷6: 19 → 37 fps; Lumera und Oberwelt 55–60 fps auf ip, se, pixel, galaxy) v2.5.8 (erledigt).
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

@@ -21,7 +21,7 @@ import {
 import { drawLayer, prewarmLayer } from './chunks.js';
 import { drawHero, drawItemIcon, drawTrail, heroGlow } from './hero.js';
 import { drawHUD } from './hud.js';
-import { SC, VH, VW, cv, cx, lightC, lx, view } from './view.js';
+import { SC, VH, VW, cv, cx, LIGHT_DIV, lightC, lx, view } from './view.js';
 import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, VOR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
@@ -935,9 +935,9 @@ export function render() {
     lx.fillRect(0, 0, lightC.width, lightC.height);
     lx.globalCompositeOperation = 'destination-out';
     const L = (x, y, r) => {
-      const X = (x - camX) * SC,
-        Y = (y - camY) * SC,
-        R = r * SC;
+      const X = ((x - camX) * SC) / LIGHT_DIV,
+        Y = ((y - camY) * SC) / LIGHT_DIV,
+        R = (r * SC) / LIGHT_DIV;
       const g = lx.createRadialGradient(X, Y, 0, X, Y, R);
       g.addColorStop(0, 'rgba(0,0,0,1)');
       g.addColorStop(1, 'rgba(0,0,0,0)');
@@ -957,15 +957,10 @@ export function render() {
     game.parts.forEach((p) => {
       if (p.col === 'ring' || p.col === 'lring') L(p.x, p.y, 60);
     });
-    cx.drawImage(lightC, 0, 0);
-  }
-  if (game.world.id === 'over') {
-    cx.globalCompositeOperation = 'soft-light';
-    const sg = cx.createLinearGradient(0, 0, cv.width, cv.height);
-    sg.addColorStop(0, 'rgba(255,205,120,.5)');
-    sg.addColorStop(0.6, 'rgba(255,240,200,.15)');
-    sg.addColorStop(1, 'rgba(30,60,170,.4)');
-    cx.globalCompositeOperation = 'source-over';
+    const smooth = cx.imageSmoothingEnabled;
+    cx.imageSmoothingEnabled = true;
+    cx.drawImage(lightC, 0, 0, lightC.width * LIGHT_DIV, lightC.height * LIGHT_DIV);
+    cx.imageSmoothingEnabled = smooth;
   }
   if (game.flash > 0) {
     game.flash -= 1 / 60;

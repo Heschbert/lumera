@@ -44,9 +44,13 @@ export function resize() {
   SC = Math.min(cv.height / (12 * TS), cv.width / (15 * TS));
   VW = cv.width / SC;
   VH = cv.height / SC;
-  lightC.width = cv.width;
-  lightC.height = cv.height;
+  // Lichtebene in Viertelauflösung: weiche Verläufe sehen gleich aus, kostet ein Sechzehntel
+  lightC.width = Math.ceil(cv.width / LIGHT_DIV);
+  lightC.height = Math.ceil(cv.height / LIGHT_DIV);
 }
+
+/** Verkleinerung der Lichtebene gegenüber der Leinwand. */
+export const LIGHT_DIV = 4;
 
 let sizeW = 0,
   sizeH = 0;

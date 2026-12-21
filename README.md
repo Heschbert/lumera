@@ -114,7 +114,7 @@ npm install             # nur Werkzeuge für Prüfungen (Node.js 22)
 npm start               # http://localhost:8000 (python3 -m http.server)
 npm run check           # Lint + Unit-Tests, ~15 s – für zwischendurch
 npm run test:browser    # Rauchtest: emuliertes iPhone und Android quer mit Touch, ~90 s
-node tools/play.mjs --world stone --do 'talk:ula' --watch 'st_*'   # gezielter Lauf (--dev ip|se|pixel|galaxy)
+node tools/play.mjs --world stone --do 'talk:ula' --watch 'st_*'   # gezielter Lauf (--dev ip|se|pixel|galaxy, --cpu 4 + perf:3000 für ältere Geräte)
 ```
 
 Alles läuft bei jedem Push in der CI. Mit `?debug` gibt es einen Testmodus (`window.__dbg`, Karten-Editor mit **E**).

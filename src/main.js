@@ -108,6 +108,7 @@ if (new URLSearchParams(location.search).has('debug')) {
       return game;
     },
     DUN,
+    view,
     ED,
     mkEnemy,
     useItem,

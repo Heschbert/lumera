@@ -119,6 +119,8 @@ veränderliche Daten gehören in `game` oder `view`.
   sichtbare Chunks kopiert.
 - Licht: `render/tools.js → darkness()` liefert Dunkelheit und Lichtradius (Tag/Nacht auf
   der Oberwelt, dunkle Räume, Höhlen, Laterne). Fackeln, Säulen und Kristalle sind Lichtquellen.
+  Die Lichtebene `lightC` hat Viertelauflösung (`LIGHT_DIV` in `render/view.js`) und wird weich hochskaliert
+  (Leistung: Dungeon bei 4-fach gedrosselter CPU 37 → 55 fps).
 - Kachel ändern immer über `setTile(world, x, y, id, persist)`: aktualisiert Daten,
   zeichnet den betroffenen Chunk-Ausschnitt neu und speichert die Änderung bei
   `persist` im Spielstand.
@@ -552,6 +554,8 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   Jede Gruppe startet ein neues Spiel; Schritte setzen ihre Flaggen selbst. Schritte in `tests/browser/groups/`
   (basics, chapters-early, chapters-late, systems); `smoke.mjs` ist nur der Läufer mit `drain`, `talk`, `introDone`, `expect`.
 - `tools/lib/browser.mjs`: statischer Server und Smartphone-Kontext (`phonePage`) für Rauchtest und `tools/play.mjs`.
+- Leistung älterer Smartphones: `node tools/play.mjs --cpu 4 --do 'dun:sky wait:1200 perf:3000'` drosselt die CPU
+  (CDP) und misst die Bildrate (Mittel, 95 %-Wert, Anteil über 33 ms, Render-Auflösung `dprCap`).
 - `tools/fight.mjs`: Kampf-Bot als Balance-Messlatte, `node tools/fight.mjs [--dodge] [--why] [--diff easy|normal|hard]
   moss:1,0:1 mammoth:1,0:10 …` (Dungeon:Raum:Stufe; Werte je Stufe, ohne Ausrüstung und Tränke). Er hält Abstand
   nach Gegnergröße und schlägt; `--dodge` weicht Ausholen, Bodenfeldern, Geschossen und Schockwellen aus,

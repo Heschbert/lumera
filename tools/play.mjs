@@ -3,7 +3,7 @@
  *
  *   node tools/play.mjs [--dev ip|se|pixel|galaxy|hoch] [--flags '{"st_end":1}'] [--world space]
  *        [--do 'talk:elias talk:nova choose:tone-mit dun:reactor wait:900 eval:<js> a'] [--shot name]
- *        [--watch 'sp_*,page_8'] [--save datei] [--dpr 2]
+ *        [--watch 'sp_*,page_8'] [--save datei] [--dpr 2] [--cpu 4]
  *
  * Startet ein neues Spiel in der Debug-Version (Intro übersprungen) oder lädt mit
  * --save einen Spielstand aus einer Datei (z. B. `lumera-save:1:…` aus einem Fehlerbericht), setzt Flaggen,
@@ -13,7 +13,9 @@
  * (Pixeldichte 1, nach /tmp/lumera-<name>.png).
  *
  * Geräte: ip, se, pixel (Pixel 7), galaxy (Galaxy S9+), alle quer; hoch (iPhone 13 hochkant). Schritte: talk:<npc-id>, choose:<css-klasse der Antwort, z. B. tone-mit oder Index 0..3>,
- * dun:<dungeon-id>, travel:<welt>, tp:<x>,<y>, a (A-Taste), wait:<ms>, turn:hoch|quer, eval:<js-ausdruck>.
+ * dun:<dungeon-id>, travel:<welt>, tp:<x>,<y>, a (A-Taste), wait:<ms>, turn:hoch|quer, eval:<js-ausdruck>,
+ * perf:<ms> (misst Bildrate: Mittel, langsamstes 5 %, Anteil Bilder über 33 ms, Render-Auflösung).
+ * --cpu N drosselt die CPU N-fach (älteres Smartphone, z. B. 4 oder 6).
  */
 import { readFile } from 'node:fs/promises';
 import { phonePage, launch, serve } from './lib/browser.mjs';
@@ -35,6 +37,10 @@ const { page: p, problems } = await phonePage(browser, {
   dpr: +(args.dpr || 1),
 });
 const errs = problems;
+if (args.cpu) {
+  const cdp = await p.context().newCDPSession(p);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: +args.cpu });
+}
 const lines = [];
 
 /** Dialoge weitertippen, bis keiner mehr offen ist oder eine Auswahl wartet. */
@@ -116,6 +122,37 @@ try {
       const [a, b] = [Math.min(w, h), Math.max(w, h)];
       await p.setViewportSize(v === 'hoch' ? { width: a, height: b } : { width: b, height: a });
       await p.waitForTimeout(400);
+    } else if (cmd === 'perf') {
+      const m = await p.evaluate(
+        (ms) =>
+          new Promise((done) => {
+            const d = [];
+            let t0 = performance.now();
+            const end = t0 + ms;
+            const step = (t) => {
+              d.push(t - t0);
+              t0 = t;
+              if (t < end) requestAnimationFrame(step);
+              else {
+                d.shift();
+                d.sort((a, b) => a - b);
+                const avg = d.reduce((a, b) => a + b, 0) / d.length;
+                done({
+                  fps: Math.round(1000 / avg),
+                  p95: Math.round(d[Math.floor(d.length * 0.95)]),
+                  slow: Math.round((100 * d.filter((x) => x > 33.4).length) / d.length),
+                  cap: window.__dbg.view?.dprCap,
+                });
+              }
+            };
+            requestAnimationFrame(step);
+          }),
+        +v || 3000,
+      );
+      console.log(
+        `perf  ${m.fps} fps, 95 % unter ${m.p95} ms, ${m.slow} % über 33 ms` +
+          (m.cap ? `, Auflösung ${m.cap}` : ''),
+      );
     } else if (cmd === 'eval') console.log('eval  ' + JSON.stringify(await p.evaluate(v)));
     await p.waitForTimeout(150);
     await drain();
