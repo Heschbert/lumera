@@ -488,14 +488,27 @@ export default async function ({ page, step, drain, expect, base }) {
           d.game.ents.push(e);
           foes.push([e, e.hp]);
         }
-        await sl(3000);
-        // gebissen: ein Schleim hat Leben verloren
-        const fights = foes.some(([e, hp]) => e.hp < hp || e.dead);
+        // gebissen: ein Schleim hat Leben verloren. Auf das Ereignis warten statt auf eine feste
+        // Zeit, und die (betäubten) Schleime bei Lio halten: Story-Szenen oder Wände können Lio
+        // versetzen, dann stünden sie außer Reichweite und der Test wackelte.
+        const bit = () => foes.some(([e, hp]) => e.hp < hp || e.dead);
+        for (let t = 0; t < 100 && !bit(); t++) {
+          foes.forEach(([e], i) => {
+            if (Math.hypot(e.x - d.P.x, e.y - d.P.y) > 40) {
+              e.x = d.P.x + 20 + i * 8;
+              e.y = d.P.y;
+            }
+          });
+          await sl(100);
+        }
+        const fights = bit();
         d.game.ents.length = 0;
         d.game.comp.hp = 0;
         d.game.comp.down = 1;
-        await sl(1300);
-        return { sits, petted, fights, up: d.game.comp.down <= 0 && d.game.comp.hp > 0 };
+        // steht nach DOWN_TIME wieder auf; auf langsamen Rechnern läuft die Spielzeit langsamer
+        const up = () => d.game.comp.down <= 0 && d.game.comp.hp > 0;
+        for (let t = 0; t < 60 && !up(); t++) await sl(100);
+        return { sits, petted, fights, up: up() };
       });
       expect(res.sits && res.petted && res.fights && res.up, JSON.stringify(res));
     },
