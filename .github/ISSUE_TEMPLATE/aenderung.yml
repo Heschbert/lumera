@@ -1,0 +1,22 @@
+name: Änderungswunsch
+description: Idee oder Verbesserung
+title: '[Änderung] '
+labels: [enhancement]
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was soll anders werden?
+    validations:
+      required: true
+  - type: dropdown
+    id: stufe
+    attributes:
+      label: Stufe
+      options:
+        - 1 Spielstopper
+        - 2 Übersicht
+        - 3 gehobener/runder
+        - 4 BEIZ
+    validations:
+      required: true

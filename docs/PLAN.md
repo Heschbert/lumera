@@ -60,9 +60,15 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 - Befund für später (kein Umbau, Verhalten bleibt): In Safari mit Leisten (750×342) liegt der DJ-Pult der BEIZ
   unter der Lebensanzeige; in der Web-App (844×390) nicht.
 
-**L4 Doku**
-- README: oben Spieler (spielen, offline, melden), unten Entwickler (Start, Befehle, Ordner).
-- ARCHITECTURE.md nach Themen statt Versionen, kürzer. CONTRIBUTING: Ablauf mit Issues und Labels.
+**L4 Doku – ERLEDIGT in v1.55.0**
+- README: Spielerteil aktualisiert (Doggo statt sieben Begleiter, „Fehler melden“), Entwicklerteil mit Befehlen
+  und Ordnertabelle. CONTRIBUTING: Ablauf mit Issues, Labels und Stufen; Issue-Vorlagen für Bug und Änderung.
+- `docs/ARCHITECTURE.md`: Versions-Anhänge (v1.42–v1.52) in Themenabschnitte (Kampf und Bosse, Doggo,
+  Rückmeldungen, Dialog, Start und Menüs, Tests und Werkzeuge); langer Fortschrittsabschnitt in drei geteilt.
+- Netlify: Projekt „lumera-leuchtfeuer“ existiert noch, daher bleibt `netlify.toml` in der Wurzel (Netlify liest
+  nur dort). Wird es nicht mehr gebraucht, können Datei und `.netlify/` in `.gitignore` weg (Nutzer fragen).
+
+**Danach:** Block L abgeschlossen. Nächste Sitzungen: `[Bug]`-Issues, dann `gameplay`-Vorschläge nach Freigabe.
 
 ## Struktur steht
 Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L4) verschieben keine Spieldateien.

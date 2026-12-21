@@ -3,6 +3,11 @@
 Lumera ist eine statische Web-App ohne Build-Schritt: Der Browser lädt `index.html`,
 die Styles aus `styles/main.css` und das Spiel als native ES-Module ab `src/main.js`.
 Keine Laufzeit-Abhängigkeiten, keine Bild- oder Audiodateien – alles wird per Code erzeugt.
+In der Wurzel liegt nur, was dort liegen muss (`index.html`, `sw.js` für den Geltungsbereich, Manifest,
+`.nojekyll`, ESLint- und Netlify-Einstellung); Icons und Schriften in `assets/`, Doku in `docs/`.
+Epochen folgen einem Muster: `world/<id>.js` (Karte, Orte, Bewohner) und `game/<id>.js` (Ankunft, Gespräche,
+Entscheidungen) mit id = stone, anti, sea, steam, elec, city, space; Lumera: `world/overworld.js`,
+`world/regions.js`, `game/prologue.js`, `game/story.js`.
 
 ## Schichten
 
@@ -67,7 +72,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Kachel für Kachel gleich bleibt.
 - Ostflügel (`world/wings.js`): sieben Dungeons bekommen eine vierte Raumspalte mit Rätselraum
   und Kampfraum, in dem der große Schlüssel liegt; `addWings()` hängt sie an `DUN` an.
-  `tests/unit/puzzles.test.js` löst jedes Schieberätsel (bis drei Blöcke) per Suche.
+  `tests/unit/puzzles*.test.js` löst jedes Schieberätsel (bis vier Blöcke) per Suche.
 - Dungeons und Höhlen sind Daten (`DUN` in `world/dungeons.js`): Raster aus Räumen,
   Türen als `'a>b:typ'` bzw. `'a>b:typ:werkzeug'` (Werkzeug nur für den Test, z. B. ein
   Abgrund im Raum braucht den Enterhaken). Türtypen: `o` offen, `l` Schlüssel, `b` Bombe,
@@ -79,7 +84,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Betreten eines ungelösten Raums zurückgesetzt (keine Sackgassen).
 - Schieberätsel-Varianten (#23): jede Karte nur einmal (Unit-Test), Muster u. a. Abgrund als
   Brücke (Mammuthöhle), Gänge, Statuenwald, Schacht, Wasserbecken, Köderblock, Ring. Jede Karte
-  muss `solvePlates` (`tests/unit/sokoban.js`) bestehen; die Truhe `$` zählt dabei als Hindernis.
+  muss `solvePlates` (`tests/unit/helpers/sokoban.js`) bestehen; die Truhe `$` zählt dabei als Hindernis.
   `puzzleTip` in `game/hints.js` ergänzt Hinweise zu Abgründen und überzähligen Blöcken.
 
 ## Rendering
@@ -171,7 +176,7 @@ veränderliche Daten gehören in `game` oder `view`.
   (Flaggen sind 0/1, ältere Spielstände haben sie einfach nicht).
 - Ton: bewusst derb, siehe CLAUDE.md (vor dem Release auf U18 prüfen).
 
-## Fortschritt, Aufgaben, Einstellungen
+## Fortschritt, Ausrüstung, Entscheidungen
 
 - `game/loot.js`: Ausrüstung und Beute im Stil von Diablo. Zehn Plätze (`SLOTS`, in
   `S.eq`), Rucksack mit 40 Feldern (`S.inv`), fünf Seltenheiten (`RARITY`), Eigenschaften
@@ -214,6 +219,9 @@ veränderliche Daten gehören in `game` oder `view`.
   `render/tools.js`). Menü-Reiter „Talente“ (`talentsPanel` in `ui/menu.js`). Spielstand v7 gibt
   früher für Talente ausgegebene Splitter zurück. Spielwerte wie Rollen-Abklingzeit,
   Aufsammel-Radius oder Vorratsgrenzen kommen **nur** über `stat.*` – nie fest im Code.
+
+## Geschichte: Kapitel 0–7 (Ablauf je Epoche)
+
 - `game/prologue.js`: Kapitel 0 in Lumera. Gespräche mit Aldren, Mira (bunt und grau) und
   Ysolde, die Zwischensequenz „Die Nacht der Leere“ (`nightOfVoid`: Dunkelheit über
   `game.night`, Entscheidung mit Ton, Aldren fällt, Mira wird grau, `travel('stone')`).
@@ -278,6 +286,9 @@ veränderliche Daten gehören in `game` oder `view`.
   (`mira_shells`), bei sieben ist die Kette fertig (`mira_chain`). Sie gibt nach der ersten Flamme auch
   Tagebuchseite 8 (Lumera). Mit Kette erinnert sie sich im besten Ende an ihren Namen; ist sie im
   normalen Ende in den Riss gegangen, kehrt sie zurück (`mira_back`).
+
+## Aufgaben, Menü, Karte und Hilfen
+
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
   (kein eigener Quest-Zustand). Neue Aufgabe = neuer Eintrag in `QUESTS`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit, Zielanzeige (`goal`) und Zielpfeil
@@ -371,6 +382,8 @@ veränderliche Daten gehören in `game` oder `view`.
 - Berichte lesen: `gh api 'repos/Heschbert/lumera/issues?labels=bug'`. Den Spielstand aus einem
   Bericht spielt der Testmodus unter „Einfügen & laden“ wieder ein.
 - `input/input.js` ignoriert Tasten, solange ein Textfeld den Fokus hat (`typing`).
+- Im Testmodus steht die Version im Meldefenster (`.rver`), nicht im Spiel; im Hochformat öffnet „Fehler melden“
+  auch im Gespräch oder Menü, einmal je Drehung (`update.js`); `body.reporting` blendet Dialog und Drehhinweis aus.
 
 ## Spielstand
 
@@ -406,80 +419,59 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 | Neue Aufgabe | Eintrag in `QUESTS` (`game/quests.js`) |
 | Neues Musikstück | `SONGS` in `audio/audio.js` |
 
-## Rückmeldungen im Bild (v1.42.0)
-- Aufgabenabschluss (#50, `game/questfx.js`): `questWatch` vergleicht zweimal je Sekunde den
-  Aufgabenstand mit dem letzten Abbild (neuer Spielstand → nur merken). Fertige Nebenaufgabe →
-  Band „Aufgabe erfüllt“, fertige Epochen-/Hauptaufgabe → „Kapitel abgeschlossen“, weiterer
-  Hauptschritt → kleines „Ziel erreicht“. Warteschlange, erst ohne Dialog und Intro; `drawQuestCard` in `hud.js`.
-- Kapitelzählung im Menü (#51): `chapterTally`/`storyShare` in `game/quests.js` zählen jedes
-  Kapitel aus seiner Aufgabe (fertige Epochen über `EPOCH_DONE` voll), nie mehr 0/0.
-- Zustände am Rand (#52, `drawStatusEdge` in `hud.js`): roter Blitz bei Treffern (`game.hurtFx`),
-  Herzschlag unter 25 % Leben, Gift dunkel-grün. Gift: `hurtPlayer(dmg, fx, fy, poison)`, Quellen
-  `POISON` (Skorpion, Ratte, Moorhydra) und Pfeile der Bogenschützen im Moorgrund; `poisonTick`
-  in `update.js` zieht 3 % je Sekunde, nie unter 1 Leben. Heiltrank, Wenna, Bett und Tod heilen es.
+## Kampf und Bosse
+- Treffer auf Lio: `hurtPlayer(dmg, fx, fy, poison)` (`entities/combat.js`), danach 1,1 s Schonzeit, Rolle weicht aus.
+  Gift aus `POISON` (Skorpion, Ratte, Moorhydra) und Pfeilen im Moorgrund; `poisonTick` (`update.js`) zieht 3 %
+  je Sekunde, nie unter 1 Leben; Heiltrank, Wenna, Bett und Tod heilen es.
+- Mit lebendem Gegner in 56 px oder in der Arena startet A kein Gespräch (`interact`). Das Schwert trifft nicht durch
+  Mauern/Zäune (`wallBetween`); `unstick(e)` setzt kleine Gegner aus festen Kacheln auf die nächste freie.
+- Boss-Kern (`entities/bosscore.js`): `bossBuff` in `mkEnemy` (Zeichnung ×1,5, Trefferzone ×1,4, Leben
+  ×1,55/×1,8/×2,05 nach `BOSS_TIER`). Ab halbem Leben `e.p2` (combat.js, „Zorn erwacht!“): `bossTime` macht die KI
+  30 % schneller, `bossTick` erhöht den Schaden und löst die Schockwelle aus (Ring 0,9 s Vorwarnung, `drawBossFx`).
+- Bossraum (`updRoom`): beim Betreten steht Lio 2,2 Kacheln im Raum, das Tor schließt nach der Vorstellung.
+- Tests: `tests/unit/combat.test.js` (Treffer, Gift, Bosswerte, Phase, Sieg), Rauchtest „Neue Bosse“.
 
+## Doggo
+- Einziger Begleiter (`game/companions.js`, Zeichnung `render/companion.js`, KI `entities/companion.js`):
+  0,76-fach, folgt in 26 px Abstand, greift nur Gegner bis 72 px um Lio an, Biss alle 1,1 s. Doggo stirbt nie.
+- Pflege: `food`/`mood` je Begleiter, `S.comp.treats`; `careTick` (sinkt unterwegs in 30/25 min, steigt im Dorf),
+  `feedComp`, `treatDrop` (12 % je Sieg), `careState` happy (Biss ×1,25) / ok / sad (langsamer, keine Spürnase).
+  Streicheln +15 Laune, Kraulen im Menü +10.
 
-## Dialog und Fundmeldungen (v1.45.0)
-- Antworten (#55, `ui/dialog.js`): Raster mit zwei Spalten, Tonfarbe als linker Rand. Antworten,
-  die nichts tun (`EXIT`: „Später“, „Noch nicht“, „Nein danke“ …), bekommen `.exit` und stehen
-  per CSS (`order`, `grid-column:2`) immer unten rechts; die DOM-Reihenfolge (Index für `cb`) bleibt.
-- Funde (#56, `giveItem`): erster Fund mit Dialog und Erklärung, danach nur `showBanner(text, true)`
-  (kleines Band oben mit dunklem Grund) und `done()` sofort.
-- Bossvorstellung und Start-Intro laufen auch bei „Bewegung reduzieren“ (#53); nur Tests überspringen das Intro.
+## Rückmeldungen im Bild
+- Aufgabenabschluss (`game/questfx.js`): `questWatch` vergleicht zweimal je Sekunde mit dem letzten Abbild;
+  Bänder nach Art: side (klein, silberblau), step („Ziel erreicht“), chapter (groß, Licht), game (Geschichte fertig).
+  Warteschlange, erst ohne Dialog und Intro; gezeichnet von `drawQuestCard` in `hud.js`.
+- Kapitelzählung: `chapterTally`/`storyShare` (`game/quests.js`) zählen jedes Kapitel aus seiner Aufgabe,
+  abgeschlossene Epochen über `EPOCH_ENDS` voll.
+- Zustände am Rand (`drawStatusEdge`): roter Blitz bei Treffern (`game.hurtFx`), Herzschlag unter 25 % Leben, Gift grün.
+- Zielpfeil (`drawGoalArrow`): `inside` (0–1) misst, wie weit das Ziel im Bild liegt; der Pfeil gleitet zum Ziel
+  und geht in den Stern über.
+- Funde (`giveItem`): erster Fund mit Dialog und Erklärung, danach nur ein kleines Band (`showBanner(text, true)`).
 
-## Start und Testmodus (v1.48.0)
-- Start-Animation (#70, `ui/intro.js`): Zeitleiste hält bei `HOLD` (Ende der Animation) an, die Flammen
-  flackern weiter, „Antippen zum Starten“ blinkt. Tippen vorher springt ans Ende, Tippen danach (oder
-  Enter/Leertaste) blendet zum Titel über. Während des Intros trägt `body` die Klasse `introrun`, der
-  Drehhinweis `#rot` ist dann aus (#60); sein Text ist geräteneutral (#63).
-- Testmodus (`?debug` oder Einstellung „Test“): Version steht im Meldefenster (`.rver`, #77; keine Marke im Spiel);
-  im Hochformat öffnet „Fehler melden“ auch im Gespräch oder Menü, einmal je Drehung (#64, `update.js`);
-  `body.reporting` blendet Dialog und Drehhinweis aus.
+## Dialog
+- Antworten (`ui/dialog.js`): Raster mit zwei Spalten, Tonfarbe als linker Rand. Antworten ohne Wirkung (`EXIT`:
+  „Später“, „Nein danke“ …) tragen `.exit` und stehen per CSS unten rechts; der DOM-Index für `cb` bleibt.
+- Neue Antworten sind `ARM_MS` (0,45 s) gesperrt, damit Weitertippen nicht ungewollt wählt (im Test aus).
 
-## Menüs (v1.49.0)
-- Hauptmenü (#71, `title()` in `ui/screens.js`): Raster mit zwei Spalten und festem Rand (`max(28px, Notch + 18px)`);
-  links Logo, „Weiterspielen“, darunter Hilfe und „Datei laden“ (`.tbtns`); rechts Spielstände als Karten,
-  ⋯ hängt an der Karte, leere Plätze gestrichelt. Zielanzeige und Testversion sind auf dem Titel aus.
-- Talente (#62): `.tgrid` mit Baum links und festem Kasten rechts (`.tside`, sticky); `reTal()` zeichnet neu
-  und behält die Scrollposition.
-- Tagebuch (#66): Waage kurz, Unterreiter „Entscheidungen“/„Fremde Seiten“ (`SUBS.diary`), Entscheidungen
-  als `<details>` je Zeit (jüngste offen) und je Eintrag (Frage klappt auf).
-- Abschlussbänder (#61, `questfx.js`): `kind` side (klein, silberblau, 2,4 s, ohne Licht), step (Ziel erreicht),
-  chapter (groß, Licht), game (Geschichte abgeschlossen, wenn `mainProgress(S).ch` am Ende ist).
+## Start, Titel und Menüs
+- Start-Animation (`ui/intro.js`): hält bei `HOLD` an, „Antippen zum Starten“; Tippen vorher springt ans Ende.
+  Acht Flammen auf einem Kreis, große Flamme in der Mitte. Während des Intros trägt `body` die Klasse `introrun`,
+  der Drehhinweis `#rot` ist dann aus. Höhe aus `--fullh` (`syncFullHeight` in `render/view.js`): als Web-App im
+  Hochformat `screen.height`, weil iOS dort eine zu kleine Fensterhöhe meldet. Läuft auch bei „Bewegung reduzieren“.
+- Hauptmenü (`title()` in `ui/screens.js`): zwei Spalten mit festem Rand (`max(28px, Notch + 18px)`), links Logo und
+  „Weiterspielen“, rechts Spielstände als Karten.
+- Pausemenü: „Hauptmenü“ fragt nach „Speichern & beenden“ oder „Ohne Speichern beenden“ (`noSaveBtn`).
+- Talente: Baum links, fester Kasten rechts (`.tside`); `reTal()` behält die Scrollposition.
+- Tagebuch: Unterreiter „Entscheidungen“/„Fremde Seiten“, Einträge als `<details>` je Zeit und Frage.
 
-## Spielwelt-Feinschliff (v1.50.0)
-- Zielpfeil (#67, `drawGoalArrow`): kein hartes Umschalten mehr; `inside` (0–1) misst, wie weit das Ziel im
-  Bild liegt. Der Pfeil gleitet damit vom Rand zum Ziel, blendet aus und geht in den Stern über.
-- Antworten (#69, `ui/dialog.js`): frisch erschienene Antworten sind `ARM_MS` (0,45 s) gesperrt und blenden ein,
-  damit Weitertippen oder der Daumen am Steuerkreuz nicht ungewollt wählt (im automatischen Test aus).
-- Kampf (#65): Mit lebendem Gegner in 56 px oder in der Arena startet A kein Gespräch (`interact`).
-  Das Schwert trifft nicht durch Mauern/Zäune (`wallBetween`, Büsche und Schilf zählen nicht).
-  `unstick(e)` setzt kleine Gegner aus festen Kacheln auf die nächste freie Kachel (nicht Bosse/Flieger).
-- Doggo (#68): 0,76-fach gezeichnet, Position ungerundet, Tempo gleitet (`c.v`), folgt in 26 px Abstand,
-  greift nur Gegner bis 72 px um Lio an, bellt länger vor dem Biss, Biss alle 1,1 s.
-
-## Block J (v1.51.0)
-- Start (#74): acht Flammen auf echtem Kreis (`R = min(0,22·H, 0,2·W)`) mit Goldlinie, Sternenhimmel, Glutfunken,
-  Goldverlauf im Schriftzug, Vignette. Beim Tippen zum Starten wird `introrun` sofort entfernt: im Hochformat
-  blendet das Intro direkt in den Drehhinweis über.
-- Meldefenster: nur „An GitHub senden“ (#75), Version oben rechts (#77).
-- Pausemenü (#78): erster Tipp auf „Hauptmenü“ zeigt „Speichern & beenden“ und „Ohne Speichern beenden“ (`noSaveBtn`).
-- Fundmeldung (#76): kleines Band mit 72 % Deckkraft und durchscheinendem Grund.
-- Rußheim (#72): Gaslaterne von (36,29) nach (37,30), sonst Sackgasse zwischen Lok, Schild und Marktstand.
-- Nachtrag v1.51.1 (#79): Intro-Leinwand und Drehhinweis volle Bildschirmhöhe (`100lvh`, Maße aus `clientWidth/Height`),
-  große Flamme mittig im Kreis (Fußpunkt `cy + s`), keine Glutspur und keine Goldlinie mehr; Kreis `R = min(0,22·H, 0,3·W)`.
-
-## Endgegner und Doggo-Pflege (v1.52.0)
-- Bossraum (#80, `updRoom`): beim Betreten setzt das Spiel Lio 2,2 Kacheln in den Raum; das Tor schließt so
-  direkt nach der Vorstellung, an der Schwelle stehen bleiben geht nicht mehr.
-- Boss-Kern (#73, `entities/bosscore.js`): `bossBuff` in `mkEnemy` (Zeichnung ×1,5, Trefferzone ×1,4,
-  Leben ×1,55/×1,8/×2,05 nach `BOSS_TIER`). Zweite Phase hängt an `e.p2` (combat.js): `bossTime` lässt die KI
-  30 % schneller laufen, `bossTick` erhöht den Schaden und löst die Schockwelle aus (Ring 0,9 s Vorwarnung,
-  dann Treffer im Umkreis außer bei Rolle). `drawBossFx` zeichnet die Vorwarnung.
-- Doggo-Pflege (#68, `game/companions.js`): `food`/`mood` je Begleiter, `S.comp.treats`; `careTick` (sinkt
-  unterwegs in 30/25 min, steigt im Dorf), `feedComp`, `treatDrop` (12 % je Sieg), `careState` happy/ok/sad.
-  happy: Biss ×1,25; sad: 70 % Tempo, bleibt zurück, keine Spürnase, meldet „Hunger …“. Streicheln +15 Laune,
-  Kraulen im Menü +10. Menü: Balken und „Füttern (n)“. Ältere Stände starten mit 80/80 und 3 Leckerli.
-- Nachtrag v1.52.1 (#79): Intro ohne aufsteigenden Funken und ohne Funkenregen, die Flamme wächst in der Mitte.
-  Höhe von Intro und Drehhinweis aus `--fullh` (`syncFullHeight` in `render/view.js`): als installierte Web-App im
-  Hochformat `screen.height`, weil iOS dort eine zu kleine Fensterhöhe meldet.
+## Tests und Werkzeuge
+- `npm run check`: ESLint + Prettier und die Unit-Tests (`tests/unit/*.test.js`, Node, ~11 s). Module mit DOM
+  laden über `tests/unit/helpers/dom-stub.js`. Lösbarkeit: `helpers/sokoban.js` (Schieberätsel per Breitensuche
+  mit toten Feldern), `helpers/plates.js`; 4-Block-Räume in `puzzles-big.test.js` (läuft parallel).
+- `npm run test:browser`: `tests/browser/smoke.mjs`, vier eigenständige Gruppen (Grundlagen, Kapitel 0–4,
+  Kapitel 5–7, Systeme und Menüs) parallel in je einem emulierten iPhone 13 (quer, Touch, Web-App 844×390).
+  Jede Gruppe startet ein neues Spiel; Schritte setzen ihre Flaggen selbst. Hilfen `drain`, `talk`, `introDone`.
+- `tools/lib/browser.mjs`: statischer Server und iPhone-Kontext für Rauchtest und `tools/play.mjs`.
+- `tools/release.sh`: formatieren, prüfen, Version setzen, Commit, Push, CI abwarten (nur auf `main`).
+- CI (`.github/workflows/ci.yml`): Lint+Unit und Rauchtest als parallele Jobs.

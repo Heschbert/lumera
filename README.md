@@ -57,8 +57,8 @@ Lio entscheidet, ob er rettet oder vernichtet. Wer stirbt, kommt nicht zurück.
 - **Eine Geschichte in acht Kapiteln** mit festen Wendepunkten, Verlusten, die bleiben, und drei Enden.
 - **Entscheidungen** mit Ton – ehrlich, mitfühlend, hart oder still. Figuren erinnern sich daran.
   Eine Waage zwischen Licht und Schatten verändert Leben, Schaden und Preise.
-- **Sieben Begleiter**, vom Wolf Fenn bis zum Roboter Robbi, mit eigener Bindung und Ausrüstung.
-  Nicht alle bleiben bis zum Schluss.
+- **Doggo**, ein treuer Hund, läuft mit: kämpft, spürt Verstecktes auf, will gefüttert und gestreichelt werden.
+  Weggefährten wie Talia, Maren oder Robbi begleiten die Geschichte – nicht alle bis zum Schluss.
 - **15 Dungeons und 5 Höhlen** voller Rätsel: Schiebeblöcke, Kristalle, Fackeln, Runensteine,
   verschlossene Flügel – und am Ende jeweils ein eigener Boss.
 - **Werkzeuge, die die Welt öffnen:** Bomben, Flossen, Bogen, Enterhaken, Laterne, Kraftreif, Wendeflügel.
@@ -98,30 +98,38 @@ Dann startet Lumera im Vollbild und im Querformat. Der Spielstand bleibt auf dem
 Bitte nicht den Safari-Verlauf oder die Website-Daten löschen – dann sind auch Spielstand und
 Offline-Dateien weg.
 
+### Fehler melden
+
+Mit [`?debug`](https://heschbert.github.io/lumera/?debug) in der Adresse gibt es im Menü den Reiter
+**Fehler melden**: kurz beschreiben, *An GitHub senden* – Ort, Version und Spielstand hängen automatisch dran.
+Wünsche und Ideen gern als [Issue](https://github.com/Heschbert/lumera/issues/new/choose).
+
 ## Selbst starten und entwickeln
 
 Lumera ist eine statische Webseite aus ES-Modulen: kein Build, keine Abhängigkeiten zur Laufzeit.
 Alle Grafiken, Musik und Klänge entstehen per Code.
 
 ```bash
-python3 -m http.server 8000      # dann http://localhost:8000 öffnen
+npm install             # nur Werkzeuge für Prüfungen (Node.js 22)
+npm start               # http://localhost:8000 (python3 -m http.server)
+npm run check           # Lint + Unit-Tests, ~15 s – für zwischendurch
+npm run test:browser    # Rauchtest: emuliertes iPhone quer mit Touch, ~90 s
+node tools/play.mjs --world stone --do 'talk:ula' --watch 'st_*'   # gezielter iPhone-Lauf
 ```
 
-Für Tests und Prüfungen (Node.js 22):
+Alles läuft bei jedem Push in der CI. Mit `?debug` gibt es einen Testmodus (`window.__dbg`, Karten-Editor mit **E**).
 
-```bash
-npm install
-npm run lint            # ESLint mit Sicherheitsregeln und Prettier
-npm test                # Unit-Tests: Spielstände, Welten, Lösbarkeit aller Dungeons
-npm run test:browser    # spielt die Kernabläufe in Chromium durch
-```
+| Ordner | Inhalt |
+|---|---|
+| `src/` | das Spiel (`core`, `world`, `entities`, `game`, `render`, `ui`, `audio`, `input`) |
+| `src/world/<id>.js`, `src/game/<id>.js` | Karte und Ablauf je Epoche (stone, anti, sea, steam, elec, city, space) |
+| `assets/`, `styles/` | Icons, Schriften, CSS · `index.html`, `sw.js`, `manifest.webmanifest` in der Wurzel |
+| `tests/unit/`, `tests/browser/` | Node-Tests (Spielstand, Welten, Lösbarkeit, Kampf, Aufgaben) und Rauchtest |
+| `tools/` | `play.mjs`, `release.sh`, Logo- und Sprite-Werkzeuge |
+| `docs/` | [Architektur](docs/ARCHITECTURE.md), [Arbeitsplan](docs/PLAN.md), [Story-Bibel](docs/bibel/README.md) |
 
-Alle drei laufen bei jedem Push automatisch. Mit `?debug` in der Adresse gibt es einen Testmodus
-(`window.__dbg`, Karten-Editor mit **E**).
-
-Weiterlesen: [ARCHITECTURE.md](docs/ARCHITECTURE.md) (Aufbau des Codes) ·
-[CONTRIBUTING.md](CONTRIBUTING.md) (Regeln für Änderungen) ·
-[docs/bibel](docs/bibel/README.md) (Geschichte, Figuren, Welt).
+Weiterlesen: [CONTRIBUTING.md](CONTRIBUTING.md) (Ablauf mit Issues, Regeln) ·
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) (Aufbau des Codes).
 
 ## Datenschutz
 

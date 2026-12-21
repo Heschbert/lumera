@@ -1,0 +1,23 @@
+name: Fehler
+description: Etwas funktioniert nicht (am besten über „Fehler melden“ im Spiel mit ?debug)
+title: '[Bug] '
+labels: [bug]
+body:
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du gemacht, was hast du erwartet, was kam stattdessen?
+    validations:
+      required: true
+  - type: input
+    id: wo
+    attributes:
+      label: Wo im Spiel?
+      placeholder: z. B. Rußheim bei der Laterne, Kapitel 4
+  - type: textarea
+    id: save
+    attributes:
+      label: Spielstand (optional)
+      description: Im Testmodus unter „Spielstand sichern“ → „Kopieren“ (beginnt mit lumera-save:1:)
+      render: text
