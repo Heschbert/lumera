@@ -104,6 +104,15 @@ function talkAldren() {
     : !S.done.dune
       ? 'Grauer Staub, sagst du? Im Moostempel? … Sieh im Dünengewölbe im Osten nach. Die Felsen dorthin bekommst du mit Bomben weg.'
       : 'Wieder Staub. Bleibt noch der Gezeitenschrein im See im Nordosten. Mit den Flossen kommst du hin.';
+  // #94: nach der Begegnung am Waldpfad einmal davon erzählen
+  if (S.flags.c0_meet && !S.flags.c0_told) {
+    S.flags.c0_told = 1;
+    return rest([
+      'Aldren|Ein Mann aus Staub? Der das Amulett gesehen hat?',
+      'Aldren|… Trag es unter dem Hemd. Und sag es niemandem, nicht einmal Mira.',
+      'Aldren|' + hint,
+    ]);
+  }
   rest(['Aldren|' + hint, aldrenLine()]);
 }
 
@@ -230,8 +239,16 @@ function nightTalk() {
       'Aldren|Bleibt hinter mir, ihr beiden.',
       'Aldren|Wer bist du? Was willst du an meinem Leuchtturm?',
       'Fremder|Dein Leuchtturm. Dein Feuer. Ihr klammert euch an eure kleinen Flammen, als könnten sie die Nacht aufhalten.',
-      'Fremder|… Dieses Amulett. Am Hals des Jungen.',
-      'Fremder|Der Orden der Glut. Ich dachte, ihr wärt längst ausgestorben.',
+      // #94: Wer ihm am Waldpfad begegnet ist, wird wiedererkannt
+      ...(game.S.flags.c0_meet
+        ? [
+            'Fremder|Da ist es ja wieder, das kleine Licht. Hell genug inzwischen.',
+            'Aldren|Lio … du kennst ihn?',
+          ]
+        : [
+            'Fremder|… Dieses Amulett. Am Hals des Jungen.',
+            'Fremder|Der Orden der Glut. Ich dachte, ihr wärt längst ausgestorben.',
+          ]),
       'Aldren|Lio. Was auch gleich passiert – lass das Amulett nicht los.',
       '|Der Fremde hebt die Hand. Grauer Staub wirbelt auf und kriecht über den Boden – direkt auf Mira zu.',
     ],

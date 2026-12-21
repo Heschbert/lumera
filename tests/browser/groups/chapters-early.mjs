@@ -4,6 +4,42 @@
  * Schritte setzen ihre Flaggen selbst und bauen nicht auf anderen Gruppen auf.
  */
 export default async function ({ page, step, drain, talk, expect }) {
+  await step('Kapitel 0: Der Fremde am Waldpfad nach dem Moostempel (#94)', async () => {
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      if (d.world.id !== 'over') d.travel('over');
+      await new Promise((r) => setTimeout(r, 1200));
+      d.S.done.moss = true;
+      d.S.items.sword = true;
+      d.tp(18, 17);
+    });
+    for (let i = 0; i < 30 && !(await page.evaluate(() => !!window.__dbg.game.meet)); i++)
+      await page.waitForTimeout(100);
+    await drain();
+    // drei Hiebe: die Klinge fährt durch Rauch, kein Schaden
+    const hp = await page.evaluate(async () => {
+      const { ghostHit } = await import('/src/game/stranger.js');
+      const e = window.__dbg.game.meet.e;
+      for (let i = 0; i < 3; i++) ghostHit(e);
+      return e.hp === e.max;
+    });
+    expect(hp, 'der Fremde nimmt Schaden');
+    for (let i = 0; i < 60; i++) {
+      if (await page.isVisible('#dlg .ch button')) {
+        await page.tap('#dlg .ch button >> nth=0');
+        break;
+      }
+      if (await page.isVisible('#dlg')) await page.tap('#dlg');
+      await page.waitForTimeout(100);
+    }
+    await drain();
+    const r = await page.evaluate(() => {
+      const d = window.__dbg;
+      return { f: d.S.flags.c0_meet, ch: d.S.story.ch.c0_meet, left: !!d.game.meet };
+    });
+    expect(r.f && r.ch === 0 && !r.left, 'Begegnung nicht sauber beendet: ' + JSON.stringify(r));
+  });
+
   await step('Kapitel 0: Die Nacht der Leere führt in die Steinzeit', async () => {
     await page.evaluate(async () => {
       const d = window.__dbg;

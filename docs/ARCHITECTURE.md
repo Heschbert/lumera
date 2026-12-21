@@ -226,6 +226,12 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Geschichte: Kapitel 0–7 (Ablauf je Epoche)
 
+- Der Fremde (#94, v1.59, `game/stranger.js`): Nach dem Moostempel startet `meetWatch` (jedes Bild in `update.js`)
+  die Begegnung, sobald Lio auf dem Waldpfad südlich des Tempels ist (`MEET`, nicht direkt am Eingang).
+  Morrhan ist ein Gegner mit `ghost` (handelt nicht selbst, `hitEnemy` → `ghostHit`: kein Schaden, Rauch);
+  `meetTick` schiebt ihn heran und schickt alle 1,5 s einen Staubfächer. Nach 3 Hieben, 14 s oder unter 30 % Leben
+  erkennt er das Amulett, Wahl `c0_meet` (ehrlich/still), Flagge `c0_meet`. Verlässt Lio die Oberwelt, bricht die
+  Szene ab und kommt beim nächsten Mal wieder. Eine Staubwand (`BACK`) hält Lio vom Tempeleingang fern. Aldren reagiert einmal (`c0_told`), die Nacht erkennt Lio wieder.
 - `game/prologue.js`: Kapitel 0 in Lumera. Gespräche mit Aldren, Mira (bunt und grau) und
   Ysolde, die Zwischensequenz „Die Nacht der Leere“ (`nightOfVoid`: Dunkelheit über
   `game.night`, Entscheidung mit Ton, Aldren fällt, Mira wird grau, `travel('stone')`).

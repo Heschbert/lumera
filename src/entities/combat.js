@@ -15,6 +15,7 @@ import { hideScreen, screen } from '../ui/screens.js';
 import { fireAt } from '../game/tools.js';
 import { compKill } from './companion.js';
 import { bossArmor } from './bosscore.js';
+import { ghostHit } from '../game/stranger.js';
 import { BO, BU, CR, DRY, FO, TOU } from '../world/tiles.js';
 
 export function burst(x, y, col, n = 10, sp = 60, life = 0.5, sz = 2, gr = 0) {
@@ -107,6 +108,7 @@ export const POISE_CD = 0.9;
 export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   if (e.inv > 0 || e.hp <= 0) return;
   if (e.hide) return;
+  if (e.ghost) return ghostHit(e);
   if (e.ai === 'dimmer' && e.shield > 0) {
     if (src === 'arrow') {
       e.shield = 0;

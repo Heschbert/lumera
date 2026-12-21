@@ -186,7 +186,8 @@ function updEnemyInner(e, dt) {
   e.inv = Math.max(0, e.inv - dt);
   e.fl = Math.max(0, e.fl - dt);
   e.sq = Math.max(0, (e.sq || 0) - dt * 5);
-  if (e.ai === 'dummy') {
+  // Strohpuppe und der Fremde am Waldpfad (#94, Bewegung in game/stranger.js) handeln nicht selbst
+  if (e.ai === 'dummy' || e.ghost) {
     e.kt = 0;
     return;
   }
