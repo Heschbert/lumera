@@ -111,6 +111,16 @@ veränderliche Daten gehören in `game` oder `view`.
   (`CV` im Felsrahmen) auf den am weitesten vom Strudel entfernten offenen 5×5-Platz, den eine Breitensuche vom
   Strudel erreicht (Tore und Büsche zählen als passierbar). Sammelstand: Höhlen zählen Lumera + Epochen, Geheimnisse
   zusätzlich Doggos 26 Grabstellen.
+### Küste von Lumera (#106, v2.7)
+- Regel „Kein Satz ohne Bild“: Nennt ein Text einen Ort, ist er zu sehen; sonst bauen oder Satz streichen.
+- `coast()` in `world/overworld.js`: Bucht westlich des Dorfes (`SEA`, Uferlinie `SHORE` je Zeile), zwei Felder Klippe
+  (`KL`, fest) unter dem Leuchtturm, begehbare Leiter (`LTR`, x 27). Der Weg ins Moor (x 2–14) bleibt trocken.
+  Läuft nach dem Kartenrand, damit das Riff vor dem Moor stehen bleibt. `w.sea` ist der Meeresbereich.
+- `render/coast.js`: Klippe, Leiter, Boot, Aldrens Bank (nach `c0_night` sein Grab), Wassertiefe (`isSea`), dazu
+  bewegt (`coastFx` aus `scene.js`): Brandung, Muscheln, Möwen (nur vor der Nacht oder im besten Ende) und graue Flecken
+  (2 plus je Heiligtum einer, nach der Nacht sechs, mit `void_gone` keine). Texte an Boot und Bank über `w.acts` →
+  `useProp`. Seerosen wachsen nicht mehr im Meer. Test: `tests/unit/coast.test.js`.
+
 ## Rendering
 
 - Statische Welt wird in Chunks (16×16 Kacheln, `render/chunks.js`) vorgezeichnet –

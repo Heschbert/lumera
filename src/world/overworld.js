@@ -14,7 +14,9 @@ import {
   FL,
   G,
   GT,
+  KL,
   LM,
+  LTR,
   PA,
   PALI,
   PIT,
@@ -37,6 +39,47 @@ export const OVER_W = 150;
 export const OVER_H = 112;
 const OW = 100,
   OH = 76;
+
+/** Meeresbucht westlich des Dorfes (#106): Bereich für Brandung, tiefes Wasser und graue Flecken. */
+const SEA = { x0: 15, y0: 60, x1: 34, y1: 74 };
+/** Letztes Wasserfeld je Zeile (ab y 63); östlich davon liegt Sand, dann Wiese. */
+const SHORE = {
+  63: 22,
+  64: 23,
+  65: 24,
+  66: 24,
+  67: 25,
+  68: 26,
+  69: 28,
+  70: 29,
+  71: 31,
+  72: 32,
+  73: 33,
+};
+
+/**
+ * Die Küste: Der Leuchtturm steht auf einer Hochfläche, darunter zwei Felder Klippe mit einer Leiter
+ * zum Strand. Dort liegt die Bucht. Der Weg im Westen (x 2–14) ins Moor bleibt trocken.
+ */
+function coast({ set, gnd, rect, w, I }) {
+  // Hochfläche: der westliche Teil springt zwei Felder zurück
+  rect(15, 58, 19, 59, (x, y) => set(x, y, KL));
+  rect(20, 58, 31, 60, (x, y) => w.t[I(x, y)] === TR && gnd(x, y, G));
+  rect(15, 60, 19, 74, (x, y) => set(x, y, WA));
+  rect(20, 61, 31, 62, (x, y) => set(x, y, KL));
+  for (let y = 62; y <= 73; y++) {
+    const last = SHORE[y] ?? 19;
+    rect(20, y, 36, y, (x) => {
+      const t = w.t[I(x, y)];
+      if (t === KL || t === LM || t === CB || t === RF || t === WL) return;
+      if (x <= last) set(x, y, WA);
+      else if (x <= Math.min(36, last + (y < 67 ? 14 : 8))) gnd(x, y, SA);
+    });
+  }
+  rect(20, 74, 34, 74, (x, y) => set(x, y, WA));
+  rect(15, 75, 35, 75, (x, y) => w.t[I(x, y)] === TR && set(x, y, RO)); // Riff vor dem Moor
+  rect(27, 61, 27, 62, (x, y) => gnd(x, y, LTR)); // Leiter
+}
 
 export function genOver() {
   const W = OVER_W,
@@ -75,7 +118,6 @@ export function genOver() {
     if (R() < 0.07) set(x, y, TR);
     else if (R() < 0.05) gnd(x, y, FL);
   });
-  ell(14, 62, 5, 3, (x, y) => set(x, y, WA));
   // tower region
   rect(40, 2, 60, 22, (x, y) => {
     gnd(x, y, AS);
@@ -306,6 +348,7 @@ export function genOver() {
       if (w.t[I(x, y)] !== WA) set(x, y, x >= 62 && y >= 48 ? RO : TR);
     }
   });
+  coast({ set, gnd, rect, w, I });
   // landmarks + structures
   rect(15, 9, 21, 12, (x, y) => set(x, y, LM));
   rect(15, 13, 17, 13, (x, y) => set(x, y, LM));
@@ -318,6 +361,13 @@ export function genOver() {
   w.lm.push({ k: 'bigtree', x: 28.5, y: 34.5 });
   rect(30, 56, 32, 59, (x, y) => set(x, y, LM));
   w.lm.push({ k: 'lighthouse', x: 31.5, y: 59.6 });
+  // Küste: altes Boot am Strand, Aldrens Bank an der Klippe (nach der Nacht sein Grab)
+  rect(31, 70, 32, 70, (x, y) => set(x, y, LM));
+  w.lm.push({ k: 'boat', x: 31, y: 70 });
+  set(23, 60, LM);
+  w.lm.push({ k: 'bench', x: 23, y: 60 });
+  w.acts = { '31,70': 'boat', '32,70': 'boat', '23,60': 'grave' };
+  w.sea = SEA;
   // Dorf: Häuser zeigen von außen, was drin ist
   w.lm.push({ k: 'shop', x: 56, y: 56 });
   w.lm.push({ k: 'stall', x: 56, y: 62 });
@@ -487,7 +537,7 @@ export function genOver() {
   w.spawns = [
     ['slime', 40, 45],
     ['slime', 58, 44],
-    ['slime', 22, 66],
+    ['slime', 12, 56],
     ['bat', 20, 36],
     ['bat', 30, 22],
     ['bat', 12, 26],
@@ -516,6 +566,6 @@ export function genOver() {
   w.home = { x: 50.5, y: 62.5 };
   w.vortex = { x: 28, y: 66 };
   gnd(28, 66, VOR);
-  w.g[I(28, 66)] = G;
+  w.g[I(28, 66)] = SA; // am Strand
   return w;
 }

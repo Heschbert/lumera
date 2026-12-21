@@ -235,7 +235,7 @@ function nightTalk() {
   say(
     [
       '|Die Nacht ist still. Zu still. Über dir knistert das Leuchtfeuer, sonst nichts.',
-      'Mira|Lio … Lio, wach auf. Da oben am Weg zum Leuchtturm steht jemand.',
+      'Mira|Lio … Lio, wach auf. Da oben auf der Klippe steht jemand.',
       'Aldren|Bleibt hinter mir, ihr beiden. – Wer bist du? Was willst du an meinem Leuchtturm?',
     ],
     () => {

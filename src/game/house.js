@@ -335,6 +335,29 @@ function talkOswin() {
 /** Möbel benutzen. */
 export function useProp(kind) {
   const S = game.S;
+  if (kind === 'boat')
+    return (
+      say([
+        S.flags.c0_night
+          ? '|Das alte Boot. Aldren hat es nie weggeworfen. „Es hat mir etwas Gutes gebracht“, hat er immer gesagt.'
+          : '|Ein altes Boot mit einem Loch im Rumpf. Darin hat Aldren dich gefunden, vor fünfzehn Jahren. Es ist kleiner, als du dachtest.',
+      ]),
+      true
+    );
+  if (kind === 'grave')
+    return (
+      say(
+        S.flags.c0_night
+          ? [
+              '|Aldrens Grab. Steine vom Strand, darauf seine Laterne. Ysolde zündet sie jeden Abend an.',
+              '|Von hier sieht man das ganze Meer. Es ist sein Platz geblieben.',
+            ]
+          : [
+              '|Aldrens Bank. Von hier sieht man das ganze Meer. Weit draußen treiben graue Flecken, wie Löcher in einem Bild.',
+            ],
+      ),
+      true
+    );
   if (kind === 'fire') return stoneFire();
   if (kind === 'valve') return steamValve();
   if (kind === 'code') return cityTerminal();

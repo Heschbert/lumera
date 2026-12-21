@@ -1,4 +1,5 @@
 /** Prozedurale Kachel-Grafik (Boden, Objekte, Wahrzeichen). */
+import { SEA_COL, drawBench, drawBoat, drawCliff, drawLadder, isSea } from './coast.js';
 import { lookOf } from './epochlook.js';
 import { TS } from '../core/config.js';
 import { hash } from '../core/rng.js';
@@ -65,6 +66,8 @@ import {
   TOU,
   TR,
   WA,
+  KL,
+  LTR,
   WIN,
   WL,
 } from '../world/tiles.js';
@@ -195,9 +198,10 @@ export function drawGround(w, g, gid, x, y) {
     return;
   }
   if (gid === WA) {
-    const gr = g.createLinearGradient(px, py, px + 8, py + 16);
-    gr.addColorStop(0, '#22b4ee');
-    gr.addColorStop(1, '#1488d4');
+    const sea = isSea(w, x, y),
+      gr = g.createLinearGradient(px, py, px + 8, py + 16);
+    gr.addColorStop(0, sea ? SEA_COL[sea][0] : '#22b4ee');
+    gr.addColorStop(1, sea ? SEA_COL[sea][1] : '#1488d4');
     g.fillStyle = gr;
     g.fillRect(px, py, TS, TS);
     g.strokeStyle = 'rgba(140,235,255,.35)';
@@ -223,7 +227,7 @@ export function drawGround(w, g, gid, x, y) {
       g.fillStyle = 'rgba(0,30,60,.25)';
       g.fillRect(px, py + 14, 16, 2);
     }
-    if (!w.pal && h < 0.07) {
+    if (!w.pal && !sea && h < 0.07) {
       g.fillStyle = '#4f9a43';
       g.beginPath();
       g.ellipse(px + 8, py + 8, 4, 3, 0, 0, 7);
@@ -528,6 +532,10 @@ export function drawObj(w, g, t, x, y) {
     g.fill();
   };
   switch (t) {
+    case KL:
+      return drawCliff(w, g, x, y);
+    case LTR:
+      return drawLadder(w, g, x, y);
     case PALI: {
       if (w.id === 'sea') {
         // Schlagbaum: rot-weiß gestreifter Balken auf zwei Pfosten
@@ -1227,6 +1235,8 @@ export function drawObj(w, g, t, x, y) {
 export function drawLandmark(g, l) {
   const px = l.x * TS,
     py = l.y * TS;
+  if (l.k === 'boat') return drawBoat(g, px, py);
+  if (l.k === 'bench') return drawBench(g, px, py);
   if (l.k === 'temple') {
     g.fillStyle = 'rgba(0,0,0,.25)';
     g.fillRect(px + 4, py + 86, 108, 8);

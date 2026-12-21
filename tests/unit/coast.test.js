@@ -1,0 +1,59 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { genOver } from '../../src/world/overworld.js';
+import { KL, LTR, SA, SOLID, WA } from '../../src/world/tiles.js';
+
+const w = genOver();
+const at = (x, y) => w.t[Math.floor(y) * w.w + Math.floor(x)];
+/** Zu Fuß erreichbare Felder ab dem Start, ohne Schwimmen und Werkzeug. */
+function walk() {
+  const seen = new Set(),
+    q = [[Math.floor(w.start.x), Math.floor(w.start.y)]];
+  while (q.length) {
+    const [x, y] = q.pop(),
+      k = x + ',' + y;
+    if (seen.has(k) || x < 0 || y < 0 || x >= w.w || y >= w.h) continue;
+    if (SOLID.has(at(x, y)) || at(x, y) === WA) continue;
+    seen.add(k);
+    q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  return seen;
+}
+
+test('Küste (#106): vom Start aus sind Meer und Strand im Bild', () => {
+  // iPhone quer zeigt gut 13 Felder links und 5 Felder unter Lio
+  let sea = 0,
+    sand = 0;
+  for (let y = 58; y <= 69; y++)
+    for (let x = 22; x <= 47; x++) {
+      if (at(x, y) === WA) sea++;
+      if (at(x, y) === SA) sand++;
+    }
+  assert.ok(sea >= 20, `Wasser im Bild: ${sea}`);
+  assert.ok(sand >= 40, `Sand im Bild: ${sand}`);
+  assert.equal(at(31, 61), KL, 'Klippe unter dem Leuchtturm');
+});
+
+test('Küste (#106): Strand, Leiter, Klippe, Zeitstrudel und Weg ins Moor bleiben zu Fuß erreichbar', () => {
+  const seen = walk();
+  for (const [x, y, n] of [
+    [27, 61, 'Leiter'],
+    [27, 63, 'Strand'],
+    [30, 60, 'Klippenkante'],
+    [24, 60, 'Aldrens Bank'],
+    [28, 66, 'Zeitstrudel'],
+    [33, 70, 'Boot'],
+    [4, 66, 'Wiese im Westen'],
+    [12, 73, 'Weg ins Moor'],
+    [26, 57, 'Waffenübungsplatz'],
+  ])
+    assert.ok(seen.has(x + ',' + y), n);
+  assert.equal(at(27, 62), LTR);
+});
+
+test('Küste (#106): niemand steht im Wasser oder in der Klippe', () => {
+  for (const n of [...w.npcs, ...w.chests, ...w.spawns.map(([id, x, y]) => ({ id, x, y }))]) {
+    if (n.x > 40 || n.y < 55 || n.y > 75) continue;
+    assert.ok(at(n.x, n.y) !== WA && !SOLID.has(at(n.x, n.y)), n.id);
+  }
+});

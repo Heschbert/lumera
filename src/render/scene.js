@@ -25,6 +25,7 @@ import { SC, VH, VW, cv, cx, LIGHT_DIV, lightC, lx, view } from './view.js';
 import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, VOR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
+import { coastFx } from './coast.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
 import { addHens } from './hens.js';
 import { drawArmsScreen, drawArmsWorld, drawTutScreen, drawTutWorld } from './yard.js';
@@ -118,6 +119,7 @@ function drawWorld() {
     drawLayer(w, sx, sy, ex, ey);
     prewarmLayer(w, sx, sy, ex, ey);
   }
+  coastFx(w, sx, sy, ex, ey);
   // water shimmer + torches + entrances
   const tx0 = Math.floor(sx / TS),
     ty0 = Math.floor(sy / TS),

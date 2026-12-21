@@ -88,12 +88,16 @@ export const RD = 64; // Asphaltstraße mit Mittelstreifen (Boden, Moderne)
 export const MN = 65; // Mondstaub (Boden, Zukunft)
 export const MT = 66; // Metallplatten (Boden, Raumstation)
 
+// Küste (#106)
+export const KL = 67; // Klippe (Felswand zwischen Hochfläche und Strand)
+export const LTR = 68; // Leiter an der Klippe (begehbar)
+
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore
 export const SOLID = new Set([
   TR, RO, BO, BU, WL, RF, DW, LK, CR, DOOR, SG, ST, WIN, EY, GT, TO, DE, CA, EYD, LM,
   PIT, POST, TOU, TOL, DRY, RK, BLK, CRY, CRYON, QD, PI, RU, BEA, BKD, SEAL, REED,
-  RUN, RUNON, RSEAL, PALI,
+  RUN, RUNON, RSEAL, PALI, KL,
 ]);
 
 /** Kacheln, über die der Enterhaken hinwegfliegt. */

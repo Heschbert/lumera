@@ -14,7 +14,9 @@ let quiet = 0;
 
 /** Jedes Bild im Spiel (ohne Dialog). */
 export function blessTick(dt) {
-  const ok = game.state === 'play' && !dlg && !game.boss && !game.fadeDir && game.S;
+  // nie mitten in einer spielbaren Szene (Nacht der Leere, Flucht aus dem Turm)
+  const scene = game.nightAct || game.nightAldren || game.flight || game.night;
+  const ok = !scene && game.state === 'play' && !dlg && !game.boss && !game.fadeDir && game.S;
   quiet = ok ? quiet + dt : 0;
   if (quiet < 1.2) return;
   const b = openBlessings()[0];

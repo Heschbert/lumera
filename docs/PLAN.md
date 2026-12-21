@@ -47,6 +47,14 @@ am iPhone), Titel aus dem ersten Satz; #102 Fall ohne Anzeigen; #103 Aufgabenbä
 grün mit Haken, Hauptgeschichte gold mit Stern; #104 Doggo sitzt in der BEIZ am Eingang; #105 Läden bleiben nach dem
 Kauf offen, voller Vorrat kostet nichts v2.6.1 (erledigt).
 
+## Block S – Story „Wer ist Mira?“ (ab v2.7, Konzept: `docs/STORY-KONZEPT.md`, vom Nutzer beschlossen)
+Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Review-Fehler #112–#114.
+- **S0 #106 Orte zeigen, wovon geredet wird:** Küste von Lumera v2.7.0 (erledigt): Meer, Strand, Boot, Klippe mit Leiter,
+  Bank/Grab, graue Flecken. Offen: Kap Weißwind (Ankunft am Kai, Schiffe, Nebelwand), Nebelgrotte, Rußheim, Lumen City,
+  Textabgleich je Kapitel.
+- **S1 #107**, **S2 #108**, **S3 #109**, **S4 #110**, **S5 #111** offen.
+- Review 2 (`docs/GAMEPLAY-REVIEW-2.md`): #112–#120 offen; Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
+
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein
 Schieberätsel-Löser (5 Räume); Browser-Rauchtest 3 min 40 s, 42 Schritte nacheinander in einer Seite,
