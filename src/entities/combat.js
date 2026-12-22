@@ -181,6 +181,12 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
 
 function killEnemy(e) {
   if (e.arena) return arenaKill(e);
+  if (e.fake) {
+    // Kopie von Glitch: zerplatzt in Pixel, keine Beute
+    e.dead = 0.3;
+    burst(e.x, e.y, '#ff40c0', 24, 130, 0.6, 3);
+    return;
+  }
   game.S.kills = (game.S.kills || 0) + 1;
   // Für die Arena merken, welche Gegnerart Lio schon bezwungen hat (und wo am stärksten)
   const B = (game.S.beat ||= {});

@@ -988,6 +988,9 @@ export function render() {
     cx.restore();
   }
   // lighting
+  // die Augen des Schattenbären leuchten durch das Dunkel
+  const eyes = game.boss?.sg?.dark && game.boss.hide && game.boss;
+  if (eyes) lights.push([eyes.x, eyes.y - 4, eyes.sg.eyes ? 38 : 26]);
   const dk = darkness();
   const dark = dk.a;
   if (dark > 0) {

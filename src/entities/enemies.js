@@ -1,4 +1,5 @@
 /** Gegner: Werte (ED), Erzeugung und Verhalten (KI) inklusive Bosse. */
+import { morrhanAI, signTick } from './bossmoves.js';
 import { WEAK, bossBuff, bossTick, bossTime } from './bosscore.js';
 import { sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -56,7 +57,7 @@ export const ED = {
   spark: { hp: 1, sp: 60, dmg: 1, r: 5, fly: 1, ai: 'bat' },
   dynamo: { hp: 18, sp: 34, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Der Dynamo' },
   shade: { hp: 14, sp: 48, dmg: 2, r: 7, ai: 'knight', name: 'Der dunkle Lio' },
-  morrhan: { hp: 16, sp: 40, dmg: 2, r: 9, ai: 'warden', scale: 1.3, name: 'Morrhan' },
+  morrhan: { hp: 16, sp: 40, dmg: 2, r: 9, ai: 'morrhan', scale: 1.3, name: 'Morrhan' },
   // Moderne
   drone: { hp: 2, sp: 62, dmg: 1, r: 5, fly: 1, ai: 'bat' },
   glitch: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Störgeist Glitch' },
@@ -217,7 +218,15 @@ function updEnemyInner(e, dt) {
     (e.ai === 'wyrm' && e.st === 'under') ||
     (e.ai === 'bog' && e.st === 'under') ||
     (e.ai === 'storm' && (e.st === 'sky' || e.st === 'strike' || e.st === 'storm'));
+  if (e.fake && ((e.fake -= dt) <= 0 || !(game.boss && game.boss.hp > 0))) return void (e.hp = 0);
+  if (e.boss && signTick(e, dt, mkEnemy)) {
+    // im Sprung trifft er wie sonst auch
+    if (dist < e.r + 5 && !e.hide) hurtPlayer(e.dmg, e.x, e.y);
+    return;
+  }
+  if (e.t === 'morrhan' && e.st === 'gone') e.hide = true;
   if (dist < e.r + 5 && !e.hide && e.kt <= 0) hurtPlayer(e.dmg, e.x, e.y, POISON[e.t] || 0);
+  if (e.ai === 'morrhan') return morrhanAI(e, dt, { dist, ang });
   if (BOSS_AI[e.ai]) return BOSS_AI[e.ai](e, dt, { dist, ang });
   switch (e.ai) {
     case 'slime': {
@@ -654,6 +663,29 @@ const dust = (e) => (e.t === 'mammoth' ? '#a8a0b8' : e.t === 'dynamo' ? '#fff6c0
 
 /** Wird aufgerufen, wenn die Warnzeit einer Bodengefahr endet. */
 export function strike(s) {
+  const own = {
+    tentacle: '#a050c0',
+    arc: '#fff6a0',
+    void: '#6a6478',
+    flame: s.col,
+    claim: '#c8a0ff',
+  }[s.k];
+  if (own) {
+    const [w, h] = s.rect || [6, 6];
+    for (let i = 0; i < 6; i++)
+      burst(
+        s.x + (Math.random() - 0.5) * 2 * w,
+        s.y + (Math.random() - 0.5) * 2 * h,
+        own,
+        3,
+        60,
+        0.4,
+      );
+    game.shake = Math.max(game.shake || 0, 0.12);
+    if (s.k !== 'void') sfx.door();
+    return;
+  }
+  if (s.tick) return;
   if (s.k === 'bolt') {
     game.shake = Math.max(game.shake, 0.18);
     burst(s.x, s.y, '#fff6a0', 10, 90, 0.35);

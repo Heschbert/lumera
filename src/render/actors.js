@@ -8,6 +8,7 @@ import { drawHeart, drawItemIcon } from './hero.js';
 import { RARITY } from '../game/loot.js';
 import { OUTLINE, dirFromAngle, drawSprite, facingSprite } from './sprites.js';
 import { cx, view } from './view.js';
+import { drawBossShot, drawEyes } from './bossshots.js';
 import { dlg, pageState, speaking } from '../ui/dialog.js';
 
 const DANCERS = new Set(['fenja', 'tarik', 'djflux', 'mark']);
@@ -707,6 +708,12 @@ export function drawEnemy(e) {
   cx.save();
   cx.translate(e.x, e.y);
   const a = e.anim;
+  if (e.sg?.dark && e.hide) {
+    drawEyes(e);
+    return cx.restore();
+  }
+  if (e.t === 'morrhan' && e.hide) return cx.restore();
+  if (e.fake) cx.globalAlpha = 0.78;
   if (e.hp <= 0) {
     const k = 1 - e.dead / 0.3;
     cx.globalAlpha = Math.max(0, 1 - k);
@@ -890,6 +897,7 @@ export function drawEnemy(e) {
       drawSprite(Math.floor(a * 5) % 2 ? 'wisp_1' : 'wisp_0', 0, 4, { flash });
       break;
     }
+    case 'morrhan':
     case 'warden': {
       if (e.t === 'morrhan') {
         drawShade(e, faceDir, flash, MORRHAN_LOOK, 'morrhan');
@@ -1398,6 +1406,7 @@ function drawHazard(s) {
 export function drawShot(s) {
   cx.save();
   cx.translate(s.x, s.y);
+  if (drawBossShot(s)) return cx.restore();
   if (s.k === 'arrow' || s.k === 'earrow') {
     cx.rotate(Math.atan2(s.vy, s.vx));
     cx.fillStyle = s.pl ? '#f0e0c0' : '#aab';

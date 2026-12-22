@@ -31,6 +31,8 @@ function darkBase() {
     const n = Math.max(nightFactor() * 0.5, game.night * 0.72, w.id === 'city' ? 0.46 : 0); // Lumen City: immer Neonnacht
     return { a: n, r: lantern ? 96 : 70 };
   }
+  // Der Schattenbär zieht das Dunkel zu; nur die Feuerstellen halten es ab
+  if (game.boss?.sg?.dark && game.boss.hp > 0) return { a: 0.9, r: 44 };
   if (game.room && game.room.def.dark) return { a: 0.95, r: lantern ? 82 : 30 };
   if (w.cave) return { a: 0.55, r: lantern ? 90 : 60 };
   return { a: w.pal ? w.pal.dark : 0, r: lantern ? 90 : 70 };

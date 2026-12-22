@@ -593,6 +593,11 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   danach hält der Panzer `SHUT_T` (3 s) auch dem Werkzeug stand. Benommene Bosse (`st === 'stun'`) gelten als offen.
   `drawBossFx`: goldener Ring offen, Stahlschimmer gepanzert. `bossAmmo` (enemies.js) legt alle 6 s Pfeile/Bomben hin,
   wenn weniger als 3 da sind; `hints.js` nennt nach 4 abgeprallten Hieben das Werkzeug (`weakTip`).
+- Eigene Angriffe (v3.9, `entities/bossmoves.js`, gezeichnet in `render/bossshots.js`): Je Epochen-Boss ein Zeichen seiner Zeit (`SIGN`,
+  `signTick` läuft vor dem Grundmuster): Bär verschwindet im Dunkel (am Feuer geblendet), Koloss wirft einen Diskus, Krake schlägt mit
+  Fangarmen (Sturmhorn fegt sie weg), Automat lässt Dampf ab, Dynamo schickt Strom in Bahnen, Glitch macht Kopien (`fake`),
+  Umbra zieht mit einem schwarzen Loch. Morrhan hat eine eigene KI (`morrhanAI`). Bodengefahren: `area` (Kreis) oder `rect`, `tick`
+  für besondere Geschosse. Test: `tests/unit/bossmoves.test.js`.
 - Tests: `tests/unit/combat.test.js` (Treffer, Gift, Bosswerte, Phase, Sieg, Standfestigkeit, Boss-Herzen, Schwachstellen), Rauchtest „Neue Bosse“.
 
 - Talente mit sichtbarer Wirkung (#93, v2.4): `pull` „Sog“ (Klinge, `spinAttack` zieht Gegner in 72 px heran),

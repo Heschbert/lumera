@@ -1,10 +1,13 @@
 /** Boss-Ringe: Schwachstelle offen/gepanzert und Ankündigung der Schockwelle (Logik: entities/bosscore.js). */
 import { game } from '../core/state.js';
+import { drawSteamArms } from './bossshots.js';
 import { WAVE_R, WAVE_WARN, WEAK, armored } from '../entities/bosscore.js';
 
 /** Ankündigung der Schockwelle (im Weltkoordinatensystem, vor dem Boss gezeichnet). */
 export function drawBossFx(cx, e) {
   if (!e.boss || e.hp <= 0) return;
+  if (e.sg?.dark && e.hide) return;
+  drawSteamArms(e);
   if (WEAK[e.t]) {
     // offen: goldener, pulsierender Ring; gepanzert: schwacher Stahlschimmer
     const open = !armored(e);

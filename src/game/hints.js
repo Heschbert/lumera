@@ -29,13 +29,14 @@ const BOSS_TIPS = {
   rustking: 'Nach dem Ausfallschritt zuschlagen.',
   stormwyrm: 'Schatten leuchtet: wegrollen, dann zuschlagen.',
   warden: 'Ausweichen, dann zuschlagen.',
-  mammoth: 'Schatten meiden. An die Wand locken.',
-  taurox: 'Schnaubt er: zur Seite, dann zuschlagen.',
-  kraken: 'In Bewegung bleiben, nah zuschlagen.',
-  umbra: 'Ring leuchtet: weg da! Danach zuschlagen.',
-  glitch: 'Drohnen wegschlagen, nah zuschlagen.',
+  mammoth: 'Wird es dunkel: ans Feuer. Dort blendest du ihn.',
+  taurox: 'Der Diskus kommt zurück. Schnaubt er: zur Seite.',
+  kraken: 'Das Sturmhorn fegt die Fangarme weg.',
+  umbra: 'Weg vom schwarzen Loch. Ring leuchtet: rollen!',
+  glitch: 'Nur der Echte hat einen Ring am Boden.',
   dynamo: 'Leuchtender Boden: weg da! Stoß ihm Eisen entgegen.',
-  automaton: 'Zischt er: ausweichen. Blas ihm Loren entgegen.',
+  automaton: 'Lauf mit dem Dampf mit. Danach steht er still.',
+  morrhan: 'Nach jeder Runde hält er inne. Dann zuschlagen.',
 };
 
 let roomKey = '';

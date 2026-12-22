@@ -621,6 +621,10 @@ export function update(dt) {
       continue;
     }
     s.life -= dt;
+    if (s.tick) {
+      s.tick(s, dt);
+      continue;
+    }
     if (s.lob) {
       s.t += dt;
       const f = Math.min(1, s.t / s.lob);
@@ -639,7 +643,10 @@ export function update(dt) {
     }
     if (s.area) {
       s.age = (s.age || 0) + dt;
-      if (Math.hypot(game.P.x - s.x, game.P.y - (s.y - 2)) < s.area) hurtPlayer(s.dmg, s.x, s.y);
+      const dx = Math.abs(game.P.x - s.x),
+        dy = Math.abs(game.P.y - (s.y - 2));
+      const in_ = s.rect ? dx < s.rect[0] && dy < s.rect[1] : Math.hypot(dx, dy) < s.area;
+      if (in_) hurtPlayer(s.dmg, s.x, s.y);
       continue;
     }
     const nx = s.x + s.vx * dt,

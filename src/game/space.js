@@ -351,7 +351,13 @@ function trapSprung(done, opts) {
                   'Morrhan|Ich habe sie verloren. Ich weiß nicht mehr, wie ihre Stimme klingt. Nur noch, wie sie „Papa“ ruft. Im Dunkeln.',
                   'Morrhan|Ich kann nicht aufhören. Ich weiß nicht, wie.',
                 ];
-        say(lines, () => startMorrhan(done));
+        say(
+          [
+            ...lines,
+            '|Deine Klinge glimmt noch. Sie hat nie dem Amulett gehört. Aldren hat sie dir gegeben.',
+          ],
+          () => startMorrhan(done),
+        );
       }),
   );
 }

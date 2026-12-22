@@ -70,7 +70,9 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   gewählt wird im Menü.
 - **Block B „Schneller Anfang“ v3.8.0 (erledigt):** 4 (Nacht nach dem Moostempel, Düne und Gezeiten im ergrauten Lumera),
   6 (Gebietsstufen und Bosse neu), 8 (fünf Kristallrätsel, zwei Rätselflügel, zwölf Runensteine gestrichen).
-- Block C „Kämpfe und Rätsel“ (7, 9, 10, 11): **noch nicht entschieden**, Nutzer fragen.
+- **Block C „Kämpfe und Rätsel“** (vom Nutzer beauftragt), in drei Versionen:
+  - v3.9.0 (erledigt): 7 (Morrhans eigener Kampf) und 10 (je Epochen-Boss ein eigener Angriff).
+  - offen: 9 (Rätsel von Hand: Bärenhöhle, Tempelberg, Reaktor, leichter Raum nach dem Lernraum), dann 11 (Volthafen bei Nacht).
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein
