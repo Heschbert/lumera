@@ -14,6 +14,7 @@ import { DUN } from './world/dungeons.js';
 import { ED, mkEnemy } from './entities/enemies.js';
 import { useItem } from './entities/player.js';
 import { update } from './game/update.js';
+import { openingOn, openingTick } from './game/opening.js';
 import { render } from './render/scene.js';
 import { resize, syncViewport, view } from './render/view.js';
 import { dlg } from './ui/dialog.js';
@@ -58,6 +59,9 @@ function frame(now) {
   const onTitle = game.state === 'title' || (game.state === 'end' && !dlg && !game.P);
   if (onTitle || !game.P) {
     renderTitle(dt);
+  } else if (openingOn()) {
+    openingTick(dt);
+    render();
   } else {
     fxTick(dt, !!(dlg && dlg.pages && dlg.pages.length >= 3));
     update(dt * timeScale());

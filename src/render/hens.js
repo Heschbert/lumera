@@ -111,7 +111,7 @@ function drawHen(h) {
 
 /** Hühner aktualisieren und zum Zeichnen in die Y-sortierte Liste der Szene legen. */
 export function addHens(list) {
-  if (game.world.id !== 'over') return;
+  if (game.world.id !== 'over' || (game.opening && game.opening.id !== 'morning')) return;
   if (!hens)
     hens = START.map(([x, y], i) => ({
       x: x * TS,

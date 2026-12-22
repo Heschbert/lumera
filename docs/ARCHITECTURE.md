@@ -157,6 +157,9 @@ veränderliche Daten gehören in `game` oder `view`.
 - Volthafen (v3.10): Pflaster statt Wiese, immer Nacht (`ALWAYS_NIGHT` in `render/tools.js`). `render/voltnight.js`: Laternen gehen bei der
   Ankunft als Welle vom Strudel aus an (`game.voltAt`), Fenster, Lichterketten; steht das Kraftwerk still, brennen nur Kerzen, bis Edda
   (gerettet, nach Kapitelende) neue Lampen baut (`voltOn`). Straßenmusik: Figuren mit `plays`.
+- Vorspann (v3.11, `game/opening.js`, Bild `render/opening.js`, Bedienung `ui/opening.js`): Ein neues Spiel beginnt mit sechs Einstellungen in
+  der echten Welt (`SHOTS`: Boot im Sturm, Mädchen im Schnee, Leuchtturm, graue Flecken, Titel, Morgen). `game.state` ist 'cine',
+  `openingTick` läuft statt `update`. Die letzte Einstellung (`live`) gleitet bis zur Spielkamera. Tippen: nächste Einstellung, `#nx`: Ende.
 - `game/vistas.js`: Ausblicke. Beim ersten Betreten schwenkt die Kamera (`camFocus`) auf den großen Ort jeder Zeit (Höhle,
   Tempelberg, Flaggschiff, Hochofen, Kraftwerk, Fernsehturm, Reaktor), dazu ein Satz; Flagge `v_<id>`.
 

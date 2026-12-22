@@ -18,6 +18,18 @@ export default async function ({ page, step, drain, expect, base }) {
 
   await step('Prolog und Spielstart', async () => {
     await page.tap('#slot1');
+    // Vorspann: läuft in der Welt, Tippen geht zur nächsten Einstellung
+    await page.waitForSelector('#cine');
+    await page.waitForTimeout(500);
+    const cine = () =>
+      page.evaluate(() => {
+        const g = window.__dbg.game;
+        return [g.state, g.opening?.id, g.opening?.t > 0];
+      });
+    const a = await cine();
+    expect(a[0] === 'cine' && a[1] === 'boat' && a[2], 'Vorspann läuft nicht: ' + a);
+    await page.tap('#cine', { position: { x: 200, y: 200 } });
+    expect((await cine())[1] === 'winter', 'Tippen geht nicht weiter');
     while (await page.isVisible('#nx')) await page.tap('#nx');
     await page.waitForTimeout(1200);
     for (let i = 0; i < 4; i++) {

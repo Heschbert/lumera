@@ -22,6 +22,8 @@ import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
 import { enterWorld, epochWorld, showBanner } from '../game/flow.js';
 import { resetGoal } from './goal.js';
+import { playOpening } from './opening.js';
+import { showHint } from './toast.js';
 import { showTouch } from '../input/input.js';
 import { buildLayer, drawLayer } from '../render/chunks.js';
 import { fmtTime } from '../render/hud.js';
@@ -112,7 +114,7 @@ function playSlot(n) {
   } else {
     game.S = newSave();
     if (DEBUG) debugKit(game.S);
-    startIntro();
+    startGame(false);
   }
 }
 
@@ -441,33 +443,6 @@ function helpScreen(back = title) {
   scr.classList.remove('title');
 }
 
-function startIntro() {
-  const pages = [
-    'Lumera, ein Dorf an einer Bucht. Über den Klippen brennt der alte Leuchtturm, seit jeher. Meister Aldren hütet ihn. Und dich, Lio. Und Mira, die eines Morgens am Strand lag und seitdem deine Schwester ist.',
-    'Heute bekommst du deine erste Klinge. Die Fischer sagen, das Meer habe graue Flecken. Aldren sagt, das seien nur Algen. Diesmal hat er dabei nicht gelächelt.',
-  ];
-  let i = 0;
-  const show = () => {
-    screen(
-      el('h2', { class: 'chapter' }, i === 0 ? 'Kapitel 0 · Die Nacht der Leere' : '\u00a0'),
-      el('p', { class: 'story' }, pages[i]),
-      el(
-        'button',
-        {
-          id: 'nx',
-          onclick: () => {
-            i++;
-            if (i < pages.length) show();
-            else startGame(false);
-          },
-        },
-        i < pages.length - 1 ? 'Weiter' : 'Aufbrechen',
-      ),
-    );
-  };
-  show();
-}
-
 function startGame(cont) {
   hideScreen();
   game.home = genOver();
@@ -483,13 +458,13 @@ function startGame(cont) {
   game.state = 'play';
   const p = cont && game.S.pos ? game.S.pos : game.over.start;
   enterWorld(game.over, p.x, p.y, 0);
+  // Neues Spiel: der Vorspann in der Welt (game/opening.js) geht nahtlos in die Steuerung über
   if (!cont)
-    setTimeout(
-      () =>
-        say([
-          '|Ein heller Morgen am Leuchtturm. Aldren wartet neben dir: Joystick links zum Laufen, A zum Sprechen.',
-        ]),
-      600,
+    playOpening(() =>
+      say(
+        ['Mira|Lio! LIO! Aufwachen! Aldren steht da drüben und tut so, als würde er nicht warten.'],
+        () => showHint('Joystick links: laufen. Vor Aldren auf A tippen: sprechen.'),
+      ),
     );
   else showBanner('Willkommen zurück');
 }

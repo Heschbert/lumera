@@ -74,6 +74,9 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   - v3.9.0 (erledigt): 7 (Morrhans eigener Kampf) und 10 (je Epochen-Boss ein eigener Angriff).
   - v3.10.0 (erledigt): 9 (neun Rätselräume von Hand) und 11 (Volthafen bei Nacht). Damit ist Review 3 abgearbeitet.
 
+## Rückmeldungen des Nutzers (ab v3.10)
+- Vorspann „nicht würdig“ → v3.11.0 (erledigt): Vorspann in der Spielwelt mit nahtlosem Übergang statt zweier Texttafeln.
+
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein
 Schieberätsel-Löser (5 Räume); Browser-Rauchtest 3 min 40 s, 42 Schritte nacheinander in einer Seite,

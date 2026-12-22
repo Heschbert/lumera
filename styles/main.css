@@ -2647,3 +2647,32 @@ body.inmenu #roomNew {
   color: #fff;
   font-size: 11px;
 }
+
+/* Vorspann (ui/opening.js): nur das Bild, Tippen geht weiter */
+#cine {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  touch-action: manipulation;
+}
+#cine #nx {
+  position: absolute;
+  top: calc(8px + env(safe-area-inset-top));
+  right: calc(14px + env(safe-area-inset-right));
+  min-height: 36px;
+  padding: 4px 14px;
+  border: 1.5px solid rgba(255, 244, 216, 0.35);
+  border-radius: 10px;
+  background: rgba(10, 10, 20, 0.45);
+  color: #fff4d8;
+  font:
+    600 13px 'Pixelify Sans',
+    sans-serif;
+}
+body.cine .btn,
+body.cine #knobBase,
+body.cine #hint,
+body.cine #goal,
+body.cine #roomNew {
+  display: none;
+}

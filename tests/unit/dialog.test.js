@@ -43,11 +43,20 @@ test('Dialoge: keine Textwand – höchstens 4 Seiten am Stück (#84)', () => {
   assert.deepEqual(long, [], 'zu lange Dialogblöcke');
 });
 
-test('Spielstart: höchstens 3 Erzähltafeln, kurze Begrüßung (ui/screens.js)', () => {
+test('Spielstart: Vorspann unter einer Minute, höchstens 2 kurze Sätze je Einstellung (game/opening.js)', async () => {
+  await import('./helpers/dom-stub.js');
+  const { SHOTS } = await import('../../src/game/opening.js');
+  assert.ok(SHOTS.reduce((n, s) => n + s.dur, 0) <= 50, 'zu lang');
+  for (const s of SHOTS) {
+    assert.ok(s.text.length <= 2, s.id);
+    s.text.forEach(([at, tx], i) => {
+      assert.ok(tx.length <= 90, `${s.id}: ${tx}`);
+      const until = s.text[i + 1] ? s.text[i + 1][0] : s.dur;
+      assert.ok((until - at) * 24 >= tx.length, `${s.id}: zu kurz zum Lesen`);
+    });
+  }
+  assert.ok(SHOTS.at(-1).live, 'endet im Spiel');
   const src = readFileSync(new URL('../../src/ui/screens.js', import.meta.url), 'utf8');
-  const intro = src.slice(src.indexOf('function startIntro'));
-  const [pages] = blocks(intro.replace(/const pages = \[/, 'say(['));
-  assert.ok(pages && pages.n >= 1 && pages.n <= 3, `Erzähltafeln: ${pages && pages.n}`);
   const start = src.slice(src.indexOf('function startGame'), src.indexOf('export function ending'));
   for (const b of blocks(start)) assert.ok(b.n <= 1, `startGame: ${b.n} Seiten Begrüßung`);
 });

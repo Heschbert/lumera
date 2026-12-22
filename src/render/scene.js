@@ -27,6 +27,7 @@ import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
 import { voltFx, voltOn } from './voltnight.js';
+import { drawOpeningScreen, drawOpeningWorld, openSea, openingLights } from './opening.js';
 import { drawMemory, drawRift, drawVoid } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
 import { kitFx, kitGround } from './kits.js';
@@ -153,6 +154,7 @@ function drawWorld() {
   metroGround(w);
   drawRift();
   drawVoid();
+  drawOpeningWorld();
   sinkFx();
   // water shimmer + torches + entrances
   const tx0 = Math.floor(sx / TS),
@@ -522,7 +524,7 @@ function drawWorld() {
     const lh = game.over.lm.find((l) => l.k === 'lighthouse'),
       lx0 = lh.x * TS,
       ly0 = lh.y * TS - 104;
-    const lit = game.S.flames / 3;
+    const lit = game.opening ? 1 : game.S.flames / 3; // im Vorspann brennt es hell
     cx.fillStyle = `rgba(255,${200 + lit * 40},120,${0.15 + lit * 0.6})`;
     cx.beginPath();
     cx.arc(lx0, ly0, 4 + lit * 3, 0, 7);
@@ -611,6 +613,7 @@ function drawWorld() {
   const list = [];
   for (let y = Math.max(0, ty0 - 1); y < Math.min(w.h, ty1 + 2); y++)
     for (let x = Math.max(0, tx0 - 1); x < Math.min(w.w, tx1 + 1); x++) {
+      if (openSea() && x < 15) continue;
       if (w.t[y * w.w + x] === TR) list.push([y * TS + 13, () => drawTree(x, y)]);
     }
   visibleNpcs().forEach((n) =>
@@ -986,6 +989,7 @@ export function render() {
   // die Augen des Schattenbären leuchten durch das Dunkel
   const eyes = game.boss?.sg?.dark && game.boss.hide && game.boss;
   if (eyes) lights.push([eyes.x, eyes.y - 4, eyes.sg.eyes ? 38 : 26]);
+  openingLights(lights);
   const dk = darkness();
   const dark = dk.a;
   if (dark > 0) {
@@ -1067,7 +1071,8 @@ export function render() {
   cx.drawImage(view.vigC, 0, 0);
   drawSecrets(cx, cv.width, cv.height, (x, y) => [(x - camX) * SC, (y - camY) * SC]);
   // Beim Fall (#102) nur Schwarz: keine Lebensanzeige, kein Bossbalken
-  if (!introOn() && !game.death) drawHUD();
+  if (!introOn() && !game.death && !game.opening) drawHUD();
+  drawOpeningScreen();
   drawTutScreen();
   drawArmsScreen();
   if (game.state === 'map') {

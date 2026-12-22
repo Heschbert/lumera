@@ -221,8 +221,16 @@ export function coastFx(w, sx, sy, ex, ey) {
   const S = game.S,
     T = game.tm;
   if (w.id === 'over' && !S.flags.void_gone) {
-    const n = S.flags.c0_night ? SPOTS.length : 2 + (S.flames || 0);
-    SPOTS.slice(0, n).forEach(([x, y, r], k) => {
+    // Vorspann: im Sturm und Winter noch keine Flecken, dann breiten sie sich aus
+    const o = game.opening,
+      n = o
+        ? { grey: 6, morning: 2 }[o.id] || 0
+        : S.flags.c0_night
+          ? SPOTS.length
+          : 2 + (S.flames || 0),
+      grow = o?.id === 'grey' ? 0.6 + Math.min(1, o.t / 8) * 2 : 1;
+    SPOTS.slice(0, n).forEach(([x, y, r0], k) => {
+      const r = r0 * grow;
       const px = (x + 0.5) * TS + Math.sin(T * 0.25 + k * 2) * 4,
         py = (y + 0.5) * TS + Math.cos(T * 0.2 + k) * 2;
       for (const [f, col] of [
@@ -264,5 +272,6 @@ export function coastFx(w, sx, sy, ex, ey) {
   if (w.id !== 'over') return;
   drawShells();
   if (S.flags.c0_night) drawGrave(23 * TS, 60 * TS);
-  if (!S.flags.c0_night || S.flags.void_gone) drawGulls(w.sea, T);
+  const calm = !game.opening || ['light', 'morning'].includes(game.opening.id);
+  if ((!S.flags.c0_night || S.flags.void_gone) && calm) drawGulls(w.sea, T);
 }
