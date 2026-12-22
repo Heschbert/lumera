@@ -169,18 +169,28 @@ export function stromGround(sx, sy, ex, ey, lights) {
           lights.push([px + 8, py + 8, 36]);
         }
       }
-      if (t(x, y) === KTOR) {
-        const lit = (w.def.main || []).map((k) => !game.S.cleared[w.id + ':' + k + ':pz']);
-        if (t(x, y + 1) !== KTOR)
-          lit.forEach((on, i) => {
-            box('#17151c', px - 1 + i * 6, py - 1, 5, 5);
-            box(on ? '#ffd84a' : '#3c3a48', px + i * 6, py, 3, 3);
-            if (on) lights.push([px + 1 + i * 6, py + 1, 16]);
-          });
-      }
     }
   const b = game.slide;
   if (b) drawIron(b.x, b.y, false);
+}
+
+/** Lampen über dem Stahltor: im Kraftwerk gehen sie aus, in der Zeche gehen sie an. */
+export function gateLamps(lights) {
+  const w = game.world,
+    d = w.def?.main && w.doors.find((q) => q.ty === 'h');
+  if (!d) return;
+  for (const [x, y] of d.tiles) {
+    if (w.t[y * w.w + x] !== KTOR || w.t[(y + 1) * w.w + x] === KTOR) continue;
+    w.def.main.forEach((k, i) => {
+      const done = !!game.S.cleared[w.id + ':' + k + ':pz'],
+        on = w.def.strom ? !done : done,
+        px = x * TS - 1 + i * 6,
+        py = y * TS - 1;
+      box('#17151c', px, py, 5, 5);
+      box(on ? '#ffd84a' : '#3c3a48', px + 1, py + 1, 3, 3);
+      if (on) lights.push([px + 2, py + 2, 16]);
+    });
+  }
 }
 
 const roomKey = (w, x, y) => Math.floor(x / 15) + ',' + Math.floor(y / 11);

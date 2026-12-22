@@ -12,10 +12,9 @@ import { game } from '../core/state.js';
 import { burst, floatTxt, hitEnemy } from '../entities/combat.js';
 import { WEAK } from '../entities/bosscore.js';
 import { setTile } from '../render/chunks.js';
-import { say } from '../ui/dialog.js';
 import { REACH, flow, magnetMove, touches } from '../world/strom.js';
 import { ARC, EIS, FO, KAB, PIT, SOLID, WA } from '../world/tiles.js';
-import { ally } from './companions.js';
+import { gateStep } from './gate.js';
 import { DIRV, nearDoor, solveRoom } from './tools.js';
 
 /** Gegner aus Metall: Der Magnet reißt sie heran. */
@@ -227,15 +226,10 @@ export function refresh(moved) {
     for (let y = oy; y < oy + 9; y++)
       for (let x = ox; x < ox + 13; x++) if (iron(x, y)) setTile(game.world, x, y, EIS, true);
     solveRoom(r.k);
-    const main = game.world.def.main || [];
-    if (main.includes(r.k))
-      floatTxt(game.P.x, game.P.y - 22, `Leitung ${mainDone()} von ${main.length}`, '#ffe680');
+    const tx = gateStep(r.k);
+    if (tx) floatTxt(game.P.x, game.P.y - 22, tx, '#ffe680');
   }
 }
-
-/** Wie viele Hauptleitungen sind umgelegt? */
-export const mainDone = (w = game.world) =>
-  (w.def?.main || []).filter((k) => game.S.cleared[w.id + ':' + k + ':pz']).length;
 
 /** Lichtbögen an- und ausschalten; nie auf dem Feld, auf dem gerade jemand steht. */
 function arcTick() {
@@ -250,23 +244,6 @@ function arcTick() {
     tone(on ? 200 : 500, 0.2, 'sawtooth', 0.03, on ? 400 : -350);
     burst((x + 0.5) * TS, (y + 0.5) * TS, '#9ad8ff', 14, 70, 0.4, 2);
   }
-}
-
-/** Ida erklärt das Tor beim ersten Betreten. */
-function firstWords() {
-  const S = game.S,
-    def = game.world.def;
-  if (!def.main || S.flags.pl_in || game.state !== 'play' || game.fadeDir || S.done[game.world.id])
-    return;
-  S.flags.pl_in = 1;
-  const d = game.world.doors.find((q) => q.ty === 'h');
-  if (d) game.camFocus = { x: (d.tiles[1][0] + 0.5) * TS, y: (d.tiles[1][1] + 1.5) * TS };
-  say([
-    '|Ein Stahltor, darüber drei Lampen. Alle drei brennen.',
-    ally('ida')
-      ? 'Ida|Drei Hauptleitungen halten das Tor zu. Dahinter steht der Dynamo. Wir kommen nur rein, wenn wir ihren Strom umlenken.'
-      : '|Drei dicke Kabel laufen von dort in die Wände. Wer das Tor öffnen will, muss den Strom umlenken.',
-  ]);
 }
 
 /** Jedes Bild (aus `toolsTick`). */
@@ -294,7 +271,6 @@ export function magnetTick(dt) {
     game.ironBack = game.ironBack.filter((b) => !b.done && b.w === game.world);
   }
   if (!game.world.def) return (game.strom = null);
-  firstWords();
   const s = game.strom;
   if (
     !game.slide &&

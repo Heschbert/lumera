@@ -102,12 +102,18 @@ export const LMP = 74; // Eddas Lampe (muss dunkel sein)
 export const ARC = 75; // Lichtbogen (sperrt den Weg)
 export const KTOR = 76; // Stahltor, von Hauptleitungen gehalten
 
+// Förderbänder und Dampf (Zeche, world/band.js)
+export const BND = 77; // Förderband oder Stampferplatte (Boden)
+export const WHL = 78; // Schaufelrad
+export const OFN = 79; // Ofen
+export const KIS = 80; // Feld, auf dem gerade eine Glutlore steht (nie gespeichert)
+
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore
 export const SOLID = new Set([
   TR, RO, BO, BU, WL, RF, DW, LK, CR, DOOR, SG, ST, WIN, EY, GT, TO, DE, CA, EYD, LM,
   PIT, POST, TOU, TOL, DRY, RK, BLK, CRY, CRYON, QD, PI, RU, BEA, BKD, SEAL, REED,
-  RUN, RUNON, RSEAL, PALI, KL, EIS, SRC, RCV, LMP, ARC, KTOR,
+  RUN, RUNON, RSEAL, PALI, KL, EIS, SRC, RCV, LMP, ARC, KTOR, WHL, OFN, KIS,
 ]);
 
 /** Kacheln, über die der Enterhaken hinwegfliegt. */

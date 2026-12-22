@@ -1,0 +1,63 @@
+/**
+ * Stahltore (`h`-Türen) der Zeitwerkzeug-Dungeons: Sie öffnen sich, wenn alle Räume in `def.main` gelöst sind
+ * (`solveRoom` in tools.js). Hier stehen die Worte dazu und die Einführung beim ersten Anblick.
+ */
+import { TS } from '../core/config.js';
+import { game } from '../core/state.js';
+import { say } from '../ui/dialog.js';
+import { ally } from './companions.js';
+
+const GATES = {
+  plant: {
+    flag: 'pl_in',
+    room: '1,2',
+    first: () => [
+      '|Ein Stahltor, darüber drei Lampen. Alle drei brennen.',
+      ally('ida')
+        ? 'Ida|Drei Hauptleitungen halten das Tor zu. Dahinter steht der Dynamo. Wir kommen nur rein, wenn wir ihren Strom umlenken.'
+        : '|Drei dicke Kabel laufen von dort in die Wände. Wer das Tor öffnen will, muss den Strom umlenken.',
+    ],
+    look: (n, all) =>
+      `${n ? `${n} von ${all} Lampen sind dunkel.` : 'Drei Lampen brennen darüber.'} Es hält, solange Strom in den Hauptleitungen fließt.`,
+    step: 'Leitung',
+  },
+  mine: {
+    flag: 'mi_in',
+    room: '1,1',
+    first: () => [
+      '|Das Kesselhaus. Ein Stahltor, darüber drei Lampen. Alle drei sind dunkel.',
+      '|An der Wand ein Schild, in Stahls Handschrift: „Drei Öfen, dann öffnet der Druck das Tor. Kein Mensch betritt den Hochofen.“',
+    ],
+    look: (n, all) =>
+      `${n ? `${n} von ${all} Lampen brennen.` : 'Drei dunkle Lampen darüber.'} Es öffnet sich erst, wenn in allen drei Öfen Glut liegt.`,
+    step: 'Ofen',
+  },
+};
+
+/** Wie viele Haupträume sind gelöst? */
+export const mainDone = (w = game.world) =>
+  (w.def?.main || []).filter((k) => game.S.cleared[w.id + ':' + k + ':pz']).length;
+
+/** Lio untersucht das Tor. */
+export function gateTalk() {
+  const g = GATES[game.world.id];
+  say(['|Ein Stahltor. ' + g.look(mainDone(), game.world.def.main.length)]);
+}
+
+/** Meldung nach einem gelösten Hauptraum, oder ''. */
+export function gateStep(k) {
+  const main = game.world.def.main || [];
+  return main.includes(k) ? `${GATES[game.world.id].step} ${mainDone()} von ${main.length}` : '';
+}
+
+/** Beim ersten Betreten des Raums mit dem Tor: Blick hinauf und zwei Sätze. */
+export function gateTick() {
+  const S = game.S,
+    g = GATES[game.world.id];
+  if (!g || !game.world.def || S.flags[g.flag] || S.done[game.world.id]) return;
+  if (game.state !== 'play' || game.fadeDir || game.room?.k !== g.room) return;
+  S.flags[g.flag] = 1;
+  const d = game.world.doors.find((q) => q.ty === 'h');
+  if (d) game.camFocus = { x: (d.tiles[1][0] + 0.5) * TS, y: (d.tiles[1][1] + 1.5) * TS };
+  say(g.first());
+}

@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -39,15 +39,16 @@ export const ITEM_NAMES = [
   'glove',
   'boomerang',
   'magnet',
+  'jet',
 ];
 /** Gegenstände, die man auf B legen kann. */
-export const USABLE = ['bombs', 'bow', 'hook', 'lantern', 'boomerang', 'magnet'];
+export const USABLE = ['bombs', 'bow', 'hook', 'lantern', 'boomerang', 'magnet', 'jet'];
 
 /** Oberwelten der Epochen (siehe world/epochs.js). */
 export const EPOCH_IDS = ['over', 'stone', 'anti', 'sea', 'steam', 'elec', 'city', 'space'];
 
 export const slotKey = (n) => (n === 1 ? SAVE_KEY : `${SAVE_KEY}-s${n}`);
-const MAX_TILE_ID = 76;
+const MAX_TILE_ID = 80;
 const MAX_TILE_INDEX = 1 << 20;
 /** Breite der Oberwelt vor v3 und heute (siehe world/overworld.js). */
 const OLD_OVER_W = 100;
@@ -377,21 +378,25 @@ function migrate(s) {
     if (isObj(s.done) && s.done.tide) bless.tide = 1;
     s = { ...s, bless };
   }
-  // v12 → v13: Das Volt-Kraftwerk ist neu gebaut (Magnet und Strom). Es beginnt frisch; schon geholte
-  // Belohnungen bleiben geholt (der Lichtsplitter behält seine Truhe, das Lebenskraut liegt einen Raum weiter).
-  if (typeof s.v !== 'number' || s.v < 13) {
-    const not = (o) =>
-      isObj(o) ? Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith('plant:'))) : o;
-    const tiles = isObj(s.tiles) ? { ...s.tiles } : s.tiles;
-    if (isObj(tiles)) delete tiles.plant;
-    const opened = not(s.opened);
-    if (isObj(s.opened)) {
-      if (s.opened['plant:2,2:pz']) opened['plant:2,2:pz'] = 1;
-      if (s.opened['plant:2,0']) opened['plant:1,0'] = 1;
-    }
-    s = { ...s, tiles, opened, cleared: not(s.cleared), visited: not(s.visited) };
-  }
+  // v12 → v13: Das Volt-Kraftwerk ist neu gebaut (Magnet und Strom), v13 → v14: die Zeche (Dampf und
+  // Bänder). Sie beginnen frisch; geholte Lichtsplitter und Lebenskräuter bleiben geholt, auch wenn ihre
+  // Truhe jetzt in einem anderen Raum steht.
+  const ver = typeof s.v === 'number' ? s.v : 0;
+  if (ver < 13)
+    s = rebuilt(s, 'plant', { 'plant:2,2:pz': 'plant:2,2:pz', 'plant:2,0': 'plant:1,0' });
+  if (ver < 14) s = rebuilt(s, 'mine', { 'mine:1,2:pz': 'mine:2,2:pz', 'mine:0,1': 'mine:0,0' });
   return s;
+}
+
+/** Spielstand für einen neu gebauten Dungeon: alles zurück, nur die Truhen in `keep` (alt → neu) bleiben offen. */
+function rebuilt(s, id, keep) {
+  const not = (o) =>
+    isObj(o) ? Object.fromEntries(Object.entries(o).filter(([k]) => !k.startsWith(id + ':'))) : o;
+  const tiles = isObj(s.tiles) ? { ...s.tiles } : s.tiles;
+  if (isObj(tiles)) delete tiles[id];
+  const opened = not(s.opened);
+  if (isObj(s.opened)) for (const [a, b] of Object.entries(keep)) if (s.opened[a]) opened[b] = 1;
+  return { ...s, tiles, opened, cleared: not(s.cleared), visited: not(s.visited) };
 }
 
 /** Dungeons der Epochen, die Version 10 neu anordnet (#88). */

@@ -220,6 +220,7 @@ const ALL_TOOLS = [
   'glove',
   'boomerang',
   'magnet',
+  'jet',
 ];
 
 /**
@@ -278,7 +279,7 @@ function solvable(def, startItems) {
     if (rooms.has(bossRoom)) return true;
     const keyCount = [...rooms]
       .flatMap((r) =>
-        loot(r, new Set([...startItems, 'bow', 'lantern', 'hook', 'boomerang', 'magnet'])),
+        loot(r, new Set([...startItems, 'bow', 'lantern', 'hook', 'boomerang', 'magnet', 'jet'])),
       )
       .filter((it) => it === 'key').length;
     if (keyCount - opened.size <= 0) return false;

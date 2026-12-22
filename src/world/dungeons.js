@@ -1,6 +1,9 @@
 /** Die vier Dungeons: Räume, Türen, Rätsel und Bosse als Daten, plus Aufbau. */
 import { RH, RW } from '../core/config.js';
 import {
+  BND,
+  OFN,
+  WHL,
   EIS,
   GAP,
   KAB,
@@ -63,6 +66,24 @@ export const ROOM_CHARS = {
   E: RCV,
   N: LMP,
   A: FO,
+  // Förderbänder (world/band.js); Loren `K` stellt game/steamjet.js beim Betreten auf
+  '>': BND,
+  '<': BND,
+  '^': BND,
+  v: BND,
+  1: BND,
+  2: BND,
+  3: BND,
+  4: BND,
+  5: BND,
+  6: BND,
+  7: BND,
+  8: BND,
+  H: BND,
+  r: WHL,
+  b: WHL,
+  F: OFN,
+  K: FO,
 };
 
 /** Türarten: offen, Schlüssel, Bombe, Auge, Rätsel, großer Schlüssel, Siegel. */
@@ -842,17 +863,10 @@ const SHAFTS = [
   '.OO..S.S..OO.',
   '.............',
 ];
-const GALLERY = [
-  '.............',
-  '.S...S.S...S.',
-  '.............',
-  '..OOO...OOO..',
-  '.............',
-  '..OOO...OOO..',
-  '.............',
-  '.S...S.S...S.',
-  '.............',
-];
+/**
+ * Zeche von Rußheim (Zeitwerkzeug „Dampfstoß“): Vom Kesselhaus in der Mitte gehen die Öfen ab. Brennen alle
+ * drei (`main`), drückt der Dampf das Stahltor zum Automaten auf. Bandrätsel prüft `tests/unit/band.test.js`.
+ */
 DUN.mine = {
   gw: 3,
   gh: 3,
@@ -861,43 +875,136 @@ DUN.mine = {
   item: 'Glutherz',
   boss: 'automaton',
   epoch: 'steam',
+  band: 1,
+  main: ['0,1', '2,1', '2,2'],
   rooms: {
-    '1,2': { l: 'torches' },
-    '0,2': { e: ['rat', 'rat', 'bot'], clear: 'key', shut: 1, m: SHAFTS },
-    '2,2': {
-      e: ['bat', 'rat'],
-      chest: 's20',
-      pz: 'plates',
-      pzChest: 'shard',
-      // Schieberätsel: Schacht: Blöcke über die Abgrundkante in den Schacht
+    // Eingang: eine Lore, ein Band, ein Ofen
+    '1,2': {
+      pz: 'band',
+      pzNeed: 'jet',
       m: [
         '.............',
-        '..##.....##..',
-        '..##.B.B.##..',
-        '..##.....##..',
-        '..##OO.OO##..',
-        '..##.....##..',
-        '..##.._..##..',
-        '..##.._..##.$',
-        '..##..%..##..',
+        '.........#...',
+        '.K.>>>>>>F#..',
+        '.........#...',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
       ],
     },
-    '1,1': { e: ['bot', 'rat', 'bat'], m: GALLERY },
-    '0,1': { e: ['bot', 'rat'], chest: 's30', shut: 1, m: SHAFTS },
-    '0,0': { e: ['bat', 'bat', 'bot'], chest: 'key', l: 'statues' },
-    '2,1': { e: ['rat', 'rat', 'bat'], m: GALLERY },
-    '2,0': { chest: 'hp', e: ['bot', 'bat'], l: 'pillars' },
-    '1,0': { boss: 'automaton', l: 'empty' },
+    '0,2': { e: ['rat', 'rat', 'bot'], clear: 'jet', shut: 1, m: SHAFTS },
+    // Kesselhaus: ein Bandkarussell mit zwei Stampfern
+    '1,1': {
+      e: ['bot', 'rat'],
+      m: [
+        '.............',
+        '.............',
+        '..>>>>H>>>v..',
+        '..^.......v..',
+        '..^.......v..',
+        '..^.......v..',
+        '..^<<<H<<<<..',
+        '.............',
+        '.............',
+      ],
+    },
+    // Ofen 1: Das Band läuft falsch herum
+    '0,1': {
+      pz: 'band',
+      pzNeed: 'jet',
+      pzChest: 's50',
+      m: [
+        '...........#.',
+        '.O22222222F#.',
+        '...........#.',
+        '.............',
+        '.............',
+        '.........K...',
+        '.............',
+        '...........r.',
+        '%............',
+      ],
+    },
+    // Ofen 2: eine Weiche, zwei Öfen
+    '2,1': {
+      e: ['rat'],
+      pz: 'band',
+      pzNeed: 'jet',
+      pzChest: 'ore',
+      m: [
+        '........#F#..',
+        '........#7#..',
+        '.........7..b',
+        '....K....7#..',
+        '..>>>>>>>7...',
+        '....K....7...',
+        '.........7...',
+        '........#7#..',
+        '%.......#F#..',
+      ],
+    },
+    // Ofen 3: beide Räder
+    '2,2': {
+      pz: 'band',
+      pzNeed: 'jet',
+      pzChest: 'shard',
+      m: [
+        '........#F#..',
+        '.K...K..#7#..',
+        '.........7...',
+        '.........7...',
+        '.O22222227...',
+        '.........7...',
+        '.........7...',
+        '........#7#..',
+        '%r...Ob.#F#..',
+      ],
+    },
+    // Lohn hinter Ofen 1: zwei Bänder, vier Stampfer
+    '0,0': {
+      e: ['bat', 'bat', 'bot'],
+      chest: 'hp',
+      m: [
+        '......$......',
+        '.............',
+        '.>>H>>>>>H>v.',
+        '...........v.',
+        '.v<H<<<<<H<<.',
+        '.v...........',
+        '.>>>>>>......',
+        '.............',
+        '.............',
+      ],
+    },
+    '2,0': { e: ['bot', 'rat', 'bat'], chest: 's30', shut: 1, m: SHAFTS },
+    // Zwei Bänder tragen Lio zum Automaten hin; die Räder drehen sie um
+    '1,0': {
+      boss: 'automaton',
+      m: [
+        'r...........r',
+        '.............',
+        '..K.......K..',
+        '.............',
+        '1111.....2222',
+        '.............',
+        '..K.......K..',
+        '.............',
+        '.............',
+      ],
+    },
   },
   doors: [
     '1,2>0,2:o',
-    '1,2>2,2:o',
-    '1,2>1,1:l',
+    '1,2>1,1:q',
     '1,1>0,1:o',
     '1,1>2,1:o',
-    '0,1>0,0:b',
+    '0,1>0,0:q',
     '2,1>2,0:b',
-    '1,1>1,0:l',
+    '2,1>2,2:q',
+    '1,2>2,2:z',
+    '1,1>1,0:h',
   ],
 };
 
@@ -1328,6 +1435,7 @@ export function genDungeon(id) {
           if (ch === '_') w.g[gi] = PLT;
           if ('=xi'.includes(ch)) w.g[gi] = KAB;
           if (ch === 'u') w.g[gi] = GAP;
+          if (ROOM_CHARS[ch] === BND) w.g[gi] = BND;
           // Eisen `I` liegt auf einer Lücke, wenn links und rechts Kabel sind; `i` liegt auf Kabel
           if (ch === 'I' && /[=Q]/.test(row[xx - 1] || '') && /[=E]/.test(row[xx + 1] || ''))
             w.g[gi] = GAP;

@@ -7,7 +7,17 @@ import { DUN } from '../../src/world/dungeons.js';
  * Reihenfolge Schlosstüren öffnen und sich dabei nie festfahren. Gesucht wird jede Reihenfolge,
  * bei der ein Raum (vor allem der Bossraum) nicht mehr erreichbar wird.
  */
-const TOOLS = new Set(['bombs', 'fins', 'bow', 'hook', 'glove', 'lantern', 'boomerang', 'magnet']);
+const TOOLS = new Set([
+  'bombs',
+  'fins',
+  'bow',
+  'hook',
+  'glove',
+  'lantern',
+  'boomerang',
+  'magnet',
+  'jet',
+]);
 const ITEM_FIELDS = ['chest', 'clear', 'pzChest'];
 
 function parse(id) {

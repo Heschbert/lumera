@@ -5,7 +5,7 @@ import { newSave, sanitizeSave } from '../../src/core/save.js';
 import { DUN, genDungeon } from '../../src/world/dungeons.js';
 import { flow, magnetMove } from '../../src/world/strom.js';
 import { EIS, KTOR } from '../../src/world/tiles.js';
-import { entries } from './helpers/plates.js';
+import { allDoors, entries } from './helpers/plates.js';
 import { solveStrom } from './helpers/strom.js';
 
 const rooms = Object.keys(DUN).flatMap((id) =>
@@ -13,19 +13,6 @@ const rooms = Object.keys(DUN).flatMap((id) =>
     .filter(([, r]) => r.pz === 'strom')
     .map(([k, r]) => ({ id, k, r })),
 );
-
-/** Alle Türen eines Raums (auch Rätseltüren: davor bleibt kein Block liegen). */
-const allDoors = (id, k) => {
-  const [kx, ky] = k.split(',').map(Number),
-    out = k === DUN[id].st ? [[6, 8]] : [];
-  for (const s of DUN[id].doors) {
-    const [a, b] = s.split(':')[0].split('>');
-    if (a !== k && b !== k) continue;
-    const [x, y] = (a === k ? b : a).split(',').map(Number);
-    out.push(x < kx ? [0, 4] : x > kx ? [12, 4] : y < ky ? [6, 0] : [6, 8]);
-  }
-  return out;
-};
 
 const WANT = { '1,2': 1, '2,2': 4, '2,0': 5, '0,0': 5 };
 for (const { id, k, r } of rooms)

@@ -40,8 +40,8 @@ export const bossTime = (e) => (e.boss && e.p2 ? RAGE_SPEED : 1);
  * Ein Treffer mit dem passenden Werkzeug (Quelle wie in `hitEnemy`: bomb, arrow, hook, boom) legt
  * ihn für `OPEN_T` Sekunden frei und lässt den Boss taumeln; dann trifft alles voll (`OPEN_MUL`).
  * Danach hält der Panzer `SHUT_T` Sekunden lang auch dem Werkzeug stand.
- * Die Bosse der Epochen verlangen nur Bomben oder Pfeile, die Lio sicher schon hat; der Dynamo den Magneten
- * aus seinem Kraftwerk (Strahl oder abgestoßener Eisenblock).
+ * Die Bosse der Epochen verlangen nur Bomben oder Pfeile, die Lio sicher schon hat; Automat und Dynamo das
+ * Werkzeug aus ihrem Dungeon (Dampfstoß oder Glutlore, Magnet oder Eisenblock).
  * Der Schattenhüter (`dimmer`) hat seinen eigenen Schild und bleibt außen vor.
  */
 export const WEAK = {
@@ -55,7 +55,7 @@ export const WEAK = {
   mammoth: ['bomb'],
   taurox: ['arrow'],
   kraken: ['bomb'],
-  automaton: ['arrow'],
+  automaton: ['steam'],
   dynamo: ['magnet'],
   glitch: ['bomb'],
   umbra: ['arrow', 'bomb'],
@@ -71,6 +71,7 @@ const TOOL_TXT = {
   hook: 'Der Haken',
   boom: 'Der Wendeflügel',
   magnet: 'Der Magnet',
+  steam: 'Der Dampfstoß',
 };
 
 /** Gilt der Panzer gerade? (offen nach Werkzeugtreffer oder wenn der Boss ohnehin benommen ist) */

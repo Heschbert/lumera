@@ -106,6 +106,14 @@ veränderliche Daten gehören in `game` oder `view`.
   Raum betritt (`openShortcuts` in `game/rooms.js`). Jeder Grundriss hat zwei Schlosstüren; Spielstand v10 setzt diese
   Dungeons zurück (Kacheln, Truhen, Räume) und gibt besiegten zwei Schlüssel. Die Dungeon-Karte zeigt nur Legenden-
   einträge, die es dort gibt; die Infozeile steht oben.
+- Zeche von Rußheim (v3.4, Zeitwerkzeug „Dampfstoß“, `items.jet`): eigener Aufbau in `DUN.mine` (Kesselhaus in der Mitte). Räume mit
+  `pz: 'band'`: Bänder (`> < ^ v` fest, `1–4` rot, `5–8` blau) tragen Glutloren (`K`) in Öfen (`F`, nehmen nur vom Band); Dampf
+  treibt Loren drei Felder weit und kehrt mit den Rädern `r`/`b` die Bänder ihrer Farbe um; `O` wirft die Lore an ihren Platz
+  zurück; `H` ist ein Stampfer. Regeln in `world/band.js` (`jet`, `beltDir`), Ablauf in `game/steamjet.js` (`game.band`, bei jedem
+  Betreten neu, nichts davon gespeichert), Bild in `render/band.js`, Löser `tests/unit/helpers/band.js`. Bänder tragen auch Lio,
+  Gegner und Beute. Der Automat hat `WEAK: ['steam']` (Dampf oder angeblasene Lore).
+- Stahltore: Texte, Zähler und Einführung je Dungeon in `game/gate.js` (`GATES`), Lampen `gateLamps` in `render/strom.js`.
+  Umgebaute Dungeons brauchen in `core/save.js` einen Schritt mit `rebuilt(s, id, keep)`.
 - Volt-Kraftwerk (v3.3, Probe für „ein Zeitwerkzeug je Epoche“): eigener Aufbau in `DUN.plant`, nicht in `LAYOUTS`. Räume mit
   `pz: 'strom'`: Eisen (`EIS`) und Kabel (`KAB`, Bodenschicht) leiten; gelöst, wenn alle Relais (`E`) Strom haben und Eddas Lampen
   (`N`) dunkel sind. Lichtbögen (`A` → `ARC`) sperren, solange ein Kabel daneben Strom führt, und bleiben nach der Lösung aus.
@@ -512,7 +520,7 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Spielstand
 
-`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 13; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100), v11 → v12 Adlerauge zum Gezeitenfeuer, Glutklinge (#115, #117), v12 → v13 Kraftwerk neu).
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 14; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100), v11 → v12 Adlerauge zum Gezeitenfeuer, Glutklinge (#115, #117), v12 → v13 Kraftwerk neu, v13 → v14 Zeche neu).
 Profile: `S.name` (`cleanName`), `slotInfo` liefert den geprüften Stand mit, `writeSlot`/`freeSlot` zum Kopieren,
 `exportText`/`importText` für Dateien (JSON oder gepackter Stand aus einem Fehlerbericht). Im Titel
 (`ui/screens.js`) zeigt jede Karte Bild, Name, Epoche, Stufe, Fortschritt (`progressPct`), Waage und Spielzeit;

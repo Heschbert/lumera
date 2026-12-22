@@ -35,7 +35,7 @@ const BOSS_TIPS = {
   umbra: 'Ring leuchtet: weg da! Danach zuschlagen.',
   glitch: 'Drohnen wegschlagen, nah zuschlagen.',
   dynamo: 'Leuchtender Boden: weg da! Stoß ihm Eisen entgegen.',
-  automaton: 'Zischt er: ausweichen. An die Wand locken.',
+  automaton: 'Zischt er: ausweichen. Blas ihm Loren entgegen.',
 };
 
 let roomKey = '';
@@ -57,6 +57,7 @@ const TOOL_NAME = {
   hook: 'den Haken',
   lantern: 'die Laterne',
   magnet: 'den Magneten',
+  jet: 'den Dampfstoß',
 };
 
 /**
@@ -91,6 +92,13 @@ function puzzleTip(def) {
           : '';
     return 'Auf jede Platte ein Block: dagegen laufen. Festgesteckt? Raum kurz verlassen.' + extra;
   }
+  if (def.pz === 'band')
+    return (
+      'Lore aufs Band blasen, das Band bringt sie in den Ofen.' +
+      (/[rb]/.test((def.m || []).join(''))
+        ? ' Dampf auf ein Schaufelrad dreht seine Bänder um.'
+        : '')
+    );
   if (def.pz === 'strom')
     return (
       'Eisen schließt Lücken im Kabel. Magnet: zieht heran, stößt ab, wenn du davorstehst.' +

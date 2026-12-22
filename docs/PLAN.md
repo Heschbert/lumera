@@ -59,8 +59,8 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   drei Männer zu retten, Tafel der Vermissten, Mastspitzen im Nebel. Damit ist die Story um Mira vollständig.
 - Review 2 (`docs/GAMEPLAY-REVIEW-2.md`): #112 Zielansage, #113 Ersatz je Platz, #114 Andenken-Regal v2.8.1 (erledigt);
   #115 Hadras Schliff, #116 Zahlen und Leuchtfeuer, #117/#118 Flammensegen, #119 Einsätze und Vitrine, #120 Quiz
-  v3.2.0 (erledigt). Vorschläge 8 und 9 als Probe in Volthafen (Volt-Magnet, Strom umlenken, Stahltor) v3.3.0 (erledigt);
-  weitere Zeiten nach Rückmeldung des Nutzers. Offen: Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
+  v3.2.0 (erledigt). Vorschläge 8 und 9 als Probe in Volthafen (Volt-Magnet, Strom umlenken, Stahltor) v3.3.0 (erledigt); und
+  in Rußheim (Dampfstoß, Förderbänder, Kesselhaus) v3.4.0 (erledigt); weitere Zeiten offen. Offen: Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

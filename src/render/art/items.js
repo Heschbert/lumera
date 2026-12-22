@@ -136,6 +136,17 @@ const ICONS = {
     '.YyyyyyyY.',
     '..YYYYYY..',
   ],
+  icon_jet: [
+    '......b.w.',
+    '.yy..b.wb.',
+    'yYYyMMb.w.',
+    'yYYYMMbwb.',
+    'yYYyMMb.w.',
+    '.yy..b.wb.',
+    '.nN...b.w.',
+    '.nN.......',
+    '.nn.......',
+  ],
   icon_magnet: [
     '.bb....bb.',
     '.mm....mm.',

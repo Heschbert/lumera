@@ -8,7 +8,7 @@
  * · B Boss (1,0). Türen wie in dungeons.js (o offen, l Schloss, b Bombenwand), dazu z: Abkürzung –
  * ein Gitter, das sich öffnet, sobald Lio den Raum hinter ihm (zweiter Raum) betritt.
  * Jeder Grundriss hat genau zwei Schlosstüren und zwei Schlüssel (Spielstand v10 rechnet darauf).
- * Das Volt-Kraftwerk steht nicht hier: Es ist in dungeons.js eigens gebaut (Magnet und Strom).
+ * Zeche und Volt-Kraftwerk stehen nicht hier: Sie sind in dungeons.js eigens gebaut (Dampf, Magnet).
  */
 const OLD = {
   S: '1,2',
@@ -186,35 +186,6 @@ export const LAYOUTS = {
       '3,0>4,0:b',
       '4,0>4,1:l',
       '3,1>3,0:z',
-    ],
-  },
-  // Bergwerk: erst hinauf in die Stollen, dann tief hinunter zum Automaten unten links.
-  mine: {
-    gw: 3,
-    gh: 3,
-    st: '2,2',
-    at: {
-      S: '2,2',
-      A: '2,1',
-      C: '1,1',
-      D: '1,0',
-      K: '0,0',
-      E: '2,0',
-      H: '0,1',
-      P: '1,2',
-      B: '0,2',
-    },
-    extra: {},
-    doors: [
-      '2,2>2,1:o',
-      '2,1>2,0:o',
-      '2,0>1,0:o',
-      '2,1>1,1:l',
-      '1,0>0,0:b',
-      '1,1>0,1:b',
-      '1,1>1,2:o',
-      '1,2>0,2:l',
-      '2,2>1,2:z',
     ],
   },
   // Fernsehturm: Stockwerk um Stockwerk nach oben, die Sendezentrale ganz oben rechts.

@@ -3,6 +3,10 @@
  * Läuft in einem eigenen Smartphone-Kontext mit eigenem Spielstand (siehe ../smoke.mjs);
  * Schritte setzen ihre Flaggen selbst und bauen nicht auf anderen Gruppen auf.
  */
+import { DUN } from '../../../src/world/dungeons.js';
+import { solveBand } from '../../unit/helpers/band.js';
+import { allDoors } from '../../unit/helpers/plates.js';
+
 export default async function ({ page, step, drain, introDone, expect, base }) {
   await step('Feuer bohren: Wischen bringt das Feuer, Aufhören schließt (#58)', async () => {
     const open = () =>
@@ -160,6 +164,8 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
         const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
         d.enterDun('moss');
         d.game.state = 'play';
+        d.S.hp = d.S.max;
+        d.game.P.inv = 30;
         await wait(500);
         d.tp(22, 8);
         await wait(500);
@@ -193,6 +199,12 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
         JSON.stringify(r),
       );
       await introDone();
+      // Lio steht untätig vor dem Golem: herausholen, sonst fällt er auf langsamen Maschinen
+      await page.evaluate(() => {
+        const d = window.__dbg;
+        d.enterOver(40, 62);
+        d.S.hp = d.S.max;
+      });
     },
   );
 
@@ -305,6 +317,81 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
       delete window.__dbg.S.flags.bzon_neon;
       window.__dbg.enterOver(40, 62);
     });
+  });
+
+  await step('Zeche: Dampfstoß holen, vier Bandrätsel lösen, Stahltor geht auf', async () => {
+    const go = (k, x, y, dir) =>
+      page.evaluate(
+        ([k, x, y, dir]) => {
+          const [rx, ry] = k.split(',').map(Number),
+            P = window.__dbg.P;
+          P.x = (rx * 15 + 1.5 + x) * 16;
+          P.y = (ry * 11 + 1.5 + y) * 16;
+          if (dir !== undefined) P.dir = dir;
+          window.__dbg.game.ents.length = 0;
+        },
+        [k, x, y, dir],
+      );
+    await page.evaluate(() => {
+      const d = window.__dbg;
+      d.S.flags.mi_in = 1;
+      d.S.done.mine = false;
+      d.S.items.jet = false;
+      d.enterDun('mine');
+    });
+    await page.waitForTimeout(600);
+    await page.evaluate(async () => {
+      const c = window.__dbg.world.chests.find((q) => q.it === 'jet');
+      (await import('/src/game/items.js')).openChest(c);
+    });
+    await page.waitForTimeout(200);
+    await drain();
+    expect((await page.evaluate(() => window.__dbg.S.sel)) === 'jet', 'Dampfstoß nicht gewählt');
+    /** Wartet, bis die Bänder leer gelaufen sind (der Löser rechnet ebenso). */
+    const calm = async () => {
+      let last = '';
+      for (const end = Date.now() + 12000; Date.now() < end;) {
+        const q = await page.evaluate(() =>
+          window.__dbg.game.band.lores.map((l) => [l.px, l.py, l.back > 0 ? l.back : 0]).join(),
+        );
+        if (q === last) return;
+        last = q;
+        await page.waitForTimeout(260);
+      }
+    };
+    const from = { '1,2': [6, 7], '0,1': [11, 4], '2,1': [1, 4], '2,2': [6, 1] };
+    for (const [k, at] of Object.entries(from)) {
+      const sol = solveBand(DUN.mine.rooms[k].m, allDoors('mine', k), at);
+      await go(k, ...at);
+      await page.waitForTimeout(300);
+      for (const st of sol.path) {
+        const [px, py, x, y] = st.match(/\d+/g).map(Number);
+        await calm();
+        await go(k, px, py, x > px ? 3 : x < px ? 2 : y > py ? 0 : 1);
+        await page.waitForFunction(() => !(window.__dbg.P.jetCd > 0));
+        await page.tap('#bB');
+        await page.waitForTimeout(250);
+      }
+      await calm();
+      const ok = await page.evaluate((k) => !!window.__dbg.S.cleared['mine:' + k + ':pz'], k);
+      expect(ok, `Bandrätsel ${k} nicht gelöst: ${sol.path.join(' · ')}`);
+      await drain();
+    }
+    const tor = await page.evaluate(() => {
+      const w = window.__dbg.world;
+      return w.doors
+        .find((q) => q.ty === 'h')
+        .tiles.map(([x, y]) => w.t[y * w.w + x])
+        .join();
+    });
+    expect(tor === '13,13', 'Stahltor zu: ' + tor);
+    // Bänder nehmen Lio mit
+    await go('1,1', 3, 2);
+    const x0 = await page.evaluate(() => window.__dbg.P.x);
+    await page.waitForTimeout(400);
+    expect((await page.evaluate(() => window.__dbg.P.x)) > x0 + 6, 'Das Band trägt Lio nicht');
+    await page.evaluate(() => window.__dbg.enterOver(40, 62));
+    await page.waitForTimeout(200);
   });
 
   await step(

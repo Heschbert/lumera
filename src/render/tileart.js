@@ -48,6 +48,7 @@ import {
   PI,
   PIT,
   PLT,
+  BND,
   GAP,
   KAB,
   KTOR,
@@ -179,8 +180,8 @@ export function drawGround(w, g, gid, x, y) {
     }
     return;
   }
-  // Kabel und Lücken zeichnet render/strom.js über dem Boden
-  if (w.pal && (gid === KAB || gid === GAP)) return drawGround(w, g, FO, x, y);
+  // Kabel, Lücken und Bänder zeichnen render/strom.js und render/band.js über dem Boden
+  if (w.pal && (gid === KAB || gid === GAP || gid === BND)) return drawGround(w, g, FO, x, y);
   if (gid === PLT) {
     if (w.pal) drawGround(w, g, FO, x, y);
     g.fillStyle = 'rgba(0,0,0,.35)';

@@ -88,6 +88,7 @@ export const ITEM_LABEL = {
   glove: 'Kraftreif',
   boomerang: 'Wendeflügel',
   magnet: 'Volt-Magnet',
+  jet: 'Dampfstoß',
 };
 /** Hadras Arbeit am angelegten Teil (#115): Schliff der Waffe, Verstärkung der Rüstung, je bis Stufe 2. */
 const smithLv = (slot) =>

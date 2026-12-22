@@ -180,7 +180,7 @@ function talkHanna() {
     ]);
   if (!S.done.mine)
     return say([
-      'Hanna|Das Eisentor ist offen. Durch die Zeche kommst du unter die Fabrik, bis zum Hochofen.',
+      'Hanna|Das Eisentor ist offen. Durch die Zeche kommst du unter die Fabrik. Drei Öfen müssen brennen, dann öffnet der Druck das letzte Tor.',
       fortyFound(S) < 3
         ? `Hanna|Hast du die Liste der Vierzig? (${fortyFound(S)}/3 Blätter) Ohne sie wirst du den Baron nicht erreichen. Glaub mir.`
         : 'Hanna|Du hast die Liste. Lies sie ihm vor, wenn es so weit ist. Jeden Namen.',

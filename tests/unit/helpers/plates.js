@@ -40,3 +40,16 @@ export function plateSolvable({ id, k, r }) {
   const m = r.m.map((row) => row.replace('$', '#'));
   return solvePlates(m, ent, { glove: id === 'ruin' }) || 'keine Lösung gefunden';
 }
+
+/** Alle Türen eines Raums (auch Rätseltüren: davor bleibt kein Block liegen). */
+export const allDoors = (id, k) => {
+  const [kx, ky] = k.split(',').map(Number),
+    out = k === DUN[id].st ? [[6, 8]] : [];
+  for (const s of DUN[id].doors) {
+    const [a, b] = s.split(':')[0].split('>');
+    if (a !== k && b !== k) continue;
+    const [x, y] = (a === k ? b : a).split(',').map(Number);
+    out.push(x < kx ? [0, 4] : x > kx ? [12, 4] : y < ky ? [6, 0] : [6, 8]);
+  }
+  return out;
+};
