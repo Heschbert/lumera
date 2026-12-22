@@ -29,6 +29,10 @@ const ITEM = {
     'Wendeflügel',
     'Fliegt zurück, betäubt Gegner, trifft Schalter und holt Funken. Mit ⇄ auf B.',
   ],
+  magnet: [
+    'Volt-Magnet',
+    'Zieht Eisen bis vor deine Füße. Stehst du direkt davor, stößt er es weg. Eisen leitet Strom! Mit ⇄ auf B.',
+  ],
   bkey: [
     'Wächteramulett',
     'Es passt in die runde Mulde des Wächtertors. Dahinter wartet der Hüter dieses Ortes.',
@@ -104,7 +108,7 @@ export function giveItem(it, done) {
   if (it === 'shard') game.S.shards += 1;
   if (it === 'phone') game.S.flags.phone = 1;
   let extra = [];
-  if (['hook', 'lantern', 'glove', 'boomerang'].includes(it)) {
+  if (['hook', 'lantern', 'glove', 'boomerang', 'magnet'].includes(it)) {
     game.S.items[it] = true;
     if (it !== 'glove') game.S.sel = it;
   }

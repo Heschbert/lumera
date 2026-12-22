@@ -106,6 +106,14 @@ veränderliche Daten gehören in `game` oder `view`.
   Raum betritt (`openShortcuts` in `game/rooms.js`). Jeder Grundriss hat zwei Schlosstüren; Spielstand v10 setzt diese
   Dungeons zurück (Kacheln, Truhen, Räume) und gibt besiegten zwei Schlüssel. Die Dungeon-Karte zeigt nur Legenden-
   einträge, die es dort gibt; die Infozeile steht oben.
+- Volt-Kraftwerk (v3.3, Probe für „ein Zeitwerkzeug je Epoche“): eigener Aufbau in `DUN.plant`, nicht in `LAYOUTS`. Räume mit
+  `pz: 'strom'`: Eisen (`EIS`) und Kabel (`KAB`, Bodenschicht) leiten; gelöst, wenn alle Relais (`E`) Strom haben und Eddas Lampen
+  (`N`) dunkel sind. Lichtbögen (`A` → `ARC`) sperren, solange ein Kabel daneben Strom führt, und bleiben nach der Lösung aus.
+  Regeln ohne Zustand in `world/strom.js` (`flow`, `magnetMove`), Ablauf in `game/magnet.js` (`useMagnet`, `slideTick`, `refresh`),
+  Bild in `render/strom.js`. Türtyp `h`: Stahltor (`KTOR`), offen, sobald alle Räume in `main` gelöst sind (`solveRoom`).
+  Gelöste Blockstellungen werden gespeichert, ungelöste Räume beim Betreten zurückgesetzt. Der Löser
+  `tests/unit/helpers/strom.js` beweist jede Karte (Zahl der Züge in `strom.test.js`): neue Karten zuerst dort prüfen.
+  Der Dynamo hat `WEAK: ['magnet']`: Strahl oder abgestoßener Eisenblock (Schaden 4, zerspringt, kommt nach 5 s wieder).
 - Höhlen der Epochen (#91, v2.3, `world/epochcaves.js`): `addEpochCaves(DUN)` legt `k_<epoche>` an (ein Raum, eigenes
   Schieberätsel `PUZ`, Preis Herzstück oder Lichtsplitter). `placeEpochCave(w)` (in `epochWorld`) setzt den Eingang
   (`CV` im Felsrahmen) auf den am weitesten vom Strudel entfernten offenen 5×5-Platz, den eine Breitensuche vom
@@ -504,7 +512,7 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Spielstand
 
-`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 12; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100), v11 → v12 Adlerauge zum Gezeitenfeuer, Glutklinge (#115, #117)).
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 13; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100), v11 → v12 Adlerauge zum Gezeitenfeuer, Glutklinge (#115, #117), v12 → v13 Kraftwerk neu).
 Profile: `S.name` (`cleanName`), `slotInfo` liefert den geprüften Stand mit, `writeSlot`/`freeSlot` zum Kopieren,
 `exportText`/`importText` für Dateien (JSON oder gepackter Stand aus einem Fehlerbericht). Im Titel
 (`ui/screens.js`) zeigt jede Karte Bild, Name, Epoche, Stufe, Fortschritt (`progressPct`), Waage und Spielzeit;

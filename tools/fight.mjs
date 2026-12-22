@@ -57,7 +57,7 @@ try {
         S.lv = lv;
         S.attr = { str: 10 + 3 * (lv - 1), dex: 10, vit: 10 + 2 * (lv - 1), spi: 10 };
         S.items = tools
-          ? { sword: true, bow: true, bombs: true, hook: true, boomerang: true }
+          ? { sword: true, bow: true, bombs: true, hook: true, boomerang: true, magnet: true }
           : { sword: true };
         S.arrows = tools ? 20 : 0;
         S.bombs = tools ? 10 : 0;
@@ -202,8 +202,14 @@ try {
       }
       // Werkzeug auf die Schwachstelle (#83): Pfeil/Wendeflügel/Haken aus der Ferne, Bombe vor die Füße
       if (args.tools && st.arm && st.weak.length) {
-        const k = ['arrow', 'boom', 'hook', 'bomb'].find((x) => st.weak.includes(x));
-        const sel = { arrow: 'bow', boom: 'boomerang', hook: 'hook', bomb: 'bombs' }[k];
+        const k = ['arrow', 'boom', 'hook', 'magnet', 'bomb'].find((x) => st.weak.includes(x));
+        const sel = {
+          arrow: 'bow',
+          boom: 'boomerang',
+          hook: 'hook',
+          magnet: 'magnet',
+          bomb: 'bombs',
+        }[k];
         if (st.sel !== sel) await p.evaluate((x) => (window.__dbg.S.sel = x), sel);
         const aligned = Math.min(Math.abs(st.dx), Math.abs(st.dy)) < 10;
         if (k === 'bomb' ? st.d < st.r + 24 : aligned && st.d < 120) {

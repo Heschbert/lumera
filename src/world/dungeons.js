@@ -1,6 +1,13 @@
 /** Die vier Dungeons: Räume, Türen, Rätsel und Bosse als Daten, plus Aufbau. */
 import { RH, RW } from '../core/config.js';
 import {
+  EIS,
+  GAP,
+  KAB,
+  KTOR,
+  LMP,
+  RCV,
+  SRC,
   BKD,
   BLK,
   CR,
@@ -46,11 +53,22 @@ export const ROOM_CHARS = {
   _: PLT,
   $: FO,
   '%': FO,
+  // Strom (world/strom.js): `x` ist ein Kabel in der Wand, `A` ein Lichtbogen (schaltet game/magnet.js)
+  '=': KAB,
+  x: DW,
+  u: GAP,
+  I: EIS,
+  i: EIS,
+  Q: SRC,
+  E: RCV,
+  N: LMP,
+  A: FO,
 };
 
 /** Türarten: offen, Schlüssel, Bombe, Auge, Rätsel, großer Schlüssel, Siegel. */
+// h: Stahltor, öffnet sich, wenn alle Räume in `main` gelöst sind (Volt-Kraftwerk)
 // z: Abkürzung (#88), ein Gitter, das sich von der Rückseite her öffnet (game/rooms.js)
-const DOOR_TILES = { o: FO, l: LK, b: CR, e: GT, q: QD, k: BKD, s: SEAL, z: GT };
+const DOOR_TILES = { o: FO, l: LK, b: CR, e: GT, q: QD, k: BKD, s: SEAL, z: GT, h: KTOR };
 import { PAL, mkWorld } from './world.js';
 import { addWings } from './wings.js';
 import { applyLayouts } from './layouts.js';
@@ -906,6 +924,11 @@ const CABLES = [
   '.OOOO...OOOO.',
   '.............',
 ];
+/**
+ * Volt-Kraftwerk (Zeitwerkzeug-Probe): ein Ring um den Dynamo. Statt Schlüsseln halten drei
+ * Hauptleitungen (`main`) das Stahltor im Startraum. Der Magnet liegt im Westflügel; jedes Stromrätsel ist
+ * in `tests/unit/strom.test.js` mit einem Löser geprüft.
+ */
 DUN.plant = {
   gw: 3,
   gh: 3,
@@ -914,43 +937,108 @@ DUN.plant = {
   item: 'Funkenflamme',
   boss: 'dynamo',
   epoch: 'elec',
+  strom: 1,
+  main: ['2,2', '2,0', '0,0'],
   rooms: {
-    '1,2': { l: 'torches' },
-    '0,2': { e: ['spark', 'spark', 'bot'], clear: 'key', shut: 1, m: COILS },
-    '2,2': {
-      e: ['spark', 'rat'],
-      chest: 's20',
-      pz: 'plates',
-      pzChest: 'shard',
-      // Schieberätsel: Wasserbecken
+    // Start: ein einziger Zug schließt die Lücke
+    '1,2': {
+      pz: 'strom',
+      pzNeed: 'magnet',
       m: [
         '.............',
-        '.~~~~...~~~~.',
-        '.~_.B.....~$.',
-        '.~~~~...~~~~.',
+        '.Q===u===E...',
         '.............',
-        '.~~~~...~~~~.',
-        '.~%...B..._~.',
-        '.~~~~...~~~~.',
+        '.....I.......',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
         '.............',
       ],
     },
-    '1,1': { e: ['bot', 'spark', 'spark'], m: CABLES },
-    '0,1': { e: ['bot', 'rat'], chest: 's30', shut: 1, m: COILS },
-    '0,0': { e: ['spark', 'spark', 'bot'], chest: 'key', l: 'statues' },
-    '2,1': { e: ['rat', 'spark', 'spark'], m: CABLES },
-    '2,0': { chest: 'hp', e: ['bot', 'spark'], l: 'pillars' },
-    '1,0': { boss: 'dynamo', l: 'empty' },
+    '0,2': { e: ['spark', 'spark', 'bot'], clear: 'magnet', shut: 1, m: COILS },
+    // Leitung 1: Eisen, das den Lichtbogen speist, muss weg
+    '2,2': {
+      e: ['rat'],
+      pz: 'strom',
+      pzNeed: 'magnet',
+      pzChest: 'shard',
+      m: [
+        '.............',
+        '.E===u=......',
+        '......=...I..',
+        '######x###A##',
+        '......=...=..',
+        '......=...=..',
+        '.Q=====I===..',
+        '.............',
+        '%............',
+      ],
+    },
+    '2,1': { e: ['bot', 'spark', 'spark'], m: CABLES },
+    // Leitung 2: Eddas Lampe geht aus, das Relais an
+    '2,0': {
+      e: ['spark'],
+      pz: 'strom',
+      pzNeed: 'magnet',
+      pzChest: 's50',
+      m: [
+        '....#........',
+        '.E==u=#.===N.',
+        '.....=..=....',
+        'OOOO#x##x.OOO',
+        '.....=..=....',
+        '.....=..=....',
+        '.Q====..=....',
+        '..I..=I==....',
+        '%............',
+      ],
+    },
+    '1,0': { chest: 'hp', e: ['bot', 'spark'], l: 'pillars' },
+    // Leitung 3: erst die Lampe vom Netz, dann das Relais dran
+    '0,0': {
+      pz: 'strom',
+      pzNeed: 'magnet',
+      pzChest: 'ore',
+      m: [
+        '.............',
+        'N=I==.#.==u=E',
+        '....=...=....',
+        '##A#x###x#A##',
+        '..=.=...=.=..',
+        '..===...===..',
+        '....=...=....',
+        '.Q==I===I....',
+        '.%#..........',
+      ],
+    },
+    '0,1': { e: ['bot', 'rat', 'spark'], chest: 's30', shut: 1, m: COILS },
+    // Vier Eisenblöcke als Geschosse gegen den Dynamo
+    '1,1': {
+      boss: 'dynamo',
+      m: [
+        '.............',
+        '.............',
+        '..I.......I..',
+        '.............',
+        '.............',
+        '.............',
+        '..I.......I..',
+        '.............',
+        '.............',
+      ],
+    },
   },
   doors: [
     '1,2>0,2:o',
-    '1,2>2,2:o',
-    '1,2>1,1:l',
-    '1,1>0,1:o',
-    '1,1>2,1:o',
-    '0,1>0,0:b',
-    '2,1>2,0:b',
-    '1,1>1,0:l',
+    '1,2>2,2:q',
+    '1,2>1,1:h',
+    '2,2>2,1:q',
+    '2,1>2,0:o',
+    '2,0>1,0:q',
+    '1,0>0,0:o',
+    '0,0>0,1:q',
+    '0,2>0,1:z',
   ],
 };
 
@@ -1236,7 +1324,14 @@ export function genDungeon(id) {
           const x = xx + 1,
             y = yy + 1;
           L(x, y, ROOM_CHARS[ch]);
-          if (ch === '_') w.g[(oy + y) * w.w + ox + x] = PLT;
+          const gi = (oy + y) * w.w + ox + x;
+          if (ch === '_') w.g[gi] = PLT;
+          if ('=xi'.includes(ch)) w.g[gi] = KAB;
+          if (ch === 'u') w.g[gi] = GAP;
+          // Eisen `I` liegt auf einer Lücke, wenn links und rechts Kabel sind; `i` liegt auf Kabel
+          if (ch === 'I' && /[=Q]/.test(row[xx - 1] || '') && /[=E]/.test(row[xx + 1] || ''))
+            w.g[gi] = GAP;
+          if (ch === 'I' || ch === 'i') w.blocks.push({ k, x: ox + x, y: oy + y, t: EIS });
           if (ch === 'B') w.blocks.push({ k, x: ox + x, y: oy + y });
           if (ch === '$') spot = [x, y];
           if (ch === '%') pzSpot = [x, y];

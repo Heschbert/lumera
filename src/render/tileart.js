@@ -48,6 +48,9 @@ import {
   PI,
   PIT,
   PLT,
+  GAP,
+  KAB,
+  KTOR,
   POST,
   QD,
   REED,
@@ -176,6 +179,8 @@ export function drawGround(w, g, gid, x, y) {
     }
     return;
   }
+  // Kabel und Lücken zeichnet render/strom.js über dem Boden
+  if (w.pal && (gid === KAB || gid === GAP)) return drawGround(w, g, FO, x, y);
   if (gid === PLT) {
     if (w.pal) drawGround(w, g, FO, x, y);
     g.fillStyle = 'rgba(0,0,0,.35)';
@@ -1093,6 +1098,17 @@ export function drawObj(w, g, t, x, y) {
       g.lineTo(px + 10, py + 6);
       g.lineTo(px + 7, py + 7);
       g.fill();
+      break;
+    }
+    case KTOR: {
+      g.fillStyle = '#23222a';
+      g.fillRect(px, py, 16, 16);
+      for (let k = 0; k < 4; k++) {
+        g.fillStyle = k % 2 ? '#5a6070' : '#6e7688';
+        g.fillRect(px + 1, py + 1 + k * 4, 14, 3);
+      }
+      g.fillStyle = '#c0a030';
+      g.fillRect(px + 7, py, 2, 16);
       break;
     }
     case QD:

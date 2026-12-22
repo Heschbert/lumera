@@ -134,6 +134,8 @@ export default async function ({ page, step, drain, expect, base }) {
   });
 
   await step('Alle Dungeons und Höhlen betretbar', async () => {
+    // Idas Worte am Stahltor des Kraftwerks würden in die nächsten Schritte platzen
+    await page.evaluate(() => (window.__dbg.S.flags.pl_in = 1));
     const ids = await page.evaluate(() => Object.keys(window.__dbg.DUN));
     expect(ids.length >= 13, `zu wenige Dungeons (${ids.length})`);
     for (const id of ids) {

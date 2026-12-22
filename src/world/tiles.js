@@ -92,12 +92,22 @@ export const MT = 66; // Metallplatten (Boden, Raumstation)
 export const KL = 67; // Klippe (Felswand zwischen Hochfläche und Strand)
 export const LTR = 68; // Leiter an der Klippe (begehbar)
 
+// Strom und Magnet (Volt-Kraftwerk, world/strom.js)
+export const KAB = 69; // Kabel (Boden; auch als Bodenschicht unter Wänden)
+export const GAP = 70; // Kontaktlücke (Boden)
+export const EIS = 71; // Eisenblock (mit dem Magneten bewegbar, leitet)
+export const SRC = 72; // Stromquelle
+export const RCV = 73; // Relais (muss Strom haben)
+export const LMP = 74; // Eddas Lampe (muss dunkel sein)
+export const ARC = 75; // Lichtbogen (sperrt den Weg)
+export const KTOR = 76; // Stahltor, von Hauptleitungen gehalten
+
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore
 export const SOLID = new Set([
   TR, RO, BO, BU, WL, RF, DW, LK, CR, DOOR, SG, ST, WIN, EY, GT, TO, DE, CA, EYD, LM,
   PIT, POST, TOU, TOL, DRY, RK, BLK, CRY, CRYON, QD, PI, RU, BEA, BKD, SEAL, REED,
-  RUN, RUNON, RSEAL, PALI, KL,
+  RUN, RUNON, RSEAL, PALI, KL, EIS, SRC, RCV, LMP, ARC, KTOR,
 ]);
 
 /** Kacheln, über die der Enterhaken hinwegfliegt. */

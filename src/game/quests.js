@@ -449,7 +449,7 @@ export const QUESTS = [
         done: (S) => S.flags.el_shade,
       },
       {
-        text: 'Schalte Eddas Netz ab: Besiege den Dynamo im Kraftwerk (Norden, hinter der Schranke).',
+        text: 'Schalte Eddas Netz ab: Lenke im Kraftwerk den Strom um und besiege den Dynamo (Norden, hinter der Schranke).',
         short: 'Der Dynamo',
         at: 'plant',
         done: (S) => S.done.plant,

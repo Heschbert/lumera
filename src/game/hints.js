@@ -34,7 +34,7 @@ const BOSS_TIPS = {
   kraken: 'In Bewegung bleiben, nah zuschlagen.',
   umbra: 'Ring leuchtet: weg da! Danach zuschlagen.',
   glitch: 'Drohnen wegschlagen, nah zuschlagen.',
-  dynamo: 'Leuchtender Boden: weg da! An die Wand locken.',
+  dynamo: 'Leuchtender Boden: weg da! Stoß ihm Eisen entgegen.',
   automaton: 'Zischt er: ausweichen. An die Wand locken.',
 };
 
@@ -56,6 +56,7 @@ const TOOL_NAME = {
   boomerang: 'den Wendeflügel',
   hook: 'den Haken',
   lantern: 'die Laterne',
+  magnet: 'den Magneten',
 };
 
 /**
@@ -90,6 +91,11 @@ function puzzleTip(def) {
           : '';
     return 'Auf jede Platte ein Block: dagegen laufen. Festgesteckt? Raum kurz verlassen.' + extra;
   }
+  if (def.pz === 'strom')
+    return (
+      'Eisen schließt Lücken im Kabel. Magnet: zieht heran, stößt ab, wenn du davorstehst.' +
+      ((def.m || []).join('').includes('N') ? ' Eddas Lampe muss dunkel sein.' : '')
+    );
   if (def.pz === 'torches')
     return it.lantern
       ? 'Alle Fackeln anzünden: Laterne wählen, B drücken.'

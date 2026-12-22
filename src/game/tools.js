@@ -6,6 +6,7 @@
  * gelöste Rätsel stehen dauerhaft in `S.cleared['<welt>:<raum>:pz']`.
  */
 import { moment } from '../render/fx.js';
+import { magnetBusy, magnetTick } from './magnet.js';
 import { doorFx } from './rooms.js';
 import { move } from '../entities/physics.js';
 import { bushCut } from './secrets.js';
@@ -19,7 +20,9 @@ import { say } from '../ui/dialog.js';
 import {
   BKD,
   BLK,
+  EIS,
   EX,
+  KTOR,
   BU,
   CRY,
   CRYON,
@@ -69,6 +72,7 @@ function roomTiles(k, fn) {
 export function puzzleSolved(k) {
   const def = game.world.def && game.world.def.rooms[k];
   if (!def || !def.pz) return false;
+  if (def.pz === 'strom') return !!game.strom && game.strom.k === k && game.strom.ok;
   let ok = true,
     any = false;
   roomTiles(k, (x, y, t) => {
@@ -92,7 +96,18 @@ function checkPuzzle(tx, ty) {
   if (!k) return;
   const ck = game.world.id + ':' + k + ':pz';
   if (game.S.cleared[ck] || !puzzleSolved(k)) return;
-  game.S.cleared[ck] = 1;
+  solveRoom(k);
+}
+
+/** Rätsel des Raums `k` gelöst: merken, Rätseltüren öffnen, Truhe zeigen. */
+export function solveRoom(k) {
+  const id = game.world.id;
+  game.S.cleared[id + ':' + k + ':pz'] = 1;
+  // Stahltor (`h`): fällt auf, sobald alle Hauptleitungen umgelegt sind
+  const main = game.world.def.main;
+  if (main && main.every((m) => game.S.cleared[id + ':' + m + ':pz']))
+    for (const d of game.world.doors)
+      if (d.ty === 'h') d.tiles.forEach(([x, y]) => setTile(game.world, x, y, FO, true));
   for (const d of game.world.doors) {
     if (d.ty === 'q' && (d.a === k || d.b === k)) {
       d.tiles.forEach(([x, y]) => setTile(game.world, x, y, FO, true));
@@ -110,14 +125,15 @@ function checkPuzzle(tx, ty) {
 export function resetBlocks(k, force = false) {
   const w = game.world;
   if (!w.blocks || !w.def || !w.def.rooms[k]) return;
-  if (!force && w.def.rooms[k].pz !== 'plates') return;
+  if (!force && !['plates', 'strom'].includes(w.def.rooms[k].pz)) return;
   if (!force && game.S.cleared[w.id + ':' + k + ':pz']) return;
   const orig = w.blocks.filter((b) => b.k === k);
   if (!orig.length) return;
+  game.strom = null;
   roomTiles(k, (x, y, t) => {
-    if (t === BLK) setTile(w, x, y, groundAt(x, y));
+    if (t === BLK || t === EIS) setTile(w, x, y, groundAt(x, y));
   });
-  orig.forEach((b) => setTile(w, b.x, b.y, BLK));
+  orig.forEach((b) => setTile(w, b.x, b.y, b.t || BLK));
 }
 
 export function hitCrystal(tx, ty) {
@@ -183,7 +199,7 @@ export function cutAt(tx, ty) {
 // ---------- Schiebeblöcke ----------
 
 /** Liegt die Kachel auf oder direkt vor einer Tür / dem Ausgang? Dort darf kein Block hin. */
-const nearDoor = (x, y) => {
+export const nearDoor = (x, y) => {
   const w = game.world;
   if (!w.def) return false;
   for (const [dx, dy] of [
@@ -349,6 +365,14 @@ export function tryLockDoor(fx, fy) {
   const tx = Math.floor(fx / TS),
     ty = Math.floor(fy / TS),
     t = tAt(tx, ty);
+  if (t === KTOR) {
+    const main = game.world.def.main,
+      n = main.filter((k) => game.S.cleared[game.world.id + ':' + k + ':pz']).length;
+    say([
+      `|Ein Stahltor. ${n ? `${n} von ${main.length} Lampen sind dunkel.` : 'Drei Lampen brennen darüber.'} Es hält, solange Strom in den Hauptleitungen fließt.`,
+    ]);
+    return true;
+  }
   if (t !== BKD && t !== SEAL) return false;
   const w = game.world,
     d = w.doors.find((d) => d.tiles.some(([a, b]) => a === tx && b === ty));
@@ -512,7 +536,7 @@ function hookTick(dt) {
 }
 
 /** Wird der Held gerade vom Haken gezogen? Dann keine Steuerung und keine Kollision. */
-export const hookPulling = () => game.hook && game.hook.st === 'pull';
+export const hookPulling = () => magnetBusy() || (game.hook && game.hook.st === 'pull');
 
 // ---------- Wendeflügel ----------
 
@@ -600,12 +624,15 @@ export function useLantern() {
 export function toolsTick(dt) {
   if (game.hook) hookTick(dt);
   if (game.boom) boomTick(dt);
+  magnetTick(dt);
 }
 
 /** Nach Weltwechsel: laufende Werkzeuge verwerfen. */
 export function resetTools() {
   game.hook = null;
   game.boom = null;
+  game.slide = game.strom = game.magFx = game.magPull = null;
+  game.ironBack = [];
   if (game.P) {
     if (game.P.carry) floatTxt(game.P.x, game.P.y - 14, 'Stein fallen gelassen', '#fff');
     game.P.carry = 0;

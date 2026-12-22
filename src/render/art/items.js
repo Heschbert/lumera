@@ -136,6 +136,17 @@ const ICONS = {
     '.YyyyyyyY.',
     '..YYYYYY..',
   ],
+  icon_magnet: [
+    '.bb....bb.',
+    '.mm....mm.',
+    '.rr....rr.',
+    '.rr....rr.',
+    '.rr....rr.',
+    '.rrr..rrr.',
+    '..rrrrrr..',
+    '..RrrrrR..',
+    '...RRRR...',
+  ],
   icon_boomerang: [
     'nnn.......',
     'nNnn......',

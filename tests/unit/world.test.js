@@ -6,6 +6,7 @@ import { RH, RW } from '../../src/core/config.js';
 import { DUN, ROOM_CHARS, genDungeon, roomSpawns } from '../../src/world/dungeons.js';
 import {
   BLK,
+  EIS,
   BO,
   BU,
   CV,
@@ -209,7 +210,17 @@ const ITEMS_BEFORE = {
   reactor: ['sword', 'bombs'],
 };
 /** Alle Werkzeuge (für Höhlen, die man zu jeder Zeit wieder besuchen kann). */
-const ALL_TOOLS = ['sword', 'bombs', 'fins', 'bow', 'hook', 'lantern', 'glove', 'boomerang'];
+const ALL_TOOLS = [
+  'sword',
+  'bombs',
+  'fins',
+  'bow',
+  'hook',
+  'lantern',
+  'glove',
+  'boomerang',
+  'magnet',
+];
 
 /**
  * Prüft, ob der Bossraum erreichbar ist – über alle Reihenfolgen, in denen
@@ -253,6 +264,7 @@ function solvable(def, startItems) {
             (d.ty === 'b' && have.has('bombs')) ||
             (d.ty === 'e' && have.has('bow')) ||
             (d.ty === 'q' && def.rooms[from].pz && canSolve(from, have)) ||
+            (d.ty === 'h' && def.main.every((m) => rooms.has(m) && canSolve(m, have))) ||
             (d.ty === 'k' && have.has('bkey')) ||
             (d.ty === 's' && have.has('lenses')) ||
             // Abkürzung: geht nur von der Rückseite (zweiter Raum) auf
@@ -265,7 +277,9 @@ function solvable(def, startItems) {
     }
     if (rooms.has(bossRoom)) return true;
     const keyCount = [...rooms]
-      .flatMap((r) => loot(r, new Set([...startItems, 'bow', 'lantern', 'hook', 'boomerang'])))
+      .flatMap((r) =>
+        loot(r, new Set([...startItems, 'bow', 'lantern', 'hook', 'boomerang', 'magnet'])),
+      )
       .filter((it) => it === 'key').length;
     if (keyCount - opened.size <= 0) return false;
     return doors.some((d, i) => {
@@ -292,7 +306,7 @@ for (const id of Object.keys(DUN)) {
       const [a, rest] = s.split('>');
       const [b, ty] = rest.split(':');
       assert.ok(rooms.includes(a) && rooms.includes(b), `Tür ${s} verbindet echte Räume`);
-      assert.ok('olbeqksz'.includes(ty), `Türtyp ${ty}`);
+      assert.ok('olbeqkszh'.includes(ty), `Türtyp ${ty}`);
       const [ax, ay] = a.split(',').map(Number);
       const [bx, by] = b.split(',').map(Number);
       assert.equal(Math.abs(ax - bx) + Math.abs(ay - by), 1, `Tür ${s} verbindet Nachbarn`);
@@ -354,7 +368,7 @@ test('Truhen versperren in keinem Dungeonraum den Weg zwischen den Türen', () =
         if (doorT.has(key)) return true;
         if (chests && chestT.has(key)) return false;
         const t = w.t[y * w.w + x];
-        return t === BLK || t === WA || !SOLID.has(t);
+        return t === BLK || t === EIS || t === WA || !SOLID.has(t);
       };
       const reach = (chests) => {
         const st = [...doorT][0];

@@ -9,6 +9,8 @@ In Volthafen soll heute Nacht zum ersten Mal die ganze Stadt elektrisch leuchten
 - Die Funkerin **Ida** fängt seltsame Signale auf: Stimmen aus der Zukunft. Eine davon ruft „Papa?“.
 - **Schatten-Mission, Teil 2:** Der dunkle Lio lauert im Umspannwerk. Gespräch und Kampf (siehe eigenen Abschnitt).
 - Lio dringt ins Kraftwerk ein (Verlies) und schaltet Netz für Netz ab.
+  Seit v3.3: Drei Hauptleitungen halten das Tor zum Dynamo. Mit dem **Volt-Magneten** schiebt Lio Eisen in die Lücken der
+  Kabel, lenkt den Strom um und löscht dabei Eddas Lampen.
 
 ### Schattenträgerin: Edda Volt
 

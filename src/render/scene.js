@@ -28,6 +28,7 @@ import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
 import { drawMemory, drawRift } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
+import { magnetFx, stromGround } from './strom.js';
 import { metroFx, metroGround } from './metro.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
 import { addHens } from './hens.js';
@@ -132,6 +133,7 @@ function drawWorld() {
     tx1 = Math.ceil(ex / TS),
     ty1 = Math.ceil(ey / TS);
   const lights = [];
+  stromGround(sx, sy, ex, ey, lights);
   for (let y = ty0; y < ty1; y++)
     for (let x = tx0; x < tx1; x++) {
       const t = w.t[y * w.w + x];
@@ -697,6 +699,7 @@ function drawWorld() {
   );
   game.pick.forEach((p) => list.push([p.y, () => drawPick(p)]));
   list.push([game.P.y + 1, drawTools]);
+  list.push([game.P.y + 1.1, magnetFx]);
   game.shots.forEach((s) => onGround(s) && drawShot(s));
   list.sort((a, b) => a[0] - b[0]).forEach((f) => f[1]());
   game.shots.forEach((s) => !onGround(s) && drawShot(s));
