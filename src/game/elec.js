@@ -84,7 +84,7 @@ export function elecArrive() {
   f.el_arr = 1;
   store();
   say([
-    '|Musik, Fähnchen, Hunderte Menschen. Edda Volt zieht an einem Hebel – und in jeder Straße flammen Glühbirnen auf.',
+    '|Musik in den Straßen. Irgendwo zieht Edda Volt an einem Hebel – und eine Laterne nach der anderen flammt auf.',
     'Edda Volt|Volthafen wird nie wieder dunkel! Mein Bruder Theo hat sich als Kind im Dunkeln verlaufen. Kein Kind soll das je wieder.',
     '|Neben dir sucht eine Frau unter einer Laterne. „Wie hieß noch … mein Junge?“ Das Licht summt. Hungrig.',
     '|Ein Botenjunge drückt dir einen Zettel in die Hand: „Komm zum Funkturm im Osten. – Ida“',
@@ -107,9 +107,7 @@ function talkIda() {
       f.el_ida = 1;
       joinCompanion('ida');
       store();
-      say([
-        '|Das Umspannwerk liegt zwischen den Strommasten im Osten. Die Turmuhr wird gleich zwölf schlagen.',
-      ]);
+      say(['|Das Umspannwerk liegt zwischen den Strommasten im Osten. Es ist fast Mitternacht.']);
     },
   );
 }
@@ -176,8 +174,8 @@ function shadeMeet() {
   game.shade = { e: null, wait: 1 };
   say(
     [
-      '|Die Turmuhr schlägt zwölf. Zwischen den Masten knistert die Luft.',
-      '|Jemand lehnt am Transformator. Deine Jacke. Deine Haare. Dein Gesicht. Nur die Augen sind schwarz, ganz und gar.',
+      '|Mitternacht. Zwischen den Masten knistert die Luft.',
+      '|Jemand lehnt an einem der Masten. Deine Jacke. Deine Haare. Dein Gesicht. Nur die Augen sind schwarz, ganz und gar.',
       'Der dunkle Lio|Pünktlich. Das war ich auch mal.',
       'Der dunkle Lio|Gleich wirst du sagen: „Wer bist du?“ Und ich sage: „Du weißt es doch längst.“',
     ],

@@ -3,7 +3,7 @@
  * Läuft in einem eigenen Smartphone-Kontext mit eigenem Spielstand (siehe ../smoke.mjs);
  * Schritte setzen ihre Flaggen selbst und bauen nicht auf anderen Gruppen auf.
  */
-export default async function ({ page, step, introDone, expect, base }) {
+export default async function ({ page, step, drain, introDone, expect, base }) {
   await step('Feuer bohren: Wischen bringt das Feuer, Aufhören schließt (#58)', async () => {
     const open = () =>
       page.evaluate(async () => {
@@ -239,6 +239,69 @@ export default async function ({ page, step, introDone, expect, base }) {
       await page.evaluate(() => window.__dbg.enterOver(40, 62));
     },
   );
+
+  await step('BEIZ: Einsatz, Bierdeckel und Vitrine (#119)', async () => {
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.enterOver(41, 74);
+      d.game.state = 'play';
+      d.S.flags.beizIn = 1;
+      d.S.sparks = 25;
+      d.S.marks = 3;
+      (await import('/src/game/flow.js')).enterHouse(41, 72);
+    });
+    await page.waitForTimeout(1100);
+    await drain();
+    const act = (k) =>
+      page.evaluate(async (k) => (await import('/src/game/house.js')).useProp(k), k);
+    // Antwort nach Text wählen; unter Last nimmt der Dialog den ersten Tipp manchmal nicht an
+    const pickOpt = async (tx) => {
+      const btn = page.locator('#dlg .ch button', { hasText: tx });
+      let seen = false;
+      for (let n = 0; n < 100; n++) {
+        if (await btn.isVisible()) {
+          seen = true;
+          // direkt am Knopf: ein Tipp auf die Stelle träfe sonst schon die nächste Auswahl
+          await btn.dispatchEvent('pointerdown', {}, { timeout: 300 }).catch(() => {});
+        } else if (seen) return;
+        else if (await page.isVisible('#dlg'))
+          await page.tap('#dlg', { timeout: 300 }).catch(() => {});
+        await page.waitForTimeout(100);
+      }
+      throw new Error('Antwort fehlt: ' + tx);
+    };
+    await act('boxsack');
+    await pickOpt('Los (10');
+    await page.waitForFunction(() => window.__dbg.game.state === 'mini', null, { timeout: 4000 });
+    expect((await page.evaluate(() => window.__dbg.S.sparks)) === 15, 'Einsatz nicht abgezogen');
+    // drei schwache Schläge: verloren, dann fragt Body nach einem neuen Einsatz
+    for (let i = 0; i < 14; i++) {
+      if ((await page.evaluate(() => window.__dbg.game.state)) !== 'mini') break;
+      await page.touchscreen.tap(330, 200);
+      await page.waitForTimeout(400);
+    }
+    await page.waitForSelector('#dlg', { state: 'visible', timeout: 5000 });
+    await pickOpt('Reicht');
+    const r = await page.evaluate(() => [window.__dbg.S.sparks, window.__dbg.game.state]);
+    expect(r[0] === 15 && r[1] === 'play', 'Nach der Niederlage: ' + r);
+    // Neonjacke ist zu teuer, danach reicht es
+    await act('prizes');
+    await pickOpt('Für mich');
+    await pickOpt('Neonjacke');
+    await drain();
+    expect(!(await page.evaluate(() => window.__dbg.S.flags.bz_neon)), 'Kauf ohne Bierdeckel');
+    await page.evaluate(() => (window.__dbg.S.marks = 4));
+    await act('prizes');
+    await pickOpt('Für mich');
+    await pickOpt('Neonjacke');
+    await drain();
+    const f = await page.evaluate(() => [window.__dbg.S.flags.bzon_neon, window.__dbg.S.marks]);
+    expect(f[0] === 1 && f[1] === 0, 'Neonjacke: ' + f);
+    await page.evaluate(() => {
+      delete window.__dbg.S.flags.bzon_neon;
+      window.__dbg.enterOver(40, 62);
+    });
+  });
 
   await step(
     'Waffenübungsplatz: alles geliehen, Arena nur mit Besiegten, nichts bleibt',

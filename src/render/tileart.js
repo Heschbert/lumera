@@ -1848,6 +1848,30 @@ const INTERIOR = {
     rr(g, x, y + 1, w, 14, 4, '#7a2a6a');
     rr(g, x + 2, y + 4, w - 4, 8, 3, '#a03a8a');
   },
+  /** Vitrine mit den Preisen der BEIZ (#119): Trikot, Brille, Kette und Platte hinter Glas. */
+  prizes(g, x, y, w) {
+    shadow(g, x, y + 14, w);
+    rr(g, x + 1, y - 9, w - 2, 24, 2, '#3a2416');
+    rr(g, x + 3, y - 7, w - 6, 14, 1, '#1a2438');
+    g.fillStyle = '#3a6ae0';
+    g.fillRect(x + 5, y - 4, 7, 8);
+    g.fillStyle = '#ffffff';
+    g.fillRect(x + 8, y - 4, 1, 8);
+    g.fillStyle = '#ffd24a';
+    g.fillRect(x + 14, y - 3, 5, 1);
+    g.fillRect(x + 14, y - 3, 1, 4);
+    g.fillRect(x + 18, y - 3, 1, 4);
+    g.fillRect(x + 15, y + 1, 3, 2);
+    g.fillStyle = '#0a0a10';
+    g.fillRect(x + 21, y - 4, 7, 7);
+    g.fillStyle = '#ff4ad0';
+    g.fillRect(x + 24, y - 1, 1, 1);
+    g.fillStyle = 'rgba(200,230,255,.35)';
+    g.fillRect(x + 4, y - 6, 2, 12);
+    g.fillRect(x + 20, y - 6, 1, 12);
+    g.fillStyle = '#ffd24a';
+    g.fillRect(x + 3, y + 9, w - 6, 1);
+  },
   /** Boxsack an einer Kette (für Bodys Kraftprobe). */
   boxsack(g, x, y) {
     shadow(g, x + 2, y + 14, 12);

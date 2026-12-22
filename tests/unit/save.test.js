@@ -11,7 +11,7 @@ import {
 import { packSave } from '../../src/core/pack.js';
 import { chooseBlessing, maxLife, openBlessings } from '../../src/game/progress.js';
 import { game } from '../../src/core/state.js';
-import { rollItem } from '../../src/game/loot.js';
+import { giveGlutklinge, rollItem } from '../../src/game/loot.js';
 
 test('neuer Spielstand ist gültig und bleibt beim Prüfen gleich', () => {
   const s = newSave();
@@ -35,6 +35,7 @@ test('Spielstand übersteht JSON-Rundreise mit Fortschritt', () => {
   s.bless.moss = 0;
   s.talents = { swiftRoll: 3 };
   s.items.sword = s.items.bow = true;
+  giveGlutklinge(s);
   s.done.moss = true;
   s.keys.moss = 1;
   s.flags.eyeL = 1;

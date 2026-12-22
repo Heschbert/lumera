@@ -19,7 +19,7 @@ export const TALENTS = [
     id: 'edge',
     br: 'blade',
     row: 0,
-    max: 5,
+    max: 6,
     lv: 1,
     name: 'Scharfe Klinge',
     desc: (r) => `Schwertschaden +${5 * r} %.`,
@@ -78,7 +78,7 @@ export const TALENTS = [
     id: 'storm',
     br: 'blade',
     row: 3,
-    max: 3,
+    max: 5,
     lv: 14,
     req: 'finisher',
     name: 'Klingensturm',
@@ -214,7 +214,7 @@ export const TALENTS = [
     lv: 8,
     req: 'mend',
     skill: 1,
-    name: 'Laterne',
+    name: 'Lichtkreis',
     desc: (r) =>
       `Fähigkeit: Ein Lichtkreis für ${4 + 2 * r} s. Gegner darin erstarren ${1 + 0.5 * r} s. Kostet ${SKILL_COST.lantern} Licht.`,
   },
@@ -239,6 +239,18 @@ export const TALENTS = [
     name: 'Sonnenherz',
     desc: (r) => `Fähigkeiten kosten ${10 * r} % weniger Licht.`,
   },
+  // Sichtbare Wirkungen (#118), umgesetzt in game/gifts.js
+  ...[
+    ['wave', 'blade', 'Sandklinge', 'Der dritte Kombo-Schlag wirft eine Klinge aus Sand.'],
+    ['gale', 'blade', 'Klingenkranz', 'Der Rundumschlag wirft vier Klingen.'],
+    ['ward', 'blade', 'Schutzlicht', 'Fängt alle 12 Sekunden einen Treffer ab.'],
+    ['tidal', 'blade', 'Flutring', 'Wirst du getroffen, stößt eine Welle alle Gegner zurück.'],
+    ['dust', 'hunt', 'Staubwolke', 'Gegner in der Wolke hinter deiner Rolle erstarren.'],
+    ['arc', 'hunt', 'Überschlag', 'Kritische Treffer springen als Blitz auf den nächsten Gegner.'],
+    ['bigBomb', 'hunt', 'Donnerbombe', 'Bomben reißen einen größeren Krater.'],
+    ['burn', 'light', 'Brennglas', 'Von Klinge und Pfeil Getroffene brennen 3 Sekunden.'],
+    ['rise', 'light', 'Linsenlicht', 'Fällst du, richtet dich das Licht auf (alle 4 Minuten).'],
+  ].map(([id, br, name, d]) => ({ id, br, row: 4, max: 1, lv: 1, name, desc: () => d })),
 ];
 
 const rollCd = (r) => [0.5, 0.43, 0.37, 0.3][r];
@@ -257,12 +269,17 @@ export const SMITH = {
   sword: [
     null,
     null,
-    { ore: 2, sparks: 60, name: 'Lichtklinge', desc: 'Jeder Schwerthieb macht mehr Schaden.' },
+    {
+      ore: 2,
+      sparks: 60,
+      name: 'Erster Schliff',
+      desc: 'Jeder Hieb macht mehr Schaden. Der Schliff bleibt, auch wenn du die Waffe wechselst.',
+    },
     {
       ore: 4,
       sparks: 150,
-      name: 'Leuchtfeuerklinge',
-      desc: 'Noch mehr Schaden und größere Reichweite.',
+      name: 'Meisterschliff',
+      desc: 'Noch mehr Schaden und größere Reichweite, mit jeder Klinge.',
     },
   ],
   armor: [
@@ -270,14 +287,14 @@ export const SMITH = {
     {
       ore: 2,
       sparks: 80,
-      name: 'Lederwams',
-      desc: 'Abwehr 12: Treffer kosten etwa ein Fünftel weniger Leben.',
+      name: 'Verstärktes Futter',
+      desc: 'Hält in jeder Rüstung, die du trägst. Abwehr 12: Treffer kosten etwa ein Fünftel weniger Leben.',
     },
     {
       ore: 4,
       sparks: 160,
-      name: 'Schuppenpanzer',
-      desc: 'Abwehr 30: Treffer kosten fast die Hälfte weniger Leben.',
+      name: 'Stahlbeschlag',
+      desc: 'Hält in jeder Rüstung, die du trägst. Abwehr 30: Treffer kosten fast die Hälfte weniger Leben.',
     },
   ],
 };
@@ -300,6 +317,8 @@ export const stat = {
   swordReach: () => (game.S?.swordLv >= 3 ? 1.15 : 1),
   /** Stärke des dritten Kombo-Schlags. */
   finisher: () => 3 + rank('finisher'),
+  /** Reichweite einer Bombe in Pixeln. */
+  bombR: () => (rank('bigBomb') ? 42 : 28),
   /** Schadensfaktor des Rundumschlags. */
   spinMul: () => 1 + 0.2 * rank('storm'),
   /** Kritische Treffer in Prozent aus Talenten. */
@@ -313,12 +332,14 @@ export const stat = {
 /**
  * Flammensegen statt Talentbaum: Nach jeder befreiten Flamme der Geschichte wählt Lio einen von
  * zwei Segen. Ein Segen setzt feste Ränge bekannter Talente (`TALENTS` bleibt die Wirkungstabelle);
- * zwei Segen mit demselben Talent zählen mit dem höheren Rang. Acht Wahlen im ganzen Spiel.
+ * gleiche Talente aus zwei Segen addieren sich (bis `max`). Zehn Wahlen im ganzen Spiel: drei
+ * Leuchtfeuer, die vier Linsen und die Flammen der anderen Zeiten (außer dem Reaktor am Schluss).
+ * Artikel und Genitiv: `withThe`, `ofThe`.
  */
 export const BLESSINGS = [
   {
     at: 'moss',
-    flame: 'Moosflamme',
+    flame: 'Moosfeuer',
     opts: [
       {
         n: 'Flinke Rolle',
@@ -330,13 +351,49 @@ export const BLESSINGS = [
   },
   {
     at: 'dune',
-    flame: 'Sandflamme',
+    flame: 'Sandfeuer',
     opts: [
-      { n: 'Scharfe Klinge', d: 'Schwertschaden +20 %.', t: { edge: 4 } },
+      {
+        n: 'Scharfe Klinge',
+        d: 'Schwertschaden +20 %, und jeder dritte Schlag wirft eine Klinge aus Sand.',
+        t: { edge: 4, wave: 1 },
+      },
+      {
+        n: 'Staubwolke',
+        d: 'Deine Rolle hinterlässt eine Wolke. Gegner darin erstarren.',
+        t: { dust: 1 },
+      },
+    ],
+  },
+  {
+    at: 'tide',
+    flame: 'Gezeitenfeuer',
+    opts: [
+      {
+        n: 'Flutring',
+        d: 'Wirst du getroffen, stößt eine Welle alle Gegner von dir weg.',
+        t: { tidal: 1 },
+      },
       {
         n: 'Adlerauge',
         d: 'Pfeile und Würfe +25 %, Pfeile durchbohren einen Gegner.',
         t: { aim: 5, pierce: 1 },
+      },
+    ],
+  },
+  {
+    at: 'lens',
+    flame: 'Linsenlicht',
+    opts: [
+      {
+        n: 'Zweites Licht',
+        d: 'Fällst du, hebt dich das Licht einmal auf. Danach braucht es vier Minuten.',
+        t: { rise: 1 },
+      },
+      {
+        n: 'Brennglas',
+        d: 'Wen deine Klinge oder dein Pfeil trifft, der brennt drei Sekunden.',
+        t: { burn: 1 },
       },
     ],
   },
@@ -363,8 +420,8 @@ export const BLESSINGS = [
       },
       {
         n: 'Werkmeister',
-        d: 'Bomben, Haken und Wendeflügel +20 %, mehr Bomben tragen.',
-        t: { tinker: 4, bombBag: 3 },
+        d: 'Bomben krachen weiter, du trägst mehr davon. Haken und Wendeflügel +20 %.',
+        t: { tinker: 4, bombBag: 3, bigBomb: 1 },
       },
     ],
   },
@@ -372,8 +429,16 @@ export const BLESSINGS = [
     at: 'nebel',
     flame: 'Sturmlaterne',
     opts: [
-      { n: 'Eiserne Haut', d: 'Abwehr +16.', t: { guard: 4 } },
-      { n: 'Jagdinstinkt', d: '+9 % kritische Treffer.', t: { instinct: 3 } },
+      {
+        n: 'Schutzlicht',
+        d: 'Ein Lichtkranz fängt alle 12 Sekunden einen Treffer ab. Abwehr +16.',
+        t: { guard: 4, ward: 1 },
+      },
+      {
+        n: 'Jagdinstinkt',
+        d: '+9 % kritische Treffer, und sie springen als Blitz auf den Nächsten über.',
+        t: { instinct: 3, arc: 1 },
+      },
     ],
   },
   {
@@ -381,7 +446,7 @@ export const BLESSINGS = [
     flame: 'Glutherz',
     opts: [
       {
-        n: 'Laterne',
+        n: 'Lichtkreis',
         d: 'Fähigkeit: Ein Licht, das Dunkelheit und Schatten vertreibt.',
         t: { lantern: 3 },
       },
@@ -419,12 +484,24 @@ export const BLESSINGS = [
       },
       {
         n: 'Klingensturm',
-        d: 'Schwertschaden +10 %, der Rundumschlag trifft 60 % härter.',
-        t: { edge: 2, storm: 3 },
+        d: 'Der Rundumschlag wirft vier Klingen und trifft 60 % härter. Schwertschaden +10 %.',
+        t: { edge: 2, storm: 3, gale: 1 },
       },
     ],
   },
 ];
+
+/** Flammen und Feuer im Neutrum; alle übrigen Namen sind weiblich. */
+const NEUTER = ['Moosfeuer', 'Sandfeuer', 'Gezeitenfeuer', 'Urfeuer', 'Glutherz', 'Linsenlicht'];
+/** „das Urfeuer“, „die Orakelflamme“. */
+export const withThe = (n) => (NEUTER.includes(n) ? 'das ' : 'die ') + n;
+/** „des Urfeuers“, „der Orakelflamme“. */
+export const ofThe = (n) => {
+  if (!NEUTER.includes(n)) return 'der ' + n;
+  return (
+    'des ' + (n === 'Glutherz' ? 'Glutherzens' : n === 'Linsenlicht' ? 'Linsenlichts' : n + 's')
+  );
+};
 
 /** Segen zur Flamme `at`, oder undefined. */
 export const blessingAt = (at) => BLESSINGS.find((b) => b.at === at);
@@ -434,14 +511,21 @@ export function blessedTalents(bless) {
   const out = {};
   for (const b of BLESSINGS) {
     const o = b.opts[bless[b.at]];
-    if (o) for (const [k, r] of Object.entries(o.t)) out[k] = Math.max(out[k] || 0, r);
+    if (o)
+      for (const [k, r] of Object.entries(o.t)) {
+        const max = TALENTS.find((t) => t.id === k)?.max || r;
+        out[k] = Math.min(max, (out[k] || 0) + r);
+      }
   }
   return out;
 }
 
+/** Ist die Flamme `at` befreit (bzw. sind alle vier Linsen gefunden)? */
+export const blessReady = (at, S = game.S) => (at === 'lens' ? S.lenses >= 4 : !!S.done[at]);
+
 /** Flammen, deren Segen noch nicht gewählt ist (z. B. nach dem Laden eines alten Spielstands). */
 export const openBlessings = (S = game.S) =>
-  BLESSINGS.filter((b) => S.done[b.at] && S.bless[b.at] === undefined);
+  BLESSINGS.filter((b) => blessReady(b.at, S) && S.bless[b.at] === undefined);
 
 /** Segen `k` (0 oder 1) der Flamme `at` wählen; ersetzt eine frühere Wahl. */
 export function chooseBlessing(at, k, S = game.S) {

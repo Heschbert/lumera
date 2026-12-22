@@ -3,6 +3,7 @@
  * Gäste drinnen und Möbel, mit denen man etwas tun kann. Viele Figuren haben
  * mehrere Sätze und sagen nicht zweimal hintereinander dasselbe.
  */
+import { ownedTracks, prizeShelf } from './prizes.js';
 import { missingBoard } from './sea.js';
 import { barDrink, punchBag, talkBeiz } from './beiz.js';
 import { playSong, sfx } from '../audio/audio.js';
@@ -234,17 +235,20 @@ function talkBar() {
 
 const TRACKS = ['club', 'club2', 'vil'];
 function talkDj() {
-  const i = (TRACKS.indexOf(game.djTrack || 'club') + 1) % TRACKS.length;
-  game.djTrack = TRACKS[i];
+  const list = [...TRACKS, ...ownedTracks()],
+    i = (list.indexOf(game.djTrack || 'club') + 1) % list.length;
+  game.djTrack = list[i];
   playSong(game.djTrack);
   sfx.secret();
   say([
-    'DJ Flux|' +
-      [
-        'Nächster Track: „Funkenflug“, Remix aus dem Jahr 3000! Hände hoch!',
-        'Jetzt was Tiefes. Bass wie ein Golem, der Treppen läuft.',
-        'Retro-Runde! Das Dorflied, nur … lauter.',
-      ][i],
+    'Dr. Munti|' +
+      {
+        club: 'Nächster Track: „Funkenflug“, Remix aus dem Jahr 3000! Hände hoch!',
+        club2: 'Jetzt was Tiefes. Bass wie ein Golem, der Treppen läuft.',
+        vil: 'Retro-Runde! Das Dorflied, nur … lauter.',
+        club3: '„Sperrstunde“. Wer jetzt noch steht, hat nichts verstanden.',
+        club4: '„Dale, Mark“. Es tut mir leid. Für alle.',
+      }[game.djTrack],
   ]);
 }
 
@@ -320,7 +324,7 @@ function talkOswin() {
     );
   if (d.moss || d.dune || d.tide)
     lines.push(
-      'Oswin|Eine Flamme zurück. Ich habe es eingetragen, mit deinem Namen. Tinte ist geduldig, aber sie vergisst nichts.',
+      'Oswin|Ein Leuchtfeuer zurück. Ich habe es eingetragen, mit deinem Namen. Tinte ist geduldig, aber sie vergisst nichts.',
     );
   if (d.moss && d.dune && d.tide)
     lines.push(
@@ -380,6 +384,7 @@ export function useProp(kind) {
   }
   if (kind === 'slots') return (openMinigame('slots'), true);
   if (kind === 'boxsack') return (punchBag(), true);
+  if (kind === 'prizes') return (prizeShelf(), true);
   if (kind === 'cards') return (openMinigame('cards'), true);
   return false;
 }

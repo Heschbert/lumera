@@ -21,7 +21,7 @@ const ARROW = {
   R: ['..x..', 'xxxx.', 'xxxxx', 'xxxx.', '..x..'],
 };
 
-export function danceGame() {
+export function danceGame(onWin, onLose) {
   const S = game.S;
   let times = [],
     dirs = [],
@@ -95,6 +95,8 @@ export function danceGame() {
   const sc = openScene({
     title: 'Dance-Battle mit Mark Travolta',
     label: 'Dance-Battle: im Takt in Pfeilrichtung wischen',
+    onWin,
+    onLose,
     swipe(dx, dy) {
       step(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'R' : 'L') : dy > 0 ? 'D' : 'U');
     },

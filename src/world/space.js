@@ -56,6 +56,7 @@ export function genSpace() {
     gnd(x, y, DG);
     if (R() < 0.4) set(x, y, TR);
   });
+  w.lm.push({ k: 'glassdome', x: 2, y: 19 }); // Glas über dem Gewächshaus (nur gezeichnet)
   // Norden: Felsen und Krater
   rect(2, 2, 57, 13, (x, y) => {
     if (R() < 0.12) set(x, y, RO);

@@ -2540,8 +2540,24 @@ body:has(#screen.title:not(.hide)) #goal {
   border-color: #ffd77a;
   background: rgba(255, 215, 122, 0.14);
 }
-#menu .bless.off {
-  opacity: 0.45;
+#menu .blessgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 5px;
+  margin: 5px 0;
+}
+#menu .bless small {
+  display: block;
+  color: #ffd77a;
+  font:
+    500 11px 'Pixelify Sans',
+    sans-serif;
+}
+#menu .bdesc p {
+  margin: 2px 0;
+}
+#menu .bdesc .off {
+  opacity: 0.5;
 }
 #menu .bless.sel {
   outline: 2px solid #9ff0c0;

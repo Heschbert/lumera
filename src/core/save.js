@@ -17,6 +17,7 @@ import {
   salvageValue,
   sanitizeItem,
   score,
+  giveGlutklinge,
 } from '../game/loot.js';
 import { newComp, sanitizeComp } from '../game/companions.js';
 import { newStory, sanitizeStory } from '../game/choices.js';
@@ -25,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -84,6 +85,7 @@ export function newSave() {
     lp: 999, // Licht (wird auf das Höchste begrenzt)
     // seit v3
     bkeys: {}, // große Schlüssel je Dungeon
+    marks: 0, // Bierdeckel aus der BEIZ (game/prizes.js)
     lenses: 0, // Leuchtturm-Linsen (Kapitel 2)
     beacons: {}, // entzündete Leuchtfeuer-Säulen (Schnellreise)
     trade: 0, // Fortschritt der Tauschkette
@@ -366,6 +368,14 @@ function migrate(s) {
     }
     s = { ...s, flags, eq, inv: [], sparks, ore, talents: {}, bless: {} };
   }
+  // v11 → v12 (#117): „Adlerauge“ wechselt vom Sandfeuer zum Gezeitenfeuer. Wer es hatte, behält es dort
+  // und wählt beim Sandfeuer neu.
+  if ((typeof s.v !== 'number' || s.v < 12) && isObj(s.bless) && s.bless.dune === 1) {
+    const bless = { ...s.bless };
+    delete bless.dune;
+    if (isObj(s.done) && s.done.tide) bless.tide = 1;
+    s = { ...s, bless };
+  }
   return s;
 }
 
@@ -435,6 +445,7 @@ export function sanitizeSave(input) {
   out.lp = num(s.lp, 0, 999, 999);
   out.bkeys = cleanMap(s.bkeys, flagValue);
   out.beacons = cleanMap(s.beacons, flagValue);
+  out.marks = int(s.marks, 0, 999, 0);
   out.lenses = int(s.lenses, 0, 4, 0);
   out.trade = int(s.trade, 0, 20, 0);
   out.kills = int(s.kills, 0, 1e6, 0);
@@ -469,6 +480,7 @@ export function sanitizeSave(input) {
       const worn = Object.values(out.eq).some((x) => x && x.r === 4 && x.n === u.n);
       if (it && it.r === 4 && it.n === u.n && it.s === u.s && !worn) out.relics[u.n] = it;
     }
+  if (out.items.sword) giveGlutklinge(out); // seit v12 (#115)
   growUniques(out);
   out.comp = sanitizeComp(s.comp);
   out.story = sanitizeStory(s.story);

@@ -224,10 +224,10 @@ function cards() {
 }
 
 /**
- * Öffnet ein Minispiel (mit Rückruf bei Erfolg). Automat und Höher/Tiefer laufen im Fenster,
+ * Öffnet ein Minispiel (mit Rückruf bei Erfolg; mit `onLose` endet es nach einer Niederlage). Automat und Höher/Tiefer laufen im Fenster,
  * alle Geschicklichkeitsspiele als Wischszene im Spielbild (`ui/games/`, #58).
  */
-export function openMinigame(k, onWin) {
+export function openMinigame(k, onWin, onLose) {
   if (box || game.state === 'mini') return;
   ({
     slots,
@@ -242,5 +242,5 @@ export function openMinigame(k, onWin) {
     switch: switchGame,
     code: codeGame,
     lander: landerGame,
-  })[k](onWin);
+  })[k](onWin, onLose);
 }

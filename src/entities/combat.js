@@ -13,6 +13,7 @@ import { setTile } from '../render/chunks.js';
 import { fireAt } from '../game/tools.js';
 import { compKill } from './companion.js';
 import { bossArmor } from './bosscore.js';
+import { hitGift, riseGift, tideGift, wardGift } from '../game/gifts.js';
 import { ghostHit } from '../game/stranger.js';
 import { BO, BU, CR, DRY, FO, TOU } from '../world/tiles.js';
 
@@ -46,6 +47,7 @@ export const POISON = { scorp: 5, rat: 4, moorhydra: 6 };
  */
 export function hurtPlayer(dmg, fx, fy, poison = 0) {
   if (game.P.inv > 0 || game.P.roll > 0 || game.state !== 'play') return;
+  if (dmg > 0 && wardGift()) return;
   game.P.atk = 0;
   game.P.spin = 0;
   game.P.charge = 0;
@@ -59,6 +61,7 @@ export function hurtPlayer(dmg, fx, fy, poison = 0) {
     if (!(game.P.poison > 0)) floatTxt(game.P.x, game.P.y - 22, 'Vergiftet!', '#9cff6a');
     game.P.poison = Math.max(game.P.poison || 0, poison);
   }
+  if (taken > 0) tideGift();
   if (taken === 0) floatTxt(game.P.x, game.P.y - 14, 'Abgewehrt!', '#bfe6ff');
   const a = Math.atan2(game.P.y - fy, game.P.x - fx);
   game.P.kx = Math.cos(a) * 170;
@@ -69,7 +72,7 @@ export function hurtPlayer(dmg, fx, fy, poison = 0) {
   burst(game.P.x, game.P.y, '#ff6a6a', 8, 70);
   if (game.S.hp <= 0) {
     game.S.hp = 0;
-    if (armsDefeat()) return;
+    if (armsDefeat() || riseGift()) return;
     die();
   }
 }
@@ -172,6 +175,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
       floatTxt(e.x, e.y - e.r - 16, 'Zorn erwacht!', '#ff6a5a');
     }
   }
+  if (own) hitGift(e, src, crit);
   if (e.hp <= 0) killEnemy(e);
 }
 
@@ -257,7 +261,16 @@ export function explode(b) {
   burst(b.x, b.y, '#ffb24a', 26, 140, 0.6, 3);
   burst(b.x, b.y, '#666', 16, 60, 0.9, 4);
   for (let i = 0; i < 8; i++)
-    game.parts.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.35, ml: 0.35, col: 'ring', sz: 28 });
+    game.parts.push({
+      x: b.x,
+      y: b.y,
+      vx: 0,
+      vy: 0,
+      life: 0.35,
+      ml: 0.35,
+      col: 'ring',
+      sz: stat.bombR(),
+    });
   const tx = Math.floor(b.x / TS),
     ty = Math.floor(b.y / TS);
   for (let y = ty - 1; y <= ty + 1; y++)
@@ -281,7 +294,8 @@ export function explode(b) {
       }
     }
   for (const e of game.ents) {
-    if (Math.hypot(e.x - b.x, e.y - b.y) < 28 + e.r) hitEnemy(e, e.boss ? 3 : 4, b.x, b.y, 'bomb');
+    if (Math.hypot(e.x - b.x, e.y - b.y) < stat.bombR() + e.r)
+      hitEnemy(e, e.boss ? 3 : 4, b.x, b.y, 'bomb');
   }
   if (Math.hypot(game.P.x - b.x, game.P.y - b.y) < 24) hurtPlayer(2, b.x, b.y);
 }

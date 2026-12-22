@@ -1,4 +1,5 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
+import { withThe } from './progress.js';
 import { addCrossNpcs } from './crossroads.js';
 import { placeEpochCave } from '../world/epochcaves.js';
 import { moment, tripKind } from '../render/fx.js';
@@ -135,7 +136,7 @@ export function gotFlame() {
     ],
   }[id];
   game.P.hold = { it: 'flame', t: 2 };
-  say(['|Du hast die ' + n + ' befreit!', ...loot, ...next.map((t) => '|' + t)], () =>
+  say(['|Du hast ' + withThe(n) + ' befreit!', ...loot, ...next.map((t) => '|' + t)], () =>
     transition(() => {
       enterWorld(
         game.over,
@@ -143,7 +144,7 @@ export function gotFlame() {
         game.over.ent.find((e) => e.d === id).y + 1.6,
         0,
       );
-      if (game.S.flames >= 3) showBanner('Drei Flammen brennen');
+      if (game.S.flames >= 3) showBanner('Drei Leuchtfeuer brennen');
       store();
     }),
   );

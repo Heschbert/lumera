@@ -13,7 +13,9 @@ import {
   SKILL_COST,
   chooseBlessing,
   maxLight,
+  ofThe,
   openBlessings,
+  withThe,
   rank,
   reblessCost,
   skillCost,
@@ -53,10 +55,10 @@ test('Einstellungen werden geprüft', () => {
   assert.equal(sanitizeSettings({ dev: true }).dev, true);
 });
 
-test('Flammensegen (#100): acht Flammen, je zwei Segen, gültige Talente', () => {
+test('Flammensegen (#100, #118): zehn Feuer, je zwei Segen, gültige Talente', () => {
   fresh();
-  assert.equal(BLESSINGS.length, 8);
-  assert.equal(new Set(BLESSINGS.map((b) => b.at)).size, 8);
+  assert.equal(BLESSINGS.length, 10);
+  assert.equal(new Set(BLESSINGS.map((b) => b.at)).size, 10);
   for (const b of BLESSINGS) {
     assert.equal(b.opts.length, 2, b.at);
     for (const o of b.opts)
@@ -78,10 +80,23 @@ test('Flammensegen (#100): acht Flammen, je zwei Segen, gültige Talente', () =>
   assert.ok(chooseBlessing('dune', 0));
   assert.equal(rank('edge'), 4);
   assert.ok(power('sword') > 1.15, 'Scharfe Klinge wirkt');
-  // gleiches Talent aus zwei Segen: der höhere Rang zählt
+  // gleiches Talent aus zwei Segen: die Ränge addieren sich (#117), höchstens bis `max`
+  const before = power('sword');
   assert.ok(chooseBlessing('tv', 1));
-  assert.equal(rank('edge'), 4);
-  assert.equal(rank('storm'), 3);
+  assert.equal(rank('edge'), 6);
+  assert.ok(power('sword') > before, 'Klingensturm hält, was er verspricht');
+  assert.ok(chooseBlessing('labyr', 0));
+  assert.equal(rank('storm'), 5);
+  for (const t of TALENTS) assert.ok(rank(t.id) <= t.max, t.id);
+  // vor dem Bogen kein Pfeil-Segen (er liegt erst im Gezeitenschrein)
+  for (const at of ['moss', 'dune'])
+    for (const o of BLESSINGS.find((b) => b.at === at).opts) assert.ok(!o.t.aim && !o.t.quiver);
+  // die vier Linsen zählen wie eine Flamme
+  game.S.lenses = 4;
+  assert.ok(openBlessings().some((b) => b.at === 'lens'));
+  assert.equal(ofThe('Glutherz'), 'des Glutherzens');
+  assert.equal(withThe('Urfeuer'), 'das Urfeuer');
+  assert.equal(ofThe('Orakelflamme'), 'der Orakelflamme');
 });
 
 test('Lichtkugel: erste Fähigkeit liegt gleich auf der Kugel, Umwählen nimmt sie weg', () => {

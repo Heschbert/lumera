@@ -6,7 +6,7 @@
 import { tone } from '../../audio/audio.js';
 import { openScene } from './scene.js';
 
-export function smokeGame(onWin) {
+export function smokeGame(onWin, onLose) {
   let gebo = 0,
     c = 0.82,
     v = 0,
@@ -60,6 +60,7 @@ export function smokeGame(onWin) {
     title: 'Wettrauchen',
     label: 'Wettrauchen: Finger halten zieht, im grünen Band loslassen',
     onWin,
+    onLose,
     down() {
       drawing = true;
       v = 0;

@@ -140,6 +140,8 @@ const RARE_B = [
  * Figur und ihre Geschichte kennt; vorher fällt das Stück nicht (#114).
  */
 export const UNIQUES = [
+  // Aldrens Geschenk am Anfang (#115): hat Lio immer schon, fällt also nie
+  { s: 'weapon', n: 'Glutklinge', f: 'amulet', m: { dmg: 1.2 } },
   { s: 'weapon', n: 'Aldrens Klinge', f: 'c0_night', m: { dmg: 1.8, life: 1.2, regen: 1.5 } },
   { s: 'amulet', n: 'Miras Muschel', f: 'c0_night', m: { luck: 2, tool: 1.5, life: 1.2 } },
   { s: 'ring', n: 'Bricks Kompass', f: 'st_end', m: { spd: 1.5, rng: 1.5, luck: 1 } },
@@ -174,9 +176,8 @@ export function rollRarity(rnd = Math.random, boost = 0, min = 0) {
 }
 
 let uid = 0;
-export const nextUid = () => {
+export const nextUid = (S = game.S) => {
   const used = new Set();
-  const S = game.S;
   if (S) {
     for (const o of [S.eq, S.alt, S.relics])
       for (const it of Object.values(o || {})) if (it) used.add(it.u);
@@ -331,6 +332,22 @@ export function growUniques(S = game.S) {
     for (const [k, f] of Object.entries(u.m))
       it.m[k] = Math.max(it.m[k] || 0, modValue(k, it.lv, f));
   }
+}
+
+/** Aldrens Glutklinge: angelegt, wenn die Hand leer ist, sonst ins Andenken-Regal (#115). */
+export function giveGlutklinge(S = game.S) {
+  if (ownsUnique('Glutklinge', S)) return;
+  const it = {
+    u: nextUid(S),
+    s: 'weapon',
+    b: BASES.weapon[0],
+    n: 'Glutklinge',
+    lv: S.lv,
+    r: 4,
+    m: { dmg: modValue('dmg', S.lv, 1.2) },
+  };
+  if (S.eq.weapon) S.relics.Glutklinge = it;
+  else S.eq.weapon = it;
 }
 
 /** Kurzer Text zu einem Fund für Meldungen. */

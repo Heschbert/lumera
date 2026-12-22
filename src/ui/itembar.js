@@ -141,7 +141,7 @@ function lightButton() {
   bL.style.setProperty('--f', String(f));
   bL.lastChild.textContent = SKILL_LABEL[S.skill] || '';
 }
-const SKILL_LABEL = { bolt: 'Schlag', mend: 'Heilen', lantern: 'Laterne' };
+const SKILL_LABEL = { bolt: 'Schlag', mend: 'Heilen', lantern: 'Lichtkreis' };
 
 /** Trank- und Lichtknopf aktuell halten (jedes Bild aus game/update.js). */
 export function actionButtons() {

@@ -1,4 +1,5 @@
 /** Zeichnen des Helden, seiner Klinge und der Gegenstands-Symbole. */
+import { worn } from '../game/prizes.js';
 import { stat } from '../game/progress.js';
 import { game } from '../core/state.js';
 import { drawSprite, facingSprite, hasSprite } from './sprites.js';
@@ -153,8 +154,11 @@ export function drawHero() {
   if (!atkOn && game.S.items.sword && d !== 1) drawSheathedSword(d);
   const phase = p.moving ? Math.floor(p.anim * 7) : null;
   const spr = facingSprite('hero', d, phase);
-  const era = game.over && game.over.id !== 'over' ? ERA_LOOK[game.over.id] : null;
-  drawSprite(spr.name, 0, 8, { flip: spr.flip, swap: era, swapKey: era && game.over.id });
+  // Preis aus der BEIZ geht vor, sonst die Kleidung der Zeit
+  const wear = worn('lio'),
+    era = wear || (game.over && game.over.id !== 'over' ? game.over.id : ''),
+    look = PRIZE_LOOK[era] || ERA_LOOK[era] || null;
+  drawSprite(spr.name, 0, 8, { flip: spr.flip, swap: look, swapKey: look && era });
   if (d !== 1 && game.S.flags.glassesOn) {
     // Bricks Sonnenbrille: schwarze Gläser mit einem Lichtpunkt
     cx.fillStyle = '#0a0a10';
@@ -164,6 +168,14 @@ export function drawHero() {
     cx.fillRect(d === 0 ? -3 : spr.flip ? -5 : 4, d === 0 ? -5 : -6, 1, 1);
   }
   if (!atkOn && game.S.items.sword && d === 1) drawSheathedSword(d);
+  if (game.S.talents.ward && !(p.ward > 0) && !view.OUTL) {
+    // Schutzlicht bereit: dünner Lichtkranz
+    cx.strokeStyle = `rgba(190,230,255,${0.4 + Math.sin(game.tm * 3) * 0.15})`;
+    cx.lineWidth = 1;
+    cx.beginPath();
+    cx.ellipse(0, -1, 11, 12, 0, game.tm, game.tm + 5);
+    cx.stroke();
+  }
   cx.restore();
   if (p.swim) {
     cx.strokeStyle = 'rgba(220,245,255,.8)';
@@ -212,6 +224,37 @@ export function drawHero() {
     cx.restore();
   }
 }
+
+/** Kleidung aus der BEIZ-Vitrine (#119). */
+const PRIZE_LOOK = {
+  neon: {
+    t: '#ff4ad0',
+    T: '#a82a90',
+    u: '#4ae0ff',
+    o: '#e8ff4a',
+    O: '#a8c02a',
+    p: '#2a2440',
+    f: '#f0f0f0',
+  },
+  trikot: {
+    t: '#2a5ae0',
+    T: '#1a3a9a',
+    u: '#ffffff',
+    o: '#ffffff',
+    O: '#c8d4e8',
+    p: '#f0f4fa',
+    f: '#1a2a5a',
+  },
+  gold: {
+    t: '#ffd24a',
+    T: '#c08a1a',
+    u: '#fff4c0',
+    o: '#fffbe0',
+    O: '#e0c060',
+    p: '#e0a82a',
+    f: '#5a3a10',
+  },
+};
 
 /** Lios Kleidung je Epoche (Farbtausch des Helden-Sprites). */
 const ERA_LOOK = {

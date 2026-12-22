@@ -8,7 +8,7 @@ import { store } from '../core/save.js';
 import { sfx } from '../audio/audio.js';
 import { moment } from '../render/fx.js';
 import { ask, dlg, say } from '../ui/dialog.js';
-import { chooseBlessing, openBlessings } from './progress.js';
+import { chooseBlessing, ofThe, openBlessings, withThe } from './progress.js';
 
 let quiet = 0;
 
@@ -26,19 +26,21 @@ export function blessTick(dt) {
   if (!b) return;
   quiet = 0;
   ask(
-    'Die ' + b.flame,
+    withThe(b.flame).replace(/^d/, 'D'),
     b.at === 'tv' && beiz
       ? 'An der Tür hängt noch sein Haken. Du hängst nichts daran. In dir wird es warm. Welchen Segen gibt er dir mit?'
       : b.at === 'nebel' && S.flags.sea_lost
         ? 'Die Laterne ist aus. Aber ein Funke glimmt noch in deinem Amulett. Wähle seinen Segen.'
-        : 'Die Flamme brennt in dir weiter. Wähle ihren Segen – er bleibt dir.',
+        : b.at === 'lens'
+          ? 'Vier Linsen, und zum ersten Mal fällt das Licht gerade. Auch durch dich. Wähle seinen Segen.'
+          : 'Das Feuer brennt in dir weiter. Wähle seinen Segen – er bleibt dir.',
     b.opts.map((o) => `${o.n}: ${o.d}`),
     (k) => {
       chooseBlessing(b.at, k);
       store();
       sfx.secret();
       moment('light');
-      say([`|Segen der ${b.flame}: ${b.opts[k].n}. Du findest ihn im Menü unter Held.`]);
+      say([`|Segen ${ofThe(b.flame)}: ${b.opts[k].n}. Du findest ihn im Menü unter Held.`]);
     },
   );
 }

@@ -177,6 +177,10 @@ export function genAnti() {
     }
   });
   lm('labyrinth', 26, 3, 9, 4);
+  // Felsflanken: Der Tempelberg ist auch zu sehen, nicht nur auf dem Schild (#106)
+  w.lm = w.lm.filter((l) => l.y < 2 || l.y > 5 || l.x < 20 || l.x > 40 || l.k === 'labyrinth');
+  lm('berg', 20, 2, 6, 4);
+  lm('berg', 35, 2, 6, 4);
   set(30, 6, EN);
   rect(30, 7, 30, 12, (x, y) => gnd(x, y, MAR));
   lm('column', 28, 9);

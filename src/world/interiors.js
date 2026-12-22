@@ -155,6 +155,7 @@ const ROOMS = {
       ['cards', 13, 5, 2, 2],
       ['sofa', 1, 8, 3, 1],
       ['boxsack', 15, 8, 1, 1],
+      ['prizes', 10, 8, 2, 1],
       ['plant', 16, 1, 1, 1],
     ],
     acts: {
@@ -164,6 +165,8 @@ const ROOMS = {
       '13,5': 'cards',
       '14,5': 'cards',
       '15,8': 'boxsack',
+      '10,8': 'prizes',
+      '11,8': 'prizes',
     },
     npcs: [
       { id: 'rocco', x: 13.5, y: 2.3, name: 'Rocco', col: '#2a2a3a', hair: '#1a1a1a' },

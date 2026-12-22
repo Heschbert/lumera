@@ -8,7 +8,7 @@ import { openScene } from './scene.js';
 
 const RECORD = 780;
 
-export function punchGame(onWin) {
+export function punchGame(onWin, onLose) {
   let ph = 0,
     spd = 1.6,
     tries = 0,
@@ -59,6 +59,7 @@ export function punchGame(onWin) {
     title: 'Boxsack',
     label: 'Boxsack: im goldenen Moment schnell zum Sack wischen',
     onWin,
+    onLose,
     swipe(dx, dy, dt) {
       // Tempo der Wischbewegung: 60 Rasterpunkte in 0,15 s sind voller Schlag
       strike(Math.min(1, Math.hypot(dx, dy) / Math.max(0.05, dt) / 400));

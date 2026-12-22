@@ -10,6 +10,38 @@ import { dlg, say } from '../ui/dialog.js';
 /** id, Welt, Bedingung am Ort, Blickziel (Feld), Text; `until`: danach nicht mehr zeigen. */
 export const VISTAS = [
   {
+    id: 'stone',
+    w: 'stone',
+    below: 13.5,
+    until: (S) => S.done.mammoth,
+    at: [30.5, 5],
+    tx: '|Eine Höhle im Fels. Über dem Eingang hängt ein Mammutschädel. Aus dem Dunkel riecht es nach kalter Asche.',
+  },
+  {
+    id: 'anti',
+    w: 'anti',
+    below: 13.5,
+    until: (S) => S.done.labyr,
+    at: [30.5, 5],
+    tx: '|Der Tempelberg. Oben brennt die Orakelflamme, und sie wärmt nichts mehr.',
+  },
+  {
+    id: 'elec',
+    w: 'elec',
+    below: 13.5,
+    until: (S) => S.done.plant,
+    at: [30.5, 6],
+    tx: '|Das Volt-Kraftwerk. Alle Leitungen der Stadt laufen hier zusammen. Du hörst sie summen.',
+  },
+  {
+    id: 'space',
+    w: 'space',
+    below: 13.5,
+    until: (S) => S.done.reactor,
+    at: [30.5, 5],
+    tx: '|Der Sternenreaktor. Hinter dieser Tür fängt alles an.',
+  },
+  {
     id: 'steam',
     w: 'steam',
     below: 13.5,

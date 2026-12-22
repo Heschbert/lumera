@@ -11,6 +11,7 @@ import { endTrip, startTrip, tripKind } from '../render/fx.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
 import { pick } from './house.js';
+import { addMarks } from './prizes.js';
 import { heal } from './progress.js';
 
 const GEBO = [
@@ -114,14 +115,126 @@ const KSC = [
   ],
 ];
 
-const shuffle = (a) => {
+/**
+ * Fragen zur eigenen Reise (#120): [Bedingung, Frage, richtig, drei falsche]. Gefragt wird nur, was Lio
+ * erlebt hat.
+ */
+const REISE = [
+  [() => 1, 'Wer hat dich als Kind aus einem Boot gezogen?', 'Aldren', 'Hadra', 'Oswin', 'Brann'],
+  [() => 1, 'Wer schärft im Dorf deine Klinge?', 'Hadra', 'Wenna', 'Greta', 'Ulf'],
+  [
+    (S) => S.flames >= 3,
+    'Was lag in allen drei Heiligtümern?',
+    'Grauer Staub',
+    'Schwarzes Wasser',
+    'Rote Asche',
+    'Meine Platten',
+  ],
+  [
+    (S) => S.comp.have.doggo,
+    'Aus welcher Zeit kommt dein Hund?',
+    'Steinzeit',
+    'Antike',
+    'Industriezeit',
+    'Aus dem Tierheim',
+  ],
+  [
+    (S) => S.flags.st_end,
+    'Was braucht ein Urfeuer?',
+    'Feuerstein, Zunder, Holz',
+    'Öl, Docht, Glas',
+    'Kohle und Dampf',
+    'Ein Feuerzeug',
+  ],
+  [
+    (S) => S.flags.st_kroh,
+    'Wer trug in der Steinzeit den Schattenkern?',
+    'Kroh',
+    'Bruk',
+    'Ula',
+    'Fenn',
+  ],
+  [
+    (S) => S.flags.an_pyth,
+    'Wer sprach in der Antike für das Orakel?',
+    'Pythera',
+    'Thea',
+    'Pimon',
+    'Kassos',
+  ],
+  [(S) => S.flags.sea_varga, 'Wie heißt Vargas Sohn?', 'Jonte', 'Broder', 'Grumo', 'Tjark'],
+  [
+    (S) => S.flags.sea_lost,
+    'Wie hieß der Schiffsjunge auf dem Flaggschiff?',
+    'Tjark',
+    'Jonte',
+    'Henk',
+    'Broder',
+  ],
+  [
+    (S) => S.flags.steam_stahl,
+    'In welcher Stadt glüht das Glutherz?',
+    'Rußheim',
+    'Volthafen',
+    'Lumen City',
+    'Kap Weißwind',
+  ],
+  [
+    (S) => S.flags.el_edda,
+    'Wessen Netz hing über Volthafen?',
+    'Eddas',
+    'Idas',
+    'Kurts',
+    'Marlenes',
+  ],
+  [
+    (S) => S.flags.brick_dead,
+    'Wer stand hier zuerst an der Tür?',
+    'Brick',
+    'Bodo',
+    'Tarik',
+    'Rocco',
+  ],
+  [
+    (S) => S.flags.space_end,
+    'Wie hieß Morrhan, als er noch ein Vater war?',
+    'Elias',
+    'Sven',
+    'Kurt',
+    'Bricius',
+  ],
+];
+
+/** Fragen, deren Antwort im Spielstand steht: Zahl `n` und drei Nachbarn. */
+function countQuestions(S) {
+  const near = (n, d) => {
+    const a = [...new Set([n + d, n + 2 * d, n - d, n + 3 * d])].filter((x) => x >= 0 && x !== n);
+    return [n, ...a.slice(0, 3)].map(String);
+  };
+  return [
+    ['Wie oft bist du auf deiner Reise gefallen?', ...near(S.deaths || 0, 1)],
+    ['Welche Stufe hast du gerade?', ...near(S.lv, 2)],
+    ['Wie viele Bierdeckel hast du gerade in der Tasche?', ...near(S.marks || 0, 1)],
+  ];
+}
+
+/** Fünf Fragen: zwei zum KSC, zwei zur eigenen Reise, eine aus dem Allgemeinwissen. */
+export function quizRound(S = game.S) {
+  const own = [
+    ...REISE.filter(([when]) => when(S)).map((q) => q.slice(1)),
+    shuffle(countQuestions(S))[0],
+  ];
+  return shuffle([...shuffle(KSC).slice(0, 2), ...shuffle(own).slice(0, 2), shuffle(QUIZ)[0]]);
+}
+
+function shuffle(a) {
   const b = [...a];
   for (let i = b.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [b[i], b[j]] = [b[j], b[i]];
   }
   return b;
-};
+}
 
 /** Funken zahlen, sonst Absage. @returns {boolean} */
 function pay(who, cost) {
@@ -133,13 +246,38 @@ function pay(who, cost) {
   return true;
 }
 
+const marksLine = (n) =>
+  `|Dazu ${n === 1 ? 'ein Bierdeckel' : n + ' Bierdeckel'} für die Vitrine. (${game.S.marks})`;
+
+/**
+ * Spiel um Einsatz (#119): zahlen, spielen; Sieg bringt Funken und Bierdeckel, nach einer Niederlage
+ * fragt `who`, ob Lio noch einmal setzt.
+ */
+function bet(who, id, cost, win, marks, lost) {
+  if (!pay(who, cost)) return;
+  store();
+  openMinigame(
+    id,
+    () => {
+      game.S.sparks += win;
+      addMarks(marks);
+      store();
+      say([`|${win} Funken.`, marksLine(marks)]);
+    },
+    () =>
+      ask(who, lost, [`Nochmal! (${cost} Funken)`, 'Reicht'], (k) => {
+        if (k === 0) bet(who, id, cost, win, marks, lost);
+      }),
+  );
+}
+
 /** DJ Ambiente aka Dr. Munti: Musik oder Allgemeinwissen-Quiz (5 Fragen). */
 function talkMunti(nextTrack) {
   ask(
     'Dr. Munti',
     pick('munti', [
       'DJ Ambiente, auch bekannt als Dr. Munti. Ambiente ist kein Musikstil, das ist eine Lebenseinstellung.',
-      'Doktor in Allgemeinwissen und Bassfrequenzen. Lust auf ein Quiz? Fünf Fragen, zwei davon KSC, zehn Funken Einsatz.',
+      'Doktor in Allgemeinwissen und Bassfrequenzen. Lust auf ein Quiz? Fünf Fragen, zwei davon KSC, zwei über dich. Zehn Funken Einsatz.',
       'Mark ist mein Cousin. Ich bin sooo stolz auf ihn. Wirklich. *hust* Frag mich was über den KSC!',
       'Der KSC, Bürschle. Wildpark. 7:0 gegen Valencia. Ich weiß alles. Auch das Ergebnis vom letzten Spiel. Leider.',
       'Wer mein Quiz schafft, kriegt Funken. Wer versagt, kriegt einen Track von mir. Beides tut weh.',
@@ -148,12 +286,14 @@ function talkMunti(nextTrack) {
     (k) => {
       if (k === 1) return nextTrack();
       if (k !== 0 || !pay('Dr. Munti', 10)) return;
-      const qs = shuffle([...shuffle(KSC).slice(0, 2), ...shuffle(QUIZ).slice(0, 3)]);
+      const qs = quizRound();
       let right = 0;
       const step = (i) => {
         if (i >= qs.length) {
           const win = right * 8 + (right === 5 ? 30 : 0);
+          const marks = right === 5 ? 3 : right >= 3 ? 1 : 0;
           game.S.sparks += win;
+          addMarks(marks);
           store();
           if (right === 5) sfx.secret();
           return say([
@@ -165,6 +305,7 @@ function talkMunti(nextTrack) {
                   : right
                     ? `Hm. ${win} Funken. Lies mal was. Ein Buch. Oder ein Schild.`
                     : 'Null. Respekt, das muss man erst mal schaffen.'),
+            ...(marks ? [marksLine(marks)] : []),
           ]);
         }
         const [q, a, ...wrong] = qs[i];
@@ -212,7 +353,7 @@ function gegenmittel() {
 /** Don Gebo: Sprüche, Wettrauchen, Ware mit Wirkung und das Gegenmittel. */
 function talkGebo() {
   const stuck = ['blow', 'wiese', 'molly', 'mix'].some((k) => game.S.flags['trip_' + k]);
-  const opts = ['Wettrauchen!', 'Was hast du da?'];
+  const opts = ['Wettrauchen! (10 Funken)', 'Was hast du da?'];
   if (stuck || tripKind())
     opts.push(
       stuck ? 'Gegenmittel – ' + GEGENMITTEL + ' (dauerhaft!)' : 'Gegenmittel – ' + GEGENMITTEL,
@@ -226,10 +367,7 @@ function talkGebo() {
     opts,
     (k) => {
       if (k === 0)
-        return openMinigame('smoke', () => {
-          game.S.sparks += 20;
-          store();
-        });
+        return bet('Don Gebo', 'smoke', 10, 20, 2, 'Deine zehn Funken rauch ich jetzt. Nochmal?');
       if (opts[k].startsWith('Gegenmittel')) return gegenmittel();
       if (k !== 1) return say(['Don Gebo|Dann halt nicht. Mehr für mich.']);
       ask(
@@ -251,10 +389,10 @@ function talkGebo() {
 
 /** Mark Travolta: laut, aufgedreht, Reggaeton, Dance-Battle. */
 function talkMark() {
-  ask('Mark Travolta', pick('mark', MARK), ['Dance-Battle!', 'Später'], (k) => {
+  ask('Mark Travolta', pick('mark', MARK), ['Dance-Battle! (10 Funken)', 'Später'], (k) => {
     if (k)
       return say(['Mark Travolta|SPÄTER IST AUCH JETZT! … Okay, später. Ich bin eh gleich weg.']);
-    openMinigame('dance');
+    bet('Mark Travolta', 'dance', 10, 20, 2, 'KNAPP! Oder? Ich hab nicht hingeschaut! NOCHMAL?');
   });
 }
 
@@ -263,9 +401,9 @@ function talkBody() {
   ask(
     'Body',
     pick('body', BODY),
-    ['Kraftprobe am Boxsack!', 'Erzähl von Kränen', 'Später'],
+    ['Kraftprobe! (10 Funken)', 'Erzähl von Kränen', 'Später'],
     (k) => {
-      if (k === 0) return punchBag();
+      if (k === 0) return punchNow();
       if (k === 1)
         return say([
           'Body|' + pick('body2', BODY),
@@ -275,12 +413,21 @@ function talkBody() {
   );
 }
 
-/** Boxsack: Kraftprobe gegen Body (auch direkt am Sack). */
+/** Boxsack: Kraftprobe gegen Body. */
+function punchNow() {
+  bet('Body', 'punch', 10, 20, 2, 'Der Sack lebt noch. Dein Geld nicht. Nochmal?');
+}
+
+/** Am Sack selbst wird erst gefragt, sonst wäre der Einsatz schon beim Antippen weg. */
 export function punchBag() {
-  openMinigame('punch', () => {
-    game.S.sparks += 15;
-    store();
-  });
+  ask(
+    'Body',
+    'Zehn Funken, drei Schläge. Schlägst du meinen Rekord, kriegst du das Doppelte.',
+    ['Los (10 Funken)', 'Später'],
+    (k) => {
+      if (k === 0) punchNow();
+    },
+  );
 }
 
 /** Rocco an der Bar: wer genug trinkt, bekommt den Mix (schnell, langsam, bunt – im Wechsel). */

@@ -77,7 +77,7 @@ export function spaceArrive() {
     enterWorld(game.world, GREENHOUSE.x, GREENHOUSE.y, 0);
     say(
       [
-        '|Erde unter den Füßen. Über dir eine Glaskuppel, dahinter der blaue Planet. Eine Sirene: „Eindringling in Kuppel B.“',
+        '|Metall unter den Füßen. Mitten auf dem Platz dreht sich ein blauer Planet aus Licht. Die Erde. Weit weg. Eine Sirene: „Eindringling in Kuppel B.“',
         'Sola|Keine Bewegung! Kommandantin Sola, Mondstation Lumen. Du bist entweder ein Saboteur oder der schlechteste Tourist des Jahrhunderts.',
         '|„Morgen startet euer Reaktor. Dann stirbt hier ein Kind, und daraus wird etwas, das alle Zeiten auffrisst.“',
         'Sola|Der Reaktorstart stimmt. Der Rest klingt nach Raumkoller. Beweise es mir – und lass die Finger von meinem Reaktor.',

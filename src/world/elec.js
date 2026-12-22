@@ -164,6 +164,10 @@ export function genElec() {
     if (t === TR || t === RO) gnd(x, y, G);
   });
   lm('powerplant', 27, 3, 7, 4);
+  // Strommasten und Laternen am Weg zum Kraftwerk (#106)
+  for (const x of [24, 36]) for (const y of [7, 11]) lm('pylon', x, y);
+  for (const x of [28, 32]) for (const y of [8, 11]) lm('elamp', x, y);
+  lm('shack', 10, 31, 2, 2); // Theos Hütte im Armenviertel
   set(30, 6, EN);
   rect(30, 7, 30, 12, (x, y) => gnd(x, y, CB));
   rect(42, 4, 44, 6, (x, y) => gnd(x, y, G));

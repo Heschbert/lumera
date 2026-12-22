@@ -110,6 +110,37 @@ const METRO = {
     box(g, '#6e5a44', x + 3.5, y + 1.5, 9.6, 2.4);
     box(g, 'rgba(255,240,210,.25)', x + 7, y - 2, 0.8, 14);
   },
+  /** Felsflanke des Tempelbergs (6×4): gestufter heller Stein mit Gras in den Ritzen. */
+  berg(g, x, y) {
+    box(g, 'rgba(0,0,0,.28)', x + 2, y + 62, 94, 5);
+    for (const [a, b, w, h, c] of [
+      [0, 34, 96, 30, '#a89a7e'],
+      [6, 12, 82, 28, '#b8aa8c'],
+      [16, -12, 60, 28, '#c8ba9c'],
+      [28, -30, 34, 22, '#d6c9ad'],
+    ]) {
+      box(g, c, x + a, y + b, w, h);
+      box(g, 'rgba(255,250,230,.35)', x + a, y + b, w, 2);
+      box(g, 'rgba(80,64,40,.3)', x + a, y + b + h - 4, w, 4);
+      for (let k = 0; k < w / 14; k++)
+        box(g, 'rgba(80,64,40,.28)', x + a + 5 + k * 14, y + b + 6 + (k % 3) * 5, 1, 8);
+      box(g, '#7a9a4a', x + a + w * 0.2, y + b - 1, 9, 2);
+      box(g, '#7a9a4a', x + a + w * 0.7, y + b - 1, 6, 2);
+    }
+  },
+  /** Theos Hütte aus Brettern und Blech (2×2), ohne Licht. */
+  shack(g, x, y) {
+    box(g, 'rgba(0,0,0,.3)', x + 1, y + 30, 31, 3);
+    box(g, '#5a4632', x + 2, y + 6, 28, 25);
+    for (let k = 0; k < 6; k++)
+      box(g, k % 2 ? '#4c3a28' : '#68523a', x + 3 + k * 4.5, y + 7, 4, 24);
+    box(g, '#1a120c', x + 12, y + 15, 9, 16);
+    box(g, '#7a8086', x, y, 32, 7);
+    for (let k = 0; k < 8; k++) box(g, '#5e646a', x + 1 + k * 4, y, 1, 7);
+    box(g, '#8a4a30', x + 20, y + 1, 6, 4);
+    box(g, '#3a3a40', x + 24, y - 6, 3, 7);
+    box(g, '#2a3238', x + 4, y + 13, 5, 5);
+  },
   /** Zeitungsstapel (1×1). */
   papers(g, x, y) {
     box(g, 'rgba(0,0,0,.25)', x + 1, y + 13, 14, 2);

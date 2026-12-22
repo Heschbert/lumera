@@ -52,12 +52,14 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
 - **S0 #106 Orte zeigen, wovon geredet wird:** Küste von Lumera v2.7.0 (erledigt): Meer, Strand, Boot, Klippe mit Leiter,
   Bank/Grab, graue Flecken. Kap Weißwind und Nebelgrotte v2.8.0 (erledigt): Kai, Schiffe,
   Wracks, Nebelwand, Lagune mit Flaggschiff. Rußheim (Fabrikhof, Hochofen, Schlote)
-  und Lumen City (Neonnacht, Turm, grauer Straßenzug) v2.9.0 (erledigt). Offen: Textabgleich der übrigen Orte.
+  und Lumen City (Neonnacht, Turm, grauer Straßenzug) v2.9.0 (erledigt). Textabgleich aller Kapitel v3.2.0 (erledigt): Tempelberg
+  mit Orakelflamme, Weg zum Kraftwerk, Theos Hütte, Glas über dem Gewächshaus, Ausblick in jeder Zeit.
 - **S1 #107, S2 #108, S3 #109, S4 #110** v3.0.0 (erledigt): Miras Preis, Morrhans Auftritte, Atrium, Flammenfalle, Enden, Hinweise.
 - **S5 #111** v3.1.0 (erledigt): Seefahrt „Zu spät“: Morrhan löscht die Sturmlaterne, Flucht vom sinkenden Flaggschiff,
   drei Männer zu retten, Tafel der Vermissten, Mastspitzen im Nebel. Damit ist die Story um Mira vollständig.
 - Review 2 (`docs/GAMEPLAY-REVIEW-2.md`): #112 Zielansage, #113 Ersatz je Platz, #114 Andenken-Regal v2.8.1 (erledigt);
-  #115–#120 offen; Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
+  #115 Hadras Schliff, #116 Zahlen und Leuchtfeuer, #117/#118 Flammensegen, #119 Einsätze und Vitrine, #120 Quiz
+  v3.2.0 (erledigt). Offen: Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

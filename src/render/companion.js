@@ -1,4 +1,5 @@
 /** Zeichnet Doggo (#33): Hund mit Posen (stehen, laufen, sitzen, schnüffeln, liegen). */
+import { worn } from '../game/prizes.js';
 import { game } from '../core/state.js';
 import { cx, view } from './view.js';
 
@@ -53,9 +54,26 @@ function head(c, hx, hy, sleep) {
   // Schlappohr
   R(hx, hy - 1, 3, 2, COL.ear);
   R(hx - 1, hy + 1, 3, 4, COL.ear);
+  if (worn('doggo') === 'shades') {
+    R(hx + 2, hy + 1, 5, 2, '#0a0a10');
+    R(hx + 5, hy + 1, 1, 1, '#9ad0ff');
+  }
 }
 
 function collar(x, y) {
+  const w = worn('doggo');
+  if (w === 'schal') {
+    for (let i = 0; i < 4; i++) R(x - 1 + i, y, 1, 3, i % 2 ? '#ffffff' : '#2a5ae0');
+    R(x, y + 3, 1, 3, '#2a5ae0');
+    R(x + 1, y + 3, 1, 3, '#ffffff');
+    return;
+  }
+  if (w === 'kette') {
+    R(x - 1, y, 4, 2, '#ffd24a');
+    R(x, y + 2, 3, 3, '#e0a82a');
+    R(x + 1, y + 3, 1, 1, '#fff6c8');
+    return;
+  }
   R(x, y, 2, 3, COL.collar);
   R(x + 1, y + 3, 1, 1, COL.tag);
 }

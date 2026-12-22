@@ -129,8 +129,8 @@ veränderliche Daten gehören in `game` oder `view`.
   Neonhäuser), `metroGround` (Bänder, Glut grau → rot, grauer Straßenzug `w.grey` bis `done.tv`) und `metroFx` (Rauch und Ruß
   nur bis `done.mine`, Neon). Rußboden ist `AS` mit eigener Farbe. Lumen City ist immer Nacht (`darkBase`). Der Fernsehturm
   steht bei y 8 (Eingang 30,11), damit die Spitze auf die Karte passt.
-- `game/vistas.js`: Ausblicke. Beim ersten Betreten schwenkt die Kamera (`camFocus`) auf Hochofen, Fernsehturm oder Flaggschiff,
-  dazu ein Satz; Flagge `v_<id>`.
+- `game/vistas.js`: Ausblicke. Beim ersten Betreten schwenkt die Kamera (`camFocus`) auf den großen Ort jeder Zeit (Höhle,
+  Tempelberg, Flaggschiff, Hochofen, Kraftwerk, Fernsehturm, Reaktor), dazu ein Satz; Flagge `v_<id>`.
 
 ## Rendering
 
@@ -223,10 +223,14 @@ veränderliche Daten gehören in `game` oder `view`.
   der Mitte, Kartentisch, Boxsack und Bar frei sichtbar. Innenräume rücken nach links, weg vom
   Tastenblock (`clampCam` in `game/flow.js`). Neonschilder aus Pixelbuchstaben (`neonText` in
   `render/tileart.js`), innen `in_neon` (nach `brick_club`: BRICKS).
-- `game/beiz.js`: Dr. Munti (DJ, Allgemeinwissen-Quiz `QUIZ`), Don Gebo (Wettrauchen `smoke`, Ware
+- `game/beiz.js`: Dr. Munti (DJ, Quiz `quizRound`: zwei Fragen KSC, zwei zur eigenen Reise `REISE`, eine aus `QUIZ`), Don Gebo (Wettrauchen `smoke`, Ware
   mit Rausch über `startTrip` in `render/fx.js`: blow schnell, wiese langsam, molly Farben),
   Mark Travolta (`run`, Dance-Battle, Tempo zieht an, Combo), Body (Boxsack `punch`), Bar (`barDrink`: ab drei Drinks der
   Mix). `clubTick` bewegt Mark und lässt Don Gebo qualmen. Minispiele in `ui/minigames.js`.
+- Einsätze (#119, v3.2): `bet` nimmt 10 Funken für Wettrauchen, Boxsack und Dance-Battle; Sieg bringt 20 Funken und zwei
+  Bierdeckel (`S.marks`), nach einer Niederlage endet die Szene (`onLose`). Die Vitrine (`game/prizes.js`, Requisit `prizes`)
+  tauscht Bierdeckel gegen Kleidung für Lio (`PRIZE_LOOK` in `render/hero.js`), Zierde für Doggo und zwei Tracks (`club3`, `club4`).
+  Flaggen `bz_<id>` (gekauft) und `bzon_<id>` (getragen).
 - Sid und Zora gibt es nicht mehr: Don Gebo steht auf Sids Platz; Sids Schmuggelware (Schmugglerkarte, Glücksmünze) gibt es nicht mehr. Trips dauern 75–90 s. Easter Egg: wer im Rausch `travel()` nutzt, bekommt die Flagge
   `trip_<art>` (blow/wiese/molly/mix); `fxTick` in `render/fx.js` stellt den Rausch daraus nach dem Laden
   wieder her. Das Gegenmittel bei Don Gebo (`gegenmittel`) löscht Flaggen und Rausch. Keine Migration nötig
@@ -275,17 +279,22 @@ veränderliche Daten gehören in `game` oder `view`.
   `refreshStats`, `heal`, `addLife`; `S.max` ist abgeleitet. Gebietsstufen (`areaLevel`) für Gegnerstärke
   und Erfahrung, Schaden nach Gebietsstufe/Abwehr/Ausweichen (`damageTaken`). Dazu Schmied-Stufen
   (Gluterz + Funken).
-- Flammensegen (#100, v2.6): `BLESSINGS` in `game/progress.js` – acht Flammen der Geschichte (Moos, Sand,
-  Urfeuer, Orakel, Sturmlaterne, Glutherz, Funken, Neon), je zwei Segen. Ein Segen setzt feste Ränge aus
+- Schmied (#115, v3.2): `swordLv` und `armor` sind Hadras Schliff und Verstärkung und gelten für **jede** getragene
+  Waffe oder Rüstung (Menü: „Gladius +1“). Aldrens Glutklinge ist ein Einzelstück (`giveGlutklinge`), geht also nie verloren.
+- Flammensegen (#100, v2.6; #117, #118, v3.2): `BLESSINGS` in `game/progress.js` – zehn Wahlen: Moos-, Sand- und
+  Gezeitenfeuer, die vier Linsen (`at: 'lens'`, `blessReady`) und sechs Flammen der anderen Zeiten, je zwei Segen. Ein Segen setzt feste Ränge aus
   `TALENTS` (die Tabelle bleibt die Wirkungsliste); `S.bless[at]` = 0 oder 1, `S.talents` wird daraus
-  abgeleitet (`blessedTalents`, gleiches Talent: höherer Rang). `chooseBlessing`, `openBlessings`.
+  abgeleitet (`blessedTalents`, gleiche Talente addieren sich bis `max`). `chooseBlessing`, `openBlessings`.
   `game/blessing.js` (`blessTick` in `update.js`) fragt in einer ruhigen Sekunde nach jeder befreiten Flamme
   ohne Segen – auch nach dem Laden alter Stände. Pythera bzw. nach `an_sealed` Pimon kehren gegen Funken
   einen der drei zuletzt gewählten Segen um (`oracleRebless` in `game/anti.js`, `reblessCost`).
+  Sichtbare Wirkungen stehen in `game/gifts.js` (Sandklingen als `shots` mit `k: 'blade'`, Staubwolke, Flutring, Schutzlicht
+  `P.ward`, Blitz, Brand `e.burn`, zweites Aufstehen `game.riseAt`); sie lösen keine Rätsel aus. Artikel: `withThe`, `ofThe`.
+  Sprachregel (#116): In Lumera brennen drei **Leuchtfeuer**; die acht **Flammen** sind der Leuchtturm und sieben Zeiten.
   Aufgabe „Die Flammensegen“ (`bless` in `game/quests.js`). Fähigkeiten (`skill: 1`)
   liegen auf der blauen Lichtkugel (`S.skill`) und kosten Licht (`S.lp`, `maxLight`, `lightRegen`,
-  `skillCost`). Gewirkt wird in `game/skills.js` (`castSkill`: Lichtschlag, Heilung, Laterne;
-  `lightTick`), Knopf `#bL` bzw. Taste F; die Laterne vergrößert den Lichtkreis (`darkness` in
+  `skillCost`). Gewirkt wird in `game/skills.js` (`castSkill`: Lichtschlag, Heilung, Lichtkreis = Id `lantern`;
+  `lightTick`), Knopf `#bL` bzw. Taste F; er vergrößert den Lichtkreis (`darkness` in
   `render/tools.js`). Menü: Held → Segen (`blessPanel` in `ui/menu.js`). Spielwerte wie Rollen-Abklingzeit,
   Aufsammel-Radius oder Vorratsgrenzen kommen **nur** über `stat.*` – nie fest im Code.
 
@@ -495,7 +504,7 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Spielstand
 
-`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 11; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100)).
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 12; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100), v11 → v12 Adlerauge zum Gezeitenfeuer, Glutklinge (#115, #117)).
 Profile: `S.name` (`cleanName`), `slotInfo` liefert den geprüften Stand mit, `writeSlot`/`freeSlot` zum Kopieren,
 `exportText`/`importText` für Dateien (JSON oder gepackter Stand aus einem Fehlerbericht). Im Titel
 (`ui/screens.js`) zeigt jede Karte Bild, Name, Epoche, Stufe, Fortschritt (`progressPct`), Waage und Spielzeit;

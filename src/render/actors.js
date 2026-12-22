@@ -1346,6 +1346,20 @@ export function drawShot(s) {
     cx.fill();
     cx.fillStyle = '#ddd';
     cx.fillRect(-7, -1.8, 2, 3.6);
+  } else if (s.k === 'blade') {
+    // Klinge aus Sand (Flammensegen)
+    cx.rotate(Math.atan2(s.vy, s.vx));
+    cx.globalAlpha = Math.min(1, s.life * 6);
+    for (const [r, c] of [
+      [9, 'rgba(232,190,110,.55)'],
+      [7, '#fff0c0'],
+    ]) {
+      cx.fillStyle = c;
+      cx.beginPath();
+      cx.arc(-3, 0, r, -1.2, 1.2);
+      cx.quadraticCurveTo(r * 0.45, 0, -3 + r * 0.36, -r * 0.93);
+      cx.fill();
+    }
   } else if (s.k === 'thrown') {
     cx.rotate(game.tm * 8);
     drawSprite('rock_held', 0, 4);

@@ -1,4 +1,5 @@
 /** Der Held: Werte, Aktionen (Angriff, Rundumschlag, Rolle, Gegenstände) und Interaktion. */
+import { rollGift, swingGift } from '../game/gifts.js';
 import { doorFx } from '../game/rooms.js';
 import { rank, stat } from '../game/progress.js';
 import { noise, sfx, tone } from '../audio/audio.js';
@@ -212,6 +213,7 @@ export function attack(ix, iy) {
   game.P.lt = c === 2 ? 0.1 : 0.06;
   game.P.trail = [];
   game.P.hitSet = new Set();
+  if (c === 2) swingGift(0);
   sfx.sword();
   tone(620 + c * 170, 0.09, 'triangle', 0.035, -380);
 }
@@ -223,6 +225,7 @@ export function spinAttack() {
   game.P.trail = [];
   game.P.dmg = (3 + stat.swordBonus()) * stat.spinMul();
   game.P.kb = 1.6;
+  swingGift(1);
   // Sog (#93): Gegner im Umkreis werden herangezogen, mitten in die Klinge
   if (rank('pull'))
     for (const e of game.ents) {
@@ -253,6 +256,7 @@ export function startRoll(ix, iy) {
   game.P.spin = 0;
   game.P.charge = 0;
   game.P.queue = false;
+  rollGift();
   noise(0.18, 0.07, 900);
   tone(300, 0.12, 'sine', 0.04, 200);
 }
@@ -279,7 +283,7 @@ export function useItem(ix = 0, iy = 0) {
       floatTxt(game.P.x, game.P.y - 14, 'Keine Pfeile', '#fff');
       return;
     }
-    if (game.shots.some((s) => s.pl)) return;
+    if (game.shots.some((s) => s.pl && s.k !== 'blade')) return;
     game.S.arrows--;
     // Acht Richtungen (auch diagonal): Joystick, sonst die letzte Laufrichtung
     let a = Math.hypot(ix, iy) > 0.3 ? Math.atan2(iy, ix) : game.P.ang;

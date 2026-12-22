@@ -62,7 +62,7 @@ export const DUN = {
     gh: 3,
     st: '1,2',
     pal: 'moss',
-    item: 'Moosflamme',
+    item: 'Moosfeuer',
     boss: 'golem',
     rooms: {
       '1,2': { l: 'torches' },
@@ -107,7 +107,7 @@ export const DUN = {
     gh: 3,
     st: '1,2',
     pal: 'dune',
-    item: 'Sandflamme',
+    item: 'Sandfeuer',
     boss: 'wyrm',
     rooms: {
       '1,2': { l: 'torches' },
@@ -151,7 +151,7 @@ export const DUN = {
     gh: 3,
     st: '1,2',
     pal: 'tide',
-    item: 'Gezeitenflamme',
+    item: 'Gezeitenfeuer',
     boss: 'hydra',
     rooms: {
       '1,2': { l: 'pool' },

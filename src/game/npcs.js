@@ -56,7 +56,7 @@ export function talk(n) {
     else if (!game.S.done.dune)
       t = [
         'Brann|Bomben! Damit kannst du die losen Felsen im Osten des Dorfes sprengen.',
-        'Brann|Dahinter liegt die Wüste und irgendwo darin das Dünengewölbe. Die Sandflamme wartet.',
+        'Brann|Dahinter liegt die Wüste und irgendwo darin das Dünengewölbe. Das Sandfeuer wartet.',
       ];
     else if (!game.S.done.tide)
       t = [
@@ -201,7 +201,7 @@ export function talk(n) {
   }
   if (n.id === 'tamo') {
     say([
-      'Tamo|Das Aschentor. Zwei Augen, die nur ein Pfeil weckt. Ein Siegel, das nur drei Flammen lösen.',
+      'Tamo|Das Aschentor. Zwei Augen, die nur ein Pfeil weckt. Ein Siegel, das nur drei Leuchtfeuer lösen.',
       'Tamo|Dahinter steht der Turm, aus dem er kam. Geh erst, wenn du bereit bist.',
     ]);
     return;
@@ -217,7 +217,7 @@ function talkSmith() {
     say([
       'Hadra|Ein Lehrling vom Leuchtturm? Dann brauchst du mehr als ein Übungsschwert.',
       'Hadra|Bring mir Gluterz. Die Wächter in den Heiligtümern tragen es in sich – besiegst du einen, fällt es zu Boden.',
-      'Hadra|Mit Erz und ein paar Funken schmiede ich dir eine bessere Klinge oder eine Rüstung.',
+      'Hadra|Mit Erz und ein paar Funken schärfe ich deine Klinge und verstärke deine Rüstung. Das hält, egal welche du später trägst.',
     ]);
     return;
   }
@@ -241,7 +241,7 @@ function talkSmith() {
   acts.push(() => say(['Hadra|Das Feuer brennt, wenn du wiederkommst.']));
   ask(
     'Hadra',
-    `Du hast ${S.ore} Gluterz und ${S.sparks} Funken. Was soll ich schmieden?`,
+    `Du hast ${S.ore} Gluterz und ${S.sparks} Funken. Was soll ich verbessern?`,
     opts,
     (k) => acts[k](),
   );

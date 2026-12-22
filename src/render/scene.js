@@ -242,6 +242,10 @@ function drawWorld() {
       lights.push([tx, ty, 80]);
     }
     const lb = w.lm.find((l) => l.k === 'labyrinth');
+    // Orakelflamme auf dem Berg: golden, nach Morrhans Besuch grau, bis Lio sie befreit (#106)
+    const ash = (game.S.flags.an_sealed || game.oracleGrey) && !game.S.done.labyr;
+    drawFlameFx(lb.x * TS + 4.5 * TS, lb.y * TS - 6, 1.7, ash ? '#8a8a96' : '#ffcf60');
+    lights.push([lb.x * TS + 4.5 * TS, lb.y * TS - 6, ash ? 40 : 90]);
     for (const fx of [lb.x * TS + 3 * TS - 2, lb.x * TS + 6 * TS + 2]) {
       drawFlameFx(fx + 0.5, lb.y * TS + 26, 0.6, '#ffb040');
       lights.push([fx, lb.y * TS + 26, 40]);
@@ -380,6 +384,33 @@ function drawWorld() {
     }
   }
   if (w.id === 'space') {
+    // Glaskuppel über dem Gewächshaus
+    const gd = w.lm.find((l) => l.k === 'glassdome'),
+      gx = gd.x * TS,
+      gy = gd.y * TS,
+      gw = 14 * TS,
+      gh = 24 * TS;
+    cx.strokeStyle = 'rgba(190,235,255,.34)';
+    cx.lineWidth = 2;
+    cx.beginPath();
+    cx.roundRect(gx, gy, gw, gh, 60);
+    cx.stroke();
+    cx.lineWidth = 1;
+    cx.beginPath();
+    for (let k = 1; k < 4; k++) {
+      cx.moveTo(gx + (gw * k) / 4, gy);
+      cx.quadraticCurveTo(
+        gx + (gw * k) / 4 + (k - 2) * 26,
+        gy + gh / 2,
+        gx + (gw * k) / 4,
+        gy + gh,
+      );
+    }
+    for (let k = 1; k < 6; k++) {
+      cx.moveTo(gx, gy + (gh * k) / 6);
+      cx.quadraticCurveTo(gx + gw / 2, gy + (gh * k) / 6 - 16, gx + gw, gy + (gh * k) / 6);
+    }
+    cx.stroke();
     // Mondstation: Hologramm-Planet, Baken, gelandeter Lander, Reaktorglühen
     const S = game.S;
     for (const l of w.lm) {

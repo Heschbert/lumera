@@ -7,6 +7,7 @@ import { castSkill, lightTick } from './skills.js';
 import { gear, potMax, RARITY, takeLoot } from './loot.js';
 import { hintTick } from './hints.js';
 import { blessTick } from './blessing.js';
+import { giftTick } from './gifts.js';
 import { goalTick } from '../ui/goal.js';
 import { secretsTick } from './secrets.js';
 import { playSong, sfx, tone } from '../audio/audio.js';
@@ -249,6 +250,7 @@ export function update(dt) {
   }
   hintTick(dt);
   blessTick(dt);
+  giftTick(dt);
   if (game.tut) tutTick(dt);
   if (game.arms) armsTick(dt);
   questWatch(dt);
@@ -641,7 +643,7 @@ export function update(dt) {
     const nx = s.x + s.vx * dt,
       ny = s.y + s.vy * dt;
     const t = tileAt(nx, ny);
-    if (s.pl && t === EY) {
+    if (s.pl && s.k !== 'blade' && t === EY) {
       const tx = Math.floor(nx / TS),
         ty = Math.floor(ny / TS);
       // #112: Vor der Nacht der Leere bleiben die Augen am Aschentor blind (Lio soll erst zu Aldren)
@@ -670,7 +672,7 @@ export function update(dt) {
       store();
       continue;
     }
-    if (s.pl && hitCrystal(Math.floor(nx / TS), Math.floor(ny / TS))) {
+    if (s.pl && s.k !== 'blade' && hitCrystal(Math.floor(nx / TS), Math.floor(ny / TS))) {
       s.life = 0;
       continue;
     }
@@ -685,7 +687,17 @@ export function update(dt) {
     if (s.pl) {
       for (const e of game.ents) {
         if (e.hp > 0 && Math.hypot(e.x - s.x, e.y - s.y) < e.r + 3 && !(s.hits && s.hits.has(e))) {
-          hitEnemy(e, s.dmg, s.x - s.vx, s.y - s.vy, s.k === 'thrown' ? 'rock' : 'arrow');
+          hitEnemy(
+            e,
+            s.dmg,
+            s.x - s.vx,
+            s.y - s.vy,
+            s.k === 'thrown' ? 'rock' : s.k === 'blade' ? 'sword' : 'arrow',
+          );
+          if (s.k === 'blade') {
+            s.hits.add(e);
+            continue;
+          }
           // Durchschlag (#93): Pfeile fliegen durch weitere Gegner
           if (s.k === 'arrow' && (s.hits ||= new Set()).size < rank('pierce') && !e.boss) {
             s.hits.add(e);

@@ -478,10 +478,24 @@ function talkKleon() {
     [
       'Kleon|Der Orden der Glut? Niemand fragt nach dem Orden. – Hier. Bricius, sein Gründer. Er schwor, die Flammen zu hüten, durch alle Zeiten.',
       '|Der Mann auf dem Bild trägt einen schwarzen Mantel. Und eine dunkle Brille, die es in dieser Zeit nicht geben kann. Du kennst diese Brille.',
-      '|Da bebt der Boden. Vom Berg her ein Donnern, dann Stille.',
-      'Kleon|Die Orakelflamme … Sieh doch, oben auf dem Berg. Sie ist grau!',
     ],
-    sealTemple,
+    () => {
+      // der Blick geht wirklich auf den Berg (#106)
+      const at = game.over.lm.find((l) => l.k === 'labyrinth');
+      game.stageFocus = { x: (at.x + 4.5) * 16, y: at.y * 16, low: (at.y + 2) * 16 };
+      game.oracleGrey = 1;
+      game.shake = 0.6;
+      say(
+        [
+          '|Da bebt der Boden. Vom Berg her ein Donnern, dann Stille.',
+          'Kleon|Die Orakelflamme … Sieh doch, oben auf dem Berg. Sie ist grau!',
+        ],
+        () => {
+          game.stageFocus = null;
+          sealTemple();
+        },
+      );
+    },
   );
 }
 
@@ -654,7 +668,7 @@ function finish(k) {
       : [
           '|Du sagst dem Volk, das Orakel sei erschöpft und ruhe sich aus. Die Menge jubelt und zieht weiter.',
           f.pyth_saved
-            ? '|In der Nacht bringt die Wache Pythera aus der Stadt. Ein Boot, kein Abschied. Sie sieht sich nicht um.'
+            ? '|In der Nacht bringt die Wache Pythera aus der Stadt. Ein Karren, kein Abschied. Sie sieht sich nicht um.'
             : '|Niemand fragt nach. Ein neues Orakel wird gewählt. Es sagt gutes Wetter voraus.',
           'Talia|Lügen ist manchmal klüger als ehrlich sein. Mir gefällt es trotzdem nicht.',
         ];

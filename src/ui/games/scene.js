@@ -101,13 +101,17 @@ export function openScene(o) {
       fanfare();
       sc.stamp(tx, secs, () => sc.end(true));
     },
-    /** Runde verloren: Stempel, Eingabe gesperrt, dann `again()` für den nächsten Versuch. */
+    /** Runde verloren: Stempel, Eingabe gesperrt, dann `onLose` (Szene endet) oder `again()`. */
     lose(tx = 'Vorbei!', again = null, secs = 1.6) {
       if (sc.locked) return;
       sc.locked = true;
       sc.held = false;
       tone(150, 0.35, 'sawtooth', 0.04, -40);
       sc.stamp(tx, secs, () => {
+        if (o.onLose) {
+          sc.end(false);
+          return o.onLose();
+        }
         sc.locked = false;
         again && again();
       });

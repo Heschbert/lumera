@@ -12,8 +12,10 @@ import { BUTTON_SIZES, DIFFICULTIES, diff, saveSettings, settings } from '../cor
 import { game } from '../core/state.js';
 import { TRADE_ITEMS } from '../game/story.js';
 import {
+  ARMOR_DEF,
   BLESSINGS,
   areaLevel,
+  blessReady,
   defense,
   knownSkills,
   maxLight,
@@ -86,8 +88,9 @@ export const ITEM_LABEL = {
   glove: 'Kraftreif',
   boomerang: 'Wendeflügel',
 };
-const SWORD_NAME = ['', 'Lehrlingsklinge', 'Lichtklinge', 'Leuchtfeuerklinge'];
-const ARMOR_NAME = ['Reisekleidung', 'Lederwams', 'Schuppenpanzer'];
+/** Hadras Arbeit am angelegten Teil (#115): Schliff der Waffe, Verstärkung der Rüstung, je bis Stufe 2. */
+const smithLv = (slot) =>
+  slot === 'weapon' ? game.S.swordLv - 1 : slot === 'body' ? game.S.armor : 0;
 
 /** Reiter in der Seitenleiste, nach Wichtigkeit geordnet. */
 const TABS = [
@@ -637,9 +640,19 @@ function slotDetail() {
   return el(
     'div',
     { class: 'idetail' },
-    it && el('b', { class: 'iname r' + it.r }, it.n),
+    it &&
+      el('b', { class: 'iname r' + it.r }, it.n + (smithLv(picked) ? ` +${smithLv(picked)}` : '')),
     it && el('p', { class: 'hint' }, `${RARITY[it.r].name} · ${KIND_NAME[it.s]} · Stufe ${it.lv}`),
     it && el('p', { class: 'diff' }, ...modLines(it)),
+    smithLv(picked)
+      ? el(
+          'p',
+          { class: 'hint' },
+          picked === 'weapon'
+            ? `Hadras Schliff +${smithLv(picked)}: bleibt bei jeder Waffe.`
+            : `Hadras Verstärkung +${smithLv(picked)}: +${ARMOR_DEF[S.armor]} Abwehr in jeder Rüstung.`,
+        )
+      : null,
     alt && swapCard(alt, it, 'Ersatz', () => swapAlt(picked)),
     ...relics.map((x) => swapCard(x, it, 'Andenken', () => wearRelic(x.n))),
     pinned(picked) &&
@@ -673,9 +686,9 @@ function charPanel() {
       `Lio · Stufe ${S.lv} · ` + (S.lv < 50 ? `Erfahrung ${S.xp} / ${next}` : 'Höchste Stufe'),
     ),
     statRow('Leben', `${Math.ceil(S.hp)} / ${S.max}`),
-    // Schaden von Schwert / Pfeilen in Prozent des Grundwerts
-    statRow('Schaden', `${Math.round(power('sword') * 100)} / ${pct(power('arrow'))}`),
-    statRow('Abwehr · Licht', `${defense()} · ${maxLight()}`),
+    // Schaden in Prozent des Grundwerts (#116: beschriftet)
+    statRow('Schaden', `Klinge ${pct(power('sword'))} · Pfeil ${pct(power('arrow'))}`),
+    statRow('Schutz', `Abwehr ${defense()} · Licht ${maxLight()}`),
     statRow('Gefahr hier', `Gebietsstufe ${L}` + (L > S.lv + 2 ? ' – vorsichtig!' : '')),
     // Boni der Ausrüstung in einer Zeile, damit die Seite auch auf kleinen Handys passt
     extras.length ? el('p', { class: 'hint' }, extras.join(' · ')) : null,
@@ -702,60 +715,63 @@ function charPanel() {
   ];
 }
 
-/** Angetippter Segen im Reiter Segen ([Flamme, 0|1]); seine Beschreibung steht unten. */
+/** Angetippte Flamme im Reiter Segen; beide Segen stehen dann unten. */
 let blessPick = null;
 
 /**
- * Segen der befreiten Flammen, je Zeile die Flamme und beide Segen als Knöpfe (gewählt golden,
- * der andere blass). Antippen zeigt die Wirkung. Oben die Lichtkugel, falls es Fähigkeiten gibt.
+ * Segen der befreiten Flammen in zwei Spalten: je Flamme der gewählte Segen. Antippen zeigt seine
+ * Wirkung und was Lio liegen ließ. Oben die Lichtkugel, falls es Fähigkeiten gibt.
  */
 function blessPanel() {
   const S = game.S;
-  const freed = BLESSINGS.filter((b) => S.done[b.at]);
-  const rows = freed.map((b) =>
+  const freed = BLESSINGS.filter((b) => blessReady(b.at));
+  const has = (b) => S.bless[b.at] !== undefined;
+  const cells = freed.map((b) =>
     el(
-      'div',
-      { class: 'blessrow' },
+      'button',
+      {
+        class: 'bless' + (has(b) ? ' on' : '') + (blessPick === b.at ? ' sel' : ''),
+        onclick: () => {
+          blessPick = b.at;
+          show('char');
+        },
+      },
       el('small', {}, b.flame),
-      ...b.opts.map((o, k) =>
-        el(
-          'button',
-          {
-            class:
-              'bless' +
-              (S.bless[b.at] === k ? ' on' : S.bless[b.at] === undefined ? '' : ' off') +
-              (blessPick && blessPick[0] === b.at && blessPick[1] === k ? ' sel' : ''),
-            onclick: () => {
-              blessPick = [b.at, k];
-              show('char');
-            },
-          },
-          o.n,
-        ),
-      ),
+      has(b) ? b.opts[S.bless[b.at]].n : 'wartet noch',
     ),
   );
-  const pick = blessPick && BLESSINGS.find((b) => b.at === blessPick[0]);
-  const left = BLESSINGS.length - freed.length;
+  const pick = freed.find((b) => b.at === blessPick);
+  const line = (o, cls) => el('p', { class: 'hint ' + cls }, el('b', {}, o.n + ': '), o.d);
+  // Die Leuchtfeuer von Lumera zählen extra: Die acht Flammen sind der Leuchtturm und sieben Zeiten (#116)
+  const n = (ids) => ids.filter((id) => S.done[id]).length;
+  const times = n(['mammoth', 'labyr', 'nebel', 'mine', 'plant', 'tv', 'reactor']);
   return [
     skillsBox(),
+    el(
+      'p',
+      { class: 'hint' },
+      `Leuchtfeuer in Lumera ${n(['moss', 'dune', 'tide'])} / 3` +
+        (S.flags.c0_night
+          ? ` · Flammen der anderen Zeiten ${times} / 7` +
+            (S.flags.sea_lost && S.done.nebel ? ' (eine ist erloschen)' : '')
+          : ''),
+    ),
     freed.length
-      ? null
-      : el('p', {}, 'Jede Flamme, die du befreist, schenkt dir einen von zwei Segen.'),
-    ...rows,
+      ? el('div', { class: 'blessgrid' }, ...cells)
+      : el('p', {}, 'Jedes Feuer, das du befreist, schenkt dir einen von zwei Segen.'),
     pick
       ? el(
-          'p',
-          { class: 'hint bdesc' },
-          `${pick.opts[blessPick[1]].n}: ${pick.opts[blessPick[1]].d}` +
-            (S.bless[pick.at] === blessPick[1] ? '' : ' (nicht gewählt)'),
+          'div',
+          { class: 'bdesc' },
+          ...(has(pick)
+            ? [line(pick.opts[S.bless[pick.at]], ''), line(pick.opts[1 - S.bless[pick.at]], 'off')]
+            : pick.opts.map((o) => line(o, ''))),
         )
-      : el('p', { class: 'hint bdesc' }, 'Tippe auf einen Segen für seine Wirkung.'),
+      : freed.length
+        ? el('p', { class: 'hint bdesc' }, 'Tippe auf einen Segen für seine Wirkung.')
+        : null,
     openBlessings().length
       ? el('p', { class: 'hint warn' }, 'Ein Segen wartet: Weiterspielen, dann wählst du ihn.')
-      : null,
-    left
-      ? el('p', { class: 'hint' }, `Noch ${left} ${left === 1 ? 'Flamme' : 'Flammen'} zu befreien.`)
       : null,
   ];
 }
@@ -768,7 +784,7 @@ function bagPanel() {
   );
   const up = (kind) => {
     const u = nextUpgrade(kind);
-    return u ? `bei Hadra ${u.name} (${u.ore} Erz, ${u.sparks} Funken)` : 'Höchste Stufe';
+    return u ? `${u.name} (${u.ore} Erz, ${u.sparks} Funken)` : 'fertig';
   };
   return [
     el(
@@ -787,10 +803,10 @@ function bagPanel() {
       S.trade > 0 && S.trade < TRADE_ITEMS.length
         ? statRow('Tauschgegenstand', TRADE_ITEMS[S.trade])
         : null,
-      statRow('Schwert', SWORD_NAME[S.swordLv]),
-      statRow('Rüstung', ARMOR_NAME[S.armor]),
+      statRow('Hadras Schliff', `${smithLv('weapon')} / 2`),
+      statRow('Hadras Verstärkung', `${smithLv('body')} / 2`),
     ),
-    el('p', { class: 'hint' }, `Schwert: ${up('sword')} · Rüstung: ${up('armor')}`),
+    el('p', { class: 'hint' }, `Bei Hadra: ${up('sword')} · ${up('armor')}`),
     S.flags.glasses
       ? el(
           'div',

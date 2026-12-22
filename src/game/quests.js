@@ -648,8 +648,12 @@ export const QUESTS = [
         text: 'Bring Hadra Gluterz (Bosse lassen es fallen).',
         done: (S) => S.swordLv >= 2,
       },
-      { at: [50.5, 66.5], text: 'Lass dir einen Lederwams schmieden.', done: (S) => S.armor >= 1 },
-      { at: [50.5, 66.5], text: 'Schmiede die Leuchtfeuerklinge.', done: (S) => S.swordLv >= 3 },
+      { at: [50.5, 66.5], text: 'Lass Hadra deine Rüstung verstärken.', done: (S) => S.armor >= 1 },
+      {
+        at: [50.5, 66.5],
+        text: 'Hol dir bei Hadra den Meisterschliff.',
+        done: (S) => S.swordLv >= 3,
+      },
     ],
   },
   {
@@ -658,7 +662,7 @@ export const QUESTS = [
     start: (S) => !!S.done.moss,
     steps: [
       {
-        text: 'Wähle den Segen der Moosflamme.',
+        text: 'Wähle den Segen des Moosfeuers.',
         done: (S) => S.bless.moss !== undefined,
       },
       {

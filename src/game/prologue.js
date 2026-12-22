@@ -7,6 +7,7 @@
  * Flaggen: amulet (Amulett erhalten), c0_stranger (Fremder am Leuchtturm),
  * c0_grey (Mira ist grau), c0_night (die Nacht ist vorbei, Lumera halb grau).
  */
+import { giveGlutklinge } from './loot.js';
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -67,6 +68,7 @@ function talkAldren() {
       () => {
         S.items.sword = true;
         S.flags.amulet = 1;
+        giveGlutklinge(S);
         game.P.hold = { it: 'sword', t: 1.4 };
         sfx.chest();
         const mission = [
