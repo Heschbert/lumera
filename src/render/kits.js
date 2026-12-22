@@ -198,6 +198,14 @@ const KEY = {
   C: 'W',
 };
 
+/** Zustand eines Nachbarraums: ändert sich nicht, also je Raum nur einmal rechnen. */
+const seen = new WeakMap();
+function still(id, r, done) {
+  let c = seen.get(r);
+  if (!c) seen.set(r, (c = {}));
+  return (c[done] ||= done ? KITS[id].done(r.m) : KITS[id].init(r.m));
+}
+
 /** Boden und Bauten unter den Figuren. */
 export function kitGround(sx, sy, ex, ey, L) {
   const w = game.world,
@@ -218,11 +226,7 @@ export function kitGround(sx, sy, ex, ey, L) {
         c = r?.m?.[b]?.[a];
       if (!c || !(c in chars) || c === 'O') continue;
       const here = q && q.k === k;
-      const s = here
-        ? q.s
-        : game.S.cleared[w.id + ':' + k + ':pz']
-          ? KITS[id].done(r.m)
-          : KITS[id].init(r.m);
+      const s = here ? q.s : still(id, r, !!game.S.cleared[w.id + ':' + k + ':pz']);
       if (c === 'L') DRAW.w(x * TS, y * TS);
       else DRAW[KEY[c] || c](x * TS, y * TS, b * 13 + a, s, L, r.m, c);
     }
@@ -244,8 +248,7 @@ function light(pts, a) {
   cx.save();
   cx.globalCompositeOperation = 'lighter';
   for (const [w, c] of [
-    [7, `rgba(255,220,120,${a * 0.22})`],
-    [3, `rgba(255,236,170,${a * 0.6})`],
+    [6, `rgba(255,220,120,${a * 0.25})`],
     [1.2, `rgba(255,255,240,${a})`],
   ]) {
     cx.strokeStyle = c;

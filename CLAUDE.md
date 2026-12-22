@@ -23,6 +23,8 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
    wartet auf CI. Tests nicht zusätzlich von Hand wiederholen.
 6. Issues mit Version und Commit schließen, Block in `docs/PLAN.md` als erledigt markieren.
 
+Nächster großer Schritt: kritisches Review 3, Auftrag in `docs/REVIEW-3-AUFTRAG.md`.
+
 ## Befehle
 - `npm run check` = Lint + Unit-Tests · `npm run test:browser [-- Gruppe]` Rauchtest (6 Gruppen parallel,
   quer mit Touch: iPhone 13, Grundlagen zusätzlich auf Pixel 7; Gruppe z. B. `Kapitel`, `Zeitwerkzeuge` oder `Android`) · `npm run format`

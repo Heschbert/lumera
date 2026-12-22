@@ -368,7 +368,7 @@ export function genRegions(w, { set, gnd, rect, ell, path, I }) {
     { id: 'quill', x: 87.5, y: 92.5, name: 'Quill', col: '#8a6a3a', hair: '#3a2a1a' },
     { id: 'nel', x: 125.5, y: 64.5, name: 'Nel', col: '#c8c0f0', hair: '#ffffff' },
     // verirrte Kinder (Nebenaufgabe)
-    { id: 'lina', x: 140.5, y: 40.5, name: 'Lina', col: '#e0607a', hair: '#e8c070', kid: 1 },
+    { id: 'lina', x: 140.5, y: 40.5, name: 'Lotti', col: '#e0607a', hair: '#e8c070', kid: 1 },
     { id: 'bo', x: 8.5, y: 104.5, name: 'Bo', col: '#60a0e0', hair: '#5a3a1a', kid: 1 },
     { id: 'tiki', x: 140.5, y: 104.5, name: 'Tiki', col: '#70c060', hair: '#1a1a1a', kid: 1 },
   );

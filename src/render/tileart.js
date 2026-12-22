@@ -1891,6 +1891,28 @@ const INTERIOR = {
     g.fillStyle = '#ffd24a';
     g.fillRect(x + 3, y + 9, w - 6, 1);
   },
+  /** Roter Teppich und Bricks Bild (nach der Eröffnung als BRICKS). */
+  carpet(g, x, y, w, h) {
+    g.fillStyle = '#8a1a2a';
+    g.fillRect(x + 1, y, w - 2, h);
+    g.fillStyle = '#d8a83a';
+    g.fillRect(x + 1, y, 1, h);
+    g.fillRect(x + w - 2, y, 1, h);
+  },
+  photo(g, x, y) {
+    rr(g, x - 1, y - 2, 18, 17, 1, '#d8a83a');
+    rr(g, x + 1, y, 14, 13, 1, '#d8c8b0');
+    g.fillStyle = '#c89a70';
+    g.fillRect(x + 5, y + 2, 6, 6);
+    g.fillStyle = '#1a1210';
+    g.fillRect(x + 5, y + 1, 6, 2);
+    g.fillStyle = '#0a0a10';
+    g.fillRect(x + 4, y + 4, 8, 2);
+    g.fillStyle = '#16161e';
+    g.fillRect(x + 3, y + 8, 10, 5);
+    g.fillStyle = '#ffffff';
+    g.fillRect(x + 7, y + 8, 2, 3);
+  },
   /** Boxsack an einer Kette (für Bodys Kraftprobe). */
   boxsack(g, x, y) {
     shadow(g, x + 2, y + 14, 12);

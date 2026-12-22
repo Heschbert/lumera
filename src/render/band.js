@@ -23,31 +23,43 @@ function drawLore(x, y) {
   box(`rgba(255,110,40,${f})`, x + 2, y - 8, 2, 3);
 }
 
-function belt(px, py, dir, grp, still) {
-  const [dx, dy] = DIR[dir],
-    a = still ? 0 : (game.tm * 40) % 8;
-  box('#201e24', px, py, 16, 16);
-  box('#3a3840', px + (dx ? 0 : 2), py + (dx ? 2 : 0), dx ? 16 : 12, dx ? 12 : 16);
+const FRAMES = 8,
+  SHARP = 3,
+  tiles = new Map();
+/** Ein Bandfeld, je Richtung, Farbe und Laufbild einmal vorgezeichnet (spart Handys viel Arbeit). */
+function beltTile(dir, grp, f) {
+  const key = dir + grp + f;
+  let c = tiles.get(key);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = c.height = 16 * SHARP;
+  const g = c.getContext('2d'),
+    [dx, dy] = DIR[dir],
+    fill = (col, x, y, w, h) => ((g.fillStyle = col), g.fillRect(x, y, w, h));
+  g.scale(SHARP, SHARP);
+  fill('#201e24', 0, 0, 16, 16);
+  fill('#3a3840', dx ? 0 : 2, dx ? 2 : 0, dx ? 16 : 12, dx ? 12 : 16);
   // Kanten in der Farbe des Schaufelrads
-  if (dx) (box(TINT[grp], px, py + 1, 16, 1.5), box(TINT[grp], px, py + 13.5, 16, 1.5));
-  else (box(TINT[grp], px + 1, py, 1.5, 16), box(TINT[grp], px + 13.5, py, 1.5, 16));
-  cx.save();
-  cx.beginPath();
-  cx.rect(px, py, 16, 16);
-  cx.clip();
-  cx.translate(px + 8, py + 8);
-  cx.rotate(Math.atan2(dy, dx));
-  cx.strokeStyle = 'rgba(240,226,190,.75)';
-  cx.lineWidth = 1.6;
-  cx.beginPath();
+  if (dx) (fill(TINT[grp], 0, 1, 16, 1.5), fill(TINT[grp], 0, 13.5, 16, 1.5));
+  else (fill(TINT[grp], 1, 0, 1.5, 16), fill(TINT[grp], 13.5, 0, 1.5, 16));
+  g.translate(8, 8);
+  g.rotate(Math.atan2(dy, dx));
+  g.strokeStyle = 'rgba(240,226,190,.75)';
+  g.lineWidth = 1.6;
+  g.beginPath();
   for (let k = -2; k <= 1; k++) {
-    const x = k * 8 + a;
-    cx.moveTo(x - 2, -3.5);
-    cx.lineTo(x + 1.5, 0);
-    cx.lineTo(x - 2, 3.5);
+    const x = k * 8 + (f * 8) / FRAMES;
+    g.moveTo(x - 2, -3.5);
+    g.lineTo(x + 1.5, 0);
+    g.lineTo(x - 2, 3.5);
   }
-  cx.stroke();
-  cx.restore();
+  g.stroke();
+  tiles.set(key, c);
+  return c;
+}
+function belt(px, py, dir, grp, still) {
+  const f = still ? 0 : Math.floor(game.tm * 40 * (FRAMES / 8)) % FRAMES;
+  cx.drawImage(beltTile(dir, grp, f), px, py, 16, 16);
 }
 
 function wheel(px, py, g, lights) {

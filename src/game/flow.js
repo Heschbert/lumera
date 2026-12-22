@@ -1,4 +1,5 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
+import { dressClub, openingNight } from './club.js';
 import { withThe } from './progress.js';
 import { addCrossNpcs } from './crossroads.js';
 import { placeEpochCave } from '../world/epochcaves.js';
@@ -441,8 +442,10 @@ export function enterHouse(tx, ty) {
   sfx.door();
   transition(() => {
     const w = genInterior(name);
+    if (name === 'beiz') dressClub(w);
     buildLayer(w);
     enterWorld(w, w.start.x, w.start.y, 1);
+    if (name === 'beiz') openingNight();
   });
   return true;
 }

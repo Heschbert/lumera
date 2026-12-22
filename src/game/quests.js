@@ -599,7 +599,7 @@ export const QUESTS = [
     title: 'Verirrte Kinder',
     start: (S) => S.flags.kidsAsked,
     steps: [
-      { text: 'Finde Lina (im Osten, in den Bergen).', done: (S) => S.flags.kid_lina },
+      { text: 'Finde Lotti (im Osten, in den Bergen).', done: (S) => S.flags.kid_lina },
       { text: 'Finde Bo (im Moor).', done: (S) => S.flags.kid_bo },
       { text: 'Finde Tiki (in der Ruinenstadt).', done: (S) => S.flags.kid_tiki },
       { text: 'Erzähl Pim davon.', done: (S) => S.flags.kidsDone },

@@ -47,7 +47,7 @@ const ROOMS = {
       ['plant', 14, 8, 1, 1],
     ],
     acts: { '2,2': 'bed', '2,3': 'bed' },
-    npcs: [{ id: 'ida', x: 9.5, y: 4.5, name: 'Ida', col: '#8a6aa0', hair: '#c0a080' }],
+    npcs: [{ id: 'ida', x: 9.5, y: 4.5, name: 'Irma', col: '#8a6aa0', hair: '#c0a080' }],
   },
   shop: {
     name: 'Mavis Laden',

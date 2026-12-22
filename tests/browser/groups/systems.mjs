@@ -249,6 +249,43 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     },
   );
 
+  await step('BRICKS: Umbau und einmaliger Eröffnungsabend', async () => {
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.enterOver(41, 74);
+      d.game.state = 'play';
+      Object.assign(d.S.flags, {
+        beizIn: 1,
+        brick_dead: 1,
+        brick_club: 1,
+        ally_talia: 1,
+        kroh_saved: 1,
+      });
+      delete d.S.flags.club_open;
+      d.S.marks = 0;
+      (await import('/src/game/flow.js')).enterHouse(41, 72);
+    });
+    await page.waitForTimeout(2200);
+    for (let i = 0; i < 90 && !(await page.evaluate(() => window.__dbg.S.marks)); i++) {
+      await drain();
+      await page.waitForTimeout(150);
+    }
+    await page.waitForTimeout(200);
+    await drain();
+    const r = await page.evaluate(() => ({
+      gast: window.__dbg.world.npcs.filter((n) => n.id.startsWith('g_')).length,
+      bild: window.__dbg.world.lm.some((l) => l.k === 'in_photo'),
+      marks: window.__dbg.S.marks,
+    }));
+    expect(r.gast === 2 && r.bild && r.marks === 5, JSON.stringify(r));
+    await page.evaluate(() => {
+      for (const f of ['brick_dead', 'brick_club', 'ally_talia', 'kroh_saved'])
+        delete window.__dbg.S.flags[f];
+      window.__dbg.enterOver(40, 62);
+    });
+    await page.waitForTimeout(200);
+  });
+
   await step('BEIZ: Einsatz, Bierdeckel und Vitrine (#119)', async () => {
     await page.evaluate(async () => {
       const d = window.__dbg;
@@ -274,7 +311,8 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
           await btn.dispatchEvent('pointerdown', {}, { timeout: 300 }).catch(() => {});
         } else if (seen) return;
         else if (await page.isVisible('#dlg'))
-          await page.tap('#dlg', { timeout: 300 }).catch(() => {});
+          // nur weiterblättern: ein echter Tipp träfe eine Auswahl, die gerade erscheint
+          await page.dispatchEvent('#dlg', 'pointerdown', {}, { timeout: 300 }).catch(() => {});
         await page.waitForTimeout(100);
       }
       throw new Error('Antwort fehlt: ' + tx);

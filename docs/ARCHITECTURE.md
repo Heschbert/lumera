@@ -254,6 +254,8 @@ veränderliche Daten gehören in `game` oder `view`.
   mit Rausch über `startTrip` in `render/fx.js`: blow schnell, wiese langsam, molly Farben),
   Mark Travolta (`run`, Dance-Battle, Tempo zieht an, Combo), Body (Boxsack `punch`), Bar (`barDrink`: ab drei Drinks der
   Mix). `clubTick` bewegt Mark und lässt Don Gebo qualmen. Minispiele in `ui/minigames.js`.
+- `game/club.js` (v3.6): nach `brick_club` Umbau (`dressClub`: Teppich, Bild; mehr Licht in `drawClub`) und einmalig der
+  Eröffnungsabend (`openingNight`, Flagge `club_open`) mit den überlebenden Gefährten (`GUESTS`).
 - Einsätze (#119, v3.2): `bet` nimmt 10 Funken für Wettrauchen, Boxsack und Dance-Battle; Sieg bringt 20 Funken und zwei
   Bierdeckel (`S.marks`), nach einer Niederlage endet die Szene (`onLose`). Die Vitrine (`game/prizes.js`, Requisit `prizes`)
   tauscht Bierdeckel gegen Kleidung für Lio (`PRIZE_LOOK` in `render/hero.js`), Zierde für Doggo und zwei Tracks (`club3`, `club4`).

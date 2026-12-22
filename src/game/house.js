@@ -3,6 +3,7 @@
  * Gäste drinnen und Möbel, mit denen man etwas tun kann. Viele Figuren haben
  * mehrere Sätze und sagen nicht zweimal hintereinander dasselbe.
  */
+import { talkGuest } from './club.js';
 import { ownedTracks, prizeShelf } from './prizes.js';
 import { missingBoard } from './sea.js';
 import { barDrink, punchBag, talkBeiz } from './beiz.js';
@@ -95,11 +96,11 @@ function talkBouncer() {
 
 const LINES = {
   ida: [
-    'Ida|Brann ist schon wieder draußen und erzählt allen von früher. Früher war alles nasser, sagt er.',
-    'Ida|Wenn du müde bist, leg dich ruhig ins Bett. Für dich ist immer Platz.',
-    'Ida|Ich hab Kuchen gebacken. Er ist leider im Kamin gelandet. Brann hat ihn trotzdem gegessen.',
-    'Ida|Pass auf dich auf da draußen. Und bring mir keine Schleime mehr mit, die kleben überall.',
-    'Ida|Seit der Leuchtturm dunkel ist, schläft niemand mehr richtig. Du machst das schon.',
+    'Irma|Brann ist schon wieder draußen und erzählt allen von früher. Früher war alles nasser, sagt er.',
+    'Irma|Wenn du müde bist, leg dich ruhig ins Bett. Für dich ist immer Platz.',
+    'Irma|Ich hab Kuchen gebacken. Er ist leider im Kamin gelandet. Brann hat ihn trotzdem gegessen.',
+    'Irma|Pass auf dich auf da draußen. Und bring mir keine Schleime mehr mit, die kleben überall.',
+    'Irma|Seit der Leuchtturm dunkel ist, schläft niemand mehr richtig. Du machst das schon.',
   ],
   kasimir: [
     'Kasimir|Ich bin Hadras Lehrling. Ich darf schon die Kohlen schippen! Seit drei Jahren.',
@@ -177,6 +178,7 @@ function talkBodoClub() {
 
 /** Antworten der Bewohner aus diesem Modul. Liefert true, wenn hier geantwortet wurde. */
 export function talkHouse(n) {
+  if (talkGuest(n)) return true;
   if (n.id === 'brick') return (talkBouncer(), true);
   if (n.id === 'bodo' && game.S.flags.brick_dead) return (talkBodoClub(), true);
   if (n.id === 'rocco') return (talkBar(), true);

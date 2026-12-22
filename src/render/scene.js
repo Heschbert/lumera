@@ -53,14 +53,16 @@ function drawClub(w) {
   }
   cx.save();
   cx.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 3; i++) {
+  // als BRICKS: mehr Scheinwerfer und eine Discokugel
+  const big = !!game.S.flags.brick_club;
+  for (let i = 0; i < (big ? 5 : 3); i++) {
     const a = game.tm * (0.7 + i * 0.25) + i * 2;
-    const ox = (4 + i * 5) * TS,
+    const ox = (big ? 2 + i * 3.4 : 4 + i * 5) * TS,
       oy = TS;
     const ex = ox + Math.sin(a) * 90,
       ey = oy + 120 + Math.cos(a * 1.3) * 30;
     const gr = cx.createLinearGradient(ox, oy, ex, ey);
-    const c = ['255,74,208', '74,224,255', '255,210,74'][i];
+    const c = ['255,74,208', '74,224,255', '255,210,74'][i % 3];
     gr.addColorStop(0, `rgba(${c},.35)`);
     gr.addColorStop(1, `rgba(${c},0)`);
     cx.fillStyle = gr;
@@ -70,6 +72,27 @@ function drawClub(w) {
     cx.lineTo(ex + 18, ey);
     cx.closePath();
     cx.fill();
+  }
+  if (big) {
+    const bx = 8 * TS,
+      by = 3.6 * TS;
+    for (let n = 0; n < 14; n++) {
+      const a = game.tm * 0.6 + n * 0.45;
+      cx.fillStyle = 'rgba(255,255,255,.5)';
+      cx.fillRect(
+        bx + Math.cos(a) * (30 + ((n * 17) % 60)),
+        by + 20 + Math.sin(a * 1.3) * (14 + ((n * 11) % 40)),
+        2,
+        2,
+      );
+    }
+    cx.fillStyle = 'rgba(200,215,240,.85)';
+    cx.beginPath();
+    cx.arc(bx, by, 6, 0, 7);
+    cx.fill();
+    cx.fillStyle = 'rgba(255,255,255,.9)';
+    for (let n = 0; n < 5; n++)
+      cx.fillRect(bx - 4 + ((n * 3 + game.tm * 5) % 8), by - 3 + ((n * 2) % 6), 1.5, 1.5);
   }
   cx.restore();
 }

@@ -61,7 +61,9 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   #115 Hadras Schliff, #116 Zahlen und Leuchtfeuer, #117/#118 Flammensegen, #119 Einsätze und Vitrine, #120 Quiz
   v3.2.0 (erledigt). Vorschläge 8 und 9 als Probe in Volthafen (Volt-Magnet, Strom umlenken, Stahltor) v3.3.0 (erledigt); und
   in Rußheim (Dampfstoß, Förderbänder, Kesselhaus) v3.4.0 (erledigt), alle übrigen Zeiten v3.5.0 (erledigt): Glutfackel,
-  Bronzespiegel, Sturmhorn, Hologramm, Schwebegurt. Offen: Vorschläge 8, 9, 12, 15, 17 nach der Story neu zuschneiden.
+  Bronzespiegel, Sturmhorn, Hologramm, Schwebegurt. Vorschläge 12 (Hallen der Linsen wachsen mit Lio, Ysolde nennt den
+  Zeitpunkt), 15 (Sprüche nach dem Kapitelende, `AFTER` in `game/ambient.js`) und 17 (Eröffnungsabend) v3.6.0 (erledigt).
+  Damit ist Review 2 abgearbeitet.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

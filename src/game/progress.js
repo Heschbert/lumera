@@ -640,9 +640,16 @@ export const AREA_LV = {
   reactor: 29,
 };
 
+/**
+ * Die vier Hallen der Linsen und der Aschenturm wachsen mit Lio (Review-Vorschlag 12): Sie sind freigestellt, und
+ * wer sie erst nach ein paar Zeiten besucht, findet dort noch einen Kampf und brauchbare Beute.
+ */
+const SEALED = ['frost', 'bog', 'ruin', 'sky', 'ash'];
+
 /** Stufe des Gebiets, in dem Lio gerade ist (Höhlen und Häuser: wie ihre Oberwelt). */
 export function areaLevel(w = game.world) {
   if (!w) return 1;
+  if (SEALED.includes(w.id) && game.S) return Math.max(AREA_LV[w.id], Math.min(28, game.S.lv - 1));
   if (AREA_LV[w.id]) return AREA_LV[w.id];
   if (/^c_/.test(w.id)) return 4;
   return game.over && game.over !== w ? areaLevel(game.over) : 1;

@@ -185,15 +185,15 @@ export function talkVillageExtra(n) {
       f.kidsAsked = 1;
       store();
       say([
-        'Pim|Lio, hilf mir! Lina, Bo und Tiki wollten das Licht der Flammen sehen und sind nicht zurückgekommen.',
-        'Pim|Lina ist zu den Bergen im Osten, Bo ins Moor und Tiki in die alte Stadt im Süden. Bitte such sie!',
+        'Pim|Lio, hilf mir! Lotti, Bo und Tiki wollten das Licht der Flammen sehen und sind nicht zurückgekommen.',
+        'Pim|Lotti ist zu den Bergen im Osten, Bo ins Moor und Tiki in die alte Stadt im Süden. Bitte such sie!',
       ]);
       return true;
     }
     if (f.kidsAsked && !f.kidsDone) {
       if (found < 3) {
         say([
-          `Pim|Hast du sie gefunden? (${found}/3) Lina im Osten, Bo im Moor, Tiki in den Ruinen.`,
+          `Pim|Hast du sie gefunden? (${found}/3) Lotti im Osten, Bo im Moor, Tiki in den Ruinen.`,
         ]);
         return true;
       }
@@ -286,6 +286,9 @@ export function ysoldeHint() {
     return 'Vier Linsen! Geh zum Aschenturm, Lio. Das Siegel wird brechen – und dann bring Aldo nach Hause.';
   if (S.flags.sealSeen)
     return `Ein Schattensiegel? Die vier Linsen des alten Leuchtturms könnten es brechen. Du hast ${S.lenses} von 4. Jede Halle ist mit einem Runensiegel verschlossen – entzünde die drei Runensteine der Gegend, dann öffnet es sich. Das Eisgebirge erreichst du über den See im Nordosten, das Moor mit einem Haken.`;
+  // Zeitpunkt (Review-Vorschlag 12): nichts davon drängt
+  if (S.flags.c0_night)
+    return 'Der Aschenturm im Norden läuft dir nicht davon, Lio. Was dort haust, wächst nur mit dir. Geh erst durch den Strudel, und wenn du zwischen zwei Reisen Luft brauchst: Die alten Hallen warten.';
   return null;
 }
 
