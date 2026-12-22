@@ -8,6 +8,7 @@ import { gear, potMax, RARITY, takeLoot } from './loot.js';
 import { hintTick } from './hints.js';
 import { blessTick } from './blessing.js';
 import { giftTick } from './gifts.js';
+import { roomBtnTick } from '../ui/roombtn.js';
 import { goalTick } from '../ui/goal.js';
 import { secretsTick } from './secrets.js';
 import { playSong, sfx, tone } from '../audio/audio.js';
@@ -149,6 +150,7 @@ function regenTick(dt) {
 export function update(dt) {
   refreshItemUI();
   goalTick(dt);
+  roomBtnTick();
   if (game.wheel) {
     if (game.state !== 'play' || dlg || inp.sp || inp.mp || inp.bp) closeWheel();
     else if (inp.pick) {
@@ -249,6 +251,7 @@ export function update(dt) {
     if (game.P.hold.t <= 0) game.P.hold = null;
   }
   hintTick(dt);
+  if (game.grief > 0) game.grief -= dt;
   blessTick(dt);
   giftTick(dt);
   if (game.tut) tutTick(dt);

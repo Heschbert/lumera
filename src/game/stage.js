@@ -2,8 +2,10 @@
  * Kleine Bühne für Story-Szenen (Story S1/S2): blendet um, stellt Lio und Gastfiguren auf, versteckt die
  * übrigen Bewohner in der Nähe und räumt danach wieder auf.
  */
-import { TS } from '../core/config.js';
+import { RH, RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
+import { burst } from '../entities/combat.js';
+import { ask, say } from '../ui/dialog.js';
 import { transition } from './flow.js';
 
 /** Aussehen Morrhans als Figur (wie in der Nacht der Leere). */
@@ -61,4 +63,58 @@ export function stage(o, play) {
       });
     setTimeout(() => play(end), 450);
   });
+}
+
+/** Aussehen der Figuren in den Szenen nach einem Endgegner (wie in ihrer Zeit). */
+const LOOK = {
+  kroh: { name: 'Kroh', col: '#3a3030', hair: '#1a1410' },
+  pythera: { name: 'Pythera', col: '#f4f0ff', hair: '#2a2236' },
+  stahl: { name: 'Baron Stahl', col: '#1a1a24', hair: '#c9c3b5' },
+  nora: { name: 'Edda Volt', col: '#2a4a6a', hair: '#1a1010' },
+  ida: { name: 'Ida', col: '#4a4a8a', hair: '#e8d8a0' },
+  sven: { name: 'Sven', col: '#3a4a3a', hair: '#8a6a3a' },
+  kira: { name: 'Kira', col: '#2a2a3a', hair: '#e04a9a' },
+  brick: { name: 'Brick', col: '#151515', hair: '#0a0a0a' },
+};
+
+/**
+ * Bühne im Bossraum: Nach dem Kampf wird kurz umgeblendet, dann stehen Lio und die Figuren der Szene zusammen
+ * im Bild (`pose`: kneel, lie; `core`: Schattenkern in der Brust). Plätze in Feldern neben der Raummitte. Die Figuren
+ * bleiben, bis Lio den Raum verlässt. Außerhalb eines Dungeons (Tests) läuft die Szene ohne Bühne.
+ * @param {object[]} cast @param {(act:(id:string, o:object|null)=>void)=>void} play `act` ändert, holt oder entfernt
+ */
+export function bossStage(cast, play) {
+  const r = game.room,
+    w = game.world;
+  if (!r || !w.def) return play(() => {});
+  const cx = r.x * RW + RW / 2,
+    cy = r.y * RH + 3.6;
+  w.npcs ||= [];
+  const act = (id, o) => {
+    const n = w.npcs.find((m) => m.guest && m.id === id);
+    const at = o && {
+      ...(o.x !== undefined && { x: cx + o.x }),
+      ...(o.y !== undefined && { y: cy + o.y }),
+    };
+    if (!o) {
+      if (n) burst(n.x * TS, n.y * TS, '#e8dcff', 30, 60, 1, 2.5, -20);
+      w.npcs = w.npcs.filter((m) => m !== n);
+    } else if (n) Object.assign(n, o, at);
+    else w.npcs.push({ id, ...LOOK[id], x: cx, y: cy, guest: 1, ...o, ...at });
+  };
+  transition(() => {
+    game.P.x = (cx - 1.5) * TS;
+    game.P.y = cy * TS;
+    game.P.dir = 3;
+    game.shots = [];
+    game.stageFocus = { x: cx * TS, y: cy * TS, low: cy * TS };
+    cast.forEach((c) => act(c.id, c));
+    setTimeout(() => play(act), 450);
+  });
+}
+
+/** Frage nur, wenn es etwas zu wählen gibt; sonst erzählt eine Zeile, was geschieht. */
+export function askIf(tx, opts, cb) {
+  if (opts.length > 1) return ask('', tx, opts, cb);
+  say(['|' + tx + ' Du findest keine Worte. Dir bleibt nur die Klinge.'], () => cb(0));
 }

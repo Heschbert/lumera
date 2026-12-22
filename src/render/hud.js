@@ -7,6 +7,7 @@ import { TS } from '../core/config.js';
 import { settings } from '../core/settings.js';
 import { goalSpotCached } from '../game/goal.js';
 import { visibleNpcs } from '../game/story.js';
+import { solemn } from '../game/solemn.js';
 import { dlg } from '../ui/dialog.js';
 import { DPR, SC, cv, cx, hudL, hudR, hudT } from './view.js';
 import { drawSprite } from './sprites.js';
@@ -360,7 +361,8 @@ const arrow = { ang: null, a: 0, star: 0, tm: 0 };
 function drawGoalArrow(u) {
   const dt = Math.min(0.1, Math.max(0, game.tm - arrow.tm));
   arrow.tm = game.tm;
-  const on = settings.goal && settings.arrow && game.state === 'play' && !dlg && game.world.ow;
+  const on =
+    settings.goal && settings.arrow && game.state === 'play' && !dlg && game.world.ow && !solemn();
   const g = on ? goalSpotCached() : null;
   let wantArrow = 0,
     wantStar = 0,

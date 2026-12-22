@@ -26,7 +26,7 @@ import { BEA, CRYON, EN, EY, RSEAL, RUN, RUNON, TO, TOL, TR, VOR, WA } from '../
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
-import { drawMemory, drawRift } from './memory.js';
+import { drawMemory, drawRift, drawVoid } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
 import { kitFx, kitGround } from './kits.js';
 import { bandFx, bandGround } from './band.js';
@@ -151,6 +151,7 @@ function drawWorld() {
   coastFx(w, sx, sy, ex, ey);
   metroGround(w);
   drawRift();
+  drawVoid();
   sinkFx();
   // water shimmer + torches + entrances
   const tx0 = Math.floor(sx / TS),
@@ -679,11 +680,12 @@ function drawWorld() {
       },
     ]),
   );
-  if (game.comp)
+  if (game.comp && !game.heroHide)
     list.push([game.comp.y, () => outlined(drawCompanion, game.comp.x, game.comp.y - 4, 22, 24)]);
   list.push([
     game.P.y,
     () => {
+      if (game.heroHide) return; // dunkler Epilog: Lio ist jetzt der Fremde
       if (!game.P.swim) {
         cx.fillStyle = 'rgba(0,0,0,.3)';
         cx.beginPath();
@@ -996,6 +998,25 @@ export function render() {
     cx.globalCompositeOperation = 'saturation';
     cx.fillStyle = `rgba(0,0,0,${grey})`;
     cx.fillRect(0, 0, cx.canvas.width, cx.canvas.height);
+    cx.restore();
+  }
+  // Steinzeit ohne Urfeuer: Raureif über allem, einzelne Flocken
+  if (game.world.id === 'stone' && !game.S.done.mammoth) {
+    const { width: W, height: H } = cx.canvas;
+    cx.save();
+    cx.globalCompositeOperation = 'saturation';
+    cx.fillStyle = 'rgba(0,0,0,.45)';
+    cx.fillRect(0, 0, W, H);
+    cx.globalCompositeOperation = 'source-over';
+    cx.fillStyle = 'rgba(205,225,250,.26)';
+    cx.fillRect(0, 0, W, H);
+    cx.fillStyle = 'rgba(255,255,255,.8)';
+    for (let i = 0; i < 40; i++) {
+      const s = 1.5 + (i % 3),
+        x = (i * 97.3 + Math.sin(game.tm * 0.7 + i) * 18 - game.cam.x * SC * 0.6) % W,
+        y = (i * 61.7 + game.tm * (22 + (i % 5) * 7) - game.cam.y * SC * 0.6) % H;
+      cx.fillRect((x + W) % W, (y + H) % H, s, s);
+    }
     cx.restore();
   }
   // lighting

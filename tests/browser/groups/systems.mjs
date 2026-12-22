@@ -457,14 +457,19 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     });
     await page.waitForTimeout(200);
     expect(!(await page.isVisible('#bL')), 'Lichtkugel ohne Fähigkeit sichtbar');
-    // Ist das Urfeuer befreit, fragt das Spiel in einer ruhigen Sekunde nach dem Segen
+    // Der Segen wartet still: Punkt am Menüknopf, aber kein Fenster mitten im Spiel
     await page.evaluate(() => (window.__dbg.S.done.mammoth = true));
-    await page.waitForSelector('#dlg .ch button', { timeout: 4000 });
-    await page.tap('#dlg .ch button >> nth=0');
-    for (let i = 0; i < 20 && (await page.isVisible('#dlg')); i++) {
-      await page.tap('#dlg').catch(() => {});
-      await page.waitForTimeout(120);
-    }
+    await page.waitForSelector('#bM.news', { timeout: 4000 });
+    await page.waitForTimeout(1800);
+    expect(!(await page.isVisible('#dlg')), 'Segen unterbricht das Spiel');
+    await page.tap('#bM');
+    await page.waitForTimeout(200);
+    await page.tap('#menu .tabs [data-tab="char"]');
+    await page.tap('#menu .subs [data-sub="bless"]');
+    await page.tap('#menu .takebless >> nth=0');
+    await page.waitForTimeout(100);
+    await page.tap('#menu .tabs .close');
+    await page.waitForTimeout(200);
     const t = await page.evaluate(() => [window.__dbg.S.talents.bolt, window.__dbg.S.skill]);
     expect(t[0] === 3 && t[1] === 'bolt', 'Lichtschlag nicht gewählt: ' + JSON.stringify(t));
     await page.tap('#bM');

@@ -15,13 +15,13 @@ import { openMinigame } from '../ui/minigames.js';
 import { SPACE_GATE } from '../world/space.js';
 import { MT } from '../world/tiles.js';
 import { pick } from './house.js';
-import { heal, stat } from './progress.js';
+import { heal, refreshStats, stat } from './progress.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, transition, travel } from './flow.js';
 import { presentBoss } from './rooms.js';
 import { diaryPage } from './diary.js';
 import { MEMORIES, isLost, lostCount } from './memory.js';
-import { MORRHAN } from './stage.js';
+import { MORRHAN, stage } from './stage.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { RH, RW, TS } from '../core/config.js';
@@ -108,32 +108,37 @@ function novaMeet(n, next) {
   S.flags.sp_nova = 1;
   store();
   playSong(null);
-  if (n) game.camFocus = { x: n.x * TS, y: n.y * TS };
-  say(
-    [
-      '|Ein Mädchen kniet auf dem Boden und legt Mondsteine in eine Reihe. Sieben Stück.',
-      '|Sie summt. ♪ ♪ ♪ ♪',
-      '|Sie dreht sich um. Es ist Mira.',
-    ],
-    () => {
-      if (n) n.face = Math.atan2(game.P.y - n.y * TS, game.P.x - n.x * TS);
-      game.shake = 0.15;
-      say(['Nova|Hallo. Ich bin Nova. … Warum weinst du?'], () => {
-        // Stille: Der Spieler geht weiter, wenn er so weit ist
-        setTimeout(() => game.world.id === 'space' && playSong('space'), 14000);
-        choose('sp_nova', 0, {
-          t: 'Auf dem Mond legte ein Mädchen Steine in eine Reihe und summte Miras Lied.',
-          k: 'Nova hat Miras Gesicht. Mira ist Nova.',
-        });
-        consequence(
-          'sp_nova',
-          'Morrhan sucht seit Ewigkeiten nach ihr. In der Nacht am Leuchtturm stand sie vor ihm.',
-        );
-        store();
-        next && next();
+  const look = () => n && (game.camFocus = { x: n.x * TS, y: n.y * TS });
+  look();
+  game.novaKneel = 1;
+  const kneels = [
+    '|Ein Mädchen kniet auf dem Boden und legt Mondsteine in eine Reihe. Sieben Stück.',
+    '|Sie summt. ♪ ♪ ♪ ♪',
+  ];
+  const turns = () => {
+    game.novaKneel = 0;
+    look();
+    say(['|Sie steht auf und dreht sich um. Es ist Mira.'], meets);
+  };
+  const meets = () => {
+    if (n) n.face = Math.atan2(game.P.y - n.y * TS, game.P.x - n.x * TS);
+    game.shake = 0.15;
+    say(['Nova|Hallo. Ich bin Nova. … Warum weinst du?'], () => {
+      // Stille: Der Spieler geht weiter, wenn er so weit ist
+      setTimeout(() => game.world.id === 'space' && playSong('space'), 14000);
+      choose('sp_nova', 0, {
+        t: 'Auf dem Mond legte ein Mädchen Steine in eine Reihe und summte Miras Lied.',
+        k: 'Nova hat Miras Gesicht. Mira ist Nova.',
       });
-    },
-  );
+      consequence(
+        'sp_nova',
+        'Morrhan sucht seit Ewigkeiten nach ihr. In der Nacht am Leuchtturm stand sie vor ihm.',
+      );
+      store();
+      next && next();
+    });
+  };
+  say(kneels, turns);
 }
 
 /** Elias Morr: Morrhans Gesicht, nur jünger und ohne Schatten. */
@@ -410,7 +415,7 @@ export function morrhanTick() {
   game.ents = [];
   game.shots = [];
   castFinale('riss');
-  castFinale('morrhan');
+  castFinale('morrhan', 'lie');
   endingChoice(() => {
     clearFinale();
     m.done();
@@ -418,20 +423,31 @@ export function morrhanTick() {
 }
 
 /** Figuren und Riss im Finale sichtbar machen (Story S3): Morrhan am Boden, später Mira neben Lio. */
-function castFinale(who) {
+function castFinale(who, pose) {
   const w = game.world,
     r = game.room;
   if (!r || !w) return;
   const cx = r.x * RW + RW / 2,
     cy = r.y * RH + RH / 2;
   w.npcs ||= [];
+  game.stageFocus = { x: cx * TS, y: cy * TS, low: (cy + 0.4) * TS };
   if (who === 'riss') game.rift = { x: cx * TS, y: (cy - 2.4) * TS, t: game.tm };
   if (who === 'morrhan') {
-    w.npcs.push({ ...MORRHAN, x: cx - 1.8, y: cy - 0.6, guest: 1 });
+    w.npcs.push({ ...MORRHAN, x: cx - 1.8, y: cy - 0.6, guest: 1, pose });
     game.P.x = (cx + 0.4) * TS;
     game.P.y = (cy + 0.4) * TS;
     game.P.dir = 1;
   }
+  if (who === 'elias')
+    w.npcs.push({
+      id: 'elias',
+      name: 'Elias',
+      col: '#e8ecf4',
+      hair: '#6a5a4a',
+      x: cx - 3,
+      y: cy - 0.6,
+      guest: 1,
+    });
   if (who === 'mira')
     w.npcs.push({
       id: 'miraF',
@@ -445,8 +461,18 @@ function castFinale(who) {
     });
 }
 
+/** Figur des Finales ändern (`o`) oder verschwinden lassen (`null`). */
+function finaleAct(id, o) {
+  const n = game.world?.npcs?.find((m) => m.guest && m.id === id);
+  if (!n) return;
+  if (o) return void Object.assign(n, o);
+  burst(n.x * TS, n.y * TS, '#e0c8ff', 36, 70, 1.1, 2.5, -20);
+  game.world.npcs = game.world.npcs.filter((m) => m !== n);
+}
+
 /** Bühne des Finales abräumen. */
 function clearFinale() {
+  game.stageFocus = null;
   game.rift = null;
   if (game.world?.npcs) game.world.npcs = game.world.npcs.filter((n) => !n.guest);
 }
@@ -466,7 +492,7 @@ function endingChoice(done) {
   say(
     [
       '|Morrhan liegt am Boden. Das Medaillon ist gesprungen. Über euch dröhnt der Countdown: noch zwei Minuten.',
-      '|Im Herzen des Reaktors klafft der Riss. Dahinter: die Leere. Sie wartet. Und du hast keine Waffe mehr, nur noch die Wahrheit.',
+      '|Im Herzen des Reaktors klafft der Riss. Dahinter: die Leere. Sie wartet. Dein Schwert hilft dir hier nicht mehr. Nur noch die Wahrheit.',
       ...(e.best
         ? [
             '|Und dann hörst du Pytheras Stimme, wie damals im Tempelberg: „… oder nehmen, was nie geschehen durfte.“',
@@ -477,8 +503,8 @@ function endingChoice(done) {
               : '|Du willst ihm sagen, wer Mira ist. Aber beweisen kannst du es nicht. In seinem Tagebuch fehlen dir Seiten.',
           ]),
     ],
-    () =>
-      ask('', 'Wie endet es?', opts, (k) => {
+    () => {
+      const pick = (k) => {
         const end = keys[k];
         S.flags.sp_final = 1;
         S.flags['end_' + end] = 1;
@@ -494,7 +520,11 @@ function endingChoice(done) {
           shadow: end === 'dark' ? 10 : 0,
         });
         ({ best: endBest, normal: endNormal, dark: endDark })[end](done);
-      }),
+      };
+      // Bleibt nur ein Weg, geht Lio ihn: keine Frage mit einem einzigen Knopf
+      if (opts.length > 1) ask('', 'Wie endet es?', opts, pick);
+      else say(['|Es bleibt nur eins: Der Riss muss zu. Für immer.'], () => pick(0));
+    },
   );
 }
 
@@ -516,6 +546,7 @@ function endBest(done) {
     ],
     () => {
       castFinale('mira');
+      finaleAct('morrhan', { pose: 'kneel' });
       say(
         [
           '|Morrhan hebt den Kopf. Er summt die letzten beiden Töne. – – ♪ ♪',
@@ -524,19 +555,31 @@ function endBest(done) {
         ],
         () => {
           game.flash = 0.6;
+          finaleAct('morrhan', { pose: '' });
+          castFinale('elias');
+          const step = () => (finaleAct('morrhan', null), (game.rift = null));
           say(
             [
               '|Am Pult greift der junge Elias nach dem Starthebel. Morrhan legt seine Hand auf die eigene, jüngere.',
               'Morrhan|Lass los. Geh nach Hause. Sie hat dir ein Bild gemalt.',
-              '|Dann tritt er in den Riss. Das Letzte, was du von ihm siehst, ist ein Lächeln. Der Riss schließt sich. Der Unfall geschieht nie.',
             ],
-            () =>
+            () => {
+              step();
               say(
                 [
-                  '|Mira hält deine Hand. Sie wird leicht, wie Sand. „Wenn ich nie weg war … war ich dann nie bei dir?“',
+                  '|Dann tritt er in den Riss. Das Letzte, was du von ihm siehst, ist ein Lächeln. Der Riss schließt sich. Der Unfall geschieht nie.',
                 ],
-                done,
-              ),
+                () => {
+                  finaleAct('miraF', { alpha: 0.4 });
+                  say(
+                    [
+                      '|Mira hält deine Hand. Sie wird leicht, wie Sand. „Wenn ich nie weg war … war ich dann nie bei dir?“',
+                    ],
+                    done,
+                  );
+                },
+              );
+            },
           );
         },
       );
@@ -589,10 +632,24 @@ function endNormal(done) {
           f.mira_chain
             ? '|„Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.“ Dann geht sie hinein.'
             : '|Sie summt. ♪ ♪ ♪ ♪ Dann geht sie hinein, bevor du sie festhalten kannst.',
-          '|Im letzten Licht sieht Morrhan ihr Gesicht. Er streckt die Hand aus. „… Nova?“',
-          '|Der Riss schließt sich. Morrhan kniet vor einer leeren Wand, das Medaillon ist dunkel. Dann ist auch er still.',
         ],
-        done,
+        () => {
+          finaleAct('miraF', null);
+          finaleAct('morrhan', { pose: 'kneel' });
+          game.flash = 0.6;
+          say(
+            ['|Im letzten Licht sieht Morrhan ihr Gesicht. Er streckt die Hand aus. „… Nova?“'],
+            () => {
+              game.rift = null;
+              say(
+                [
+                  '|Der Riss schließt sich. Morrhan kniet vor einer leeren Wand, das Medaillon ist dunkel. Dann ist auch er still.',
+                ],
+                done,
+              );
+            },
+          );
+        },
       ),
   );
 }
@@ -608,73 +665,165 @@ function endDark(done) {
       '|Du greifst nach Morrhans gesprungenem Medaillon. Die Splitter der zerschlagenen Kerne in dir singen.',
       'Morrhan|… Ja. So war es bei mir auch. Es tut nicht weh. Nicht mehr.',
       '|Du wirst sie finden. Du musst nur lange genug suchen. Morrhan zerfällt zu Staub, und der Staub fließt in dich hinein.',
-      '|Der Riss schließt sich nicht. Er wartet. Auf dich.',
-      '|Deine Augen werden schwarz. Ganz und gar.',
     ],
-    done,
+    () => {
+      finaleAct('morrhan', null);
+      say(
+        [
+          '|Der Riss schließt sich nicht. Er wartet. Auf dich.',
+          '|Deine Augen werden schwarz. Ganz und gar.',
+        ],
+        done,
+      );
+    },
   );
 }
 
-/** Zurück bei Sola: Epilog in Lumera, je nach Ende. */
-function epilogue() {
+/**
+ * Epilog (Review 3): Gleich nach der Entscheidung trägt der Strudel Lio nach Lumera, und jede Zeile zeigt, wovon sie
+ * spricht: Strand, Mira, Klippe. Alte Spielstände, die noch zu Sola müssen, kommen über sie hierher.
+ */
+export function epilogue() {
   const S = game.S,
     f = S.flags;
   f.space_end = 1;
+  f.vortexSeen = 1;
   S.sparks = Math.min(9999, S.sparks + 180);
   S.shards += 1;
-  sfx.secret();
-  game.flash = 0.6;
-  store();
   // Miras sieben Muscheln: Wer in den Riss ging, findet an der Kette entlang zurück
   if (f.mira_gone && f.mira_chain) f.mira_back = 1;
+  refreshStats(S);
+  S.hp = S.max;
+  game.epilog = 1;
+  clearFinale();
   store();
-  const b = bearers(S);
-  const lines = [
-    f.end_dark
-      ? 'Sola|Du bist zurück. Deine Augen … Nein. Ich will es nicht wissen. Geh einfach.'
-      : 'Sola|Du lebst. Die Station lebt. Ich weiß nicht, wie ich dir danken soll.',
-    '|Der Zeitstrudel trägt dich ein letztes Mal nach Hause. Nach Lumera.',
-    '|— Epilog —',
-  ];
-  if (f.end_best)
+  travel('over');
+  setTimeout(f.end_dark ? darkEpilogue : f.end_best ? bestEpilogue : normalEpilogue, 1700);
+}
+
+const MIRA = { name: 'Mira', col: '#c8566a', hair: '#8a4a22', kid: 1 };
+const GREY = { ...MIRA, col: '#8c8c92', hair: '#b4b4b8' };
+/** Platz am Strand: Lio und, wer dort auf ihn wartet. */
+const SHORE = { x: 32, y: 68.2, dir: 2, stay: 1 };
+
+/** Letzte Seiten für alle Enden. */
+function closing(end, lines = []) {
+  const S = game.S,
+    b = bearers(S);
+  if (S.flags.sea_lost && !S.flags.end_dark)
     lines.push(
-      '|Lumera ist bunt. Kein grauer Fleck mehr, nirgends. Der Leuchtturm brennt, als hätte er nie aufgehört.',
-      f.mira_chain
-        ? '|Am Strand sitzt ein Mädchen mit sieben Muscheln um den Hals. „Ich bin Mira“, sagt sie. „Ich glaube, ich hab auf dich gewartet.“'
-        : '|Der Strand ist leer. Du fragst nach Mira. Niemand kennt den Namen. Nur du weißt noch vier Töne. ♪ ♪ ♪ ♪',
-      '|Meister Aldren fehlt. Brick fehlt. Das bleibt.',
-      game.S.comp.have.doggo
-        ? '|Deine Gefährten sind in ihre Zeiten zurückgekehrt. Nur Doggo nicht. Er liegt auf deinen Füßen und schnarcht. Manchmal glaubst du, Kessel pfeifen zu hören.'
-        : '|Deine Gefährten sind in ihre Zeiten zurückgekehrt. Manchmal glaubst du, Kessel pfeifen zu hören.',
+      '|Weit draußen, viele Zeiten entfernt, brennt wieder ein Licht auf dem Meer. Der Nebel ist fort.',
     );
-  else if (f.end_dark)
-    lines.push(
-      '|Lumera ist grau. Niemand erkennt dich mehr. Die Kinder laufen weg, wenn du kommst.',
-      '|In einer Nacht, viele Jahre früher, steht ein Fremder mit Kapuze auf der Klippe von Lumera und sieht aufs Meer.',
-      '|Er sucht jemanden. Er weiß nicht mehr, wen. Am Strand sammelt ein Mädchen Muscheln.',
-      '|Er hebt die Hand.',
-    );
-  else
-    lines.push(
-      '|Lumera bekommt seine Farben langsam zurück. Straße um Straße. Ein paar graue Flecken bleiben.',
-      f.mira_back
-        ? '|Eines Morgens glimmen sieben Muscheln im Zeitstrudel. Und dann stolpert Mira heraus, grau und zitternd. Sie hat den Weg an ihrer Kette entlang gefunden. Sie sagt deinen Namen. Ihren eigenen noch nicht.'
-        : f.mira_gone
-          ? '|Am Strand liegt eine halbe Muschelkette. Niemand traut sich, sie wegzuräumen.'
-          : f.mira_chain
-            ? '|Mira sitzt am Strand und dreht die Muscheln ihrer Kette zwischen den Fingern. Sie ist grau und still. Manchmal flüstert sie deinen Namen.'
-            : '|Mira sitzt am Strand. Sie ist grau und still, aber sie lächelt, wenn du kommst.',
-      '|Der Zeitstrudel bleibt offen. Irgendwo darin ist ein Platz leer, der einmal neben dir war.',
-    );
-  if (f.sea_lost && !f.end_dark)
-    lines.push(
-      '|In Kap Weißwind brennt seit dieser Nacht wieder ein Licht auf dem Meer. Der Nebel ist fort.',
-    );
-  lines.push(
-    `|${b.saved} Schattenträger hast du gerettet, ${b.broken} Kerne zerschlagen. Dein Tagebuch erzählt den Rest.`,
-    '|Ende. Danke fürs Spielen. Du kannst weiterspielen und alle Zeiten besuchen.',
+  say(
+    [
+      ...lines,
+      `|${b.saved} Schattenträger hast du gerettet, ${b.broken} Kerne zerschlagen. Dein Tagebuch erzählt den Rest.`,
+      '|Ende. Danke fürs Spielen. Du kannst weiterspielen und alle Zeiten besuchen.',
+    ],
+    () =>
+      end(() => {
+        game.epilog = 0;
+        game.heroHide = 0;
+        store();
+      }),
   );
-  say(lines, () => travel('over'));
+}
+
+function bestEpilogue() {
+  const f = game.S.flags;
+  const cast = f.mira_chain ? [{ id: 'miraE', ...MIRA, x: 29.8, y: 68.2, pose: 'kneel' }] : [];
+  stage({ ...SHORE, cast }, (end) =>
+    say(
+      [
+        '|Lumera ist bunt. Kein grauer Fleck mehr, nirgends. Das Meer rauscht, als wäre nie etwas gewesen.',
+        f.mira_chain
+          ? '|Am Strand sitzt ein Mädchen mit sieben Muscheln um den Hals. Sie sieht auf.'
+          : '|Der Strand ist leer. Du fragst nach Mira. Niemand kennt den Namen.',
+        f.mira_chain
+          ? 'Mira|Ich bin Mira. Ich glaube, ich hab auf dich gewartet.'
+          : '|Nur du weißt noch vier Töne. ♪ ♪ ♪ ♪',
+      ],
+      () =>
+        closing(end, [
+          '|Meister Aldren fehlt. Brick fehlt. Das bleibt.',
+          game.S.comp.have.doggo
+            ? '|Deine Gefährten sind in ihre Zeiten zurückgekehrt. Nur Doggo nicht. Er liegt auf deinen Füßen und schnarcht.'
+            : '|Deine Gefährten sind in ihre Zeiten zurückgekehrt. Manchmal glaubst du, Kessel pfeifen zu hören.',
+        ]),
+    ),
+  );
+}
+
+function normalEpilogue() {
+  const f = game.S.flags;
+  const back = !!f.mira_back;
+  // Ohne volle Kette liegt am Strand nur, was von ihr übrig ist
+  const cast = f.mira_gone && !back ? [{ id: 'chain', prop: 'chain', x: 30, y: 68.2 }] : [];
+  stage({ ...SHORE, dusk: 1, night: 0.2, cast }, (end) => {
+    const open =
+      '|Lumera bekommt seine Farben langsam zurück. Straße um Straße. Ein paar graue Flecken bleiben.';
+    if (!back)
+      return say(
+        [open, '|Am Strand liegt eine halbe Muschelkette. Niemand traut sich, sie wegzuräumen.'],
+        () =>
+          closing(end, [
+            '|Der Zeitstrudel bleibt offen. Irgendwo darin ist ein Platz leer, der einmal neben dir war.',
+          ]),
+      );
+    say(
+      [
+        open,
+        '|Eines Morgens glimmen sieben Muscheln im Zeitstrudel. Und dann stolpert jemand heraus.',
+      ],
+      () => {
+        const n = { id: 'miraE', ...GREY, x: 29.8, y: 68.2, guest: 1 };
+        game.world.npcs.push(n);
+        burst(n.x * TS, n.y * TS, '#e0c8ff', 40, 70, 1.1, 2.5);
+        sfx.secret();
+        say(
+          [
+            '|Mira. Grau und zitternd. Sie hat den Weg an ihrer Kette entlang gefunden.',
+            'Mira|… Lio.',
+          ],
+          () =>
+            closing(
+              (next) => {
+                game.world.npcs = game.world.npcs.filter((m) => m !== n);
+                end(next);
+              },
+              ['|Deinen Namen weiß sie wieder. Ihren eigenen noch nicht.'],
+            ),
+        );
+      },
+    );
+  });
+}
+
+function darkEpilogue() {
+  stage({ ...SHORE, night: 0.15 }, (end) =>
+    say(
+      ['|Lumera ist grau. Niemand erkennt dich mehr. Die Kinder laufen weg, wenn du kommst.'],
+      () =>
+        end(() => {
+          // Die Klippe in einer früheren Nacht: Der Fremde mit Kapuze ist jetzt Lio
+          game.heroHide = 1;
+          const cast = [
+            { ...MORRHAN, name: '', x: 30.5, y: 60.5 },
+            { id: 'miraE', ...MIRA, x: 32.5, y: 63.2, pose: 'kneel' },
+          ];
+          stage({ x: 32.5, y: 63.2, night: 0.6, cast }, (end2) =>
+            say(
+              [
+                '|In einer Nacht, viele Jahre früher, steht ein Fremder mit Kapuze auf der Klippe von Lumera und sieht aufs Meer.',
+                '|Er sucht jemanden. Er weiß nicht mehr, wen. Am Strand sammelt ein Mädchen Muscheln.',
+                '|Er hebt die Hand.',
+              ],
+              () => closing(end2),
+            ),
+          );
+        }),
+    ),
+  );
 }
 
 /** Juri: übergibt die Fernsteuerung des Landers. */

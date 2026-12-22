@@ -22,7 +22,7 @@ import { burst, hitEnemy } from '../entities/combat.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, showBanner, transition } from './flow.js';
 import { payPrice, priceHint } from './memory.js';
-import { MORRHAN, stage } from './stage.js';
+import { MORRHAN, stage, bossStage } from './stage.js';
 import { bark } from '../render/barks.js';
 import { diaryPage } from './diary.js';
 
@@ -526,79 +526,82 @@ function sealTemple() {
 /** Nach dem Bronzekoloss: Pythera und ihr Schattenkern. */
 export function pytheraScene(done) {
   const S = game.S;
-  say(
-    [
-      '|Der Bronzekoloss zerspringt in tausend Scherben. Dahinter kniet Pythera vor der grauen Flamme.',
-      '|In ihrer Brust pocht ein schwarzer Kern. Ihre Augen flackern, als sähe sie hundert Dinge auf einmal.',
-      'Pythera|Ich wollte den Krieg verhindern. Ich habe ihn nicht kommen sehen. Tausende … und ich habe nichts gesehen.',
-      'Pythera|Dann kam der Mann in Schwarz. Er hat mir alle Zukünfte geschenkt. Alle. Ich kann sie nicht mehr abstellen.',
-      S.flags.mem_known
-        ? 'Pythera|Er hat dir gesagt, was ich koste. Es stimmt. Hör mir zu … oder lass mich, für sie. Ich wäre dir nicht böse.'
-        : 'Pythera|Die Prophezeiung … sie ist noch nicht fertig. Hör mir zu. Oder mach, dass es aufhört.',
-    ],
-    () =>
-      ask(
-        '',
-        'Der Kern pocht. Du kannst ihn zerschlagen und ihre Qual beenden – oder ihr zuhören, bis sie fertig ist.' +
-          priceHint('pyth'),
-        [
-          { t: 'Den Kern zerschlagen', tone: 'hart' },
-          { t: 'Ihr zuhören, bis sie fertig ist', tone: 'still' },
-        ],
-        (k) => {
-          S.flags.an_pyth = 1;
-          choose('an_pyth', k, {
-            t: 'Pythera, das Orakel, trug einen Schattenkern. Sie sah alle Zukünfte auf einmal.',
-            k:
+  bossStage([{ id: 'pythera', x: 1, pose: 'kneel', core: 1 }], (act) => {
+    say(
+      [
+        '|Der Bronzekoloss zerspringt in tausend Scherben. Dahinter kniet Pythera vor der grauen Flamme.',
+        '|In ihrer Brust pocht ein schwarzer Kern. Ihre Augen flackern, als sähe sie hundert Dinge auf einmal.',
+        'Pythera|Ich wollte den Krieg verhindern. Ich habe ihn nicht kommen sehen. Tausende … und ich habe nichts gesehen.',
+        'Pythera|Dann kam der Mann in Schwarz. Er hat mir alle Zukünfte geschenkt. Alle. Ich kann sie nicht mehr abstellen.',
+        S.flags.mem_known
+          ? 'Pythera|Er hat dir gesagt, was ich koste. Es stimmt. Hör mir zu … oder lass mich, für sie. Ich wäre dir nicht böse.'
+          : 'Pythera|Die Prophezeiung … sie ist noch nicht fertig. Hör mir zu. Oder mach, dass es aufhört.',
+      ],
+      () =>
+        ask(
+          '',
+          'Der Kern pocht. Du kannst ihn zerschlagen und ihre Qual beenden – oder ihr zuhören, bis sie fertig ist.' +
+            priceHint('pyth'),
+          [
+            { t: 'Den Kern zerschlagen', tone: 'hart' },
+            { t: 'Ihr zuhören, bis sie fertig ist', tone: 'still' },
+          ],
+          (k) => {
+            S.flags.an_pyth = 1;
+            choose('an_pyth', k, {
+              t: 'Pythera, das Orakel, trug einen Schattenkern. Sie sah alle Zukünfte auf einmal.',
+              k:
+                k === 0
+                  ? 'Du hast den Kern zerschlagen.'
+                  : 'Du hast ihr zugehört, bis sie fertig war.',
+              tone: k === 0 ? 'hart' : 'still',
+              shadow: k === 0 ? 2 : 0,
+              light: k === 1 ? 2 : 0,
+              npc: 'pythera',
+            });
+            if (k === 0) {
+              S.flags.pyth_dead = 1;
+              consequence(
+                'an_pyth',
+                'Pythera ist tot. Ihre Prophezeiung ist unvollständig geblieben: „Am Ende musst du geben, was du am meisten liebst …“',
+              );
+            } else {
+              S.flags.pyth_saved = S.flags.an_proph = 1;
+              consequence(
+                'an_pyth',
+                'Pythera lebt. Du kennst die ganze Prophezeiung: „Am Ende musst du geben, was du am meisten liebst – oder nehmen, was nie geschehen durfte.“',
+              );
+            }
+            store();
+            act('pythera', k === 0 ? { core: 0, pose: 'lie', y: 0.2, alpha: 0.6 } : { core: 0 });
+            say(
               k === 0
-                ? 'Du hast den Kern zerschlagen.'
-                : 'Du hast ihr zugehört, bis sie fertig war.',
-            tone: k === 0 ? 'hart' : 'still',
-            shadow: k === 0 ? 2 : 0,
-            light: k === 1 ? 2 : 0,
-            npc: 'pythera',
-          });
-          if (k === 0) {
-            S.flags.pyth_dead = 1;
-            consequence(
-              'an_pyth',
-              'Pythera ist tot. Ihre Prophezeiung ist unvollständig geblieben: „Am Ende musst du geben, was du am meisten liebst …“',
+                ? [
+                    '|Du schlägst zu. Der Kern zerspringt. Pythera sinkt zur Seite, und zum ersten Mal sieht sie ruhig aus.',
+                    'Pythera|Still … endlich …',
+                    '|Sie atmet nicht mehr. Was sie noch sagen wollte, nimmt sie mit.',
+                  ]
+                : [
+                    '|Du setzt dich zu ihr auf den kalten Boden. Der Kern zischt, Schatten kriechen über deine Hände. Du bleibst.',
+                    'Pythera|Am Ende musst du geben, was du am meisten liebst …',
+                    'Pythera|… oder nehmen, was nie geschehen durfte.',
+                    '|Der Kern zerfällt zu Asche. Pythera weint. Dann schläft sie ein, mitten in der grauen Flamme, die langsam wieder golden wird.',
+                  ],
+              () => {
+                const page = () =>
+                  diaryPage(
+                    2,
+                    done,
+                    '|Zwischen den Scherben des Kolosses liegt ein Blatt Papier, glatt und weiß. In dieser Zeit schreibt man auf Wachs und Pergament.',
+                  );
+                if (k === 0) page();
+                else payPrice('pyth', page);
+              },
             );
-          } else {
-            S.flags.pyth_saved = S.flags.an_proph = 1;
-            consequence(
-              'an_pyth',
-              'Pythera lebt. Du kennst die ganze Prophezeiung: „Am Ende musst du geben, was du am meisten liebst – oder nehmen, was nie geschehen durfte.“',
-            );
-          }
-          store();
-          say(
-            k === 0
-              ? [
-                  '|Du schlägst zu. Der Kern zerspringt. Pythera sinkt zur Seite, und zum ersten Mal sieht sie ruhig aus.',
-                  'Pythera|Still … endlich …',
-                  '|Sie atmet nicht mehr. Was sie noch sagen wollte, nimmt sie mit.',
-                ]
-              : [
-                  '|Du setzt dich zu ihr auf den kalten Boden. Der Kern zischt, Schatten kriechen über deine Hände. Du bleibst.',
-                  'Pythera|Am Ende musst du geben, was du am meisten liebst …',
-                  'Pythera|… oder nehmen, was nie geschehen durfte.',
-                  '|Der Kern zerfällt zu Asche. Pythera weint. Dann schläft sie ein, mitten in der grauen Flamme, die langsam wieder golden wird.',
-                ],
-            () => {
-              const page = () =>
-                diaryPage(
-                  2,
-                  done,
-                  '|Zwischen den Scherben des Kolosses liegt ein Blatt Papier, glatt und weiß. In dieser Zeit schreibt man auf Wachs und Pergament.',
-                );
-              if (k === 0) page();
-              else payPrice('pyth', page);
-            },
-          );
-        },
-      ),
-  );
+          },
+        ),
+    );
+  });
 }
 
 /** Zurück bei Thea: Sagt Lio dem Volk die Wahrheit über das Orakel? */

@@ -103,7 +103,7 @@ function puzzleTip(def) {
         : n('B') > n('_')
           ? ' Nicht jeder Block muss auf eine Platte.'
           : '';
-    return 'Auf jede Platte ein Block: dagegen laufen. Festgesteckt? Raum kurz verlassen.' + extra;
+    return 'Auf jede Platte ein Block: dagegen laufen. Festgesteckt? Tippe auf „Raum neu“.' + extra;
   }
   if (KIT_TIP[def.pz]) return KIT_TIP[def.pz];
   if (def.pz === 'band')
@@ -206,8 +206,9 @@ export function hintTick(dt) {
     !puzzleSolved(game.room.k)
   ) {
     if (roomT > (toolTip(def) ? TOOL_WAIT : PUZZLE_WAIT)) hint('pz', puzzleTip(def));
+    if (game.kit?.dead) hint('dead', 'So geht es nicht mehr auf. „Raum neu“ stellt alles zurück.');
     if (def.pz === 'plates' && game.P.pushFail >= 3)
-      hint('stuck', 'Block steckt fest? Raum kurz verlassen.');
+      hint('stuck', 'Block steckt fest? Tippe auf „Raum neu“.');
   }
   if (def && def.dark && !game.S.items.lantern && roomT > 15)
     hint('dark', 'Stockdunkel. Eine Laterne würde helfen.');

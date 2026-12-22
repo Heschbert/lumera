@@ -378,7 +378,7 @@ function startNightAct() {
   // kein Hinweisfenster: es läge genau über Mira und dem Fremden
   game.floats.push({
     x: game.P.x,
-    y: game.P.y - 20,
+    y: game.P.y + 26,
     t: 'Zu Mira! Oder auf ihn los!',
     c: '#ffe9a8',
     life: 2.4,

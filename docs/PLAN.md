@@ -65,6 +65,11 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   Zeitpunkt), 15 (Sprüche nach dem Kapitelende, `AFTER` in `game/ambient.js`) und 17 (Eröffnungsabend) v3.6.0 (erledigt).
   Damit ist Review 2 abgearbeitet.
 
+## Review 3 (`docs/GAMEPLAY-REVIEW-3.md`)
+- **Block A „Zeigen statt sagen“ v3.7.0 (erledigt):** Vorschläge 1, 2, 3, 5; dazu vom Nutzer: Segen unterbrechen das Spiel nie mehr,
+  gewählt wird im Menü.
+- Block B „Schneller Anfang“ (4, 6, 8) und Block C „Kämpfe und Rätsel“ (7, 9, 10, 11): **noch nicht entschieden**, Nutzer fragen.
+
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein
 Schieberätsel-Löser (5 Räume); Browser-Rauchtest 3 min 40 s, 42 Schritte nacheinander in einer Seite,

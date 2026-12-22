@@ -23,7 +23,8 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
    wartet auf CI. Tests nicht zusätzlich von Hand wiederholen.
 6. Issues mit Version und Commit schließen, Block in `docs/PLAN.md` als erledigt markieren.
 
-Nächster großer Schritt: kritisches Review 3, Auftrag in `docs/REVIEW-3-AUFTRAG.md`.
+Review 3 liegt vor (`docs/GAMEPLAY-REVIEW-3.md`): Block A erledigt, Block B und C mit dem Nutzer entscheiden.
+Regel vom Nutzer: Segen, Talente und Ähnliches unterbrechen das Spiel nie von selbst.
 
 ## Befehle
 - `npm run check` = Lint + Unit-Tests · `npm run test:browser [-- Gruppe]` Rauchtest (6 Gruppen parallel,

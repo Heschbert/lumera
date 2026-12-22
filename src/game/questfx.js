@@ -6,6 +6,7 @@
 import { sfx } from '../audio/audio.js';
 import { game } from '../core/state.js';
 import { introOn, moment } from '../render/fx.js';
+import { solemn } from './solemn.js';
 import { CHAPTERS, mainProgress, questStatus } from './quests.js';
 
 export const SHOW = 3.4,
@@ -28,6 +29,9 @@ const stepKey = (mp) => mp.ch + ':' + mp.done;
 export function questWatch(dt) {
   const S = game.S;
   if (!S || game.state !== 'play' || game.tut || game.arms) return;
+  // Kein Band in schweren Szenen und nach Aldrens Tod erst, wenn Ula Lio aufgehoben hat
+  if (seenS === S && (solemn() || (S.ep === 'stone' && S.flags.c0_night && !S.flags.st_ula)))
+    return;
   if (seenS !== S) {
     // neuer oder geladener Spielstand: nur den Stand merken, nichts melden
     seenS = S;

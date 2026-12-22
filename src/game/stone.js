@@ -4,6 +4,7 @@
  * gleiche Gesichter, einfachere Sätze.
  */
 import { sfx } from '../audio/audio.js';
+import { bossStage } from './stage.js';
 import { store } from '../core/save.js';
 import { choose, chosen, consequence, price } from './choices.js';
 import { diaryPage } from './diary.js';
@@ -83,6 +84,15 @@ export function talkStone(n) {
     ]);
     return true;
   }
+  // Kurz nach der Nacht: Brick macht keine Witze
+  if (n.id === 'brick' && !langOk(f))
+    return (
+      say([
+        'Brick|… Du siehst aus, als hättest du gerade jemanden verloren.',
+        'Brick|Setz dich. Ich sag nichts. Kann ich auch.',
+      ]),
+      true
+    );
   if (n.id === 'kroh')
     return (
       say([
@@ -303,66 +313,69 @@ function sabotage() {
 /** Nach dem Schattenbären: Kroh liegt im Staub, Lio entscheidet über den Kern. */
 export function krohScene(done) {
   const S = game.S;
-  say(
-    [
-      '|Der Schattenbär bricht zusammen. Sein Pelz zerfällt zu grauem Staub.',
-      '|Darunter liegt ein Mann. Kroh. In seiner Brust pocht ein schwarzer Kern, kalt wie Eis.',
-      'Kroh|Sohn … war kalt. So kalt. Mann in Schwarz sagt: Kein Feuer, kein Winter mehr. Nie mehr.',
-      'Kroh|Er lügt. Kroh weiß. Aber Kroh wollte … glauben.',
-    ],
-    () =>
-      ask(
-        '',
-        'Der Kern pocht. Du kannst ihn zerschlagen – oder versuchen, ihn mit dem Licht des Amuletts herauszuziehen.',
-        [
-          { t: 'Den Kern zerschlagen', tone: 'hart' },
-          { t: 'Den Kern mit Licht herausziehen', tone: 'mit' },
-        ],
-        (k) => {
-          S.flags.st_kroh = 1;
-          choose('st_kroh', k, {
-            t: 'Kroh, der Jäger, trug einen Schattenkern. Sein Sohn war im Winter erfroren.',
-            k:
+  bossStage([{ id: 'kroh', x: 1, y: 0.2, pose: 'lie', core: 1 }], (act) => {
+    say(
+      [
+        '|Der Schattenbär bricht zusammen. Sein Pelz zerfällt zu grauem Staub.',
+        '|Darunter liegt ein Mann. Kroh. In seiner Brust pocht ein schwarzer Kern, kalt wie Eis.',
+        'Kroh|Sohn … war kalt. So kalt. Mann in Schwarz sagt: Kein Feuer, kein Winter mehr. Nie mehr.',
+        'Kroh|Er lügt. Kroh weiß. Aber Kroh wollte … glauben.',
+      ],
+      () =>
+        ask(
+          '',
+          'Der Kern pocht. Du kannst ihn zerschlagen – oder versuchen, ihn mit dem Licht des Amuletts herauszuziehen.',
+          [
+            { t: 'Den Kern zerschlagen', tone: 'hart' },
+            { t: 'Den Kern mit Licht herausziehen', tone: 'mit' },
+          ],
+          (k) => {
+            S.flags.st_kroh = 1;
+            choose('st_kroh', k, {
+              t: 'Kroh, der Jäger, trug einen Schattenkern. Sein Sohn war im Winter erfroren.',
+              k:
+                k === 0
+                  ? 'Du hast den Kern zerschlagen.'
+                  : 'Du hast den Kern mit Licht herausgezogen.',
+              tone: k === 0 ? 'hart' : 'mit',
+              shadow: k === 0 ? 2 : 0,
+              light: k === 1 ? 2 : 0,
+              npc: 'kroh',
+            });
+            if (k === 0) {
+              S.flags.kroh_dead = 1;
+              consequence(
+                'st_kroh',
+                'Kroh ist tot. Ein Splitter des Kerns steckt seitdem in deiner Klinge – kalt und scharf.',
+              );
+            } else {
+              S.flags.kroh_saved = S.flags.st_drain = 1;
+              consequence(
+                'st_kroh',
+                'Kroh lebt und hütet das Urfeuer. Bis es wieder brannte, fehlte dir ein Viertel deiner Kraft.',
+              );
+            }
+            refreshStats(S);
+            store();
+            act('kroh', k === 0 ? { core: 0, alpha: 0.6 } : { core: 0, pose: 'kneel' });
+            say(
               k === 0
-                ? 'Du hast den Kern zerschlagen.'
-                : 'Du hast den Kern mit Licht herausgezogen.',
-            tone: k === 0 ? 'hart' : 'mit',
-            shadow: k === 0 ? 2 : 0,
-            light: k === 1 ? 2 : 0,
-            npc: 'kroh',
-          });
-          if (k === 0) {
-            S.flags.kroh_dead = 1;
-            consequence(
-              'st_kroh',
-              'Kroh ist tot. Ein Splitter des Kerns steckt seitdem in deiner Klinge – kalt und scharf.',
+                ? [
+                    '|Du schlägst zu. Der Kern zerspringt mit einem Laut wie brechendes Eis.',
+                    '|Kroh atmet einmal aus. Dann nicht mehr.',
+                    '|Ein Splitter des Kerns bleibt an deiner Klinge haften. Er ist kalt – und er macht sie schärfer.',
+                  ]
+                : [
+                    '|Du legst die Hand auf den Kern. Das Amulett glüht. Kälte kriecht deinen Arm hinauf, bis in dein Herz.',
+                    '|Der Kern löst sich und zerfällt. Kroh hustet. Er lebt.',
+                    '|Du fühlst dich schwächer. Ein Viertel deiner Kraft ist fort – bis das Urfeuer wieder brennt.',
+                  ],
+              () => (k === 0 ? diaryPage(1, done) : payPrice('kroh', () => diaryPage(1, done))),
             );
-          } else {
-            S.flags.kroh_saved = S.flags.st_drain = 1;
-            consequence(
-              'st_kroh',
-              'Kroh lebt und hütet das Urfeuer. Bis es wieder brannte, fehlte dir ein Viertel deiner Kraft.',
-            );
-          }
-          refreshStats(S);
-          store();
-          say(
-            k === 0
-              ? [
-                  '|Du schlägst zu. Der Kern zerspringt mit einem Laut wie brechendes Eis.',
-                  '|Kroh atmet einmal aus. Dann nicht mehr.',
-                  '|Ein Splitter des Kerns bleibt an deiner Klinge haften. Er ist kalt – und er macht sie schärfer.',
-                ]
-              : [
-                  '|Du legst die Hand auf den Kern. Das Amulett glüht. Kälte kriecht deinen Arm hinauf, bis in dein Herz.',
-                  '|Der Kern löst sich und zerfällt. Kroh hustet. Er lebt.',
-                  '|Du fühlst dich schwächer. Ein Viertel deiner Kraft ist fort – bis das Urfeuer wieder brennt.',
-                ],
-            () => (k === 0 ? diaryPage(1, done) : payPrice('kroh', () => diaryPage(1, done))),
-          );
-        },
-      ),
-  );
+          },
+        ),
+    );
+  });
 }
 
 /** Kroh als Wächter am Urfeuer (wenn Lio ihn gerettet hat). */

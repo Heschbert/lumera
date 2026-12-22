@@ -6,6 +6,7 @@
  * Baron Stahl. Dazu Sabines Bäckerei und Lilis Fotoapparat.
  */
 import { sfx } from '../audio/audio.js';
+import { bossStage, askIf } from './stage.js';
 import { store } from '../core/save.js';
 import { choose, consequence, price } from './choices.js';
 import { game } from '../core/state.js';
@@ -216,77 +217,82 @@ export function stahlScene(done) {
   const list = fortyFound(S) >= 3;
   const opts = [{ t: 'Den Kern zerschlagen', tone: 'hart' }];
   if (list) opts.push({ t: 'Ihm die Namen der Vierzig vorlesen', tone: 'mit' });
-  say(
-    [
-      '|Der Große Automat bricht zusammen. Dazwischen steht Baron Corvin Stahl. Seine Hände sind aus Eisen, in seiner Brust pocht ein schwarzer Kern.',
-      'Baron Stahl|Vierzig. Vierzig Männer und Frauen, in einer Nacht. Der Kessel ist geplatzt, und ich habe am Abend vorher gesagt: Er hält noch.',
-      'Baron Stahl|Nie wieder. Nie wieder soll ein Mensch in diesem Feuer stehen. Maschinen werden nicht müde. Maschinen sterben nicht.',
-      'Baron Stahl|Ich rette sie. Verstehst du nicht? Ich rette sie alle.',
-      ...(list
-        ? []
-        : [
-            '|Wenn du nur wüsstest, wer die Vierzig waren. Wenn du ihm ihre Namen sagen könntest …',
-          ]),
-    ],
-    () =>
-      ask(
-        '',
-        'Der Kern pocht im Takt der Maschinen.' + (list ? priceHint('stahl') : ''),
-        opts,
-        (k) => {
-          f.steam_stahl = 1;
-          choose('steam_stahl', k, {
-            t: 'Baron Corvin Stahl trug einen Schattenkern. Er machte Menschen zu Maschinen, damit nie wieder einer stirbt.',
-            k:
+  bossStage([{ id: 'stahl', x: 1, core: 1 }], (act) => {
+    say(
+      [
+        '|Der Große Automat bricht zusammen. Dazwischen steht Baron Corvin Stahl. Seine Hände sind aus Eisen, in seiner Brust pocht ein schwarzer Kern.',
+        'Baron Stahl|Vierzig. Vierzig Männer und Frauen, in einer Nacht. Der Kessel ist geplatzt, und ich habe am Abend vorher gesagt: Er hält noch.',
+        'Baron Stahl|Nie wieder. Nie wieder soll ein Mensch in diesem Feuer stehen. Maschinen werden nicht müde. Maschinen sterben nicht.',
+        'Baron Stahl|Ich rette sie. Verstehst du nicht? Ich rette sie alle.',
+        ...(list
+          ? []
+          : [
+              '|Wenn du nur wüsstest, wer die Vierzig waren. Wenn du ihm ihre Namen sagen könntest …',
+            ]),
+      ],
+      () =>
+        askIf(
+          'Der Kern pocht im Takt der Maschinen.' + (list ? priceHint('stahl') : ''),
+          opts,
+          (k) => {
+            f.steam_stahl = 1;
+            choose('steam_stahl', k, {
+              t: 'Baron Corvin Stahl trug einen Schattenkern. Er machte Menschen zu Maschinen, damit nie wieder einer stirbt.',
+              k:
+                k === 0
+                  ? 'Du hast den Kern zerschlagen.'
+                  : 'Du hast ihm die Namen der Vierzig vorgelesen.',
+              tone: k === 0 ? 'hart' : 'mit',
+              shadow: k === 0 ? 2 : 0,
+              light: k === 1 ? 3 : 0,
+              npc: 'stahl',
+            });
+            if (k === 0) {
+              f.stahl_dead = 1;
+              consequence(
+                'steam_stahl',
+                'Baron Stahl ist tot. Die Automaten von Rußheim bleiben Maschinen. Auch Hannas Vater.',
+              );
+            } else {
+              f.stahl_freed = 1;
+              consequence(
+                'steam_stahl',
+                'Stahl hat den Kern abgegeben. Die Automaten wurden wieder Menschen – alle bis auf Hannas Vater, der zu lange darin war.',
+              );
+            }
+            store();
+            act('stahl', {
+              core: 0,
+              ...(k === 0 ? { pose: 'lie', y: 0.2, alpha: 0.6 } : { pose: 'kneel' }),
+            });
+            say(
               k === 0
-                ? 'Du hast den Kern zerschlagen.'
-                : 'Du hast ihm die Namen der Vierzig vorgelesen.',
-            tone: k === 0 ? 'hart' : 'mit',
-            shadow: k === 0 ? 2 : 0,
-            light: k === 1 ? 3 : 0,
-            npc: 'stahl',
-          });
-          if (k === 0) {
-            f.stahl_dead = 1;
-            consequence(
-              'steam_stahl',
-              'Baron Stahl ist tot. Die Automaten von Rußheim bleiben Maschinen. Auch Hannas Vater.',
+                ? [
+                    '|Du schlägst zu. Der Kern zerspringt. Stahls eiserne Hände werden still.',
+                    '|Draußen in der Stadt bleiben die Automaten stehen, mitten im Schritt. Und dann gehen sie weiter. Schicht beginnt. Schicht endet nie.',
+                  ]
+                : [
+                    '|Du faltest die drei Blätter auseinander und liest. „August Brenner. Liesel Krause. Johann Weber …“',
+                    '|Bei jedem Namen zuckt Stahl zusammen. Beim zehnten weint er. Beim zwanzigsten kniet er.',
+                    'Baron Stahl|… Martha Kohl. Sie hatte Zwillinge. Ich habe ihnen Geld geschickt. Als wäre das genug.',
+                    '|Beim vierzigsten Namen greift er sich an die Brust und reißt den Kern heraus. Er zerfällt zu Asche.',
+                    '|In der ganzen Stadt fällt Blech von Schultern. Menschen blinzeln in die Sonne.',
+                  ],
+              () => {
+                const page = () =>
+                  diaryPage(
+                    4,
+                    done,
+                    '|Im Kontrollraum des Hochofens klebt ein Blatt am Glas, als hätte es jemand dort für dich hingelegt.',
+                  );
+                if (k === 0) page();
+                else payPrice('stahl', page);
+              },
             );
-          } else {
-            f.stahl_freed = 1;
-            consequence(
-              'steam_stahl',
-              'Stahl hat den Kern abgegeben. Die Automaten wurden wieder Menschen – alle bis auf Hannas Vater, der zu lange darin war.',
-            );
-          }
-          store();
-          say(
-            k === 0
-              ? [
-                  '|Du schlägst zu. Der Kern zerspringt. Stahls eiserne Hände werden still.',
-                  '|Draußen in der Stadt bleiben die Automaten stehen, mitten im Schritt. Und dann gehen sie weiter. Schicht beginnt. Schicht endet nie.',
-                ]
-              : [
-                  '|Du faltest die drei Blätter auseinander und liest. „August Brenner. Liesel Krause. Johann Weber …“',
-                  '|Bei jedem Namen zuckt Stahl zusammen. Beim zehnten weint er. Beim zwanzigsten kniet er.',
-                  'Baron Stahl|… Martha Kohl. Sie hatte Zwillinge. Ich habe ihnen Geld geschickt. Als wäre das genug.',
-                  '|Beim vierzigsten Namen greift er sich an die Brust und reißt den Kern heraus. Er zerfällt zu Asche.',
-                  '|In der ganzen Stadt fällt Blech von Schultern. Menschen blinzeln in die Sonne.',
-                ],
-            () => {
-              const page = () =>
-                diaryPage(
-                  4,
-                  done,
-                  '|Im Kontrollraum des Hochofens klebt ein Blatt am Glas, als hätte es jemand dort für dich hingelegt.',
-                );
-              if (k === 0) page();
-              else payPrice('stahl', page);
-            },
-          );
-        },
-      ),
-  );
+          },
+        ),
+    );
+  });
 }
 
 /** Zurück bei Hanna: Abschied, Hannas Vater bleibt, wie er ist. */

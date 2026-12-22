@@ -314,8 +314,8 @@ veränderliche Daten gehören in `game` oder `view`.
   Gezeitenfeuer, die vier Linsen (`at: 'lens'`, `blessReady`) und sechs Flammen der anderen Zeiten, je zwei Segen. Ein Segen setzt feste Ränge aus
   `TALENTS` (die Tabelle bleibt die Wirkungsliste); `S.bless[at]` = 0 oder 1, `S.talents` wird daraus
   abgeleitet (`blessedTalents`, gleiche Talente addieren sich bis `max`). `chooseBlessing`, `openBlessings`.
-  `game/blessing.js` (`blessTick` in `update.js`) fragt in einer ruhigen Sekunde nach jeder befreiten Flamme
-  ohne Segen – auch nach dem Laden alter Stände. Pythera bzw. nach `an_sealed` Pimon kehren gegen Funken
+  `game/blessing.js` (seit v3.7) fragt **nie von selbst**: Der Menüknopf trägt einen Punkt (`#bM.news`), gewählt wird im Menü unter
+  Held → Segen (`takeBlessing`), einmalig kommt ein Tipp. Der Neonsegen wartet, bis Lio die BEIZ betritt (`bless_tv`). Pythera bzw. nach `an_sealed` Pimon kehren gegen Funken
   einen der drei zuletzt gewählten Segen um (`oracleRebless` in `game/anti.js`, `reblessCost`).
   Sichtbare Wirkungen stehen in `game/gifts.js` (Sandklingen als `shots` mit `k: 'blade'`, Staubwolke, Flutring, Schutzlicht
   `P.ward`, Blitz, Brand `e.burn`, zweites Aufstehen `game.riseAt`); sie lösen keine Rätsel aus. Artikel: `withThe`, `ofThe`.
@@ -429,6 +429,15 @@ veränderliche Daten gehören in `game` oder `view`.
   Tagebuchseite 8 (Lumera). Mit Kette erinnert sie sich im besten Ende an ihren Namen; ist sie im
   normalen Ende in den Riss gegangen, kehrt sie zurück (`mira_back`).
 
+- Zeigen statt sagen (v3.7, Review 3 Block A):
+  - `bossStage(cast, play)` in `game/stage.js` stellt nach einem Endgegner die Figuren in den Bossraum (`pose`: kneel, lie; `core`
+    Schattenkern; `alpha`), `act(id, {…}|null)` ändert oder entfernt sie. Die Kamera hebt sie über die Dialogbox (`stageFocus`).
+    `askIf` stellt eine Frage nur, wenn es etwas zu wählen gibt.
+  - Bricks Tod: `game.voidFx` ist die Front der Leere (`drawVoid`), Brick stemmt sich in `flightTick` dagegen.
+  - `epilogue()` (`game/space.js`) läuft direkt nach dem Ende in Lumera, je Ende eine eigene Bühne am Strand oder auf der Klippe.
+  - `game/solemn.js`: Solange `solemn()` gilt, schweigen Zielanzeige, Zielstern und Aufgabenband (`game.grief` = Nachhall in Sekunden).
+  - Steinzeit ohne Urfeuer: Raureif und Flocken in `render/scene.js`.
+
 ## Aufgaben, Menü, Karte und Hilfen
 
 - `game/quests.js`: Aufgaben als Daten. Status wird aus dem Spielstand abgeleitet
@@ -461,6 +470,8 @@ veränderliche Daten gehören in `game` oder `view`.
 - `game/secrets.js`: kleine Geheimnisse (Dorfkatze Mika, Buschgeist nach 100 Büschen,
   Sternschnuppe bei Nacht, Einschlafen im Stillstand, Dezember-Schnee). Zähler `bushes`
   und `pets` stehen im Spielstand.
+- `ui/roombtn.js` (v3.7): „Raum neu“ in Rätselräumen; leuchtet, wenn `solvable()` (`world/kits.js`, Boote und Schwebegurt) keinen Weg
+  mehr findet (`game.kit.dead`).
 - `ui/itembar.js`: Werkzeug auf der B-Taste (Symbol + Vorrat) und die Werkzeugleiste
   hinter ⇄; solange sie offen ist (`game.wheel`), läuft `update()` nicht weiter.
 - Bosse aus Kapitel 2 (`entities/enemies.js`, `BOSS_AI`): Frostkoloss (`frost`),

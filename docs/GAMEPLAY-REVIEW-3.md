@@ -1,6 +1,6 @@
 # Gameplay-Review 3 (v3.6.0, 22.12.2026)
 
-**Achtung: verrät die ganze Geschichte.** Noch nichts davon ist entschieden oder umgesetzt.
+**Achtung: verrät die ganze Geschichte.** Block A ist seit v3.7.0 umgesetzt, Block B und C sind noch nicht entschieden.
 
 ## Gesamturteil
 

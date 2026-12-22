@@ -9,6 +9,8 @@ import { game } from '../core/state.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { el } from './dom.js';
 import { ITEM_LABEL } from './menu.js';
+import { waitingBlessings } from '../game/blessing.js';
+import { solemn } from '../game/solemn.js';
 import { maxLight, skillCost } from '../game/progress.js';
 
 /** Vorrat eines Werkzeugs (oder null, wenn es keinen gibt). */
@@ -52,11 +54,16 @@ back.addEventListener('pointerdown', (e) => {
   closeWheel();
 });
 
+const bM = document.getElementById('bM');
+let newsShown = false;
 let shown = '';
 
 /** B-Taste und ⇄-Taste an den Spielstand anpassen (billig, nur bei Änderung). */
 export function refreshItemUI() {
   if (!game.S) return;
+  // Punkt am Menüknopf: Ein Segen wartet (nie ein Fenster mitten im Spiel)
+  const news = waitingBlessings().length > 0 && !solemn();
+  if (news !== newsShown) bM.classList.toggle('news', (newsShown = news));
   const owned = USABLE.filter((n) => game.S.items[n]);
   const sel = game.S.items[game.S.sel] ? game.S.sel : '';
   const a = sel ? ammo(sel) : null;

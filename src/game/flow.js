@@ -11,7 +11,7 @@ import { krakenScene, seaArrive } from './sea.js';
 import { stahlScene, steamArrive } from './steam.js';
 import { eddaScene, elecArrive } from './elec.js';
 import { cityArrive, svenScene } from './city.js';
-import { morrhanFight, spaceArrive } from './space.js';
+import { epilogue, morrhanFight, spaceArrive } from './space.js';
 import { playSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
@@ -45,6 +45,8 @@ export function enterWorld(w, x, y, dir) {
   game.boss = null;
   game.room = null;
   game.shutTiles = null;
+  game.stageFocus = null;
+  game.voidFx = null;
   resetTools();
   spawnCompanion();
   if (w.ow) {
@@ -165,6 +167,8 @@ function gotEpochFire(id, n) {
   game.S.hp = game.S.max;
   sfx.flame();
   store();
+  // Nach dem Ende geht es ohne Umweg nach Hause
+  if (id === 'reactor' && !game.S.flags.space_end) return epilogue();
   const next = {
     mammoth: [
       'Tief in der Höhle glimmt noch Glut. Du trägst sie zurück ins Dorf – das Urfeuer brennt wieder.',
@@ -279,7 +283,7 @@ export function travel(id) {
     enterWorld(w, w.vortex.x + 0.5, w.vortex.y + 0.5, 0);
     game.S.pos = { x: w.vortex.x + 0.5, y: w.vortex.y - 0.6 };
     store();
-    showBanner(EPOCHS[id].name);
+    if (!game.epilog) showBanner(EPOCHS[id].name);
     if (id === 'anti') setTimeout(antArrive, 1600);
     if (id === 'sea') setTimeout(seaArrive, 1600);
     if (id === 'steam') setTimeout(steamArrive, 1600);
@@ -369,6 +373,9 @@ export function clampCam(snap) {
   if (game.room && game.world.id !== 'over') {
     tx = game.roomCam.x - VW / 2;
     ty = game.roomCam.y - VH / 2 + 6;
+    // Bühne im Bossraum: Figuren über die Dialogbox heben, bei einer Frage noch höher
+    if (f.dlg && game.stageFocus)
+      ty = Math.max(ty, game.stageFocus.low + TS * 0.7 - VH * (dlg.opts ? 0.3 : DLG_FREE));
   } else if (game.world.inside) {
     // Innenräume: mittig, wenn sie kleiner als das Bild sind, sonst mitlaufen. Ist Platz, rückt der
     // Raum ein Stück nach links, weg vom Tastenblock rechts (rund 180 CSS-Pixel breit).

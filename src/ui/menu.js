@@ -19,7 +19,6 @@ import {
   defense,
   knownSkills,
   maxLight,
-  openBlessings,
   skillCost,
   nextUpgrade,
   power,
@@ -58,6 +57,7 @@ import {
   careState,
   feedComp,
 } from '../game/companions.js';
+import { takeBlessing, waitingBlessings } from '../game/blessing.js';
 import { restartRoom } from '../game/rooms.js';
 import {
   CHAPTERS,
@@ -156,6 +156,7 @@ function subBar(tab) {
           },
         },
         name,
+        id === 'bless' && waitingBlessings().length ? el('span', { class: 'badge-n' }, '!') : null,
       );
       b.dataset.sub = id;
       return b;
@@ -732,22 +733,24 @@ let blessPick = null;
 function blessPanel() {
   const S = game.S;
   const freed = BLESSINGS.filter((b) => blessReady(b.at));
+  // Wartet ein Segen, liegt er gleich offen da
+  const waiting = waitingBlessings();
+  const pick = freed.find((b) => b.at === blessPick) || waiting[0];
   const has = (b) => S.bless[b.at] !== undefined;
   const cells = freed.map((b) =>
     el(
       'button',
       {
-        class: 'bless' + (has(b) ? ' on' : '') + (blessPick === b.at ? ' sel' : ''),
+        class: 'bless' + (has(b) ? ' on' : '') + (pick === b ? ' sel' : ''),
         onclick: () => {
           blessPick = b.at;
           show('char');
         },
       },
       el('small', {}, b.flame),
-      has(b) ? b.opts[S.bless[b.at]].n : 'wartet noch',
+      has(b) ? b.opts[S.bless[b.at]].n : 'jetzt wählen',
     ),
   );
-  const pick = freed.find((b) => b.at === blessPick);
   const line = (o, cls) => el('p', { class: 'hint ' + cls }, el('b', {}, o.n + ': '), o.d);
   // Die Leuchtfeuer von Lumera zählen extra: Die acht Flammen sind der Leuchtturm und sieben Zeiten (#116)
   const n = (ids) => ids.filter((id) => S.done[id]).length;
@@ -772,14 +775,31 @@ function blessPanel() {
           { class: 'bdesc' },
           ...(has(pick)
             ? [line(pick.opts[S.bless[pick.at]], ''), line(pick.opts[1 - S.bless[pick.at]], 'off')]
-            : pick.opts.map((o) => line(o, ''))),
+            : waiting.includes(pick)
+              ? pick.opts.map((o, k) =>
+                  el(
+                    'button',
+                    {
+                      class: 'takebless',
+                      onclick: () => {
+                        if (takeBlessing(pick.at, k)) show('char');
+                      },
+                    },
+                    el('b', {}, o.n),
+                    o.d,
+                  ),
+                )
+              : [
+                  el(
+                    'p',
+                    { class: 'hint' },
+                    'Dieser Segen wartet in der BEIZ, an Bricks Platz an der Tür.',
+                  ),
+                ]),
         )
       : freed.length
         ? el('p', { class: 'hint bdesc' }, 'Tippe auf einen Segen für seine Wirkung.')
         : null,
-    openBlessings().length
-      ? el('p', { class: 'hint warn' }, 'Ein Segen wartet: Weiterspielen, dann wählst du ihn.')
-      : null,
   ];
 }
 
@@ -1160,7 +1180,7 @@ function show(tab, part) {
   current = tab;
   for (const b of tabBar.children) b.classList.toggle('on', b.dataset.tab === tab);
   // Abzeichen am Reiter Held: ein Segen wartet auf die Wahl
-  const n = openBlessings().length;
+  const n = waitingBlessings().length;
   heldBadge.textContent = n > 0 ? '!' : '';
   heldBadge.classList.toggle('hide', n <= 0);
   panel.classList.toggle('mapmode', tab === 'map');

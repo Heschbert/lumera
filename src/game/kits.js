@@ -12,7 +12,7 @@ import { game } from '../core/state.js';
 import { WEAK } from '../entities/bosscore.js';
 import { burst, floatTxt, hitEnemy } from '../entities/combat.js';
 import { setTile } from '../render/chunks.js';
-import { GLUT, KITS, cell, plain, rays } from '../world/kits.js';
+import { GLUT, KITS, cell, plain, rays, solvable } from '../world/kits.js';
 import { KFL, KSO, PIT, SOLID, WA } from '../world/tiles.js';
 import { gateStep } from './gate.js';
 import { DIRV, fireAt, nearDoor, solveRoom } from './tools.js';
@@ -85,7 +85,13 @@ function apply(s) {
     K = KITS[q.id];
   q.s = plain(s);
   sync();
-  if (!q.pz || q.solved || !K.won(q.m, q.s)) return;
+  if (!q.pz || q.solved) return;
+  if (!K.won(q.m, q.s)) {
+    // Verfahren? Dann leuchtet „Raum neu“ auf (ui/roombtn.js), und ein Tipp sagt es
+    q.dead = !solvable(q.id, q.m, q.s, s.at ?? toCell(...tileOf()));
+    return;
+  }
+  q.dead = false;
   q.solved = true;
   solveRoom(q.k);
   if (q.id === 'holo') sync();

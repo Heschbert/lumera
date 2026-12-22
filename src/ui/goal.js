@@ -6,6 +6,7 @@
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { pinnedStep } from '../game/goal.js';
+import { solemn } from '../game/solemn.js';
 import { curProgress, questStatus } from '../game/quests.js';
 import { hudL, hudT } from '../render/view.js';
 import { dlg } from './dialog.js';
@@ -57,6 +58,7 @@ export function goalTick(dt) {
     game.state === 'play' &&
     !dlg &&
     !game.boss &&
+    !solemn() &&
     !wheelOpen() &&
     game.S &&
     !(hb && !hb.classList.contains('hide'))

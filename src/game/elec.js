@@ -9,6 +9,7 @@
 import { shop } from './shop.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
+import { bossStage, askIf } from './stage.js';
 import { store } from '../core/save.js';
 import { bearers, choose, consequence, price } from './choices.js';
 import { game } from '../core/state.js';
@@ -329,81 +330,83 @@ export function eddaScene(done) {
   const ida = ally('ida');
   const opts = [{ t: 'Den Kern zerschlagen', tone: 'hart' }];
   if (ida) opts.push({ t: 'Ida spielt ihr das Signal vor', tone: 'mit' });
-  say(
-    [
-      '|Der Dynamo dreht aus. Funken regnen von der Decke. Am Schaltpult steht Edda Volt.',
-      '|In ihrer Brust pocht ein schwarzer Kern im Takt der Turbinen.',
-      'Edda Volt|Du verstehst das nicht. Jedes Licht, das brennt, ist ein Kind, das sich nicht verirrt.',
-      'Edda Volt|Und wenn die Leute dafür ein paar Erinnerungen hergeben? Was ist eine Erinnerung gegen ein Kind?',
-    ],
-    () =>
-      ask(
-        '',
-        'Der Kern summt wie eine Glühbirne kurz vor dem Durchbrennen.' +
-          (ida ? priceHint('edda') : ''),
-        opts,
-        (k) => {
-          f.el_edda = 1;
-          choose('el_edda', k, {
-            t: 'Edda Volt trug einen Schattenkern. Ihr Licht fraß Erinnerungen, damit sich kein Kind mehr im Dunkeln verirrt.',
-            k:
+  bossStage([{ id: 'nora', x: 1, core: 1 }, ...(ida ? [{ id: 'ida', x: -3 }] : [])], (act) => {
+    say(
+      [
+        '|Der Dynamo dreht aus. Funken regnen von der Decke. Am Schaltpult steht Edda Volt.',
+        '|In ihrer Brust pocht ein schwarzer Kern im Takt der Turbinen.',
+        'Edda Volt|Du verstehst das nicht. Jedes Licht, das brennt, ist ein Kind, das sich nicht verirrt.',
+        'Edda Volt|Und wenn die Leute dafür ein paar Erinnerungen hergeben? Was ist eine Erinnerung gegen ein Kind?',
+      ],
+      () =>
+        askIf(
+          'Der Kern summt wie eine Glühbirne kurz vor dem Durchbrennen.' +
+            (ida ? priceHint('edda') : ''),
+          opts,
+          (k) => {
+            f.el_edda = 1;
+            choose('el_edda', k, {
+              t: 'Edda Volt trug einen Schattenkern. Ihr Licht fraß Erinnerungen, damit sich kein Kind mehr im Dunkeln verirrt.',
+              k:
+                k === 0
+                  ? 'Du hast den Kern zerschlagen.'
+                  : 'Ida hat ihr das Signal aus der Zukunft vorgespielt.',
+              tone: k === 0 ? 'hart' : 'mit',
+              shadow: k === 0 ? 2 : 0,
+              light: k === 1 ? 3 : 0,
+              npc: 'nora',
+            });
+            if (k === 0) {
+              f.edda_dead = 1;
+              consequence(
+                'el_edda',
+                'Edda ist tot. Volthafen bleibt einen ganzen Winter lang dunkel.' +
+                  (f.el_bro ? ' Theo hat seine Schwester nie wiedergesehen.' : ''),
+              );
+            } else {
+              f.edda_saved = 1;
+              consequence(
+                'el_edda',
+                'Edda hat ihr Netz selbst abgeschaltet. In der Moderne baut sie den Funkturm, über den Lio im Finale Sola erreichen kann.',
+              );
+            }
+            store();
+            act('nora', { core: 0, ...(k === 0 && { pose: 'lie', y: 0.2, alpha: 0.6 }) });
+            say(
               k === 0
-                ? 'Du hast den Kern zerschlagen.'
-                : 'Ida hat ihr das Signal aus der Zukunft vorgespielt.',
-            tone: k === 0 ? 'hart' : 'mit',
-            shadow: k === 0 ? 2 : 0,
-            light: k === 1 ? 3 : 0,
-            npc: 'nora',
-          });
-          if (k === 0) {
-            f.edda_dead = 1;
-            consequence(
-              'el_edda',
-              'Edda ist tot. Volthafen bleibt einen ganzen Winter lang dunkel.' +
-                (f.el_bro ? ' Theo hat seine Schwester nie wiedergesehen.' : ''),
+                ? [
+                    '|Du schlägst zu. Der Kern zerspringt mit einem Knall wie ein Kurzschluss.',
+                    '|Edda sinkt gegen das Pult. Draußen geht ein Licht nach dem anderen aus.',
+                    'Edda Volt|… Theo … es ist so dunkel …',
+                  ]
+                : [
+                    '|Ida dreht an ihrem Funkgerät. Rauschen. Dann die Kinderstimme: „Papa? Papa, bist du da? Es ist so dunkel hier.“',
+                    'Ida|Das ist ein Kind. In der Zukunft. Und es verirrt sich im Dunkeln, weil ein Mann in Schwarz alles Licht verschlingt.',
+                    'Ida|Du machst dasselbe, Edda. Nur in die andere Richtung.',
+                    '|Edda hört lange zu. Dann legt sie die Hand auf den Hauptschalter.',
+                    'Edda Volt|Theo hatte genau so eine Stimme.',
+                    '|Sie zieht den Schalter. Der Kern in ihrer Brust flackert und erlischt. Draußen werden die Lichter dunkel, aber die Menschen erinnern sich wieder.',
+                    ...(f.el_bro
+                      ? [
+                          '|„Edda“, sagst du. „Theo lebt. Im Armenviertel am Park.“ Sie sieht dich an, als hättest du die Sonne angezündet.',
+                        ]
+                      : []),
+                  ],
+              () => {
+                const page = () =>
+                  diaryPage(
+                    5,
+                    done,
+                    '|Im Schaltpult steckt ein gefaltetes Blatt. Die Schrift kennst du inzwischen.',
+                  );
+                if (k === 0) page();
+                else payPrice('edda', page);
+              },
             );
-          } else {
-            f.edda_saved = 1;
-            consequence(
-              'el_edda',
-              'Edda hat ihr Netz selbst abgeschaltet. In der Moderne baut sie den Funkturm, über den Lio im Finale Sola erreichen kann.',
-            );
-          }
-          store();
-          say(
-            k === 0
-              ? [
-                  '|Du schlägst zu. Der Kern zerspringt mit einem Knall wie ein Kurzschluss.',
-                  '|Edda sinkt gegen das Pult. Draußen geht ein Licht nach dem anderen aus.',
-                  'Edda Volt|… Theo … es ist so dunkel …',
-                ]
-              : [
-                  '|Ida dreht an ihrem Funkgerät. Rauschen. Dann die Kinderstimme: „Papa? Papa, bist du da? Es ist so dunkel hier.“',
-                  'Ida|Das ist ein Kind. In der Zukunft. Und es verirrt sich im Dunkeln, weil ein Mann in Schwarz alles Licht verschlingt.',
-                  'Ida|Du machst dasselbe, Edda. Nur in die andere Richtung.',
-                  '|Edda hört lange zu. Dann legt sie die Hand auf den Hauptschalter.',
-                  'Edda Volt|Theo hatte genau so eine Stimme.',
-                  '|Sie zieht den Schalter. Der Kern in ihrer Brust flackert und erlischt. Draußen werden die Lichter dunkel, aber die Menschen erinnern sich wieder.',
-                  ...(f.el_bro
-                    ? [
-                        '|„Edda“, sagst du. „Theo lebt. Im Armenviertel am Park.“ Sie sieht dich an, als hättest du die Sonne angezündet.',
-                      ]
-                    : []),
-                ],
-            () => {
-              const page = () =>
-                diaryPage(
-                  5,
-                  done,
-                  '|Im Schaltpult steckt ein gefaltetes Blatt. Die Schrift kennst du inzwischen.',
-                );
-              if (k === 0) page();
-              else payPrice('edda', page);
-            },
-          );
-        },
-      ),
-  );
+          },
+        ),
+    );
+  });
 }
 
 /** Zurück bei Kurt am Funkturm: Abschied von Volthafen. */

@@ -20,7 +20,7 @@ import { heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { diaryPage } from './diary.js';
 import { payPrice, priceHint } from './memory.js';
-import { MORRHAN, stage } from './stage.js';
+import { MORRHAN, stage, bossStage, askIf } from './stage.js';
 import { doorFx } from './rooms.js';
 import { RH, RW, TS } from '../core/config.js';
 import { burst, floatTxt, hurtPlayer } from '../entities/combat.js';
@@ -351,97 +351,132 @@ export function svenScene(done) {
   const kira = ally('kira');
   const opts = [{ t: 'Den Kern zerschlagen', tone: 'hart' }];
   if (kira) opts.push({ t: 'Mit Kira den Code knacken und Glitch umschreiben', tone: 'mit' });
-  say(
-    [
-      '|Glitch zerfällt in Pixel. Hinter einem Wall aus Bildschirmen sitzt Sven Kahl. Auf allen dasselbe Foto einer jungen Frau, das bei jedem Flackern zerfällt.',
-      'Sven|Meine Schwester. Glitch hat ihre Stelle gestrichen, mein Programm. Sie ist weggezogen und ruft nicht mehr an.',
-      'Sven|Die Leere kann das löschen. Die Vergangenheit. Dann muss ich mich nie wieder erinnern.',
-      '|In seiner Brust pocht ein schwarzer Kern, im Takt eines Cursors.',
-    ],
-    () =>
-      ask('', 'Der Kern blinkt. Löschen? J/N' + (kira ? priceHint('sven') : ''), opts, (k) => {
-        f.ci_sven = 1;
-        choose('ci_sven', k, {
-          t: 'Sven Kahl trug einen Schattenkern. Er wollte die Vergangenheit löschen, damit er nie mehr an seine Schuld denken muss.',
-          k: k === 0 ? 'Du hast den Kern zerschlagen.' : 'Du hast mit Kira Glitch umgeschrieben.',
-          tone: k === 0 ? 'hart' : 'mit',
-          shadow: k === 0 ? 2 : 0,
-          light: k === 1 ? 3 : 0,
-          npc: 'sven',
-        });
-        if (k === 0) {
-          f.sven_dead = 1;
-          consequence('ci_sven', 'Sven ist tot, und Glitch wurde mit ihm gelöscht.');
-        } else {
-          f.sven_saved = 1;
-          consequence(
-            'ci_sven',
-            'Sven lebt. Glitch hilft jetzt, Vermisste zu finden. In der Zukunft lebt es als Robbis Persönlichkeit weiter.',
-          );
-        }
-        store();
-        say(
-          k === 0
-            ? [
-                '|Du schlägst zu. Der Kern zerspringt. Alle Bildschirme werden schwarz.',
-                '|Sven sinkt vom Stuhl. Auf dem letzten Bildschirm, der noch flackert, lächelt seine Schwester. Dann ist auch er dunkel.',
-              ]
-            : [
-                'Kira|Rück mal. … Okay, Glitch löscht, was nicht passt. Was, wenn wir ihm sagen, dass Vermisste nicht passen? Dass es sie zurückholen soll?',
-                '|Kira tippt. Sven starrt sie an. Dann tippt er mit. Zeile um Zeile.',
-                '|Auf den Bildschirmen setzt sich das Foto seiner Schwester wieder zusammen. Pixel für Pixel.',
-                'Sven|… Sie heißt Jule. Ich rufe sie an. Heute noch.',
-                '|Der Kern in seiner Brust flackert und erlischt wie ein ausgeschalteter Monitor.',
-              ],
-          () => (k === 0 ? brickScene(done) : payPrice('sven', () => brickScene(done))),
-        );
-      }),
+  bossStage(
+    [{ id: 'sven', x: 1, pose: 'kneel', core: 1 }, ...(kira ? [{ id: 'kira', x: -3 }] : [])],
+    (act) => {
+      say(
+        [
+          '|Glitch zerfällt in Pixel. Hinter einem Wall aus Bildschirmen sitzt Sven Kahl. Auf allen dasselbe Foto einer jungen Frau, das bei jedem Flackern zerfällt.',
+          'Sven|Meine Schwester. Glitch hat ihre Stelle gestrichen, mein Programm. Sie ist weggezogen und ruft nicht mehr an.',
+          'Sven|Die Leere kann das löschen. Die Vergangenheit. Dann muss ich mich nie wieder erinnern.',
+          '|In seiner Brust pocht ein schwarzer Kern, im Takt eines Cursors.',
+        ],
+        () =>
+          askIf('Der Kern blinkt. Löschen? J/N' + (kira ? priceHint('sven') : ''), opts, (k) => {
+            f.ci_sven = 1;
+            choose('ci_sven', k, {
+              t: 'Sven Kahl trug einen Schattenkern. Er wollte die Vergangenheit löschen, damit er nie mehr an seine Schuld denken muss.',
+              k:
+                k === 0
+                  ? 'Du hast den Kern zerschlagen.'
+                  : 'Du hast mit Kira Glitch umgeschrieben.',
+              tone: k === 0 ? 'hart' : 'mit',
+              shadow: k === 0 ? 2 : 0,
+              light: k === 1 ? 3 : 0,
+              npc: 'sven',
+            });
+            if (k === 0) {
+              f.sven_dead = 1;
+              consequence('ci_sven', 'Sven ist tot, und Glitch wurde mit ihm gelöscht.');
+            } else {
+              f.sven_saved = 1;
+              consequence(
+                'ci_sven',
+                'Sven lebt. Glitch hilft jetzt, Vermisste zu finden. In der Zukunft lebt es als Robbis Persönlichkeit weiter.',
+              );
+            }
+            store();
+            act('sven', {
+              core: 0,
+              pose: k === 0 ? 'lie' : '',
+              ...(k === 0 && { y: 0.2, alpha: 0.6 }),
+            });
+            if (k === 1) act('kira', { x: 2.2 });
+            say(
+              k === 0
+                ? [
+                    '|Du schlägst zu. Der Kern zerspringt. Alle Bildschirme werden schwarz.',
+                    '|Sven sinkt vom Stuhl. Auf dem letzten Bildschirm, der noch flackert, lächelt seine Schwester. Dann ist auch er dunkel.',
+                  ]
+                : [
+                    'Kira|Rück mal. … Okay, Glitch löscht, was nicht passt. Was, wenn wir ihm sagen, dass Vermisste nicht passen? Dass es sie zurückholen soll?',
+                    '|Kira tippt. Sven starrt sie an. Dann tippt er mit. Zeile um Zeile.',
+                    '|Auf den Bildschirmen setzt sich das Foto seiner Schwester wieder zusammen. Pixel für Pixel.',
+                    'Sven|… Sie heißt Jule. Ich rufe sie an. Heute noch.',
+                    '|Der Kern in seiner Brust flackert und erlischt wie ein ausgeschalteter Monitor.',
+                  ],
+              () =>
+                k === 0 ? brickScene(done, act) : payPrice('sven', () => brickScene(done, act)),
+            );
+          }),
+      );
+    },
   );
 }
 
 /** Die Leere bricht durch. Brick hält sie auf (#81: Wahl und Flucht spielbar). */
-function brickScene(done) {
+function brickScene(done, act) {
+  const r = game.room;
   game.shake = 0.6;
   sfx.boss();
+  if (r && game.world.def)
+    game.voidFx = {
+      x: ((r.x + 1) * RW - 2.2) * TS,
+      x1: ((r.x + 1) * RW - 1) * TS,
+      y0: (r.y * RH + 1) * TS,
+      y1: ((r.y + 1) * RH - 1) * TS,
+    };
+  const rest = () =>
+    say(
+      [
+        game.S.flags.ci_deal
+          ? '|Brick steht im Türrahmen und hält sich die Seite. Unter dem Anzug ist alles grau. Es war doch kein Kratzer.'
+          : '|Brick steht im Türrahmen. Er nimmt die Sonnenbrille ab. Seine Augen leuchten wie die Orakelflamme.',
+        'Brick|Hier. Mein Splitter, zweitausendfünfhundert Jahre alt. Und die Brille. Nicht zerkratzen.',
+      ],
+      () =>
+        ask(
+          'Brick',
+          'Geh, Lio.',
+          [
+            { t: '„Komm mit!“', tone: 'mit' },
+            { t: '„Ich halte sie mit dir auf!“', tone: 'hart' },
+          ],
+          (k) => {
+            choose('ci_brick_last', k, {
+              t: 'Im Fernsehturm brach die Leere durch. Brick blieb an der Tür.',
+              k:
+                k === 0
+                  ? 'Du hast ihn gebeten mitzukommen.'
+                  : 'Du wolltest an seiner Seite bleiben.',
+              tone: k === 0 ? 'mit' : 'hart',
+              npc: 'brick',
+            });
+            say(
+              [
+                k === 0
+                  ? 'Brick|Kann ich nicht. Ohne Splitter bin ich nur ein alter Mann. Aber ein alter Mann kann eine Tür zuhalten.'
+                  : 'Brick|Du? Du hältst noch ganz andere Türen auf, Kleiner. Diese hier ist meine.',
+                'Brick|Mach einen Club auf, für mich. Und pass auf die Kleine auf, Lio. Es ging nie um dich. Es ging immer um sie.',
+                'Kira|LIO! JETZT! Zur Treppe!',
+              ],
+              () => brickFlight(() => brickEnd(done, act), act),
+            );
+          },
+          // Zeitdruck (#86): die Leere kommt; wer zögert, ruft ihm nur noch nach
+          { timer: 7, def: 0 },
+        ),
+    );
   say(
     [
       '|Der Boden bebt. Durch die Wand des Turms reißt ein Spalt, und dahinter ist … nichts. Einfach nichts.',
       '|Die Leere fließt in den Raum wie kaltes Wasser.',
-      game.S.flags.ci_deal
-        ? '|Brick steht im Türrahmen und hält sich die Seite. Unter dem Anzug ist alles grau. Es war doch kein Kratzer.'
-        : '|Brick steht im Türrahmen. Er nimmt die Sonnenbrille ab. Seine Augen leuchten wie die Orakelflamme.',
-      'Brick|Hier. Mein Splitter, zweitausendfünfhundert Jahre alt. Und die Brille. Nicht zerkratzen.',
     ],
-    () =>
-      ask(
-        'Brick',
-        'Geh, Lio.',
-        [
-          { t: '„Komm mit!“', tone: 'mit' },
-          { t: '„Ich halte sie mit dir auf!“', tone: 'hart' },
-        ],
-        (k) => {
-          choose('ci_brick_last', k, {
-            t: 'Im Fernsehturm brach die Leere durch. Brick blieb an der Tür.',
-            k:
-              k === 0 ? 'Du hast ihn gebeten mitzukommen.' : 'Du wolltest an seiner Seite bleiben.',
-            tone: k === 0 ? 'mit' : 'hart',
-            npc: 'brick',
-          });
-          say(
-            [
-              k === 0
-                ? 'Brick|Kann ich nicht. Ohne Splitter bin ich nur ein alter Mann. Aber ein alter Mann kann eine Tür zuhalten.'
-                : 'Brick|Du? Du hältst noch ganz andere Türen auf, Kleiner. Diese hier ist meine.',
-              'Brick|Mach einen Club auf, für mich. Und pass auf die Kleine auf, Lio. Es ging nie um dich. Es ging immer um sie.',
-              'Kira|LIO! JETZT! Zur Treppe!',
-            ],
-            () => brickFlight(() => brickEnd(done)),
-          );
-        },
-        // Zeitdruck (#86): die Leere kommt; wer zögert, ruft ihm nur noch nach
-        { timer: 7, def: 0 },
-      ),
+    () => {
+      act('brick', { x: -4.6, y: 0 });
+      act('kira', { x: -5.8, y: 1.4 });
+      rest();
+    },
   );
 }
 
@@ -452,7 +487,7 @@ export const FLIGHT_T = 7;
  * Flucht (#81): Von Osten fließt die Leere durch den Raum, Lio rennt zur Treppe im Westen.
  * Nur im Bossraum des Fernsehturms; sonst (z. B. im Test) geht es gleich weiter.
  */
-function brickFlight(next) {
+function brickFlight(next, act) {
   const r = game.room;
   if (game.world.id !== 'tv' || !r) return next();
   // Das Tor des Bossraums steht noch (der Dungeon gilt erst nach der Szene als erledigt): auf
@@ -462,6 +497,8 @@ function brickFlight(next) {
     game.shutTiles = null;
   }
   game.shutPend = false;
+  // Brick tritt zwischen Lio und die Leere
+  act('brick', { x: -0.4 });
   game.flight = { t: 0, k: r.k, ox: r.x * RW * TS, oy: r.y * RH * TS, next, hit: 0 };
 }
 
@@ -471,6 +508,10 @@ export function flightTick(dt) {
   if (!fl || game.state !== 'play') return;
   fl.t += dt;
   const front = fl.ox + RW * TS * (1 - Math.min(1, fl.t / FLIGHT_T));
+  if (game.voidFx) game.voidFx.x = Math.min(game.voidFx.x, front);
+  // Brick stemmt sich gegen die Front, sie schiebt ihn Schritt für Schritt zurück
+  const brick = game.world.npcs.find((n) => n.guest && n.id === 'brick');
+  if (brick) brick.x = Math.min(brick.x + dt * 6, front / TS - 0.5);
   // dichte, dunkle Front und Schleier dahinter
   for (let i = 0; i < 6; i++) {
     const y = fl.oy + TS + Math.random() * (RH - 2) * TS;
@@ -488,7 +529,8 @@ export function flightTick(dt) {
     const y = fl.oy + TS + Math.random() * (RH - 2) * TS;
     burst(front + Math.random() * (fl.ox + RW * TS - front), y, '#05030a', 1, 10, 1.2, 4);
   }
-  const left = game.room && game.room.k !== fl.k;
+  // an der Treppe im Westen: noch im Raum, damit Brick im Bild bleibt
+  const left = (game.room && game.room.k !== fl.k) || game.P.x < fl.ox + 1.8 * TS;
   if (!left && game.P.x > front - 6 && !fl.hit) {
     fl.hit = 1;
     hurtPlayer(1, game.P.x + 20, game.P.y);
@@ -501,41 +543,44 @@ export function flightTick(dt) {
   }
 }
 
-function brickEnd(done) {
+function brickEnd(done, act) {
   const S = game.S,
     f = S.flags;
-  say(
-    [
-      '|Hinter dir stemmt sich Brick gegen die Leere. Er lacht. Er lacht wirklich.',
-      '|Dann schließt sich der Spalt. Und Brick ist nicht mehr da.',
-    ],
-    () => {
-      f.brick_dead = 1;
-      f.beizIn = 1;
-      S.shards += 1;
-      // Andenken statt Ausrüstung (#100): unter Held an- und ablegbar
-      f.glasses = f.glassesOn = 1;
-      choose('ci_brick_dead', 0, {
-        t: 'Brick war Bricius, der Gründer des Ordens der Glut. Im Fernsehturm hielt er die Leere auf.',
-        k: 'Brick ist gestorben, damit du entkommst.',
-      });
-      consequence(
-        'ci_brick_dead',
-        'Du trägst seinen Splitter und seine Sonnenbrille. In der BEIZ hängt jetzt sein Bild.',
-      );
-      store();
-      // Stille (#108): keine Belohnungsmeldung, keine Musik. Nur die Treppe und das Blatt.
-      playSong(null);
-      game.quiet = 1;
-      say(['|In deiner Hand liegt eine Sonnenbrille. Sie ist noch warm.'], () =>
+  say(['|Hinter dir stemmt sich Brick gegen die Leere. Er lacht. Er lacht wirklich.'], () => {
+    act('brick', null);
+    game.voidFx = null;
+    game.flash = 0.6;
+    game.grief = 20;
+    f.brick_dead = 1;
+    f.beizIn = 1;
+    S.shards += 1;
+    // Andenken statt Ausrüstung (#100): unter Held an- und ablegbar
+    f.glasses = f.glassesOn = 1;
+    choose('ci_brick_dead', 0, {
+      t: 'Brick war Bricius, der Gründer des Ordens der Glut. Im Fernsehturm hielt er die Leere auf.',
+      k: 'Brick ist gestorben, damit du entkommst.',
+    });
+    consequence(
+      'ci_brick_dead',
+      'Du trägst seinen Splitter und seine Sonnenbrille. In der BEIZ hängt jetzt sein Bild.',
+    );
+    store();
+    // Stille (#108): keine Belohnungsmeldung, keine Musik. Nur die Treppe und das Blatt.
+    playSong(null);
+    game.quiet = 1;
+    say(
+      [
+        '|Dann schließt sich der Spalt. Und Brick ist nicht mehr da.',
+        '|In deiner Hand liegt eine Sonnenbrille. Sie ist noch warm.',
+      ],
+      () =>
         diaryPage(
           6,
           done,
           '|Auf der Treppe nach unten liegt ein Blatt. Brick muss es die ganze Zeit bei sich getragen haben.',
         ),
-      );
-    },
-  );
+    );
+  });
 }
 
 /** Zurück bei Lina: Abschied von Lumen City ohne Brick. */

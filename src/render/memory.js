@@ -249,3 +249,25 @@ export function drawRift() {
     );
   }
 }
+
+/** Die Leere im Fernsehturm (`game.voidFx`): schwarze Front mit ausgefranstem, violettem Rand. */
+export function drawVoid() {
+  const v = game.voidFx;
+  if (!v) return;
+  for (const [off, c] of [
+    [5, 'rgba(120,70,190,.35)'],
+    [2, '#3a2a5a'],
+    [0, '#05030a'],
+  ]) {
+    cx.fillStyle = c;
+    cx.beginPath();
+    cx.moveTo(v.x1, v.y0);
+    for (let y = v.y0; y <= v.y1; y += 6)
+      cx.lineTo(
+        Math.min(v.x1, v.x - off + Math.sin(y * 0.35 + game.tm * 5) * 3 + Math.sin(y * 0.9) * 3),
+        y,
+      );
+    cx.lineTo(v.x1, v.y1);
+    cx.fill();
+  }
+}

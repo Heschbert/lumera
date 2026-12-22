@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newSave, sanitizeSave } from '../../src/core/save.js';
 import { DUN } from '../../src/world/dungeons.js';
-import { KITS, VEC, find, next, plain } from '../../src/world/kits.js';
+import { KITS, VEC, find, next, plain, solvable } from '../../src/world/kits.js';
 import { entryOf } from './helpers/plates.js';
 import { solveKit } from './helpers/kits.js';
 
@@ -89,4 +89,23 @@ test('Alter Spielstand: fünf Dungeons beginnen frisch, geholte Kräuter bleiben
     'tv:1,2',
   ]);
   assert.deepEqual(Object.keys(s.cleared), ['mine:0,2']);
+});
+
+test('Sackgassen: Nebelgrotte 3,0 ist nach einem Stoß nach Norden verfahren, sonst lösbar', () => {
+  const m = DUN.nebel.rooms['3,0'].m,
+    K = KITS.horn,
+    s = K.init(m);
+  assert.ok(solvable('horn', m, s, 0));
+  assert.equal(solvable('horn', m, plain(K.act(m, s, 0, 1)), 0), false);
+  for (const d of [0, 2, 3])
+    assert.ok(solvable('horn', m, plain(K.act(m, s, 0, d)), 0), 'Zug ' + d);
+  for (const [id, kit] of [
+    ['nebel', 'horn'],
+    ['reactor', 'grav'],
+  ])
+    for (const [k, r] of Object.entries(DUN[id].rooms))
+      if (r.pz === kit) {
+        const [x, y] = entryOf(id, k);
+        assert.ok(solvable(kit, r.m, KITS[kit].init(r.m), y * 13 + x), id + ' ' + k);
+      }
 });

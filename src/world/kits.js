@@ -238,3 +238,51 @@ const grav = {
 export const KITS = { fire, beam, horn, holo, grav };
 /** Zustand ohne die flüchtigen Angaben für das Bild. */
 export const plain = ({ at: _a, hit: _h, shot: _s, turned: _t, from: _f, sunk: _k, ...s }) => s;
+
+/**
+ * Lässt sich der Raum von hier aus noch lösen? Nur für Boote und Schwebegurt, dort kann man sich verfahren.
+ * `i`: Lios Feld (−1 in der Tür: gilt als lösbar). Bricht bei `cap` Zuständen mit „ja“ ab.
+ */
+export function solvable(id, m, s0, i0, cap = 2500) {
+  if ((id !== 'horn' && id !== 'grav') || i0 < 0) return true;
+  const K = KITS[id],
+    walk = (s, i) => {
+      const c = cell(m, i);
+      if (c in K.chars)
+        return K.chars[c] !== 'pit' && !(K.chars[c] === 'solid' && K.solid(m, s, i, i));
+      return '.%$_'.includes(c);
+    };
+  const region = (s, i) => {
+    if (id === 'horn') return [s, [i]]; // Der Stoß wirkt von überall gleich
+    const seen = new Set([i]),
+      st = [i];
+    s = K.step(m, s, i);
+    while (st.length) {
+      const j = st.pop();
+      for (let d = 0; d < 4; d++) {
+        const n = next(j, d);
+        if (n < 0 || seen.has(n) || !walk(s, n)) continue;
+        seen.add(n);
+        st.push(n);
+        s = K.step(m, s, n);
+      }
+    }
+    return [s, [...seen]];
+  };
+  const seen = new Set(),
+    todo = [region(plain(s0), i0)];
+  while (todo.length) {
+    const [s, r] = todo.pop();
+    if (K.won(m, s)) return true;
+    const key = JSON.stringify(s) + Math.min(...r);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (seen.size > cap) return true;
+    for (const i of r)
+      for (let d = 0; d < 4; d++) {
+        const t = K.act(m, s, i, d);
+        if (t) todo.push(region(plain(t), t.at ?? i));
+      }
+  }
+  return false;
+}

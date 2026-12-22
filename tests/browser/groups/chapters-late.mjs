@@ -145,11 +145,39 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
       await page.waitForTimeout(400);
       await drain();
     }
-    await page.tap('#dlg .ch button.tone-ehrlich');
-    await page.waitForTimeout(200);
-    await drain();
+    // Nur das normale Ende steht offen: keine Frage mit einem einzigen Knopf
     const r = await page.evaluate(() => ({ done: window.__morDone, f: window.__dbg.S.flags }));
     expect(r.done === 1 && r.f.sp_final && r.f.end_normal, 'Ende fehlt');
+  });
+
+  await step('Szenen nach dem Boss: Figuren im Bild, Epilog am Strand von Lumera', async () => {
+    const cast = await page.evaluate(async () => {
+      const d = window.__dbg;
+      d.enterDun('tv');
+      await new Promise((r) => setTimeout(r, 700));
+      d.S.cleared['tv:1,0'] = 1;
+      d.tp(22, 6);
+      await new Promise((r) => setTimeout(r, 400));
+      d.game.ents = [];
+      d.game.boss = null;
+      (await import('/src/game/city.js')).svenScene(() => {});
+      await new Promise((r) => setTimeout(r, 1500));
+      return d.world.npcs.map((n) => n.id + (n.core ? '*' : ''));
+    });
+    expect(cast.includes('sven*'), 'Sven fehlt im Bild: ' + cast);
+    await page.evaluate(async () => {
+      (await import('/src/game/space.js')).epilogue();
+    });
+    await page.waitForTimeout(3600);
+    const at = await page.evaluate(() => [window.__dbg.world.id, window.__dbg.S.flags.space_end]);
+    expect(at[0] === 'over' && at[1], 'Epilog nicht in Lumera: ' + at);
+    await drain();
+    await page.waitForTimeout(900);
+    const over = await page.evaluate(() => [
+      window.__dbg.game.epilog,
+      window.__dbg.S.flags.mira_gone,
+    ]);
+    expect(!over[0], 'Epilog endet nicht');
   });
 
   await step('Miras Muscheln und Tagebuchseite 8', async () => {

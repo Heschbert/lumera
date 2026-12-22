@@ -12,10 +12,47 @@ import { dlg, pageState, speaking } from '../ui/dialog.js';
 
 const DANCERS = new Set(['fenja', 'tarik', 'djflux', 'mark']);
 
+/** Kleine Dinge der Szenen: Novas sieben Mondsteine, Miras halbe Muschelkette. */
+function drawProp(k, x, y) {
+  if (k === 'chain') {
+    // gerissene Schnur mit vier Muscheln
+    cx.strokeStyle = '#6a3a2a';
+    cx.lineWidth = 1;
+    cx.beginPath();
+    cx.moveTo(x - 9, y + 2);
+    cx.quadraticCurveTo(x, y + 10, x + 11, y + 1);
+    cx.stroke();
+    for (const [dx, dy, c] of [
+      [-7, 3, '#ff8aa8'],
+      [-2, 5.5, '#ffffff'],
+      [3, 5.5, '#ffb07a'],
+      [8, 3, '#ff8aa8'],
+    ]) {
+      cx.fillStyle = '#5a2a2a';
+      cx.fillRect(x + dx - 2.4, y + dy - 2.4, 4.8, 4.8);
+      cx.fillStyle = c;
+      cx.fillRect(x + dx - 1.7, y + dy - 1.7, 3.4, 3.4);
+    }
+    return;
+  }
+  for (let i = 0; i < 7; i++) {
+    const px = x - 13 + i * 4.3,
+      py = y + 11;
+    cx.fillStyle = 'rgba(0,0,0,.3)';
+    cx.fillRect(px - 1.2, py + 1, 3.4, 1.2);
+    cx.fillStyle = '#cfd8ff';
+    cx.fillRect(px - 1, py - 1, 2.8, 2.4);
+    cx.fillStyle = '#fff';
+    cx.fillRect(px - 0.6, py - 0.8, 1, 0.8);
+  }
+}
+
 export function drawNPC(n) {
   const x = n.x * TS,
     y = n.y * TS,
-    s = n.kid ? 0.85 : 1;
+    s = n.kid ? 0.85 : 1,
+    zeit = game.world.def?.epoch || game.world.id;
+  if (n.prop) return drawProp(n.prop, x, y);
   cx.save();
   cx.translate(x, y);
   if (!view.OUTL) {
@@ -45,7 +82,20 @@ export function drawNPC(n) {
     cx.rotate(side * 0.05 * Math.min(1, talk.t * 5));
     cx.translate(0, -8);
   }
-  if ((n.id === 'aldren' && game.aldrenDown) || (n.crew && !n.free)) cx.rotate(Math.PI / 2);
+  if (n.id === 'nova' && zeit === 'space') drawProp('stones', 0, 0);
+  const pose =
+    (n.id === 'aldren' && game.aldrenDown) || (n.crew && !n.free)
+      ? 'lie'
+      : n.id === 'nova' && (!game.S.flags.sp_nova || game.novaKneel)
+        ? 'kneel'
+        : n.pose;
+  if (pose === 'lie') cx.rotate(Math.PI / 2);
+  else if (pose === 'kneel') {
+    cx.translate(0, 8);
+    cx.scale(1.04, 0.78);
+    cx.translate(0, -8);
+  }
+  if (n.alpha) cx.globalAlpha = n.alpha;
   if (n.id === 'mirag') cx.globalAlpha = 0.8;
   // Tänzer in der BEIZ wippen im Takt
   const dancer = game.world.club && DANCERS.has(n.id);
@@ -88,7 +138,7 @@ export function drawNPC(n) {
   }
   const sw = npcSwap(n);
   drawSprite(NPC_BODY[n.id] || 'npc_plain', 0, 8, { swap: sw, swapKey: n.id });
-  if (game.world.id === 'stone' && n.id !== 'brick') {
+  if (zeit === 'stone' && n.id !== 'brick') {
     // Steinzeit: Fell über der Schulter, Knochen im Haar
     cx.fillStyle = '#b07a40';
     cx.beginPath();
@@ -124,7 +174,7 @@ export function drawNPC(n) {
       for (let k = -3; k <= 3; k += 2) cx.fillRect(k, -6 + Math.abs(k) * 0.3, 1, 2);
     }
   }
-  if (game.world.id === 'anti' && n.id !== 'brick') {
+  if (zeit === 'anti' && n.id !== 'brick') {
     // Antike: Toga über der linken Schulter, goldene Fibel, Lorbeer für Würdenträger
     cx.fillStyle = '#f4f1e8';
     cx.beginPath();
@@ -479,6 +529,20 @@ export function drawNPC(n) {
     cx.beginPath();
     cx.arc(7, -9, 2, 0, 7);
     cx.fill();
+  }
+  if (n.core) {
+    // Schattenkern: pocht schwarz in der Brust
+    const k = 1 + Math.max(0, Math.sin(game.tm * 5)) * 0.35;
+    for (const [r, c] of [
+      [6, 'rgba(150,80,230,.3)'],
+      [2.7, '#a060e0'],
+      [1.8, '#05030a'],
+    ]) {
+      cx.fillStyle = c;
+      cx.beginPath();
+      cx.arc(0, 0, r * k, 0, 7);
+      cx.fill();
+    }
   }
   cx.restore();
 }
