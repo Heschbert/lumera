@@ -6,6 +6,9 @@ import { WA } from '../world/tiles.js';
 import { drawBoat } from './coast.js';
 import { SC, VH, VW, cv, cx } from './view.js';
 
+/** Sekunden, die eine Einstellung auf- und abblendet. */
+const FADE = 1.1;
+
 const clamp = (k) => Math.min(1, Math.max(0, k));
 
 /** Zeigt die Einstellung das offene Meer (Bäume und Wiese im Westen fallen weg)? */
@@ -88,9 +91,9 @@ export function drawOpeningWorld() {
     cx.fillRect(10.8, -18, 4, 4.4);
     cx.restore();
   }
-  if (o.id === 'grey' && o.t > 7.4 && o.t < 8.9) {
+  if (o.id === 'grey' && o.t > 8.6 && o.t < 10.2) {
     // Einen Herzschlag lang steht jemand auf dem Wasser
-    const a = o.t < 7.55 ? 1 : Math.max(0, 1 - (o.t - 8.2) / 0.7),
+    const a = o.t < 9.4 ? 1 : Math.max(0, 1 - (o.t - 9.4) / 0.8),
       x = 18.5 * TS,
       y = 65.4 * TS;
     cx.globalAlpha = Math.min(1, a);
@@ -201,8 +204,8 @@ export function drawOpeningScreen() {
     cx.fillText('Die Nacht der Leere', W / 2, H * 0.655);
     cx.globalAlpha = 1;
   }
-  // Blende zwischen den Einstellungen; in den Morgen hinein ist es ein Aufblitzen (game.flash)
-  const dark = s.live ? 0 : Math.max(1 - o.t / 0.7, 1 - left / 0.7, 0);
+  // Blende zwischen den Einstellungen; der Morgen löst den Titel sanft ab
+  const dark = s.live ? 1 - o.t / 0.8 : Math.max(1 - o.t / FADE, 1 - left / FADE, 0);
   if (dark > 0 && o.id !== 'title') {
     cx.fillStyle = `rgba(0,0,0,${dark})`;
     cx.fillRect(0, 0, W, H);

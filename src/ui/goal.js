@@ -5,6 +5,7 @@
  */
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
+import { sceneOn } from '../game/beat.js';
 import { pinnedStep } from '../game/goal.js';
 import { solemn } from '../game/solemn.js';
 import { curProgress, questStatus } from '../game/quests.js';
@@ -57,6 +58,7 @@ export function goalTick(dt) {
     settings.goal &&
     game.state === 'play' &&
     !dlg &&
+    !sceneOn() &&
     !game.boss &&
     !solemn() &&
     !wheelOpen() &&

@@ -98,7 +98,7 @@ export function bossArmor(e, src, dmg) {
       e.stun = Math.max(e.stun || 0, 0.9);
       floatTxt(e.x, e.y - e.r - 14, 'Schwachstelle!', '#ffd76a');
       burst(e.x, e.y, '#ffd76a', 26, 150, 0.6, 2.5);
-      sfx.secret();
+      sfx.crack();
       game.shake = Math.max(game.shake || 0, 0.3);
     }
     e.open = OPEN_T;
@@ -109,7 +109,6 @@ export function bossArmor(e, src, dmg) {
   if (!(game.tm - (e.clankAt ?? -9) < 1.2)) {
     e.clankAt = game.tm;
     floatTxt(e.x, e.y - e.r - 10, 'Abgeprallt', '#b8c4d8');
-    tone(450, 0.08, 'square', 0.03, -150);
   }
   return dmg * ARMOR;
 }

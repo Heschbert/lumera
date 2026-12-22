@@ -1,7 +1,7 @@
 /** Dungeon-Räume: Betreten, Türen schließen/öffnen, Rätsel, Bosskämpfe. */
 import { lootText, takeLoot } from './loot.js';
 import { bossIntro, moment } from '../render/fx.js';
-import { playSong, sfx } from '../audio/audio.js';
+import { bossSong, playScene, playSong, sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -28,6 +28,7 @@ export function genDungeonFull(id) {
  */
 export function presentBoss(e, done) {
   const name = ED[e.t].name;
+  playScene(bossSong(BOSS_TIER[e.t]));
   bossIntro(e, name, BOSS_SUB[e.t], () => (sfx.boss(), done && done()), BOSS_TIER[e.t] || 1);
 }
 
@@ -48,6 +49,7 @@ export function updRoom(force) {
     game.shutTiles = null;
   }
   game.room = { x: rx, y: ry, k, def };
+  if (prev && prev.k !== k) playScene(null);
   game.roomIn = { x: game.P.x, y: game.P.y, k };
   game.S.visited[game.world.id + ':' + k] = 1;
   openShortcuts(k);
@@ -92,7 +94,6 @@ export function updRoom(force) {
     game.P.y = Math.max(oy + m, Math.min(oy + RH * TS - m, game.P.y));
     game.roomIn = { x: game.P.x, y: game.P.y, k };
     e.st = e.st === 'idle' ? 'walk' : e.st;
-    playSong('boss');
     sfx.boss();
     presentBoss(e);
     game.shutPend = true;
@@ -202,6 +203,7 @@ const rewardOf = (w) => (w.def.item === 'Linse' ? 'lens' : 'flame');
 
 export function bossDefeated(e) {
   moment('boss', e.x || game.P.x, e.y || game.P.y);
+  sfx.bossDown();
   sfx.flame();
   game.shake = 0.6;
   game.S.cleared[game.world.id + ':' + game.room.k] = 1;

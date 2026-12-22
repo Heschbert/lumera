@@ -9,6 +9,8 @@ import { drawSecrets } from './secrets.js';
 import { RH, RW, TS } from '../core/config.js';
 import { hash } from '../core/rng.js';
 import { game } from '../core/state.js';
+import { sceneOn } from '../game/beat.js';
+import { dlg } from '../ui/dialog.js';
 import {
   drawChest,
   drawEnemy,
@@ -935,8 +937,10 @@ export function render() {
   let sx = 0,
     sy = 0;
   if (game.shake > 0) {
-    sx = (Math.random() - 0.5) * game.shake * 6;
-    sy = (Math.random() - 0.5) * game.shake * 6;
+    // in Gesprächen und Szenen nur ein Zittern: Man soll lesen können
+    const k = game.shake * (dlg || sceneOn() ? 2.6 : 6);
+    sx = (Math.random() - 0.5) * k;
+    sy = (Math.random() - 0.5) * k;
   }
   if (game.tipsy > 0) {
     // nach einem Krug Funkelmet schwankt die Welt ein wenig

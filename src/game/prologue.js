@@ -8,7 +8,8 @@
  * c0_grey (Mira ist grau), c0_night (die Nacht ist vorbei, Lumera halb grau).
  */
 import { giveGlutklinge } from './loot.js';
-import { sfx } from '../audio/audio.js';
+import { playScene, sfx } from '../audio/audio.js';
+import { beat, glide, stopGlide } from './beat.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { ask, dlg, say } from '../ui/dialog.js';
@@ -16,7 +17,7 @@ import { choose, consequence } from './choices.js';
 import { diaryPage } from './diary.js';
 import { MEMORIES, isLost } from './memory.js';
 import { stage } from './stage.js';
-import { transition, travel } from './flow.js';
+import { clampCam, transition, travel } from './flow.js';
 import { pick } from './house.js';
 import { flamesSaved } from '../world/epochs.js';
 import { stoneArrive } from './stone.js';
@@ -285,6 +286,7 @@ export function ladderEvening() {
       dir: 2,
       dusk: 1,
       night: 0.25,
+      song: 'home',
       keep: ['mira'],
       move: { mira: [26.4, 60.4] },
     },
@@ -325,7 +327,7 @@ export function ladderEvening() {
                   '|Sie schaut aufs Meer und summt vor sich hin. ♪ ♪ ♪ ♪',
                   'Mira|Das? Weiß nicht. Das war schon in meinem Kopf, als ich hier angekommen bin.',
                 ],
-                () => end(nightOfVoid),
+                () => end(nightOfVoid, true),
               );
             },
           ),
@@ -339,10 +341,13 @@ export function nightOfVoid() {
   transition(() => {
     game.night = 1;
     S.flags.c0_stranger = 1;
-    game.P.x = 34.5 * 16;
-    game.P.y = 63.6 * 16;
-    setTimeout(nightTalk, 600);
-  });
+    // Lio steht von Anfang an dort, wo er gleich handeln muss: kein Sprung mitten in der Szene
+    [game.P.x, game.P.y] = [LIO_NIGHT[0] * TS, LIO_NIGHT[1] * TS];
+    game.P.dir = 1;
+    playScene('dread');
+    clampCam(true);
+    beat(1, nightTalk);
+  }, 1);
 }
 
 function nightTalk() {
@@ -376,6 +381,7 @@ function nightTalk() {
 }
 
 /** Wo der Fremde, Mira und Aldren in der Nacht stehen (Kacheln). */
+const LIO_NIGHT = [34.5, 64.8];
 const NIGHT_AT = { stranger: [30.5, 60.5], mira: [35.8, 62.6], aldren: [33.5, 62.5] };
 /** Sekunden, bis der Staub Mira erreicht (dann hat Lio gezögert und nach Aldren gerufen). */
 export const NIGHT_DUST_T = 6.5;
@@ -385,8 +391,6 @@ export const NIGHT_DUST_T = 6.5;
  * schlägt nach dem Fremden (1) oder erstarrt, bis der Staub da ist (2).
  */
 function startNightAct() {
-  game.P.x = 34.5 * TS;
-  game.P.y = 64.8 * TS;
   const [x, y] = NIGHT_AT.stranger;
   game.nightAct = { t: 0, x: x * TS, y: y * TS, cry: 0.6 };
   // kein Hinweisfenster: es läge genau über Mira und dem Fremden
@@ -401,9 +405,17 @@ function startNightAct() {
 
 /** Gang zum sterbenden Aldren (#81): erst wenn Lio bei ihm ist, spricht er. */
 function startAldrenWalk() {
-  game.P.x = 37.5 * TS;
-  game.P.y = 66.5 * TS;
-  game.nightAldren = { t: 0, call: 0.8 };
+  // Die Kälte schleudert Lio sichtbar fort, dann ist es still, dann ruft Aldren
+  sfx.bomb();
+  game.shake = 0.5;
+  burst(game.P.x, game.P.y, '#c8d4e8', 24, 90, 0.9, 2.5);
+  game.stageFocus = null;
+  glide(game.P, 37.5, 66.5, 0.7);
+  playScene('grief');
+  beat(1.7, () => {
+    stopGlide(game.P);
+    game.nightAldren = { t: 0, call: 0.4 };
+  });
 }
 
 /** Jedes Bild (aus update.js): die beiden spielbaren Teile der Nacht. */
@@ -481,37 +493,44 @@ function nightChoice(k) {
     light: p.light || 0,
     shadow: p.shadow || 0,
   });
+  // Aldren, Mira und Lio zusammen im Bild, bis die Kälte Lio fortschleudert
+  game.stageFocus = { x: 34.6 * TS, y: 63 * TS, low: 63.9 * TS };
   say([p.line, 'Aldren|Weg von den Kindern!'], () => {
     game.flash = 0.6;
     game.shake = 0.6;
     sfx.flame();
     burst(30.5 * 16, 60.5 * 16, '#6a6478', 30, 70, 1.2, 2.5);
-    say(
-      [
-        '|Aldren reißt die Laterne hoch. Ihr Licht schneidet durch den Staub wie ein Messer.',
-        'Fremder|Mutig. Aber Licht ist genau das, wovon sie sich nährt.',
-        '|Der Staub schließt sich um Aldren. Die Laterne flackert … und erlischt.',
-      ],
-      () => {
-        S.flags.c0_grey = 1;
-        game.aldrenDown = 1;
-        // Grauer Staub über Aldren und Mira
-        for (const [x, y] of [
-          [33.5, 62.5],
-          [35.8, 62.6],
-        ])
-          burst(x * 16, y * 16, '#9a9aa4', 40, 40, 1.4, 2.5, -20);
-        sfx.boss();
-        say(
-          [
-            '|Hinter dir ein leiser Laut. Mira steht ganz still. Ihre Haare, ihre Hände, ihr Kleid – alles wird grau.',
-            'Mira|Lio …? Ich … wie … wie heiße ich?',
-            'Fremder|Eine Flamme weniger.',
-            '|Dann ist er fort. Eine Welle aus Kälte wirft dich zu Boden. Aldren liegt am Fuß des Leuchtturms.',
-          ],
-          startAldrenWalk,
-        );
-      },
+    // Erst sehen, dann lesen
+    beat(0.9, () =>
+      say(
+        [
+          '|Aldren reißt die Laterne hoch. Ihr Licht schneidet durch den Staub wie ein Messer.',
+          'Fremder|Mutig. Aber Licht ist genau das, wovon sie sich nährt.',
+          '|Der Staub schließt sich um Aldren. Die Laterne flackert … und erlischt.',
+        ],
+        () => {
+          S.flags.c0_grey = 1;
+          game.aldrenDown = 1;
+          // Grauer Staub über Aldren und Mira
+          for (const [x, y] of [
+            [33.5, 62.5],
+            [35.8, 62.6],
+          ])
+            burst(x * 16, y * 16, '#9a9aa4', 40, 40, 1.4, 2.5, -20);
+          sfx.boss();
+          beat(1.5, () =>
+            say(
+              [
+                '|Hinter dir ein leiser Laut. Mira steht ganz still. Ihre Haare, ihre Hände, ihr Kleid – alles wird grau.',
+                'Mira|Lio …? Ich … wie … wie heiße ich?',
+                'Fremder|Eine Flamme weniger.',
+                '|Dann ist er fort. Eine Welle aus Kälte wirft dich zu Boden. Aldren liegt am Fuß des Leuchtturms.',
+              ],
+              startAldrenWalk,
+            ),
+          );
+        },
+      ),
     );
   });
 }
@@ -540,8 +559,7 @@ function endNight() {
   game.aldrenDown = 0;
   game.flash = 1;
   store();
-  travel('stone');
-  setTimeout(stoneArrive, 1600);
+  travel('stone', () => beat(1.2, stoneArrive));
 }
 
 /** Lumera nach der Nacht: Ysolde hält die Wache am Leuchtturm. */

@@ -456,6 +456,7 @@ function startGame(cont) {
   resetGoal();
   game.P = newPlayer(0, 0);
   game.state = 'play';
+  game.beats = [];
   const p = cont && game.S.pos ? game.S.pos : game.over.start;
   enterWorld(game.over, p.x, p.y, 0);
   // Neues Spiel: der Vorspann in der Welt (game/opening.js) geht nahtlos in die Steuerung über

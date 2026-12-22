@@ -6,6 +6,7 @@
  * Baron Stahl. Dazu Sabines Bäckerei und Lilis Fotoapparat.
  */
 import { sfx } from '../audio/audio.js';
+import { beat } from './beat.js';
 import { bossStage, askIf } from './stage.js';
 import { store } from '../core/save.js';
 import { choose, consequence, price } from './choices.js';
@@ -102,21 +103,23 @@ export function steamArrive() {
     () =>
       transition(() => {
         enterWorld(game.world, ENGINEER.x - 1.2, ENGINEER.y + 0.6, 0);
-        say(
-          [
-            'Hanna|Psst! Ich bin Hanna. Du siehst aus wie der Junge, der die Stellwerke anzündet – aber deine Augen sind nicht schwarz. Das zischende Ding da ist Kessel. Er mag dich.',
-            'Hanna|Arbeiter gehen in Baron Stahls Fabrik und kommen als Automaten zurück, mit grauen Augen. Mein Vater ist vor drei Wochen hineingegangen.',
-          ],
-          () => {
-            f.steam_hid = f.steam_met = 1;
-            joinCompanion('kessel');
-            store();
-            say([
-              'Hanna|Finde den echten Brandstifter: Frag Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof. Und such die Liste der Vierzig – die Toten des großen Unglücks.',
-            ]);
-          },
+        beat(0.5, () =>
+          say(
+            [
+              'Hanna|Psst! Ich bin Hanna. Du siehst aus wie der Junge, der die Stellwerke anzündet – aber deine Augen sind nicht schwarz. Das zischende Ding da ist Kessel. Er mag dich.',
+              'Hanna|Arbeiter gehen in Baron Stahls Fabrik und kommen als Automaten zurück, mit grauen Augen. Mein Vater ist vor drei Wochen hineingegangen.',
+            ],
+            () => {
+              f.steam_hid = f.steam_met = 1;
+              joinCompanion('kessel');
+              store();
+              say([
+                'Hanna|Finde den echten Brandstifter: Frag Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof. Und such die Liste der Vierzig – die Toten des großen Unglücks.',
+              ]);
+            },
+          ),
         );
-      }),
+      }, 0.8),
   );
 }
 

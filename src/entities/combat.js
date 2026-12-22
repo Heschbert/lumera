@@ -12,7 +12,7 @@ import { bossDefeated, doorFx } from '../game/rooms.js';
 import { setTile } from '../render/chunks.js';
 import { fireAt } from '../game/tools.js';
 import { compKill } from './companion.js';
-import { bossArmor } from './bosscore.js';
+import { WEAK, armored, bossArmor } from './bosscore.js';
 import { hitGift, riseGift, tideGift, wardGift } from '../game/gifts.js';
 import { ghostHit } from '../game/stranger.js';
 import { BO, BU, CR, DRY, FO, TOU } from '../world/tiles.js';
@@ -67,7 +67,7 @@ export function hurtPlayer(dmg, fx, fy, poison = 0) {
   game.P.kx = Math.cos(a) * 170;
   game.P.ky = Math.sin(a) * 170;
   game.P.kt = 0.15;
-  sfx.hurt();
+  sfx.hurt(taken / game.S.max);
   game.shake = 0.25;
   burst(game.P.x, game.P.y, '#ff6a6a', 8, 70);
   if (game.S.hp <= 0) {
@@ -113,6 +113,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   const g = gear();
   const crit = own && Math.random() < (g.crit + stat.crit()) / 100;
   if (crit) dmg *= 2;
+  const armor = armored(e) && !WEAK[e.t].includes(src);
   dmg = bossArmor(e, src, dmg);
   e.hp -= dmg;
   e.lastSrc = src;
@@ -136,7 +137,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   }
   e.fl = 0.14;
   e.sq = 1;
-  sfx.hit();
+  sfx.hit({ kb, crit, boss: e.boss, armor });
   game.hs = Math.max(game.hs, kb > 1 ? 0.085 : 0.055);
   game.parts.push({
     x: ((e.x + fx) / 2) * 0.4 + e.x * 0.6,
@@ -171,7 +172,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
     if (!e.p2 && e.hp > 0 && e.hp <= e.max / 2) {
       e.p2 = 1;
       moment('phase', e.x, e.y);
-      sfx.boss();
+      sfx.rage();
       floatTxt(e.x, e.y - e.r - 16, 'Zorn erwacht!', '#ff6a5a');
     }
   }
@@ -194,7 +195,7 @@ function killEnemy(e) {
   if (e.t === 'warden') game.S.flags.wardenDown = 1;
   rewardXp(e);
   compKill(e.lastSrc === 'comp');
-  sfx.enemyDie();
+  if (!e.boss) sfx.enemyDie();
   game.hs = Math.max(game.hs, 0.1);
   game.flash = 0.12;
   if (!e.boss) {

@@ -4,7 +4,8 @@
  * dreimal zuschlagen befreit sie. Wen das Wasser vorher erreicht, der ertrinkt (`sea_s_<id>` = gerettet).
  * Lio selbst kann hier nicht sterben. Nichts davon wiederholt sich: Das Ergebnis bleibt.
  */
-import { playSong, sfx } from '../audio/audio.js';
+import { playScene, sfx } from '../audio/audio.js';
+import { beat, fadeActor } from './beat.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { settings } from '../core/settings.js';
@@ -16,7 +17,7 @@ import { dlg, say } from '../ui/dialog.js';
 import { BU, LM, PLK, WA } from '../world/tiles.js';
 import { mkWorld } from '../world/world.js';
 import { choose, consequence } from './choices.js';
-import { enterWorld, transition } from './flow.js';
+import { clampCam, enterWorld, transition } from './flow.js';
 import { collectBossLoot } from './rooms.js';
 import { MORRHAN } from './stage.js';
 
@@ -125,7 +126,7 @@ export function tooLate(next) {
         const w = genDeck();
         buildLayer(w);
         enterWorld(w, w.start.x, w.start.y, 3);
-        playSong(null);
+        playScene('dread');
         // Blick auf den Bug, solange geredet wird (camFocus würde Lio mit ins Bild rechnen)
         game.stageFocus = { x: (W - 7) * TS, y: 8 * TS, low: 9 * TS };
         w.npcs = [{ ...MORRHAN, x: W - 5.4, y: 8.4, guest: 1 }];
@@ -134,7 +135,8 @@ export function tooLate(next) {
             { id: 'vargaD', name: 'Varga', col: '#6a6a74', hair: '#d8d8d8', x: W - 6.6, y: 5.4 },
             { id: 'jonteD', name: 'Jonte', col: '#4a5a6a', hair: '#2a1a10', x: W - 5.4, y: 5 },
           );
-        setTimeout(() => {
+        clampCam(true);
+        beat(0.9, () => {
           say(
             [
               '|Am Bug steht Morrhan. Seine Hand liegt auf der Sturmlaterne.',
@@ -146,27 +148,33 @@ export function tooLate(next) {
               game.shake = 0.7;
               sfx.boss();
               store();
-              say(
-                [
-                  alive
-                    ? 'Morrhan|„Eine Mutter erkennt ihr Kind. Immer.“ Hat sie das gesagt? … Heb den Funken gut auf.'
-                    : 'Morrhan|Zehn Jahre gesucht. Er stand am Steg, und sie ist vorbeigesegelt. … Heb den Funken gut auf.',
-                ],
-                () => {
-                  w.npcs = w.npcs.filter((n) => n.id !== 'morrhan');
-                  burst((W - 5.4) * TS, 8.4 * TS, '#6a6478', 40, 80, 1.2, 2.5);
-                  startSinking(w, next, alive);
-                },
+              beat(1.4, () =>
+                say(
+                  [
+                    alive
+                      ? 'Morrhan|„Eine Mutter erkennt ihr Kind. Immer.“ Hat sie das gesagt? … Heb den Funken gut auf.'
+                      : 'Morrhan|Zehn Jahre gesucht. Er stand am Steg, und sie ist vorbeigesegelt. … Heb den Funken gut auf.',
+                  ],
+                  () => {
+                    const m = w.npcs.find((n) => n.id === 'morrhan');
+                    if (m) fadeActor(m, 0, 0.9);
+                    burst((W - 5.4) * TS, 8.4 * TS, '#6a6478', 40, 80, 1.2, 2.5);
+                    beat(1.2, () => startSinking(w, next, alive));
+                  },
+                ),
               );
             },
           );
-        }, 500);
-      }),
+        });
+      }, 1),
   );
 }
 
 function startSinking(w, next, alive) {
   game.stageFocus = null;
+  playScene('escape');
+  sfx.bomb();
+  game.shake = 0.5;
   // Spiel mitten in der Flucht neu geladen: von vorn, für alle drei
   for (const c of CREW) delete game.S.flags['sea_s_' + c.id];
   w.npcs.push(...CREW.map((c) => ({ ...c, crew: 1, hits: 0 })));
@@ -178,7 +186,6 @@ function startSinking(w, next, alive) {
       '|Das Wasser kommt. Schlag das Holz über ihnen weg und lauf zum Bug!',
     ],
     () => {
-      playSong('boss');
       game.sink = {
         w,
         front: 0,
@@ -274,25 +281,23 @@ function endSinking(dry) {
   );
   store();
   sfx.boss();
-  playSong(null);
+  playScene('grief');
   transition(() => {
     game.night = 0;
-    setTimeout(
-      () =>
-        say(
-          [
-            dry
-              ? '|Hände ziehen dich ins Boot. Hinter dir richtet sich das Flaggschiff auf, ganz langsam. Dann ist es fort.'
-              : '|Das Wasser reißt dich von den Füßen. Jemand packt dich am Kragen und zieht dich ins Boot. Hinter dir ist kein Schiff mehr.',
-            n === 3
-              ? '|Neben dir husten drei nasse Gestalten. Der Kleinste hält deinen Ärmel fest und lässt ihn nicht los.'
-              : n
-                ? `|Du zählst die Köpfe im Boot. Du zählst noch einmal. ${names} ${lost.length > 1 ? 'fehlen' : 'fehlt'}.`
-                : '|Im Boot ist viel Platz. Zu viel.',
-          ],
-          s.next,
-        ),
-      350,
+    beat(0.4, () =>
+      say(
+        [
+          dry
+            ? '|Hände ziehen dich ins Boot. Hinter dir richtet sich das Flaggschiff auf, ganz langsam. Dann ist es fort.'
+            : '|Das Wasser reißt dich von den Füßen. Jemand packt dich am Kragen und zieht dich ins Boot. Hinter dir ist kein Schiff mehr.',
+          n === 3
+            ? '|Neben dir husten drei nasse Gestalten. Der Kleinste hält deinen Ärmel fest und lässt ihn nicht los.'
+            : n
+              ? `|Du zählst die Köpfe im Boot. Du zählst noch einmal. ${names} ${lost.length > 1 ? 'fehlen' : 'fehlt'}.`
+              : '|Im Boot ist viel Platz. Zu viel.',
+        ],
+        s.next,
+      ),
     );
-  });
+  }, 1);
 }

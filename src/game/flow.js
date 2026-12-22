@@ -1,4 +1,5 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
+import { beat, clearGlides, sceneOn } from './beat.js';
 import { dressClub, openingNight } from './club.js';
 import { withThe } from './progress.js';
 import { addCrossNpcs } from './crossroads.js';
@@ -12,7 +13,7 @@ import { stahlScene, steamArrive } from './steam.js';
 import { eddaScene, elecArrive } from './elec.js';
 import { cityArrive, svenScene } from './city.js';
 import { epilogue, morrhanFight, spaceArrive } from './space.js';
-import { playSong, sfx } from '../audio/audio.js';
+import { playScene, playSong, sceneSong, sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -47,6 +48,8 @@ export function enterWorld(w, x, y, dir) {
   game.shutTiles = null;
   game.stageFocus = null;
   game.voidFx = null;
+  clearGlides();
+  playScene(null);
   resetTools();
   spawnCompanion();
   if (w.ow) {
@@ -91,9 +94,12 @@ export function showBanner(t, small = false) {
   game.banner = { t, life: 2.6, small };
 }
 
-export function transition(cb) {
+/** Abblenden, `cb` im Schwarzen, aufblenden. `slow` für Szenen und Reisen (1 = rund zwei Sekunden), Türen ohne. */
+export function transition(cb, slow = 0) {
   game.fadeDir = 1;
   game.fadeCb = cb;
+  game.fadeSlow = slow;
+  game.fadeHold = 0;
 }
 
 export function exitDungeon() {
@@ -219,8 +225,8 @@ function gotEpochFire(id, n) {
       transition(() => {
         const en = game.over.ent.find((e) => e.d === id);
         enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
-        playSong(null);
-        setTimeout(() => game.world.id === 'city' && playSong('city'), 25000);
+        playScene('');
+        setTimeout(() => sceneSong() === '' && playScene(null), 25000);
         store();
       }),
     );
@@ -258,7 +264,7 @@ export function epochWorld(id) {
 }
 
 /** Durch den Zeitstrudel in eine andere Epoche reisen. */
-export function travel(id) {
+export function travel(id, then) {
   const w = epochWorld(id);
   // Easter Egg: im Rausch durch den Strudel – man bleibt drauf, bis Don Gebo ein Gegenmittel gibt
   const high = tripKind();
@@ -284,13 +290,23 @@ export function travel(id) {
     game.S.pos = { x: w.vortex.x + 0.5, y: w.vortex.y - 0.6 };
     store();
     if (!game.epilog) showBanner(EPOCHS[id].name);
-    if (id === 'anti') setTimeout(antArrive, 1600);
-    if (id === 'sea') setTimeout(seaArrive, 1600);
-    if (id === 'steam') setTimeout(steamArrive, 1600);
-    if (id === 'elec') setTimeout(elecArrive, 1600);
-    if (id === 'city') setTimeout(cityArrive, 1600);
-    if (id === 'space') setTimeout(spaceArrive, 1600);
-  });
+    // Eine Szene schließt noch im Schwarzen an (Epilog)
+    if (then) return then();
+    // erst das Bild der neuen Zeit, dann der erste Satz
+    const [seen, arrive] =
+      {
+        anti: ['an_spy', antArrive],
+        sea: ['sea_arr', seaArrive],
+        steam: ['steam_hid', steamArrive],
+        elec: ['el_arr', elecArrive],
+        city: ['ci_arr', cityArrive],
+        space: ['sp_arr', spaceArrive],
+      }[id] || [];
+    if (!arrive || game.S.flags[seen]) return;
+    // Auf dem Mond wacht Lio gleich im Gewächshaus auf: kein Zwischenbild am Strudel
+    if (id === 'space') arrive();
+    else beat(0.7, arrive);
+  }, 0.8);
 }
 
 /** Lio steht im Zeitstrudel: Ziel wählen (oder nur erklären, wenn er noch zu ist). */
@@ -337,8 +353,8 @@ function vortexNews() {
 
 /** Bei offenem Dialog steht die unterste Figur höchstens so tief (Anteil der Bildhöhe; darunter liegt die Box). */
 const DLG_FREE = 0.46;
-let lastDlg = false,
-  camGlide = 0;
+/** Kamerafahrt: letztes Ziel, Abstand dazu und wie weit er schon abgebaut ist. */
+const camAt = { x: 0, y: 0, dx: 0, dy: 0, t: 1, d: 1, dlg: false };
 
 /**
  * Worauf die Kamera schaut (#96, #97): ohne Dialog der Held; mit Dialog die Mitte zwischen Held und
@@ -346,7 +362,7 @@ let lastDlg = false,
  */
 function camFocus() {
   const P = game.P;
-  if (!dlg) {
+  if (!dlg && !(sceneOn() && (camAt.dlg || game.stageFocus))) {
     game.camFocus = null;
     return { x: P.x, y: P.y, low: P.y, dlg: false };
   }
@@ -364,10 +380,17 @@ function camFocus() {
   // zu weit weg: nur den Sprecher zeigen
   if (Math.abs(ax - P.x) > VW * 0.8 || Math.abs(ay - P.y) > VH * 0.4)
     return { x: ax, y: ay, low: ay, dlg: true };
-  return { x: (ax + P.x) / 2, y: (ay + P.y) / 2, low: Math.max(ay, P.y), dlg: true };
+  return { x: (ax + P.x) / 2, y: (ay + P.y) / 2, low: Math.max(ay, P.y), dlg: true, at };
 }
 
-export function clampCam(snap) {
+/** Steht die Figur schon gut im Bild (über der Dialogbox)? Dann bleibt die Kamera, wo sie ist. */
+const inFrame = (x, y) =>
+  x > camAt.x + VW * 0.16 &&
+  x < camAt.x + VW * 0.84 &&
+  y > camAt.y + VH * 0.14 &&
+  y < camAt.y + VH * DLG_FREE;
+
+export function clampCam(snap, dt = 1 / 60) {
   let tx, ty;
   const f = camFocus();
   if (game.room && game.world.id !== 'over') {
@@ -375,7 +398,7 @@ export function clampCam(snap) {
     ty = game.roomCam.y - VH / 2 + 6;
     // Bühne im Bossraum: Figuren über die Dialogbox heben, bei einer Frage noch höher
     if (f.dlg && game.stageFocus)
-      ty = Math.max(ty, game.stageFocus.low + TS * 0.7 - VH * (dlg.opts ? 0.3 : DLG_FREE));
+      ty = Math.max(ty, game.stageFocus.low + TS * 0.7 - VH * (dlg?.opts ? 0.3 : DLG_FREE));
   } else if (game.world.inside) {
     // Innenräume: mittig, wenn sie kleiner als das Bild sind, sonst mitlaufen. Ist Platz, rückt der
     // Raum ein Stück nach links, weg vom Tastenblock rechts (rund 180 CSS-Pixel breit).
@@ -394,17 +417,31 @@ export function clampCam(snap) {
     // mit Dialog darf das Bild über den Kartenrand hinaus, damit niemand unter der Box steht
     ty = Math.max(0, Math.min(game.world.h * TS - VH * (f.dlg ? 1 - DLG_FREE : 1), ty));
   }
-  // Wechsel zwischen Dialog und Spiel: Kamera gleitet statt zu springen
-  if (f.dlg !== lastDlg) camGlide = 40;
-  lastDlg = f.dlg;
-  if (snap) {
-    game.cam.x = tx;
-    game.cam.y = ty;
-  } else {
-    const ck = game.room ? 0.2 : camGlide-- > 0 ? 0.1 : 1;
-    game.cam.x += (tx - game.cam.x) * ck;
-    game.cam.y += (ty - game.cam.y) * ck;
+  // Im Gespräch wandert der Blick nur, wenn die nächste Figur sonst nicht zu sehen wäre
+  if (f.dlg && camAt.dlg && !snap && !game.room && !game.stageFocus && !game.camFocus) {
+    const at = f.at || (dlg?.pages[dlg.i].who ? null : { x: game.P.x, y: game.P.y });
+    if (!dlg || (at && inFrame(at.x, at.y))) ((tx = camAt.x), (ty = camAt.y));
   }
+  const cam = game.cam;
+  if (snap) Object.assign(camAt, { dx: 0, dy: 0, t: 1, d: 1 });
+  else {
+    // Springt das Ziel (Sprecher, Szene, Raum, Gesprächsende), fährt die Kamera weich hinüber
+    const jump = Math.hypot(tx - camAt.x, ty - camAt.y),
+      change = f.dlg !== camAt.dlg;
+    if (jump > (f.dlg ? 1.5 + 70 * dt : change ? 1 : 26)) {
+      const dx = cam.x - tx,
+        dy = cam.y - ty,
+        far = Math.hypot(dx, dy);
+      const d = f.dlg || change || !game.room ? Math.min(1.4, 0.55 + far / 260) : 0.35;
+      Object.assign(camAt, { dx, dy, t: 0, d });
+    }
+    camAt.t = Math.min(camAt.d, camAt.t + dt);
+  }
+  const q = camAt.t / camAt.d,
+    k = 1 - q * q * (3 - 2 * q);
+  cam.x = tx + camAt.dx * k;
+  cam.y = ty + camAt.dy * k;
+  Object.assign(camAt, { x: tx, y: ty, dlg: f.dlg });
 }
 
 /** Heimreise: von überall (außer im Bosskampf) zurück auf den Dorfplatz. */

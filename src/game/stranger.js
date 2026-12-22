@@ -5,7 +5,8 @@
  * zerfällt zu Staub und zieht nach Süden, zum Leuchtturm. Danach eine kurze Wahl.
  * Flaggen: c0_meet (Begegnung vorbei). Wahl: choose('c0_meet', …), die Nacht greift sie auf.
  */
-import { sfx } from '../audio/audio.js';
+import { playScene, sfx } from '../audio/audio.js';
+import { beat } from './beat.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -50,10 +51,13 @@ export function startMeet() {
   game.meet = { e, t: 0, wave: 0.8, end: false };
   burst(e.x, e.y, '#6a6478', 30, 60, 1.2, 2.5);
   sfx.boss();
-  say([
-    '|Am Waldpfad steht jemand in einem langen Mantel. Wo er steht, verliert das Moos seine Farbe.',
-    'Fremder|Du hast meine Saat ausgerissen. Wie lästig.',
-  ]);
+  playScene('dread');
+  beat(1.1, () =>
+    say([
+      '|Am Waldpfad steht jemand in einem langen Mantel. Wo er steht, verliert das Moos seine Farbe.',
+      'Fremder|Du hast meine Saat ausgerissen. Wie lästig.',
+    ]),
+  );
 }
 
 /** Treffer auf den Fremden (aus `hitEnemy`): kein Schaden, nur Rauch. */
@@ -157,6 +161,7 @@ export function endMeet(abort) {
   if (!m) return;
   game.ents = game.ents.filter((o) => o !== m.e);
   game.meet = null;
+  playScene(null);
   if (abort) return;
   burst(m.e.x, m.e.y, '#9a9aa4', 40, 90, 1.4, 2.5, -20);
   game.S.flags.c0_meet = 1;

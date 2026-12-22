@@ -6,7 +6,8 @@
  * Brick opfert sich. Dazu Kemals Imbiss, Mias Selfie und das Terminal.
  */
 import { shop } from './shop.js';
-import { playSong, sfx } from '../audio/audio.js';
+import { playScene, sfx } from '../audio/audio.js';
+import { beat, fadeActor, stopGlide } from './beat.js';
 import { store } from '../core/save.js';
 import { choose, consequence } from './choices.js';
 import { game } from '../core/state.js';
@@ -264,6 +265,7 @@ export function morrhanOffer() {
       y: 13.6,
       night: 0.55,
       stay: 1,
+      song: 'dread',
       cast: [{ ...MORRHAN, x: 30.5, y: 12.3 }, girl],
     },
     (end) => {
@@ -323,19 +325,23 @@ export function morrhanOffer() {
               ][k];
               say(answer, () => {
                 grey();
-                say(['Mira|Lio …? Wie heiße ich noch …'], () => {
-                  if (mira) mira.hidden = 1;
-                  burst(girl.x * TS, girl.y * TS, '#9a9aa4', 40, 60, 1.4, 2.5, -20);
-                  say(
-                    [
-                      '|Dann ist sie fort. Morrhan starrt auf die Stelle, an der sie stand. Als hätte er etwas gehört. Dann geht auch er.',
-                      k === 2
-                        ? 'Brick|Nur ein Kratzer. Kein Wort zu Kira. Und jetzt hoch mit dir, Kleiner. Bevor ich es mir anders überlege.'
-                        : 'Kira|Wer war das Mädchen? … Lio. Du zitterst.',
-                    ],
-                    () => end(),
-                  );
-                });
+                beat(1.3, () =>
+                  say(['Mira|Lio …? Wie heiße ich noch …'], () => {
+                    if (mira) fadeActor(mira, 0, 1.2);
+                    burst(girl.x * TS, girl.y * TS, '#9a9aa4', 40, 60, 1.4, 2.5, -20);
+                    beat(1.4, () =>
+                      say(
+                        [
+                          '|Dann ist sie fort. Morrhan starrt auf die Stelle, an der sie stand. Als hätte er etwas gehört. Dann geht auch er.',
+                          k === 2
+                            ? 'Brick|Nur ein Kratzer. Kein Wort zu Kira. Und jetzt hoch mit dir, Kleiner. Bevor ich es mir anders überlege.'
+                            : 'Kira|Wer war das Mädchen? … Lio. Du zitterst.',
+                        ],
+                        () => end(),
+                      ),
+                    );
+                  }),
+                );
               });
             },
           ),
@@ -419,6 +425,7 @@ function brickScene(done, act) {
   const r = game.room;
   game.shake = 0.6;
   sfx.boss();
+  playScene('dread');
   if (r && game.world.def)
     game.voidFx = {
       x: ((r.x + 1) * RW - 2.2) * TS,
@@ -467,16 +474,18 @@ function brickScene(done, act) {
           { timer: 7, def: 0 },
         ),
     );
-  say(
-    [
-      '|Der Boden bebt. Durch die Wand des Turms reißt ein Spalt, und dahinter ist … nichts. Einfach nichts.',
-      '|Die Leere fließt in den Raum wie kaltes Wasser.',
-    ],
-    () => {
-      act('brick', { x: -4.6, y: 0 });
-      act('kira', { x: -5.8, y: 1.4 });
-      rest();
-    },
+  beat(1.2, () =>
+    say(
+      [
+        '|Der Boden bebt. Durch die Wand des Turms reißt ein Spalt, und dahinter ist … nichts. Einfach nichts.',
+        '|Die Leere fließt in den Raum wie kaltes Wasser.',
+      ],
+      () => {
+        act('brick', { x: -4.6, y: 0 });
+        act('kira', { x: -5.8, y: 1.4 });
+        beat(1.3, rest);
+      },
+    ),
   );
 }
 
@@ -499,6 +508,7 @@ function brickFlight(next, act) {
   game.shutPend = false;
   // Brick tritt zwischen Lio und die Leere
   act('brick', { x: -0.4 });
+  playScene('escape');
   game.flight = { t: 0, k: r.k, ox: r.x * RW * TS, oy: r.y * RH * TS, next, hit: 0 };
 }
 
@@ -511,7 +521,10 @@ export function flightTick(dt) {
   if (game.voidFx) game.voidFx.x = Math.min(game.voidFx.x, front);
   // Brick stemmt sich gegen die Front, sie schiebt ihn Schritt für Schritt zurück
   const brick = game.world.npcs.find((n) => n.guest && n.id === 'brick');
-  if (brick) brick.x = Math.min(brick.x + dt * 6, front / TS - 0.5);
+  if (brick) {
+    stopGlide(brick);
+    brick.x = Math.min(brick.x + dt * 6, front / TS - 0.5);
+  }
   // dichte, dunkle Front und Schleier dahinter
   for (let i = 0; i < 6; i++) {
     const y = fl.oy + TS + Math.random() * (RH - 2) * TS;
@@ -546,6 +559,7 @@ export function flightTick(dt) {
 function brickEnd(done, act) {
   const S = game.S,
     f = S.flags;
+  playScene('');
   say(['|Hinter dir stemmt sich Brick gegen die Leere. Er lacht. Er lacht wirklich.'], () => {
     act('brick', null);
     game.voidFx = null;
@@ -566,19 +580,21 @@ function brickEnd(done, act) {
     );
     store();
     // Stille (#108): keine Belohnungsmeldung, keine Musik. Nur die Treppe und das Blatt.
-    playSong(null);
+    playScene('');
     game.quiet = 1;
-    say(
-      [
-        '|Dann schließt sich der Spalt. Und Brick ist nicht mehr da.',
-        '|In deiner Hand liegt eine Sonnenbrille. Sie ist noch warm.',
-      ],
-      () =>
-        diaryPage(
-          6,
-          done,
-          '|Auf der Treppe nach unten liegt ein Blatt. Brick muss es die ganze Zeit bei sich getragen haben.',
-        ),
+    beat(2, () =>
+      say(
+        [
+          '|Dann schließt sich der Spalt. Und Brick ist nicht mehr da.',
+          '|In deiner Hand liegt eine Sonnenbrille. Sie ist noch warm.',
+        ],
+        () =>
+          diaryPage(
+            6,
+            done,
+            '|Auf der Treppe nach unten liegt ein Blatt. Brick muss es die ganze Zeit bei sich getragen haben.',
+          ),
+      ),
     );
   });
 }

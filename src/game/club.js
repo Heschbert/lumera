@@ -2,7 +2,7 @@
  * „BRICKS“ (Review-Vorschlag 17): Hat Lio die BEIZ in Bricks Namen eröffnet, ist sie sichtbar umgebaut, und beim
  * nächsten Besuch ist Eröffnungsabend. Es kommen, die noch leben und Lio kennen, aus allen Zeiten.
  */
-import { playSong, sfx } from '../audio/audio.js';
+import { playScene, sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst } from '../entities/combat.js';
@@ -104,7 +104,7 @@ export function openingNight() {
         'Dr. Munti|Ich leg jetzt was auf. Danach ist eine Minute Pause. Keine Schweigeminute. Er hätte sie gehasst.',
       ],
       () => {
-        playSong(null);
+        playScene('');
         setTimeout(() => {
           if (game.world !== w) return;
           say(
@@ -113,7 +113,7 @@ export function openingNight() {
               '|Niemand sagt etwas. Dann ruft jemand ganz hinten: „NICHT AUF DER LISTE!“ Und alle lachen, und manche weinen.',
             ],
             () => {
-              playSong('club');
+              playScene(null);
               addMarks(5);
               sfx.secret();
               for (let i = 0; i < 6; i++)

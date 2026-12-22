@@ -18,6 +18,7 @@ import { openingOn, openingTick } from './game/opening.js';
 import { render } from './render/scene.js';
 import { resize, syncViewport, view } from './render/view.js';
 import { dlg } from './ui/dialog.js';
+import { sceneOn } from './game/beat.js';
 import { renderTitle, title } from './ui/screens.js';
 import { applySettings, close as closeMenu, initMenu } from './ui/menu.js';
 import { playIntro } from './ui/intro.js';
@@ -49,6 +50,14 @@ function adaptResolution(raw) {
   perfT = 0;
 }
 
+/** Kinobalken: bei langen Gesprächen und Bühnenszenen; in kurzen Sätzen und Pausen dazwischen bleiben sie, wie sie sind. */
+let bars = false;
+function cinema() {
+  if (!dlg && !sceneOn()) return (bars = false);
+  if (game.stageFocus || dlg?.pages?.length >= 3) bars = true;
+  return bars;
+}
+
 function frame(now) {
   const raw = (now - last) / 1000;
   const dt = Math.min(MAX_DT, raw);
@@ -63,8 +72,10 @@ function frame(now) {
     openingTick(dt);
     render();
   } else {
-    fxTick(dt, !!(dlg && dlg.pages && dlg.pages.length >= 3));
+    fxTick(dt, cinema());
     update(dt * timeScale());
+    // Tasten bleiben auch in den Atempausen einer Szene weg, sonst flackern sie zwischen den Sätzen
+    document.body.classList.toggle('talk', !!dlg || sceneOn());
     render();
   }
   musicTick();

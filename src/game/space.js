@@ -5,7 +5,8 @@
  * kommt mit, Morrhan sabotiert den Start. Im Reaktor: erst Umbra, dann
  * Morrhan, dann eines der drei Enden und der Epilog in Lumera.
  */
-import { playSong, sfx } from '../audio/audio.js';
+import { playScene, sceneSong, sfx } from '../audio/audio.js';
+import { beat, fadeActor, glide } from './beat.js';
 import { store } from '../core/save.js';
 import { PAGES, allPages, bearers, choose, consequence, endings, price } from './choices.js';
 import { game } from '../core/state.js';
@@ -17,7 +18,7 @@ import { MT } from '../world/tiles.js';
 import { pick } from './house.js';
 import { heal, refreshStats, stat } from './progress.js';
 import { joinCompanion } from './companions.js';
-import { enterWorld, transition, travel } from './flow.js';
+import { clampCam, enterWorld, transition, travel } from './flow.js';
 import { presentBoss } from './rooms.js';
 import { diaryPage } from './diary.js';
 import { MEMORIES, isLost, lostCount } from './memory.js';
@@ -75,22 +76,24 @@ export function spaceArrive() {
   if (f.sp_arr) return;
   transition(() => {
     enterWorld(game.world, GREENHOUSE.x, GREENHOUSE.y, 0);
-    say(
-      [
-        '|Metall unter den Füßen. Mitten auf dem Platz dreht sich ein blauer Planet aus Licht. Die Erde. Weit weg. Eine Sirene: „Eindringling in Kuppel B.“',
-        'Sola|Keine Bewegung! Kommandantin Sola, Mondstation Lumen. Du bist entweder ein Saboteur oder der schlechteste Tourist des Jahrhunderts.',
-        '|„Morgen startet euer Reaktor. Dann stirbt hier ein Kind, und daraus wird etwas, das alle Zeiten auffrisst.“',
-        'Sola|Der Reaktorstart stimmt. Der Rest klingt nach Raumkoller. Beweise es mir – und lass die Finger von meinem Reaktor.',
-      ],
-      () => {
-        f.sp_arr = f.space_met = 1;
-        store();
-        say([
-          '|Die Wachen lassen dich stehen. Irgendwo hinter der Kuppel, im Atrium, singt jemand.',
-        ]);
-      },
+    beat(0.7, () =>
+      say(
+        [
+          '|Metall unter den Füßen. Mitten auf dem Platz dreht sich ein blauer Planet aus Licht. Die Erde. Weit weg. Eine Sirene: „Eindringling in Kuppel B.“',
+          'Sola|Keine Bewegung! Kommandantin Sola, Mondstation Lumen. Du bist entweder ein Saboteur oder der schlechteste Tourist des Jahrhunderts.',
+          '|„Morgen startet euer Reaktor. Dann stirbt hier ein Kind, und daraus wird etwas, das alle Zeiten auffrisst.“',
+          'Sola|Der Reaktorstart stimmt. Der Rest klingt nach Raumkoller. Beweise es mir – und lass die Finger von meinem Reaktor.',
+        ],
+        () => {
+          f.sp_arr = f.space_met = 1;
+          store();
+          say([
+            '|Die Wachen lassen dich stehen. Irgendwo hinter der Kuppel, im Atrium, singt jemand.',
+          ]);
+        },
+      ),
     );
-  });
+  }, 0.8);
 }
 
 /** Lio nähert sich dem Atrium: Das singende Mädchen hat Miras Gesicht (Story S3). */
@@ -107,7 +110,7 @@ function novaMeet(n, next) {
   const S = game.S;
   S.flags.sp_nova = 1;
   store();
-  playSong(null);
+  playScene('');
   const look = () => n && (game.camFocus = { x: n.x * TS, y: n.y * TS });
   look();
   game.novaKneel = 1;
@@ -118,14 +121,14 @@ function novaMeet(n, next) {
   const turns = () => {
     game.novaKneel = 0;
     look();
-    say(['|Sie steht auf und dreht sich um. Es ist Mira.'], meets);
+    beat(0.9, () => say(['|Sie steht auf und dreht sich um. Es ist Mira.'], meets));
   };
   const meets = () => {
     if (n) n.face = Math.atan2(game.P.y - n.y * TS, game.P.x - n.x * TS);
     game.shake = 0.15;
     say(['Nova|Hallo. Ich bin Nova. … Warum weinst du?'], () => {
       // Stille: Der Spieler geht weiter, wenn er so weit ist
-      setTimeout(() => game.world.id === 'space' && playSong('space'), 14000);
+      setTimeout(() => sceneSong() === '' && playScene(null), 14000);
       choose('sp_nova', 0, {
         t: 'Auf dem Mond legte ein Mädchen Steine in eine Reihe und summte Miras Lied.',
         k: 'Nova hat Miras Gesicht. Mira ist Nova.',
@@ -296,18 +299,24 @@ export function morrhanFight(done) {
   ];
   if (pages)
     opts.push({ t: '„Tag 1. Nova hat heute zum ersten Mal den Reaktor gesehen …“', tone: 'mit' });
-  castFinale('morrhan');
-  say(
-    [
-      '|Umbra zerfällt zu Sternenstaub. Hinter ihm, am Hauptschalter: Morrhan. Er lächelt dich an wie einen alten Freund.',
-      'Morrhan|Vom ersten Feuer bis zum letzten Stern. Ich konnte die Flammen nie tragen. Das kann nur das Amulett.',
-      '|Er hebt die Hand. Das Amulett reißt sich von deinem Hals los und fliegt zu ihm.',
-      game.S.flags.sea_lost
-        ? 'Morrhan|Danke, Junge. Du hast mir alles gebracht. Sogar den letzten Funken der Sturmlaterne.'
-        : 'Morrhan|Danke, Junge. Du hast mir alles gebracht.',
-    ],
-    () => trapSprung(done, opts),
-  );
+  transition(() => {
+    castFinale('morrhan');
+    playScene('dread');
+    clampCam(true);
+    beat(0.8, () =>
+      say(
+        [
+          '|Umbra zerfällt zu Sternenstaub. Hinter ihm, am Hauptschalter: Morrhan. Er lächelt dich an wie einen alten Freund.',
+          'Morrhan|Vom ersten Feuer bis zum letzten Stern. Ich konnte die Flammen nie tragen. Das kann nur das Amulett.',
+          '|Er hebt die Hand. Das Amulett reißt sich von deinem Hals los und fliegt zu ihm.',
+          game.S.flags.sea_lost
+            ? 'Morrhan|Danke, Junge. Du hast mir alles gebracht. Sogar den letzten Funken der Sturmlaterne.'
+            : 'Morrhan|Danke, Junge. Du hast mir alles gebracht.',
+        ],
+        () => trapSprung(done, opts),
+      ),
+    );
+  }, 1);
 }
 
 /** Die Flammenfalle schnappt zu (Story S3): Mit allen Flammen reißt Morrhan den Augenblick des Unfalls auf. */
@@ -318,47 +327,54 @@ function trapSprung(done, opts) {
   sfx.boss();
   S.flags.amu_taken = 1;
   castFinale('riss');
-  say(
-    [
-      '|Alle Flammen, die du gerettet hast, lodern in seiner Faust. Im Herzen des Reaktors reißt die Luft auf wie Stoff.',
-      'Morrhan|Da ist er. Der Augenblick, in dem ich sie verloren habe. Jetzt greife ich hinein und hole sie heraus.',
-      '|Und du begreifst es. Dieser Griff hat sie damals durch die Zeit geworfen. Er rettet sie nicht. Er ist der Unfall.',
-    ],
-    () =>
-      ask('', 'Morrhans Hand liegt auf dem Hebel.', opts, (k) => {
-        choose('sp_morrhan_talk', k, {
-          t: 'Im Sternenreaktor stand Lio vor Morrhan, dem alten Elias Morr.',
-          k: [
-            'Du hast gekämpft.',
-            'Du hast ihm gesagt, dass er selbst der Unfall ist.',
-            'Du hast ihm sein eigenes Tagebuch vorgelesen.',
-          ][k],
-          tone: ['hart', 'ehrlich', 'mit'][k],
-          light: k === 2 ? 2 : 0,
-          npc: 'morrhan',
-        });
-        const lines =
-          k === 0
-            ? ['Morrhan|So endet es also. Wie jedes Mal.']
-            : k === 1
-              ? [
-                  'Morrhan|Ich habe jede Zeit nach ihr durchsucht. Jede. Glaubst du, ich höre jetzt auf ein Kind?',
-                  'Morrhan|Geh mir aus dem Weg, Junge.',
-                ]
-              : [
-                  '|Du liest. Tag 1. Tag 40. Tag 112. Jede Seite, aus jeder Zeit. Bis Tag 199: „Was soll schon schiefgehen.“',
-                  'Morrhan|… Hör auf.',
-                  'Morrhan|Ich habe sie verloren. Ich weiß nicht mehr, wie ihre Stimme klingt. Nur noch, wie sie „Papa“ ruft. Im Dunkeln.',
-                  'Morrhan|Ich kann nicht aufhören. Ich weiß nicht, wie.',
-                ];
-        say(
-          [
-            ...lines,
-            '|Deine Klinge glimmt noch. Sie hat nie dem Amulett gehört. Aldren hat sie dir gegeben.',
-          ],
-          () => startMorrhan(done),
-        );
-      }),
+  beat(1.3, () =>
+    say(
+      [
+        '|Alle Flammen, die du gerettet hast, lodern in seiner Faust. Im Herzen des Reaktors reißt die Luft auf wie Stoff.',
+        'Morrhan|Da ist er. Der Augenblick, in dem ich sie verloren habe. Jetzt greife ich hinein und hole sie heraus.',
+        '|Und du begreifst es. Dieser Griff hat sie damals durch die Zeit geworfen. Er rettet sie nicht. Er ist der Unfall.',
+      ],
+      () =>
+        ask('', 'Morrhans Hand liegt auf dem Hebel.', opts, (k) => {
+          choose('sp_morrhan_talk', k, {
+            t: 'Im Sternenreaktor stand Lio vor Morrhan, dem alten Elias Morr.',
+            k: [
+              'Du hast gekämpft.',
+              'Du hast ihm gesagt, dass er selbst der Unfall ist.',
+              'Du hast ihm sein eigenes Tagebuch vorgelesen.',
+            ][k],
+            tone: ['hart', 'ehrlich', 'mit'][k],
+            light: k === 2 ? 2 : 0,
+            npc: 'morrhan',
+          });
+          const lines =
+            k === 0
+              ? ['Morrhan|So endet es also. Wie jedes Mal.']
+              : k === 1
+                ? [
+                    'Morrhan|Ich habe jede Zeit nach ihr durchsucht. Jede. Glaubst du, ich höre jetzt auf ein Kind?',
+                    'Morrhan|Geh mir aus dem Weg, Junge.',
+                  ]
+                : [
+                    '|Du liest. Tag 1. Tag 40. Tag 112. Jede Seite, aus jeder Zeit. Bis Tag 199: „Was soll schon schiefgehen.“',
+                    'Morrhan|… Hör auf.',
+                    'Morrhan|Ich habe sie verloren. Ich weiß nicht mehr, wie ihre Stimme klingt. Nur noch, wie sie „Papa“ ruft. Im Dunkeln.',
+                    'Morrhan|Ich kann nicht aufhören. Ich weiß nicht, wie.',
+                  ];
+          say(
+            [
+              ...lines,
+              '|Deine Klinge glimmt noch. Sie hat nie dem Amulett gehört. Aldren hat sie dir gegeben.',
+            ],
+            () => {
+              // Er geht an seinen Platz, dann beginnt der Kampf
+              const n = game.world?.npcs?.find((m) => m.guest && m.id === 'morrhan');
+              if (n) glide(n, game.room.x * RW + 7.5, game.room.y * RH + 3.5, 0.9);
+              beat(1, () => startMorrhan(done));
+            },
+          );
+        }),
+    ),
   );
 }
 
@@ -420,12 +436,21 @@ export function morrhanTick() {
   game.boss = null;
   game.ents = [];
   game.shots = [];
-  castFinale('riss');
-  castFinale('morrhan', 'lie');
-  endingChoice(() => {
-    clearFinale();
-    m.done();
-  });
+  playScene('grief');
+  // Der Kampf klingt aus, dann erst die Szene
+  beat(0.9, () =>
+    transition(() => {
+      castFinale('riss');
+      castFinale('morrhan', 'lie');
+      clampCam(true);
+      beat(0.8, () =>
+        endingChoice(() => {
+          clearFinale();
+          m.done();
+        }),
+      );
+    }, 1),
+  );
 }
 
 /** Figuren und Riss im Finale sichtbar machen (Story S3): Morrhan am Boden, später Mira neben Lio. */
@@ -444,36 +469,54 @@ function castFinale(who, pose) {
     game.P.y = (cy + 0.4) * TS;
     game.P.dir = 1;
   }
+  // Wer dazukommt, tritt sichtbar auf: aus dem Dunkel, ein paar Schritte
+  const enter = (n, from) => {
+    w.npcs.push({ ...n, x: from, alpha: 0.01 });
+    const m = w.npcs.at(-1);
+    fadeActor(m, 1, 0.8);
+    glide(m, n.x, n.y, 1.3);
+  };
   if (who === 'elias')
-    w.npcs.push({
-      id: 'elias',
-      name: 'Elias',
-      col: '#e8ecf4',
-      hair: '#6a5a4a',
-      x: cx - 3,
-      y: cy - 0.6,
-      guest: 1,
-    });
+    enter(
+      {
+        id: 'elias',
+        name: 'Elias',
+        col: '#e8ecf4',
+        hair: '#6a5a4a',
+        x: cx - 3,
+        y: cy - 0.6,
+        guest: 1,
+      },
+      cx - 5,
+    );
   if (who === 'mira')
-    w.npcs.push({
-      id: 'miraF',
-      name: 'Mira',
-      col: '#8c8c92',
-      hair: '#b4b4b8',
-      kid: 1,
-      x: cx + 1.8,
-      y: cy,
-      guest: 1,
-    });
+    enter(
+      {
+        id: 'miraF',
+        name: 'Mira',
+        col: '#8c8c92',
+        hair: '#b4b4b8',
+        kid: 1,
+        x: cx + 1.8,
+        y: cy,
+        guest: 1,
+      },
+      cx + 4.6,
+    );
 }
 
 /** Figur des Finales ändern (`o`) oder verschwinden lassen (`null`). */
 function finaleAct(id, o) {
   const n = game.world?.npcs?.find((m) => m.guest && m.id === id);
   if (!n) return;
-  if (o) return void Object.assign(n, o);
+  if (o) {
+    const { alpha, ...rest } = o;
+    Object.assign(n, rest);
+    if (alpha !== undefined) fadeActor(n, alpha, 1.4);
+    return;
+  }
   burst(n.x * TS, n.y * TS, '#e0c8ff', 36, 70, 1.1, 2.5, -20);
-  game.world.npcs = game.world.npcs.filter((m) => m !== n);
+  fadeActor(n, 0, 1.2);
 }
 
 /** Bühne des Finales abräumen. */
@@ -548,46 +591,64 @@ function endBest(done) {
       '|Morrhan sagt lange nichts.',
       'Morrhan|… Das Mädchen am Leuchtturm.',
       'Morrhan|Sie hat mich gefragt, wie sie heißt. Und ich habe ihr das Licht genommen. Zuerst ihr.',
-      '|Schritte. Mira steht im Reaktor, grau von Kopf bis Fuß. Sie ist dir gefolgt, durch alle Zeiten. Sie summt. ♪ ♪ – –',
     ],
     () => {
+      playScene('home');
       castFinale('mira');
-      finaleAct('morrhan', { pose: 'kneel' });
-      say(
-        [
-          '|Morrhan hebt den Kopf. Er summt die letzten beiden Töne. – – ♪ ♪',
-          'Mira|… Papa?',
-          'Morrhan|Ich habe alle Lichter der Welt gelöscht, um dich zu finden. Dabei hast du die ganze Zeit geleuchtet, mein Stern.',
-        ],
-        () => {
-          game.flash = 0.6;
-          finaleAct('morrhan', { pose: '' });
-          castFinale('elias');
-          const step = () => (finaleAct('morrhan', null), (game.rift = null));
-          say(
-            [
-              '|Am Pult greift der junge Elias nach dem Starthebel. Morrhan legt seine Hand auf die eigene, jüngere.',
-              'Morrhan|Lass los. Geh nach Hause. Sie hat dir ein Bild gemalt.',
-            ],
-            () => {
-              step();
+      beat(1.5, () =>
+        say(
+          [
+            '|Schritte. Mira steht im Reaktor, grau von Kopf bis Fuß. Sie ist dir gefolgt, durch alle Zeiten. Sie summt. ♪ ♪ – –',
+          ],
+          () => {
+            finaleAct('morrhan', { pose: 'kneel' });
+            beat(0.8, () =>
               say(
                 [
-                  '|Dann tritt er in den Riss. Das Letzte, was du von ihm siehst, ist ein Lächeln. Der Riss schließt sich. Der Unfall geschieht nie.',
+                  '|Morrhan hebt den Kopf. Er summt die letzten beiden Töne. – – ♪ ♪',
+                  'Mira|… Papa?',
+                  'Morrhan|Ich habe alle Lichter der Welt gelöscht, um dich zu finden. Dabei hast du die ganze Zeit geleuchtet, mein Stern.',
                 ],
                 () => {
-                  finaleAct('miraF', { alpha: 0.4 });
-                  say(
-                    [
-                      '|Mira hält deine Hand. Sie wird leicht, wie Sand. „Wenn ich nie weg war … war ich dann nie bei dir?“',
-                    ],
-                    done,
+                  game.flash = 0.6;
+                  finaleAct('morrhan', { pose: '' });
+                  castFinale('elias');
+                  const step = () => finaleAct('morrhan', null);
+                  beat(1.5, () =>
+                    say(
+                      [
+                        '|Am Pult greift der junge Elias nach dem Starthebel. Morrhan legt seine Hand auf die eigene, jüngere.',
+                        'Morrhan|Lass los. Geh nach Hause. Sie hat dir ein Bild gemalt.',
+                      ],
+                      () => {
+                        step();
+                        beat(1.4, () =>
+                          say(
+                            [
+                              '|Dann tritt er in den Riss. Das Letzte, was du von ihm siehst, ist ein Lächeln. Der Riss schließt sich. Der Unfall geschieht nie.',
+                            ],
+                            () => {
+                              game.rift = null;
+                              finaleAct('miraF', { alpha: 0.4 });
+                              beat(1.6, () =>
+                                say(
+                                  [
+                                    '|Mira hält deine Hand. Sie wird leicht, wie Sand. „Wenn ich nie weg war … war ich dann nie bei dir?“',
+                                  ],
+                                  done,
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
                   );
                 },
-              );
-            },
-          );
-        },
+              ),
+            );
+          },
+        ),
       );
     },
   );
@@ -619,44 +680,51 @@ function endNormal(done) {
     : lost
       ? 'Mira|Ich weiß nicht mehr alles. Aber dass du mein Bruder bist, das hab ich mir gemerkt. Ganz fest.'
       : 'Mira|Ich hab nichts vergessen, Lio. Kein bisschen. Darum kann ich gehen.';
+  playScene('grief');
   castFinale('mira');
-  say(
-    [
-      '|Der Riss wächst. Ein Siegel braucht ein lebendes Herz, flüstert die Leere. Eines, das freiwillig hineingeht.',
-      '|Da steht Mira neben dir, grau, Staub in den Haaren. Sie ist dir gefolgt, durch alle Zeiten.',
-      ...(dog
-        ? [
-            '|Doggo stellt sich vor dich und knurrt den Riss an. Sie legt ihm die Hand auf den Kopf. „Du bleibst bei ihm. Hörst du?“',
-          ]
-        : []),
-      'Mira|Ich bin hier reingefallen. Damals. Ich weiß, wie man die Tür zumacht.',
-    ],
-    () =>
-      say(
-        [
-          bye,
-          f.mira_chain
-            ? '|„Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.“ Dann geht sie hinein.'
-            : '|Sie summt. ♪ ♪ ♪ ♪ Dann geht sie hinein, bevor du sie festhalten kannst.',
-        ],
-        () => {
-          finaleAct('miraF', null);
-          finaleAct('morrhan', { pose: 'kneel' });
-          game.flash = 0.6;
-          say(
-            ['|Im letzten Licht sieht Morrhan ihr Gesicht. Er streckt die Hand aus. „… Nova?“'],
-            () => {
-              game.rift = null;
+  beat(1.5, () =>
+    say(
+      [
+        '|Der Riss wächst. Ein Siegel braucht ein lebendes Herz, flüstert die Leere. Eines, das freiwillig hineingeht.',
+        '|Da steht Mira neben dir, grau, Staub in den Haaren. Sie ist dir gefolgt, durch alle Zeiten.',
+        ...(dog
+          ? [
+              '|Doggo stellt sich vor dich und knurrt den Riss an. Sie legt ihm die Hand auf den Kopf. „Du bleibst bei ihm. Hörst du?“',
+            ]
+          : []),
+        'Mira|Ich bin hier reingefallen. Damals. Ich weiß, wie man die Tür zumacht.',
+      ],
+      () =>
+        say(
+          [
+            bye,
+            f.mira_chain
+              ? '|„Sieben Muscheln, sieben Zeiten. Daran finde ich zurück. Versprochen.“ Dann geht sie hinein.'
+              : '|Sie summt. ♪ ♪ ♪ ♪ Dann geht sie hinein, bevor du sie festhalten kannst.',
+          ],
+          () => {
+            finaleAct('miraF', null);
+            finaleAct('morrhan', { pose: 'kneel' });
+            game.flash = 0.6;
+            beat(1.6, () =>
               say(
-                [
-                  '|Der Riss schließt sich. Morrhan kniet vor einer leeren Wand, das Medaillon ist dunkel. Dann ist auch er still.',
-                ],
-                done,
-              );
-            },
-          );
-        },
-      ),
+                ['|Im letzten Licht sieht Morrhan ihr Gesicht. Er streckt die Hand aus. „… Nova?“'],
+                () => {
+                  game.rift = null;
+                  beat(1.2, () =>
+                    say(
+                      [
+                        '|Der Riss schließt sich. Morrhan kniet vor einer leeren Wand, das Medaillon ist dunkel. Dann ist auch er still.',
+                      ],
+                      done,
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+    ),
   );
 }
 
@@ -674,12 +742,15 @@ function endDark(done) {
     ],
     () => {
       finaleAct('morrhan', null);
-      say(
-        [
-          '|Der Riss schließt sich nicht. Er wartet. Auf dich.',
-          '|Deine Augen werden schwarz. Ganz und gar.',
-        ],
-        done,
+      playScene('dread');
+      beat(1.5, () =>
+        say(
+          [
+            '|Der Riss schließt sich nicht. Er wartet. Auf dich.',
+            '|Deine Augen werden schwarz. Ganz und gar.',
+          ],
+          done,
+        ),
       );
     },
   );
@@ -703,8 +774,8 @@ export function epilogue() {
   game.epilog = 1;
   clearFinale();
   store();
-  travel('over');
-  setTimeout(f.end_dark ? darkEpilogue : f.end_best ? bestEpilogue : normalEpilogue, 1700);
+  // ohne Umweg: Der Strudel öffnet sich gleich am Strand
+  travel('over', f.end_dark ? darkEpilogue : f.end_best ? bestEpilogue : normalEpilogue);
 }
 
 const MIRA = { name: 'Mira', col: '#c8566a', hair: '#8a4a22', kid: 1 };
@@ -738,7 +809,7 @@ function closing(end, lines = []) {
 function bestEpilogue() {
   const f = game.S.flags;
   const cast = f.mira_chain ? [{ id: 'miraE', ...MIRA, x: 29.8, y: 68.2, pose: 'kneel' }] : [];
-  stage({ ...SHORE, cast }, (end) =>
+  stage({ ...SHORE, song: 'home', cast }, (end) =>
     say(
       [
         '|Lumera ist bunt. Kein grauer Fleck mehr, nirgends. Das Meer rauscht, als wäre nie etwas gewesen.',
@@ -765,7 +836,7 @@ function normalEpilogue() {
   const back = !!f.mira_back;
   // Ohne volle Kette liegt am Strand nur, was von ihr übrig ist
   const cast = f.mira_gone && !back ? [{ id: 'chain', prop: 'chain', x: 30, y: 68.2 }] : [];
-  stage({ ...SHORE, dusk: 1, night: 0.2, cast }, (end) => {
+  stage({ ...SHORE, dusk: 1, night: 0.2, song: 'grief', cast }, (end) => {
     const open =
       '|Lumera bekommt seine Farben langsam zurück. Straße um Straße. Ein paar graue Flecken bleiben.';
     if (!back)
@@ -786,19 +857,21 @@ function normalEpilogue() {
         game.world.npcs.push(n);
         burst(n.x * TS, n.y * TS, '#e0c8ff', 40, 70, 1.1, 2.5);
         sfx.secret();
-        say(
-          [
-            '|Mira. Grau und zitternd. Sie hat den Weg an ihrer Kette entlang gefunden.',
-            'Mira|… Lio.',
-          ],
-          () =>
-            closing(
-              (next) => {
-                game.world.npcs = game.world.npcs.filter((m) => m !== n);
-                end(next);
-              },
-              ['|Deinen Namen weiß sie wieder. Ihren eigenen noch nicht.'],
-            ),
+        beat(1.4, () =>
+          say(
+            [
+              '|Mira. Grau und zitternd. Sie hat den Weg an ihrer Kette entlang gefunden.',
+              'Mira|… Lio.',
+            ],
+            () =>
+              closing(
+                (next) => {
+                  game.world.npcs = game.world.npcs.filter((m) => m !== n);
+                  end(next);
+                },
+                ['|Deinen Namen weiß sie wieder. Ihren eigenen noch nicht.'],
+              ),
+          ),
         );
       },
     );
@@ -806,7 +879,7 @@ function normalEpilogue() {
 }
 
 function darkEpilogue() {
-  stage({ ...SHORE, night: 0.15 }, (end) =>
+  stage({ ...SHORE, night: 0.15, song: 'dread' }, (end) =>
     say(
       ['|Lumera ist grau. Niemand erkennt dich mehr. Die Kinder laufen weg, wenn du kommst.'],
       () =>
@@ -817,7 +890,7 @@ function darkEpilogue() {
             { ...MORRHAN, name: '', x: 30.5, y: 60.5 },
             { id: 'miraE', ...MIRA, x: 32.5, y: 63.2, pose: 'kneel' },
           ];
-          stage({ x: 32.5, y: 63.2, night: 0.6, cast }, (end2) =>
+          stage({ x: 32.5, y: 63.2, night: 0.6, song: 'dread', cast }, (end2) =>
             say(
               [
                 '|In einer Nacht, viele Jahre früher, steht ein Fremder mit Kapuze auf der Klippe von Lumera und sieht aufs Meer.',
@@ -827,7 +900,7 @@ function darkEpilogue() {
               () => closing(end2),
             ),
           );
-        }),
+        }, true),
     ),
   );
 }

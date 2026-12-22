@@ -1,4 +1,5 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
+import { beatTick, glideTick, sceneOn } from './beat.js';
 import { cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
 import { careTick } from './companions.js';
 import { clubTick } from './beiz.js';
@@ -108,7 +109,6 @@ const KEEP_PICKS = new Set(['hc', 'flame', 'lens', 'ore', 'shard', 'hp', 'loot']
  */
 let poisonT = 0;
 function poisonTick(dt) {
-  if (game.hurtFx > 0) game.hurtFx = Math.max(0, game.hurtFx - dt * 1.6);
   const P = game.P;
   if (!(P.poison > 0)) return;
   P.poison -= dt;
@@ -145,6 +145,39 @@ function regenTick(dt) {
   regenT = 0;
   const r = gear().regen;
   if (r && game.S.hp < game.S.max) game.S.hp = Math.min(game.S.max, game.S.hp + r);
+}
+
+/** Staub, Funken, Schriftzüge und der rote Trefferrand: laufen auch in Gesprächen und Pausen weiter. */
+function drift(dt) {
+  if (game.hurtFx > 0) game.hurtFx = Math.max(0, game.hurtFx - dt * 1.6);
+  for (const p of game.parts) {
+    p.life -= dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += (p.gr || 0) * dt;
+    p.vx *= 0.96;
+    p.vy *= p.gr ? 1 : 0.96;
+  }
+  game.parts = game.parts.filter((p) => p.life > 0);
+  if (game.parts.length > 500) game.parts.splice(0, game.parts.length - 500);
+  for (const f of game.floats) {
+    f.life -= dt;
+    f.y -= 20 * dt;
+  }
+  game.floats = game.floats.filter((f) => f.life > 0);
+  // Begonnene Schriftzüge laufen auch im Gespräch aus, sonst blieben sie blass im Bild stehen
+  if (game.banner?.life < 2.6) {
+    game.banner.life -= dt;
+    if (game.banner.life <= 0) game.banner = null;
+  }
+}
+
+/** Leiser Ton, wenn ein Gegner in der Nähe ausholt: Man hört den Schlag, bevor er kommt. */
+function windCue(e) {
+  const was = e.stWas;
+  e.stWas = e.st;
+  if (e.st !== 'wind' || was === 'wind') return;
+  if (Math.hypot(e.x - game.P.x, e.y - game.P.y) < (e.boss ? 200 : 110)) sfx.wind(!!e.boss);
 }
 
 export function update(dt) {
@@ -200,18 +233,26 @@ export function update(dt) {
     return;
   }
   if (game.fadeDir) {
-    game.fade += game.fadeDir * dt * 3.2;
+    // Türen blenden schnell, Szenen langsam (`fadeSlow`): abdunkeln, kurz schwarz, sanft aufblenden
+    const slow = game.fadeSlow;
+    if (game.fadeHold > 0) game.fadeHold -= dt;
+    else game.fade += game.fadeDir * dt * (slow ? (game.fadeDir > 0 ? 1.45 : 0.95) / slow : 3.2);
     if (game.fade >= 1 && game.fadeDir > 0) {
       game.fade = 1;
       game.fadeDir = -1;
-      game.fadeCb && game.fadeCb();
+      game.fadeHold = slow * 0.35;
+      // erst leeren, dann rufen: Eine Szene darf im Schwarzen gleich die nächste beginnen
+      const cb = game.fadeCb;
       game.fadeCb = null;
+      cb && cb();
     }
     if (game.fade <= 0 && game.fadeDir < 0) {
       game.fade = 0;
       game.fadeDir = 0;
+      game.fadeSlow = 0;
     }
   }
+  if (game.state === 'play') glideTick(dt);
   if (dlg) {
     dlgTick(dt);
     // Lio sieht die Figur an, die gerade spricht (#31)
@@ -225,8 +266,10 @@ export function update(dt) {
     }
     inp.bp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
     if (game.P.hold) game.P.hold.t -= dt;
+    drift(dt);
+    if (game.shake > 0) game.shake -= dt; // sonst zitterte das Bild das ganze Gespräch lang
     // Kamera rückt Sprecher und Lio über die Dialogbox (#96)
-    clampCam(false);
+    clampCam(false, dt);
     return;
   }
   if (game.state !== 'play') {
@@ -243,7 +286,18 @@ export function update(dt) {
     inp.ap = inp.bp = inp.rp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
     game.P.moving = false;
     if (game.shake > 0) game.shake -= dt;
-    clampCam(false);
+    clampCam(false, dt);
+    return;
+  }
+  if (sceneOn()) {
+    // Atempause oder langsame Blende (game/beat.js): das Bild wirkt, niemand handelt
+    inp.ap = inp.bp = inp.rp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
+    game.P.vx = game.P.vy = 0;
+    if (!game.glides?.length) game.P.moving = false;
+    drift(dt);
+    if (game.shake > 0) game.shake -= dt;
+    if (!game.fadeDir) beatTick(dt);
+    clampCam(false, dt);
     return;
   }
   if (game.P.hold) {
@@ -591,6 +645,7 @@ export function update(dt) {
     }
     unstick(e);
     updEnemy(e, dt);
+    windCue(e);
   }
   game.ents = game.ents.filter((e) => e.hp > 0 || e.dead > 0);
   updCompanion(dt);
@@ -818,21 +873,7 @@ export function update(dt) {
   }
   game.pick = game.pick.filter((p) => !p.got);
   // particles
-  for (const p of game.parts) {
-    p.life -= dt;
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.vy += (p.gr || 0) * dt;
-    p.vx *= 0.96;
-    p.vy *= p.gr ? 1 : 0.96;
-  }
-  game.parts = game.parts.filter((p) => p.life > 0);
-  if (game.parts.length > 500) game.parts.splice(0, game.parts.length - 500);
-  for (const f of game.floats) {
-    f.life -= dt;
-    f.y -= 20 * dt;
-  }
-  game.floats = game.floats.filter((f) => f.life > 0);
+  drift(dt);
   // ambient
   if (game.world.ow) {
     if (Math.random() < 0.07) {
@@ -891,9 +932,6 @@ export function update(dt) {
   }
   if (game.shake > 0) game.shake -= dt;
   if (game.tipsy > 0) game.tipsy -= dt;
-  if (game.banner) {
-    game.banner.life -= dt;
-    if (game.banner.life <= 0) game.banner = null;
-  }
-  clampCam(false);
+  if (game.banner?.life >= 2.6) game.banner.life -= dt; // neu: beginnt erst, wenn gespielt wird
+  clampCam(false, dt);
 }

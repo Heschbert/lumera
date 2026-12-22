@@ -46,7 +46,7 @@ test('Dialoge: keine Textwand – höchstens 4 Seiten am Stück (#84)', () => {
 test('Spielstart: Vorspann unter einer Minute, höchstens 2 kurze Sätze je Einstellung (game/opening.js)', async () => {
   await import('./helpers/dom-stub.js');
   const { SHOTS } = await import('../../src/game/opening.js');
-  assert.ok(SHOTS.reduce((n, s) => n + s.dur, 0) <= 50, 'zu lang');
+  assert.ok(SHOTS.reduce((n, s) => n + s.dur, 0) < 58, 'zu lang');
   for (const s of SHOTS) {
     assert.ok(s.text.length <= 2, s.id);
     s.text.forEach(([at, tx], i) => {

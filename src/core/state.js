@@ -33,6 +33,10 @@ export const game = {
   fade: 0,
   fadeDir: 0,
   fadeCb: null,
+  fadeSlow: 0, // langsame Blende einer Szene (game/beat.js)
+  fadeHold: 0,
+  beats: [], // Atempausen {t, fn}
+  glides: [], // laufende Wege und Blenden von Figuren
   banner: null,
   tm: 0,
   shutTiles: null,

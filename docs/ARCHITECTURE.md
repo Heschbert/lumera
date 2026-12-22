@@ -634,11 +634,24 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   und geht in den Stern über.
 - Funde (`giveItem`): erster Fund mit Dialog und Erklärung, danach nur ein kleines Band (`showBanner(text, true)`).
 
-## Klang (v3.12)
+## Klang (v3.12, v3.13)
 - Leitlinie: dumpf, weich, leise, mit Pausen. `audio/audio.js`: je Bus Tiefpass (`CUT`) und dunkler Hall (`WET`), dahinter ein Begrenzer;
   `square`/`sawtooth` werden durch weiche Wellen ersetzt, jeder Ton setzt weich ein. `GAP`: Mindestabstand gleicher Effekte.
 - `audio/songs.js`: Stücke als Daten (Akkorde, Phrasen, `plan` mit Runden ohne Melodie); `stepOf` rechnet ein Achtel ohne Ton aus.
 - Neue Effekte unter etwa 700 Hz halten; reine Tiefen (< 200 Hz) hört man am Handy nicht, darum etwas Mitten dazugeben.
+
+- Musik hat drei Ebenen: `playSong` setzt den Ort, `playScene(k)` legt ein Szenenstück darüber (`''` = Stille, `null` = zurück
+  zum Ort), im Kampf wählt `bossSong(tier)` `boss`, `boss2` oder `boss3`. Unter halbem Leben spielt die dichtere `hot`-Fassung.
+- Kampfeffekte laufen über den eigenen, helleren Bus `fight`; `duck()` nimmt die Musik bei schweren Treffern kurz zurück.
+  `sfx.hit({ kb, crit, boss, armor })` klingt je nach Treffer anders, `sfx.wind(boss)` kündigt den Schlag an.
+
+## Szenenfluss (v3.13)
+- `game/beat.js`: `beat(sek, fn)` reiht Atempausen aneinander, `glide` lässt Figuren gehen statt springen, `fadeActor` blendet
+  sie ein und aus. `sceneOn()` hält solange das Spiel an; Knöpfe und Zielanzeige bleiben dann verborgen.
+- `transition(cb, true)` blendet langsam mit kurzer Schwarzpause; Ortswechsel und Umbauten nur im Schwarzen.
+- Regel: ein Ereignis nach dem anderen. Erst zeigen, kurz stehen lassen, dann reden. Kein Dialog direkt nach einem Ortswechsel.
+- `drift(dt)` (`update.js`): Partikel, Schriftzüge und Trefferrand laufen auch in Gesprächen und Pausen aus.
+- Tests: `drain` im Rauchtest wartet Pausen und Blenden ab.
 
 ## Dialog
 - Antworten (`ui/dialog.js`): Raster mit zwei Spalten, Tonfarbe als linker Rand. Antworten ohne Wirkung (`EXIT`:

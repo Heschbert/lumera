@@ -79,6 +79,9 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
 - Töne „sehr nervig“ → v3.12.0 (erledigt): alle Klänge und Stücke neu, dumpf und ruhig, mit Pausen (`audio/songs.js`). Nur gemessen, nicht
   angehört: das Urteil des Nutzers steht aus.
 - #121 Fledermäuse hängen in Büschen fest → v3.12.0 (erledigt): Fliegende Gegner überfliegen Büsche, Bäume und Steine (`FLY_OVER`).
+- Bossmusik spannender, Kampfeffekte prägnanter, Musik je Szene, weniger Hektik → v3.13.0 (erledigt): drei Bossstücke mit dichterer
+  Fassung unter halbem Leben, eigene Stücke für Boot, Schnee, Zuhause, Bedrohung, Trauer und Flucht; Szenen mit Atempausen, Wegen statt
+  Sprüngen und langsamen Blenden (`game/beat.js`). Klang nur gemessen, nicht angehört.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

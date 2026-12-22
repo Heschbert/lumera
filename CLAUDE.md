@@ -27,7 +27,7 @@ Review 3 (`docs/GAMEPLAY-REVIEW-3.md`) ist abgearbeitet (v3.7–v3.10). Als Näc
 Regel vom Nutzer: Segen, Talente und Ähnliches unterbrechen das Spiel nie von selbst.
 
 ## Befehle
-- `npm run check` = Lint + Unit-Tests · `npm run test:browser [-- Gruppe]` Rauchtest (6 Gruppen parallel,
+- `npm run check` = Lint + Unit-Tests · `npm run test:browser [-- Gruppe]` Rauchtest (8 Gruppen parallel,
   quer mit Touch: iPhone 13, Grundlagen zusätzlich auf Pixel 7; Gruppe z. B. `Kapitel`, `Zeitwerkzeuge` oder `Android`) · `npm run format`
 - Gerätelauf: `node tools/play.mjs --dev ip|se|pixel|galaxy|hoch --flags '{"st_end":1}' --world stone --do 'talk:ula choose:tone-mit' --watch 'st_*' [--lines] [--shot name]`
   (Screenshots nur bei neuer Grafik, Pixeldichte 1). Gemeinsame Browser-Hilfen: `tools/lib/browser.mjs`.

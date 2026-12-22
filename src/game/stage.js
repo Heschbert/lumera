@@ -6,7 +6,9 @@ import { RH, RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { burst } from '../entities/combat.js';
 import { ask, say } from '../ui/dialog.js';
-import { transition } from './flow.js';
+import { playScene } from '../audio/audio.js';
+import { beat, fadeActor, glide } from './beat.js';
+import { clampCam, transition } from './flow.js';
 
 /** Aussehen Morrhans als Figur (wie in der Nacht der Leere). */
 export const MORRHAN = { id: 'morrhan', name: 'Morrhan', col: '#1d1828', hair: '#0e0b16' };
@@ -14,7 +16,9 @@ export const MORRHAN = { id: 'morrhan', name: 'Morrhan', col: '#1d1828', hair: '
 /**
  * @param {{x:number, y:number, dir?:number, night?:number, keep?:string[], cast?:object[], move?:object}} o
  *   Platz für Lio (Felder), Dunkelheit (`dusk`: Abendlicht), sichtbare Bewohner, Gäste, verschobene Bewohner {id: [x, y]}
- * @param {(end:(next?:()=>void)=>void)=>void} play läuft nach dem Umblenden; `end` räumt auf
+ *   `song`: Musik der Szene (`playScene`)
+ * @param {(end:(next?:()=>void, cut?:boolean)=>void)=>void} play läuft nach dem Umblenden; `end` räumt auf und ruft `next`,
+ *   mit `cut` noch im Schwarzen (wenn dort die nächste Szene beginnt)
  */
 export function stage(o, play) {
   transition(() => {
@@ -49,8 +53,11 @@ export function stage(o, play) {
     }
     const cast = (o.cast || []).map((c) => ({ ...c, guest: 1 }));
     w.npcs.push(...cast);
-    const end = (next) =>
+    if (o.song !== undefined) playScene(o.song);
+    clampCam(true);
+    const end = (next, cut) =>
       transition(() => {
+        playScene(null);
         w.npcs = w.npcs.filter((n) => !cast.includes(n));
         hid.forEach((n) => delete n.hidden);
         moved.forEach(([n, x, y]) => ((n.x = x), (n.y = y)));
@@ -59,10 +66,12 @@ export function stage(o, play) {
         game.stageFocus = null;
         game.vortexIn = true; // steht Lio im Strudel, soll er nicht gleich reisen
         if (!o.stay) ((P.x = old.x), (P.y = old.y));
-        next && setTimeout(next, 350);
-      });
-    setTimeout(() => play(end), 450);
-  });
+        clampCam(true);
+        if (next && cut) next();
+        else if (next) beat(0.4, next);
+      }, 1);
+    beat(0.6, () => play(end));
+  }, 1);
 }
 
 /** Aussehen der Figuren in den Szenen nach einem Endgegner (wie in ihrer Zeit). */
@@ -80,7 +89,7 @@ const LOOK = {
 /**
  * Bühne im Bossraum: Nach dem Kampf wird kurz umgeblendet, dann stehen Lio und die Figuren der Szene zusammen
  * im Bild (`pose`: kneel, lie; `core`: Schattenkern in der Brust). Plätze in Feldern neben der Raummitte. Die Figuren
- * bleiben, bis Lio den Raum verlässt. Außerhalb eines Dungeons (Tests) läuft die Szene ohne Bühne.
+ * bleiben, bis Lio den Raum verlässt. Wer dazukommt, blendet auf; wer den Platz wechselt, geht dorthin. Außerhalb eines Dungeons (Tests) läuft die Szene ohne Bühne.
  * @param {object[]} cast @param {(act:(id:string, o:object|null)=>void)=>void} play `act` ändert, holt oder entfernt
  */
 export function bossStage(cast, play) {
@@ -90,6 +99,7 @@ export function bossStage(cast, play) {
   const cx = r.x * RW + RW / 2,
     cy = r.y * RH + 3.6;
   w.npcs ||= [];
+  let setup = true;
   const act = (id, o) => {
     const n = w.npcs.find((m) => m.guest && m.id === id);
     const at = o && {
@@ -97,10 +107,19 @@ export function bossStage(cast, play) {
       ...(o.y !== undefined && { y: cy + o.y }),
     };
     if (!o) {
-      if (n) burst(n.x * TS, n.y * TS, '#e8dcff', 30, 60, 1, 2.5, -20);
-      w.npcs = w.npcs.filter((m) => m !== n);
-    } else if (n) Object.assign(n, o, at);
-    else w.npcs.push({ id, ...LOOK[id], x: cx, y: cy, guest: 1, ...o, ...at });
+      if (!n) return;
+      burst(n.x * TS, n.y * TS, '#e8dcff', 30, 60, 1, 2.5, -20);
+      fadeActor(n, 0, 1.2);
+    } else if (n) {
+      const { alpha } = o;
+      Object.assign(n, { ...o, x: n.x, y: n.y, alpha: n.alpha });
+      if (at.x !== undefined || at.y !== undefined) glide(n, at.x ?? n.x, at.y ?? n.y);
+      if (alpha !== undefined) fadeActor(n, alpha);
+    } else {
+      const m = { id, ...LOOK[id], x: cx, y: cy, guest: 1, ...o, ...at };
+      w.npcs.push(m);
+      if (!setup) ((m.alpha = 0.01), fadeActor(m, 1, 0.7));
+    }
   };
   transition(() => {
     game.P.x = (cx - 1.5) * TS;
@@ -109,8 +128,10 @@ export function bossStage(cast, play) {
     game.shots = [];
     game.stageFocus = { x: cx * TS, y: cy * TS, low: cy * TS };
     cast.forEach((c) => act(c.id, c));
-    setTimeout(() => play(act), 450);
-  });
+    setup = false;
+    playScene('grief');
+    beat(0.8, () => play(act));
+  }, 1);
 }
 
 /** Frage nur, wenn es etwas zu wählen gibt; sonst erzählt eine Zeile, was geschieht. */

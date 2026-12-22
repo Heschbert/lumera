@@ -166,8 +166,12 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     });
     expect(cast.includes('sven*'), 'Sven fehlt im Bild: ' + cast);
     await page.evaluate(async () => {
+      // die angefangene Szene im Turm abbrechen
+      (await import('/src/ui/dialog.js')).say(['|…']);
       (await import('/src/game/space.js')).epilogue();
     });
+    await page.tap('#dlg');
+    await page.tap('#dlg').catch(() => {});
     await page.waitForTimeout(3600);
     const at = await page.evaluate(() => [window.__dbg.world.id, window.__dbg.S.flags.space_end]);
     expect(at[0] === 'over' && at[1], 'Epilog nicht in Lumera: ' + at);

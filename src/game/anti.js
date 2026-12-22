@@ -5,7 +5,8 @@
  * Tempelberg. Dazu Maras Markt, Sophrons Rätsel und der Diskuswurf.
  */
 import { shop } from './shop.js';
-import { playSong, sfx } from '../audio/audio.js';
+import { playScene, sfx } from '../audio/audio.js';
+import { beat } from './beat.js';
 import { store } from '../core/save.js';
 import { choose, consequence } from './choices.js';
 import { game } from '../core/state.js';
@@ -141,10 +142,12 @@ export function antArrive() {
       store();
       transition(() => {
         enterWorld(game.world, ARENA.x, ARENA.y, 1);
-        say([
-          '|Die Wachen stoßen dich in den Sand des Stadions. Neben dir steht eine Frau mit Rundschild und mustert dich, als wärst du ein Problem.',
-        ]);
-      });
+        beat(0.5, () =>
+          say([
+            '|Die Wachen stoßen dich in den Sand des Stadions. Neben dir steht eine Frau mit Rundschild und mustert dich, als wärst du ein Problem.',
+          ]),
+        );
+      }, 0.8);
     },
   );
 }
@@ -207,6 +210,7 @@ function talkJudge() {
 /** Die Arena: drei Wellen Gladiatoren im Stadion. */
 function startArena() {
   game.arena = { wave: -1, ents: [] };
+  playScene('boss');
   game.shake = 0.3;
   sfx.door();
   nextWave();
@@ -338,61 +342,63 @@ function morrhanArena() {
   const f = game.S.flags;
   if (f.an_mor) return;
   const [ax, ay] = [ARENA.x, ARENA.y];
-  stage({ x: ax, y: ay, night: 1, cast: [{ ...MORRHAN, x: ax, y: ay - 1.9 }] }, (end) => {
-    playSong(null);
-    say(
-      [
-        '|In der Nacht weckt dich ein Lied. Es kommt aus der leeren Arena.',
-        '|Morrhan sitzt im Sand und summt vor sich hin. ♪ ♪ ♪ ♪',
-        '|Miras Töne. Er hört auf, als er dich sieht.',
-        'Morrhan|Setz dich ruhig. Heute tue ich dir nichts. Du machst das gut, Junge.',
-      ],
-      () =>
-        say(
-          [
-            'Morrhan|Hast du dich nie gefragt, woher das Amulett sein Licht nimmt, wenn du jemanden rettest?',
-            'Morrhan|Es nimmt das hellste, das du hast. Deine Schwester. Ein Mensch gerettet, eine Erinnerung weniger.',
-            'Morrhan|Frag das Orakel. Ich lüge dich nicht an. Das habe ich nur einmal getan. Bei meiner Tochter.',
-          ],
-          () =>
-            ask(
-              'Morrhan',
-              'Du würdest für sie auch alles auslöschen. Sag nicht, dass es anders ist.',
-              [
-                { t: '„Ich bin nicht wie du.“', tone: 'hart' },
-                { t: '„Wie hieß sie?“', tone: 'mit' },
-              ],
-              (k) => {
-                f.an_mor = f.mem_known = 1;
-                choose('an_mor', k, {
-                  t: 'In der leeren Arena von Aurelia saß Morrhan. Er erklärte dir, was das Retten kostet.',
-                  k:
-                    k === 0
-                      ? 'Du hast gesagt, du bist nicht wie er.'
-                      : 'Du hast nach seiner Tochter gefragt.',
-                  tone: k === 0 ? 'hart' : 'mit',
-                  npc: 'morrhan',
-                });
-                consequence(
-                  'an_mor',
-                  'Jede Rettung nimmt Mira eine Erinnerung. Die Muscheln können sie festhalten.',
-                );
-                store();
-                say(
-                  [
-                    k === 0
-                      ? 'Morrhan|Das habe ich auch gesagt. Am Anfang.'
-                      : 'Morrhan|… Nova. Das hat mich lange keiner mehr gefragt. Sie hat Steine gesammelt. Sterne, hat sie gesagt.',
-                    '|Er steht auf und klopft sich den Sand vom Mantel. Dann ist er fort.',
-                    '|Muscheln vergessen das Meer nie, sagt Mira immer. Vielleicht vergessen sie auch sonst nichts.',
-                  ],
-                  () => end(() => playSong(game.world.song || 'over')),
-                );
-              },
-            ),
-        ),
-    );
-  });
+  stage(
+    { x: ax, y: ay, night: 1, song: 'dread', cast: [{ ...MORRHAN, x: ax, y: ay - 1.9 }] },
+    (end) => {
+      say(
+        [
+          '|In der Nacht weckt dich ein Lied. Es kommt aus der leeren Arena.',
+          '|Morrhan sitzt im Sand und summt vor sich hin. ♪ ♪ ♪ ♪',
+          '|Miras Töne. Er hört auf, als er dich sieht.',
+          'Morrhan|Setz dich ruhig. Heute tue ich dir nichts. Du machst das gut, Junge.',
+        ],
+        () =>
+          say(
+            [
+              'Morrhan|Hast du dich nie gefragt, woher das Amulett sein Licht nimmt, wenn du jemanden rettest?',
+              'Morrhan|Es nimmt das hellste, das du hast. Deine Schwester. Ein Mensch gerettet, eine Erinnerung weniger.',
+              'Morrhan|Frag das Orakel. Ich lüge dich nicht an. Das habe ich nur einmal getan. Bei meiner Tochter.',
+            ],
+            () =>
+              ask(
+                'Morrhan',
+                'Du würdest für sie auch alles auslöschen. Sag nicht, dass es anders ist.',
+                [
+                  { t: '„Ich bin nicht wie du.“', tone: 'hart' },
+                  { t: '„Wie hieß sie?“', tone: 'mit' },
+                ],
+                (k) => {
+                  f.an_mor = f.mem_known = 1;
+                  choose('an_mor', k, {
+                    t: 'In der leeren Arena von Aurelia saß Morrhan. Er erklärte dir, was das Retten kostet.',
+                    k:
+                      k === 0
+                        ? 'Du hast gesagt, du bist nicht wie er.'
+                        : 'Du hast nach seiner Tochter gefragt.',
+                    tone: k === 0 ? 'hart' : 'mit',
+                    npc: 'morrhan',
+                  });
+                  consequence(
+                    'an_mor',
+                    'Jede Rettung nimmt Mira eine Erinnerung. Die Muscheln können sie festhalten.',
+                  );
+                  store();
+                  say(
+                    [
+                      k === 0
+                        ? 'Morrhan|Das habe ich auch gesagt. Am Anfang.'
+                        : 'Morrhan|… Nova. Das hat mich lange keiner mehr gefragt. Sie hat Steine gesammelt. Sterne, hat sie gesagt.',
+                      '|Er steht auf und klopft sich den Sand vom Mantel. Dann ist er fort.',
+                      '|Muscheln vergessen das Meer nie, sagt Mira immer. Vielleicht vergessen sie auch sonst nichts.',
+                    ],
+                    () => end(),
+                  );
+                },
+              ),
+          ),
+      );
+    },
+  );
 }
 
 /** Erste Begegnung mit Pythera: Sie kennt Lio, Lumera und Mira. */
@@ -483,18 +489,24 @@ function talkKleon() {
       // der Blick geht wirklich auf den Berg (#106)
       const at = game.over.lm.find((l) => l.k === 'labyrinth');
       game.stageFocus = { x: (at.x + 4.5) * 16, y: at.y * 16, low: (at.y + 2) * 16 };
-      game.oracleGrey = 1;
-      game.shake = 0.6;
-      say(
-        [
-          '|Da bebt der Boden. Vom Berg her ein Donnern, dann Stille.',
-          'Kleon|Die Orakelflamme … Sieh doch, oben auf dem Berg. Sie ist grau!',
-        ],
-        () => {
-          game.stageFocus = null;
-          sealTemple();
-        },
-      );
+      // Kamera fährt hin, dann das Beben, dann erst wird gesprochen
+      beat(1.3, () => {
+        game.oracleGrey = 1;
+        game.shake = 0.6;
+        sfx.bomb();
+        beat(1.1, () =>
+          say(
+            [
+              '|Da bebt der Boden. Vom Berg her ein Donnern, dann Stille.',
+              'Kleon|Die Orakelflamme … Sieh doch, oben auf dem Berg. Sie ist grau!',
+            ],
+            () => {
+              game.stageFocus = null;
+              sealTemple();
+            },
+          ),
+        );
+      });
     },
   );
 }

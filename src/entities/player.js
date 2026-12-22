@@ -5,7 +5,7 @@ import { isKit, useKit } from '../game/kits.js';
 import { rollGift, swingGift } from '../game/gifts.js';
 import { doorFx } from '../game/rooms.js';
 import { rank, stat } from '../game/progress.js';
-import { noise, sfx, tone } from '../audio/audio.js';
+import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { USABLE, store } from '../core/save.js';
 import { game } from '../core/state.js';
@@ -214,8 +214,7 @@ export function attack(ix, iy) {
   game.P.trail = [];
   game.P.hitSet = new Set();
   if (c === 2) swingGift(0);
-  sfx.sword();
-  tone(300 + c * 60, 0.1, 'triangle', 0.03, -160);
+  sfx.sword(c);
 }
 
 export function spinAttack() {
@@ -238,8 +237,7 @@ export function spinAttack() {
       e.kt = 0.16;
       burst(e.x, e.y, '#ffe0a0', 4, 40, 0.3, 1.5);
     }
-  [0, 0.05, 0.1].forEach((d, i) => tone(300 + i * 90, 0.14, 'triangle', 0.035, 120, d));
-  noise(0.25, 0.08, 2500);
+  sfx.spin();
   game.shake = 0.1;
 }
 
@@ -257,8 +255,7 @@ export function startRoll(ix, iy) {
   game.P.charge = 0;
   game.P.queue = false;
   rollGift();
-  noise(0.18, 0.07, 900);
-  tone(300, 0.12, 'sine', 0.04, 200);
+  sfx.roll();
 }
 
 export function useItem(ix = 0, iy = 0) {

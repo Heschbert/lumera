@@ -181,7 +181,10 @@ export default async function ({ page, step, drain, talk, expect }) {
   });
 
   await step('Kapitel 3: Ordenskarte, Varga und Marens Abschied vom Hafen', async () => {
-    await page.evaluate(() => window.__dbg.travel('sea'));
+    await page.evaluate(() => {
+      window.__dbg.S.flags.ally_talia ||= 1; // aus Kapitel 2
+      window.__dbg.travel('sea');
+    });
     await page.waitForTimeout(2600);
     await drain();
     await talk('marena');

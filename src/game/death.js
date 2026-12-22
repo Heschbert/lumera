@@ -1,5 +1,5 @@
 /** Lio fällt: Szene (render/death.js), dann die Tafel (ui/screens.js → fallScreen), dann Neustart. */
-import { playSong, sfx } from '../audio/audio.js';
+import { playScene, playSong, sfx } from '../audio/audio.js';
 import { game } from '../core/state.js';
 import { DEATH_T } from '../render/death.js';
 import { fallScreen, fallStart, hideScreen } from '../ui/screens.js';
@@ -16,6 +16,7 @@ export function die() {
   game.death = { t: 0, boss };
   fallStart();
   game.shake = 0.5;
+  playScene(null);
   playSong(null);
   sfx.die();
   setTimeout(() => fallScreen(boss, revive), DEATH_T * 1000);
@@ -25,6 +26,7 @@ export function die() {
 function revive() {
   hideScreen();
   game.death = null;
+  game.beats = [];
   game.S.hp = game.S.max;
   if (!game.world.ow && !game.world.inside) {
     const w = genDungeonFull(game.world.id);

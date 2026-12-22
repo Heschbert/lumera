@@ -3,6 +3,7 @@
  * sobald das Rätsel nicht mehr zu lösen ist (`game.kit.dead`). Steht unter der Zielanzeige, weg von den Daumen.
  */
 import { game } from '../core/state.js';
+import { sceneOn } from '../game/beat.js';
 import { restartRoom } from '../game/rooms.js';
 import { puzzleSolved } from '../game/tools.js';
 import { dlg } from './dialog.js';
@@ -35,6 +36,7 @@ export function roomBtnTick() {
     RESET.includes(def.pz) &&
     game.state === 'play' &&
     !dlg &&
+    !sceneOn() &&
     !game.boss &&
     !wheelOpen() &&
     !game.S.cleared[game.world.id + ':' + game.room.k + ':pz'] &&

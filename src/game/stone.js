@@ -3,7 +3,8 @@
  * Feuerplatz. Die Menschen hier sind die Vorfahren der Leute aus Lumera –
  * gleiche Gesichter, einfachere Sätze.
  */
-import { sfx } from '../audio/audio.js';
+import { playScene, sfx } from '../audio/audio.js';
+import { beat } from './beat.js';
 import { bossStage } from './stage.js';
 import { store } from '../core/save.js';
 import { choose, chosen, consequence, price } from './choices.js';
@@ -290,24 +291,23 @@ function sabotage() {
   const S = game.S;
   transition(() => {
     game.night = 1;
-    setTimeout(
-      () =>
-        say(
-          [
-            '|Mitten in der Nacht weckt dich die Kälte. Das Feuer ist aus. Ula hebt nassen Schnee aus der Asche: „Nicht Wind. Hand.“',
-            '|Im Raureif führen Spuren nach Norden. Große Füße, ein nachgeschleifter Speer. Gru knurrt: „Kroh-Speer. Kroh-Füße.“',
-            'Ula|Kroh hat Sohn verloren. Seitdem Kroh redet mit Mann in Schwarz. Pi hat schwarzen Stein in Krohs Hand gesehen. Kalt.',
-            'Bruk|Palisade offen. Kroh in Bärenhöhle. Fremder, du hast Feuer gemacht. Du holst Feuer zurück.',
-          ],
-          () => {
-            S.flags.st_sab = 1;
-            store();
-            transition(() => (game.night = 0));
-          },
-        ),
-      500,
+    playScene('dread');
+    beat(0.8, () =>
+      say(
+        [
+          '|Mitten in der Nacht weckt dich die Kälte. Das Feuer ist aus. Ula hebt nassen Schnee aus der Asche: „Nicht Wind. Hand.“',
+          '|Im Raureif führen Spuren nach Norden. Große Füße, ein nachgeschleifter Speer. Gru knurrt: „Kroh-Speer. Kroh-Füße.“',
+          'Ula|Kroh hat Sohn verloren. Seitdem Kroh redet mit Mann in Schwarz. Pi hat schwarzen Stein in Krohs Hand gesehen. Kalt.',
+          'Bruk|Palisade offen. Kroh in Bärenhöhle. Fremder, du hast Feuer gemacht. Du holst Feuer zurück.',
+        ],
+        () => {
+          S.flags.st_sab = 1;
+          store();
+          transition(() => ((game.night = 0), playScene(null)), 1);
+        },
+      ),
     );
-  });
+  }, 1);
 }
 
 /** Nach dem Schattenbären: Kroh liegt im Staub, Lio entscheidet über den Kern. */

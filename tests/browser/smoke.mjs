@@ -43,8 +43,11 @@ async function startGame(page) {
 const GROUPS = [
   ['Grundlagen', basics],
   ['Grundlagen auf Android (Pixel 7)', basics, 'pixel'],
-  ['Kapitel 0–4', chaptersEarly],
-  ['Kapitel 5–7', chaptersLate],
+  // geteilt, damit sie nebeneinander laufen: das vierte Feld wählt die Schritte aus
+  ['Kapitel 0–2', chaptersEarly, 'ip', (t) => /^Kapitel [012]:/.test(t)],
+  ['Kapitel 3–4', chaptersEarly, 'ip', (t) => !/^Kapitel [012]:/.test(t)],
+  ['Kapitel 5–6', chaptersLate, 'ip', (t) => /^Kapitel [56]:/.test(t)],
+  ['Kapitel 7 und Epilog', chaptersLate, 'ip', (t) => !/^Kapitel [56]:/.test(t)],
   ['Systeme und Menüs', systems],
   ['Zeitwerkzeuge', tools],
 ];
@@ -54,10 +57,12 @@ const GROUPS = [
  * Ausgabe gesammelt je Gruppe, damit sie lesbar bleibt.
  */
 let failed = 0;
-async function runGroup([name, fn, dev = 'ip'], first) {
+async function runGroup([name, fn, dev = 'ip', only], first) {
   const { ctx, page, problems } = await phonePage(browser, { dev, app: true });
   const log = ['== ' + name];
+  let inGroup = false;
   const step = async (title, body) => {
+    if (inGroup && only && !only(title)) return;
     const t0 = Date.now();
     try {
       await body();
@@ -82,10 +87,19 @@ async function runGroup([name, fn, dev = 'ip'], first) {
       if (info) log.push('     Zustand: ' + info);
     }
   };
-  /** Dialog weitertippen (wie am iPhone), bis er zu ist oder eine Auswahl wartet. */
-  const drain = async (n = 80) => {
+  /** Dialog weitertippen (wie am iPhone), bis er zu ist oder eine Auswahl wartet; Atempausen und Blenden abwarten. */
+  const drain = async (n = 200) => {
     for (let i = 0; i < n; i++) {
-      if (!(await page.isVisible('#dlg')) || (await page.isVisible('#dlg .ch button'))) return;
+      if (await page.isVisible('#dlg .ch button')) return;
+      if (!(await page.isVisible('#dlg'))) {
+        const on = await page.evaluate(() => {
+          const g = window.__dbg?.game;
+          return !!g && g.state === 'play' && (g.beats.length > 0 || g.fadeDir !== 0);
+        });
+        if (!on) return;
+        await page.waitForTimeout(100);
+        continue;
+      }
       await page.tap('#dlg').catch(() => {});
       await page.waitForTimeout(100);
     }
@@ -105,7 +119,9 @@ async function runGroup([name, fn, dev = 'ip'], first) {
     });
   try {
     if (!first) await step('Spielstart', () => startGame(page));
+    inGroup = true;
     await fn({ page, step, introDone, drain, talk, expect, base });
+    inGroup = false;
     await step('Keine Fehler, CSP-Verstöße oder fehlenden Dateien', async () => {
       expect(problems.length === 0, problems.join('\n     '));
     });

@@ -6,7 +6,7 @@
  * `game.opening` hält den Stand (`i` Einstellung, `t` Sekunden darin), `game.state` ist so lange 'cine'. Gezeichnet in
  * `render/opening.js`, Tippen und „Überspringen“ in `ui/opening.js`.
  */
-import { hum, noise, playSong, sfx, tone } from '../audio/audio.js';
+import { hum, noise, playScene, playSong, sfx, tone } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { isPortrait } from '../input/input.js';
@@ -18,54 +18,55 @@ const MIRA = { id: 'miraO', col: '#c8566a', hair: '#8a4a22', kid: 1 };
 const LIO = { id: 'lioO', col: '#2a9a8a', hair: '#7a4a22', kid: 1 };
 
 /**
- * dur: Sekunden · cam: Blickmitte von → nach (Felder) · night, dusk: Licht · weather: rain | snow
+ * dur: Sekunden · song: Musik (audio/songs.js) · cam: Blickmitte von → nach (Felder) · night, dusk: Licht · weather: rain | snow
  * text: [ab Sekunde, Satz] · cast: Figuren mit `path` [ab, bis, x0, y0, x1, y1] · at: [Sekunde, Ereignis]
  */
 export const SHOTS = [
   {
     id: 'boat',
-    dur: 10,
+    dur: 12.5,
+    song: 'storm',
     cam: [15, 63.5, 24, 67.5],
     night: 1.15,
     weather: 'rain',
     text: [
       [0.8, 'Vor fünfzehn Jahren trieb in einer Sturmnacht ein Boot in die Bucht von Lumera.'],
-      [5.4, 'Darin lag ein Junge. Kein Name. Kein Brief.'],
+      [6.8, 'Darin lag ein Junge. Kein Name. Kein Brief.'],
     ],
-    cast: [{ ...ALDREN, path: [4.5, 9.2, 37, 67.6, 30.4, 68.4] }],
+    cast: [{ ...ALDREN, path: [5.5, 11.2, 37, 67.6, 30.4, 68.4] }],
     at: [
-      [1.6, () => bolt()],
-      [2, () => noise(1.8, 0.14, 160)],
-      [6.6, () => bolt()],
-      [7.1, () => noise(2.2, 0.12, 120)],
+      [2.2, () => bolt()],
+      [2.8, () => noise(1.8, 0.14, 160)],
     ],
   },
   {
     id: 'winter',
-    dur: 9.5,
+    dur: 11.5,
+    song: 'snow',
     cam: [27.5, 65, 30.5, 67],
     night: 0.42,
     weather: 'snow',
     text: [
-      [0.6, 'Im vorletzten Winter lag ein Mädchen am Strand.'],
-      [4.6, 'Keine Spur im Schnee. Nur ein Lied, das niemand kannte.'],
+      [1, 'Im vorletzten Winter lag ein Mädchen am Strand.'],
+      [5.8, 'Keine Spur im Schnee. Nur ein Lied, das niemand kannte.'],
     ],
     cast: [
       { ...MIRA, x: 29.6, y: 67.9, pose: 'lie' },
-      { ...ALDREN, path: [0.5, 5, 37, 65.6, 31.2, 67.4] },
-      { ...LIO, path: [1, 5.6, 38.4, 66.4, 32.6, 68] },
+      { ...ALDREN, path: [0.8, 7, 37, 65.6, 31.2, 67.4] },
+      { ...LIO, path: [1.4, 7.8, 38.4, 66.4, 32.6, 68] },
     ],
-    at: [[5.4, () => hum(4, 0.05)]],
+    at: [[7, () => hum(4, 0.05)]],
   },
   {
     id: 'light',
-    dur: 9.5,
+    dur: 11.5,
+    song: 'home',
     cam: [31.5, 52.5, 31.5, 62],
     night: 0.62,
     dusk: 1,
     text: [
-      [0.8, 'Meister Aldren gab ihnen ein Dach und zwei Namen. Lio. Mira.'],
-      [4.8, 'Und ein Versprechen: Solange das Feuer brennt, kommt nichts aus dem Dunkel.'],
+      [1.2, 'Meister Aldren gab ihnen ein Dach und zwei Namen. Lio. Mira.'],
+      [6, 'Und ein Versprechen: Solange das Feuer brennt, kommt nichts aus dem Dunkel.'],
     ],
     cast: [
       { ...ALDREN, x: 34, y: 61 },
@@ -76,23 +77,24 @@ export const SHOTS = [
   },
   {
     id: 'grey',
-    dur: 9.5,
+    dur: 11,
+    song: 'dread',
     cam: [25, 64.5, 18, 66.5],
     night: 0.2,
     text: [
-      [0.8, 'Seit einer Woche hat das Meer graue Flecken.'],
-      [4, 'Wo sie treiben, vergessen die Fischer, wonach sie gefischt haben.'],
+      [1.2, 'Seit einer Woche hat das Meer graue Flecken.'],
+      [5, 'Wo sie treiben, vergessen die Fischer, wonach sie gefischt haben.'],
     ],
     cast: [],
     at: [
       [0.3, () => tone(70, 3, 'sine', 0.05, -12)],
       [4, () => tone(62, 4, 'sine', 0.06, -14)],
-      [7.4, () => (bolt(), noise(0.5, 0.1, 300), tone(48, 1.8, 'sawtooth', 0.05, -10))],
+      [8.6, () => (bolt(), noise(0.5, 0.1, 300), tone(48, 1.8, 'sawtooth', 0.05, -10))],
     ],
   },
   {
     id: 'title',
-    dur: 4,
+    dur: 5,
     cam: [18, 66.5, 18, 66.5],
     night: 1.3,
     text: [],
@@ -108,7 +110,7 @@ export const SHOTS = [
       ],
     ],
   },
-  { id: 'morning', dur: 4.4, cam: [31.5, 53, 0, 0], night: 0, text: [], live: 1, at: [] },
+  { id: 'morning', dur: 5, cam: [31.5, 53, 0, 0], night: 0, text: [], live: 1, at: [] },
 ];
 
 export const openingOn = () => game.state === 'cine' && !!game.opening;
@@ -123,7 +125,7 @@ export function startOpening(done) {
   const w = game.world;
   game.opening = { i: 0, t: 0, done, npcs: w.npcs, p: { x: game.P.x, y: game.P.y }, bolt: 0 };
   game.state = 'cine';
-  playSong(null);
+  playScene(null);
   enter(0);
 }
 
@@ -140,7 +142,7 @@ function enter(i) {
     // Der Morgen, an dem das Spiel beginnt: echte Bewohner, echter Lio
     w.npcs = o.npcs;
     game.heroHide = 0;
-    game.flash = 0.7;
+    game.flash = 0.35;
     game.P.dir = 0;
     clampCam(true);
     o.to = { x: game.cam.x, y: game.cam.y };
@@ -154,6 +156,7 @@ function enter(i) {
       y: c.path ? c.path[3] : c.y,
     }));
     game.heroHide = 1;
+    playSong(s.song || null);
   }
   place(0);
 }
@@ -201,7 +204,7 @@ function place(dt) {
 
 /** Wo das Boot in der Sturmnacht gerade treibt (Weltkoordinaten). */
 export function boatAt(t) {
-  const k = ease(Math.min(1, t / 9.4));
+  const k = ease(Math.min(1, t / 11.8));
   return {
     x: (9 + 18.4 * k) * TS,
     y: (63.5 + 4.9 * k) * TS + Math.sin(t * 2.4) * 3,
