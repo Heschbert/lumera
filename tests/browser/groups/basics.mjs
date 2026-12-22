@@ -240,9 +240,26 @@ export default async function ({ page, step, drain, expect, base }) {
       return { bx, by };
     });
     if (r.skip) throw new Error('kein Block gefunden');
+    // loslassen, sobald der Block ein Feld weiter ist: auf langsamen Rechnern schöbe eine feste Zeit zweimal
+    await page.evaluate(({ bx, by }) => {
+      const d = window.__dbg,
+        end = performance.now() + 4000;
+      const tick = () => {
+        const moved = d.world.t[by * d.world.w + bx] !== 39;
+        if (moved || performance.now() > end)
+          for (const code of ['ArrowRight', 'ArrowUp'])
+            dispatchEvent(new KeyboardEvent('keyup', { code }));
+        else requestAnimationFrame(tick);
+      };
+      tick();
+    }, r);
     await page.keyboard.down('ArrowRight');
     await page.keyboard.down('ArrowUp');
-    await page.waitForTimeout(700);
+    await page.waitForFunction(
+      ({ bx, by }) => window.__dbg.world.t[by * window.__dbg.world.w + bx] !== 39,
+      r,
+      { timeout: 4000 },
+    );
     await page.keyboard.up('ArrowUp');
     await page.keyboard.up('ArrowRight');
     const moved = await page.evaluate(
@@ -250,8 +267,6 @@ export default async function ({ page, step, drain, expect, base }) {
       r,
     );
     expect(moved, `Block bei ${r.bx},${r.by} hat sich nicht bewegt`);
-    // Der Block gleitet noch: erst danach liegt er auf seinem Feld
-    await page.waitForFunction(() => !window.__dbg.game.slide, null, { timeout: 3000 });
     // Mit A direkt schieben
     const movedA = await page.evaluate(async ({ bx, by }) => {
       const d = window.__dbg;
