@@ -26,6 +26,7 @@ import { BEA, CRYON, EN, EY, TO, TOL, TR, VOR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
+import { voltFx, voltOn } from './voltnight.js';
 import { drawMemory, drawRift, drawVoid } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
 import { kitFx, kitGround } from './kits.js';
@@ -304,16 +305,9 @@ function drawWorld() {
     for (const l of w.lm) if (l.k === 'gaslamp') lights.push([l.x * TS + 8, l.y * TS - 11, 40]);
   }
   if (w.id === 'elec') {
-    // Volthafen: Eddas Lampen brennen bis zum Kraftwerk, danach nur, wenn sie lebt und neu baut
-    const on = !game.S.done.plant || !!game.S.flags.edda_saved;
+    // Volthafen bei Nacht: Laternen, Fenster und Lichterketten in render/voltnight.js
+    const on = voltOn();
     for (const l of w.lm) {
-      if (l.k === 'elamp' && on) {
-        cx.fillStyle = 'rgba(255,240,170,.9)';
-        cx.beginPath();
-        cx.ellipse(l.x * TS + 12, l.y * TS - 13, 3, 2, 0, 0, Math.PI);
-        cx.fill();
-        lights.push([l.x * TS + 12, l.y * TS - 10, 46]);
-      }
       if (l.k === 'cinema' && on) {
         for (let k = 0; k < 15; k++) {
           cx.fillStyle = (k + Math.floor(game.tm * 6)) % 3 ? '#fff6c0' : '#ffb040';
@@ -776,6 +770,7 @@ function drawWorld() {
   cx.globalAlpha = 1;
   fogFx(game.world);
   sinkTop();
+  if (w.id === 'elec') voltFx(w, lights);
   metroFx(game.world, lights);
   drawBarks();
   // Dungeon: außerhalb des Raums abdunkeln. Nicht ganz schwarz, damit breite Telefone links und rechts

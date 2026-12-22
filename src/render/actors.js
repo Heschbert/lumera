@@ -13,6 +13,44 @@ import { dlg, pageState, speaking } from '../ui/dialog.js';
 
 const DANCERS = new Set(['fenja', 'tarik', 'djflux', 'mark']);
 
+/** Straßenmusik in Volthafen: Geige oder Trompete, dazu steigende Noten. */
+function drawInstrument(n) {
+  const T = game.tm;
+  if (n.plays === 'violin') {
+    cx.fillStyle = '#7a3a1a';
+    cx.beginPath();
+    cx.ellipse(-5, -3, 4, 2.4, -0.4, 0, 7);
+    cx.fill();
+    cx.fillRect(-13, -2, 6, 1.4);
+    cx.strokeStyle = '#e8e0d0';
+    cx.lineWidth = 0.9;
+    const s = Math.sin(T * 6) * 5;
+    cx.beginPath();
+    cx.moveTo(-7 + s, -9);
+    cx.lineTo(-1 + s, 3);
+    cx.stroke();
+  } else {
+    cx.fillStyle = '#e0b040';
+    cx.fillRect(4, -5, 9, 2);
+    cx.beginPath();
+    cx.moveTo(12, -8);
+    cx.lineTo(17, -10);
+    cx.lineTo(17, 2);
+    cx.lineTo(12, 0);
+    cx.fill();
+  }
+  cx.font = 'bold 8px sans-serif';
+  for (let i = 0; i < 2; i++) {
+    const p = (T * 0.45 + i * 0.5 + n.x) % 1;
+    cx.fillStyle = `rgba(255,230,160,${1 - p})`;
+    cx.fillText(
+      i ? '♪' : '♫',
+      (n.plays === 'violin' ? -12 : 14) + Math.sin(p * 6) * 4,
+      -12 - p * 22,
+    );
+  }
+}
+
 /** Kleine Dinge der Szenen: Novas sieben Mondsteine, Miras halbe Muschelkette. */
 function drawProp(k, x, y) {
   if (k === 'chain') {
@@ -99,7 +137,7 @@ export function drawNPC(n) {
   if (n.alpha) cx.globalAlpha = n.alpha;
   if (n.id === 'mirag') cx.globalAlpha = 0.8;
   // Tänzer in der BEIZ wippen im Takt
-  const dancer = game.world.club && DANCERS.has(n.id);
+  const dancer = (game.world.club && DANCERS.has(n.id)) || n.plays;
   const b = dancer
     ? -Math.abs(Math.sin(game.tm * 6.5 + n.x)) * 3
     : n.walk
@@ -494,6 +532,7 @@ export function drawNPC(n) {
     cx.fillStyle = '#c8c8d0';
     cx.fillRect(6, -13, 2, 3);
   }
+  if (n.plays) drawInstrument(n);
   if (n.id === 'nerea') {
     // Kette am Fuß
     cx.fillStyle = '#8a8a94';

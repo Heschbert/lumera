@@ -96,6 +96,8 @@ veränderliche Daten gehören in `game` oder `view`.
   muss `solvePlates` (`tests/unit/helpers/sokoban.js`) bestehen; die Truhe `$` zählt dabei als Hindernis.
   `puzzleTip` in `game/hints.js` ergänzt Hinweise zu Abgründen und überzähligen Blöcken.
 
+- Von Hand entworfen (v3.10): die je drei Rätselräume in Bärenhöhle, Tempelberg und Sternenreaktor. Symmetrisch, erst leicht, dann
+  schwerer; im Reaktor führt kein Zug in eine Sackgasse (Test in `kits.test.js`). Neue Räume bitte ebenso prüfen.
 - Epochen-Dungeons (seit v3.3–v3.5): Jeder ist in `world/dungeons.js` eigens gebaut und hat ein **Zeitwerkzeug** (liegt in der
   Truhe des ersten Kampfraums), eine eigene Rätselregel, einen Lernraum und drei schwerere Räume. Weiter geht es durch
   Rätseltüren (`q`) oder ein Stahltor (`h`, `main`); Abkürzungen `z` öffnen sich von hinten.
@@ -152,6 +154,9 @@ veränderliche Daten gehören in `game` oder `view`.
   Neonhäuser), `metroGround` (Bänder, Glut grau → rot, grauer Straßenzug `w.grey` bis `done.tv`) und `metroFx` (Rauch und Ruß
   nur bis `done.mine`, Neon). Rußboden ist `AS` mit eigener Farbe. Lumen City ist immer Nacht (`darkBase`). Der Fernsehturm
   steht bei y 8 (Eingang 30,11), damit die Spitze auf die Karte passt.
+- Volthafen (v3.10): Pflaster statt Wiese, immer Nacht (`ALWAYS_NIGHT` in `render/tools.js`). `render/voltnight.js`: Laternen gehen bei der
+  Ankunft als Welle vom Strudel aus an (`game.voltAt`), Fenster, Lichterketten; steht das Kraftwerk still, brennen nur Kerzen, bis Edda
+  (gerettet, nach Kapitelende) neue Lampen baut (`voltOn`). Straßenmusik: Figuren mit `plays`.
 - `game/vistas.js`: Ausblicke. Beim ersten Betreten schwenkt die Kamera (`camFocus`) auf den großen Ort jeder Zeit (Höhle,
   Tempelberg, Flaggschiff, Hochofen, Kraftwerk, Fernsehturm, Reaktor), dazu ein Satz; Flagge `v_<id>`.
 

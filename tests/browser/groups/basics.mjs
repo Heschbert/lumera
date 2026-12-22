@@ -250,6 +250,8 @@ export default async function ({ page, step, drain, expect, base }) {
       r,
     );
     expect(moved, `Block bei ${r.bx},${r.by} hat sich nicht bewegt`);
+    // Der Block gleitet noch: erst danach liegt er auf seinem Feld
+    await page.waitForFunction(() => !window.__dbg.game.slide, null, { timeout: 3000 });
     // Mit A direkt schieben
     const movedA = await page.evaluate(async ({ bx, by }) => {
       const d = window.__dbg;

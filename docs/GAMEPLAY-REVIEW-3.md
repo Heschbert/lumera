@@ -1,6 +1,6 @@
 # Gameplay-Review 3 (v3.6.0, 22.12.2026)
 
-**Achtung: verrät die ganze Geschichte.** Block A ist seit v3.7.0 umgesetzt, Block B seit v3.8.0, Block C ist in Arbeit (siehe `PLAN.md`).
+**Achtung: verrät die ganze Geschichte.** Block A ist seit v3.7.0 umgesetzt, Block B seit v3.8.0, Block C seit v3.9.0 und v3.10.0. Damit ist das Review abgearbeitet.
 
 ## Gesamturteil
 

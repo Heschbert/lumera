@@ -9,11 +9,11 @@ import { solveKit } from './helpers/kits.js';
 
 /** Züge der kürzesten Lösung je Rätselraum, in der Reihenfolge des Wegs (Fackel: Schritte und Züge). */
 const WANT = {
-  mammoth: { '3,1': 17, '2,1': 26, '1,0': 36, '1,1': 46 },
-  labyr: { '1,3': 1, '0,2': 4, '2,3': 5, '2,1': 5 },
+  mammoth: { '3,1': 17, '2,1': 33, '1,0': 35, '1,1': 37 },
+  labyr: { '1,3': 1, '0,2': 4, '2,3': 6, '2,1': 5 },
   nebel: { '2,1': 1, '2,0': 4, '3,0': 6, '3,1': 8 },
   tv: { '0,4': 1, '0,3': 4, '0,1': 6, '0,0': 6 },
-  reactor: { '3,2': 1, '3,1': 6, '2,0': 6, '1,2': 8 },
+  reactor: { '3,2': 1, '3,1': 2, '2,0': 4, '1,2': 8 },
 };
 for (const [id, rooms] of Object.entries(WANT))
   for (const k of Object.keys(rooms))
@@ -108,4 +108,29 @@ test('Sackgassen: Nebelgrotte 3,0 ist nach einem Stoß nach Norden verfahren, so
         const [x, y] = entryOf(id, k);
         assert.ok(solvable(kit, r.m, KITS[kit].init(r.m), y * 13 + x), id + ' ' + k);
       }
+});
+
+test('Sternenreaktor: kein Zug führt in eine Sackgasse, von überall geht es zu jeder Tür (Review 3)', () => {
+  const W = 13;
+  for (const k of ['3,1', '2,0', '1,2']) {
+    const m = DUN.reactor.rooms[k].m,
+      K = KITS.grav,
+      [x, y] = entryOf('reactor', k);
+    const seen = new Set(),
+      todo = [[plain(K.init(m)), y * W + x]];
+    while (todo.length) {
+      const [s, i] = todo.pop(),
+        key = JSON.stringify(s) + i;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      assert.ok(solvable('grav', m, s, i), `${k}: Sackgasse auf Feld ${i}`);
+      for (let d = 0; d < 4; d++) {
+        const t = K.act(m, s, i, d);
+        if (t) todo.push([plain(t), t.at]);
+        const n = next(i, d);
+        if (n >= 0 && '.%+*'.includes(m[Math.floor(n / W)][n % W])) todo.push([K.step(m, s, n), n]);
+      }
+    }
+    assert.ok(seen.size > 20, k);
+  }
 });

@@ -49,6 +49,14 @@ const LINES = {
     'Kurt|Der Funkturm da drüben schickt Nachrichten bis ans Meer. Ida sagt, er empfängt auch welche. Von sehr weit her.',
     'Kurt|Die Funken, die hier herumschwirren, sind aus Eddas Netz entwischt. Fass sie lieber nicht an.',
   ],
+  rosa: [
+    'Rosa|Wir spielen jeden Abend. Seit das Licht brennt, vergisst Jupp den Mittelteil. Ich spiele ihn dann doppelt.',
+    'Rosa|Meine Geige ist älter als alle Lampen hier. Sie braucht keinen Strom. Nur kalte Finger.',
+  ],
+  jupp: [
+    'Jupp|Das nächste Lied heißt … Rosa? Wie heißt das nächste Lied?',
+    'Jupp|Früher hab ich die Leute an der Haustür erkannt. Jetzt erkenn ich sie nur noch am Klatschen.',
+  ],
   paula: [
     'Paula|Ich will Pilotin werden! Oder Erfinderin. Oder beides – eine fliegende Erfinderin!',
     'Paula|Im Kino gibt es einen Film über eine Reise zum Mond. Glaubst du, das geht wirklich?',
@@ -83,6 +91,7 @@ export function elecArrive() {
   const f = game.S.flags;
   if (f.el_arr) return;
   f.el_arr = 1;
+  game.voltAt = game.tm + 0.9; // die Laternen gehen nacheinander an (render/voltnight.js)
   store();
   say([
     '|Musik in den Straßen. Irgendwo zieht Edda Volt an einem Hebel – und eine Laterne nach der anderen flammt auf.',

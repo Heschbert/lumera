@@ -24,11 +24,14 @@ export function darkness() {
   return d;
 }
 
+/** Lumen City liegt immer in der Neonnacht, Volthafen in der Nacht der ersten Laternen. */
+const ALWAYS_NIGHT = { city: 0.46, elec: 0.7 };
+
 function darkBase() {
   const w = game.world,
     lantern = game.S.items.lantern;
   if (w.ow) {
-    const n = Math.max(nightFactor() * 0.5, game.night * 0.72, w.id === 'city' ? 0.46 : 0); // Lumen City: immer Neonnacht
+    const n = Math.max(nightFactor() * 0.5, game.night * 0.72, ALWAYS_NIGHT[w.id] || 0);
     return { a: n, r: lantern ? 96 : 70 };
   }
   // Der Schattenbär zieht das Dunkel zu; nur die Feuerstellen halten es ab

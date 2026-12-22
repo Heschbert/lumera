@@ -268,6 +268,7 @@ export function drawGround(w, g, gid, x, y) {
   // Epochen-Rasen (#90): eigene Grundfarbe, Halme und dunkler Rasen etwas dunkler
   const look = lookOf(w);
   if (gid === AS && w.id === 'steam') base = ['#5d554e', '#574f49']; // Ruß statt violetter Asche
+  if (gid === AS && w.id === 'elec') base = ['#77706c', '#716a66']; // Pflaster von Volthafen
   if (look && (gid === G || gid === DG || gid === FL)) base = look.g;
   const m = (Math.sin(x * 0.3) + Math.cos(y * 0.27)) * 0.5;
   shade(g, px, py, TS, TS, h < 0.5 ? base[0] : base[1]);

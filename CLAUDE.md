@@ -23,7 +23,7 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
    wartet auf CI. Tests nicht zusätzlich von Hand wiederholen.
 6. Issues mit Version und Commit schließen, Block in `docs/PLAN.md` als erledigt markieren.
 
-Review 3 liegt vor (`docs/GAMEPLAY-REVIEW-3.md`): Block A und B erledigt, Block C mit dem Nutzer entscheiden.
+Review 3 (`docs/GAMEPLAY-REVIEW-3.md`) ist abgearbeitet (v3.7–v3.10). Als Nächstes zählt, was der Nutzer beim Spielen meldet.
 Regel vom Nutzer: Segen, Talente und Ähnliches unterbrechen das Spiel nie von selbst.
 
 ## Befehle

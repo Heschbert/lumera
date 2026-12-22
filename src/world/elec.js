@@ -6,7 +6,7 @@
  * Schranke im Norden liegt das Kraftwerk mit dem Dynamo.
  */
 import { rng } from '../core/rng.js';
-import { BO, BU, CB, DG, EN, FL, G, LM, PALI, RL, RO, SG, TR, VOR } from './tiles.js';
+import { AS, BO, BU, CB, DG, EN, FL, G, LM, PALI, RL, RO, SG, TR, VOR } from './tiles.js';
 import { mkWorld } from './world.js';
 
 const ELEC_W = 60;
@@ -84,8 +84,7 @@ export function genElec() {
 
   // ---------- Lichtstadt Lumina ----------
   rect(17, 20, 46, 43, (x, y) => {
-    const t = w.t[I(x, y)];
-    if (t === TR || t === RO) gnd(x, y, G);
+    gnd(x, y, AS); // gepflasterte Hafenstadt statt Wiese (Review 3)
   });
   rect(24, 29, 36, 36, (x, y) => gnd(x, y, CB)); // Platz
   rect(29, 19, 31, 28, (x, y) => gnd(x, y, CB)); // nach Norden
@@ -108,6 +107,10 @@ export function genElec() {
     [19, 37],
     [38, 37],
     [42, 37],
+    [24, 38],
+    [34, 38],
+    [25, 20],
+    [33, 20],
   ])
     lm('apartment', x, y, 3, 3);
   for (const [x, y] of [
@@ -117,6 +120,15 @@ export function genElec() {
     [36, 36],
     [28, 24],
     [32, 24],
+    [28, 38],
+    [32, 38],
+    [28, 42],
+    [32, 42],
+    [20, 29],
+    [41, 29],
+    [41, 33],
+    [45, 30],
+    [23, 32],
   ])
     lm('elamp', x, y);
   lm('advert', 23, 34);
@@ -130,12 +142,6 @@ export function genElec() {
     [50, 40],
   ])
     lm('pylon', x, y);
-  [
-    [22, 35],
-    [38, 34],
-    [22, 42],
-    [37, 42],
-  ].forEach(([x, y]) => gnd(x, y, FL));
   // Umspannwerk zwischen den Masten: freier Platz
   rect(48, 33, 53, 38, (x, y) => gnd(x, y, CB));
   rect(48, 32, 53, 32, (x, y) => gnd(x, y, G));
@@ -215,6 +221,17 @@ export function genElec() {
     { id: 'emil', x: 27.5, y: 28.6, name: 'Emil', col: '#2a3a5a', hair: '#7a6a5a' },
     { id: 'kurt', x: 45.5, y: 33.6, name: 'Kurt', col: '#6a5a3a', hair: '#c9c3b5' },
     { id: 'paula', x: 28.5, y: 35.2, name: 'Paula', col: '#c84a6a', hair: '#6b3d1c', kid: 1 },
+    // Straßenmusik am Strudel
+    {
+      id: 'rosa',
+      x: 27.4,
+      y: 40.6,
+      name: 'Rosa',
+      col: '#a03a4a',
+      hair: '#1a1010',
+      plays: 'violin',
+    },
+    { id: 'jupp', x: 26.6, y: 41.8, name: 'Jupp', col: '#3a4a3a', hair: '#8a5a2a', plays: 'horn' },
     { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
   const sign = (x, y, txt) => {
