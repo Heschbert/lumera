@@ -9,6 +9,7 @@ import { moment } from '../render/fx.js';
 import { gateTalk, gateTick } from './gate.js';
 import { magnetBusy, magnetTick } from './magnet.js';
 import { jetTick, resetBand } from './steamjet.js';
+import { floating, kitTick, resetKit } from './kits.js';
 import { doorFx } from './rooms.js';
 import { move } from '../entities/physics.js';
 import { bushCut } from './secrets.js';
@@ -75,6 +76,7 @@ export function puzzleSolved(k) {
   const def = game.world.def && game.world.def.rooms[k];
   if (!def || !def.pz) return false;
   if (def.pz === 'strom') return !!game.strom && game.strom.k === k && game.strom.ok;
+  if (def.pz === game.world.def.kit) return !!game.kit && game.kit.k === k && game.kit.solved;
   if (def.pz === 'band') return !!game.band && game.band.k === k && game.band.ok;
   let ok = true,
     any = false;
@@ -126,7 +128,7 @@ export function solveRoom(k) {
 
 /** Setzt verschobene Blöcke eines ungelösten Raums an ihren Platz zurück. */
 export function resetBlocks(k, force = false) {
-  if (force) resetBand();
+  if (force) (resetBand(), resetKit());
   const w = game.world;
   if (!w.blocks || !w.def || !w.def.rooms[k]) return;
   if (!force && !['plates', 'strom'].includes(w.def.rooms[k].pz)) return;
@@ -536,7 +538,8 @@ function hookTick(dt) {
 }
 
 /** Wird der Held gerade vom Haken gezogen? Dann keine Steuerung und keine Kollision. */
-export const hookPulling = () => magnetBusy() || (game.hook && game.hook.st === 'pull');
+export const hookPulling = () =>
+  magnetBusy() || floating() || (game.hook && game.hook.st === 'pull');
 
 // ---------- Wendeflügel ----------
 
@@ -626,6 +629,7 @@ export function toolsTick(dt) {
   if (game.boom) boomTick(dt);
   magnetTick(dt);
   jetTick(dt);
+  kitTick(dt);
   gateTick();
 }
 
@@ -634,6 +638,7 @@ export function resetTools() {
   game.hook = null;
   game.boom = null;
   game.slide = game.strom = game.magFx = game.magPull = game.band = null;
+  game.kit = game.holo = game.floatTo = game.kitFx = null;
   game.ironBack = [];
   if (game.P) {
     if (game.P.carry) floatTxt(game.P.x, game.P.y - 14, 'Stein fallen gelassen', '#fff');

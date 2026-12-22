@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -40,15 +40,33 @@ export const ITEM_NAMES = [
   'boomerang',
   'magnet',
   'jet',
+  'fire',
+  'beam',
+  'horn',
+  'holo',
+  'grav',
 ];
 /** Gegenstände, die man auf B legen kann. */
-export const USABLE = ['bombs', 'bow', 'hook', 'lantern', 'boomerang', 'magnet', 'jet'];
+export const USABLE = [
+  'bombs',
+  'bow',
+  'hook',
+  'lantern',
+  'boomerang',
+  'fire',
+  'beam',
+  'horn',
+  'jet',
+  'magnet',
+  'holo',
+  'grav',
+];
 
 /** Oberwelten der Epochen (siehe world/epochs.js). */
 export const EPOCH_IDS = ['over', 'stone', 'anti', 'sea', 'steam', 'elec', 'city', 'space'];
 
 export const slotKey = (n) => (n === 1 ? SAVE_KEY : `${SAVE_KEY}-s${n}`);
-const MAX_TILE_ID = 80;
+const MAX_TILE_ID = 82;
 const MAX_TILE_INDEX = 1 << 20;
 /** Breite der Oberwelt vor v3 und heute (siehe world/overworld.js). */
 const OLD_OVER_W = 100;
@@ -385,6 +403,22 @@ function migrate(s) {
   if (ver < 13)
     s = rebuilt(s, 'plant', { 'plant:2,2:pz': 'plant:2,2:pz', 'plant:2,0': 'plant:1,0' });
   if (ver < 14) s = rebuilt(s, 'mine', { 'mine:1,2:pz': 'mine:2,2:pz', 'mine:0,1': 'mine:0,0' });
+  // v14 → v15: die übrigen fünf Epochen-Dungeons (world/kits.js)
+  if (ver < 15) {
+    const same = (id, ...ks) => Object.fromEntries(ks.map((k) => [`${id}:${k}`, `${id}:${k}`]));
+    s = rebuilt(s, 'mammoth', same('mammoth', '2,1:pz', '4,1', '4,0', '4,0:pz'));
+    s = rebuilt(s, 'labyr', {
+      ...same('labyr', '2,3:pz', '1,1', '1,1:pz'),
+      'labyr:2,1': 'labyr:0,1',
+    });
+    s = rebuilt(s, 'nebel', same('nebel', '3,1:pz', '4,0', '0,1', '0,1:pz'));
+    s = rebuilt(s, 'tv', {
+      ...same('tv', '1,1:pz', '0,0:pz'),
+      'tv:0,1': 'tv:1,2',
+      'tv:0,0': 'tv:1,1',
+    });
+    s = rebuilt(s, 'reactor', same('reactor', '1,2:pz', '0,0', '0,1', '2,1', '2,1:pz'));
+  }
   return s;
 }
 

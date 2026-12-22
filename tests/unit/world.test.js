@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import { genOver } from '../../src/world/overworld.js';
 import { RUNES } from '../../src/world/regions.js';
 import { RH, RW } from '../../src/core/config.js';
-import { DUN, ROOM_CHARS, genDungeon, roomSpawns } from '../../src/world/dungeons.js';
+import { DUN, charsOf, genDungeon, roomSpawns } from '../../src/world/dungeons.js';
 import {
   BLK,
   EIS,
+  KSO,
   BO,
   BU,
   CV,
@@ -221,6 +222,11 @@ const ALL_TOOLS = [
   'boomerang',
   'magnet',
   'jet',
+  'fire',
+  'beam',
+  'horn',
+  'holo',
+  'grav',
 ];
 
 /**
@@ -320,7 +326,7 @@ for (const id of Object.keys(DUN)) {
         assert.equal(r.m.length, 9, `Raum ${k}: 9 Kartenzeilen`);
         for (const row of r.m) {
           assert.equal(row.length, 13, `Raum ${k}: Zeile "${row}" hat 13 Zeichen`);
-          for (const ch of row) assert.ok(ch in ROOM_CHARS, `Raum ${k}: Zeichen "${ch}"`);
+          for (const ch of row) assert.ok(ch in charsOf(def), `Raum ${k}: Zeichen "${ch}"`);
         }
       }
       if (r.pzChest) assert.ok(r.pz, `Raum ${k}: Rätseltruhe braucht ein Rätsel`);
@@ -369,7 +375,7 @@ test('Truhen versperren in keinem Dungeonraum den Weg zwischen den Türen', () =
         if (doorT.has(key)) return true;
         if (chests && chestT.has(key)) return false;
         const t = w.t[y * w.w + x];
-        return t === BLK || t === EIS || t === WA || !SOLID.has(t);
+        return t === BLK || t === EIS || t === KSO || t === WA || !SOLID.has(t);
       };
       const reach = (chests) => {
         const st = [...doorT][0];

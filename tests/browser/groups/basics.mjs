@@ -135,7 +135,9 @@ export default async function ({ page, step, drain, expect, base }) {
 
   await step('Alle Dungeons und Höhlen betretbar', async () => {
     // Die Worte am Stahltor (Zeche, Kraftwerk) würden in die nächsten Schritte platzen
-    await page.evaluate(() => (window.__dbg.S.flags.pl_in = window.__dbg.S.flags.mi_in = 1));
+    await page.evaluate(() =>
+      Object.assign(window.__dbg.S.flags, { pl_in: 1, mi_in: 1, an_in: 1, sp_in: 1 }),
+    );
     const ids = await page.evaluate(() => Object.keys(window.__dbg.DUN));
     expect(ids.length >= 13, `zu wenige Dungeons (${ids.length})`);
     for (const id of ids) {
@@ -307,6 +309,16 @@ export default async function ({ page, step, drain, expect, base }) {
     expect(await page.isVisible('#wheel'), 'Leiste öffnet sich nicht');
     const n = await page.locator('#wheel .slot').count();
     expect(n >= 4, `zu wenige Werkzeuge in der Leiste (${n})`);
+    // auch mit allen Zeitwerkzeugen bleibt jeder Platz im Bild
+    const out = await page.$$eval(
+      '#wheel .slot',
+      (b) =>
+        b.filter((x) => {
+          const r = x.getBoundingClientRect();
+          return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight;
+        }).length,
+    );
+    expect(!out, `${out} von ${n} Werkzeugen außerhalb des Bildes`);
     await page.tap('#wheel .slot:nth-child(2)');
     await page.waitForTimeout(150);
     expect(!(await page.isVisible('#wheel')), 'Leiste schließt nicht');

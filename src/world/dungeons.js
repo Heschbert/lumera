@@ -1,6 +1,8 @@
 /** Die vier Dungeons: Räume, Türen, Rätsel und Bosse als Daten, plus Aufbau. */
 import { RH, RW } from '../core/config.js';
 import {
+  KFL,
+  KSO,
   BND,
   OFN,
   WHL,
@@ -86,13 +88,25 @@ export const ROOM_CHARS = {
   K: FO,
 };
 
+const KIND = { solid: KSO, floor: KFL, pit: PIT };
+/** Zeichen → Kachel in den Räumen eines Dungeons: eigene Zeichen des Zeitwerkzeugs gehen vor. */
+export function charsOf(def) {
+  const own = def.kit ? KITS[def.kit].chars : {};
+  return {
+    ...ROOM_CHARS,
+    ...Object.fromEntries(Object.entries(own).map(([c, k]) => [c, KIND[k]])),
+  };
+}
+const EMPTY5 = Array(5).fill('.............');
+
 /** Türarten: offen, Schlüssel, Bombe, Auge, Rätsel, großer Schlüssel, Siegel. */
 // h: Stahltor, öffnet sich, wenn alle Räume in `main` gelöst sind (Volt-Kraftwerk)
 // z: Abkürzung (#88), ein Gitter, das sich von der Rückseite her öffnet (game/rooms.js)
 const DOOR_TILES = { o: FO, l: LK, b: CR, e: GT, q: QD, k: BKD, s: SEAL, z: GT, h: KTOR };
 import { PAL, mkWorld } from './world.js';
 import { addWings } from './wings.js';
-import { applyLayouts } from './layouts.js';
+import { CRY_MAPS, TIMED } from './layouts.js';
+import { KITS } from './kits.js';
 import { addEpochCaves } from './epochcaves.js';
 
 export const DUN = {
@@ -660,51 +674,107 @@ export const DUN = {
 };
 
 /** Epoche Steinzeit: die Mammuthöhle (Eingang in der Steinzeit-Oberwelt). */
+/**
+ * Bärenhöhle (Zeitwerkzeug „Glutfackel“): Die Fackel brennt nur eine Strecke weit; Feuerstellen und entzündete
+ * Schalen frischen sie auf, Zugluft löscht sie, Eis schmilzt. Ein Weg nach Westen, Raum für Raum.
+ */
 DUN.mammoth = {
-  gw: 3,
-  gh: 3,
-  st: '1,2',
+  gw: 5,
+  gh: 2,
+  st: '3,1',
   pal: 'mammoth',
   item: 'Urfeuer',
   boss: 'mammoth',
   epoch: 'stone',
+  kit: 'fire',
   rooms: {
-    '1,2': { l: 'torches' },
-    '0,2': { e: ['saber', 'saber'], clear: 'key', shut: 1, l: 'statues' },
-    '2,2': {
-      e: ['bat', 'bat'],
-      chest: 's20',
-      pz: 'plates',
-      pzChest: 'shard',
-      // Schieberätsel: Spalte: erst einen Block als Brücke in den Abgrund, dann hinüber
+    '3,1': {
+      pz: 'fire',
+      pzNeed: 'fire',
       m: [
-        '......O......',
-        '..B...O......',
-        '......O.._...',
-        '......O......',
-        '...B..O......',
-        '......O......',
-        '..B...O.._...',
-        '......O....%.',
-        '..$...O......',
+        '.............',
+        '.f.......k...',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
       ],
     },
-    '1,1': { e: ['slime', 'bat', 'slime'], l: 'pool' },
-    '0,1': { e: ['saber', 'slime'], chest: 's30', shut: 1, l: 'pillars' },
-    '0,0': { e: ['bat', 'bat', 'saber'], chest: 'key', l: 'statues' },
-    '2,1': { e: ['slime', 'slime', 'bat'], l: 'torches' },
-    '2,0': { chest: 'hp', e: ['saber', 'bat'], l: 'pillars' },
-    '1,0': { boss: 'mammoth', l: 'torches' },
+    '3,0': { e: ['saber', 'saber'], clear: 'fire', shut: 1, l: 'statues' },
+    '2,1': {
+      e: ['bat'],
+      pz: 'fire',
+      pzNeed: 'fire',
+      pzChest: 'shard',
+      m: [
+        'e#...........',
+        '.#......z..##',
+        '....k........',
+        '..........k..',
+        '.............',
+        '......z......',
+        '.........e...',
+        '....kf....k#.',
+        '%..........##',
+      ],
+    },
+    '2,0': { e: ['slime', 'bat', 'slime'], l: 'pool' },
+    '1,0': {
+      pz: 'fire',
+      pzNeed: 'fire',
+      pzChest: 's50',
+      m: [
+        '...k.k.......',
+        '.............',
+        '.......e.....',
+        '.............',
+        '..##.........',
+        '.....z..kz...',
+        '.f...........',
+        '.....#.#.....',
+        '%ke.......#..',
+      ],
+    },
+    '0,0': { e: ['bat', 'bat', 'saber'], chest: 's30', shut: 1, l: 'statues' },
+    '1,1': {
+      e: ['bat'],
+      pz: 'fire',
+      pzNeed: 'fire',
+      pzChest: 'ore',
+      m: [
+        '..k..........',
+        '.............',
+        '....f....z...',
+        '.....#######.',
+        '......#####..',
+        '.....#...ee..',
+        'z....#.......',
+        '...k.#......k',
+        'k..####..f..%',
+      ],
+    },
+    '4,1': { chest: 'hp', e: ['saber', 'bat'], l: 'pillars' },
+    '4,0': TIMED(CRY_MAPS.V1, 'pool'),
+    // Vier Feuerstellen: Wer den Bären mit Feuer treffen will, muss in ihrer Nähe bleiben
+    '0,1': {
+      boss: 'mammoth',
+      m: ['.............', '.f.........f.', ...EMPTY5, '.f.........f.', '.............'],
+    },
   },
   doors: [
-    '1,2>0,2:o',
-    '1,2>2,2:o',
-    '1,2>1,1:l',
-    '1,1>0,1:o',
-    '1,1>2,1:o',
-    '0,1>0,0:b',
-    '2,1>2,0:b',
-    '1,1>1,0:l',
+    '3,1>3,0:o',
+    '3,1>2,1:q',
+    '3,1>4,1:b',
+    '4,1>4,0:o',
+    '2,1>2,0:q',
+    '2,0>1,0:o',
+    '1,0>0,0:q',
+    '1,0>1,1:q',
+    '1,1>0,1:q',
+    '2,1>1,1:z',
   ],
 };
 
@@ -732,51 +802,107 @@ const MAZE_B = [
   '..#.##.##.#..',
   '..#.......#..',
 ];
+/**
+ * Tempelberg (Zeitwerkzeug „Bronzespiegel“): Lio lenkt Sonnenstrahlen auf Scheiben und dreht Spiegel. Drei
+ * Sonnenräume (`main`) öffnen das Tor zum Koloss; die Halle in der Mitte verbindet sie.
+ */
 DUN.labyr = {
   gw: 3,
-  gh: 3,
-  st: '1,2',
+  gh: 4,
+  st: '1,3',
   pal: 'labyr',
   item: 'Orakelflamme',
   boss: 'taurox',
   epoch: 'anti',
+  kit: 'beam',
+  main: ['0,2', '2,3', '2,1'],
   rooms: {
-    '1,2': { l: 'pillars' },
-    '0,2': { e: ['boar', 'boar'], clear: 'key', shut: 1, l: 'statues' },
-    '2,2': {
-      e: ['bat', 'bat'],
-      chest: 's20',
-      pz: 'plates',
-      pzChest: 'shard',
-      // Schieberätsel: Gänge
+    '1,3': {
+      pz: 'beam',
+      pzNeed: 'beam',
       m: [
+        '.........T...',
         '.............',
-        '.###.###.###.',
-        '.#.....B..._.',
-        '.#.###.###.#.',
-        '...#$....#...',
-        '.#.###.###.#.',
-        '.#..B......_.',
-        '.###.###.###.',
-        '.....%.......',
+        '.>...........',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
       ],
     },
-    '1,1': { e: ['boar', 'slime', 'bat'], m: MAZE_B },
-    '0,1': { e: ['boar', 'slime'], chest: 's30', shut: 1, m: MAZE_A },
-    '0,0': { e: ['bat', 'bat', 'boar'], chest: 'key', l: 'statues' },
-    '2,1': { e: ['slime', 'slime', 'bat'], m: MAZE_A },
-    '2,0': { chest: 'hp', e: ['boar', 'bat'], l: 'pillars' },
-    '1,0': { boss: 'taurox', l: 'pillars' },
+    '0,3': { e: ['boar', 'boar'], clear: 'beam', shut: 1, l: 'statues' },
+    '1,2': { e: ['boar', 'slime', 'bat'], m: MAZE_B },
+    '0,2': {
+      pz: 'beam',
+      pzNeed: 'beam',
+      pzChest: 's50',
+      m: [
+        '...G.........',
+        '...T...../..\\',
+        '.............',
+        '.............',
+        '....>........',
+        '.....T.......',
+        '....G\\......#',
+        '....#.......#',
+        '%...#.#T.....',
+      ],
+    },
+    '2,2': { e: ['slime', 'slime', 'bat'], m: MAZE_A },
+    '2,3': {
+      e: ['bat'],
+      pz: 'beam',
+      pzNeed: 'beam',
+      pzChest: 'shard',
+      m: [
+        '........./...',
+        '.............',
+        '\\..#.......>.',
+        '..T#.........',
+        '....#>...\\\\..',
+        '..G.##.......',
+        '...####.....T',
+        '....##......T',
+        '%..G.#G......',
+      ],
+    },
+    '2,1': {
+      pz: 'beam',
+      pzNeed: 'beam',
+      pzChest: 'ore',
+      m: [
+        '...........T.',
+        '.........#...',
+        '.........#...',
+        '..../#####...',
+        '.........#...',
+        '...../.......',
+        '.....G../....',
+        '....TT....G..',
+        '%..^#....##..',
+      ],
+    },
+    '0,1': { e: ['bat', 'bat', 'boar'], chest: 'hp', l: 'statues' },
+    '1,1': TIMED(CRY_MAPS.V2, 'pillars'),
+    // Zwei Lichtschächte: im Strahl stehen und auf den Koloss zielen
+    '0,0': {
+      boss: 'taurox',
+      m: ['...v.....v...', ...EMPTY5, '.............', '.............', '.............'],
+    },
   },
   doors: [
+    '1,3>0,3:o',
+    '1,3>1,2:q',
     '1,2>0,2:o',
     '1,2>2,2:o',
-    '1,2>1,1:l',
-    '1,1>0,1:o',
-    '1,1>2,1:o',
-    '0,1>0,0:b',
-    '2,1>2,0:b',
-    '1,1>1,0:l',
+    '2,2>2,3:o',
+    '2,2>2,1:o',
+    '0,2>0,1:q',
+    '0,1>1,1:o',
+    '0,1>0,0:h',
+    '1,2>1,1:z',
   ],
 };
 
@@ -792,62 +918,101 @@ const POOLS = [
   '.~~~~...~~~~.',
   '.............',
 ];
-const CHANNEL = [
-  '.....~.~.....',
-  '.....~.~.....',
-  '~~~~.~.~.~~~~',
-  '.............',
-  '.............',
-  '.............',
-  '~~~~.~.~.~~~~',
-  '.....~.~.....',
-  '.....~.~.....',
-];
+/**
+ * Nebelgrotte (Zeitwerkzeug „Sturmhorn“): Ein Stoß treibt alle Laternenboote zugleich, bis sie anstoßen. Liegt an
+ * jedem Steg eines, geht es weiter. Eine lange Fahrt nach Osten.
+ */
 DUN.nebel = {
-  gw: 3,
-  gh: 3,
-  st: '1,2',
+  gw: 5,
+  gh: 2,
+  st: '2,1',
   pal: 'nebel',
   item: 'Sturmlaterne',
   boss: 'kraken',
   epoch: 'sea',
+  kit: 'horn',
   rooms: {
-    '1,2': { l: 'torches' },
-    '0,2': { e: ['crab', 'crab', 'pirate'], clear: 'key', shut: 1, m: POOLS },
-    '2,2': {
-      e: ['bat', 'crab'],
-      chest: 's20',
-      pz: 'plates',
-      pzChest: 'shard',
-      // Schieberätsel: Statuenwald
+    '2,1': {
+      pz: 'horn',
+      pzNeed: 'horn',
       m: [
-        '...S.....S...',
-        '.S...B.S.._S.',
-        '...S.....S...',
-        '.S...S.....S.',
-        '.....$.S.....',
-        '.S.S.....S.S.',
-        '...B.S.S._...',
-        '.S.......S.%.',
-        '...S..S......',
+        '.............',
+        '..LwwwwwwwD..',
+        '..wwwwwwwww..',
+        '..wwwwwwwww..',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
       ],
     },
-    '1,1': { e: ['pirate', 'crab', 'bat'], m: CHANNEL },
-    '0,1': { e: ['pirate', 'slime'], chest: 's30', shut: 1, m: POOLS },
-    '0,0': { e: ['bat', 'bat', 'pirate'], chest: 'key', l: 'statues' },
-    '2,1': { e: ['crab', 'crab', 'bat'], m: CHANNEL },
-    '2,0': { chest: 'hp', e: ['pirate', 'bat'], l: 'pillars' },
-    '1,0': { boss: 'kraken', l: 'empty' },
+    '1,1': { e: ['crab', 'crab', 'pirate'], clear: 'horn', shut: 1, m: POOLS },
+    '2,0': {
+      e: ['crab'],
+      pz: 'horn',
+      pzNeed: 'horn',
+      pzChest: 's50',
+      m: [
+        '.............',
+        '..wDwwwwwww..',
+        '..wwwwwwwww..',
+        '..wwwwwowow..',
+        '..wwwwww@ww..',
+        '..LooLwwwwo..',
+        '..wwwwwwwww..',
+        '..owDwwwwww..',
+        '%............',
+      ],
+    },
+    '1,0': { e: ['pirate', 'slime', 'bat'], chest: 's30', shut: 1, l: 'statues' },
+    '3,0': {
+      e: ['pirate'],
+      pz: 'horn',
+      pzNeed: 'horn',
+      pzChest: 'ore',
+      m: [
+        '.............',
+        '..wwowwwwDw..',
+        '..owwowwwww..',
+        '..wowwwwwww..',
+        '..LwowwDwww..',
+        '..wwwwwwLow..',
+        '..wwwwowwwD..',
+        '..wwwwwwwwL..',
+        '%............',
+      ],
+    },
+    '4,0': { chest: 'hp', e: ['pirate', 'bat'], l: 'pillars' },
+    '3,1': {
+      pz: 'horn',
+      pzNeed: 'horn',
+      pzChest: 'shard',
+      m: [
+        '.............',
+        '..wwwwwowLw..',
+        '..ww@wwDwww..',
+        '..wwwLwwwww..',
+        '..wwwowwoww..',
+        '..wwDwwwwww..',
+        '..wowwwowoL..',
+        '..Dwoowwoww..',
+        '%............',
+      ],
+    },
+    '0,1': TIMED(CRY_MAPS.V3, 'pool'),
+    '4,1': { boss: 'kraken', l: 'empty' },
   },
   doors: [
-    '1,2>0,2:o',
-    '1,2>2,2:o',
-    '1,2>1,1:l',
-    '1,1>0,1:o',
-    '1,1>2,1:o',
-    '0,1>0,0:b',
-    '2,1>2,0:b',
-    '1,1>1,0:l',
+    '2,1>1,1:o',
+    '1,1>0,1:b',
+    '2,1>2,0:q',
+    '2,0>1,0:q',
+    '2,0>3,0:q',
+    '3,0>4,0:b',
+    '3,0>3,1:q',
+    '3,1>4,1:q',
+    '2,1>3,1:z',
   ],
 };
 
@@ -1172,51 +1337,101 @@ const SHAFT2 = [
   '..OO.....OO..',
   '.............',
 ];
+/**
+ * Fernsehturm (Zeitwerkzeug „Hologramm“): Das Abbild hält Druckplatten und tauscht mit Lio den Platz. Feuerwände
+ * (A–C) stehen, solange niemand ihre Platte (a–c) drückt; alle Terminale (m) öffnen den Weg nach oben.
+ */
 DUN.tv = {
-  gw: 3,
-  gh: 3,
-  st: '1,2',
+  gw: 2,
+  gh: 5,
+  st: '0,4',
   pal: 'tv',
   item: 'Neonflamme',
   boss: 'glitch',
   epoch: 'city',
+  kit: 'holo',
   rooms: {
-    '1,2': { l: 'torches' },
-    '0,2': { e: ['drone', 'drone', 'bot'], clear: 'key', shut: 1, m: SERVERS },
-    '2,2': {
-      e: ['drone', 'rat'],
-      chest: 's20',
-      pz: 'plates',
-      pzChest: 'shard',
-      // Schieberätsel: Köder: drei Blöcke, zwei Platten, enge Kammer
+    '0,4': {
+      pz: 'holo',
+      pzNeed: 'holo',
       m: [
+        '.m.#.........',
+        '...A....a....',
+        '####.........',
         '.............',
-        '..#########..',
-        '..#.......#..',
-        '..#.B.B.B.#..',
-        '......$......',
-        '..#.......#..',
-        '..#._...._#..',
-        '..#########..',
-        '......%......',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
+        '.............',
       ],
     },
-    '1,1': { e: ['bot', 'drone', 'drone'], m: SHAFT2 },
-    '0,1': { e: ['bot', 'rat'], chest: 's30', shut: 1, m: SERVERS },
-    '0,0': { e: ['drone', 'drone', 'bot'], chest: 'key', l: 'statues' },
-    '2,1': { e: ['rat', 'drone', 'drone'], m: SHAFT2 },
-    '2,0': { chest: 'hp', e: ['bot', 'drone'], l: 'pillars' },
+    '1,4': { e: ['drone', 'drone', 'bot'], clear: 'holo', shut: 1, m: SERVERS },
+    '0,3': {
+      pz: 'holo',
+      pzNeed: 'holo',
+      pzChest: 's50',
+      m: [
+        '...#.....#.bm',
+        '...C.m..a#...',
+        '########C#A##',
+        '...#.a...C...',
+        '.m.#.....#...',
+        '...#.....#...',
+        '...#.....#...',
+        '...B.c...#...',
+        '%..#.....C...',
+      ],
+    },
+    '1,3': { e: ['bot', 'rat', 'drone'], chest: 's30', shut: 1, m: SERVERS },
+    '1,2': { chest: 'hp', e: ['drone', 'bot'], l: 'pillars' },
+    '0,2': { e: ['rat', 'drone', 'drone'], m: SHAFT2 },
+    '0,1': {
+      pz: 'holo',
+      pzNeed: 'holo',
+      pzChest: 'ore',
+      m: [
+        '..mA.....#...',
+        '...#.....B...',
+        '...#.ba..#.m.',
+        'A####C#####C#',
+        '...#.m...#...',
+        '...#...c.#...',
+        '...B.....#...',
+        '...#.....#...',
+        '%..#.....A.a.',
+      ],
+    },
+    '1,1': TIMED(CRY_MAPS.V4, 'pillars'),
+    '0,0': {
+      pz: 'holo',
+      pzNeed: 'holo',
+      pzChest: 'shard',
+      m: [
+        '...B.....#...',
+        '...#.....#..c',
+        '##A#####A###B',
+        '...#.....#...',
+        '...#.ma..#...',
+        '.m.#.....#...',
+        '...#m....#...',
+        '...#.....#ab.',
+        '...C.....A..%',
+      ],
+    },
     '1,0': { boss: 'glitch', l: 'empty' },
   },
   doors: [
-    '1,2>0,2:o',
-    '1,2>2,2:o',
-    '1,2>1,1:l',
-    '1,1>0,1:o',
-    '1,1>2,1:o',
-    '0,1>0,0:b',
-    '2,1>2,0:b',
-    '1,1>1,0:l',
+    '0,4>1,4:o',
+    '0,4>0,3:q',
+    '0,3>1,3:q',
+    '1,3>1,2:b',
+    '0,3>0,2:q',
+    '0,2>0,1:o',
+    '0,1>1,1:o',
+    '0,1>0,0:q',
+    '0,0>1,0:q',
+    '1,4>1,3:z',
   ],
 };
 
@@ -1243,56 +1458,111 @@ const RINGS = [
   '.OOO.....OOO.',
   '.............',
 ];
+/**
+ * Sternenreaktor (Zeitwerkzeug „Schwebegurt“): Lio schwebt geradeaus über den Abgrund, bis ihn etwas aufhält.
+ * Drei Kammern voller Energiezellen (`main`) öffnen das Tor zum Kern.
+ */
 DUN.reactor = {
-  gw: 3,
+  gw: 4,
   gh: 3,
-  st: '1,2',
+  st: '3,2',
   pal: 'reactor',
   item: 'Sternenflamme',
   boss: 'umbra',
   epoch: 'space',
+  kit: 'grav',
+  main: ['3,1', '2,0', '1,2'],
   rooms: {
-    '1,2': { l: 'torches' },
-    '0,2': { e: ['drone', 'spark', 'bot'], clear: 'key', shut: 1, m: PODS },
-    '2,2': {
-      e: ['spark', 'slime'],
-      chest: 's20',
-      pz: 'plates',
-      pzChest: 'shard',
-      // Schieberätsel: Ring um den Kern
+    '3,2': {
+      pz: 'grav',
+      pzNeed: 'grav',
       m: [
-        '............$',
-        '...#######...',
-        '...#.....#...',
-        '...#.#_#.#...',
-        '.....#_#.....',
-        '...#.#.#.#...',
-        '...#.B.B.#...',
-        '...###.###...',
-        '......%......',
+        '.............',
+        '.............',
+        '........OOOOO',
+        '........OO...',
+        '........OO.*.',
+        '........OO...',
+        '........OOOOO',
+        '.............',
+        '.............',
       ],
     },
-    '1,1': { e: ['bot', 'drone', 'spark'], m: RINGS },
-    '0,1': { e: ['bot', 'slime'], chest: 's30', shut: 1, m: PODS },
-    '0,0': { e: ['spark', 'drone', 'bot'], chest: 'key', l: 'statues' },
-    '2,1': { e: ['slime', 'drone', 'spark'], m: RINGS },
-    '2,0': { chest: 'hp', e: ['bot', 'drone'], l: 'pillars' },
-    '1,0': { boss: 'umbra', l: 'empty' },
+    '2,2': { e: ['drone', 'spark', 'bot'], clear: 'grav', shut: 1, m: PODS },
+    '3,1': {
+      pz: 'grav',
+      pzNeed: 'grav',
+      pzChest: 's50',
+      m: [
+        'O#+O*...#OO#O',
+        '.OOOOO.OOO+O%',
+        'O#O#+O*OOO*..',
+        'O#O.#OOOOOOOO',
+        'OOOO#OOOOOOOO',
+        'OOO.OOOOO#.OO',
+        'OOOO..OOO.OO.',
+        'OO*OOO.O.O..O',
+        'O.*OO...OOOO+',
+      ],
+    },
+    '3,0': { e: ['bot', 'drone', 'spark'], m: RINGS },
+    '2,0': {
+      pz: 'grav',
+      pzNeed: 'grav',
+      pzChest: 'ore',
+      m: [
+        'OOOO#.OOO.##O',
+        'OOOOOOO.O**#.',
+        'OOOO.OO.OOOOO',
+        '.OO.OOOOOOOO.',
+        '..OO#O.OO#O..',
+        '%OO.+*OOOOOO.',
+        '#O*.O..OOO.OO',
+        'OO.OOO.OOO.O.',
+        '*OOOO...OOO#O',
+      ],
+    },
+    '1,0': { e: ['spark', 'drone', 'bot'], chest: 's30', shut: 1, l: 'statues' },
+    '0,0': { chest: 'hp', e: ['bot', 'drone'], l: 'pillars' },
+    '0,1': { chest: 's50', l: 'pillars', quiet: 1 },
+    '0,2': { e: ['slime', 'spark'], l: 'pool' },
+    '1,2': {
+      pz: 'grav',
+      pzNeed: 'grav',
+      pzChest: 'shard',
+      m: [
+        'O%O.O...OO.OO',
+        'O.#OOO.O.#OOO',
+        'OO#O#OOOOO+OO',
+        '.OO*OOOOOOOO.',
+        '..OO#O.*OOO..',
+        '.#OO.O+O.OO..',
+        'OOOOOOO#OOOOO',
+        'OO.OOOOO#O+O*',
+        'OOO#+*OOOOOO#',
+      ],
+    },
+    '2,1': TIMED(CRY_MAPS.V5, 'pool'),
+    '1,1': { boss: 'umbra', l: 'empty' },
   },
   doors: [
-    '1,2>0,2:o',
-    '1,2>2,2:o',
-    '1,2>1,1:l',
-    '1,1>0,1:o',
-    '1,1>2,1:o',
-    '0,1>0,0:b',
-    '2,1>2,0:b',
-    '1,1>1,0:l',
+    '3,2>2,2:o',
+    '3,2>3,1:q',
+    '3,1>3,0:q',
+    '3,0>2,0:o',
+    '2,0>2,1:o',
+    '2,0>1,0:q',
+    '1,0>0,0:b',
+    '0,0>0,1:o',
+    '0,1>0,2:o',
+    '0,2>1,2:o',
+    '1,2>1,1:h',
+    '2,2>2,1:z',
+    '2,2>1,2:z',
   ],
 };
 
 addWings(DUN);
-applyLayouts(DUN);
 addEpochCaves(DUN);
 
 /** Bevorzugte Startpunkte der Gegner im Raum (in Kacheln, Raum-lokal). */
@@ -1381,6 +1651,8 @@ export function genDungeon(id) {
   w.cave = !!d.cave;
   w.doors = [];
   w.blocks = [];
+  const chars = charsOf(d),
+    kit = d.kit && KITS[d.kit].chars;
   const set = (x, y, t) => {
     w.t[y * w.w + x] = t;
   };
@@ -1430,7 +1702,11 @@ export function genDungeon(id) {
         [...row].forEach((ch, xx) => {
           const x = xx + 1,
             y = yy + 1;
-          L(x, y, ROOM_CHARS[ch]);
+          L(x, y, chars[ch]);
+          if (kit && ch in kit) {
+            if (chars[ch] === KFL) w.g[(oy + y) * w.w + ox + x] = KFL;
+            return;
+          }
           const gi = (oy + y) * w.w + ox + x;
           if (ch === '_') w.g[gi] = PLT;
           if ('=xi'.includes(ch)) w.g[gi] = KAB;

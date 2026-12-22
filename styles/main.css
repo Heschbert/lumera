@@ -659,7 +659,10 @@ body[data-btn='l'] .btn {
 }
 #wheel .slots {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
+  /* sechs je Reihe, auf schmalen Geräten weniger */
+  max-width: min(424px, calc(100vw - 230px));
 }
 #wheel .slot {
   position: relative;

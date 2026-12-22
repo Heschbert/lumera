@@ -4,8 +4,8 @@
  * CSP-Verstößen oder fehlenden Dateien.
  *
  * Aufruf: npm run test:browser [-- Gruppenname]
- * Fünf Gruppen laufen parallel, jede in einem eigenen emulierten Smartphone (quer, Touch, Web-App-Vollbild)
- * mit eigenem Spielstand: vier auf dem iPhone 13 (844×390), die Grundlagen zusätzlich auf dem Pixel 7 (915×412).
+ * Sechs Gruppen laufen parallel, jede in einem eigenen emulierten Smartphone (quer, Touch, Web-App-Vollbild)
+ * mit eigenem Spielstand: fünf auf dem iPhone 13 (844×390), die Grundlagen zusätzlich auf dem Pixel 7 (915×412).
  * Gruppen bauen nicht aufeinander auf. Schritte stehen in `groups/*.mjs`; neue Gruppe: Datei anlegen,
  * oben importieren und in `GROUPS` eintragen.
  * Chromium-Pfad optional über CHROMIUM_PATH.
@@ -15,6 +15,7 @@ import basics from './groups/basics.mjs';
 import chaptersEarly from './groups/chapters-early.mjs';
 import chaptersLate from './groups/chapters-late.mjs';
 import systems from './groups/systems.mjs';
+import tools from './groups/tools.mjs';
 
 const server = await serve();
 const base = server.base;
@@ -45,6 +46,7 @@ const GROUPS = [
   ['Kapitel 0–4', chaptersEarly],
   ['Kapitel 5–7', chaptersLate],
   ['Systeme und Menüs', systems],
+  ['Zeitwerkzeuge', tools],
 ];
 
 /**

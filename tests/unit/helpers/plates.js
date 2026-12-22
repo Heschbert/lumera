@@ -53,3 +53,16 @@ export const allDoors = (id, k) => {
   }
   return out;
 };
+
+/** Feld, auf dem Lio den Raum auf dem Weg zum ersten Mal betritt (erste Tür in der Reihenfolge von `doors`). */
+export function entryOf(id, k) {
+  if (k === DUN[id].st) return [6, 7];
+  const [kx, ky] = k.split(',').map(Number);
+  for (const s of DUN[id].doors) {
+    const [a, b] = s.split(':')[0].split('>');
+    if (b !== k || s.endsWith(':z')) continue;
+    const [x, y] = a.split(',').map(Number);
+    return x < kx ? [0, 4] : x > kx ? [12, 4] : y < ky ? [6, 0] : [6, 8];
+  }
+  return [6, 7];
+}

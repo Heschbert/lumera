@@ -108,12 +108,16 @@ export const WHL = 78; // Schaufelrad
 export const OFN = 79; // Ofen
 export const KIS = 80; // Feld, auf dem gerade eine Glutlore steht (nie gespeichert)
 
+// Bauten der übrigen Zeitwerkzeuge (world/kits.js), je nach Zustand fest oder begehbar; nie gespeichert
+export const KSO = 81;
+export const KFL = 82;
+
 /** Kacheln, durch die man nicht laufen kann. */
 // prettier-ignore
 export const SOLID = new Set([
   TR, RO, BO, BU, WL, RF, DW, LK, CR, DOOR, SG, ST, WIN, EY, GT, TO, DE, CA, EYD, LM,
   PIT, POST, TOU, TOL, DRY, RK, BLK, CRY, CRYON, QD, PI, RU, BEA, BKD, SEAL, REED,
-  RUN, RUNON, RSEAL, PALI, KL, EIS, SRC, RCV, LMP, ARC, KTOR, WHL, OFN, KIS,
+  RUN, RUNON, RSEAL, PALI, KL, EIS, SRC, RCV, LMP, ARC, KTOR, WHL, OFN, KIS, KSO,
 ]);
 
 /** Kacheln, über die der Enterhaken hinwegfliegt. */

@@ -52,13 +52,13 @@ export const WEAK = {
   moorhydra: ['arrow'],
   rustking: ['bomb'],
   stormwyrm: ['boom', 'arrow'],
-  mammoth: ['bomb'],
-  taurox: ['arrow'],
-  kraken: ['bomb'],
+  mammoth: ['fire', 'bomb'],
+  taurox: ['beam', 'arrow'],
+  kraken: ['horn', 'bomb'],
   automaton: ['steam'],
   dynamo: ['magnet'],
-  glitch: ['bomb'],
-  umbra: ['arrow', 'bomb'],
+  glitch: ['holo', 'bomb'],
+  umbra: ['grav', 'arrow', 'bomb'],
 };
 export const ARMOR = 0.3,
   OPEN_T = 3,
@@ -72,6 +72,11 @@ const TOOL_TXT = {
   boom: 'Der Wendeflügel',
   magnet: 'Der Magnet',
   steam: 'Der Dampfstoß',
+  fire: 'Die Glutfackel',
+  beam: 'Ein umgelenkter Sonnenstrahl',
+  horn: 'Das Sturmhorn',
+  holo: 'Ein Tausch mit dem Hologramm',
+  grav: 'Ein Stoß mit dem Schwebegurt',
 };
 
 /** Gilt der Panzer gerade? (offen nach Werkzeugtreffer oder wenn der Boss ohnehin benommen ist) */

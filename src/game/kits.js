@@ -1,0 +1,388 @@
+/**
+ * Zeitwerkzeuge von Steinzeit (`fire`), Antike (`beam`), Seefahrt (`horn`), Moderne (`holo`) und Zukunft (`grav`).
+ * Die Regeln stehen als reine Zustandsmaschinen in `world/kits.js`; hier werden sie an Lio, Kacheln und
+ * Gegner angeschlossen. In den Rätselräumen ihres Dungeons (`def.kit`, `pz` = Baukasten) lösen sie Rätsel,
+ * überall sonst sind sie Kampf- und Hilfswerkzeuge.
+ *
+ * Zustand des Raums: `game.kit` = { id, k, w, m, s, pz, solved }. Er beginnt bei jedem Betreten von vorn.
+ */
+import { noise, sfx, tone } from '../audio/audio.js';
+import { RH, RW, TS } from '../core/config.js';
+import { game } from '../core/state.js';
+import { WEAK } from '../entities/bosscore.js';
+import { burst, floatTxt, hitEnemy } from '../entities/combat.js';
+import { setTile } from '../render/chunks.js';
+import { GLUT, KITS, cell, plain, rays } from '../world/kits.js';
+import { KFL, KSO, PIT, SOLID, WA } from '../world/tiles.js';
+import { gateStep } from './gate.js';
+import { DIRV, fireAt, nearDoor, solveRoom } from './tools.js';
+
+const COOL = 0.35,
+  FLOAT_V = 230;
+export const isKit = (id) => id in KITS;
+
+const at = (x, y) => {
+  const w = game.world;
+  return x < 0 || y < 0 || x >= w.w || y >= w.h ? -1 : w.t[y * w.w + x];
+};
+const tileOf = () => [Math.floor(game.P.x / TS), Math.floor(game.P.y / TS)];
+/** Feld (0…116) einer Weltkachel im aktuellen Raum, oder -1. */
+const toCell = (x, y) => {
+  const r = game.room;
+  if (!r) return -1;
+  const a = x - r.x * RW - 1,
+    b = y - r.y * RH - 1;
+  return a < 0 || b < 0 || a > 12 || b > 8 ? -1 : b * 13 + a;
+};
+/** Weltkachel eines Felds. */
+export const toTile = (i) => [
+  game.room.x * RW + 1 + (i % 13),
+  game.room.y * RH + 1 + Math.floor(i / 13),
+];
+const mid = (i) => toTile(i).map((v) => (v + 0.5) * TS);
+const lioOn = (x, y) =>
+  Math.abs(game.P.x - (x + 0.5) * TS) < 12.5 && Math.abs(game.P.y - (y + 0.5) * TS) < 12.5;
+
+function setup() {
+  const def = game.world.def,
+    r = game.room,
+    old = game.kit;
+  game.kit = null;
+  if (!def?.kit || !r) return;
+  const m = r.def.m || Array(9).fill('.............'),
+    K = KITS[def.kit],
+    pz = r.def.pz === def.kit,
+    solved = pz && !!game.S.cleared[game.world.id + ':' + r.k + ':pz'];
+  const s = solved ? K.done(m) : K.init(m);
+  if (def.kit === 'fire' && old?.w === game.world) s.fl = old.s.fl;
+  game.kit = { id: def.kit, k: r.k, w: game.world, m, s, pz, solved, i: -1 };
+  // ohne Feuerstelle im Raum brennt die Fackel weiter
+  game.kit.endless = def.kit === 'fire' && !m.join('').includes('f');
+  boats(true);
+  sync();
+}
+
+/** Kacheln nach dem Zustand stellen; nichts wird fest, solange Lio darauf steht. */
+function sync() {
+  const q = game.kit,
+    K = KITS[q.id],
+    lio = toCell(...tileOf());
+  q.m.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      const kind = K.chars[c];
+      if (!kind || kind === 'pit') return;
+      const i = y * 13 + x,
+        [tx, ty] = toTile(i),
+        want = kind === 'solid' && K.solid(q.m, q.s, i, lio) ? KSO : KFL;
+      if (at(tx, ty) === want || (want === KSO && lioOn(tx, ty))) return;
+      setTile(game.world, tx, ty, want);
+    }),
+  );
+}
+
+function apply(s) {
+  const q = game.kit,
+    K = KITS[q.id];
+  q.s = plain(s);
+  sync();
+  if (!q.pz || q.solved || !K.won(q.m, q.s)) return;
+  q.solved = true;
+  solveRoom(q.k);
+  if (q.id === 'holo') sync();
+  const tx = gateStep(q.k);
+  if (tx) floatTxt(game.P.x, game.P.y - 22, tx, '#ffe680');
+}
+
+/** Laternenboote gleiten zu ihrem Feld (nur fürs Bild). */
+function boats(jump, sunk = []) {
+  const q = game.kit;
+  if (q.id !== 'horn') return;
+  q.b = q.s.b.map((v, j) => {
+    const [x, y] = mid(v < 0 ? -1 - v : v),
+      o = q.b?.[j];
+    return jump || !o || sunk.includes(j) ? { x, y, tx: x, ty: y } : { ...o, tx: x, ty: y };
+  });
+}
+
+/** Gegner vor Lio treffen: `len` weit, `side` breit. */
+function front(len, side, fn) {
+  const P = game.P,
+    [dx, dy] = DIRV[P.dir];
+  for (const e of game.ents) {
+    if (e.hp <= 0 || e.hide) continue;
+    const ex = e.x - P.x,
+      ey = e.y - P.y,
+      along = ex * dx + ey * dy;
+    if (along > -6 && along < len + e.r && Math.abs(ex * dy) + Math.abs(ey * dx) < side + e.r)
+      fn(e);
+  }
+}
+const weak = (e, src) => !e.boss || (WEAK[e.t] || []).includes(src);
+
+const USE = {
+  fire(q, i, d) {
+    const P = game.P,
+      [dx, dy] = DIRV[d];
+    const lit = !q || q.endless || q.s.fl > 0;
+    if (!lit) {
+      floatTxt(P.x, P.y - 16, 'Die Fackel ist aus', '#b8b0a8');
+      return tone(150, 0.1, 'sine', 0.03);
+    }
+    for (let n = 0; n < 9; n++)
+      burst(
+        P.x + dx * (8 + n * 2),
+        P.y - 2 + dy * (8 + n * 2),
+        n % 2 ? '#ff8a3a' : '#ffd05a',
+        1,
+        34,
+        0.4,
+        2.6,
+        -40,
+      );
+    noise(0.18, 0.05, 1300);
+    front(22, 9, (e) => {
+      hitEnemy(e, 2, P.x, P.y, 'fire', 1.2);
+      if (!e.boss) e.burn = 2;
+    });
+    const s = q && i >= 0 && KITS.fire.act(q.m, q.endless ? { ...q.s, fl: 1 } : q.s, i, d);
+    if (s) {
+      const [x, y] = mid(s.hit),
+        ice = cell(q.m, s.hit) === 'e';
+      burst(x, y, ice ? '#d8f4ff' : '#ffb24a', 24, 70, 0.7, 2.6, ice ? 0 : -50);
+      tone(ice ? 900 : 420, 0.25, 'sine', 0.04, ice ? -500 : 300);
+      return apply({ ...s, fl: ice ? s.fl : q.m.length && (game.world.def.glut || GLUT) });
+    }
+    const [tx, ty] = tileOf();
+    fireAt(tx + dx, ty + dy);
+  },
+  beam(q, i, d) {
+    const P = game.P,
+      [dx, dy] = DIRV[d],
+      s = q && i >= 0 && KITS.beam.act(q.m, q.s, i, d);
+    if (s?.shot) {
+      const pts = [[P.x, P.y - 3], ...s.shot.map(mid)];
+      game.kitFx = { k: 'ray', pts, t: 0.7 };
+      tone(880, 0.3, 'triangle', 0.05, 440);
+      const hit = new Set();
+      for (const [x, y] of pts.slice(1))
+        for (const e of game.ents) {
+          if (e.hp <= 0 || e.hide || hit.has(e) || Math.hypot(e.x - x, e.y - y) > e.r + 9) continue;
+          hit.add(e);
+          hitEnemy(e, 3, P.x, P.y, 'beam', 0.6);
+          if (!e.boss) e.stun = 1.4;
+        }
+      return apply(s);
+    }
+    if (s) {
+      const [x, y] = mid(s.turned);
+      burst(x, y, '#ffe6a0', 14, 60);
+      tone(520, 0.12, 'square', 0.03, 200);
+      return apply(s);
+    }
+    // außerhalb des Strahls: Der Spiegel blendet, was vor Lio steht
+    game.kitFx = { k: 'flash', x: P.x + dx * 12, y: P.y - 3 + dy * 12, d, t: 0.25 };
+    tone(1200, 0.12, 'triangle', 0.03, -300);
+    front(64, 14, (e) => {
+      if (e.boss) return;
+      hitEnemy(e, 1, P.x, P.y, 'beam', 0.2);
+      e.stun = Math.max(e.stun || 0, 1.3);
+    });
+  },
+  horn(q, i, d) {
+    const P = game.P,
+      [dx, dy] = DIRV[d];
+    tone(196, 0.5, 'sawtooth', 0.05, 30);
+    tone(294, 0.45, 'triangle', 0.04, 40, 0.05);
+    noise(0.6, 0.07, 700);
+    game.kitFx = { k: 'wind', d, t: 0.8 };
+    front(104, 22, (e) => {
+      if (e.boss) return weak(e, 'horn') && hitEnemy(e, 1, P.x, P.y, 'horn', 0);
+      hitEnemy(e, 1, P.x, P.y, 'horn', 2);
+      e.kx = dx * 330;
+      e.ky = dy * 330;
+      e.kt = 0.24;
+      e.stun = Math.max(e.stun || 0, 0.8);
+    });
+    for (const s of game.shots) if (!s.pl) s.life = 0;
+    const s = q?.pz && !q.solved && KITS.horn.act(q.m, q.s, i, d);
+    if (!s) return;
+    const old = q.s.b.filter((v) => v < 0).length;
+    for (const j of s.sunk) burst(q.b[j].x, q.b[j].y, '#6ac8ff', 20, 60);
+    apply(s);
+    boats(false, s.sunk);
+    if (q.s.b.filter((v) => v < 0).length > old) tone(660, 0.25, 'sine', 0.05, 220, 0.25);
+  },
+  holo(q, i) {
+    const P = game.P,
+      shock = (x, y) => {
+        burst(x, y, '#7af0ff', 22, 90, 0.5, 2.4);
+        game.parts.push({ x, y, vx: 0, vy: 0, life: 0.35, ml: 0.35, col: 'lring', sz: 70 });
+        for (const e of game.ents)
+          if (e.hp > 0 && !e.hide && Math.hypot(e.x - x, e.y - y) < 36 + e.r) {
+            hitEnemy(e, 3, x, y, 'holo', 1.2);
+            if (!e.boss) e.stun = 1;
+          }
+      };
+    const [tx, ty] = tileOf(),
+      here = { x: (tx + 0.5) * TS, y: (ty + 0.5) * TS };
+    if (q?.pz) {
+      const s = KITS.holo.act(q.m, q.s, i);
+      if (!s) return tone(150, 0.1, 'square', 0.03);
+      const h = game.holo;
+      if (s.h < 0) game.holo = null;
+      else game.holo = { ...here, w: game.world, k: q.k };
+      if (s.at !== undefined) {
+        [P.x, P.y] = mid(s.at);
+        P.inv = Math.max(P.inv, 0.5);
+        q.i = s.at;
+        shock(h.x, h.y);
+        shock(here.x, here.y);
+      }
+      tone(s.h < 0 ? 400 : 700, 0.15, 'square', 0.03, s.h < 0 ? -200 : 300);
+      return apply(s);
+    }
+    const h = game.holo;
+    if (!h) {
+      game.holo = { ...here, w: game.world, k: game.room?.k };
+      return tone(700, 0.15, 'square', 0.03, 300);
+    }
+    if (Math.hypot(h.x - P.x, h.y - P.y) < 22) {
+      game.holo = null;
+      return tone(400, 0.15, 'square', 0.03, -200);
+    }
+    game.holo = { ...h, ...here };
+    shock(h.x, h.y);
+    shock(P.x, P.y);
+    P.x = h.x;
+    P.y = h.y;
+    P.inv = Math.max(P.inv, 0.5);
+    tone(700, 0.2, 'square', 0.03, 500);
+  },
+  grav(q, i, d) {
+    const P = game.P,
+      [dx, dy] = DIRV[d],
+      [tx, ty] = tileOf();
+    let s = null,
+      ex = tx,
+      ey = ty;
+    if (q?.pz) {
+      s = KITS.grav.act(q.m, q.s, i, d);
+      if (s) [ex, ey] = toTile(s.at);
+    } else {
+      const over = q?.id === 'grav';
+      let lx = tx,
+        ly = ty;
+      for (let n = 0; n < (over ? 14 : 7); n++) {
+        const x = lx + dx,
+          y = ly + dy,
+          t = at(x, y);
+        if (t < 0 || t === WA || (SOLID.has(t) && !(over && t === PIT)) || nearDoor(x, y)) break;
+        if (game.world.chests.some((c) => Math.floor(c.x) === x && Math.floor(c.y) === y)) break;
+        lx = x;
+        ly = y;
+        if (t !== PIT) [ex, ey] = [x, y];
+      }
+    }
+    if (ex === tx && ey === ty) {
+      floatTxt(P.x, P.y - 16, 'Kein Halt', '#b8c4d8');
+      return tone(150, 0.12, 'sine', 0.03);
+    }
+    tone(220, 0.35, 'sine', 0.05, 300);
+    game.floatTo = { x: (ex + 0.5) * TS, y: (ey + 0.5) * TS, s, w: game.world, hit: new Set() };
+  },
+};
+
+/** B mit einem Zeitwerkzeug. */
+export function useKit(id) {
+  const P = game.P;
+  if (P.kitCd > 0 || game.floatTo) return;
+  P.kitCd = COOL;
+  const q = game.kit?.id === id ? game.kit : null;
+  USE[id](q, q ? toCell(...tileOf()) : -1, P.dir);
+}
+
+/** Lio schwebt: keine Steuerung, kein Schaden, Gegner im Weg werden gerammt. */
+export const floating = () => !!game.floatTo;
+function floatTick(dt) {
+  const f = game.floatTo,
+    P = game.P;
+  if (f.w !== game.world) return (game.floatTo = null);
+  const gx = f.x - P.x,
+    gy = f.y - P.y,
+    d = Math.hypot(gx, gy),
+    st = Math.min(d, FLOAT_V * dt);
+  P.inv = Math.max(P.inv, 0.12);
+  P.vx = P.vy = 0;
+  if (d > 0.01) {
+    P.x += (gx / d) * st;
+    P.y += (gy / d) * st;
+  }
+  if (Math.random() < 0.7) burst(P.x, P.y + 6, '#b9a4ff', 1, 20, 0.4, 2);
+  for (const e of game.ents) {
+    if (e.hp <= 0 || e.hide || f.hit.has(e) || Math.hypot(e.x - P.x, e.y - P.y) > e.r + 9) continue;
+    f.hit.add(e);
+    hitEnemy(e, 3, P.x - gx, P.y - gy, 'grav', 1.6);
+  }
+  if (d - st > 0.01) return;
+  P.x = f.x;
+  P.y = f.y;
+  game.floatTo = null;
+  if (f.s && game.kit) {
+    if (f.s.got.length > game.kit.s.got.length) sfx.secret();
+    game.kit.i = f.s.at;
+    apply(f.s);
+  }
+}
+
+/** Raum neu beginnen (Menü). */
+export const resetKit = () => {
+  if (game.kit) game.kit.k = '';
+};
+
+/** Jedes Bild (aus `toolsTick`). */
+export function kitTick(dt) {
+  const P = game.P;
+  if (P.kitCd > 0) P.kitCd -= dt;
+  if (game.kitFx && (game.kitFx.t -= dt) <= 0) game.kitFx = null;
+  if (game.floatTo) floatTick(dt);
+  const h = game.holo;
+  if (h && (h.w !== game.world || h.k !== game.room?.k || Math.hypot(h.x - P.x, h.y - P.y) > 260))
+    game.holo = null;
+  const def = game.world.def;
+  if (!def?.kit) return (game.kit = null);
+  if (!game.kit || game.kit.k !== game.room?.k || game.kit.w !== game.world) {
+    game.holo = null;
+    setup();
+  }
+  const q = game.kit;
+  if (!q) return;
+  if (q.b)
+    for (const b of q.b) {
+      b.x += (b.tx - b.x) * Math.min(1, dt * 5);
+      b.y += (b.ty - b.y) * Math.min(1, dt * 5);
+    }
+  if (game.floatTo) return;
+  const i = toCell(...tileOf());
+  if (i === q.i || i < 0) return;
+  q.i = i;
+  const s = KITS[q.id].step(q.m, q.s, i, def.glut);
+  if (s !== q.s) {
+    const more = q.id !== 'fire';
+    if (q.id === 'fire' && !s.fl && q.s.fl && !q.endless) {
+      floatTxt(P.x, P.y - 18, 'Die Fackel erlischt', '#b8b0a8');
+      noise(0.2, 0.04, 2400);
+    }
+    if (more) sfx.pick();
+    apply(s);
+  } else if (q.id === 'holo') sync();
+}
+
+/** Strahlen der Quellen im Raum als Punktlisten (fürs Bild). */
+export function beamLines() {
+  const q = game.kit;
+  if (q?.id !== 'beam') return [];
+  const src = [];
+  q.m.forEach((row, y) => [...row].forEach((c, x) => 'v^<>'.includes(c) && src.push(y * 13 + x)));
+  return rays(q.m, q.s).map((r, n) => [mid(src[n]), ...r.path.map(mid)]);
+}
+export { mid as cellMid };

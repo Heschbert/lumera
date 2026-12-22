@@ -24,8 +24,8 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 6. Issues mit Version und Commit schließen, Block in `docs/PLAN.md` als erledigt markieren.
 
 ## Befehle
-- `npm run check` = Lint + Unit-Tests · `npm run test:browser [-- Gruppe]` Rauchtest (5 Gruppen parallel,
-  quer mit Touch: iPhone 13, Grundlagen zusätzlich auf Pixel 7; Gruppe z. B. `Kapitel` oder `Android`) · `npm run format`
+- `npm run check` = Lint + Unit-Tests · `npm run test:browser [-- Gruppe]` Rauchtest (6 Gruppen parallel,
+  quer mit Touch: iPhone 13, Grundlagen zusätzlich auf Pixel 7; Gruppe z. B. `Kapitel`, `Zeitwerkzeuge` oder `Android`) · `npm run format`
 - Gerätelauf: `node tools/play.mjs --dev ip|se|pixel|galaxy|hoch --flags '{"st_end":1}' --world stone --do 'talk:ula choose:tone-mit' --watch 'st_*' [--lines] [--shot name]`
   (Screenshots nur bei neuer Grafik, Pixeldichte 1). Gemeinsame Browser-Hilfen: `tools/lib/browser.mjs`.
 - Release: Nachricht in eine Datei schreiben (mit den Attributionszeilen der Sitzung), dann

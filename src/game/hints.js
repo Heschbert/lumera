@@ -58,6 +58,11 @@ const TOOL_NAME = {
   lantern: 'die Laterne',
   magnet: 'den Magneten',
   jet: 'den Dampfstoß',
+  fire: 'die Glutfackel',
+  beam: 'den Bronzespiegel',
+  horn: 'das Sturmhorn',
+  holo: 'das Hologramm',
+  grav: 'den Schwebegurt',
 };
 
 /**
@@ -71,9 +76,17 @@ function toolTip(def) {
   const w = game.world;
   const here = need.find((t) => w.chests.some((c) => c.it === t && !game.S.opened[c.id]));
   if (here)
-    return `Hier fehlt ${TOOL_NAME[here]}. ${here === 'lantern' ? 'Sie' : 'Er'} liegt in einer Truhe in diesem Ort.`;
+    return `Hier fehlt ${TOOL_NAME[here]}. ${['lantern', 'fire'].includes(here) ? 'Sie' : ['horn', 'holo'].includes(here) ? 'Es' : 'Er'} liegt in einer Truhe in diesem Ort.`;
   return `Hier fehlt ${need.map((t) => TOOL_NAME[t] || t).join(' oder ')}. Komm später wieder.`;
 }
+
+const KIT_TIP = {
+  fire: 'Alle Schalen entzünden. Am Feuer brennt die Fackel wieder voll, Zugluft löscht sie.',
+  beam: 'In den Strahl stellen, zur Scheibe schauen, B. Spiegel vor dir drehen sich mit B.',
+  horn: 'Alle Boote fahren zugleich, bis sie anstoßen. Jeder Steg braucht eins.',
+  holo: 'Stell das Abbild auf eine Platte, geh durch die offene Wand, tausche zurück.',
+  grav: 'Du schwebst, bis dich etwas aufhält. Leuchtende Platten halten dich auch.',
+};
 
 /** Tipp für das Rätsel im aktuellen Raum (oder null). */
 function puzzleTip(def) {
@@ -92,6 +105,7 @@ function puzzleTip(def) {
           : '';
     return 'Auf jede Platte ein Block: dagegen laufen. Festgesteckt? Raum kurz verlassen.' + extra;
   }
+  if (KIT_TIP[def.pz]) return KIT_TIP[def.pz];
   if (def.pz === 'band')
     return (
       'Lore aufs Band blasen, das Band bringt sie in den Ofen.' +

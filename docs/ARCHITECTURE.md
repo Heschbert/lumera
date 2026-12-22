@@ -100,12 +100,23 @@ veränderliche Daten gehören in `game` oder `view`.
   der Epochen-Dungeons): `hitCrystal` setzt den Kristall dort ungespeichert und merkt sich die Zeit in `game.cryLit`;
   `crystalTick` (aus `update.js`) löscht ihn nach Ablauf, bis das Rätsel gelöst ist – dann bleiben alle an. Hinweis
   in `hints.js`. Preis: Lichtsplitter.
-- Grundrisse der Epochen-Dungeons (#88, v1.61, `world/layouts.js`): `applyLayouts(DUN)` (nach `addWings`) ordnet die
-  Räume von mammoth, labyr, nebel, mine, plant, tv und reactor neu an (5×2, 3×4, 2×5, Ring, Spirale …), ergänzt ruhige
-  Räume ohne Kampf (`quiet`) und Abkürzungen: Türtyp `z` (Gitter `GT`), öffnet sich dauerhaft, sobald Lio den zweiten
-  Raum betritt (`openShortcuts` in `game/rooms.js`). Jeder Grundriss hat zwei Schlosstüren; Spielstand v10 setzt diese
-  Dungeons zurück (Kacheln, Truhen, Räume) und gibt besiegten zwei Schlüssel. Die Dungeon-Karte zeigt nur Legenden-
-  einträge, die es dort gibt; die Infozeile steht oben.
+- Epochen-Dungeons (seit v3.3–v3.5): Jeder ist in `world/dungeons.js` eigens gebaut und hat ein **Zeitwerkzeug** (liegt in der
+  Truhe des ersten Kampfraums), eine eigene Rätselregel, einen Lernraum und drei schwerere Räume. Weiter geht es durch
+  Rätseltüren (`q`) oder ein Stahltor (`h`, `main`); Abkürzungen `z` öffnen sich von hinten.
+  | Dungeon | Werkzeug (`items`) | Regel | Dateien |
+  | --- | --- | --- | --- |
+  | mammoth | `fire` Glutfackel | brennt `GLUT` Felder weit, Schalen, Eis, Zugluft | `world/kits.js` |
+  | labyr | `beam` Bronzespiegel | Lio lenkt Sonnenstrahlen, dreht Spiegel | `world/kits.js` |
+  | nebel | `horn` Sturmhorn | alle Boote fahren zugleich bis zum Hindernis | `world/kits.js` |
+  | mine | `jet` Dampfstoß | Loren, Förderbänder, Schaufelräder | `world/band.js` |
+  | plant | `magnet` Volt-Magnet | Eisen leitet Strom | `world/strom.js` |
+  | tv | `holo` Hologramm | Abbild hält Platten, Tausch der Plätze | `world/kits.js` |
+  | reactor | `grav` Schwebegurt | schwebt geradeaus bis zum Hindernis | `world/kits.js` |
+  Die fünf Baukästen in `world/kits.js` sind reine Zustandsmaschinen (`init`, `solid`, `act`, `step`, `won`, `done`). `game/kits.js`
+  schließt sie an Kacheln (`KSO`/`KFL`), Lio und Gegner an, `render/kits.js` zeichnet sie, `charsOf(def)` liefert die Zeichen einer
+  Raumkarte. Neue Karte: Zeichen setzen, Zahl der Züge in `tests/unit/kits.test.js` eintragen; der Löser
+  (`tests/unit/helpers/kits.js`) beweist sie. Außerhalb ihrer Dungeons sind alle Werkzeuge Kampf- und Hilfswerkzeuge.
+  Rauchtest-Gruppe „Zeitwerkzeuge“ spielt alle Rätsel mit den Wegen der Löser durch.
 - Zeche von Rußheim (v3.4, Zeitwerkzeug „Dampfstoß“, `items.jet`): eigener Aufbau in `DUN.mine` (Kesselhaus in der Mitte). Räume mit
   `pz: 'band'`: Bänder (`> < ^ v` fest, `1–4` rot, `5–8` blau) tragen Glutloren (`K`) in Öfen (`F`, nehmen nur vom Band); Dampf
   treibt Loren drei Felder weit und kehrt mit den Rädern `r`/`b` die Bänder ihrer Farbe um; `O` wirft die Lore an ihren Platz
@@ -114,7 +125,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Gegner und Beute. Der Automat hat `WEAK: ['steam']` (Dampf oder angeblasene Lore).
 - Stahltore: Texte, Zähler und Einführung je Dungeon in `game/gate.js` (`GATES`), Lampen `gateLamps` in `render/strom.js`.
   Umgebaute Dungeons brauchen in `core/save.js` einen Schritt mit `rebuilt(s, id, keep)`.
-- Volt-Kraftwerk (v3.3, Probe für „ein Zeitwerkzeug je Epoche“): eigener Aufbau in `DUN.plant`, nicht in `LAYOUTS`. Räume mit
+- Volt-Kraftwerk (v3.3, Probe für „ein Zeitwerkzeug je Epoche“): eigener Aufbau in `DUN.plant`. Räume mit
   `pz: 'strom'`: Eisen (`EIS`) und Kabel (`KAB`, Bodenschicht) leiten; gelöst, wenn alle Relais (`E`) Strom haben und Eddas Lampen
   (`N`) dunkel sind. Lichtbögen (`A` → `ARC`) sperren, solange ein Kabel daneben Strom führt, und bleiben nach der Lösung aus.
   Regeln ohne Zustand in `world/strom.js` (`flow`, `magnetMove`), Ablauf in `game/magnet.js` (`useMagnet`, `slideTick`, `refresh`),
@@ -520,7 +531,7 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Spielstand
 
-`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 14; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100), v11 → v12 Adlerauge zum Gezeitenfeuer, Glutklinge (#115, #117), v12 → v13 Kraftwerk neu, v13 → v14 Zeche neu).
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 15; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100), v11 → v12 Adlerauge zum Gezeitenfeuer, Glutklinge (#115, #117), v12 → v13 Kraftwerk neu, v13 → v14 Zeche neu, v14 → v15 die übrigen fünf Epochen-Dungeons neu).
 Profile: `S.name` (`cleanName`), `slotInfo` liefert den geprüften Stand mit, `writeSlot`/`freeSlot` zum Kopieren,
 `exportText`/`importText` für Dateien (JSON oder gepackter Stand aus einem Fehlerbericht). Im Titel
 (`ui/screens.js`) zeigt jede Karte Bild, Name, Epoche, Stufe, Fortschritt (`progressPct`), Waage und Spielzeit;

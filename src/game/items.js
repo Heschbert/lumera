@@ -29,6 +29,26 @@ const ITEM = {
     'Wendeflügel',
     'Fliegt zurück, betäubt Gegner, trifft Schalter und holt Funken. Mit ⇄ auf B.',
   ],
+  fire: [
+    'Glutfackel',
+    'Brennt nach jedem Feuer nur eine Strecke weit. Entzündet Schalen, schmilzt Eis, versengt Gegner. Mit ⇄ auf B.',
+  ],
+  beam: [
+    'Bronzespiegel',
+    'Steh in einem Sonnenstrahl und schau dorthin, wo er treffen soll. Dreht auch Spiegel und blendet Gegner. Mit ⇄ auf B.',
+  ],
+  horn: [
+    'Sturmhorn',
+    'Ein Stoß treibt alle Boote in deine Blickrichtung und wirft Gegner um. Mit ⇄ auf B.',
+  ],
+  holo: [
+    'Hologramm',
+    'B stellt dein Abbild auf. Noch einmal B: Ihr tauscht die Plätze. Direkt daneben: einsammeln. Mit ⇄ auf B.',
+  ],
+  grav: [
+    'Schwebegurt',
+    'Trägt dich geradeaus über Abgründe, bis dich etwas aufhält. Rammt, was im Weg steht. Mit ⇄ auf B.',
+  ],
   jet: [
     'Dampfstoß',
     'Bläst Glutloren drei Felder weit, dreht Schaufelräder und wirft Gegner zurück. Mit ⇄ auf B.',
@@ -112,7 +132,21 @@ export function giveItem(it, done) {
   if (it === 'shard') game.S.shards += 1;
   if (it === 'phone') game.S.flags.phone = 1;
   let extra = [];
-  if (['hook', 'lantern', 'glove', 'boomerang', 'magnet', 'jet'].includes(it)) {
+  if (
+    [
+      'hook',
+      'lantern',
+      'glove',
+      'boomerang',
+      'magnet',
+      'jet',
+      'fire',
+      'beam',
+      'horn',
+      'holo',
+      'grav',
+    ].includes(it)
+  ) {
     game.S.items[it] = true;
     if (it !== 'glove') game.S.sel = it;
   }

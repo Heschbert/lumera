@@ -17,6 +17,11 @@ const TOOLS = new Set([
   'boomerang',
   'magnet',
   'jet',
+  'fire',
+  'beam',
+  'horn',
+  'holo',
+  'grav',
 ]);
 const ITEM_FIELDS = ['chest', 'clear', 'pzChest'];
 

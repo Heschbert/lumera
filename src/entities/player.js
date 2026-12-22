@@ -1,6 +1,7 @@
 /** Der Held: Werte, Aktionen (Angriff, Rundumschlag, Rolle, Gegenstände) und Interaktion. */
 import { useMagnet } from '../game/magnet.js';
 import { useJet } from '../game/steamjet.js';
+import { isKit, useKit } from '../game/kits.js';
 import { rollGift, swingGift } from '../game/gifts.js';
 import { doorFx } from '../game/rooms.js';
 import { rank, stat } from '../game/progress.js';
@@ -270,6 +271,7 @@ export function useItem(ix = 0, iy = 0) {
   if (sel === 'hook') return useHook();
   if (sel === 'magnet') return useMagnet();
   if (sel === 'jet') return useJet();
+  if (isKit(sel)) return useKit(sel);
   if (sel === 'lantern') return useLantern();
   if (sel === 'boomerang') return useBoomerang(ix, iy);
   if (game.S.sel === 'bombs' && game.S.items.bombs) {

@@ -28,6 +28,7 @@ import { visibleNpcs } from '../game/story.js';
 import { coastFx } from './coast.js';
 import { drawMemory, drawRift } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
+import { kitFx, kitGround } from './kits.js';
 import { bandFx, bandGround } from './band.js';
 import { gateLamps, magnetFx, stromGround } from './strom.js';
 import { metroFx, metroGround } from './metro.js';
@@ -137,6 +138,7 @@ function drawWorld() {
   gateLamps(lights);
   stromGround(sx, sy, ex, ey, lights);
   bandGround(sx, sy, ex, ey, lights);
+  kitGround(sx, sy, ex, ey, lights);
   for (let y = ty0; y < ty1; y++)
     for (let x = tx0; x < tx1; x++) {
       const t = w.t[y * w.w + x];
@@ -704,6 +706,7 @@ function drawWorld() {
   list.push([game.P.y + 1, drawTools]);
   list.push([game.P.y + 1.1, magnetFx]);
   list.push([game.P.y + 1.2, bandFx]);
+  list.push([game.P.y + 1.3, kitFx]);
   game.shots.forEach((s) => onGround(s) && drawShot(s));
   list.sort((a, b) => a[0] - b[0]).forEach((f) => f[1]());
   game.shots.forEach((s) => !onGround(s) && drawShot(s));

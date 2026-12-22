@@ -3,8 +3,6 @@
  * Läuft in einem eigenen Smartphone-Kontext mit eigenem Spielstand (siehe ../smoke.mjs);
  * Schritte setzen ihre Flaggen selbst und bauen nicht auf anderen Gruppen auf.
  */
-import { DUN } from '../../../src/world/dungeons.js';
-import { solveStrom } from '../../unit/helpers/strom.js';
 
 export default async function ({ page, step, introDone, drain, talk, expect }) {
   await step('Kapitel 5: Feier, Ida, der dunkle Lio und die Wahl über Edda', async () => {
@@ -62,88 +60,6 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     expect(r.ida && r.f.el_shade && r.f.morrhan_weak, 'Ida oder der Schatten fehlen');
     expect(r.done === 1 && r.f.edda_saved && r.f.page_5, 'Eddas Entscheidung fehlt');
     expect(r.f.elec_end, 'Ende der Elektrizität fehlt');
-  });
-
-  await step('Kraftwerk: Magnet holen, vier Stromrätsel lösen, Stahltor geht auf', async () => {
-    const go = (k, x, y, dir) =>
-      page.evaluate(
-        ([k, x, y, dir]) => {
-          const [rx, ry] = k.split(',').map(Number),
-            P = window.__dbg.P;
-          P.x = (rx * 15 + 1.5 + x) * 16;
-          P.y = (ry * 11 + 1.5 + y) * 16;
-          if (dir !== undefined) P.dir = dir;
-          window.__dbg.game.ents.length = 0;
-        },
-        [k, x, y, dir],
-      );
-    await page.evaluate(() => {
-      const d = window.__dbg;
-      d.S.done.plant = false;
-      for (const o of [d.S.cleared, d.S.opened])
-        for (const k of Object.keys(o)) if (k.startsWith('plant:')) delete o[k];
-      d.S.items.magnet = false;
-      d.enterDun('plant');
-    });
-    await page.waitForTimeout(700);
-    await drain();
-    await page.evaluate(async () => {
-      const c = window.__dbg.world.chests.find((q) => q.it === 'magnet');
-      (await import('/src/game/items.js')).openChest(c);
-    });
-    await page.waitForTimeout(200);
-    await drain();
-    expect((await page.evaluate(() => window.__dbg.S.sel)) === 'magnet', 'Magnet nicht gewählt');
-    // Eingang und Türfelder je Raum; den Weg liefert der Löser aus dem Unit-Test
-    const plan = {
-      '1,2': [
-        [6, 8],
-        [0, 4],
-        [12, 4],
-        [6, 0],
-      ],
-      '2,2': [
-        [0, 4],
-        [6, 0],
-      ],
-      '2,0': [
-        [6, 8],
-        [0, 4],
-      ],
-      '0,0': [
-        [12, 4],
-        [6, 8],
-      ],
-    };
-    for (const [k, doors] of Object.entries(plan)) {
-      const sol = solveStrom(DUN.plant.rooms[k].m, doors, k === '1,2' ? [6, 7] : doors[0]);
-      await go(k, ...(k === '1,2' ? [6, 7] : doors[0]));
-      await page.waitForTimeout(400);
-      await drain();
-      for (const st of sol.path) {
-        const [px, py, x, y] = st.match(/\d+/g).map(Number);
-        await go(k, px, py, x > px ? 3 : x < px ? 2 : y > py ? 0 : 1);
-        await page.waitForFunction(() => !(window.__dbg.P.magCd > 0) && !window.__dbg.game.slide);
-        await page.tap('#bB');
-        await page.waitForTimeout(150);
-        await page.waitForFunction(() => !window.__dbg.game.slide);
-      }
-      const ok = await page.evaluate((k) => !!window.__dbg.S.cleared['plant:' + k + ':pz'], k);
-      expect(ok, `Stromrätsel ${k} nicht gelöst: ${sol.path.join(' ')}`);
-      await drain();
-    }
-    // neu betreten: Lösung und offenes Tor bleiben
-    const r = await page.evaluate(async () => {
-      const d = window.__dbg;
-      d.enterDun('plant');
-      await new Promise((ok) => setTimeout(ok, 500));
-      const w = d.world,
-        h = w.doors.find((q) => q.ty === 'h');
-      return { tor: h.tiles.map(([x, y]) => w.t[y * w.w + x]).join(), ok: d.game.strom?.ok };
-    });
-    expect(r.tor === '13,13', 'Stahltor zu: ' + r.tor);
-    expect(r.ok, 'Der gelöste Startraum hat nach dem Laden keinen Strom');
-    await page.evaluate(() => (window.__dbg.S.done.plant = true));
   });
 
   await step('Kapitel 6: Kira, Museum, Bricks Geheimnis, Sven und Bricks Opfer', async () => {

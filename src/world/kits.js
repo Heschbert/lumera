@@ -1,0 +1,240 @@
+/**
+ * Zeitwerkzeuge von Steinzeit, Antike, Seefahrt, Moderne und Zukunft: jede Regel als kleine reine
+ * Zustandsmaschine. Spiel (`game/kits.js`), Bild (`render/kits.js`) und Löser (`tests/unit/helpers/kits.js`) benutzen
+ * denselben Code. Eine Raumkarte `m` hat 9 Zeilen zu 13 Zeichen; Felder sind Zahlen (y · 13 + x).
+ *
+ * Ein Baukasten hat:
+ *   chars   Zeichen → 'solid' | 'floor' | 'pit' (zusätzlich zu ROOM_CHARS)
+ *   init(m) Anfangszustand (schlichtes Objekt) · done(m) Zustand eines gelösten Raums
+ *   solid(m, s, i) steht dort gerade etwas im Weg? (nur für eigene Zeichen)
+ *   act(m, s, i, d) Werkzeug benutzen: neuer Zustand oder null; `at` darin: Lio steht danach dort
+ *   step(m, s, i) Lio betritt Feld i: neuer Zustand (oder derselbe)
+ *   won(m, s) gelöst?
+ */
+const W = 13,
+  H = 9;
+export const VEC = [
+  [0, 1],
+  [0, -1],
+  [-1, 0],
+  [1, 0],
+];
+export const cell = (m, i) => m[Math.floor(i / W)][i % W];
+export const find = (m, cs) => {
+  const o = [];
+  for (let i = 0; i < W * H; i++) if (cs.includes(cell(m, i))) o.push(i);
+  return o;
+};
+/** Nachbarfeld in Richtung d, oder -1 am Rand. */
+export const next = (i, d) => {
+  const x = (i % W) + VEC[d][0],
+    y = Math.floor(i / W) + VEC[d][1];
+  return x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x;
+};
+const add = (a, v) => (a.includes(v) ? a : [...a, v].sort((x, y) => x - y));
+const all = (a, b) => a.every((x) => b.includes(x));
+
+// ---------- Steinzeit: Glutfackel ----------
+
+/** So viele Felder weit brennt die Fackel, nachdem Lio ein Feuer verlassen hat (`glut` im Raum ändert es). */
+export const GLUT = 12;
+const fire = {
+  chars: { f: 'solid', k: 'solid', e: 'solid', z: 'floor' },
+  init: () => ({ fl: 0, lit: [], ice: [] }),
+  done: (m) => ({ fl: 0, lit: find(m, 'k'), ice: find(m, 'e') }),
+  solid: (m, s, i) => 'fk'.includes(cell(m, i)) || (cell(m, i) === 'e' && !s.ice.includes(i)),
+  step(m, s, i, glut = GLUT) {
+    const warm = [0, 1, 2, 3].some((d) => {
+      const n = next(i, d);
+      return n >= 0 && (cell(m, n) === 'f' || s.lit.includes(n));
+    });
+    const fl = warm ? glut : cell(m, i) === 'z' ? 0 : Math.max(0, s.fl - 1);
+    return fl === s.fl ? s : { ...s, fl };
+  },
+  act(m, s, i, d) {
+    const n = next(i, d);
+    if (n < 0 || !s.fl) return null;
+    if (cell(m, n) === 'k' && !s.lit.includes(n)) return { ...s, lit: add(s.lit, n), hit: n };
+    if (cell(m, n) === 'e' && !s.ice.includes(n)) return { ...s, ice: add(s.ice, n), hit: n };
+    return null;
+  },
+  won: (m, s) => all(find(m, 'k'), s.lit),
+};
+
+// ---------- Antike: Bronzespiegel ----------
+
+const SRC = { v: 0, '^': 1, '<': 2, '>': 3 };
+/** Richtungswechsel an einem Spiegel: '/' und '\\'. */
+const TURN = { '/': [2, 3, 0, 1], '\\': [3, 2, 1, 0] };
+const REACH = 7;
+/** Spiegel auf Feld i, wie er gerade steht. */
+export const mirrorAt = (m, s, i) => {
+  const c = cell(m, i);
+  if (c !== '/' && c !== '\\') return '';
+  return s.flip.includes(i) ? (c === '/' ? '\\' : '/') : c;
+};
+/** Strahl von Feld i (ausschließlich) in Richtung d: Felder, Ende und getroffene Scheiben oder Schatten. */
+export function ray(m, s, i, d) {
+  const path = [];
+  let hit = -1;
+  for (let n = 0; n < 80; n++) {
+    const j = next(i, d);
+    if (j < 0) break;
+    i = j;
+    const c = cell(m, i),
+      mi = mirrorAt(m, s, i);
+    path.push(i);
+    if (mi) {
+      d = TURN[mi][d];
+      continue;
+    }
+    if (c === 'T' || (c === 'G' && !s.open.includes(i))) hit = i;
+    if ('#TSRB'.includes(c) || c in SRC || hit >= 0) break;
+  }
+  return { path, hit };
+}
+/** Alle Strahlen der Quellen. */
+export const rays = (m, s) => find(m, 'v^<>').map((i) => ray(m, s, i, SRC[cell(m, i)]));
+const latch = (m, s, h) =>
+  h < 0 ? s : cell(m, h) === 'T' ? { ...s, lit: add(s.lit, h) } : { ...s, open: add(s.open, h) };
+const shine = (m, s) => {
+  for (let n = 0; n < 6; n++) {
+    const before = s;
+    for (const r of rays(m, s)) s = latch(m, s, r.hit);
+    if (s.lit.length === before.lit.length && s.open.length === before.open.length) break;
+  }
+  return s;
+};
+const beam = {
+  chars: {
+    v: 'solid',
+    '^': 'solid',
+    '<': 'solid',
+    '>': 'solid',
+    '/': 'solid',
+    '\\': 'solid',
+    T: 'solid',
+    G: 'solid',
+  },
+  init: (m) => shine(m, { flip: [], lit: [], open: [] }),
+  done: (m) => ({ flip: [], lit: find(m, 'T'), open: find(m, 'G') }),
+  solid: (m, s, i) => cell(m, i) !== 'G' || !s.open.includes(i),
+  step: (m, s) => s,
+  act(m, s, i, d) {
+    // im Strahl: Lio lenkt ihn dorthin, wohin er schaut
+    if (rays(m, s).some((r) => r.path.includes(i))) {
+      const r = ray(m, s, i, d);
+      return { ...shine(m, latch(m, s, r.hit)), shot: r.path };
+    }
+    // sonst: den nächsten Spiegel in Blickrichtung drehen
+    for (let n = 0, j = next(i, d); n < REACH && j >= 0; n++, j = next(j, d)) {
+      if (mirrorAt(m, s, j)) {
+        const flip = s.flip.includes(j) ? s.flip.filter((x) => x !== j) : add(s.flip, j);
+        return { ...shine(m, { ...s, flip }), turned: j };
+      }
+      const c = cell(m, j);
+      if ('#STRB'.includes(c) || c in SRC || (c === 'G' && !s.open.includes(j))) break;
+    }
+    return null;
+  },
+  won: (m, s) => all(find(m, 'T'), s.lit),
+};
+
+// ---------- Seefahrt: Sturmhorn ----------
+
+const isSea = (c) => 'wLD@'.includes(c);
+const horn = {
+  chars: { w: 'solid', L: 'solid', D: 'solid', '@': 'solid', o: 'solid' },
+  /** `b`: Feld je Laternenboot, vertäut als negatives Feld (−1 − Feld). */
+  init: (m) => ({ b: find(m, 'L') }),
+  done: (m) => ({ b: find(m, 'D').map((i) => -1 - i) }),
+  solid: () => true,
+  step: (m, s) => s,
+  act(m, s, i, d) {
+    const b = [...s.b],
+      home = find(m, 'L'),
+      [dx, dy] = VEC[d];
+    // die vordersten Boote zuerst
+    const key = (j) => (b[j] % W) * dx + Math.floor(b[j] / W) * dy;
+    const order = b
+      .map((_, j) => j)
+      .filter((j) => b[j] >= 0)
+      .sort((p, q) => key(q) - key(p));
+    const sunk = [];
+    for (const j of order)
+      for (;;) {
+        const n = next(b[j], d);
+        if (n < 0 || !isSea(cell(m, n)) || b.includes(n) || b.includes(-1 - n)) break;
+        b[j] = n;
+        if (cell(m, n) === 'D') {
+          b[j] = -1 - n;
+          break;
+        }
+        if (cell(m, n) === '@') {
+          sunk.push(j);
+          b[j] = -999;
+          break;
+        }
+      }
+    // Strudel: zurück an den Anfang, sobald der Platz frei ist
+    for (const j of sunk)
+      b[j] = home.find((h) => h === home[j] && !b.includes(h)) ?? home.find((h) => !b.includes(h));
+    return b.join() === s.b.join() ? null : { b, from: s.b, sunk };
+  },
+  won: (m, s) => find(m, 'D').every((i) => s.b.includes(-1 - i)),
+};
+
+// ---------- Moderne: Hologramm ----------
+
+const holo = {
+  chars: { a: 'floor', b: 'floor', c: 'floor', A: 'solid', B: 'solid', C: 'solid', m: 'floor' },
+  init: () => ({ h: -1, on: [] }),
+  done: (m) => ({ h: -1, on: find(m, 'm') }),
+  /** `lio`: Feld, auf dem Lio steht (seine Platte hält die Wand nur, solange er darauf steht). */
+  solid(m, s, i, lio = -1) {
+    const c = cell(m, i);
+    if (!'ABC'.includes(c)) return false;
+    if (s.on.length && all(find(m, 'm'), s.on)) return false;
+    const p = c.toLowerCase();
+    return !((s.h >= 0 && cell(m, s.h) === p) || (lio >= 0 && cell(m, lio) === p));
+  },
+  step: (m, s, i) => (cell(m, i) === 'm' && !s.on.includes(i) ? { ...s, on: add(s.on, i) } : s),
+  act(m, s, i) {
+    if ('ABC'.includes(cell(m, i))) return null;
+    if (s.h < 0) return { ...s, h: i };
+    const dx = Math.abs((s.h % W) - (i % W)),
+      dy = Math.abs(Math.floor(s.h / W) - Math.floor(i / W));
+    if (dx <= 1 && dy <= 1) return { ...s, h: -1 };
+    return holo.step(m, { ...s, h: i, at: s.h }, s.h);
+  },
+  won: (m, s) => all(find(m, 'm'), s.on),
+};
+
+// ---------- Zukunft: Schwebegurt ----------
+
+const grav = {
+  chars: { '+': 'floor', '*': 'floor', O: 'pit' },
+  init: () => ({ got: [] }),
+  done: (m) => ({ got: find(m, '*') }),
+  solid: () => false,
+  step: (m, s, i) => (cell(m, i) === '*' && !s.got.includes(i) ? { ...s, got: add(s.got, i) } : s),
+  act(m, s, i, d) {
+    let at = i,
+      t = s;
+    for (;;) {
+      const n = next(at, d);
+      if (n < 0 || '#STR'.includes(cell(m, n))) break;
+      at = n;
+      t = grav.step(m, t, at);
+      if (cell(m, at) === '+') break;
+    }
+    // über dem Abgrund gibt es keinen Halt: Der Gurt zieht Lio zurück
+    if (at === i || cell(m, at) === 'O') return null;
+    return { got: t.got, at };
+  },
+  won: (m, s) => all(find(m, '*'), s.got),
+};
+
+export const KITS = { fire, beam, horn, holo, grav };
+/** Zustand ohne die flüchtigen Angaben für das Bild. */
+export const plain = ({ at: _a, hit: _h, shot: _s, turned: _t, from: _f, sunk: _k, ...s }) => s;

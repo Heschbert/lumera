@@ -32,6 +32,28 @@ const GATES = {
       `${n ? `${n} von ${all} Lampen brennen.` : 'Drei dunkle Lampen darüber.'} Es öffnet sich erst, wenn in allen drei Öfen Glut liegt.`,
     step: 'Ofen',
   },
+  labyr: {
+    flag: 'an_in',
+    room: '0,1',
+    first: () => [
+      '|Ein Bronzetor, darüber drei Sonnenscheiben. Dahinter scharrt etwas Großes.',
+      '|In den Stein gemeißelt: „Drei Hallen, drei Sonnen. Was im Dunkeln steht, bleibt im Dunkeln.“',
+    ],
+    look: (n, all) =>
+      `${n ? `${n} von ${all} Scheiben leuchten.` : 'Drei dunkle Scheiben darüber.'} Es öffnet sich, wenn in allen drei Hallen die Sonne scheint.`,
+    step: 'Sonne',
+  },
+  reactor: {
+    flag: 'sp_in',
+    room: '1,2',
+    first: () => [
+      '|Das Schott zum Kern. Drei Anzeigen darüber.',
+      '|Auf dem Schild steht: „Zugang nur mit drei geladenen Kammern. Kinder verboten.“ Jemand hat eine kleine Sonne daneben gemalt.',
+    ],
+    look: (n, all) =>
+      `${n ? `${n} von ${all} Kammern sind geladen.` : 'Drei leere Anzeigen darüber.'} Es öffnet sich, wenn alle Energiezellen eingesammelt sind.`,
+    step: 'Kammer',
+  },
 };
 
 /** Wie viele Haupträume sind gelöst? */
