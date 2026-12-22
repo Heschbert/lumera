@@ -215,7 +215,7 @@ export function attack(ix, iy) {
   game.P.hitSet = new Set();
   if (c === 2) swingGift(0);
   sfx.sword();
-  tone(620 + c * 170, 0.09, 'triangle', 0.035, -380);
+  tone(300 + c * 60, 0.1, 'triangle', 0.03, -160);
 }
 
 export function spinAttack() {
@@ -238,7 +238,7 @@ export function spinAttack() {
       e.kt = 0.16;
       burst(e.x, e.y, '#ffe0a0', 4, 40, 0.3, 1.5);
     }
-  [0, 0.05, 0.1].forEach((d, i) => tone(500 + i * 200, 0.12, 'triangle', 0.04, 300, d));
+  [0, 0.05, 0.1].forEach((d, i) => tone(300 + i * 90, 0.14, 'triangle', 0.035, 120, d));
   noise(0.25, 0.08, 2500);
   game.shake = 0.1;
 }

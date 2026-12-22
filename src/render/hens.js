@@ -46,8 +46,8 @@ function update(dt) {
       h.t = 0.6;
       if (game.tm - lastSquawk > 0.7) {
         lastSquawk = game.tm;
-        tone(1100, 0.05, 'square', 0.025);
-        tone(820, 0.07, 'square', 0.02, 0, 0.06);
+        tone(620, 0.05, 'square', 0.025);
+        tone(480, 0.07, 'square', 0.02, 0, 0.06);
       }
     } else if (h.t <= 0) {
       if (Math.random() < 0.45) {

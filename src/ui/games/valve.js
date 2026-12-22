@@ -84,7 +84,7 @@ export function valveGame(onWin) {
       if (p >= BURST) {
         puff(14);
         sc.shake = 0.6;
-        tone(1400, 0.5, 'sawtooth', 0.04);
+        tone(700, 0.5, 'sawtooth', 0.04);
         sc.msg = 'Überdruck! Das Sicherheitsventil lässt alles ab.';
         return sc.lose('Überdruck!', reset);
       }

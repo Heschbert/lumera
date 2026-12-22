@@ -304,7 +304,7 @@ export function update(dt) {
     const was = game.P.charge;
     game.P.charge += dt;
     if (was < stat.spinCharge() && game.P.charge >= stat.spinCharge()) {
-      tone(1200, 0.1, 'triangle', 0.05);
+      tone(600, 0.1, 'triangle', 0.05);
       burst(
         game.P.x + Math.cos(game.P.ang) * 12,
         game.P.y + Math.sin(game.P.ang) * 12 - 2,
@@ -494,7 +494,7 @@ export function update(dt) {
       if (e.hp <= 0 || game.P.hitSet.has(e)) continue;
       if (
         pts.some(([a, b]) => Math.hypot(e.x - a, e.y - b) < e.r + 4.5) &&
-        !wallBetween(game.P.x, game.P.y - 2, e.x, e.y)
+        !wallBetween(game.P.x, game.P.y - 2, e.x, e.y, e.fly)
       ) {
         game.P.hitSet.add(e);
         hitEnemy(e, game.P.dmg, game.P.x, game.P.y, 'sword', game.P.kb);

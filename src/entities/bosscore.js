@@ -109,7 +109,7 @@ export function bossArmor(e, src, dmg) {
   if (!(game.tm - (e.clankAt ?? -9) < 1.2)) {
     e.clankAt = game.tm;
     floatTxt(e.x, e.y - e.r - 10, 'Abgeprallt', '#b8c4d8');
-    tone(900, 0.08, 'square', 0.03, -300);
+    tone(450, 0.08, 'square', 0.03, -150);
   }
   return dmg * ARMOR;
 }

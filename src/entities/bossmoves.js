@@ -264,7 +264,7 @@ export function glitchCopies(e, make) {
     game.ents.push(c);
   }
   burst(e.x, e.y, '#40e0ff', 30, 130);
-  tone(1200, 0.2, 'square', 0.03, -700);
+  tone(600, 0.2, 'square', 0.03, -350);
 }
 
 /** Zustände, in denen ein Boss sein Zeichen beginnen darf. */

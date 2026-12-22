@@ -155,7 +155,7 @@ const USE = {
       const [x, y] = mid(s.hit),
         ice = cell(q.m, s.hit) === 'e';
       burst(x, y, ice ? '#d8f4ff' : '#ffb24a', 24, 70, 0.7, 2.6, ice ? 0 : -50);
-      tone(ice ? 900 : 420, 0.25, 'sine', 0.04, ice ? -500 : 300);
+      tone(ice ? 600 : 360, 0.25, 'sine', 0.04, ice ? -330 : 240);
       return apply({ ...s, fl: ice ? s.fl : q.m.length && (game.world.def.glut || GLUT) });
     }
     const [tx, ty] = tileOf();
@@ -168,7 +168,7 @@ const USE = {
     if (s?.shot) {
       const pts = [[P.x, P.y - 3], ...s.shot.map(mid)];
       game.kitFx = { k: 'ray', pts, t: 0.7 };
-      tone(880, 0.3, 'triangle', 0.05, 440);
+      tone(440, 0.3, 'triangle', 0.05, 220);
       const hit = new Set();
       for (const [x, y] of pts.slice(1))
         for (const e of game.ents) {
@@ -187,7 +187,7 @@ const USE = {
     }
     // außerhalb des Strahls: Der Spiegel blendet, was vor Lio steht
     game.kitFx = { k: 'flash', x: P.x + dx * 12, y: P.y - 3 + dy * 12, d, t: 0.25 };
-    tone(1200, 0.12, 'triangle', 0.03, -300);
+    tone(600, 0.12, 'triangle', 0.03, -150);
     front(64, 14, (e) => {
       if (e.boss) return;
       hitEnemy(e, 1, P.x, P.y, 'beam', 0.2);

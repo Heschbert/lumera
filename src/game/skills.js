@@ -70,7 +70,7 @@ export function castSkill() {
   if (id === 'bolt') {
     ring(BOLT_R * 2, 0.4);
     burst(P.x, P.y, '#cfe8ff', 24, 160, 0.45, 2);
-    tone(880, 0.18, 'triangle', 0.05, 600);
+    tone(440, 0.18, 'triangle', 0.05, 300);
     noise(0.2, 0.06, 3000);
     game.shake = Math.max(game.shake, 0.08);
     const hit = near(BOLT_R);

@@ -2,7 +2,7 @@
 import { RH, RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { visibleNpcs } from '../game/story.js';
-import { BLK, BU, DW, EN, EX, REED, SOLID, WA } from '../world/tiles.js';
+import { BLK, BU, DW, EN, EX, FLY_OVER, REED, SOLID, WA } from '../world/tiles.js';
 
 export function tileAt(px, py) {
   const x = Math.floor(px / TS),
@@ -12,6 +12,7 @@ export function tileAt(px, py) {
 }
 
 function solidFor(e, t) {
+  if (e.fly && !e.boss && FLY_OVER.has(t)) return false;
   if (t === WA) return !(e === game.P && game.S.items.fins) && !e.fly;
   if (e !== game.P && (t === EN || t === EX)) return true;
   return SOLID.has(t);
@@ -91,11 +92,13 @@ export function move(e, dx, dy) {
   return { hitX, hitY };
 }
 
-/** Liegt zwischen zwei Punkten eine Mauer, ein Zaun o. Ä.? Büsche und Schilf zählen nicht (#65). */
-export function wallBetween(ax, ay, bx, by) {
+/** Liegt zwischen zwei Punkten eine Mauer, ein Zaun o. Ä.? Büsche und Schilf zählen nicht (#65);
+ * bei einem fliegenden Ziel zählt auch nicht, was es überfliegt (#121). */
+export function wallBetween(ax, ay, bx, by, fly = false) {
   const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 3);
   for (let i = 1; i < n; i++) {
     const t = tileAt(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n);
+    if (fly && FLY_OVER.has(t)) continue;
     if (SOLID.has(t) && t !== BU && t !== REED && t !== WA) return true;
   }
   return false;

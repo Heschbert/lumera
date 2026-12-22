@@ -111,7 +111,7 @@ export function secretsTick(dt, moving) {
   still = moving || dlg || game.boss ? 0 : still + dt;
   if (over && still > 12 && nightFactor() > 0.8 && !star && Math.random() < dt * 0.4) {
     star = { t: 0, x: 0.2 + Math.random() * 0.5, y: 0.08 + Math.random() * 0.15 };
-    tone(1800, 0.6, 'sine', 0.025, 2600);
+    tone(700, 0.6, 'sine', 0.03, 500);
   }
   if (star) {
     star.t += dt;

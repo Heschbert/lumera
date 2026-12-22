@@ -117,5 +117,11 @@ export const SOLID = new Set([
   PALI, KL, EIS, SRC, RCV, LMP, ARC, KTOR, WHL, OFN, KIS, KSO,
 ]);
 
+/** Hindernisse, über die fliegende Gegner hinwegkommen (#121). Hauswände, Klippen, Türen halten sie auf. */
+// prettier-ignore
+export const FLY_OVER = new Set([
+  TR, PI, BU, REED, DRY, CA, RO, BO, RK, DE, SG, ST, TO, TOU, TOL, POST, PIT, BLK, WA,
+]);
+
 /** Kacheln, über die der Enterhaken hinwegfliegt. */
 export const HOOK_OVER = new Set([PIT, WA]);

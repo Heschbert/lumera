@@ -579,7 +579,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 | Neues Rätsel | Raumkarte `m` + `pz` in `DUN`; neue Rätselart in `puzzleSolved()` (`game/tools.js`) |
 | Neue Region / Geheimnis | `world/regions.js`; `npm test` prüft Erreichbarkeit mit und ohne Werkzeug |
 | Neue Aufgabe | Eintrag in `QUESTS` (`game/quests.js`) |
-| Neues Musikstück | `SONGS` in `audio/audio.js` |
+| Neues Musikstück | `SONGS` in `audio/songs.js` (Aufbau steht im Dateikopf; `tests/unit/audio.test.js` prüft Längen, Lage, Pausen) |
 
 ## Kampf und Bosse
 - Treffer auf Lio: `hurtPlayer(dmg, fx, fy, poison)` (`entities/combat.js`), danach 1,1 s Schonzeit, Rolle weicht aus.
@@ -633,6 +633,12 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Zielpfeil (`drawGoalArrow`): `inside` (0–1) misst, wie weit das Ziel im Bild liegt; der Pfeil gleitet zum Ziel
   und geht in den Stern über.
 - Funde (`giveItem`): erster Fund mit Dialog und Erklärung, danach nur ein kleines Band (`showBanner(text, true)`).
+
+## Klang (v3.12)
+- Leitlinie: dumpf, weich, leise, mit Pausen. `audio/audio.js`: je Bus Tiefpass (`CUT`) und dunkler Hall (`WET`), dahinter ein Begrenzer;
+  `square`/`sawtooth` werden durch weiche Wellen ersetzt, jeder Ton setzt weich ein. `GAP`: Mindestabstand gleicher Effekte.
+- `audio/songs.js`: Stücke als Daten (Akkorde, Phrasen, `plan` mit Runden ohne Melodie); `stepOf` rechnet ein Achtel ohne Ton aus.
+- Neue Effekte unter etwa 700 Hz halten; reine Tiefen (< 200 Hz) hört man am Handy nicht, darum etwas Mitten dazugeben.
 
 ## Dialog
 - Antworten (`ui/dialog.js`): Raster mit zwei Spalten, Tonfarbe als linker Rand. Antworten ohne Wirkung (`EXIT`:

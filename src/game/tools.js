@@ -146,8 +146,8 @@ export function hitCrystal(tx, ty) {
   if (tAt(tx, ty) !== CRY) return false;
   setTile(game.world, tx, ty, CRYON, true);
   burst((tx + 0.5) * TS, (ty + 0.5) * TS, '#4ae0a0', 14, 60);
-  tone(880, 0.15, 'triangle', 0.05, 300);
-  tone(1320, 0.2, 'sine', 0.04, 0, 0.08);
+  tone(440, 0.15, 'triangle', 0.05, 150);
+  tone(660, 0.2, 'sine', 0.04, 0, 0.08);
   checkPuzzle(tx, ty);
   return true;
 }
@@ -448,7 +448,7 @@ export function useHook() {
   const sx = game.P.x - v[1] * lat * TS,
     sy = game.P.y + v[0] * lat * TS;
   game.hook = { x: sx, y: sy - 2, vx: v[0], vy: v[1], d: 0, st: 'out', grab: null };
-  tone(900, 0.08, 'square', 0.03, -400);
+  tone(450, 0.08, 'square', 0.03, -200);
   noise(0.1, 0.04, 3000);
 }
 
@@ -472,7 +472,7 @@ function hookTick(dt) {
       h.ty = (ly + 0.5) * TS;
       h.x = (tx + 0.5) * TS;
       h.y = (ty + 0.5) * TS - 2;
-      tone(1200, 0.05, 'square', 0.04);
+      tone(600, 0.05, 'square', 0.04);
       return;
     }
     if (t === CRY) hitCrystal(tx, ty);

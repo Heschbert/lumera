@@ -76,6 +76,9 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
 
 ## Rückmeldungen des Nutzers (ab v3.10)
 - Vorspann „nicht würdig“ → v3.11.0 (erledigt): Vorspann in der Spielwelt mit nahtlosem Übergang statt zweier Texttafeln.
+- Töne „sehr nervig“ → v3.12.0 (erledigt): alle Klänge und Stücke neu, dumpf und ruhig, mit Pausen (`audio/songs.js`). Nur gemessen, nicht
+  angehört: das Urteil des Nutzers steht aus.
+- #121 Fledermäuse hängen in Büschen fest → v3.12.0 (erledigt): Fliegende Gegner überfliegen Büsche, Bäume und Steine (`FLY_OVER`).
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

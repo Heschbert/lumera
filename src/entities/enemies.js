@@ -249,7 +249,9 @@ function updEnemyInner(e, dt) {
       } else {
         if (e.tt <= 0) {
           e.tt = 1 + Math.random();
-          e.dir = Math.random() * 6.28;
+          // Nicht über die ganze Karte davonfliegen: ab fünf Kacheln zurück zum Startplatz
+          const far = Math.hypot(e.sx - e.x, e.sy - e.y) > 80;
+          e.dir = far ? Math.atan2(e.sy - e.y, e.sx - e.x) : Math.random() * 6.28;
         }
         move(e, Math.cos(e.dir) * 20 * dt, Math.sin(e.dir) * 20 * dt);
       }
