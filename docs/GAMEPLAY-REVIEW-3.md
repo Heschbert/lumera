@@ -22,7 +22,7 @@ Rätsel reparieren.
 | Zu Fuß gespielt (iPhone 13 quer, echte Spielversion ohne Testhilfen) | Start, Aldren, Weg zum Moostempel, dessen Räume bis zum Boss, Tod, Begegnung mit dem Fremden      |
 | Direkt hineingesprungen und angesehen                                | Leiter, Nacht, Ankunft in allen sieben Zeiten, 28 Rätselräume der sieben Epochen-Dungeons         |
 | Direkt hineingesprungen auf Android (Galaxy S9+)                     | Nova, Finale mit normalem Ende, sinkendes Schiff, fünf Szenen nach Bossen, Bricks Tod, BEIZ, Menü |
-| Gemessen                                                             | rund 25 Bosskämpfe mit dem Bot, Zustände der Rätsel, erwartete Stufe je Dungeon, Textmenge             |
+| Gemessen                                                             | rund 25 Bosskämpfe mit dem Bot, Zustände der Rätsel, erwartete Stufe je Dungeon, Textmenge        |
 | Nur im Code gelesen                                                  | bestes und dunkles Ende, Epilog, Segen, Preise der BEIZ                                           |
 
 Nicht geprüft: Dünengewölbe und Gezeitenschrein von Hand, Lösen der Rätsel von Hand, Klang, echtes Gerät, Bildrate.
