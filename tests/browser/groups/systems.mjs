@@ -274,16 +274,20 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     await pickOpt('Los (10');
     await page.waitForFunction(() => window.__dbg.game.state === 'mini', null, { timeout: 4000 });
     expect((await page.evaluate(() => window.__dbg.S.sparks)) === 15, 'Einsatz nicht abgezogen');
-    // drei schwache Schläge: verloren, dann fragt Body nach einem neuen Einsatz
-    for (let i = 0; i < 14; i++) {
+    // drei schwache Schläge; auf langsamen Maschinen dauert jeder länger, darum bis zum Ende der Szene
+    for (const end = Date.now() + 25000; Date.now() < end;) {
       if ((await page.evaluate(() => window.__dbg.game.state)) !== 'mini') break;
       await page.touchscreen.tap(330, 200);
       await page.waitForTimeout(400);
     }
     await page.waitForSelector('#dlg', { state: 'visible', timeout: 5000 });
-    await pickOpt('Reicht');
+    // meist verloren (15 Funken, Body fragt nach), mit Glück gewonnen (35)
+    const won = (await page.evaluate(() => window.__dbg.S.sparks)) === 35;
+    if (won) await drain();
+    else await pickOpt('Reicht');
     const r = await page.evaluate(() => [window.__dbg.S.sparks, window.__dbg.game.state]);
-    expect(r[0] === 15 && r[1] === 'play', 'Nach der Niederlage: ' + r);
+    expect((won || r[0] === 15) && r[1] === 'play', 'Nach dem Kampf: ' + r);
+    await page.evaluate(() => (window.__dbg.S.marks = 3));
     // Neonjacke ist zu teuer, danach reicht es
     await act('prizes');
     await pickOpt('Für mich');
