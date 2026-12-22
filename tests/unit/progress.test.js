@@ -131,7 +131,7 @@ test('Schaden wächst mit der Gebietsstufe und sinkt durch Rüstung und Schwieri
   const base = damageTaken(1, 1);
   assert.equal(base, 6);
   game.world = { id: 'reactor' };
-  assert.ok(damageTaken(1, 1) > base * 3, 'späte Gebiete treffen härter');
+  assert.ok(damageTaken(1, 1) > base * 2.5, 'späte Gebiete treffen härter');
   game.world = { id: 'moss' };
   game.S.armor = 2;
   assert.ok(damageTaken(2, 1) < 12);
@@ -160,7 +160,7 @@ test('Erfahrung und Stufenaufstieg: Leben und Schaden wachsen fest (#100)', () =
 
 test('Erfahrung: Nachzügler holen auf, Überflieger lernen wenig', () => {
   fresh();
-  assert.equal(areaLevel({ id: 'reactor' }), 29);
+  assert.equal(areaLevel({ id: 'reactor' }), 19);
   assert.ok(xpFor(2, false, 10, 3) > xpFor(2, false, 10, 10));
   assert.ok(xpFor(2, false, 2, 20) < xpFor(2, false, 2, 2));
   assert.ok(xpFor(18, true, 10, 10) > xpFor(18, false, 10, 10));

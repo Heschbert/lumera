@@ -43,10 +43,11 @@ export const EPOCH_ENDS = [
 /** Wie viele Epochen-Flammen Lio schon gerettet hat. */
 export const flamesSaved = (S) => EPOCH_ENDS.filter((f) => S.flags[f]).length;
 
-/** Wie grau Lumera ist (0 = bunt): nach der Nacht der Leere, mit jeder Flamme weniger. */
+/** Wie grau Lumera ist (0 = bunt): nach der Nacht der Leere, mit jeder Flamme und jedem Leuchtfeuer weniger. */
 export function greyLevel(S) {
   if (!S.flags.c0_night || S.flags.void_gone) return 0;
-  return Math.max(0, 0.7 - flamesSaved(S) * 0.1);
+  const fires = (S.done.dune ? 1 : 0) + (S.done.tide ? 1 : 0);
+  return Math.max(0, 0.8 - flamesSaved(S) * 0.1 - fires * 0.05);
 }
 
 /** Steht ein Bewohner gerade in der Welt? (`after`/`until`: Flaggen der Geschichte) */

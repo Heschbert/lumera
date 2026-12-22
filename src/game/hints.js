@@ -122,8 +122,6 @@ function puzzleTip(def) {
     return it.lantern
       ? 'Alle Fackeln anzünden: Laterne wählen, B drücken.'
       : 'Die Fackeln brauchen Feuer. Komm später wieder.';
-  if (def.pz === 'crystal' && def.timed && (it.bow || it.boomerang))
-    return 'Alle Kristalle schnell nacheinander treffen, am besten mit Pfeilen.';
   if (def.pz === 'crystal')
     return it.bow || it.boomerang || it.hook
       ? 'Den Kristall aus der Ferne treffen.'

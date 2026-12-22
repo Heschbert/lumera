@@ -21,7 +21,6 @@ import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
 import { enterWorld, epochWorld, showBanner } from '../game/flow.js';
-import { applyRunes } from '../game/runes.js';
 import { resetGoal } from './goal.js';
 import { showTouch } from '../input/input.js';
 import { buildLayer, drawLayer } from '../render/chunks.js';
@@ -473,7 +472,6 @@ function startGame(cont) {
   hideScreen();
   game.home = genOver();
   applySaved(game.home);
-  applyRunes(game.home);
   buildLayer(game.home);
   game.epw = {};
   game.over = game.home;

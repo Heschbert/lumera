@@ -1,6 +1,6 @@
 /**
  * Kapitel 0: Lumera. Lio lernt bei Meister Aldren, Mira folgt ihm überall hin.
- * Graue Flecken führen in die drei Heiligtümer; danach kommt die Nacht der Leere:
+ * Graue Flecken führen in den Moostempel; am selben Abend kommt die Nacht der Leere:
  * Morrhan greift den Leuchtturm an, Aldren stirbt, Mira wird grau, und das
  * Amulett der Glut reißt Lio an den Anfang der Zeit.
  *
@@ -25,8 +25,8 @@ import { burst, floatTxt } from '../entities/combat.js';
 import { TS } from '../core/config.js';
 import { startTutorial } from './tutorial.js';
 
-/** Alle drei Heiligtümer erkundet? Dann bricht die Nacht herein. */
-const shrinesDone = (S) => S.done.moss && S.done.dune && S.done.tide;
+/** Der Moostempel ist erkundet: Am selben Abend bricht die Nacht herein (Review 3). */
+const shrineDone = (S) => S.done.moss;
 
 function rest(lines) {
   const S = game.S;
@@ -99,33 +99,32 @@ function talkAldren() {
     );
     return;
   }
-  if (shrinesDone(S)) {
-    ask(
-      'Aldren',
-      'Drei Heiligtümer, und überall derselbe graue Staub. Das ist kein Zufall. Bleib heute Nacht hier am Leuchtturm, ja?',
-      ['Ich bleibe', 'Später'],
-      (k) => {
-        if (k === 0) ladderEvening();
-        else say(['Aldren|Gut. Aber sei vor Einbruch der Nacht zurück.']);
-      },
-    );
-    return;
-  }
-  const hint = !S.done.moss
-    ? 'Der Moostempel liegt am Ende des Waldpfads im Nordwesten. Pass auf dich auf.'
-    : !S.done.dune
-      ? 'Grauer Staub, sagst du? Im Moostempel? … Sieh im Dünengewölbe im Osten nach. Die Felsen dorthin bekommst du mit Bomben weg.'
-      : 'Wieder Staub. Bleibt noch der Gezeitenschrein im See im Nordosten. Mit den Flossen kommst du hin.';
-  // #94: nach der Begegnung am Waldpfad einmal davon erzählen
-  if (S.flags.c0_meet && !S.flags.c0_told) {
+  if (shrineDone(S)) {
+    const stay = () =>
+      ask(
+        'Aldren',
+        'Grauer Staub im Tempel, graue Flecken im Meer. Das ist kein Zufall. Bleib heute Nacht hier am Leuchtturm, ja?',
+        ['Ich bleibe', 'Später'],
+        (k) => {
+          if (k === 0) ladderEvening();
+          else say(['Aldren|Gut. Aber sei vor Einbruch der Nacht zurück.']);
+        },
+      );
+    // #94: nach der Begegnung am Waldpfad einmal davon erzählen
+    if (!S.flags.c0_meet || S.flags.c0_told) return stay();
     S.flags.c0_told = 1;
-    return rest([
-      'Aldren|Ein Mann aus Staub? Der das Amulett gesehen hat?',
-      'Aldren|… Trag es unter dem Hemd. Und sag es niemandem, nicht einmal Mira.',
-      'Aldren|' + hint,
-    ]);
+    return say(
+      [
+        'Aldren|Ein Mann aus Staub? Der das Amulett gesehen hat?',
+        'Aldren|… Trag es unter dem Hemd. Und sag es niemandem, nicht einmal Mira.',
+      ],
+      stay,
+    );
   }
-  rest(['Aldren|' + hint, aldrenLine()]);
+  rest([
+    'Aldren|Der Moostempel liegt am Ende des Waldpfads im Nordwesten. Pass auf dich auf.',
+    aldrenLine(),
+  ]);
 }
 
 const aldrenLine = () =>
@@ -203,6 +202,21 @@ function talkMiraGrey() {
         lost.map((m) => m.alien),
       ),
     ];
+  // Ein Leuchtfeuer in der Nähe brennt wieder: Sie merkt es vor allen anderen
+  const fire = [
+    [
+      'dune',
+      'Mira|Heute war der Sand warm. Ich hab die Füße reingesteckt. Ich glaube, das hab ich früher oft gemacht.',
+    ],
+    [
+      'tide',
+      'Mira|Das Meer hat wieder eine Farbe. Ich weiß nicht, wie sie heißt. Sagst du sie mir?',
+    ],
+  ].find(([d]) => S.done[d] && !f['mq_' + d]);
+  if (fire) {
+    f['mq_' + fire[0]] = 1;
+    base = [fire[1]];
+  }
   const lines = [...base, ...giveShells(S)];
   // Seite 8: Mira hat sie am Leuchtturmweg gefunden, wo der Fremde stand
   if (n >= 1 && !f.page_8)

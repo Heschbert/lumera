@@ -18,7 +18,7 @@ export const ED = {
   // Strohpuppe im Übungshof (#41): steht still, tut nichts, hält viel aus
   dummy: { hp: 999, sp: 0, dmg: 0, r: 7 },
   golem: { hp: 12, sp: 30, dmg: 2, r: 13, boss: 1, name: 'Moosgolem' },
-  wyrm: { hp: 12, sp: 70, dmg: 2, r: 12, boss: 1, name: 'Sandwurm Ruhn' },
+  wyrm: { hp: 10, sp: 70, dmg: 2, r: 12, boss: 1, name: 'Sandwurm Ruhn' },
   hydra: { hp: 15, sp: 30, dmg: 2, r: 14, boss: 1, name: 'Gezeitenhydra' },
   dimmer: { hp: 20, sp: 0, dmg: 2, r: 11, boss: 1, fly: 1, name: 'Der Verlöscher' },
   // Kapitel 2
@@ -420,12 +420,12 @@ function updEnemyInner(e, dt) {
           });
         if (e.tt <= 0) {
           e.st = 'rise';
-          e.tt = 0.5;
+          e.tt = 0.7;
         }
       } else if (e.st === 'rise') {
         if (e.tt <= 0) {
           e.st = 'up';
-          e.tt = 2.2;
+          e.tt = 3; // genug für eine Bombe samt Zünder
           game.shake = 0.3;
           sfx.door();
           const n = e.hp / e.hm < 8 ? 12 : 8;
@@ -443,7 +443,8 @@ function updEnemyInner(e, dt) {
           }
         }
       } else if (e.st === 'up') {
-        if (e.tt <= 0) {
+        // Solange die Schwachstelle offen liegt, kommt er nicht weg
+        if (e.tt <= 0 && !(e.open > 0)) {
           e.st = 'under';
           e.tt = 1.8 + Math.random();
         }

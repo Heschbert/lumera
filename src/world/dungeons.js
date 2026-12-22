@@ -105,7 +105,6 @@ const EMPTY5 = Array(5).fill('.............');
 const DOOR_TILES = { o: FO, l: LK, b: CR, e: GT, q: QD, k: BKD, s: SEAL, z: GT, h: KTOR };
 import { PAL, mkWorld } from './world.js';
 import { addWings } from './wings.js';
-import { CRY_MAPS, TIMED } from './layouts.js';
 import { KITS } from './kits.js';
 import { addEpochCaves } from './epochcaves.js';
 
@@ -757,7 +756,6 @@ DUN.mammoth = {
       ],
     },
     '4,1': { chest: 'hp', e: ['saber', 'bat'], l: 'pillars' },
-    '4,0': TIMED(CRY_MAPS.V1, 'pool'),
     // Vier Feuerstellen: Wer den Bären mit Feuer treffen will, muss in ihrer Nähe bleiben
     '0,1': {
       boss: 'mammoth',
@@ -768,7 +766,6 @@ DUN.mammoth = {
     '3,1>3,0:o',
     '3,1>2,1:q',
     '3,1>4,1:b',
-    '4,1>4,0:o',
     '2,1>2,0:q',
     '2,0>1,0:o',
     '1,0>0,0:q',
@@ -885,7 +882,7 @@ DUN.labyr = {
       ],
     },
     '0,1': { e: ['bat', 'bat', 'boar'], chest: 'hp', l: 'statues' },
-    '1,1': TIMED(CRY_MAPS.V2, 'pillars'),
+    '1,1': { chest: 'shard', l: 'pillars', quiet: 1 },
     // Zwei Lichtschächte: im Strahl stehen und auf den Koloss zielen
     '0,0': {
       boss: 'taurox',
@@ -1000,7 +997,7 @@ DUN.nebel = {
         '%............',
       ],
     },
-    '0,1': TIMED(CRY_MAPS.V3, 'pool'),
+    '0,1': { chest: 'shard', l: 'pool', quiet: 1 },
     '4,1': { boss: 'kraken', l: 'empty' },
   },
   doors: [
@@ -1402,7 +1399,6 @@ DUN.tv = {
         '%..#.....A.a.',
       ],
     },
-    '1,1': TIMED(CRY_MAPS.V4, 'pillars'),
     '0,0': {
       pz: 'holo',
       pzNeed: 'holo',
@@ -1428,7 +1424,6 @@ DUN.tv = {
     '1,3>1,2:b',
     '0,3>0,2:q',
     '0,2>0,1:o',
-    '0,1>1,1:o',
     '0,1>0,0:q',
     '0,0>1,0:q',
     '1,4>1,3:z',
@@ -1542,7 +1537,7 @@ DUN.reactor = {
         'OOO#+*OOOOOO#',
       ],
     },
-    '2,1': TIMED(CRY_MAPS.V5, 'pool'),
+    '2,1': { chest: 'shard', l: 'pool', quiet: 1 },
     '1,1': { boss: 'umbra', l: 'empty' },
   },
   doors: [

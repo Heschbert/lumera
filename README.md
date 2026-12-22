@@ -59,7 +59,7 @@ Lio entscheidet, ob er rettet oder vernichtet. Wer stirbt, kommt nicht zurück.
   Eine Waage zwischen Licht und Schatten verändert Leben, Schaden und Preise.
 - **Doggo**, ein treuer Hund, läuft mit: kämpft, spürt Verstecktes auf, will gefüttert und gestreichelt werden.
   Weggefährten wie Talia, Maren oder Robbi begleiten die Geschichte – nicht alle bis zum Schluss.
-- **15 Dungeons und 5 Höhlen** voller Rätsel: Schiebeblöcke, Kristalle, Fackeln, Runensteine,
+- **15 Dungeons und 5 Höhlen** voller Rätsel: Schiebeblöcke, Kristalle, Fackeln,
   verschlossene Flügel – und am Ende jeweils ein eigener Boss.
 - **Werkzeuge, die die Welt öffnen:** Bomben, Flossen, Bogen, Enterhaken, Laterne, Kraftreif, Wendeflügel.
 - **Rollenspiel ohne Ballast:** Stufen bis 50, vier Ausrüstungsplätze mit Beute in fünf Seltenheiten

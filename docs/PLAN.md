@@ -68,7 +68,9 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
 ## Review 3 (`docs/GAMEPLAY-REVIEW-3.md`)
 - **Block A „Zeigen statt sagen“ v3.7.0 (erledigt):** Vorschläge 1, 2, 3, 5; dazu vom Nutzer: Segen unterbrechen das Spiel nie mehr,
   gewählt wird im Menü.
-- Block B „Schneller Anfang“ (4, 6, 8) und Block C „Kämpfe und Rätsel“ (7, 9, 10, 11): **noch nicht entschieden**, Nutzer fragen.
+- **Block B „Schneller Anfang“ v3.8.0 (erledigt):** 4 (Nacht nach dem Moostempel, Düne und Gezeiten im ergrauten Lumera),
+  6 (Gebietsstufen und Bosse neu), 8 (fünf Kristallrätsel, zwei Rätselflügel, zwölf Runensteine gestrichen).
+- Block C „Kämpfe und Rätsel“ (7, 9, 10, 11): **noch nicht entschieden**, Nutzer fragen.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

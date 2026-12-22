@@ -32,8 +32,6 @@ import {
   POST,
   REED,
   RF,
-  RSEAL,
-  RUN,
   RK,
   RO,
   RU,
@@ -46,34 +44,6 @@ import {
   WIN,
   WL,
 } from './tiles.js';
-
-/**
- * Runensteine: Vor jeder Linsen-Halle müssen die drei Steine ihrer Gegend
- * leuchten, dann öffnet sich das Runensiegel am Eingang. Die Felder sind mit
- * genau den Werkzeugen erreichbar, die man dort sicher hat (siehe Test).
- */
-export const RUNES = {
-  frost: [
-    [104, 30],
-    [133, 46],
-    [146, 14],
-  ],
-  bog: [
-    [50, 100],
-    [56, 81],
-    [11, 101],
-  ],
-  ruin: [
-    [73, 100],
-    [129, 108],
-    [138, 85],
-  ],
-  sky: [
-    [116, 70],
-    [144, 69],
-    [116, 55],
-  ],
-};
 
 /** Leuchtfeuer-Säulen: Schnellreise-Ziele. */
 const BEACONS = [
@@ -415,11 +385,4 @@ export function genRegions(w, { set, gnd, rect, ell, path, I }) {
   );
   sign(82, 73, 'Schild|Süden: Ruinenstadt. Das dürre Gestrüpp lässt niemanden durch.');
   sign(96, 64, 'Schild|Osten: Wolkenhöhe. Steine, schwer wie Berge, versperren den Pfad.');
-
-  // Runensteine und Siegel vor den Linsen-Hallen
-  for (const d in RUNES) {
-    for (const [x, y] of RUNES[d]) set(x, y, RUN);
-    const e = w.ent.find((n) => n.d === d && !n.cave);
-    set(e.x, e.y, RSEAL);
-  }
 }

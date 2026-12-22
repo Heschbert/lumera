@@ -26,7 +26,7 @@ test('Sprüche folgen der Lage: nach dem Kapitel andere, je nach Entscheidung', 
   assert.match(all('over'), /Alle Farben/);
 });
 
-test('Hallen der Linsen und Aschenturm wachsen mit Lio, andere Orte nicht', () => {
+test('Gebiete wachsen mit Lio bis zu ihrer Obergrenze, der Moostempel nicht', () => {
   game.S = newSave();
   assert.equal(areaLevel({ id: 'frost' }), AREA_LV.frost);
   game.S.lv = 22;
@@ -35,4 +35,6 @@ test('Hallen der Linsen und Aschenturm wachsen mit Lio, andere Orte nicht', () =
   assert.equal(areaLevel({ id: 'moss' }), AREA_LV.moss);
   game.S.lv = 50;
   assert.equal(areaLevel({ id: 'ash' }), 28);
+  assert.equal(areaLevel({ id: 'stone' }), 9);
+  assert.equal(areaLevel({ id: 'reactor' }), 29);
 });

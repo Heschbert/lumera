@@ -70,10 +70,7 @@ export const SEAL = 52; // Schattensiegel (vier Linsen)
 export const ICE = 53; // Eis (rutschig)
 export const REED = 54; // Schilf (schneidbar)
 
-// Runensteine (Kapitel 2)
-export const RUN = 55; // Runenstein, dunkel (mit A entzünden)
-export const RUNON = 56; // Runenstein, leuchtend
-export const RSEAL = 57; // Runensiegel vor einer Dungeon-Halle
+// 55–57 waren bis v3.7 Runensteine und Siegel
 
 // Heimatdorf
 export const CB = 58; // Kopfsteinpflaster (Boden)
@@ -117,7 +114,7 @@ export const KFL = 82;
 export const SOLID = new Set([
   TR, RO, BO, BU, WL, RF, DW, LK, CR, DOOR, SG, ST, WIN, EY, GT, TO, DE, CA, EYD, LM,
   PIT, POST, TOU, TOL, DRY, RK, BLK, CRY, CRYON, QD, PI, RU, BEA, BKD, SEAL, REED,
-  RUN, RUNON, RSEAL, PALI, KL, EIS, SRC, RCV, LMP, ARC, KTOR, WHL, OFN, KIS, KSO,
+  PALI, KL, EIS, SRC, RCV, LMP, ARC, KTOR, WHL, OFN, KIS, KSO,
 ]);
 
 /** Kacheln, über die der Enterhaken hinwegfliegt. */

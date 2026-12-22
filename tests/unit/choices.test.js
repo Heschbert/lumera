@@ -101,9 +101,9 @@ test('Kapitel 0: Figuren wechseln mit der Nacht, Lumera wird grau', async () => 
   S.flags.c0_night = 1;
   assert.ok(ids().includes('ysolde') && !ids().includes('aldren') && !ids().includes('morrhan'));
   assert.equal(epochOpen('stone', S), true);
-  assert.equal(greyLevel(S), 0.7);
+  assert.equal(greyLevel(S), 0.8);
   S.flags.st_end = S.flags.ant_end = 1;
-  assert.ok(Math.abs(greyLevel(S) - 0.5) < 1e-9);
+  assert.ok(Math.abs(greyLevel(S) - 0.6) < 1e-9);
 });
 
 test('Kapitel 1: Krohs Entscheidung kostet Leben bis zum Ende des Kapitels', async () => {

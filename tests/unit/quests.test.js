@@ -11,7 +11,6 @@ import {
   storyShare,
 } from '../../src/game/quests.js';
 import { DUN } from '../../src/world/dungeons.js';
-import { RUNES } from '../../src/world/regions.js';
 import { EPOCHS, EPOCH_ENDS } from '../../src/world/epochs.js';
 
 /** Spielstand, in dem jede Bedingung erfüllt ist: jede Flagge, jeder Fund, alles erledigt. */
@@ -46,9 +45,7 @@ test('Aufgaben: Zielorte sind Dungeons oder Felder innerhalb der Welt', () => {
       const at = typeof st.at === 'function' ? st.at(S) : st.at;
       if (!at) continue;
       if (typeof at === 'string') {
-        // Dungeon-Id oder 'rune:<dungeon>' (nächster Runenstein vor dem Dungeon)
-        const id = at.replace(/^rune:/, '');
-        assert.ok(DUN[id] && (!at.startsWith('rune:') || RUNES[id]), `${q.id}: Ziel ${at}`);
+        assert.ok(DUN[at], `${q.id}: Ziel ${at}`);
       } else {
         const [x, y] = at;
         assert.ok(x >= 0 && y >= 0 && x < w.w && y < w.h, `${q.id}: ${at} außerhalb von ${ep}`);

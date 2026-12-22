@@ -1,7 +1,6 @@
 /** Ort des aktuellen Hauptziels auf der Oberwelt (für Karte und Richtungspfeil). */
 import { game } from '../core/state.js';
 import { curProgress, questStatus } from './quests.js';
-import { nextRune } from './runes.js';
 
 /**
  * Aufgabe, die im Menü angetippt wurde (#44): der Pfeil zeigt zu ihrem aktuellen Schritt, aber nur,
@@ -24,10 +23,6 @@ export function goalSpot() {
   const pinned = !!pin;
   if (Array.isArray(cur.at))
     return { x: cur.at[0], y: cur.at[1], label: cur.short, d: null, pinned };
-  if (cur.at.startsWith('rune:')) {
-    const p = nextRune(game.S, cur.at.slice(5));
-    return p ? { ...p, label: 'Runenstein', d: null, pinned } : null;
-  }
   const e = game.over.ent.find((n) => n.d === cur.at && !n.cave);
   return e ? { x: e.x + 0.5, y: e.y, label: cur.short, d: cur.at, pinned } : null;
 }

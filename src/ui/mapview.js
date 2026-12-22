@@ -8,7 +8,6 @@ import { RH, RW } from '../core/config.js';
 import { game } from '../core/state.js';
 import { goalSpot } from '../game/goal.js';
 import { curProgress } from '../game/quests.js';
-import { RUNES } from '../world/regions.js';
 import { visKey } from '../world/epochs.js';
 import { PLACE, buildMini } from '../render/hud.js';
 import { el } from './dom.js';
@@ -120,21 +119,6 @@ function drawOver(g, W, H, t) {
       if (!goal || goal.d !== e.d) lbl.push([PLACE[e.d] || e.d, px(e.x + 0.5), py(e.y) - 8, 12]);
     }
   }
-  for (const d in o.id === 'over' ? RUNES : {})
-    for (const [x, y] of RUNES[d]) {
-      const lit = S.flags[`rune_${d}_${x}_${y}`] || S.flags['runes_' + d] || S.done[d];
-      if (lit || seen(x, y)) {
-        g.fillStyle = lit ? '#9ff6ff' : '#5a5a7a';
-        g.save();
-        g.translate(px(x + 0.5), py(y + 0.5));
-        g.rotate(Math.PI / 4);
-        g.fillRect(-3.5, -3.5, 7, 7);
-        g.strokeStyle = '#000';
-        g.lineWidth = 1;
-        g.strokeRect(-3.5, -3.5, 7, 7);
-        g.restore();
-      }
-    }
   if (o.vortex && (o.id !== 'over' || S.flags.c0_night)) {
     dot(g, px(o.vortex.x + 0.5), py(o.vortex.y + 0.5), 5, '#a070ff');
     lbl.push(['Zeitstrudel', px(o.vortex.x + 0.5), py(o.vortex.y) - 6, 11, '#d8c8ff']);
@@ -340,7 +324,6 @@ export function mapView(h = {}) {
         chip('#ff5a5a', 'offen'),
         chip('#ffd24a', 'geschafft'),
         chip('#7fe0ff', 'Leuchtfeuer'),
-        chip('#9ff6ff', 'Runenstein', 1),
         chip('#e8b04a', 'Truhe', 1),
       )
     : el(

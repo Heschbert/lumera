@@ -127,15 +127,15 @@ export function gotFlame() {
   const next = {
     moss: [
       'Ein warmes Grün strömt zurück in die Welt.',
-      'Brann im Dorf weiß sicher, wohin der Weg dich als Nächstes führt.',
+      'Aber überall lag grauer Staub. Meister Aldren am Leuchtturm muss davon wissen.',
     ],
     dune: [
-      'Goldenes Licht wärmt das Land. Die Wüste atmet auf.',
+      'Goldenes Licht wärmt das Land. In Lumera wird ein Stück Grau wieder bunt.',
       'Mit den Wellenflossen erreichst du jetzt das Ufer jenseits des Flusses im Nordosten.',
     ],
     tide: [
       'Das Blau der Flüsse und Seen leuchtet wieder.',
-      'Alle drei Leuchtfeuer brennen! Aber in jedem Heiligtum lag derselbe graue Staub. Kehr zu Aldren am Leuchtturm zurück.',
+      'In Lumera wird ein Stück Grau wieder bunt.',
     ],
   }[id];
   game.P.hold = { it: 'flame', t: 2 };

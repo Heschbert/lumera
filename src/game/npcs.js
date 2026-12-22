@@ -53,22 +53,22 @@ export function talk(n) {
         'Brann|Der Moostempel liegt am Ende des Waldpfads im Nordwesten. Man sagt, drinnen gibt es Mauern, die Risse haben…',
         'Brann|…und Dinge, die Mauern zum Einsturz bringen. Halte die Augen offen.',
       ];
+    else if (!game.S.flags.c0_night)
+      t = [
+        'Brann|Grauer Staub im Moostempel? Junge, das muss Aldren hören. Er steht unten am Leuchtturm.',
+      ];
     else if (!game.S.done.dune)
       t = [
-        'Brann|Bomben! Damit kannst du die losen Felsen im Osten des Dorfes sprengen.',
-        'Brann|Dahinter liegt die Wüste und irgendwo darin das Dünengewölbe. Das Sandfeuer wartet.',
+        'Brann|Zwei Leuchtfeuer sind noch aus. Vielleicht kommt die Farbe zurück, wenn sie wieder brennen.',
+        'Brann|Mit Bomben sprengst du die losen Felsen im Osten. Dahinter liegt die Wüste und irgendwo darin das Dünengewölbe.',
       ];
     else if (!game.S.done.tide)
       t = [
         'Brann|Mit diesen Flossen kommst du über den Fluss! Im Nordosten liegt ein See mit einem alten Schrein auf einer Insel.',
       ];
-    else if (!game.S.flags.c0_night)
-      t = [
-        'Brann|Alle drei Heiligtümer! Junge, das muss Aldren hören. Er steht unten am Leuchtturm.',
-      ];
     else if (!game.S.flags.gate)
       t = [
-        'Brann|Drei Flammen und ein Bogen. Am Aschentor im Norden wachen zwei steinerne Augen. Weck sie mit Pfeilen.',
+        'Brann|Drei Leuchtfeuer und ein Bogen. Am Aschentor im Norden wachen zwei steinerne Augen. Weck sie mit Pfeilen.',
       ];
     else if (game.S.lenses < 4 && game.S.flags.sealSeen)
       t = [

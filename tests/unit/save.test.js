@@ -288,3 +288,15 @@ test('v9 → v10 (#88): Epochen-Dungeons beginnen frisch, besiegte behalten zwei
   assert.equal(s.keys.labyr, 2);
   assert.equal(s.keys.moss, 1);
 });
+
+test('v15 → v16: Düne und Gezeiten ohne Ostflügel, geöffnete Truhen und Siege bleiben', () => {
+  const s = sanitizeSave({
+    ...newSave(),
+    v: 15,
+    tiles: { dune: { 5: 1 }, tide: { 9: 1 }, moss: { 7: 2 } },
+    opened: { 'dune:2,1': 1 },
+    done: { dune: true },
+  });
+  assert.ok(!s.tiles.dune && !s.tiles.tide && s.tiles.moss);
+  assert.ok(s.opened['dune:2,1'] && s.done.dune);
+});

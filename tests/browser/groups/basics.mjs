@@ -329,51 +329,6 @@ export default async function ({ page, step, drain, expect, base }) {
     expect((await page.evaluate(() => window.__dbg.S.sel)) === 'bombs', 'Taste 1 wählt nicht');
   });
 
-  await step('Runensteine öffnen das Siegel der Frostfeste', async () => {
-    const stones = [
-      [104, 30],
-      [133, 46],
-      [146, 14],
-    ];
-    const tileAt = (x, y) =>
-      page.evaluate(([a, b]) => window.__dbg.game.over.t[b * window.__dbg.game.over.w + a], [x, y]);
-    const ent = await page.evaluate(() => {
-      const d = window.__dbg;
-      for (const k of Object.keys(d.S.flags)) if (k.startsWith('rune')) delete d.S.flags[k];
-      for (const k of Object.keys(d.S.visited)) if (k.startsWith('frost:')) delete d.S.visited[k];
-      d.S.done.frost = false;
-      const e = d.game.over.ent.find((n) => n.d === 'frost');
-      return [e.x, e.y];
-    });
-    for (const [x, y] of stones) {
-      await page.evaluate(
-        ([a, b]) => {
-          const d = window.__dbg;
-          d.enterOver(a + 0.5, b + 1.6);
-          d.game.state = 'play';
-          d.P.dir = 1;
-        },
-        [x, y],
-      );
-      await page.waitForTimeout(150);
-      await page.keyboard.press('Space');
-      await page.waitForTimeout(150);
-      for (let i = 0; i < 15 && (await page.isVisible('#dlg')); i++) {
-        await page.keyboard.press('Enter');
-        await page.waitForTimeout(150);
-      }
-    }
-    const lit = await page.evaluate(() =>
-      Object.keys(window.__dbg.S.flags).filter((k) => k.startsWith('rune_frost')),
-    );
-    expect(lit.length === 3, 'nicht alle Steine entzündet: ' + lit.join(','));
-    expect((await tileAt(...ent)) === 12, 'Siegel nicht geöffnet');
-    expect(
-      await page.evaluate(() => window.__dbg.S.flags.runes_frost === 1),
-      'Flag runes_frost fehlt',
-    );
-  });
-
   await step('Überblick: Zielanzeige, Reise-Reiter und zoombare Karte', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;

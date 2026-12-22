@@ -1,5 +1,5 @@
 /**
- * Ostflügel: Jeder Dungeon außer dem Aschenturm bekommt eine zusätzliche Spalte
+ * Ostflügel: Moostempel und die vier Hallen der Linsen (Düne und Gezeiten nicht mehr, Review 3) bekommen eine zusätzliche Spalte
  * (x = 3) mit einem Rätselraum und einem Kampfraum, in dem der große Schlüssel
  * liegt. Die Bosstür braucht dafür den großen Schlüssel; wo der bisher lag,
  * gibt es jetzt einen kleinen Schlüssel, der die Tür zum Flügel öffnet.
@@ -28,51 +28,6 @@ const WINGS = {
         ],
       },
       '3,0': { e: ['knight', 'slime', 'slime'], clear: 'bkey', shut: 1, l: 'pillars' },
-    },
-  },
-  dune: {
-    doors: ['2,1>3,1:l', '3,1>3,0:q'],
-    patch: { doors: { '1,1>1,0:l': '1,1>1,0:k' } },
-    rooms: {
-      '3,1': {
-        e: ['scorp'],
-        pz: 'plates',
-        m: [
-          '.............',
-          '...._...._...',
-          '.............',
-          'OOOOOOOOOOOOO',
-          '.............',
-          '...B.....B...',
-          '......B......',
-          '.............',
-          '.............',
-        ],
-      },
-      '3,0': { e: ['knight', 'scorp', 'archer'], clear: 'bkey', shut: 1, l: 'statues' },
-    },
-  },
-  tide: {
-    doors: ['2,2>3,2:o', '3,2>3,1:q'],
-    patch: { doors: { '1,1>1,0:e': '1,1>1,0:k' } },
-    rooms: {
-      '3,2': {
-        e: ['bat', 'bat'],
-        pz: 'crystal',
-        pzNeed: 'bow',
-        m: [
-          '.............',
-          '..OOO...OOO..',
-          '..OCO...OCO..',
-          '..OOO...OOO..',
-          '.............',
-          '.............',
-          '....OOOOO....',
-          '....OOCOO....',
-          '....OOOOO....',
-        ],
-      },
-      '3,1': { e: ['knight', 'archer', 'archer'], clear: 'bkey', shut: 1, l: 'pillars' },
     },
   },
   frost: {

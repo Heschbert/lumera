@@ -1,4 +1,5 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
+import { cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
 import { careTick } from './companions.js';
 import { clubTick } from './beiz.js';
 import { actionButtons, closeWheel, openWheel, refreshItemUI, selectItem } from '../ui/itembar.js';
@@ -42,7 +43,6 @@ import { giveItem } from './items.js';
 import { DEBUG } from '../core/debug.js';
 import { settings } from '../core/settings.js';
 import { checkGate, genDungeonFull, openEyeDoors, roomTick, updRoom } from './rooms.js';
-import { crystalTick, cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
 import { inp, isPortrait, jv, keyAxis } from '../input/input.js';
 import { setTile } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
@@ -607,7 +607,6 @@ export function update(dt) {
   nightTick(dt);
   flightTick(dt);
   ambientTick(dt);
-  crystalTick();
   barkTick(dt);
   // shots
   for (const s of game.shots) {

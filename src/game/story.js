@@ -13,6 +13,7 @@ import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst } from '../entities/combat.js';
+import { pick } from './house.js';
 import { enterWorld, showBanner, transition } from './flow.js';
 import { giveItem } from './items.js';
 import { ask, say } from '../ui/dialog.js';
@@ -278,6 +279,12 @@ export function talkVillageExtra(n) {
 /** Zusätzliche Hinweise von Ysolde in Kapitel 2. */
 export function ysoldeHint() {
   const S = game.S;
+  if (S.flags.c0_night && !(S.done.dune && S.done.tide))
+    return pick('ysolde_fires', [
+      'Der Strudel hat Vorrang, Lio. Aber wenn du einmal Luft hast: Im Dünengewölbe und im Gezeitenschrein sind die Leuchtfeuer aus. Jedes, das wieder brennt, gibt Lumera Farbe zurück.',
+      'Die Leute im Dorf vergessen Dinge. Kleine Dinge. Erst den Namen ihres Hundes, dann den der Nachbarn.',
+      'Mira hat heute aufs Meer gezeigt. Einfach so. Das hat sie lange nicht getan.',
+    ]);
   if (!S.flags.gate) return null;
   // Der Turm ist bezwungen: kein Auftrag mehr (#49), nur noch Rückblick
   if (S.done.ash)
@@ -285,7 +292,7 @@ export function ysoldeHint() {
   if (S.lenses >= 4)
     return 'Vier Linsen! Geh zum Aschenturm, Lio. Das Siegel wird brechen – und dann bring Aldo nach Hause.';
   if (S.flags.sealSeen)
-    return `Ein Schattensiegel? Die vier Linsen des alten Leuchtturms könnten es brechen. Du hast ${S.lenses} von 4. Jede Halle ist mit einem Runensiegel verschlossen – entzünde die drei Runensteine der Gegend, dann öffnet es sich. Das Eisgebirge erreichst du über den See im Nordosten, das Moor mit einem Haken.`;
+    return `Ein Schattensiegel? Die vier Linsen des alten Leuchtturms könnten es brechen. Du hast ${S.lenses} von 4. Jede liegt in einer alten Halle. Das Eisgebirge erreichst du über den See im Nordosten, das Moor mit einem Haken.`;
   // Zeitpunkt (Review-Vorschlag 12): nichts davon drängt
   if (S.flags.c0_night)
     return 'Der Aschenturm im Norden läuft dir nicht davon, Lio. Was dort haust, wächst nur mit dir. Geh erst durch den Strudel, und wenn du zwischen zwei Reisen Luft brauchst: Die alten Hallen warten.';

@@ -1,6 +1,6 @@
 /**
  * Gemeinsamer Kern aller Endgegner (#73): Bosse sollen nach ihrer Vorstellung auch so wirken.
- * - Größer (Zeichnung ×1,5, Trefferzone ×1,4) und zäher (Leben ×1,55 / ×1,8 / ×2,05 nach Bedeutung).
+ * - Größer (Zeichnung ×1,5, Trefferzone ×1,4) und zäher (Leben ×1,15 / ×1,4 / ×1,8 nach Bedeutung).
  * - Zweite Phase ab halbem Leben (`e.p2`, sichtbar seit #31 mit „Zorn erwacht!“ und Glühen): jetzt
  *   handelt der Boss dann auch rund 30 % schneller, trifft härter und bebt beim Wechsel.
  * - Schockwelle in der zweiten Phase: ein roter Ring kündigt sie an (gut lesbar), dann trifft sie
@@ -16,7 +16,9 @@ export const WAVE_WARN = 0.9,
   WAVE_R = 46;
 const BOSS_SIZE = 1.5,
   BOSS_HIT = 1.4,
-  BOSS_HP = 1.8,
+  /** Lebenskraft und Schaden nach Bedeutung (Review 3: neu gemessen mit tools/fight.mjs). */
+  BOSS_HP = { 1: 1.15, 2: 1.4, 3: 1.8 },
+  BOSS_DMG = 0.8,
   RAGE_SPEED = 1.3;
 
 /** Beim Erzeugen eines Bosses: größer und zäher, je nach Bedeutung (`BOSS_TIER` 1–3). */
@@ -25,7 +27,8 @@ export function bossBuff(e, tier = 1) {
   e.r = Math.round(e.r * BOSS_HIT);
   e.w = e.r * 2 - 2;
   e.h = e.r * 2 - 2;
-  e.hp *= BOSS_HP + (tier - 2) * 0.25;
+  e.hp *= BOSS_HP[tier];
+  e.dmg *= BOSS_DMG;
   e.max = e.hp;
   e.rage = 0;
   e.wave = 0;
@@ -124,7 +127,7 @@ export function bossTick(e, dt) {
   // Phasenwechsel (`e.p2` setzt combat.js beim Treffer): härter und kurz unverwundbar
   if (e.p2 && !e.rage) {
     e.rage = 1;
-    e.dmg = (e.dmg || 2) + 1;
+    e.dmg = (e.dmg || 2) + 0.5;
     e.inv = Math.max(e.inv, 1);
     e.waveCd = 1.5;
     game.shake = Math.max(game.shake || 0, 0.6);

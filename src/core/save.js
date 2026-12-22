@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 15;
+export const SAVE_VERSION = 16;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -418,6 +418,14 @@ function migrate(s) {
       'tv:0,0': 'tv:1,1',
     });
     s = rebuilt(s, 'reactor', same('reactor', '1,2:pz', '0,0', '0,1', '2,1', '2,1:pz'));
+  }
+  // v15 → v16: Dünengewölbe und Gezeitenschrein sind ohne Ostflügel wieder 45 Kacheln breit. Ihre Türen
+  // sind neu zu öffnen; fehlende Schlüssel reicht game/repair.js nach, geöffnete Truhen bleiben offen.
+  if (ver < 16 && isObj(s.tiles)) {
+    const tiles = { ...s.tiles };
+    delete tiles.dune;
+    delete tiles.tide;
+    s = { ...s, tiles };
   }
   return s;
 }

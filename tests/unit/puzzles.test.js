@@ -20,8 +20,8 @@ test('Schieberätsel: keine zwei Räume mit derselben Karte (#23)', () => {
     }
 });
 
-test('Flügel: jeder Dungeon außer dem Aschenturm hat vier Spalten', () => {
-  for (const id of ['moss', 'dune', 'tide', 'frost', 'bog', 'ruin', 'sky']) {
+test('Flügel: Moostempel und die Hallen der Linsen haben vier Spalten', () => {
+  for (const id of ['moss', 'frost', 'bog', 'ruin', 'sky']) {
     assert.equal(DUN[id].gw, 4, id);
     const boss = DUN[id].doors.find((d) => d.split('>').some((p) => p.startsWith('1,0')));
     assert.ok(boss.endsWith(':k'), `${id}: Bosstür braucht den großen Schlüssel (${boss})`);

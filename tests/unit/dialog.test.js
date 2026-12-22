@@ -54,6 +54,6 @@ test('Spielstart: höchstens 3 Erzähltafeln, kurze Begrüßung (ui/screens.js)'
 
 test('Prolog bis zum Auftrag: höchstens 2 Seiten je Block (game/prologue.js, talkAldren)', () => {
   const src = readFileSync(new URL('prologue.js', DIR), 'utf8');
-  const part = src.slice(src.indexOf('function talkAldren'), src.indexOf('if (shrinesDone(S))'));
+  const part = src.slice(src.indexOf('function talkAldren'), src.indexOf('if (shrineDone(S))'));
   for (const b of blocks(part)) assert.ok(b.n <= 2, `prologue.js talkAldren (${b.n} Seiten)`);
 });

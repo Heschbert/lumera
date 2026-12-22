@@ -1,4 +1,3 @@
-import { RUNES } from '../world/regions.js';
 import { JUDGE } from '../world/anti.js';
 import { CAPTAIN } from '../world/sea.js';
 import { ENGINEER, LOCO } from '../world/steam.js';
@@ -60,20 +59,6 @@ export const QUESTS = [
         done: (S) => S.done.moss,
       },
       {
-        text: 'Sprenge die Felsen östlich des Dorfes und erkunde das Dünengewölbe.',
-        short: 'Dünengewölbe erkunden',
-        ch: 0,
-        at: 'dune',
-        done: (S) => S.done.dune,
-      },
-      {
-        text: 'Überquere den Fluss und erkunde den Gezeitenschrein im See.',
-        short: 'Gezeitenschrein erkunden',
-        ch: 0,
-        at: 'tide',
-        done: (S) => S.done.tide,
-      },
-      {
         text: 'Kehre zu Meister Aldren am Leuchtturm zurück.',
         short: 'Zurück zu Aldren',
         ch: 0,
@@ -83,9 +68,29 @@ export const QUESTS = [
     ],
   },
   {
+    // Freigestellt: Lumeras übrige Leuchtfeuer, wenn Lio zwischen zwei Zeiten heimkommt (Review 3)
+    id: 'fires',
+    title: 'Das ergraute Lumera',
+    start: (S) => !!S.flags.c0_night,
+    steps: [
+      {
+        text: 'Sprenge die Felsen östlich des Dorfes und entzünde das Sandfeuer im Dünengewölbe.',
+        short: 'Dünengewölbe',
+        at: 'dune',
+        done: (S) => S.done.dune,
+      },
+      {
+        text: 'Schwimm mit den Wellenflossen über den Fluss und entzünde das Gezeitenfeuer im Schrein im See.',
+        short: 'Gezeitenschrein',
+        at: 'tide',
+        done: (S) => S.done.tide,
+      },
+    ],
+  },
+  {
     id: 'seal',
     title: 'Das Schattensiegel',
-    start: (S) => !!S.flags.c0_night,
+    start: (S) => !!S.flags.c0_night && !!S.done.dune && !!S.done.tide,
     steps: [
       {
         text: 'Wecke die Augen am Aschentor im Norden.',
@@ -100,22 +105,10 @@ export const QUESTS = [
         done: (S) => S.flags.sealSeen,
       },
       {
-        text: 'Entzünde die drei Runensteine im Eisgebirge (mit A), um das Siegel zu lösen.',
-        short: 'Runensteine im Eisgebirge',
-        at: 'rune:frost',
-        done: (S) => runesDone(S, 'frost'),
-      },
-      {
         text: 'Hole die Linse aus der Frostfeste (Eisgebirge, hinter dem See).',
         short: 'Linse in der Frostfeste',
         at: 'frost',
         done: (S) => S.done.frost,
-      },
-      {
-        text: 'Entzünde die drei Runensteine im Moor (mit A), um das Siegel zu lösen.',
-        short: 'Runensteine im Moor',
-        at: 'rune:bog',
-        done: (S) => runesDone(S, 'bog'),
       },
       {
         text: 'Hole die Linse aus dem Moorgrund (mit dem Enterhaken).',
@@ -124,22 +117,10 @@ export const QUESTS = [
         done: (S) => S.done.bog,
       },
       {
-        text: 'Entzünde die drei Runensteine in der Ruinenstadt (mit A), um das Siegel zu lösen.',
-        short: 'Runensteine in den Ruinen',
-        at: 'rune:ruin',
-        done: (S) => runesDone(S, 'ruin'),
-      },
-      {
         text: 'Hole die Linse aus der Ruinenhalle (Laterne verbrennt das Gestrüpp).',
         short: 'Linse in der Ruinenhalle',
         at: 'ruin',
         done: (S) => S.done.ruin,
-      },
-      {
-        text: 'Entzünde die drei Runensteine auf der Wolkenhöhe (mit A), um das Siegel zu lösen.',
-        short: 'Runensteine Wolkenhöhe',
-        at: 'rune:sky',
-        done: (S) => runesDone(S, 'sky'),
       },
       {
         text: 'Hole die Linse aus der Himmelsstiege (Kraftreif hebt die Steine).',
@@ -673,27 +654,12 @@ export const QUESTS = [
   },
 ];
 
-/** Alle drei Runensteine einer Gegend entzündet (oder die Halle schon betreten). */
-function runesDone(S, d) {
-  if (S.flags['runes_' + d] || S.done[d]) return true;
-  if (Object.keys(S.visited).some((k) => k.startsWith(d + ':'))) return true;
-  return RUNES[d].every(([x, y]) => S.flags[`rune_${d}_${x}_${y}`]);
-}
-
-function runeShort(S, st) {
-  const sh = st.short || st.text;
-  if (typeof st.at !== 'string' || !st.at.startsWith('rune:')) return sh;
-  const d = st.at.slice(5);
-  const n = RUNES[d].filter(([x, y]) => S.flags[`rune_${d}_${x}_${y}`]).length;
-  return `${sh} ${n}/3`;
-}
-
 /** Aufgaben mit Status für die Anzeige. */
 export function questStatus(S) {
   return QUESTS.filter((q) => q.start(S)).map((q) => {
     const steps = q.steps.map((st) => ({
       text: st.text,
-      short: typeof st.short === 'function' ? st.short(S) : runeShort(S, st),
+      short: typeof st.short === 'function' ? st.short(S) : st.short || st.text,
       ch: st.ch || 0,
       at: (typeof st.at === 'function' ? st.at(S) : st.at) || null,
       done: !!st.done(S),

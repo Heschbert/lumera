@@ -88,7 +88,7 @@ test('Boss: ab halbem Leben zweite Phase, dann härter; bei 0 besiegt und gezäh
   }
   assert.ok(e.p2 && e.hp > 0, 'keine zweite Phase');
   bossTick(e, 0.016);
-  assert.ok(e.rage && e.dmg === dmg0 + 1, 'Zorn macht nicht härter');
+  assert.ok(e.rage && e.dmg > dmg0, 'Zorn macht nicht härter');
   const kills = game.S.kills || 0;
   for (let i = 0; i < 500 && e.hp > 0; i++) {
     e.inv = 0;

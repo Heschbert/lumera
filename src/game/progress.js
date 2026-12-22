@@ -613,7 +613,10 @@ export const MAX_LV = 50;
 
 export const xpNext = (lv) => Math.round(25 * lv ** 1.5 + 25);
 
-/** Stufe der Gebiete: Gegner werden mit ihr stärker und geben mehr Erfahrung. */
+/**
+ * Stufe der Gebiete: Gegner werden mit ihr stärker und geben mehr Erfahrung. Seit die Nacht der Leere schon nach dem
+ * Moostempel kommt (Review 3), folgt sie dem, was Lio allein durch die Hauptgeschichte erreicht.
+ */
 export const AREA_LV = {
   over: 2,
   moss: 1,
@@ -624,6 +627,34 @@ export const AREA_LV = {
   bog: 6,
   ruin: 7,
   sky: 8,
+  stone: 3,
+  mammoth: 4,
+  anti: 6,
+  labyr: 7,
+  sea: 8,
+  nebel: 9,
+  steam: 11,
+  mine: 12,
+  elec: 13,
+  plant: 14,
+  city: 15,
+  tv: 16,
+  space: 18,
+  reactor: 19,
+};
+
+/**
+ * Bis zu dieser Stufe wächst ein Gebiet mit Lio (eine unter seiner): Wer viel nebenher macht, findet trotzdem einen
+ * Kampf und brauchbare Beute. Ohne Eintrag bleibt das Gebiet bei `AREA_LV`.
+ */
+const AREA_MAX = {
+  dune: 28,
+  tide: 28,
+  frost: 28,
+  bog: 28,
+  ruin: 28,
+  sky: 28,
+  ash: 28,
   stone: 9,
   mammoth: 11,
   anti: 12,
@@ -640,17 +671,11 @@ export const AREA_LV = {
   reactor: 29,
 };
 
-/**
- * Die vier Hallen der Linsen und der Aschenturm wachsen mit Lio (Review-Vorschlag 12): Sie sind freigestellt, und
- * wer sie erst nach ein paar Zeiten besucht, findet dort noch einen Kampf und brauchbare Beute.
- */
-const SEALED = ['frost', 'bog', 'ruin', 'sky', 'ash'];
-
 /** Stufe des Gebiets, in dem Lio gerade ist (Höhlen und Häuser: wie ihre Oberwelt). */
 export function areaLevel(w = game.world) {
   if (!w) return 1;
-  if (SEALED.includes(w.id) && game.S) return Math.max(AREA_LV[w.id], Math.min(28, game.S.lv - 1));
-  if (AREA_LV[w.id]) return AREA_LV[w.id];
+  if (AREA_LV[w.id])
+    return Math.max(AREA_LV[w.id], Math.min(AREA_MAX[w.id] || 0, game.S ? game.S.lv - 1 : 0));
   if (/^c_/.test(w.id)) return 4;
   return game.over && game.over !== w ? areaLevel(game.over) : 1;
 }

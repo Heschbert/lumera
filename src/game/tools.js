@@ -144,12 +144,7 @@ export function resetBlocks(k, force = false) {
 
 export function hitCrystal(tx, ty) {
   if (tAt(tx, ty) !== CRY) return false;
-  // Zeitkristalle (#89): leuchten nur `timed` Sekunden (nicht gespeichert), bis alle zugleich brennen
-  const k = roomKeyOf(tx, ty),
-    def = k && game.world.def.rooms[k];
-  const timed = def && def.timed && !game.S.cleared[game.world.id + ':' + k + ':pz'];
-  setTile(game.world, tx, ty, CRYON, !timed);
-  if (timed) (game.cryLit ||= {})[tx + ',' + ty] = { t: game.tm, max: def.timed, k, w: game.world };
+  setTile(game.world, tx, ty, CRYON, true);
   burst((tx + 0.5) * TS, (ty + 0.5) * TS, '#4ae0a0', 14, 60);
   tone(880, 0.15, 'triangle', 0.05, 300);
   tone(1320, 0.2, 'sine', 0.04, 0, 0.08);
@@ -647,31 +642,3 @@ export function resetTools() {
 }
 
 export { DIRV };
-
-/** Jedes Bild: Zeitkristalle erlöschen wieder, solange ihr Rätsel nicht gelöst ist (#89). */
-export function crystalTick() {
-  const lit = game.cryLit;
-  if (!lit) return;
-  for (const [key, c] of Object.entries(lit)) {
-    // Welt verlassen: der Dungeon wird beim Betreten neu aufgebaut, die Kristalle sind dann ohnehin aus
-    if (c.w !== game.world) {
-      delete lit[key];
-      continue;
-    }
-    if (game.S.cleared[game.world.id + ':' + c.k + ':pz']) {
-      // gelöst: jetzt dauerhaft
-      const [x, y] = key.split(',').map(Number);
-      setTile(game.world, x, y, CRYON, true);
-      delete lit[key];
-      continue;
-    }
-    if (game.tm - c.t < c.max) continue;
-    const [x, y] = key.split(',').map(Number);
-    if (tAt(x, y) === CRYON) {
-      setTile(game.world, x, y, CRY);
-      burst((x + 0.5) * TS, (y + 0.5) * TS, '#6a8a7a', 8, 30);
-      tone(330, 0.12, 'sine', 0.03, -120);
-    }
-    delete lit[key];
-  }
-}

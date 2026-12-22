@@ -1,7 +1,7 @@
 /** Feste Spielkonstanten. Hier ändern statt Zahlen im Code zu verteilen. */
 
 /** Version des Spiels (wie in package.json), wird in den Optionen angezeigt. */
-export const APP_VERSION = '3.7.0';
+export const APP_VERSION = '3.8.0';
 
 /** GitHub-Repository für Fehlerberichte (Reiter „Fehler melden“). */
 export const REPO = 'Heschbert/lumera';

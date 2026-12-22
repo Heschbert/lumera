@@ -79,7 +79,7 @@ veränderliche Daten gehören in `game` oder `view`.
   `world/regions.js` die vier Regionen aus Kapitel 2, Leuchtfeuer-Säulen, Höhlen,
   Geheimnisse und neue Bewohner – mit eigenem Zufallsgenerator, damit der alte Teil
   Kachel für Kachel gleich bleibt.
-- Ostflügel (`world/wings.js`): sieben Dungeons bekommen eine vierte Raumspalte mit Rätselraum
+- Ostflügel (`world/wings.js`): Moostempel und die vier Hallen der Linsen (seit v3.8 nicht mehr Düne und Gezeiten) bekommen eine vierte Raumspalte mit Rätselraum
   und Kampfraum, in dem der große Schlüssel liegt; `addWings()` hängt sie an `DUN` an.
   `tests/unit/puzzles*.test.js` löst jedes Schieberätsel (bis vier Blöcke) per Suche.
 - Dungeons und Höhlen sind Daten (`DUN` in `world/dungeons.js`): Raster aus Räumen,
@@ -96,10 +96,6 @@ veränderliche Daten gehören in `game` oder `view`.
   muss `solvePlates` (`tests/unit/helpers/sokoban.js`) bestehen; die Truhe `$` zählt dabei als Hindernis.
   `puzzleTip` in `game/hints.js` ergänzt Hinweise zu Abgründen und überzähligen Blöcken.
 
-- Zeitkristalle (#89, v2.5): Räume mit `timed` (Sekunden) in `world/layouts.js` (`TIMED`, `CRY_MAPS`, fünf ruhige Räume
-  der Epochen-Dungeons): `hitCrystal` setzt den Kristall dort ungespeichert und merkt sich die Zeit in `game.cryLit`;
-  `crystalTick` (aus `update.js`) löscht ihn nach Ablauf, bis das Rätsel gelöst ist – dann bleiben alle an. Hinweis
-  in `hints.js`. Preis: Lichtsplitter.
 - Epochen-Dungeons (seit v3.3–v3.5): Jeder ist in `world/dungeons.js` eigens gebaut und hat ein **Zeitwerkzeug** (liegt in der
   Truhe des ersten Kampfraums), eine eigene Rätselregel, einen Lernraum und drei schwerere Räume. Weiter geht es durch
   Rätseltüren (`q`) oder ein Stahltor (`h`, `main`); Abkürzungen `z` öffnen sich von hinten.
@@ -429,6 +425,10 @@ veränderliche Daten gehören in `game` oder `view`.
   Tagebuchseite 8 (Lumera). Mit Kette erinnert sie sich im besten Ende an ihren Namen; ist sie im
   normalen Ende in den Riss gegangen, kehrt sie zurück (`mira_back`).
 
+- Schneller Anfang (v3.8, Review 3 Block B): Die Nacht der Leere kommt nach dem **Moostempel** (`shrineDone` in `prologue.js`).
+  Dünengewölbe und Gezeitenschrein sind danach die freigestellte Aufgabe „Das ergraute Lumera“ (`fires`): Jedes Leuchtfeuer nimmt
+  Lumera etwas Grau (`greyLevel`), Mira merkt es. Erst mit beiden beginnt „Das Schattensiegel“. Gebietsstufen: `AREA_LV` ist die
+  Untergrenze, bis `AREA_MAX` wächst ein Gebiet mit Lio (Stufe − 1). Runensteine und Zeitkristalle gibt es nicht mehr.
 - Zeigen statt sagen (v3.7, Review 3 Block A):
   - `bossStage(cast, play)` in `game/stage.js` stellt nach einem Endgegner die Figuren in den Bossraum (`pose`: kneel, lie; `core`
     Schattenkern; `alpha`), `act(id, {…}|null)` ändert oder entfernt sie. Die Kamera hebt sie über die Dialogbox (`stageFocus`).
@@ -457,9 +457,6 @@ veränderliche Daten gehören in `game` oder `view`.
   „Fehler melden“ steht im Entwicklermodus unter Optionen · Test und geht auch im Hochformat
   (`body.reporting` blendet den Drehhinweis aus).
   Solange es offen ist, trägt `body` die Klasse `inmenu` und die Touch-Tasten sind ausgeblendet.
-- `game/runes.js`: Runensteine vor den Linsen-Hallen. Orte in `world/regions.js` (`RUNES`),
-  Zustand nur in Flags (`rune_<d>_<x>_<y>`, `runes_<d>`); `applyRunes()` setzt die Kacheln
-  beim Laden. Wer eine Halle schon betreten hat, findet das Siegel offen.
 - `ui/mapview.js`: zoombare Karte als eigenes Canvas im Menü (ziehen, zwei Finger, Mausrad,
   Doppeltipp, +/−). Das Ziel der Hauptgeschichte ist ein Stern.
 - `ui/goal.js`: Zielanzeige unter der Lebenskugel. Die Hauptschritte in `game/quests.js` haben dafür
@@ -544,7 +541,7 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Spielstand
 
-`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 15; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100), v11 → v12 Adlerauge zum Gezeitenfeuer, Glutklinge (#115, #117), v12 → v13 Kraftwerk neu, v13 → v14 Zeche neu, v14 → v15 die übrigen fünf Epochen-Dungeons neu).
+`core/save.js`: drei Speicherplätze (`lumera-v1`, `lumera-v1-s2`, `lumera-v1-s3`), Feld `v` = Formatversion (aktuell 16; v2 → v3 rechnet gespeicherte Oberwelt-Kacheln auf die neue Breite um, v3 → v4 die der sieben Dungeons mit Ostflügel, v5 → v6 Herzen zu Leben, v6 → v7 Talentbaum, v8 → v9 Doggo, v9 → v10 Epochen-Dungeons, v10 → v11 vier Plätze und Flammensegen (#100), v11 → v12 Adlerauge zum Gezeitenfeuer, Glutklinge (#115, #117), v12 → v13 Kraftwerk neu, v13 → v14 Zeche neu, v14 → v15 die übrigen fünf Epochen-Dungeons neu).
 Profile: `S.name` (`cleanName`), `slotInfo` liefert den geprüften Stand mit, `writeSlot`/`freeSlot` zum Kopieren,
 `exportText`/`importText` für Dateien (JSON oder gepackter Stand aus einem Fehlerbericht). Im Titel
 (`ui/screens.js`) zeigt jede Karte Bild, Name, Epoche, Stufe, Fortschritt (`progressPct`), Waage und Spielzeit;
@@ -583,7 +580,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Mit lebendem Gegner in 56 px oder in der Arena startet A kein Gespräch (`interact`). Das Schwert trifft nicht durch
   Mauern/Zäune (`wallBetween`); `unstick(e)` setzt kleine Gegner aus festen Kacheln auf die nächste freie.
 - Boss-Kern (`entities/bosscore.js`): `bossBuff` in `mkEnemy` (Zeichnung ×1,5, Trefferzone ×1,4, Leben
-  ×1,55/×1,8/×2,05 nach `BOSS_TIER`). Ab halbem Leben `e.p2` (combat.js, „Zorn erwacht!“): `bossTime` macht die KI
+  ×1,15/×1,4/×1,8 nach `BOSS_TIER`, Schaden ×0,8). Ab halbem Leben `e.p2` (combat.js, „Zorn erwacht!“): `bossTime` macht die KI
   30 % schneller, `bossTick` erhöht den Schaden und löst die Schockwelle aus (Ring 0,9 s Vorwarnung, `drawBossFx`).
 - Bossraum (`updRoom`): beim Betreten steht Lio 2,2 Kacheln im Raum, das Tor schließt nach der Vorstellung.
 - Balance (#82, v1.57): Standfestigkeit in `hitEnemy` – wer ausholt (`wind`/`lunge`), lässt sich nur von starken
