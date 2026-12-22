@@ -107,7 +107,7 @@ gewinnen. Gemessen auf „Normal“:
 | Gezeitenhydra                                    | 2 von 3                                      |
 | Bär, Koloss, Krake (2×), Automat, Dynamo, Glitch | 0 von 7, Boss noch bei 43 bis 85 %           |
 
-Ohne Ausweichen starb ein einfacher Spielablauf am Moosgolem nach 6 Sekunden. Das ist ein Warnsignal, kein Beweis: Der Bot
+Ohne Ausweichen starb ein einfacher Spielablauf am Moosgolem nach 6 Sekunden. Während dieser Messung liefen weitere Testbrowser mit; allein nachgemessen gewann der Bot 2 von 4 gegen den Moosgolem und 0 von 1 gegen den Sandwurm, die späteren Bosse sind nicht nachgemessen. Das ist ein Warnsignal, kein Beweis: Der Bot
 spielt schlechter als ein Mensch. Es passt aber zum Stufensprung: Wer nur die Dungeons spielt, kommt mit Stufe 7 aus Lumera,
 die Bärenhöhle hat Gebietsstufe 11.
 
