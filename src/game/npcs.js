@@ -11,6 +11,7 @@ import { shop } from './shop.js';
 import { ask, say } from '../ui/dialog.js';
 import { talkStory, talkVillageExtra, ysoldeHint } from './story.js';
 import { pick, talkHouse } from './house.js';
+import { gossipTurn } from './gossip.js';
 import { talkAnti } from './anti.js';
 import { talkSea } from './sea.js';
 import { talkSteam } from './steam.js';
@@ -42,6 +43,8 @@ export function talk(n) {
   if (talkStory(n) || talkVillageExtra(n)) return;
   if (talkPrologue(n)) return;
   if (n.id === 'ysolde') return talkYsolde(ysoldeHint());
+  // Erst der Hinweis, beim nächsten Mal eine Plauderei (#127)
+  if (HINTERS.includes(n.id) && game.S.items.sword && gossipTurn(n.id)) return;
   if (n.id === 'brann') {
     let t;
     if (!game.S.items.sword)
@@ -207,6 +210,9 @@ export function talk(n) {
     return;
   }
 }
+
+/** Leute mit Hinweisen, die dazwischen auch plaudern. */
+const HINTERS = ['brann', 'pim', 'oke', 'sefa', 'lienne', 'tamo'];
 
 /** Hadra, die Schmiedin: verbessert Schwert und Rüstung gegen Erz und Funken. */
 function talkSmith() {

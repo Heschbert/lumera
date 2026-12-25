@@ -4,7 +4,7 @@
  * findet im Archiv das Bild des Ordensgründers und steigt in den versiegelten
  * Tempelberg. Dazu Maras Markt, Sophrons Rätsel und der Diskuswurf.
  */
-import { shop } from './shop.js';
+import { shop, small } from './shop.js';
 import { playScene, sfx } from '../audio/audio.js';
 import { beat, glide } from './beat.js';
 import { store } from '../core/save.js';
@@ -16,6 +16,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { ANTI_GATE } from '../world/anti.js';
 import { MAR } from '../world/tiles.js';
 import { pick } from './house.js';
+import { gossip, gossipTurn } from './gossip.js';
 import { BLESSINGS, chooseBlessing, heal, reblessCost, stat } from './progress.js';
 import { TS } from '../core/config.js';
 import { mkEnemy } from '../entities/enemies.js';
@@ -32,12 +33,12 @@ const LINES = {
     'Brannos|Bronze! Kupfer und Zinn, zusammen geschmolzen. Härter als jeder Faustkeil.',
     'Brannos|Dein Schwert ist aus … Eisen? Unsinn. So etwas kann noch niemand schmieden.',
     'Brannos|Ich schmiede Helme für die Spiele. Und Pfannen. Vor allem Pfannen.',
-    'Brannos|Mein Ur-ur-ur-Großvater hat Steine aneinandergeschlagen. Ich schlage Metall. Familientradition.',
+    'Brannos|Drei Dinge machen einen guten Schmied: Feuer, Geduld und taube Ohren. Was hast du gesagt?',
   ],
   lia: [
     'Lia|Ich male Vasen. Schwarze Figuren auf rotem Ton. Oder rote auf schwarzem – je nach Laune.',
     'Lia|Diese Amphore zeigt Gruon beim Diskuswurf. Er hat darauf bestanden, dass ich ihn größer male.',
-    'Lia|Meine Vorfahren haben an Höhlenwände gemalt. Ich male auf Vasen. Die kann man wenigstens mitnehmen.',
+    'Lia|Die Götter male ich immer mit krummer Nase. Bisher hat sich keiner beschwert.',
     'Lia|Wenn du die Spiele gewinnst, male ich dich! Mit Lorbeerkranz. Und mehr Muskeln.',
   ],
   pimon: [
@@ -47,10 +48,17 @@ const LINES = {
     'Pimon|Der Mann in Schwarz nennt seine Toga „Anzug“. Komischer Typ.',
   ],
   gruon: [
-    'Gruon|Ich bin Gruon! 66 Meter mit dem Diskus! Mein Ur-Ur-Opa hat nur Steine getragen.',
+    'Gruon|Ich bin Gruon! 66 Meter mit dem Diskus! Merk dir das Gesicht. Es kommt bald auf eine Münze. Hoffe ich.',
     'Gruon|Training, Training, Training. Und Oliven. Viele Oliven.',
     'Gruon|Der Trick beim Diskus? Nicht zu früh loslassen. Und nicht zu spät. Genau dazwischen.',
-    'Gruon|Wenn du meinen Rekord brichst, trainiere ich eben doppelt so viel. Ehrenwort.',
+    {
+      if: '!ant_games',
+      p: ['Gruon|Wenn du meinen Rekord brichst, trainiere ich eben doppelt so viel. Ehrenwort.'],
+    },
+    {
+      if: 'ant_games',
+      p: ['Gruon|Ich trainiere jetzt mit zwei Disken. Gleichzeitig. Das wird bestimmt gut.'],
+    },
   ],
   brick: [
     'Brick|Toga? Nein danke. Ich bleib beim Anzug. Den kann man wenigstens bügeln.',
@@ -104,27 +112,7 @@ export function talkAnti(n) {
       true
     );
   }
-  if (n.id === 'gruon' && f.ant_games)
-    return (
-      say([
-        pick('gruon_lost', [
-          'Gruon|Du hast mich geschlagen! Respekt, Fremder. Nächstes Jahr bin ich wieder dran.',
-          'Gruon|Ich trainiere jetzt mit zwei Disken. Gleichzeitig. Das wird bestimmt gut.',
-        ]),
-      ]),
-      true
-    );
-  if (n.id === 'lia' && S.done.labyr)
-    return (
-      say([
-        pick('lia_done', [
-          'Lia|Ich male dich gerade auf eine Amphore – gegen den Bronzekoloss! Er ist klein, du bist groß.',
-          'Lia|Die Vase mit dir ist schon verkauft. Drei Mal. Ich male schnell nach.',
-        ]),
-      ]),
-      true
-    );
-  if (LINES[n.id]) return (say([pick('an_' + n.id, LINES[n.id])]), true);
+  if (LINES[n.id]) return gossip(n.id, LINES[n.id]);
   return false;
 }
 
@@ -215,6 +203,7 @@ function talkTalia() {
       'Talia|Bleib hinter meinem Schild, wenn es eng wird. Und sprich mit Nikandros, wenn du bereit bist. Er gibt das Zeichen.',
     ]);
   }
+  if (gossipTurn('talia0')) return;
   say([
     pick('talia_wait', [
       'Talia|Du hast gekämpft wie jemand, der etwas zu verlieren hat. Das gefällt mir.',
@@ -239,6 +228,7 @@ function talkJudge() {
       },
     );
   }
+  if (gossipTurn('judge')) return;
   if (f.ant_games)
     return say([
       'Nikandros|' +
@@ -794,6 +784,7 @@ function talkMara() {
         fn: () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10)),
         got: '+10 Pfeile',
       },
+      small('mara'),
       {
         t: 'Nur schauen',
         act: () =>
@@ -827,6 +818,7 @@ const RIDDLES = [
 
 function talkSophron() {
   const S = game.S;
+  if (S.flags.ant_quiz && gossipTurn('sophron')) return;
   if (S.flags.ant_quiz)
     return say([
       'Sophron|' +

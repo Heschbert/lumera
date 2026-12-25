@@ -5,7 +5,7 @@
  * wer er wirklich ist. Im Fernsehturm entscheidet Lio über Sven Kahl, und
  * Brick opfert sich. Dazu Kemals Imbiss, Mias Selfie und das Terminal.
  */
-import { shop } from './shop.js';
+import { shop, small } from './shop.js';
 import { playScene, sfx } from '../audio/audio.js';
 import { beat, fadeActor, stopGlide } from './beat.js';
 import { store } from '../core/save.js';
@@ -17,6 +17,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { CITY_GATE } from '../world/city.js';
 import { CB, FO } from '../world/tiles.js';
 import { pick } from './house.js';
+import { gossip, gossipTurn } from './gossip.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { diaryPage } from './diary.js';
@@ -38,7 +39,7 @@ const LINES = {
   ben: [
     'Ben|Ben, Bauleiter. Der Bauzaun geht nur mit Code auf. Den Code hat das Computersystem. Das Computersystem spinnt.',
     'Ben|Wir sollten den Fernsehturm streichen. Jetzt streicht er uns – alle Termine.',
-    'Ben|Mein Ur-Ur-Opa hat Pyramiden … nein, Steinkreise gebaut. Ich baue Türme. Die Familie wird immer höher.',
+    'Ben|Der Helm? Pflicht. Gegen herabfallende Formulare.',
   ],
   tom: [
     'Tom|Taxi gefällig? Geht gerade nicht. Das Navi schickt mich dauernd in den Fluss. Wir haben gar keinen Fluss.',
@@ -72,7 +73,7 @@ export function talkCity(n) {
   if (n.id === 'kemal') return (talkKemal(), true);
   if (n.id === 'mia') return (talkMia(), true);
   if (f.brick_dead && GLASSES[n.id] && wearsGlasses()) return (say([GLASSES[n.id]]), true);
-  if (LINES[n.id]) return (say([pick('ci_' + n.id, LINES[n.id])]), true);
+  if (LINES[n.id]) return gossip(n.id, LINES[n.id]);
   return false;
 }
 
@@ -158,7 +159,7 @@ function talkBrick() {
             'Zweitausendfünfhundert Jahre. Und ich hab immer noch keinen Club eröffnet. Peinlich, oder?',
           ]),
       ]);
-    return say([pick('ci_brick', LINES.brick)]);
+    return gossip('brick', LINES.brick);
   }
   f.ci_brick = 1;
   store();
@@ -649,6 +650,7 @@ function talkKemal() {
         fn: () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10)),
         got: '+10 Pfeile',
       },
+      small('kemal'),
       {
         t: 'Nur die Karte anschauen',
         act: () =>
@@ -681,11 +683,12 @@ function talkMia() {
       },
     );
   }
+  if (gossipTurn('mia')) return;
   say([
     'Mia|' +
       pick('mia', [
         'Unser Selfie hat 50.000 Herzen! Die Leute wollen wissen, wo man so ein Schwert kauft.',
-        'Liana hat Karten gezeichnet, Lili Fotos gemacht. Ich mache Videos. Bilder machen liegt bei uns in der Familie.',
+        'Ich hab das Selfie dreimal gemacht. Beim ersten hast du geblinzelt, beim zweiten ich, beim dritten das Schwert.',
         'Ohne Netz kein Video, ohne Video keine Follower. Danke, dass du das Netz gerettet hast!',
       ]),
   ]);

@@ -17,15 +17,21 @@ import { steamValve } from './steam.js';
 import { cityTerminal } from './city.js';
 import { heal } from './progress.js';
 import { price } from './choices.js';
+import { gossip } from './gossip.js';
 import { potMax } from './loot.js';
 
-const last = {};
-/** Zufälliger Eintrag, aber nie derselbe wie beim letzten Mal für diesen Schlüssel. */
+const bags = {};
+/** Zufälliger Eintrag; wiederholt sich erst, wenn alle an der Reihe waren (#127). */
 export function pick(key, list) {
-  let i = Math.floor(Math.random() * list.length);
-  if (list.length > 1 && i === last[key]) i = (i + 1) % list.length;
-  last[key] = i;
-  return list[i];
+  const b = (bags[key] ||= { used: new Set(), last: -1 });
+  let open = list.map((x, i) => i).filter((i) => !b.used.has(i));
+  if (!open.length) {
+    b.used.clear();
+    open = list.map((x, i) => i).filter((i) => list.length < 2 || i !== b.last);
+  }
+  b.last = open[Math.floor(Math.random() * open.length)];
+  b.used.add(b.last);
+  return list[b.last];
 }
 
 const BOUNCER_NO = [
@@ -188,8 +194,7 @@ export function talkHouse(n) {
   if (n.id === 'wenna') return (talkWenna(), true);
   if (n.id === 'oswin') return (talkOswin(), true);
   if (LINES[n.id]) {
-    say([pick(n.id, LINES[n.id])]);
-    return true;
+    return gossip(n.id, LINES[n.id]);
   }
   return false;
 }

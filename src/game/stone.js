@@ -19,6 +19,7 @@ import { fireBurns } from '../world/epochs.js';
 import { transition } from './flow.js';
 import { G } from '../world/tiles.js';
 import { pick } from './house.js';
+import { gossip } from './gossip.js';
 import { heal, refreshStats, stat } from './progress.js';
 import { flints } from './quests.js';
 import { joinCompanion } from './companions.js';
@@ -108,15 +109,7 @@ export function talkStone(n) {
   if (n.id === 'bruk') return (talkBruk(), true);
   if (n.id === 'ma') return (talkMa(), true);
   if (LINES[n.id]) {
-    if (n.id === 'li' && S.done.mammoth)
-      say([
-        pick('li_done', [
-          'Li|Li malt jetzt dich an Wand! Mit Bär. Bär klein, du groß.',
-          'Li|Alle kommen gucken. Bild von dir hat schon Fingerabdrücke.',
-        ]),
-      ]);
-    else say([pick('st_' + n.id, LINES[n.id])]);
-    return true;
+    return gossip(n.id, LINES[n.id]);
   }
   return false;
 }

@@ -668,6 +668,10 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   Dialogfenster und ohne Pause; `placeBark` sucht einen Platz, an dem keine Figur verdeckt wird (#126).
   Sprüche in `game/chatter.js`: `SOLO` je Welt und Figur (mit Bedingungen `[flagge, text]`), `PAIRS` als Wortwechsel;
   `game/ambient.js` wählt alle 11–19 s jemanden in der Nähe und wiederholt erst, wenn alles gesagt ist.
+- Plaudern (#127, v3.15): Texte in `game/gossip-a.js` (Lumera bis Seefahrt) und `gossip-b.js` (Industrie bis Zukunft): Seiten `p`,
+  Bedingung `if` (`a !b done:c`), Antworten `q`. `gossip(id, LINES)` wählt Neues vor Altem, Aktuelles vor Zeitlosem; `S.talk` merkt
+  sich Gesagtes. Figuren mit Hinweisen: `gossipTurn(id)` (abwechselnd Hinweis und Plauderei), Händler: Eintrag „Plaudern“ (`small`).
+  `pick(key, liste)` wiederholt ebenfalls erst, wenn alles dran war.
 - Zeitdruck (#86, v2.1): `ask(who, tx, opts, cb, { timer, def })` zeigt einen schrumpfenden Balken; läuft er ab,
   gilt `def`. Eingesetzt bei Bricks letzten Worten, dem Fremden am Waldpfad und dem fliehenden Kämpfer – nie bei
   großen Entscheidungen. Abschaltbar: Optionen → Zeitdruck (`settings.timed`).

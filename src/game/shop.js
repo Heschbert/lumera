@@ -9,6 +9,10 @@ import { game } from '../core/state.js';
 import { floatTxt } from '../entities/combat.js';
 import { ask, say } from '../ui/dialog.js';
 import { price } from './choices.js';
+import { chatty, gossip } from './gossip.js';
+
+/** Eintrag „Plaudern“ für die Händler mit Festpreisen; fehlt, wenn die Figur nichts zu erzählen hat. */
+export const small = (id) => chatty(id) && { t: 'Plaudern', act: () => gossip(id) };
 
 /**
  * @param {string} who Name des Händlers

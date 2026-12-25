@@ -91,6 +91,8 @@ export function newSave() {
     tiles: {},
     flags: {},
     visited: {},
+    // Plaudern: je Figur, was sie schon erzählt hat (game/gossip.js)
+    talk: {},
     deaths: 0,
     time: 0,
     pos: null,
@@ -561,6 +563,7 @@ export function sanitizeSave(input) {
   out.max = maxLife(out);
   out.hp = int(s.hp, 1, out.max, out.max);
 
+  out.talk = cleanMap(s.talk, (v) => Number.isInteger(v) && v > 0 && v < 2 ** 31);
   out.done = cleanMap(s.done, flagValue);
   out.opened = cleanMap(s.opened, flagValue);
   out.cleared = cleanMap(s.cleared, flagValue);

@@ -6,7 +6,7 @@
  * entscheidet Idas Signal über Edda. Nebenbei: Eddas verschwundener Bruder,
  * Friedas Klappenschrank und ein Elektromotor für Kessel.
  */
-import { shop } from './shop.js';
+import { shop, small } from './shop.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { bossStage, askIf } from './stage.js';
@@ -22,6 +22,7 @@ import { CB } from '../world/tiles.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { pick } from './house.js';
+import { gossip, gossipTurn } from './gossip.js';
 import { addLife, heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { broHints } from './quests.js';
@@ -37,7 +38,7 @@ const LINES = {
   lotte: [
     'Lotte|Ich tanze Charleston! Knie zusammen, Füße auseinander, und dann wackeln, wackeln, wackeln!',
     'Lotte|Ich habe gestern den Namen meines Tanzpartners vergessen. Mitten im Tanz. Er meinen auch. Wir haben einfach weitergetanzt.',
-    'Lotte|Meine Ur-Ur-Oma hat ums Feuer getanzt. Ich tanze unter Glühbirnen. Die Füße sind dieselben.',
+    'Lotte|Meine Schuhe haben mehr erlebt als ich. Der linke sogar mehr als der rechte.',
   ],
   emil: [
     'Emil|Straßenbahnfahrer Emil. Meine Bahn fährt mit Strom aus der Leitung da oben. Wenn welcher drin ist.',
@@ -79,7 +80,7 @@ export function talkElec(n) {
   if (n.id === 'hanne') return (talkHanne(), true);
   if (n.id === 'kurt') return (talkKurt(), true);
   if (n.id === 'max' && game.S.flags.el_arr && !game.S.flags.el_h2) return (hintMax(), true);
-  if (LINES[n.id]) return (say([pick('el_' + n.id, LINES[n.id])]), true);
+  if (LINES[n.id]) return gossip(n.id, LINES[n.id]);
   return false;
 }
 
@@ -477,7 +478,7 @@ function talkKurt() {
         ]);
       },
     );
-  say([pick('el_kurt', LINES.kurt)]);
+  gossip('kurt', LINES.kurt);
 }
 
 /** Eddas verschwundener Bruder: drei Hinweise führen ins Armenviertel. */
@@ -538,6 +539,7 @@ function talkFrieda() {
     return say([
       'Frieda|Fernmeldeamt, guten Tag! Bitte warten … bitte warten … Entschuldigung, hier brennt gerade die Luft!',
     ]);
+  if (S.flags.el_h1 && gossipTurn('frieda')) return;
   if (S.flags.el_h1)
     return say([
       'Frieda|' +
@@ -602,6 +604,7 @@ function talkHanne() {
               'Hanne|Hier, vor zwanzig Jahren, eine Kleinanzeige: „Scherenschleifer Theo, Armenviertel. Weiß nicht, woher er kommt. Fragt nach einer Lampe.“',
             ]),
         },
+      small('hanne'),
       {
         t: 'Nur die Schlagzeilen lesen',
         act: () =>

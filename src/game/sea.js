@@ -15,6 +15,7 @@ import { SEA_GATE } from '../world/sea.js';
 import { mapParts } from './quests.js';
 import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
+import { gossip, gossipTurn } from './gossip.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion, leaveCompanion } from './companions.js';
 import { diaryPage } from './diary.js';
@@ -30,14 +31,14 @@ const LINES = {
   liana: [
     'Liana|Ich zeichne Seekarten. Wo noch keiner war, male ich ein Seeungeheuer hin. Das ist Tradition.',
     'Liana|Die Welt ist rund! Ich habe es ausgerechnet. Mit einer Orange und viel Geduld.',
-    'Liana|Meine Vorfahrinnen haben auf Höhlenwände und Vasen gemalt. Ich male auf Pergament. Das passt in die Tasche.',
+    'Liana|Jede Karte hat einen Fehler. Meiner ist Absicht. So erkenne ich, wer bei mir abschreibt.',
     'Liana|Siehst du den Fleck auf meiner Karte? Das ist kein Seeungeheuer. Das ist Kaffee. Glaube ich.',
   ],
   grumo: [
     'Grumo|Ahoi! Ich bin Grumo, Matrose. Ich kann jeden Knoten. Außer den in meinem Magen bei Sturm.',
     'Grumo|Mein Bruder Henk ist auf dem Flaggschiff. Er steht drüben auf der Tafel. Das hat nichts zu bedeuten. Gar nichts.',
     'Grumo|Zitronen essen! Sonst fallen dir auf See die Zähne aus. Sagt der Schiffsarzt.',
-    'Grumo|Mein Ur-Ur-Opa hat Steine getragen, mein Opa Disken geworfen. Ich ziehe Taue. Die Familie wird immer stärker.',
+    'Grumo|Ich hab ein Herz auf den Arm tätowiert. Es sollte ein Anker werden. Der Kahn hat gewackelt.',
   ],
   pimo: [
     'Pimo|Ich werde Schiffsjunge auf der „Morgenstern“! Wenn ich groß genug bin. Und schwimmen kann.',
@@ -52,6 +53,34 @@ const LINES = {
   ],
 };
 
+/** Grumo, nachdem das Flaggschiff gebrochen ist. */
+const GRUMO_AFTER = [
+  {
+    if: 'sea_s_henk',
+    p: [
+      'Grumo|Henk schnarcht wieder so laut, dass die Möwen wegfliegen. Mein Bruder. Danke, Junge. Danke.',
+    ],
+  },
+  {
+    if: 'sea_s_henk',
+    p: [
+      'Grumo|Ich lasse ihn jetzt immer zuerst essen. Er merkt es nicht. Er denkt, ich mache Diät.',
+    ],
+  },
+  {
+    if: '!sea_s_henk',
+    p: [
+      'Grumo|Henk konnte jeden Knoten. Außer dem letzten. … Lass mich ein bisschen aufs Wasser schauen, ja?',
+    ],
+  },
+  {
+    if: '!sea_s_henk',
+    p: [
+      'Grumo|Du hast es versucht. Ich weiß das. Frag mich an einem anderen Tag, ob ich es glaube.',
+    ],
+  },
+];
+
 /** Gespräche der Seefahrt. Liefert true, wenn hier geantwortet wurde. */
 export function talkSea(n) {
   const f = game.S.flags;
@@ -64,16 +93,9 @@ export function talkSea(n) {
   if (n.id === 'sabia') return (talkSabia(), true);
   if (n.id === 'leona') return (talkLeona(), true);
   if (CREW.some((c) => c.id === n.id)) return (talkCrew(n), true);
-  if (n.id === 'grumo' && f.sea_lost)
-    return (
-      say([
-        f.sea_s_henk
-          ? 'Grumo|Henk schnarcht wieder so laut, dass die Möwen wegfliegen. Mein Bruder. Danke, Junge. Danke.'
-          : 'Grumo|Henk konnte jeden Knoten. Außer dem letzten. … Lass mich ein bisschen aufs Wasser schauen, ja?',
-      ]),
-      true
-    );
-  if (LINES[n.id]) return (say([pick('se_' + n.id, LINES[n.id])]), true);
+  // Bricht das Flaggschiff, ist Grumos Bruder gerettet oder ertrunken: nichts Lustiges mehr von vorher
+  if (n.id === 'grumo' && f.sea_lost) return gossip('grumo', GRUMO_AFTER);
+  if (LINES[n.id]) return gossip(n.id, LINES[n.id]);
   return false;
 }
 
@@ -192,11 +214,12 @@ function talkBrick() {
     return say([
       `Brick|Kartenteile? Bring mir alle drei. Mit einem halben Ozean kann ich nichts anfangen. (${mapParts(S)}/3)`,
     ]);
-  say([pick('se_brick', LINES.brick)]);
+  gossip('brick', LINES.brick);
 }
 
 /** Die geretteten Männer am Kai. */
 function talkCrew(n) {
+  if (gossipTurn(n.id)) return;
   say([
     pick(
       'crew_' + n.id,
@@ -492,6 +515,8 @@ function talkSabia() {
     opts.push('10 Armbrustbolzen – 15');
     acts.push(buy(15, () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10))));
   }
+  opts.push('Plaudern');
+  acts.push(() => gossip('sabia'));
   opts.push('Nur schnuppern');
   acts.push(() => say(['Sabia|Riech ruhig. Zimt, Nelke, Muskat. Das Riechen ist umsonst.']));
   ask(

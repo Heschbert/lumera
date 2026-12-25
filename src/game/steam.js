@@ -18,6 +18,7 @@ import { ENGINEER, STEAM_GATE } from '../world/steam.js';
 import { fortyFound } from './quests.js';
 import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
+import { gossip, gossipTurn } from './gossip.js';
 import { heal, stat } from './progress.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, transition } from './flow.js';
@@ -38,7 +39,7 @@ const LINES = {
   gruber: [
     'Gruber|Glück auf! Ich bin Gruber, Hauer in der Zeche. Also: war. Bis der Koloss kam.',
     'Gruber|Der Dampfkoloss war mal unsere beste Fördermaschine. Dann hat er das Kesselfeuer gefressen und dreht durch.',
-    'Gruber|Mein Ur-Ur-Opa hat Steine geschleppt, mein Opa Taue gezogen. Ich schaufle Kohle. Die Familie wird immer dreckiger.',
+    'Gruber|Ich wasche mich jeden Samstag. Sonntags erkennt mich dann keiner.',
   ],
   fritz: [
     'Fritz|Extrablatt, Extrablatt! Fremder aus dem Wirbel gesichtet! … Ach, das bist ja du.',
@@ -77,6 +78,7 @@ export function talkSteam(n) {
   if (n.id === 'hedda') return (talkHanna(), true);
   if (n.id === 'emil') return (talkEmil(), true);
   if (f.steam_hid && WITNESS[n.id] && !f['steam_w_' + n.id]) return (witness(n.id), true);
+  if (n.id === 'fritz' && f.steam_hid && gossipTurn('fritz')) return true;
   if (n.id === 'fritz' && f.steam_hid && fortyFound(game.S) < 3)
     return (
       say([
@@ -87,7 +89,7 @@ export function talkSteam(n) {
     );
   if (n.id === 'sabine') return (talkSabine(), true);
   if (n.id === 'lili') return (talkLili(), true);
-  if (LINES[n.id]) return (say([pick('sm_' + n.id, LINES[n.id])]), true);
+  if (LINES[n.id]) return gossip(n.id, LINES[n.id]);
   return false;
 }
 
@@ -389,6 +391,8 @@ function talkSabine() {
     opts.push('10 Stahlpfeile – 15');
     acts.push(buy(15, () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10))));
   }
+  opts.push('Plaudern');
+  acts.push(() => gossip('sabine'));
   opts.push('Nur gucken');
   acts.push(() => say(['Sabine|Gucken ist frei. Riechen auch. Hmm, frisches Brot.']));
   ask(
@@ -424,11 +428,12 @@ function talkLili() {
       },
     );
   }
+  if (gossipTurn('lili')) return;
   say([
     'Lili|' +
       pick('lili', [
         'Dein Bild hängt jetzt im Schaufenster. Die Leute fragen, warum du so ernst guckst.',
-        'Meine Ur-Ur-Oma hat auf Höhlenwände gemalt. Ich male mit Licht. Die Familie bleibt beim Bildermachen.',
+        'Gestern wollte einer sein Pferd fotografieren lassen. Das Pferd hat stillgehalten. Der Herr nicht.',
         'Ein Bild braucht eine halbe Minute. Deshalb lächelt niemand darauf. Lächle mal eine halbe Minute!',
       ]),
   ]);

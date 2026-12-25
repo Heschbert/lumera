@@ -16,6 +16,7 @@ import { openMinigame } from '../ui/minigames.js';
 import { SPACE_GATE } from '../world/space.js';
 import { MT } from '../world/tiles.js';
 import { pick } from './house.js';
+import { gossip } from './gossip.js';
 import { heal, refreshStats, stat } from './progress.js';
 import { joinCompanion } from './companions.js';
 import { clampCam } from './camera.js';
@@ -67,7 +68,7 @@ export function talkSpace(n) {
   if (n.id === 'juri') return (talkJuri(), true);
   if (n.id === 'zed') return (talkZed(), true);
   if (n.id === 'nova' && !game.S.flags.space_star) return (talkNova(), true);
-  if (LINES[n.id]) return (say([pick('sp_' + n.id, LINES[n.id])]), true);
+  if (LINES[n.id]) return gossip(n.id, LINES[n.id]);
   return false;
 }
 
@@ -190,7 +191,7 @@ function novaPage() {
 function talkRobbi() {
   const S = game.S,
     f = S.flags;
-  if (!f.sp_arr) return say([pick('sp_robbi', LINES.robbi)]);
+  if (!f.sp_arr) return gossip('robbi', LINES.robbi);
   const glitch = !!f.sven_saved;
   say(
     glitch
@@ -972,6 +973,8 @@ function talkZed() {
     opts.push('10 Lichtpfeile – 15');
     acts.push(buy(15, () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10))));
   }
+  opts.push('Plaudern');
+  acts.push(() => gossip('zed'));
   opts.push('Nur umschauen');
   acts.push(() =>
     say([
