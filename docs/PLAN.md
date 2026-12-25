@@ -85,7 +85,8 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
 - #122 Meer bis zum linken Rand, #123 nach dem Kapitel direkt in die nächste Epoche, #124 Ziel wird blass, #125 Kamera und Szenen,
   #126 Sprechblasen → v3.14.0 (erledigt): `game/camera.js`, `world/path.js`, `game/chatter.js`; Ankunft und Arena in Aurelia neu.
 - #127 vielfältigere Gespräche → v3.15.0 (erledigt): rund 130 neue Themen für 45 Figuren, viele mit Antworten (`game/gossip*.js`).
-- #128 Rätsel fordernder und mit Kick → v3.16.0 (in Arbeit).
+- #128 Rätsel fordernder und mit Kick → v3.16.0 (erledigt): zehn neue Raumkarten (Tempelberg, Nebelgrotte, Fernsehturm, Reaktor),
+  Meisterstern für kurze Lösungen, Teilziele, erwachende Gegner, Lösungsmoment. Bärenhöhle: nur erwachende Gegner, keine Sterne.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

@@ -4,6 +4,7 @@
  */
 import { game } from '../core/state.js';
 import { sceneOn } from '../game/beat.js';
+import { replayKit, starOpen } from '../game/kits.js';
 import { restartRoom } from '../game/rooms.js';
 import { puzzleSolved } from '../game/tools.js';
 import { dlg } from './dialog.js';
@@ -18,7 +19,9 @@ const btn = el(
     id: 'roomNew',
     class: 'hide',
     onclick: () => {
-      if (game.state === 'play' && !dlg) restartRoom();
+      if (game.state !== 'play' || dlg) return;
+      if (game.kit?.pz && (game.kit.solved || game.kit.replay)) replayKit();
+      restartRoom();
     },
   },
   '↺ Raum neu',
@@ -26,7 +29,15 @@ const btn = el(
 document.body.append(btn);
 
 let vis = false,
-  glow = false;
+  glow = false,
+  text = '';
+/** Beschriftung: Züge und Meisterstern, sobald der Raum einen hat. */
+function label() {
+  const q = game.kit;
+  if (!q?.pz || !q.star) return '↺ Raum neu';
+  if (q.solved) return '↺ Noch mal für den ★';
+  return `↺ Raum neu · Züge ${q.n} · ★ bis ${q.star}`;
+}
 
 /** Jedes Bild: schreibt nur bei Änderung ins DOM. */
 export function roomBtnTick() {
@@ -39,10 +50,15 @@ export function roomBtnTick() {
     !sceneOn() &&
     !game.boss &&
     !wheelOpen() &&
-    !game.S.cleared[game.world.id + ':' + game.room.k + ':pz'] &&
-    !puzzleSolved(game.room.k)
+    (starOpen() ||
+      ((game.kit?.replay || !game.S.cleared[game.world.id + ':' + game.room.k + ':pz']) &&
+        !puzzleSolved(game.room.k)))
   );
   if (v !== vis) btn.classList.toggle('hide', !(vis = v));
-  const g = v && !!game.kit?.dead;
+  if (!v) return;
+  const tx = label();
+  if (tx !== text) btn.textContent = text = tx;
+  btn.classList.toggle('late', !!game.kit?.star && game.kit.n > game.kit.star);
+  const g = !!game.kit?.dead;
   if (g !== glow) btn.classList.toggle('dead', (glow = g));
 }

@@ -236,6 +236,16 @@ const grav = {
 };
 
 export const KITS = { fire, beam, horn, holo, grav };
+/** Was im Raum schon geschafft ist (Felder): brennende Feuer, Scheiben, vertäute Boote, Terminale, Zellen. */
+export const marks = (id, s) =>
+  id === 'horn'
+    ? s.b.filter((v) => v < 0 && v > -900).map((v) => -1 - v)
+    : { fire: s.lit, beam: s.lit, holo: s.on, grav: s.got }[id];
+/** Alle Ziele eines Raums. */
+export const goals = (id, m) =>
+  find(m, { fire: 'k', beam: 'T', horn: 'D', holo: 'm', grav: '*' }[id]);
+/** So viele Züge erlaubt der Meisterstern: kürzester Weg (`par`) plus ein Viertel. */
+export const starAt = (par) => par + Math.max(1, Math.round(par / 4));
 /** Zustand ohne die flüchtigen Angaben für das Bild. */
 export const plain = ({ at: _a, hit: _h, shot: _s, turned: _t, from: _f, sunk: _k, ...s }) => s;
 

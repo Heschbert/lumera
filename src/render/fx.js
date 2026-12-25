@@ -138,7 +138,7 @@ function tint(col, a = 0.35, dur = 1.2) {
 
 /**
  * Einen großen Moment inszenieren.
- * @param {'gate'|'boss'|'phase'|'flame'|'light'|'shadow'|'still'|'level'} kind
+ * @param {'solve'|'master'|'gate'|'boss'|'phase'|'flame'|'light'|'shadow'|'still'|'level'} kind
  */
 export function moment(kind, x = game.P?.x || 0, y = game.P?.y || 0) {
   if (kind === 'gate') {
@@ -190,6 +190,15 @@ export function moment(kind, x = game.P?.x || 0, y = game.P?.y || 0) {
     game.shake = Math.max(game.shake, 0.2);
   } else if (kind === 'still') {
     tint('#8ab4ff', 0.35, 1.2);
+  } else if (kind === 'solve' || kind === 'master') {
+    // Rätsel gelöst: ein Atemzug Zeitlupe, dann läuft das Licht durch den Raum
+    const m = kind === 'master';
+    fx.slow = m ? 0.5 : 0.3;
+    rays(x, y - 6, m ? '#ffd77a' : '#fff3c4', m ? 2.2 : 1.4, m ? 14 : 9);
+    wave(x, y, '#fff3c4', 130, 0.9);
+    wave(x, y, m ? '#ffb84a' : '#ffe680', 220, 1.3, 0.2);
+    tint('#ffd77a', m ? 0.4 : 0.25, 1.4);
+    burst(x, y, '#ffe9a8', m ? 44 : 24, 130, 1.1, 3, -30);
   } else if (kind === 'level') {
     rays(x, y - 6, '#ffe680', 1.4, 8);
     wave(x, y, '#ffe680', 110, 0.8);

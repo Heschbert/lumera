@@ -3,17 +3,27 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newSave, sanitizeSave } from '../../src/core/save.js';
 import { DUN } from '../../src/world/dungeons.js';
-import { KITS, VEC, find, next, plain, solvable } from '../../src/world/kits.js';
+import {
+  KITS,
+  VEC,
+  find,
+  goals,
+  marks,
+  next,
+  plain,
+  solvable,
+  starAt,
+} from '../../src/world/kits.js';
 import { entryOf } from './helpers/plates.js';
 import { solveKit } from './helpers/kits.js';
 
 /** Züge der kürzesten Lösung je Rätselraum, in der Reihenfolge des Wegs (Fackel: Schritte und Züge). */
 const WANT = {
   mammoth: { '3,1': 17, '2,1': 33, '1,0': 35, '1,1': 37 },
-  labyr: { '1,3': 1, '0,2': 4, '2,3': 6, '2,1': 5 },
-  nebel: { '2,1': 1, '2,0': 4, '3,0': 6, '3,1': 8 },
-  tv: { '0,4': 1, '0,3': 4, '0,1': 6, '0,0': 6 },
-  reactor: { '3,2': 1, '3,1': 2, '2,0': 4, '1,2': 8 },
+  labyr: { '1,3': 1, '0,2': 6, '2,3': 8, '2,1': 10 },
+  nebel: { '2,1': 1, '2,0': 5, '3,0': 8, '3,1': 11 },
+  tv: { '0,4': 1, '0,3': 4, '0,1': 8, '0,0': 9 },
+  reactor: { '3,2': 1, '3,1': 2, '2,0': 7, '1,2': 10 },
 };
 for (const [id, rooms] of Object.entries(WANT))
   for (const k of Object.keys(rooms))
@@ -24,6 +34,7 @@ for (const [id, rooms] of Object.entries(WANT))
       const s = solveKit(def.kit, r.m, entryOf(id, k));
       assert.ok(s, 'keine Lösung');
       assert.equal(s.steps, rooms[k]);
+      if (r.par) assert.equal(r.par, s.steps, 'Meisterstern rechnet mit dem kürzesten Weg');
     });
 
 test('Fackel: verliert je Feld Glut, Feuer frischt auf, Zugluft löscht', () => {
@@ -91,14 +102,28 @@ test('Alter Spielstand: fünf Dungeons beginnen frisch, geholte Kräuter bleiben
   assert.deepEqual(Object.keys(s.cleared), ['mine:0,2']);
 });
 
-test('Sackgassen: Nebelgrotte 3,0 ist nach einem Stoß nach Norden verfahren, sonst lösbar', () => {
+test('Sackgassen: Nebelgrotte 3,0 kann man verfahren (Raum neu leuchtet), der erste Stoß ist nie falsch', () => {
   const m = DUN.nebel.rooms['3,0'].m,
     K = KITS.horn,
     s = K.init(m);
   assert.ok(solvable('horn', m, s, 0));
-  assert.equal(solvable('horn', m, plain(K.act(m, s, 0, 1)), 0), false);
-  for (const d of [0, 2, 3])
+  for (const d of [0, 1, 2, 3])
     assert.ok(solvable('horn', m, plain(K.act(m, s, 0, d)), 0), 'Zug ' + d);
+  const seen = new Set(),
+    todo = [s];
+  let dead = false;
+  while (todo.length && !dead) {
+    const q = todo.pop(),
+      key = JSON.stringify(q);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    dead = !solvable('horn', m, q, 0);
+    for (let d = 0; d < 4; d++) {
+      const t = K.act(m, q, 0, d);
+      if (t) todo.push(plain(t));
+    }
+  }
+  assert.ok(dead);
   for (const [id, kit] of [
     ['nebel', 'horn'],
     ['reactor', 'grav'],
@@ -133,4 +158,16 @@ test('Sternenreaktor: kein Zug führt in eine Sackgasse, von überall geht es zu
     }
     assert.ok(seen.size > 20, k);
   }
+});
+
+test('Meisterstern: ein Viertel Luft über dem kürzesten Weg; Teilziele zählen in jedem Baukasten', () => {
+  assert.deepEqual([4, 8, 11].map(starAt), [5, 10, 14]);
+  for (const id of ['mammoth', 'labyr', 'nebel', 'tv', 'reactor'])
+    for (const r of Object.values(DUN[id].rooms))
+      if (r.pz) {
+        const kit = DUN[id].kit,
+          K = KITS[kit];
+        assert.equal(marks(kit, K.init(r.m)).length, 0, id);
+        assert.deepEqual(marks(kit, K.done(r.m)).sort(), goals(kit, r.m).sort(), id);
+      }
 });

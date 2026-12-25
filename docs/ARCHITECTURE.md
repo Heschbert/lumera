@@ -671,6 +671,10 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Plaudern (#127, v3.15): Texte in `game/gossip-a.js` (Lumera bis Seefahrt) und `gossip-b.js` (Industrie bis Zukunft): Seiten `p`,
   Bedingung `if` (`a !b done:c`), Antworten `q`. `gossip(id, LINES)` wählt Neues vor Altem, Aktuelles vor Zeitlosem; `S.talk` merkt
   sich Gesagtes. Figuren mit Hinweisen: `gossipTurn(id)` (abwechselnd Hinweis und Plauderei), Händler: Eintrag „Plaudern“ (`small`).
+- Rätsel mit Kick (#128, v3.16): Raumfeld `par` = kürzeste Lösung in Zügen (der Löser in `tests/unit/helpers/kits.js` beweist sie),
+  Meisterstern bis `starAt(par)` Züge: 30 Funken, 1 Gluterz, für den letzten Stern im Dungeon 3; Flagge `mz_<dungeon>_<x>_<y>`.
+  `wake` = Gegner, die ab der Hälfte der Teilziele (`marks`/`goals` in `world/kits.js`) erscheinen. `progress`, `finish` und
+  `replayKit` (gelösten Raum für den Stern wiederholen, Tür bleibt offen) in `game/kits.js`, Bild: `moment()` in `render/fx.js`.
   `pick(key, liste)` wiederholt ebenfalls erst, wenn alles dran war.
 - Zeitdruck (#86, v2.1): `ask(who, tx, opts, cb, { timer, def })` zeigt einen schrumpfenden Balken; läuft er ab,
   gilt `def`. Eingesetzt bei Bricks letzten Worten, dem Fremden am Waldpfad und dem fliehenden Kämpfer – nie bei

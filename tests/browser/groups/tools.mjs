@@ -103,6 +103,13 @@ export default async function ({ page, step, drain, expect, shot = async () => {
           [id, k],
         );
         expect(ok, `${id} ${k} nicht gelöst`);
+        if (r.par) {
+          const star = await page.evaluate(
+            (f) => !!window.__dbg.S.flags[f],
+            `mz_${id}_${k.replace(',', '_')}`,
+          );
+          expect(star, `${id} ${k}: kein Meisterstern trotz kürzestem Weg`);
+        }
         await drain();
       }
       if (def.main) {

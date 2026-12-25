@@ -122,6 +122,7 @@ export function solveRoom(k) {
   const c = game.world.chests.find((c) => c.hidden === k + ':pz');
   if (c) burst(c.x * TS, c.y * TS, '#ffe78a', 20, 60);
   sfx.secret();
+  moment('solve');
   game.shake = 0.15;
   store();
 }

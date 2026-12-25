@@ -12,9 +12,12 @@ import { game } from '../core/state.js';
 import { WEAK } from '../entities/bosscore.js';
 import { burst, floatTxt, hitEnemy } from '../entities/combat.js';
 import { setTile } from '../render/chunks.js';
-import { GLUT, KITS, cell, plain, rays, solvable } from '../world/kits.js';
+import { GLUT, KITS, cell, goals, marks, plain, rays, solvable, starAt } from '../world/kits.js';
 import { KFL, KSO, PIT, SOLID, WA } from '../world/tiles.js';
 import { gateStep } from './gate.js';
+import { store } from '../core/save.js';
+import { mkEnemy } from '../entities/enemies.js';
+import { moment } from '../render/fx.js';
 import { DIRV, fireAt, nearDoor, solveRoom } from './tools.js';
 
 const COOL = 0.35,
@@ -43,6 +46,12 @@ const mid = (i) => toTile(i).map((v) => (v + 0.5) * TS);
 const lioOn = (x, y) =>
   Math.abs(game.P.x - (x + 0.5) * TS) < 12.5 && Math.abs(game.P.y - (y + 0.5) * TS) < 12.5;
 
+/** Raum, den Lio für den Meisterstern noch einmal spielt, und Raum, in dem schon etwas erwacht ist. */
+let again = '',
+  woke = '';
+const roomId = (k) => game.world.id + ':' + k;
+export const starKey = (w, k) => 'mz_' + w + '_' + k.replace(',', '_');
+
 function setup() {
   const def = game.world.def,
     r = game.room,
@@ -52,10 +61,13 @@ function setup() {
   const m = r.def.m || Array(9).fill('.............'),
     K = KITS[def.kit],
     pz = r.def.pz === def.kit,
-    solved = pz && !!game.S.cleared[game.world.id + ':' + r.k + ':pz'];
+    replay = again === roomId(r.k),
+    solved = pz && !replay && !!game.S.cleared[roomId(r.k) + ':pz'];
+  again = '';
   const s = solved ? K.done(m) : K.init(m);
   if (def.kit === 'fire' && old?.w === game.world) s.fl = old.s.fl;
-  game.kit = { id: def.kit, k: r.k, w: game.world, m, s, pz, solved, i: -1 };
+  game.kit = { id: def.kit, k: r.k, w: game.world, m, s, pz, solved, replay, n: 0, i: -1 };
+  if (pz && r.def.par) game.kit.star = starAt(r.def.par);
   // ohne Feuerstelle im Raum brennt die Fackel weiter
   game.kit.endless = def.kit === 'fire' && !m.join('').includes('f');
   boats(true);
@@ -80,12 +92,16 @@ function sync() {
   );
 }
 
-function apply(s) {
+/** Neuer Zustand; `move`: Lio hat das Werkzeug benutzt (zählt als Zug). */
+function apply(s, move = true) {
   const q = game.kit,
-    K = KITS[q.id];
+    K = KITS[q.id],
+    had = marks(q.id, q.s);
   q.s = plain(s);
   sync();
   if (!q.pz || q.solved) return;
+  if (move) q.n++;
+  progress(q, had);
   if (!K.won(q.m, q.s)) {
     // Verfahren? Dann leuchtet „Raum neu“ auf (ui/roombtn.js), und ein Tipp sagt es
     q.dead = !solvable(q.id, q.m, q.s, s.at ?? toCell(...tileOf()));
@@ -94,10 +110,84 @@ function apply(s) {
   q.dead = false;
   q.solved = true;
   solveRoom(q.k);
+  finish(q);
   if (q.id === 'holo') sync();
   const tx = gateStep(q.k);
-  if (tx) floatTxt(game.P.x, game.P.y - 22, tx, '#ffe680');
+  if (tx) floatTxt(game.P.x, game.P.y - 34, tx, '#ffe680');
 }
+
+const SCALE = [294, 349, 392, 440, 523, 587];
+/** Ein Teilziel ist geschafft: Klang steigt mit jedem Schritt, Licht am Ziel; auf halbem Weg kann etwas erwachen. */
+function progress(q, had) {
+  const now = marks(q.id, q.s),
+    all = goals(q.id, q.m).length;
+  if (now.length <= had.length) return;
+  for (const i of now.filter((v) => !had.includes(v))) {
+    const [x, y] = mid(i);
+    burst(x, y, '#ffe9a8', 18, 70, 0.7, 2.4, -30);
+    game.parts.push({ x, y, vx: 0, vy: 0, life: 0.5, ml: 0.5, col: 'lring', sz: 60 });
+    if (now.length < all) floatTxt(x, y - 12, `${now.length} von ${all}`, '#ffe680');
+  }
+  tone(SCALE[Math.min(now.length, 6) - 1], 0.35, 'sine', 0.045);
+  const wake = game.room.def.wake;
+  if (!wake || woke === roomId(q.k) || now.length < all / 2 || now.length >= all) return;
+  woke = roomId(q.k);
+  // Das Licht weckt, was hier geschlafen hat: weit weg von Lio, auf freiem Boden
+  const free = [];
+  q.m.forEach((row, y) =>
+    [...row].forEach((c, x) => {
+      if (c !== '.' || x < 1 || x > 11 || y < 1 || y > 7) return;
+      const [px, py] = mid(y * 13 + x),
+        d = Math.hypot(px - game.P.x, py - game.P.y);
+      if (d > 56) free.push([d, px, py]);
+    }),
+  );
+  free.sort((a, b) => a[0] - b[0]);
+  wake.forEach((t, n) => {
+    const at = free[Math.floor(((n + 0.5) / wake.length) * free.length)];
+    if (!at) return;
+    const e = mkEnemy(t, at[1], at[2]);
+    game.ents.push(e);
+    burst(e.x, e.y, '#8a5ac8', 26, 80, 0.8, 3);
+  });
+  moment('shadow', game.P.x, game.P.y);
+  floatTxt(game.P.x, noteY(game.P.y) - 12, 'Etwas ist aufgewacht!', '#d8a8ff');
+}
+
+/** Höhe einer Meldung über Lio; in den oberen Reihen eines Raums unter ihm, sonst schneidet der Bildrand sie ab. */
+const noteY = (y) => (y % (RH * TS) < 4.5 * TS ? y + 30 : y - 22);
+
+/** Gelöst: Zeitlupe und Licht. Mit wenigen Zügen gibt es den Meisterstern und eine Belohnung. */
+function finish(q) {
+  const S = game.S,
+    P = game.P,
+    key = starKey(game.world.id, q.k);
+  const star = q.star && q.n <= q.star;
+  if (star) moment('master', P.x, P.y);
+  (star ? [392, 494, 587, 784] : [294, 370, 440]).forEach((f, n) =>
+    tone(f, 0.5, 'sine', 0.04, 0, 0.12 + n * 0.11),
+  );
+  if (!star) {
+    if (q.star) floatTxt(P.x, noteY(P.y), `Gelöst in ${q.n} Zügen`, '#fff3c4');
+    return;
+  }
+  if (S.flags[key]) return floatTxt(P.x, noteY(P.y), '★ Meisterhaft!', '#ffd77a');
+  S.flags[key] = 1;
+  const rooms = Object.entries(game.world.def.rooms).filter(([, r]) => r.par),
+    all = rooms.every(([k]) => S.flags[starKey(game.world.id, k)]);
+  S.sparks = Math.min(9999, S.sparks + 30);
+  S.ore += all ? 3 : 1;
+  floatTxt(P.x, noteY(P.y), `★ Meisterhaft! +30 Funken, +${all ? 3 : 1} Gluterz`, '#ffd77a');
+  store();
+}
+
+/** Fehlt in diesem gelösten Raum noch der Meisterstern? */
+export const starOpen = () => {
+  const q = game.kit;
+  return !!(q?.star && q.solved && !game.S.flags[starKey(game.world.id, q.k)]);
+};
+/** Gelösten Raum für den Stern noch einmal spielen: Türen bleiben offen, beim Verlassen ist alles wieder gelöst. */
+export const replayKit = () => (again = roomId(game.kit.k));
 
 /** Laternenboote gleiten zu ihrem Feld (nur fürs Bild). */
 function boats(jump, sunk = []) {
@@ -379,7 +469,7 @@ export function kitTick(dt) {
       noise(0.2, 0.04, 2400);
     }
     if (more) sfx.pick();
-    apply(s);
+    apply(s, false);
   } else if (q.id === 'holo') sync();
 }
 

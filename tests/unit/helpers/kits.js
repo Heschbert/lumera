@@ -73,6 +73,8 @@ export function solveKit(id, m, from, o = {}) {
   if (K.won(m, s0)) return { steps: 0, states: 0, path: [] };
   const seen = new Set([key(s0, Math.min(...r0))]);
   let layer = [{ s: s0, r: r0, path: [] }];
+  // Spiegel: Derselbe Zustand entsteht von vielen Feldern aus, die Gegend nur einmal berechnen
+  const raw = new Set();
   for (let steps = 1; layer.length; steps++) {
     const nx = [];
     for (const q of layer)
@@ -80,6 +82,11 @@ export function solveKit(id, m, from, o = {}) {
         for (const d of id === 'holo' ? [0] : [0, 1, 2, 3]) {
           const t = K.act(m, q.s, i, d);
           if (!t) continue;
+          if (id === 'beam') {
+            const rk = key(t, Math.min(...q.r));
+            if (raw.has(rk)) continue;
+            raw.add(rk);
+          }
           const [s, r] = region(plain(t), t.at ?? i),
             path = [...q.path, { i, d, act: true }];
           if (K.won(m, s)) return { steps, states: seen.size, path };

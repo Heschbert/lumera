@@ -2603,6 +2603,9 @@ body.falling #dlg {
   color: #ffe9a8;
   animation: goalNew 1s ease-in-out infinite;
 }
+#roomNew.late {
+  opacity: 0.7;
+}
 #roomNew.hide,
 body.inmenu #roomNew {
   display: none;
