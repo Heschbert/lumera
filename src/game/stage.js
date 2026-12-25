@@ -8,7 +8,8 @@ import { burst } from '../entities/combat.js';
 import { ask, say } from '../ui/dialog.js';
 import { playScene } from '../audio/audio.js';
 import { beat, fadeActor, glide } from './beat.js';
-import { clampCam, transition } from './flow.js';
+import { clampCam } from './camera.js';
+import { transition } from './flow.js';
 
 /** Aussehen Morrhans als Figur (wie in der Nacht der Leere). */
 export const MORRHAN = { id: 'morrhan', name: 'Morrhan', col: '#1d1828', hair: '#0e0b16' };
@@ -43,6 +44,7 @@ export function stage(o, play) {
       x: (all.reduce((n, a) => n + a[0], 0) / all.length) * TS,
       y: ((Math.min(...ys) + Math.max(...ys)) / 2) * TS,
       low: Math.max(...ys) * TS,
+      zoom: Math.max(...all.map((a) => Math.abs(a[0] - o.x))) < 7 ? 1.14 : 1,
     };
     game.ents = game.ents.filter((e) => e.boss);
     const hid = w.npcs.filter((n) => !n.hidden && !keep.includes(n.id));

@@ -21,6 +21,7 @@ import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { game } from '../core/state.js';
 import { newPlayer } from '../entities/player.js';
 import { enterWorld, epochWorld, showBanner } from '../game/flow.js';
+import { landSpot } from '../world/path.js';
 import { resetGoal } from './goal.js';
 import { playOpening } from './opening.js';
 import { showHint } from './toast.js';
@@ -457,7 +458,7 @@ function startGame(cont) {
   game.P = newPlayer(0, 0);
   game.state = 'play';
   game.beats = [];
-  const p = cont && game.S.pos ? game.S.pos : game.over.start;
+  const p = cont && game.S.pos ? landSpot(game.over, game.S.pos) : game.over.start;
   enterWorld(game.over, p.x, p.y, 0);
   // Neues Spiel: der Vorspann in der Welt (game/opening.js) geht nahtlos in die Steuerung über
   if (!cont)

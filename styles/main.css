@@ -1094,6 +1094,12 @@ body.talk #bS {
   color: #fff6d8;
   text-align: left;
   touch-action: manipulation;
+  transition: opacity 0.4s;
+}
+/* #124: nach ein paar Sekunden tritt das Ziel langsam zurück */
+#goal.calm {
+  opacity: 0.32;
+  transition: opacity 7s ease-in;
 }
 #goal span {
   overflow: hidden;
@@ -1118,7 +1124,7 @@ body.talk #bS {
   animation: goalNew 1s ease-in-out infinite;
   border-color: #ffd77a;
 }
-#goal.free {
+#goal.free:not(.calm) {
   opacity: 0.6;
   border-color: rgba(255, 255, 255, 0.25);
 }

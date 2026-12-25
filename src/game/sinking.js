@@ -5,7 +5,7 @@
  * Lio selbst kann hier nicht sterben. Nichts davon wiederholt sich: Das Ergebnis bleibt.
  */
 import { playScene, sfx } from '../audio/audio.js';
-import { beat, fadeActor } from './beat.js';
+import { beat, fadeActor, glide } from './beat.js';
 import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { settings } from '../core/settings.js';
@@ -17,7 +17,8 @@ import { dlg, say } from '../ui/dialog.js';
 import { BU, LM, PLK, WA } from '../world/tiles.js';
 import { mkWorld } from '../world/world.js';
 import { choose, consequence } from './choices.js';
-import { clampCam, enterWorld, transition } from './flow.js';
+import { clampCam } from './camera.js';
+import { enterWorld, transition } from './flow.js';
 import { collectBossLoot } from './rooms.js';
 import { MORRHAN } from './stage.js';
 
@@ -125,10 +126,11 @@ export function tooLate(next) {
       transition(() => {
         const w = genDeck();
         buildLayer(w);
-        enterWorld(w, w.start.x, w.start.y, 3);
+        enterWorld(w, W - 14, 8.6, 3);
         playScene('dread');
-        // Blick auf den Bug, solange geredet wird (camFocus würde Lio mit ins Bild rechnen)
-        game.stageFocus = { x: (W - 7) * TS, y: 8 * TS, low: 9 * TS };
+        // Lio läuft auf den Bug zu: er, Morrhan und Mutter und Sohn zusammen im Bild
+        game.stageFocus = { x: (W - 7.6) * TS, y: 7.6 * TS, low: 8.8 * TS };
+        glide(game.P, W - 9.2, 8.6, 1.5);
         w.npcs = [{ ...MORRHAN, x: W - 5.4, y: 8.4, guest: 1 }];
         if (alive)
           w.npcs.push(
@@ -136,7 +138,7 @@ export function tooLate(next) {
             { id: 'jonteD', name: 'Jonte', col: '#4a5a6a', hair: '#2a1a10', x: W - 5.4, y: 5 },
           );
         clampCam(true);
-        beat(0.9, () => {
+        beat(1.6, () => {
           say(
             [
               '|Am Bug steht Morrhan. Seine Hand liegt auf der Sturmlaterne.',
@@ -159,7 +161,16 @@ export function tooLate(next) {
                     const m = w.npcs.find((n) => n.id === 'morrhan');
                     if (m) fadeActor(m, 0, 0.9);
                     burst((W - 5.4) * TS, 8.4 * TS, '#6a6478', 40, 80, 1.2, 2.5);
-                    beat(1.2, () => startSinking(w, next, alive));
+                    beat(1.2, () => {
+                      // der Ruck wirft Lio bis ans Heck: Von dort beginnt die Flucht
+                      game.shake = 0.8;
+                      sfx.bomb();
+                      transition(() => {
+                        enterWorld(w, w.start.x, w.start.y, 3);
+                        game.stageFocus = null;
+                        startSinking(w, next, alive);
+                      }, 0.6);
+                    });
                   },
                 ),
               );
@@ -181,8 +192,8 @@ function startSinking(w, next, alive) {
   say(
     [
       alive
-        ? 'Varga|Das Schiff bricht! Drei liegen noch unter den Masten: Broder, Henk und der kleine Tjark!'
-        : '|Das Schiff bricht. Unter den Masten schreien drei: Broder, Henk und der kleine Tjark.',
+        ? '|Der Ruck wirft dich bis ans Heck. Von vorn schreit Varga: „Das Schiff bricht! Drei liegen noch unter den Masten: Broder, Henk und der kleine Tjark!“'
+        : '|Der Ruck wirft dich bis ans Heck. Das Schiff bricht. Unter den Masten schreien drei: Broder, Henk und der kleine Tjark.',
       '|Das Wasser kommt. Schlag das Holz über ihnen weg und lauf zum Bug!',
     ],
     () => {

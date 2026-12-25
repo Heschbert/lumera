@@ -141,7 +141,6 @@ export function genAnti() {
   // ---------- Stadion im Osten ----------
   rect(45, 21, 57, 31, (x, y) => gnd(x, y, G));
   ell(51, 26, 6, 4, (x, y) => gnd(x, y, SA));
-  ell(51, 26, 3, 1, (x, y) => gnd(x, y, G));
   for (const [x, y] of [
     [45, 22],
     [57, 22],
@@ -149,7 +148,7 @@ export function genAnti() {
     [57, 30],
   ])
     lm('column', x, y);
-  lm('stand', 47, 20, 9, 1);
+  lm('stand', 47, 21, 9, 1);
   // Wildschweine in der Macchia rund ums Stadion
   for (let k = 0; k < 18; k++) {
     const x = 44 + Math.floor(R() * 13),

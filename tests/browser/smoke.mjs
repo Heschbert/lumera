@@ -89,18 +89,21 @@ async function runGroup([name, fn, dev = 'ip', only], first) {
   };
   /** Dialog weitertippen (wie am iPhone), bis er zu ist oder eine Auswahl wartet; Atempausen und Blenden abwarten. */
   const drain = async (n = 200) => {
-    for (let i = 0; i < n; i++) {
+    // zwischen zwei Szenen liegt manchmal ein kurzer Leerlauf (z. B. bis der Boss zerfällt): zweimal nachsehen
+    for (let i = 0, idle = 0; i < n; i++) {
       if (await page.isVisible('#dlg .ch button')) return;
       if (!(await page.isVisible('#dlg'))) {
         const on = await page.evaluate(() => {
           const g = window.__dbg?.game;
           return !!g && g.state === 'play' && (g.beats.length > 0 || g.fadeDir !== 0);
         });
-        if (!on) return;
+        if (!on && ++idle > 2) return;
+        if (on) idle = 0;
         await page.waitForTimeout(100);
         continue;
       }
-      await page.tap('#dlg').catch(() => {});
+      idle = 0;
+      await page.tap('#dlg', { timeout: 1000 }).catch(() => {});
       await page.waitForTimeout(100);
     }
   };

@@ -11,7 +11,7 @@ import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { isPortrait } from '../input/input.js';
 import { VH, VW } from '../render/view.js';
-import { clampCam } from './flow.js';
+import { clampCam } from './camera.js';
 
 const ALDREN = { id: 'aldren', col: '#2f4a6e', hair: '#e6e6e6' };
 const MIRA = { id: 'miraO', col: '#c8566a', hair: '#8a4a22', kid: 1 };

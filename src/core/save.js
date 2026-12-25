@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 16;
+export const SAVE_VERSION = 17;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -426,6 +426,18 @@ function migrate(s) {
     delete tiles.dune;
     delete tiles.tide;
     s = { ...s, tiles };
+  }
+  // v16 → v17: Das Meer reicht bis an den linken Kartenrand (#122). Alte Kachel-Änderungen lägen als
+  // Wiesenstücke im Wasser.
+  if (ver < 17 && isObj(s.tiles) && isObj(s.tiles.over)) {
+    const over = Object.fromEntries(
+      Object.entries(s.tiles.over).filter(([k]) => {
+        const x = k % OVER_W,
+          y = Math.floor(k / OVER_W);
+        return !((x < 15 && y >= 46 && y <= 76) || (x < 37 && y >= 74 && y <= 76));
+      }),
+    );
+    s = { ...s, tiles: { ...s.tiles, over } };
   }
   return s;
 }

@@ -213,7 +213,7 @@ export function drawNPC(n) {
       for (let k = -3; k <= 3; k += 2) cx.fillRect(k, -6 + Math.abs(k) * 0.3, 1, 2);
     }
   }
-  if (zeit === 'anti' && n.id !== 'brick') {
+  if (zeit === 'anti' && n.id !== 'brick' && !n.arm && n.pose !== 'lie') {
     // Antike: Toga über der linken Schulter, goldene Fibel, Lorbeer für Würdenträger
     cx.fillStyle = '#f4f1e8';
     cx.beginPath();
@@ -235,6 +235,21 @@ export function drawNPC(n) {
       cx.fillStyle = '#7ac050';
       for (let k = -4; k <= 4; k += 4) cx.fillRect(k, -16 + Math.abs(k) * 0.35, 1.4, 1.2);
     }
+  }
+  if (n.arm === 'spear') {
+    // Wache: Helm mit Kamm und Speer
+    cx.fillStyle = '#c89a48';
+    cx.fillRect(-5, -16, 10, 3);
+    cx.fillStyle = '#b03a2a';
+    cx.fillRect(-1.5, -19, 3, 4);
+    cx.fillStyle = '#6a4a2a';
+    cx.fillRect(7, -17, 1.4, 23);
+    cx.fillStyle = '#dfe6ee';
+    cx.beginPath();
+    cx.moveTo(5.8, -17);
+    cx.lineTo(7.7, -22);
+    cx.lineTo(9.6, -17);
+    cx.fill();
   }
   // Epochen-Kleidung: Koordinaten relativ zum Kopf (Haaransatz bei -10)
   cx.save();

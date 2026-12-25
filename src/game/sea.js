@@ -83,9 +83,11 @@ export function seaArrive() {
   if (f.sea_arr) return;
   f.sea_arr = 1;
   store();
-  const lines = [
+  const first = [
     '|Teer. Salz. Ein Hafen voller Schiffe – und keins davon hat die Segel gesetzt.',
     '|Draußen auf dem Meer liegt eine graue Wand. Kein Nebel, wie du ihn kennst. Er bewegt sich gegen den Wind.',
+  ];
+  const lines = [
     'Grumo|Das Graue Meer. Wer hineinfährt, kommt nicht zurück. Sogar die Admiralin ist mit der ganzen Flotte darin verschwunden.',
     'Grumo|Nur eine fährt noch raus: Maren, die Schmugglerin. Unten am Steg. Die ist entweder mutig oder verrückt.',
   ];
@@ -95,7 +97,10 @@ export function seaArrive() {
     );
   // erst hinsehen, dann reden: Schiffe am Kai, dahinter die Nebelwand
   game.camFocus = { x: 53 * 16, y: 33 * 16 };
-  say(lines);
+  say(first, () => {
+    game.camFocus = null;
+    say(lines);
+  });
 }
 
 function talkMaren() {

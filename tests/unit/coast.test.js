@@ -46,12 +46,17 @@ test('Küste (#106): Strand, Leiter, Klippe, Zeitstrudel und Weg ins Moor bleibe
     [24, 60, 'Aldrens Bank'],
     [28, 66, 'Zeitstrudel'],
     [33, 70, 'Boot'],
-    [4, 66, 'Wiese im Westen'],
-    [12, 73, 'Weg ins Moor'],
+    [4, 48, 'Wiese im Westen'],
+    [12, 75, 'Südstrand zum Moor'],
     [26, 57, 'Waffenübungsplatz'],
   ])
     assert.ok(seen.has(x + ',' + y), n);
   assert.equal(at(27, 62), LTR);
+});
+
+test('Küste (#122): das Meer reicht bis an den linken Kartenrand', () => {
+  for (let y = 54; y <= 73; y++) assert.equal(at(0, y), WA, 'x 0, y ' + y);
+  for (let x = 0; x <= 19; x++) assert.equal(at(x, 66), WA, 'y 66, x ' + x);
 });
 
 test('Küste (#106): niemand steht im Wasser oder in der Klippe', () => {

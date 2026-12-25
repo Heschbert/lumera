@@ -1,7 +1,7 @@
 /**
  * Zielanzeige oben links unter den Herzen: das aktuelle Ziel der
  * Hauptgeschichte. Antippen öffnet den Reise-Überblick im Menü. Wechselt das
- * Ziel, leuchtet die Anzeige kurz auf.
+ * Ziel, leuchtet die Anzeige kurz auf und wird dann langsam blass (#124), ebenso der Pfeil (`game.goalCalm`).
  */
 import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
@@ -20,7 +20,11 @@ const hintBox = () => document.getElementById('hint');
 let node = null,
   txt = null,
   lastText = null,
-  glowT = 0;
+  glowT = 0,
+  freshT = 0;
+
+/** Sekunden in voller Stärke nach einem neuen Ziel oder nach dem Laden. */
+const FRESH = 6;
 
 export function initGoal() {
   txt = el('span', {});
@@ -43,7 +47,7 @@ export function initGoal() {
 }
 
 /** Zuletzt geschriebene Werte: das DOM wird nur bei Änderungen angefasst. */
-const shown = { vis: null, pos: '', glow: null };
+const shown = { vis: null, pos: '', glow: null, calm: null };
 let checkT = 0;
 
 /**
@@ -98,6 +102,7 @@ export function goalTick(dt) {
     }
     if (t !== lastText) {
       if (lastText !== null && settings.arrow) glowT = 5;
+      freshT = FRESH;
       lastText = t;
       txt.textContent = t;
     }
@@ -105,6 +110,12 @@ export function goalTick(dt) {
   if (shown.free !== !settings.arrow) {
     shown.free = !settings.arrow;
     node.classList.toggle('free', shown.free);
+  }
+  if (freshT > 0) freshT -= dt;
+  const calm = freshT <= 0;
+  if (calm !== shown.calm) {
+    shown.calm = game.goalCalm = calm;
+    node.classList.toggle('calm', calm);
   }
   if (glowT > 0) glowT -= dt;
   const glow = glowT > 0;
@@ -119,4 +130,5 @@ export function resetGoal() {
   lastText = null;
   glowT = 0;
   checkT = 0;
+  freshT = FRESH;
 }

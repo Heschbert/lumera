@@ -1,5 +1,5 @@
 /** Ablauf: Weltwechsel, Überblendungen, Banner, Flammen-Belohnung und Kamera. */
-import { beat, clearGlides, sceneOn } from './beat.js';
+import { beat, clearGlides } from './beat.js';
 import { dressClub, openingNight } from './club.js';
 import { withThe } from './progress.js';
 import { addCrossNpcs } from './crossroads.js';
@@ -23,10 +23,11 @@ import { repairKeys } from './repair.js';
 import { miraNews } from './memory.js';
 import { resetTools } from './tools.js';
 import { spawnCompanion } from './companions.js';
-import { syncNpcs, visibleNpcs } from './story.js';
+import { syncNpcs } from './story.js';
 import { buildLayer } from '../render/chunks.js';
-import { DPR, SC, VH, VW } from '../render/view.js';
-import { ask, dlg, say, speaking } from '../ui/dialog.js';
+import { VH, VW } from '../render/view.js';
+import { clampCam } from './camera.js';
+import { ask, say } from '../ui/dialog.js';
 import { EPOCHS, applyEpochState, epochOpen } from '../world/epochs.js';
 import { applySaved } from '../world/world.js';
 import { genInterior, interiorAt } from '../world/interiors.js';
@@ -310,6 +311,13 @@ export function travel(id, then) {
 }
 
 /** Lio steht im Zeitstrudel: Ziel wählen (oder nur erklären, wenn er noch zu ist). */
+/** Nächste Zeit nach `here`, wenn sie offen und noch nie betreten ist (#123), sonst null. */
+export function nextEpoch(here, S) {
+  const ids = Object.keys(EPOCHS),
+    id = ids[ids.indexOf(here) + 1];
+  return here !== 'over' && id && epochOpen(id, S) && !S.flags['ep_' + id] ? id : null;
+}
+
 export function useVortex() {
   const S = game.S,
     here = game.over.id;
@@ -320,6 +328,9 @@ export function useVortex() {
     ]);
     return;
   }
+  // Nach einem Kapitelende geht es ohne Rückfrage weiter; die Wahl kommt ab dem zweiten Mal
+  const next = nextEpoch(here, S);
+  if (next) return travel(next);
   if (dest.length === 1 && here !== 'over') return travel(dest[0]);
   // Hinweis, wenn Mira etwas Neues zu sagen hat (#107)
   const names = dest.map(
@@ -349,99 +360,6 @@ function vortexNews() {
       ]),
     900,
   );
-}
-
-/** Bei offenem Dialog steht die unterste Figur höchstens so tief (Anteil der Bildhöhe; darunter liegt die Box). */
-const DLG_FREE = 0.46;
-/** Kamerafahrt: letztes Ziel, Abstand dazu und wie weit er schon abgebaut ist. */
-const camAt = { x: 0, y: 0, dx: 0, dy: 0, t: 1, d: 1, dlg: false };
-
-/**
- * Worauf die Kamera schaut (#96, #97): ohne Dialog der Held; mit Dialog die Mitte zwischen Held und
- * Sprecher oder ein Blickziel der Szene (`game.camFocus`, z. B. der Fremde am Leuchtturm).
- */
-function camFocus() {
-  const P = game.P;
-  if (!dlg && !(sceneOn() && (camAt.dlg || game.stageFocus))) {
-    game.camFocus = null;
-    return { x: P.x, y: P.y, low: P.y, dlg: false };
-  }
-  // Blickziel der Szene in Pixeln, Figuren stehen in Kacheln
-  const n = !game.camFocus && visibleNpcs().find(speaking);
-  const at = game.camFocus || (n && { x: n.x * TS, y: n.y * TS });
-  // Story-Bühne (game/stage.js): ohne Sprecher bleibt der Blick auf der Szene
-  const sf = game.stageFocus;
-  if (sf && !game.camFocus) return { x: sf.x, y: sf.y, low: sf.low, dlg: true };
-  if (!at) return { x: P.x, y: P.y, low: P.y, dlg: true };
-  // Blickziel der Szene: das Ziel muss frei stehen, Lio darf dafür tiefer rücken
-  if (game.camFocus) return { x: (at.x + P.x) / 2, y: at.y, low: at.y, dlg: true };
-  const ax = at.x,
-    ay = at.y;
-  // zu weit weg: nur den Sprecher zeigen
-  if (Math.abs(ax - P.x) > VW * 0.8 || Math.abs(ay - P.y) > VH * 0.4)
-    return { x: ax, y: ay, low: ay, dlg: true };
-  return { x: (ax + P.x) / 2, y: (ay + P.y) / 2, low: Math.max(ay, P.y), dlg: true, at };
-}
-
-/** Steht die Figur schon gut im Bild (über der Dialogbox)? Dann bleibt die Kamera, wo sie ist. */
-const inFrame = (x, y) =>
-  x > camAt.x + VW * 0.16 &&
-  x < camAt.x + VW * 0.84 &&
-  y > camAt.y + VH * 0.14 &&
-  y < camAt.y + VH * DLG_FREE;
-
-export function clampCam(snap, dt = 1 / 60) {
-  let tx, ty;
-  const f = camFocus();
-  if (game.room && game.world.id !== 'over') {
-    tx = game.roomCam.x - VW / 2;
-    ty = game.roomCam.y - VH / 2 + 6;
-    // Bühne im Bossraum: Figuren über die Dialogbox heben, bei einer Frage noch höher
-    if (f.dlg && game.stageFocus)
-      ty = Math.max(ty, game.stageFocus.low + TS * 0.7 - VH * (dlg?.opts ? 0.3 : DLG_FREE));
-  } else if (game.world.inside) {
-    // Innenräume: mittig, wenn sie kleiner als das Bild sind, sonst mitlaufen. Ist Platz, rückt der
-    // Raum ein Stück nach links, weg vom Tastenblock rechts (rund 180 CSS-Pixel breit).
-    const W = game.world.w * TS,
-      H = game.world.h * TS;
-    const btnW = (180 * DPR) / SC;
-    const shift = Math.max(0, Math.min((VW - W) / 2, btnW / 2));
-    tx = W <= VW ? (W - VW) / 2 + shift : Math.max(0, Math.min(W - VW, f.x - VW / 2));
-    ty = H <= VH ? (H - VH) / 2 + 4 : Math.max(0, Math.min(H - VH, f.y - VH / 2));
-    if (f.dlg) ty = Math.max(ty, f.low + TS - VH * DLG_FREE);
-  } else {
-    tx = f.x - VW / 2 + (f.dlg ? 0 : game.P.vx * 0.1);
-    ty = f.y - VH / 2 + (f.dlg ? 0 : game.P.vy * 0.08);
-    if (f.dlg) ty = Math.max(ty, f.low + TS - VH * DLG_FREE);
-    tx = Math.max(0, Math.min(game.world.w * TS - VW, tx));
-    // mit Dialog darf das Bild über den Kartenrand hinaus, damit niemand unter der Box steht
-    ty = Math.max(0, Math.min(game.world.h * TS - VH * (f.dlg ? 1 - DLG_FREE : 1), ty));
-  }
-  // Im Gespräch wandert der Blick nur, wenn die nächste Figur sonst nicht zu sehen wäre
-  if (f.dlg && camAt.dlg && !snap && !game.room && !game.stageFocus && !game.camFocus) {
-    const at = f.at || (dlg?.pages[dlg.i].who ? null : { x: game.P.x, y: game.P.y });
-    if (!dlg || (at && inFrame(at.x, at.y))) ((tx = camAt.x), (ty = camAt.y));
-  }
-  const cam = game.cam;
-  if (snap) Object.assign(camAt, { dx: 0, dy: 0, t: 1, d: 1 });
-  else {
-    // Springt das Ziel (Sprecher, Szene, Raum, Gesprächsende), fährt die Kamera weich hinüber
-    const jump = Math.hypot(tx - camAt.x, ty - camAt.y),
-      change = f.dlg !== camAt.dlg;
-    if (jump > (f.dlg ? 1.5 + 70 * dt : change ? 1 : 26)) {
-      const dx = cam.x - tx,
-        dy = cam.y - ty,
-        far = Math.hypot(dx, dy);
-      const d = f.dlg || change || !game.room ? Math.min(1.4, 0.55 + far / 260) : 0.35;
-      Object.assign(camAt, { dx, dy, t: 0, d });
-    }
-    camAt.t = Math.min(camAt.d, camAt.t + dt);
-  }
-  const q = camAt.t / camAt.d,
-    k = 1 - q * q * (3 - 2 * q);
-  cam.x = tx + camAt.dx * k;
-  cam.y = ty + camAt.dy * k;
-  Object.assign(camAt, { x: tx, y: ty, dlg: f.dlg });
 }
 
 /** Heimreise: von überall (außer im Bosskampf) zurück auf den Dorfplatz. */

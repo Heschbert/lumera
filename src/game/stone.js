@@ -268,7 +268,7 @@ function talkBruk() {
           [
             '|Li malt an der Felswand. Den Mann in Schwarz, so wie Kroh ihn beschrieben hat. Und daneben ein Kind mit einem Stern.',
             'Li|Kroh sagt: Mann in Schwarz sucht Kind. Mann in Schwarz weint, wenn er denkt, keiner sieht.',
-            '|Das erste Feuer ist gerettet. Der Zeitstrudel führt dich weiter in die Antike. Oder nach Hause, zu Mira.',
+            '|Das erste Feuer ist gerettet. Der Zeitstrudel führt dich weiter in die Antike. Von dort kommst du jederzeit nach Hause, zu Mira.',
           ],
           () => (game.memFx = null),
         );

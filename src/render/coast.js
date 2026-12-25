@@ -164,6 +164,9 @@ const SPOTS = [
   [17, 70, 16],
   [21, 65, 9],
   [26, 72, 11],
+  [9, 66, 18],
+  [5, 60, 13],
+  [12, 71, 12],
 ];
 
 /** Muscheln im Sand (Feld x, y): die kaputten, die Mira nicht gebrauchen kann. */
@@ -197,8 +200,8 @@ function drawShells() {
 function drawGulls(s, T) {
   for (let k = 0; k < 2; k++) {
     const t = T * (0.22 + k * 0.05) + k * 2.6,
-      px = ((s.x0 + s.x1) / 2 + Math.cos(t) * 9) * TS,
-      py = ((s.y0 + s.y1) / 2 + Math.sin(t) * 4.5) * TS,
+      px = (20 + Math.cos(t) * 12) * TS,
+      py = ((s.y0 + s.y1) / 2 + 3 + Math.sin(t) * 4.5) * TS,
       f = Math.sin(T * 7 + k) * (Math.sin(T * 0.8 + k) > 0 ? 2.4 : 0.4);
     cx.fillStyle = 'rgba(0,20,40,.18)';
     cx.fillRect(px - 3, py + 22, 6, 1.4);
@@ -263,6 +266,15 @@ export function coastFx(w, sx, sy, ex, ey) {
         cx.fillRect(x * TS - run, y * TS, run + 0.5, TS);
         cx.fillStyle = 'rgba(245,253,255,.9)';
         cx.fillRect(x * TS - run - 1.6, y * TS, 1.6, TS);
+      }
+      for (const s of [-1, 1]) {
+        if (at(w, x, y + s) !== SA) continue;
+        const edge = s < 0 ? y * TS : (y + 1) * TS,
+          up = Math.min(edge, edge + s * run);
+        cx.fillStyle = 'rgba(42,169,216,.55)';
+        cx.fillRect(x * TS, up, TS, run);
+        cx.fillStyle = 'rgba(245,253,255,.9)';
+        cx.fillRect(x * TS, edge + s * run - (s < 0 ? 1.6 : 0), TS, 1.6);
       }
       if (at(w, x, y - 1) === KL) {
         cx.fillStyle = `rgba(245,253,255,${0.45 + Math.sin(T * 1.7 + x) * 0.25})`;

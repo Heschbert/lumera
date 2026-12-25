@@ -163,7 +163,6 @@ export function genRegions(w, { set, gnd, rect, ell, path, I }) {
   gnd(6, 82, MU);
   rect(60, 76, 62, 109, (x, y) => set(x, y, RO));
   // Übergang von der Wiese: Abgrund mit Hakenpfosten
-  rect(10, 73, 14, 76, (x, y) => gnd(x, y, y < 76 ? G : MU));
   rect(2, 77, 59, 79, (x, y) => set(x, y, PIT));
   set(11, 75, POST);
   rect(10, 80, 13, 80, (x, y) => gnd(x, y, MU));
@@ -312,8 +311,8 @@ export function genRegions(w, { set, gnd, rect, ell, path, I }) {
   chest('field', 44, 44, 'hp');
   ring(95, 4, RK, G);
   chest('lake2', 95, 4, 'shard');
-  ring(5, 70, BO, G);
-  chest('meadow', 5, 70, 'ore');
+  ring(6, 47, BO, G);
+  chest('meadow', 6, 47, 'ore'); // bis v3.13 bei 5,70, dort ist jetzt Meer (#122)
 
   // ---------- Bewohner ----------
   const house = (x, y, g) => {

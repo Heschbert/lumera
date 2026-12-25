@@ -5,6 +5,7 @@
  */
 import { game } from '../core/state.js';
 import { bark } from '../render/barks.js';
+import { PAIRS, SOLO } from './chatter.js';
 import { dlg } from '../ui/dialog.js';
 import { npcShown } from '../world/epochs.js';
 
@@ -162,18 +163,66 @@ export function ambientLines(id, S) {
 const QUIET = /^(x_|aldren|mira|mirag|mirah|hood|nova|morrhan|ysolde|brick|cat|bushspirit)/;
 /** Abstand in Kacheln und Pause zwischen zwei Sprüchen. */
 const RANGE = 8,
-  GAP = [9, 15];
+  GAP = [11, 19];
 
-let wait = 5,
-  last = -1;
+/** Gilt ein Eintrag gerade? Liefert den Satz oder null (Bedingungen siehe chatter.js). */
+function valid(l, f) {
+  if (typeof l === 'string') return l;
+  const [k, tx] = l;
+  return (k[0] === '!' ? !f[k.slice(1)] : f[k]) ? tx : null;
+}
+
+/** Eigene Sprüche einer Figur; nach dem Ende von Lumeras Geschichte zählt nur noch die Lage. */
+export function soloLines(id, who, S) {
+  const mine = (SOLO[id]?.[who] || []).map((l) => valid(l, S.flags)).filter(Boolean);
+  return id === 'over' && S.flags.end_dark ? [] : mine;
+}
+
+let wait = 5;
+/** Zuletzt Gesagtes (bis zu 40 Sätze): Nichts wiederholt sich, solange es noch Neues gibt. */
+const said = [];
+/** Laufender Wortwechsel: noch offene Zeilen [Figur, Satz]. */
+let talk = [];
+
+function fresh(list) {
+  const open = list.filter((l) => !said.includes(l));
+  const all = open.length ? open : list;
+  const l = all[Math.floor(Math.random() * all.length)];
+  said.push(l);
+  if (said.length > 40) said.shift();
+  return l;
+}
+
+const secs = (tx) => Math.min(4.6, 1.8 + tx.length * 0.045);
+
+/** Zwei Nachbarn in der Nähe, die etwas miteinander zu bereden haben? Startet den Wortwechsel. */
+function chat(id, near) {
+  const by = (who) => near.find((n) => n.id === who);
+  const list = (PAIRS[id] || []).filter((p) => {
+    const a = by(p[0]),
+      b = by(p[2]);
+    return a && b && Math.hypot(a.x - b.x, a.y - b.y) < 11 && !said.includes(p);
+  });
+  if (!list.length) return false;
+  const p = fresh(list);
+  for (let i = 0; i < p.length; i += 2) talk.push([by(p[i]), p[i + 1]]);
+  return true;
+}
 
 /** Jedes Bild: ab und zu sagt jemand in der Nähe etwas. */
 export function ambientTick(dt) {
   const w = game.world,
     S = game.S;
-  if (!w || !w.ow || !S || game.state !== 'play' || dlg || game.night) return;
+  if (!w || !w.ow || !S || game.state !== 'play' || dlg || game.night) return void (talk = []);
   wait -= dt;
   if (wait > 0) return;
+  if (talk.length) {
+    const [n, tx] = talk.shift();
+    if (!w.npcs.includes(n)) return void (talk = []);
+    bark(n, tx, secs(tx) + 0.5);
+    wait = talk.length ? secs(tx) - 0.4 : GAP[1];
+    return;
+  }
   wait = GAP[0] + Math.random() * (GAP[1] - GAP[0]);
   const lines = ambientLines(w.id, S);
   if (!lines) return;
@@ -182,13 +231,16 @@ export function ambientTick(dt) {
     (n) =>
       !QUIET.test(n.id) &&
       !n.comp &&
+      !n.hidden &&
       npcShown(n, S) &&
       Math.hypot(n.x * 16 - P.x, n.y * 16 - P.y) < RANGE * 16,
   );
   if (!near.length) return;
-  const n = near[Math.floor(Math.random() * near.length)];
-  let k = Math.floor(Math.random() * lines.length);
-  if (k === last) k = (k + 1) % lines.length;
-  last = k;
-  bark(n, lines[k], 3.2);
+  if (Math.random() < 0.45 && !(w.id === 'over' && S.flags.end_dark) && chat(w.id, near))
+    return void (wait = 0);
+  const n = near[Math.floor(Math.random() * near.length)],
+    mine = soloLines(w.id, n.id, S);
+  // meist spricht die Figur für sich, sonst über die Lage der Stadt
+  const tx = fresh(mine.length && Math.random() < 0.72 ? mine : lines);
+  bark(n, tx, secs(tx));
 }

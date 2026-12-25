@@ -351,7 +351,7 @@ function clearOfButtons(x, y, m) {
 }
 
 /** Geglätteter Zustand des Richtungspfeils (Winkel, Sichtbarkeit, letzter Zeitpunkt). */
-const arrow = { ang: null, a: 0, star: 0, tm: 0 };
+const arrow = { ang: null, a: 0, star: 0, tm: 0, calm: 1 };
 
 /**
  * Ruhiger Richtungspfeil: Liegt das Ziel außerhalb des Bildes, wandert ein
@@ -393,6 +393,9 @@ function drawGoalArrow(u) {
   arrow.a += (wantArrow - arrow.a) * k;
   arrow.glide = (arrow.glide || 0) + (1 - wantArrow - (arrow.glide || 0)) * k;
   arrow.star += (wantStar - arrow.star) * k;
+  // wie die Zielanzeige: nach ein paar Sekunden blasser (#124)
+  arrow.calm +=
+    ((game.goalCalm ? 0.4 : 1) - arrow.calm) * Math.min(1, dt * (game.goalCalm ? 0.4 : 4));
   if (target !== null) {
     if (arrow.ang === null) arrow.ang = target;
     // kürzester Drehweg, stark gedämpft
@@ -409,7 +412,7 @@ function drawGoalArrow(u) {
     const bob = Math.sin(game.tm * 3) * 2 * u,
       sy = gy - (who ? 23 * SC : 18 * u) + bob,
       col = g.pinned ? '127,224,255' : '255,215,122';
-    cx.globalAlpha = arrow.star;
+    cx.globalAlpha = arrow.star * Math.max(0.55, arrow.calm);
     const gl = cx.createRadialGradient(gx, sy, 1, gx, sy, 22 * u);
     gl.addColorStop(0, `rgba(${col},.55)`);
     gl.addColorStop(1, `rgba(${col},0)`);
@@ -449,7 +452,7 @@ function drawGoalArrow(u) {
       ey = cv.height / 2 + s * ry;
     // Goldener Pfeil ohne Scheibe, pulsiert leicht und zeigt nach außen
     const pulse = 1.4 + Math.sin(game.tm * 4) * 0.1;
-    cx.globalAlpha = arrow.a * 0.92;
+    cx.globalAlpha = arrow.a * 0.92 * arrow.calm;
     const [ax, ay] = clearOfButtons(
       ex + (gx - c * 26 * u - ex) * gl,
       ey + (gy - s * 26 * u - ey) * gl,

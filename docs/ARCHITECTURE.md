@@ -138,7 +138,7 @@ veränderliche Daten gehören in `game` oder `view`.
   zusätzlich Doggos 26 Grabstellen.
 ### Küste von Lumera (#106, v2.7)
 - Regel „Kein Satz ohne Bild“: Nennt ein Text einen Ort, ist er zu sehen; sonst bauen oder Satz streichen.
-- `coast()` in `world/overworld.js`: Bucht westlich des Dorfes (`SEA`, Uferlinie `SHORE` je Zeile), zwei Felder Klippe
+- `coast()` in `world/overworld.js`: Meer westlich des Dorfes bis an den linken Kartenrand (#122, Migration v17) (`SEA`, Uferlinie `SHORE` je Zeile), zwei Felder Klippe
   (`KL`, fest) unter dem Leuchtturm, begehbare Leiter (`LTR`, x 27). Der Weg ins Moor (x 2–14) bleibt trocken.
   Läuft nach dem Kartenrand, damit das Riff vor dem Moor stehen bleibt. `w.sea` ist der Meeresbereich.
 - `render/coast.js`: Klippe, Leiter, Boot, Aldrens Bank (nach `c0_night` sein Grab), Wassertiefe (`isSea`), dazu
@@ -169,9 +169,11 @@ veränderliche Daten gehören in `game` oder `view`.
   erst, wenn ein Chunk ins Bild kommt. Höchstens `MAX_CHUNKS` liegen gleichzeitig im
   Speicher; der am längsten unbenutzte wird wiederverwendet. Pro Bild werden nur
   sichtbare Chunks kopiert.
-- Kamera bei Dialogen (#96, #97): `camFocus` in `game/flow.js` zielt auf die Mitte zwischen Lio und dem
+- Kamera (`game/camera.js`, #96, #97, #125): `camFocus` zielt auf die Mitte zwischen Lio und dem
   Sprecher und hebt das Bild, bis die unterste Figur über der Dialogbox steht (`DLG_FREE`); eine Szene kann
   mit `game.camFocus = {x, y}` (Pixel) ein eigenes Blickziel setzen, es endet mit dem Dialog.
+  Steht Lio zu weit vom Sprecher weg, geht er selbst hin (`gather`, Weg aus `world/path.js`). Gespräche fährt die Kamera
+  schnell an, Bühnen rückt sie näher heran (`setZoom` in `render/view.js`, `stageFocus.zoom`).
 - Richtungspfeil (#99): `clearOfButtons` in `render/hud.js` rückt ihn zur Bildmitte, bis er neben allen
   sichtbaren `.btn` liegt.
 - Tipps (#101, `game/hints.js`): kurz (Bosstipps wenige Wörter); außer Bosstipps warten sie, bis 1,5 s lang
@@ -252,7 +254,7 @@ veränderliche Daten gehören in `game` oder `view`.
 
 - Raum in `world/interiors.js` (`beiz`, 18 × 11): oben links nur Deko (Lebensanzeige), Tanzfläche in
   der Mitte, Kartentisch, Boxsack und Bar frei sichtbar. Innenräume rücken nach links, weg vom
-  Tastenblock (`clampCam` in `game/flow.js`). Neonschilder aus Pixelbuchstaben (`neonText` in
+  Tastenblock (`clampCam` in `game/camera.js`). Neonschilder aus Pixelbuchstaben (`neonText` in
   `render/tileart.js`), innen `in_neon` (nach `brick_club`: BRICKS).
 - `game/beiz.js`: Dr. Munti (DJ, Quiz `quizRound`: zwei Fragen KSC, zwei zur eigenen Reise `REISE`, eine aus `QUIZ`), Don Gebo (Wettrauchen `smoke`, Ware
   mit Rausch über `startTrip` in `render/fx.js`: blow schnell, wiese langsam, molly Farben),
@@ -469,7 +471,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Doppeltipp, +/−). Das Ziel der Hauptgeschichte ist ein Stern.
 - `ui/goal.js`: Zielanzeige unter der Lebenskugel. Die Hauptschritte in `game/quests.js` haben dafür
   `short` (Kurztext), `ch` (Kapitel aus `CHAPTERS`) und `at` (Dungeon-Id oder Feld [x,y]);
-  `mainProgress(S)` liefert den aktuellen Stand.
+  `mainProgress(S)` liefert den aktuellen Stand. Ein neues Ziel leuchtet kurz auf und wird dann blass (#124).
 - `game/hints.js` + `ui/toast.js`: Tipps, wenn man in einem Rätselraum, Bosskampf oder
   bei der Hauptaufgabe feststeckt (Optionen → Hinweise). Nichts davon wird gespeichert.
 - `game/secrets.js`: kleine Geheimnisse (Dorfkatze Mika, Buschgeist nach 100 Büschen,
@@ -500,7 +502,8 @@ veränderliche Daten gehören in `game` oder `view`.
   ohne Gegner), `home` (Ziel der Heimreise), `vortex` und optional `song`. Allgemeine
   Prüfungen nutzen `w.ow`, Lumera-Eigenes weiter `w.id === 'over'`.
 - Der Zeitstrudel ist die Kachel `VOR` (59). Betreten → `useVortex()` in `game/flow.js`,
-  Reise → `travel(id)`. Die aktuelle Epoche steht im Spielstand als `S.ep`.
+  Reise → `travel(id)`. Nach einem Kapitelende führt er beim ersten Mal ohne Rückfrage in die nächste Epoche
+  (`nextEpoch`, #123); Lumera bleibt über das Strudelmenü erreichbar. Die aktuelle Epoche steht im Spielstand als `S.ep`.
 - Kartenspeicher: `visKey(w)` (`'o:'` für Lumera, `'o_<id>:'` für andere Epochen).
 - Epochen-Dungeons tragen `epoch` in `DUN`; ihr Boss ruft `gotEpochFire()` statt `gotFlame()`.
 - Gespräche je Epoche: `game/stone.js` (Steinzeit), `game/anti.js` (Antike),
@@ -662,9 +665,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   Blöcke geteilt, Ankünfte sind kurz. `tests/unit/dialog.test.js` zählt die Seiten jedes `say([...])` in `src/game/`
   und schlägt ab 7 an (Wenn-dann-Alternativen zählen doppelt).
 - Sprechblasen (#85, v2.1, `render/barks.js`): `bark(who, text, sec)` zeigt über einer Figur einen Satz, ohne
-  Dialogfenster und ohne Pause (höchstens zwei, im Bild gehalten; `drawBarks` nach den Schwebetexten in `scene.js`).
-  `game/ambient.js`: alle 9–15 s sagt ein Bewohner in 8 Kacheln Nähe einen Satz aus `AMBIENT[epoche]`
-  (Lumera nach der Nacht: `overGrey`); Figuren der Geschichte und Wegkreuzungen bleiben still.
+  Dialogfenster und ohne Pause; `placeBark` sucht einen Platz, an dem keine Figur verdeckt wird (#126).
+  Sprüche in `game/chatter.js`: `SOLO` je Welt und Figur (mit Bedingungen `[flagge, text]`), `PAIRS` als Wortwechsel;
+  `game/ambient.js` wählt alle 11–19 s jemanden in der Nähe und wiederholt erst, wenn alles gesagt ist.
 - Zeitdruck (#86, v2.1): `ask(who, tx, opts, cb, { timer, def })` zeigt einen schrumpfenden Balken; läuft er ab,
   gilt `def`. Eingesetzt bei Bricks letzten Worten, dem Fremden am Waldpfad und dem fliehenden Kämpfer – nie bei
   großen Entscheidungen. Abschaltbar: Optionen → Zeitdruck (`settings.timed`).

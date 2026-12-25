@@ -23,7 +23,7 @@ import {
 import { drawLayer, prewarmLayer } from './chunks.js';
 import { drawHero, drawItemIcon, drawTrail, heroGlow } from './hero.js';
 import { drawHUD } from './hud.js';
-import { SC, VH, VW, cv, cx, LIGHT_DIV, lightC, lx, view } from './view.js';
+import { SC, SC0, VH, VW, cv, cx, LIGHT_DIV, lightC, lx, view } from './view.js';
 import { BEA, CRYON, EN, EY, TO, TOL, TR, VOR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
@@ -804,10 +804,10 @@ function buildTrees(look) {
   const r0 = 11;
   for (let v = 0; v < 3; v++) {
     const c = document.createElement('canvas'),
-      S2 = Math.ceil(30 * SC);
+      S2 = Math.ceil(30 * SC0);
     c.width = c.height = S2;
     const g = c.getContext('2d');
-    g.setTransform(SC, 0, 0, SC, 15 * SC, 17 * SC);
+    g.setTransform(SC0, 0, 0, SC0, 15 * SC0, 17 * SC0);
     const h = v === 0 ? 0.3 : v === 1 ? 0.6 : 0.9,
       r = r0;
     const T = look && look.tree;
@@ -863,7 +863,7 @@ function buildTrees(look) {
 
 function drawTree(x, y) {
   const look = lookOf(game.world),
-    key = (look ? game.world.id : 'over') + ':' + SC;
+    key = (look ? game.world.id : 'over') + ':' + SC0;
   const treeCache = (treeCaches[key] ||= buildTrees(look));
   const h = hash(x, y),
     px = x * TS + 8,

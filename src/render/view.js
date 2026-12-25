@@ -30,6 +30,23 @@ export function readLayout() {
   hudR = parseFloat(sa.paddingRight) || 0;
 }
 
+/** Maßstab ohne Szenen-Zoom (für zwischengespeicherte Grafiken) und der Zoom selbst. */
+export let SC0 = 3;
+let zoom = 1;
+
+function applyZoom() {
+  SC = SC0 * zoom;
+  VW = cv.width / SC;
+  VH = cv.height / SC;
+}
+
+/** Szenen rücken näher heran (game/camera.js): in Richtung `z`, sanft; ab `dt` 1 sofort. */
+export function setZoom(z, dt) {
+  if (z === zoom) return;
+  zoom = dt >= 1 || Math.abs(z - zoom) < 0.0008 ? z : zoom + (z - zoom) * Math.min(1, dt * 3.2);
+  applyZoom();
+}
+
 export function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, view.dprCap);
   view.vigC = null;
@@ -41,9 +58,8 @@ export function resize() {
   cv.height = Math.round(h * DPR);
   cv.style.width = w + 'px';
   cv.style.height = h + 'px';
-  SC = Math.min(cv.height / (12 * TS), cv.width / (15 * TS));
-  VW = cv.width / SC;
-  VH = cv.height / SC;
+  SC0 = Math.min(cv.height / (12 * TS), cv.width / (15 * TS));
+  applyZoom();
   // Lichtebene in Viertelauflösung: weiche Verläufe sehen gleich aus, kostet ein Sechzehntel
   lightC.width = Math.ceil(cv.width / LIGHT_DIV);
   lightC.height = Math.ceil(cv.height / LIGHT_DIV);

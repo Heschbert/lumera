@@ -300,3 +300,14 @@ test('v15 → v16: Düne und Gezeiten ohne Ostflügel, geöffnete Truhen und Sie
   assert.ok(!s.tiles.dune && !s.tiles.tide && s.tiles.moss);
   assert.ok(s.opened['dune:2,1'] && s.done.dune);
 });
+
+test('v16 → v17: Alte Kachel-Änderungen liegen nicht als Wiese im größeren Meer (#122)', () => {
+  const at = (x, y) => y * 150 + x;
+  const s = sanitizeSave({
+    ...newSave(),
+    v: 16,
+    tiles: { over: { [at(5, 60)]: 1, [at(30, 75)]: 1, [at(60, 60)]: 2 } },
+  });
+  assert.equal(s.v, SAVE_VERSION);
+  assert.deepEqual(s.tiles.over, { [at(60, 60)]: 2 });
+});

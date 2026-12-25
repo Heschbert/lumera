@@ -6,7 +6,7 @@
  */
 import { shop } from './shop.js';
 import { playScene, sfx } from '../audio/audio.js';
-import { beat } from './beat.js';
+import { beat, glide } from './beat.js';
 import { store } from '../core/save.js';
 import { choose, consequence } from './choices.js';
 import { game } from '../core/state.js';
@@ -130,26 +130,77 @@ export function talkAnti(n) {
 
 /** Ankunft: Die Stadtwache hält Lio für einen Spion und bringt ihn in die Arena. */
 export function antArrive() {
-  const f = game.S.flags;
+  const f = game.S.flags,
+    w = game.world,
+    P = game.P;
   if (f.an_spy) return;
+  glide(P, P.x / TS, P.y / TS - 2.8);
+  const x = P.x / TS,
+    y = P.y / TS - 2.8; // Lio tritt erst aus dem Strudel auf die Straße
+  // Kassos und zwei Wachen laufen herbei und kreisen Lio ein
+  const guard = { name: '', col: '#8a2a1a', hair: '#b08a3a', arm: 'spear', guest: 1 };
+  const men = [
+    { ...guard, id: 'x_kassos', name: 'Kassos', hair: '#3a2a1a', x: x + 0.4, y: y - 6 },
+    { ...guard, id: 'x_w1', x: x - 7, y: y - 1.4 },
+    { ...guard, id: 'x_w2', x: x + 7, y: y - 1.4 },
+  ];
+  const at = [
+    [x, y - 1.9],
+    [x - 2.1, y - 0.7],
+    [x + 2.1, y - 0.7],
+  ];
   say(
     [
-      '|Salz in der Luft, Marmor in der Sonne. Eine Stadt, größer als alles, was du je gesehen hast. Dann: überall Speere.',
-      'Kassos|Keine Bewegung! Fremde Kleider, ein Amulett, das leuchtet – ein Spion! Für Spione gibt es in Aurelia nur ein Gericht: die Arena.',
+      '|Salz in der Luft, Marmor in der Sonne. Eine Stadt, größer als alles, was du je gesehen hast.',
     ],
     () => {
-      f.an_spy = 1;
-      store();
-      transition(() => {
-        enterWorld(game.world, ARENA.x, ARENA.y, 1);
-        beat(0.5, () =>
-          say([
-            '|Die Wachen stoßen dich in den Sand des Stadions. Neben dir steht eine Frau mit Rundschild und mustert dich, als wärst du ein Problem.',
-          ]),
+      w.npcs.push(...men);
+      men.forEach((n, i) => glide(n, ...at[i], 1.1 + i * 0.15));
+      bark(men[1], 'Da! Der aus dem Wirbel!', 1.8);
+      P.dir = 1;
+      sfx.door();
+      beat(1.7, () => {
+        game.shake = 0.15;
+        say(
+          [
+            '|Drei Speerspitzen. Keine zittert.',
+            'Kassos|Keine Bewegung! Fremde Kleider, ein Amulett, das leuchtet. Ein Spion.',
+            'Kassos|Für Spione gibt es in Aurelia nur ein Gericht: die Arena.',
+          ],
+          () => {
+            f.an_spy = 1;
+            store();
+            transition(() => {
+              w.npcs = w.npcs.filter((n) => !men.includes(n));
+              arenaEntry();
+            }, 1);
+          },
         );
-      }, 0.8);
+      });
     },
   );
+}
+
+/** Lio landet im Sand, Talia kommt heran und mustert ihn; danach steht sie wieder an ihrem Platz. */
+function arenaEntry() {
+  const x = 49.6,
+    y = 24.4; // vor der Tribüne
+  enterWorld(game.world, x, y, 1);
+  const talia = game.world.npcs.find((n) => n.id === 'talia0');
+  beat(0.7, () => {
+    game.P.dir = 3;
+    glide(talia, x + 1.7, y - 0.2);
+    beat(1.5, () =>
+      say(
+        [
+          '|Die Wachen stoßen dich in den Sand des Stadions. Das Tor fällt zu. Auf den Rängen wird gelacht.',
+          '|Eine Frau mit Rundschild geht einmal um dich herum und mustert dich, als wärst du ein Problem.',
+          'Talia|Der hält keine drei Atemzüge durch. Komm zu mir, wenn du vier willst.',
+        ],
+        () => glide(talia, 53.5, 25.2),
+      ),
+    );
+  });
 }
 
 /** Talia in der Arena, bevor sie frei ist. */
@@ -274,13 +325,39 @@ function arenaWon() {
   S.flags.an_arena = 1;
   sfx.flame();
   store();
-  say([
-    '|Der letzte Gladiator sinkt in den Sand. Talia steht neben dir, ihr Schild ist zerbeult.',
-    f.an_hood
-      ? 'Talia|Wer war der mit der Kapuze? Er hat gekämpft wie du. Genau wie du.'
-      : 'Talia|Nicht schlecht für einen Besen.',
-    'Nikandros|Der Spion lebt! Nach dem Gesetz urteilt jetzt der Rat. Geh zur Agora, Archontin Thea erwartet dich vor dem Tempel.',
-  ]);
+  const x = 51.4,
+    y = 24.6; // vor der Tribüne
+  const fallen = { name: '', col: '#7a5a3a', hair: '#2a1c12', pose: 'lie' };
+  // kurz stehen lassen, dann stehen Lio, Talia und der Richter gemeinsam im Bild
+  beat(0.9, () =>
+    stage(
+      {
+        x: x - 0.7,
+        y,
+        dir: 3,
+        stay: 1,
+        keep: ['judge', 'talia0'],
+        move: { talia0: [x + 0.9, y - 0.1], judge: [x + 0.1, y - 2.2] },
+        cast: [
+          { ...fallen, id: 'x_g1', x: x - 3.4, y: y - 1 },
+          { ...fallen, id: 'x_g2', x: x + 3.6, y: y - 0.7 },
+        ],
+      },
+      (end) =>
+        say(
+          [
+            '|Der letzte Gladiator sinkt in den Sand. Einen Atemzug lang ist es still. Dann brüllt das ganze Stadion.',
+            '|Talia lehnt sich auf ihren zerbeulten Schild. Sie blutet an der Schulter und tut, als wäre nichts.',
+            f.an_hood
+              ? 'Talia|Wer war der mit der Kapuze? Er hat gekämpft wie du. Genau wie du.'
+              : 'Talia|Nicht schlecht für einen Besen.',
+            'Nikandros|Ruhe! Der Spion lebt. Nach dem Gesetz urteilt jetzt der Rat.',
+            'Nikandros|Geh zur Agora, Junge. Archontin Thea erwartet dich vor dem Tempel. Und lächle nicht. Das mag sie nicht.',
+          ],
+          () => end(),
+        ),
+    ),
+  );
 }
 
 function talkThea() {
@@ -495,16 +572,13 @@ function talkKleon() {
         game.shake = 0.6;
         sfx.bomb();
         beat(1.1, () =>
-          say(
-            [
-              '|Da bebt der Boden. Vom Berg her ein Donnern, dann Stille.',
-              'Kleon|Die Orakelflamme … Sieh doch, oben auf dem Berg. Sie ist grau!',
-            ],
-            () => {
-              game.stageFocus = null;
-              sealTemple();
-            },
-          ),
+          say(['|Da bebt der Boden. Vom Berg her ein Donnern, dann Stille.'], () => {
+            game.stageFocus = null; // zurück zu Kleon
+            say(
+              ['Kleon|Die Orakelflamme … Hast du das gesehen? Oben auf dem Berg. Sie ist grau!'],
+              sealTemple,
+            );
+          }),
         );
       });
     },

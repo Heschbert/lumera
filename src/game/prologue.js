@@ -17,7 +17,8 @@ import { choose, consequence } from './choices.js';
 import { diaryPage } from './diary.js';
 import { MEMORIES, isLost } from './memory.js';
 import { stage } from './stage.js';
-import { clampCam, transition, travel } from './flow.js';
+import { clampCam } from './camera.js';
+import { transition, travel } from './flow.js';
 import { pick } from './house.js';
 import { flamesSaved } from '../world/epochs.js';
 import { stoneArrive } from './stone.js';
@@ -381,7 +382,7 @@ function nightTalk() {
 }
 
 /** Wo der Fremde, Mira und Aldren in der Nacht stehen (Kacheln). */
-const LIO_NIGHT = [34.5, 64.8];
+const LIO_NIGHT = [34.6, 63.7];
 const NIGHT_AT = { stranger: [30.5, 60.5], mira: [35.8, 62.6], aldren: [33.5, 62.5] };
 /** Sekunden, bis der Staub Mira erreicht (dann hat Lio gezögert und nach Aldren gerufen). */
 export const NIGHT_DUST_T = 6.5;

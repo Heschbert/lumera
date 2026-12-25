@@ -40,8 +40,8 @@ export const OVER_H = 112;
 const OW = 100,
   OH = 76;
 
-/** Meeresbucht westlich des Dorfes (#106): Bereich für Brandung, tiefes Wasser und graue Flecken. */
-const SEA = { x0: 15, y0: 60, x1: 34, y1: 74 };
+/** Das Meer westlich des Dorfes (#106, #122: bis an den Kartenrand): Bereich für Brandung, tiefes Wasser, Flecken. */
+const SEA = { x0: 0, y0: 51, x1: 34, y1: 74 };
 /** Letztes Wasserfeld je Zeile (ab y 63); östlich davon liegt Sand, dann Wiese. */
 const SHORE = {
   63: 22,
@@ -57,9 +57,12 @@ const SHORE = {
   73: 33,
 };
 
+/** Erstes Wasserfeld je Spalte im Westen (x 0–14): Die Wiese läuft in einem breiten Strand aus. */
+const WEST = [52, 52, 53, 53, 53, 54, 54, 55, 56, 56, 57, 57, 58, 59, 60];
+
 /**
  * Die Küste: Der Leuchtturm steht auf einer Hochfläche, darunter zwei Felder Klippe mit einer Leiter
- * zum Strand. Dort liegt die Bucht. Der Weg im Westen (x 2–14) ins Moor bleibt trocken.
+ * zum Strand. Von dort reicht das Meer bis an den linken Kartenrand. Ins Moor führt der Südstrand (y 74–76).
  */
 function coast({ set, gnd, rect, w, I }) {
   // Hochfläche: der westliche Teil springt zwei Felder zurück
@@ -76,8 +79,21 @@ function coast({ set, gnd, rect, w, I }) {
       else if (x <= Math.min(36, last + (y < 67 ? 14 : 8))) gnd(x, y, SA);
     });
   }
-  rect(20, 74, 34, 74, (x, y) => set(x, y, WA));
-  rect(15, 75, 35, 75, (x, y) => w.t[I(x, y)] === TR && set(x, y, RO)); // Riff vor dem Moor
+  // offenes Meer im Westen, davor zwei bis drei Felder Sand
+  WEST.forEach((top, x) => {
+    rect(x, top - 2 - (x % 3 === 1), x, top - 1, (a, b) => gnd(a, b, SA));
+    rect(x, top, x, 73, (a, b) => gnd(a, b, WA));
+  });
+  // Südstrand: der Weg vom Boot nach Westen zum Hakenpfosten vor dem Moor
+  rect(0, 74, 36, 76, (x, y) => gnd(x, y, SA));
+  rect(0, 74, 1, 76, (x, y) => set(x, y, RO));
+  rect(0, 50, 1, 51, (x, y) => set(x, y, RO));
+  for (const [x, y] of [
+    [5, 75],
+    [19, 76],
+    [27, 76],
+  ])
+    set(x, y, RO);
   rect(27, 61, 27, 62, (x, y) => gnd(x, y, LTR)); // Leiter
 }
 
@@ -539,7 +555,7 @@ export function genOver() {
   w.spawns = [
     ['slime', 40, 45],
     ['slime', 58, 44],
-    ['slime', 12, 56],
+    ['slime', 12, 50],
     ['bat', 20, 36],
     ['bat', 30, 22],
     ['bat', 12, 26],

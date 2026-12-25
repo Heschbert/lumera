@@ -1,5 +1,5 @@
 /** Spiel-Logik pro Bild: Eingabe, Held, Gegner, Geschosse, Bomben, Aufsammeln, Partikel. */
-import { beatTick, glideTick, sceneOn } from './beat.js';
+import { beatTick, glideTick, gliding, sceneOn, stopStroll } from './beat.js';
 import { cutAt, hitCrystal, hookPulling, pushTick, toolsTick } from './tools.js';
 import { careTick } from './companions.js';
 import { clubTick } from './beiz.js';
@@ -31,15 +31,8 @@ import {
   swapItem,
   useItem,
 } from '../entities/player.js';
-import {
-  clampCam,
-  enterHouse,
-  enterWorld,
-  exitDungeon,
-  gotFlame,
-  transition,
-  useVortex,
-} from './flow.js';
+import { clampCam } from './camera.js';
+import { enterHouse, enterWorld, exitDungeon, gotFlame, transition, useVortex } from './flow.js';
 import { giveItem } from './items.js';
 import { DEBUG } from '../core/debug.js';
 import { settings } from '../core/settings.js';
@@ -252,6 +245,7 @@ export function update(dt) {
       game.fadeSlow = 0;
     }
   }
+  if (!dlg) stopStroll();
   if (game.state === 'play') glideTick(dt);
   if (dlg) {
     dlgTick(dt);
@@ -259,13 +253,15 @@ export function update(dt) {
     const sp = visibleNpcs().find(
       (n) => speaking(n) && Math.hypot(n.x * TS - game.P.x, n.y * TS - game.P.y) < 90,
     );
-    if (sp) game.P.dir = dirOf(Math.atan2(sp.y * TS - game.P.y, sp.x * TS - game.P.x));
+    if (sp && !gliding(game.P))
+      game.P.dir = dirOf(Math.atan2(sp.y * TS - game.P.y, sp.x * TS - game.P.x));
     if (inp.ap) {
       inp.ap = 0;
       dlgAdvance();
     }
     inp.bp = inp.lp = inp.sp = inp.cp = inp.pick = 0;
     if (game.P.hold) game.P.hold.t -= dt;
+    if (!gliding(game.P)) game.P.moving = false;
     drift(dt);
     if (game.shake > 0) game.shake -= dt; // sonst zitterte das Bild das ganze Gespräch lang
     // Kamera rückt Sprecher und Lio über die Dialogbox (#96)
