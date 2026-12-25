@@ -11,6 +11,7 @@ import { bossStage, askIf } from './stage.js';
 import { store } from '../core/save.js';
 import { choose, consequence, price } from './choices.js';
 import { game } from '../core/state.js';
+import { riddle } from './riddles.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
@@ -83,7 +84,7 @@ export function talkSteam(n) {
     return (
       say([
         'Fritz|Die Liste der Vierzig? Die Namen von dem Unglück? Die hat keiner mehr. Der Baron hat alle Zeitungen aufkaufen lassen.',
-        'Fritz|Aber in den Zeitungsstapeln am Weg zum Park liegt noch ein altes Blatt. Und auf dem Armenfriedhof im Park stehen Kreuze. Und die Gewerkschaft hatte auch eine Liste, im Haus im Südosten.',
+        'Fritz|Aber in den Zeitungsstapeln am Weg zum Park liegt noch ein altes Blatt. Zerrissen, aber alles da. Auf dem Armenfriedhof im Park stehen Kreuze. Und die Gewerkschaft hatte eine Liste, im Haus im Südosten. In einer Kassette, die keiner aufkriegt.',
       ]),
       true
     );
@@ -147,30 +148,39 @@ function witness(id) {
   f['steam_w_' + id] = 1;
   const n = Object.keys(WITNESS).filter((k) => f['steam_w_' + k]).length;
   const lines = [...WITNESS[id]];
-  if (n >= 3) {
-    f.steam_wit = 1;
-    store();
-    // Story S4: die Botschaft in Lios Handschrift
-    return say(lines, () => {
-      showMemory('wall');
-      say(
-        [
-          '|An der Mauer gegenüber steht etwas, mit Ruß geschrieben. Es ist deine Handschrift.',
-          '|„Frag sie nach dem Stern.“ Du hast das nie geschrieben. Noch nicht.',
-          '|Irgendwo läuft ein zweiter Lio herum, mit schwarzen Augen. Zurück zu Hanna.',
-        ],
-        () => (game.memFx = null),
-      );
-    });
-  } else lines.push(`|Zeugen befragt: ${n} von 3.`);
+  lines.push(
+    n < 3
+      ? `|Zeugen befragt: ${n} von 3.`
+      : '|Drei Aussagen, und jede passt nur halb zu den anderen. Hanna kann dir helfen, die Nacht zu ordnen.',
+  );
   store();
   say(lines);
+}
+
+/** Mit Hanna die Nacht geordnet; Story S4: die Botschaft in Lios Handschrift. */
+function nightSolved() {
+  game.S.flags.steam_wit = 1;
+  store();
+  showMemory('wall');
+  say(
+    [
+      '|An der Mauer gegenüber steht etwas, mit Ruß geschrieben. Es ist deine Handschrift.',
+      '|„Frag sie nach dem Stern.“ Du hast das nie geschrieben. Noch nicht.',
+      '|Irgendwo läuft ein zweiter Lio herum, mit schwarzen Augen.',
+    ],
+    () => {
+      game.memFx = null;
+      talkHanna();
+    },
+  );
 }
 
 function talkHanna() {
   const S = game.S,
     f = S.flags;
   if (!f.steam_hid) return say(['Hanna|Psst. Nicht hier. Nicht jetzt. Die Wache ist überall.']);
+  if (!f.steam_wit && Object.keys(WITNESS).every((k) => f['steam_w_' + k]))
+    return riddle('night', nightSolved);
   if (!f.steam_wit)
     return say([
       'Hanna|' +

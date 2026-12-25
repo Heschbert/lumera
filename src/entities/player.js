@@ -1,4 +1,5 @@
 /** Der Held: Werte, Aktionen (Angriff, Rundumschlag, Rolle, Gegenstände) und Interaktion. */
+import { riddle } from '../game/riddles.js';
 import { useMagnet } from '../game/magnet.js';
 import { useJet } from '../game/steamjet.js';
 import { isKit, useKit } from '../game/kits.js';
@@ -115,7 +116,8 @@ export function interact() {
   for (const c of game.world.chests) {
     if (c.hidden && !game.S.cleared[game.world.id + ':' + c.hidden]) continue;
     if (!game.S.opened[c.id] && Math.hypot(c.x * TS - fx, c.y * TS - fy) < 14) {
-      openChest(c);
+      if (c.rz) riddle(c.rz, () => openChest(c));
+      else openChest(c);
       return true;
     }
   }

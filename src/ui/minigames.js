@@ -17,6 +17,7 @@ import { landerGame } from './games/lander.js';
 import { smokeGame } from './games/smoke.js';
 import { punchGame } from './games/punch.js';
 import { danceGame } from './games/dance.js';
+import { riddleGame } from './games/riddle.js';
 
 let box = null,
   onKey = null;
@@ -243,4 +244,10 @@ export function openMinigame(k, onWin, onLose) {
     code: codeGame,
     lander: landerGame,
   })[k](onWin, onLose);
+}
+
+/** Denkrätsel aus `world/riddlebook.js` öffnen (#129); `onWin(tips)`. */
+export function openRiddle(id, onWin, opt) {
+  if (box || game.state === 'mini') return;
+  riddleGame(id, onWin, opt);
 }

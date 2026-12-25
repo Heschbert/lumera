@@ -146,6 +146,8 @@ export default async function ({ page, step, drain, talk, expect }) {
       await page.evaluate(() => window.__dbg.S.flags.mem_known),
       'Morrhan hat den Preis nicht erklärt',
     );
+    // Denkrätsel (#129) prüft die Gruppe „Systeme“
+    await page.evaluate(() => (window.__dbg.S.flags.rz_caskets = 1));
     for (const id of ['pythera', 'kleon']) {
       await talk(id);
       await drain();
@@ -261,7 +263,9 @@ export default async function ({ page, step, drain, talk, expect }) {
     await drain();
     await page.waitForTimeout(200);
     await drain();
-    for (const id of ['otto', 'marlene', 'gruber']) {
+    // Denkrätsel (#129) prüft die Gruppe „Systeme“
+    await page.evaluate(() => (window.__dbg.S.flags.rz_night = 1));
+    for (const id of ['otto', 'marlene', 'gruber', 'hedda']) {
       await talk(id);
       await drain();
     }

@@ -10,6 +10,7 @@ import { beat, glide } from './beat.js';
 import { store } from '../core/save.js';
 import { choose, consequence } from './choices.js';
 import { game } from '../core/state.js';
+import { riddle } from './riddles.js';
 import { setTile } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
@@ -547,9 +548,14 @@ function talkKleon() {
         'Kleon|Das Bild? Es hängt seit Gründung des Archivs da. Niemand weiß, wer es gemalt hat.',
       ]),
     ]);
+  riddle('caskets', orderScroll);
+}
+
+/** Die Rolle des Ordens: Bricius, das Beben und die graue Flamme. */
+function orderScroll() {
   say(
     [
-      'Kleon|Der Orden der Glut? Niemand fragt nach dem Orden. – Hier. Bricius, sein Gründer. Er schwor, die Flammen zu hüten, durch alle Zeiten.',
+      'Kleon|Hier. Bricius, sein Gründer. Er schwor, die Flammen zu hüten, durch alle Zeiten.',
       '|Der Mann auf dem Bild trägt einen schwarzen Mantel. Und eine dunkle Brille, die es in dieser Zeit nicht geben kann. Du kennst diese Brille.',
     ],
     () => {

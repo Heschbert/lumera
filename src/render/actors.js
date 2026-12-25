@@ -1,6 +1,7 @@
 /** Zeichnen von Figuren und Objekten: Bewohner, Gegner, Truhen, Geschosse, Aufsammelbares. */
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
+import { drawRiddleSpot } from './riddles.js';
 import { ARCHER_SWAPS, KNIGHT_SWAPS, SLIME_SWAPS } from './art/enemies.js';
 import { BOSS_SWAPS } from './art/bosses.js';
 import { NPC_BODY, npcSwap } from './art/people.js';
@@ -652,6 +653,10 @@ export function drawChest(c) {
     op = game.S.opened[c.id];
   cx.save();
   cx.translate(x, y);
+  if (c.rz) {
+    drawRiddleSpot(cx, c.rz, op, game.tm + c.x);
+    return cx.restore();
+  }
   cx.fillStyle = 'rgba(0,0,0,.3)';
   cx.beginPath();
   cx.ellipse(0, 6, 8, 2.5, 0, 0, 7);

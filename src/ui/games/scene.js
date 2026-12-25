@@ -19,7 +19,7 @@ const fanfare = (base = 392, type = 'triangle') =>
 
 /**
  * Öffnet eine Szene. `o`: title, label, onWin, draw(sc), tick(dt, sc), down(x, y), move(x, y, dx, dy),
- * up(x, y), tap(x, y), swipe(dx, dy, dt), key(e) → true wenn verarbeitet, dim (Abdunklung 0–1).
+ * up(x, y), tap(x, y), swipe(dx, dy, dt), key(e) → true wenn verarbeitet, onEnd() beim Schließen, dim (Abdunklung 0–1).
  * Koordinaten der Gesten im Raster. Gibt das Szenenobjekt `sc` zurück.
  */
 export function openScene(o) {
@@ -125,6 +125,7 @@ export function openScene(o) {
       removeEventListener('keyup', keyUp, true);
       cv.remove();
       quit.remove();
+      o.onEnd?.();
       document.body.classList.remove('inmenu');
       game.state = 'play';
       store();

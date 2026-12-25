@@ -4,6 +4,9 @@
  * Schritte setzen ihre Flaggen selbst und bauen nicht auf anderen Gruppen auf.
  */
 
+import { KINDS, solve } from '../../../src/world/riddles.js';
+import { RIDDLES } from '../../../src/world/riddlebook.js';
+
 export default async function ({ page, step, drain, introDone, expect, base }) {
   await step('Feuer bohren: Wischen bringt das Feuer, Aufhören schließt (#58)', async () => {
     const open = () =>
@@ -68,6 +71,118 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     await page.waitForTimeout(3600);
     expect(await page.evaluate(() => window.__disc === 1), 'Diskus-Rekord nicht erreicht');
   });
+
+  await step(
+    'Denkrätsel vor den Toren: Fundort, echte Gesten, Aufhören, Tipps (#129)',
+    async () => {
+      const at = async (x, y) => {
+        const b = await page.locator('#drill').boundingBox();
+        const k = Math.floor(Math.min(b.width / 160, b.height / 90));
+        return [
+          Math.floor((b.width - 160 * k) / 2) + x * k,
+          Math.floor((b.height - 90 * k) / 2) + y * k,
+        ];
+      };
+      const tap = async (x, y) => page.touchscreen.tap(...(await at(x, y)));
+      const drag = async (a, b) => {
+        await page.mouse.move(...(await at(...a)));
+        await page.mouse.down();
+        await page.mouse.move(...(await at(...b)), { steps: 6 });
+        await page.mouse.up();
+      };
+      const open = (id, opt = {}) =>
+        page.evaluate(
+          async ([id, opt]) => {
+            window.__rz = null;
+            (await import('/src/ui/minigames.js')).openRiddle(id, (n) => (window.__rz = n), opt);
+          },
+          [id, opt],
+        );
+      const solved = (id) =>
+        page
+          .waitForFunction(() => window.__rz !== null, null, { timeout: 5000 })
+          .catch(() => {
+            throw new Error(id + ' nicht gelöst');
+          });
+      // Steinkreis am Fundort in der Steinzeit: A drücken, aufhören, weiterspielen, Stein bekommen
+      await page.evaluate(() => window.__dbg.travel('stone'));
+      await page.waitForTimeout(2600);
+      await drain();
+      await page.waitForTimeout(300);
+      await drain();
+      const visit = async () => {
+        await page.evaluate(() => {
+          const d = window.__dbg;
+          d.game.ents.length = 0;
+          d.P.x = 9.5 * 16;
+          d.P.y = 31.4 * 16;
+          d.P.dir = 1;
+          d.P.ang = -Math.PI / 2;
+        });
+        await page.tap('#bA');
+        await page.waitForTimeout(150);
+        await drain();
+        await page.waitForSelector('#drill', { timeout: 3000 });
+      };
+      const steps = solve(RIDDLES.stones);
+      let prev = KINDS.lights.init(RIDDLES.stones);
+      const press = async (s) => {
+        const i = [...Array(9).keys()].find((k) => '' + KINDS.lights.act(null, prev, k) === '' + s);
+        prev = s;
+        await tap(56 + (i % 3) * 24, 31 + Math.floor(i / 3) * 20);
+      };
+      await visit();
+      expect(await page.isDisabled('#drillTip'), 'Tipp ist sofort frei');
+      await press(steps[0]);
+      await page.tap('#drillQuit');
+      expect(!(await page.isVisible('#drillTip')), 'Tipp-Knopf bleibt stehen');
+      await visit();
+      for (const s of steps.slice(1)) await press(s);
+      await page.waitForSelector('#drill', { state: 'detached', timeout: 5000 });
+      await page.waitForTimeout(200);
+      await drain();
+      await page.waitForTimeout(200);
+      await drain();
+      const st = await page.evaluate(() => [
+        window.__dbg.S.opened['st:f1'],
+        window.__dbg.S.flags.rz_stones,
+      ]);
+      expect(st[0] && st[1], 'Feuerstein fehlt nach dem Steinkreis');
+      // Taue: jeden Knoten an seinen Platz ziehen, rückwärts, damit nichts übereinanderliegt
+      await open('ropes');
+      await page.waitForSelector('#drill');
+      const { start, sol } = RIDDLES.ropes;
+      for (let i = 0; i < sol.length && (await page.evaluate(() => window.__rz === null)); i++)
+        await drag(start[i], sol[i]);
+      await solved('Tauwerk');
+      // Waage: 1 2 3 gegen 4 5 6, dann 7 gegen 8, übrig bleibt 9 oder eine Seite
+      await open('bundles');
+      await page.waitForSelector('#drill');
+      const b = (i) => [9 + i * 12, 70];
+      let sc = KINDS.scale.init(RIDDLES.bundles);
+      while (sc.cand.length > 1) {
+        const next = KINDS.scale.tip(RIDDLES.bundles, sc),
+          h = next.hist.at(-1);
+        for (const i of h.l) await tap(...b(i));
+        for (const i of h.r) (await tap(...b(i)), await tap(...b(i)));
+        await tap(135, 75);
+        sc = next;
+      }
+      await tap(...b(sc.cand[0]));
+      await tap(135, 75);
+      await solved('Waage');
+      // alle übrigen: Tipps allein führen ans Ziel, danach ist die Welt wieder frei
+      for (const id of Object.keys(RIDDLES)) {
+        await open(id, { tipAfter: 0 });
+        for (let n = 0; n < 40 && (await page.evaluate(() => window.__rz === null)); n++) {
+          await page.evaluate(() => document.querySelector('#drillTip:not(:disabled)')?.click());
+          await page.waitForTimeout(40);
+        }
+        await solved(id);
+        expect(await page.evaluate(() => window.__dbg.game.state !== 'mini'), id + ': Welt steht');
+      }
+    },
+  );
 
   await step(
     'Gesperrter Raum: wer flieht und zurückkommt, findet danach alle Tore offen (#8)',

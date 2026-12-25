@@ -10,6 +10,7 @@ import { beat, fadeActor, glide } from './beat.js';
 import { store } from '../core/save.js';
 import { PAGES, allPages, bearers, choose, consequence, endings, price } from './choices.js';
 import { game } from '../core/state.js';
+import { riddle } from './riddles.js';
 import { setTile } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
@@ -189,9 +190,14 @@ function novaPage() {
 
 /** Robbi wird Lios Verbündeter – mit Glitchs Persönlichkeit, wenn Sven lebt. */
 function talkRobbi() {
-  const S = game.S,
-    f = S.flags;
+  const f = game.S.flags;
   if (!f.sp_arr) return gossip('robbi', LINES.robbi);
+  riddle('memory', robbiJoins);
+}
+
+/** Robbi erinnert sich und kommt mit. */
+function robbiJoins() {
+  const f = game.S.flags;
   const glitch = !!f.sven_saved;
   say(
     glitch

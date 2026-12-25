@@ -676,6 +676,11 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   `wake` = Gegner, die ab der Hälfte der Teilziele (`marks`/`goals` in `world/kits.js`) erscheinen. `progress`, `finish` und
   `replayKit` (gelösten Raum für den Stern wiederholen, Tür bleibt offen) in `game/kits.js`, Bild: `moment()` in `render/fx.js`.
   `pick(key, liste)` wiederholt ebenfalls erst, wenn alles dran war.
+- Denkrätsel vor den Toren (#129, v3.17): Regeln je Art in `world/riddles.js` (`KINDS`: init, act, won, tip; `solve` = Breitensuche),
+  Aufgaben in `world/riddlebook.js`, Worte/Belohnung in `game/riddles.js` (`riddle(id, done)`, Flagge `rz_<id>`), Szene in
+  `ui/games/riddle.js` (`VIEW` je Art, Tipp nach 40 s, Zwischenstand je Sitzung). Fundorte: Truhe mit Feld `rz`, Bild in
+  `render/riddles.js`. Steinzeit stones/bundles/logjam, Antike caskets (Kleon), Seefahrt compass/ropes/clam, Industrie night (Hanna),
+  headline/graves/cipher, Strom morse (Ida), Zukunft memory (Robbi). Neues Rätsel: Eintrag im Buch, Worte, Bild; Tests prüfen es mit.
 - Zeitdruck (#86, v2.1): `ask(who, tx, opts, cb, { timer, def })` zeigt einen schrumpfenden Balken; läuft er ab,
   gilt `def`. Eingesetzt bei Bricks letzten Worten, dem Fremden am Waldpfad und dem fliehenden Kämpfer – nie bei
   großen Entscheidungen. Abschaltbar: Optionen → Zeitdruck (`settings.timed`).

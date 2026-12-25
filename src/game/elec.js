@@ -13,6 +13,7 @@ import { bossStage, askIf } from './stage.js';
 import { store } from '../core/save.js';
 import { bearers, choose, consequence, price } from './choices.js';
 import { game } from '../core/state.js';
+import { riddle } from './riddles.js';
 import { setTile } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
@@ -106,9 +107,14 @@ export function elecArrive() {
 function talkIda() {
   const f = game.S.flags;
   if (!f.el_arr) return say(['Ida|Psst. Ich höre gerade zu.']);
+  riddle('morse', idaMessage);
+}
+
+/** Der Funkspruch des dunklen Lio. */
+function idaMessage() {
+  const f = game.S.flags;
   say(
     [
-      'Ida|Da bist du. Ich bin Ida, die Funkerin. Setz die Kopfhörer auf. Hör zu.',
       '|Rauschen, ein Alarm. Dann ein Kind: „Papa? Es ist so dunkel hier.“ Und um sich Mut zu machen, summt es. ♪ ♪ ♪ ♪',
       '|Du kennst dieses Lied. Du kennst es seit Jahren.',
       '|Dann deine eigene Stimme, nur kälter: „Mitternacht. Umspannwerk. Komm allein, Lio.“',

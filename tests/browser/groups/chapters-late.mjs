@@ -14,6 +14,8 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     await page.evaluate(() => window.__dbg.travel('elec'));
     await page.waitForTimeout(2600);
     await drain();
+    // Denkrätsel (#129) prüft die Gruppe „Systeme“
+    await page.evaluate(() => (window.__dbg.S.flags.rz_morse = 1));
     await talk('ida');
     await drain();
     await page.waitForTimeout(200);
@@ -114,6 +116,8 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     await drain();
     await page.waitForTimeout(300);
     await drain();
+    // Denkrätsel (#129) prüft die Gruppe „Systeme“
+    await page.evaluate(() => (window.__dbg.S.flags.rz_memory = 1));
     for (const id of ['elias', 'nova', 'robbi', 'sola']) {
       await talk(id);
       await drain();

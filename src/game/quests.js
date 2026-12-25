@@ -179,7 +179,7 @@ export const QUESTS = [
         done: (S) => S.flags.st_met,
       },
       {
-        text: 'Finde Feuerstein (Urwald, Westen), Zunder (Steppe, Osten) und Trockenholz (Felsnische, Südwesten).',
+        text: 'Finde Feuerstein (Urwald, Westen), Zunder (Steppe, Osten) und Trockenholz (Felsnische, Südwesten). Keins davon liegt einfach so herum.',
         short: (S) => `Fürs Urfeuer ${flints(S)}/3`,
         at: (S) => {
           const f = FLINTS.find((q) => !S.opened[q.id]);
@@ -245,7 +245,7 @@ export const QUESTS = [
         done: (S) => S.flags.an_oracle,
       },
       {
-        text: 'Frag Archivar Kleon beim Tempel nach dem Orden der Glut.',
+        text: 'Frag Archivar Kleon beim Tempel nach dem Orden der Glut und öffne die drei Siegel.',
         short: 'Ins Tempelarchiv',
         at: [27.5, 27.4],
         done: (S) => S.flags.an_sealed,
@@ -284,7 +284,7 @@ export const QUESTS = [
         done: (S) => S.flags.sea_met,
       },
       {
-        text: 'Finde die drei Teile der Ordenskarte: am alten Leuchtturm, am Schiffsfriedhof und in der Perlentaucher-Bucht.',
+        text: 'Finde die drei Teile der Ordenskarte: hinter dem Schloss am alten Leuchtturm, im Tauwerk am Schiffsfriedhof und bei der Riesenmuschel in der Perlentaucher-Bucht.',
         short: (S) => `Ordenskarte ${mapParts(S)}/3`,
         at: (S) => {
           const m = MAP_PARTS.find((q) => !S.opened[q.id]);
@@ -338,13 +338,15 @@ export const QUESTS = [
         done: (S) => S.flags.steam_hid,
       },
       {
-        text: 'Frag die Zeugen nach dem Jungen mit deinem Gesicht: Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof.',
-        short: (S) =>
-          `Zeugen ${['otto', 'marlene', 'gruber'].filter((k) => S.flags['steam_w_' + k]).length}/3`,
+        text: 'Frag die Zeugen nach dem Jungen mit deinem Gesicht: Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof. Ordne dann mit Hanna, was in jener Nacht geschah.',
+        short: (S) => {
+          const n = ['otto', 'marlene', 'gruber'].filter((k) => S.flags['steam_w_' + k]).length;
+          return n < 3 ? `Zeugen ${n}/3` : 'Mit Hanna die Nacht ordnen';
+        },
         at: (S) => {
           const w = { otto: [42.5, 29.6], marlene: [22.5, 24.8], gruber: [45.5, 33.6] };
           const k = Object.keys(w).find((id) => !S.flags['steam_w_' + id]);
-          return k ? w[k] : null;
+          return k ? w[k] : [ENGINEER.x, ENGINEER.y];
         },
         done: (S) => S.flags.steam_wit,
       },
@@ -374,7 +376,7 @@ export const QUESTS = [
     start: (S) => !!S.flags.steam_hid,
     steps: [
       {
-        text: 'Sammle die Namen der vierzig Toten: ein altes Extrablatt in den Zeitungsstapeln am Weg zum Park, die Kreuze auf dem Armenfriedhof im Stadtpark und die Liste im Gewerkschaftshaus im Südosten. Fritz weiß mehr.',
+        text: 'Sammle die Namen der vierzig Toten: ein zerrissenes Extrablatt in den Zeitungsstapeln am Weg zum Park, die Kreuze ohne Namen auf dem Armenfriedhof im Stadtpark und die verschlossene Kassette im Gewerkschaftshaus im Südosten. Fritz weiß mehr.',
         short: (S) => `Liste der Vierzig ${fortyFound(S)}/3`,
         done: (S) => fortyFound(S) >= 3,
       },
