@@ -201,7 +201,7 @@ export default async function ({ page, step, drain, expect, base }) {
       g.ents = Object.keys(d.ED).map((t, i) =>
         d.mkEnemy(t, rx + 40 + (i % 6) * 28, ry + 40 + Math.floor(i / 6) * 28),
       );
-      g.P.inv = 5;
+      g.P.inv = 999; // stockt der Rechner, darf Lio hier nicht sterben: die nächsten Schritte bräuchten ihn
       const cx = document.getElementById('c').getContext('2d');
       let depth = 0;
       const save = cx.save,
@@ -217,6 +217,8 @@ export default async function ({ page, step, drain, expect, base }) {
       await new Promise((ok) => setTimeout(ok, 300));
       delete cx.save;
       delete cx.restore;
+      g.ents = [];
+      g.P.inv = 0;
       const t = cx.getTransform();
       return { depth, identity: t.isIdentity };
     });
