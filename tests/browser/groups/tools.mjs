@@ -6,7 +6,7 @@ import { DUN } from '../../../src/world/dungeons.js';
 import { solveBand } from '../../unit/helpers/band.js';
 import { allDoors, entryOf } from '../../unit/helpers/plates.js';
 import { solveStrom } from '../../unit/helpers/strom.js';
-import { solveKit } from '../../unit/helpers/kits.js';
+import { solveApart } from '../../unit/helpers/kits-worker.js';
 
 const NAME = {
   mammoth: 'Bärenhöhle: Glutfackel',
@@ -61,7 +61,7 @@ export default async function ({ page, step, drain, expect, shot = async () => {
       for (const [k, r] of Object.entries(def.rooms)) {
         if (r.pz !== kit) continue;
         const [x, y] = entryOf(id, k),
-          sol = solveKit(kit, r.m, [x, y]);
+          sol = await solveApart(kit, r.m, [x, y]);
         await put(k, y * 13 + x);
         await page.waitForTimeout(300);
         await drain();
