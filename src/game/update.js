@@ -332,6 +332,7 @@ export function update(dt) {
     inp.ap = inp.bp = inp.rp = inp.lp = inp.sp = inp.cp = inp.hp = inp.pick = 0;
     barkTick(dt);
     ambientTick(dt);
+    if (game.banner?.life >= 2.6) game.banner.life -= dt; // Ortsname gleich beim Ablegen
     drift(dt);
     if (game.shake > 0) game.shake -= dt;
     clampCam(false, dt);
@@ -538,7 +539,8 @@ export function update(dt) {
   // sword
   if (game.P.atk > 0 || game.P.spin > 0) {
     let ang, reach;
-    if (game.P.spin > 0) {
+    const swing = !(game.P.spin > 0);
+    if (!swing) {
       game.P.spin -= dt;
       const pr = 1 - Math.max(0, game.P.spin) / 0.36;
       ang = game.P.ang + pr * Math.PI * 2.25;
@@ -576,10 +578,10 @@ export function update(dt) {
     }
     if (game.P.spin < 0) game.P.spin = 0;
     if (game.P.atk <= 0 && game.P.spin <= 0) {
-      const wasAtk = game.P.atk < 0;
       game.P.atk = 0;
       game.P.spin = 0;
-      if (wasAtk) {
+      // auch wenn der Hieb genau auf 0 endet, geht die Kombo weiter
+      if (swing) {
         game.P.cT = game.P.combo === 2 ? 0 : 0.3;
         if (game.P.queue) {
           game.P.queue = false;

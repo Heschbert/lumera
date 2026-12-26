@@ -76,6 +76,7 @@ function frame(now) {
     update(dt * timeScale());
     // Tasten bleiben auch in den Atempausen einer Szene weg, sonst flackern sie zwischen den Sätzen
     document.body.classList.toggle('talk', !!dlg || sceneOn());
+    document.body.classList.toggle('sail', !!game.sail);
     render();
   }
   musicTick();

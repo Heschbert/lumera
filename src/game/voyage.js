@@ -78,7 +78,6 @@ export function startVoyage() {
     say([
       'Maren|Du hast das Horn, also stehst du am Ruder. Blas hinein, wenn du nichts siehst. Und denk an Bricks Worte.',
     ]);
-    bark(ship(game.sail), 'Maren: Nicht schießen! Da sind Leute drauf, die wir kennen.', 5);
   }, 1);
 }
 
@@ -258,6 +257,11 @@ function sights(s) {
     s.said.add(i);
     bark(ship(s), `${c.who}: ${c.t}`, 3.6);
   });
+  // erst wenn der Ortsname verblasst ist
+  if (s.t > 3.2 && !s.said.has('schuss')) {
+    s.said.add('schuss');
+    bark(ship(s), 'Maren: Nicht schießen! Da sind Leute drauf, die wir kennen.', 5);
+  }
   if (near({ x: GOAL.x * TS, y: GOAL.y * TS }, 56)) landVoyage();
 }
 

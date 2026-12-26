@@ -995,6 +995,11 @@ body.talk #bH {
   color: #9ab;
 }
 body.talk #bL,
+/* auf See zählen nur Steuer und Horn (game/voyage.js) */
+body.sail #bR,
+body.sail #bS,
+body.sail #bH,
+body.sail #bL,
 #bL.off {
   display: none;
 }

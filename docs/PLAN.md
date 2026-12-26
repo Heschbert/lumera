@@ -131,7 +131,7 @@ Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel,
    Überfahrt am Ruder der „Morgenstern“ (Nebel, Klippen, Geisterschiffe, Schiffbrüchige), Duell mit Varga vor der
    Entscheidung, Floß im Schiffsfriedhof statt des Tauwerk-Rätsels, Nebelgänger, Flutkammer in der Nebelgrotte. Texte des
    Kapitels gekürzt. Anteil von Dialog und Szenen, mit demselben Testspieler gemessen: 68 % → 55 % (mit Flutkammer 51 %;
-   übrige Dungeonräume und Denkrätsel zählt die Messung nicht mit). Technik: `docs/ARCHITECTURE.md`, „Seefahrt als Spielszenen“.
+   übrige Dungeonräume und Denkrätsel zählt die Messung nicht mit). v3.27.1: auf See nur Steuer und Horn, Kombo reißt nicht mehr ab. Technik: `docs/ARCHITECTURE.md`, „Seefahrt als Spielszenen“.
 4. **Übertragen – offen, erst nach Schritt 3 und auf Ansage:** nur was in der Seefahrt trägt, Kapitel für Kapitel.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)

@@ -46,6 +46,7 @@ export function enterWorld(w, x, y, dir) {
   game.bombsA = [];
   game.parts = [];
   game.floats = [];
+  game.barks = []; // Zurufe gehören an ihren Ort
   game.boss = null;
   game.room = null;
   game.shutTiles = null;

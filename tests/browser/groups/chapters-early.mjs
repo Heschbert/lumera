@@ -248,6 +248,8 @@ export default async function ({ page, step, drain, talk, expect }) {
     );
     await drain();
     await page.waitForTimeout(300);
+    for (const b of ['#bR', '#bS', '#bH', '#bL'])
+      expect(!(await page.isVisible(b)), b + ' ist auf See zu sehen');
     await page.tap('#bB');
     await wait(() => window.__dbg.game.sail.clear.length > 0, 'Horn bläst keinen Nebel weg');
     await page.evaluate(async () => {
@@ -359,6 +361,19 @@ export default async function ({ page, step, drain, talk, expect }) {
       d.tp(63, 26);
     });
     await page.waitForFunction(() => window.__dbg.game.boats?.raft);
+    // Endet ein Hieb genau auf 0, geht die vorgemerkte Kombo trotzdem weiter
+    const combo = await page.evaluate(() => {
+      const d = window.__dbg;
+      d.S.items.sword = true;
+      d.game.hs = 0;
+      d.game.ents.length = 0;
+      Object.assign(d.P, { atk: 1 / 64, spin: 0, roll: 0, combo: 0, cT: 0, queue: true });
+      d.update(1 / 64);
+      const r = [d.P.combo, d.P.atk > 0];
+      Object.assign(d.P, { atk: 0, queue: false, cT: 0 });
+      return r;
+    });
+    expect(combo[0] === 1 && combo[1], 'Kombo reißt ab: ' + combo);
     for (const d of [0, 3, 1, 2, 1]) await horn(d);
     expect(await page.evaluate(() => !!window.__dbg.S.cleared['sea:raft']), 'Floß legt nicht an');
     await page.evaluate(() => {
