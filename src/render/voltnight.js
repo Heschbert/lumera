@@ -1,10 +1,11 @@
 /**
- * Volthafen bei Nacht (Review 3): Bei Lios Ankunft geht eine Laterne nach der anderen an, vom Zeitstrudel aus durch die
+ * Volthafen bei Nacht (Review 3): Bei Lios Ankunft geht eine Laterne nach der anderen an, von der Festbühne aus durch die
  * Straßen. Danach leuchten Fenster und Lichterketten. Steht das Kraftwerk still, bleiben nur Kerzen – bis Edda, wenn
  * sie lebt, Lampen baut, die nichts fressen.
  */
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
+import { TRIBUNE } from '../world/volthafen.js';
 import { VH, VW, cx } from './view.js';
 
 const seen = (x, y, m = 80) =>
@@ -16,18 +17,22 @@ export function voltOn(S = game.S) {
   return !!f.el_arr && (!S.done.plant || !!(f.edda_saved && f.elec_end));
 }
 
-/** Leuchtet das Ding an Feld (x, y) schon? Die Welle läuft vom Strudel (30, 41) nach außen. */
+const { bulb: B } = TRIBUNE;
+/** Leuchtet das Ding an Feld (x, y) schon? Die Welle läuft von der Riesenbirne auf der Festbühne nach außen. */
 export const lampLit = (x, y) =>
-  voltOn() && !(game.tm < (game.voltAt ?? -1) + Math.hypot(x - 30, y - 41) * 0.16);
+  voltOn() && !(game.tm < (game.voltAt ?? -1) + Math.hypot(x - B.x, y - B.y) * 0.16);
 
 /** Lichterketten zwischen zwei Feldern. */
 const CHAINS = [
-  [28, 38, 32, 38],
-  [28, 42, 32, 42],
-  [24, 29, 30, 29],
-  [30, 29, 36, 29],
-  [24, 36, 30, 36],
-  [30, 36, 36, 36],
+  [33, 53, 37, 53],
+  [33, 49, 37, 49],
+  [29, 44, 36, 44],
+  [36, 44, 43, 44],
+  [35, 36, 29, 37],
+  [35, 36, 43, 37],
+  [35, 36, 29, 44],
+  [35, 36, 43, 44],
+  [33, 31, 37, 31],
 ];
 const BULB = ['#ffd76a', '#ff8a6a', '#8fe0ff', '#fff2c0'];
 
@@ -53,7 +58,7 @@ export function voltFx(w, lights) {
     if (l.k === 'elamp') {
       if (!lit) continue;
       // kurz nach dem Einschalten greller
-      const age = T - ((game.voltAt ?? -9) + Math.hypot(l.x - 30, l.y - 41) * 0.16),
+      const age = T - ((game.voltAt ?? -9) + Math.hypot(l.x - B.x, l.y - B.y) * 0.16),
         pop = Math.max(0, 1 - age * 1.5);
       cx.fillStyle = `rgba(255,214,120,${0.24 + pop * 0.4})`;
       cx.beginPath();

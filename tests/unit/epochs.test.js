@@ -372,11 +372,10 @@ test('Zeiten haben Platz und einen eigenen Schnitt (#137)', () => {
     spots[w.id] = [w.vortex, e, ...w.chests.filter((c) => /:(hp|s|o|shell)$/.test(c.id))].map(
       (p) => [p.x / w.w, p.y / w.h],
     );
-    // Vor jeder Figur ist Luft: höchstens zwei Nachbarn auf Armlänge
-    for (const n of w.npcs.filter((q) => !q.after)) {
-      const close = w.npcs.filter(
-        (m) => m !== n && !m.after && Math.hypot(m.x - n.x, m.y - n.y) < 2,
-      );
+    // Vor jeder Figur ist Luft: höchstens zwei Nachbarn auf Armlänge (außer in der Festmenge von Volthafen)
+    const calm = w.npcs.filter((q) => !q.after && !q.id.startsWith('gast'));
+    for (const n of calm) {
+      const close = calm.filter((m) => m !== n && Math.hypot(m.x - n.x, m.y - n.y) < 2);
       assert.ok(close.length < 3, `${w.id}: Gedränge bei ${n.id}`);
     }
   }

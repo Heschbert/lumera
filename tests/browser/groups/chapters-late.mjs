@@ -14,6 +14,28 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     await page.evaluate(() => window.__dbg.travel('elec'));
     await page.waitForTimeout(2600);
     await drain();
+    // Eröffnungsfeier: Lio kommt auf den Platz, Edda legt den Hebel um
+    await page.evaluate(() => window.__dbg.tp(35, 45));
+    for (let i = 0; i < 300; i++) {
+      const done = await page.evaluate(() => {
+        const g = window.__dbg.game;
+        return (
+          g.voltAt > 0 &&
+          g.voltAt < Infinity &&
+          !g.fadeDir &&
+          !g.stageFocus &&
+          !g.beats?.length &&
+          g.state === 'play'
+        );
+      });
+      if (await page.isVisible('#dlg')) await page.tap('#dlg');
+      else if (done) break;
+      await page.waitForTimeout(70);
+    }
+    expect(
+      await page.evaluate(async () => (await import('/src/render/voltnight.js')).lampLit(35, 37)),
+      'Nach der Feier brennt kein Licht',
+    );
     // Denkrätsel (#129) prüft die Gruppe „Systeme“
     await page.evaluate(() => (window.__dbg.S.flags.rz_morse = 1));
     await talk('ida');

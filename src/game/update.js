@@ -65,6 +65,7 @@ import { tutTick } from './tutorial.js';
 import { armsTick } from './arms.js';
 import { arenaTick } from './anti.js';
 import { shadeTick } from './elec.js';
+import { feastTick } from './volthafen.js';
 import { morrhanTick, novaTick } from './space.js';
 import { meetTick, meetWatch } from './stranger.js';
 import { nightTick } from './prologue.js';
@@ -652,6 +653,7 @@ export function update(dt) {
   roomTick();
   arenaTick(dt);
   shadeTick();
+  feastTick();
   morrhanTick();
   meetWatch();
   vistaTick();

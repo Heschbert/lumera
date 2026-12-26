@@ -1,0 +1,64 @@
+/** Orte, von denen geredet wird: gebaut, erreichbar und mit den richtigen Leuten (Block „Orte so groß wie die Worte“). */
+import './helpers/dom-stub.js';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SOLID } from '../../src/world/tiles.js';
+import { genAnti } from '../../src/world/anti.js';
+import { genCity } from '../../src/world/city.js';
+import { genElec } from '../../src/world/elec.js';
+import { genSteam } from '../../src/world/steam.js';
+import { interiorAt } from '../../src/world/interiors.js';
+import { BARREL, FRONT_ROW, GUESTS } from '../../src/world/volthafen.js';
+
+/** Felder, die Lio vom Strudel aus ohne Werkzeug erreicht. */
+function walk(w) {
+  const q = [[Math.floor(w.start.x), Math.floor(w.start.y)]],
+    seen = new Set([q[0].join()]);
+  for (const [x, y] of q)
+    for (const [a, b] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]) {
+      const k = [x + a, y + b].join();
+      if (x + a < 0 || y + b < 0 || x + a >= w.w || y + b >= w.h) continue;
+      if (seen.has(k) || SOLID.has(w.t[(y + b) * w.w + x + a])) continue;
+      seen.add(k);
+      q.push([x + a, y + b]);
+    }
+  return (x, y) => seen.has([Math.floor(x), Math.floor(y)].join());
+}
+
+test('Begehbare Räume: Vor jeder Tür in Aurelia und Lumen City kann Lio stehen', () => {
+  for (const w of [genAnti(), genCity()]) {
+    const at = walk(w),
+      doors = Object.keys(w.rooms || {});
+    assert.ok(doors.length, w.id);
+    for (const k of doors) {
+      const [x, y] = k.split(',').map(Number);
+      assert.ok(at(x, y + 1), `${w.id}: Tür ${k}`);
+      assert.ok(interiorAt(w, x, y), `${w.id}: Raum hinter ${k}`);
+    }
+  }
+});
+
+test('Volthafen: Festbühne, Gäste und Armenviertel sind zu Fuß erreichbar', () => {
+  const w = genElec(),
+    at = walk(w);
+  assert.ok(at(FRONT_ROW.x, FRONT_ROW.y));
+  assert.ok(at(BARREL.x, BARREL.y + 1));
+  assert.ok(w.lm.some((l) => l.k === 'tribune'));
+  assert.ok(w.lm.filter((l) => l.k === 'hut' || l.k === 'shack').length >= 8);
+  for (const n of w.npcs.filter((m) => /^(gast|slum|nora|theo|hanne|lotte|paula|emil)/.test(m.id)))
+    assert.ok(at(n.x, n.y), n.id);
+  assert.ok(GUESTS.length >= 15);
+});
+
+test('Rußheim: vierzig Kreuze, und das zweite Blatt liegt erreichbar dazwischen', () => {
+  const w = genSteam(),
+    at = walk(w),
+    c = w.chests.find((n) => n.id === 'sm:l2');
+  assert.equal(w.lm.filter((l) => l.k === 'cross').length, 40);
+  assert.ok(at(c.x, c.y));
+});

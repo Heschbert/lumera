@@ -151,6 +151,8 @@ veränderliche Daten gehören in `game` oder `view`.
 - `world|game|render/museum.js`: Stadtmuseum (Fassade `FRONT`, Halle `HALL`, sieben Stücke `PIECES`, Führung `tour`).
 - `world|game|render/aurelia.js`: Heiligtum der Pythera (Gesichte `game.vision`), Tempelarchiv (Raum `scrolls`, Tuch `game.unveil`),
   Bronzetor (`game.gateT`), Volk auf der Agora (`CROWD`, `hop` = Jubel/Wut), Wurf und Flucht (`game.thrown`, `disperse`).
+- `world|game|render/volthafen.js`: Festbühne (`TRIBUNE`), Gäste, Feier (`feastTick` startet sie auf dem Platz; `game.voltAt` Beginn der
+  Lichtwelle, `Infinity` = Hebel noch oben; `game.lever`, `game.sip`), Armenviertel. `world/graveyard.js`: Armenfriedhof von Rußheim.
 - `render/coast.js`: Klippe, Leiter, Boot, Aldrens Bank (nach `c0_night` sein Grab), Wassertiefe (`isSea`), dazu
   bewegt (`coastFx` aus `scene.js`): Brandung, Muscheln, Möwen (nur vor der Nacht oder im besten Ende) und graue Flecken
   (2 plus je Heiligtum einer, nach der Nacht sechs, mit `void_gone` keine). Texte an Boot und Bank über `w.acts` →

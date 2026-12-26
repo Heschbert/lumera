@@ -85,10 +85,10 @@ const TALK = {
   },
   graves: {
     pre: [
-      '|Fünf Holzkreuze, der Ruß hat die Namen gefressen. Am Zaun hängt das Buch des Totengräbers.',
-      '|Er hat nicht aufgeschrieben, wer wo liegt. Nur, wer neben wem. Vielleicht reicht das.',
+      '|Vierzig Holzkreuze, Reihe um Reihe. Der Ruß hat die Namen gefressen. Am Zaun hängt das Buch des Totengräbers.',
+      '|Bei den letzten fünf hat er nicht aufgeschrieben, wer wo liegt. Nur, wer neben wem. Vielleicht reicht das.',
     ],
-    again: '|Fünf Kreuze ohne Namen.',
+    again: '|Fünf Kreuze fehlen noch im Buch.',
     post: '|Du schreibst mit Kohle die Namen auf das Holz. Morgen hat der Ruß sie wieder. Aber du hast sie jetzt auch.',
   },
   cipher: {

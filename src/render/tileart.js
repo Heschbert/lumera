@@ -1,5 +1,6 @@
 /** Prozedurale Kachel-Grafik (Boden, Objekte, Wahrzeichen). */
 import { drawArena } from './arena.js';
+import { drawHut, drawSlum, drawTribune } from './volthafen.js';
 import { drawScrolls, drawShrine } from './aurelia.js';
 import { drawMuseumFront, drawMuseumHall } from './museum.js';
 import { drawSubstation } from './substation.js';
@@ -273,6 +274,7 @@ export function drawGround(w, g, gid, x, y) {
   const look = lookOf(w);
   if (gid === AS && w.id === 'steam') base = ['#5d554e', '#574f49']; // Ruß statt violetter Asche
   if (gid === AS && w.id === 'elec') base = ['#77706c', '#716a66']; // Pflaster von Volthafen
+  if (gid === PA && w.id === 'elec') base = ['#6a5a48', '#625341']; // Matsch im Armenviertel
   if (look && (gid === G || gid === DG || gid === FL)) base = look.g;
   const m = (Math.sin(x * 0.3) + Math.cos(y * 0.27)) * 0.5;
   shade(g, px, py, TS, TS, h < 0.5 ? base[0] : base[1]);
@@ -1241,6 +1243,10 @@ export function drawLandmark(g, l) {
   if (l.k === 'arena') return drawArena(g);
   if (l.k === 'substation') return drawSubstation(g);
   if (l.k === 'shrine') return drawShrine(g);
+  if (l.k === 'tribune') return drawTribune(g);
+  if (l.k === 'hut') return drawHut(g, l);
+  if (l.k === 'pump' || l.k === 'junk' || l.k === 'puddle') return drawSlum(g, l);
+  if (l.k === 'barrel') return; // Feuer im Fass: live in render/volthafen.js
   if (l.k === 'in_scrolls') return drawScrolls(g);
   if (l.k === 'museumfront') return drawMuseumFront(g);
   if (l.k === 'in_museum') return drawMuseumHall(g);

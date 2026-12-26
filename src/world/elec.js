@@ -22,7 +22,7 @@ const P_ELEC_GATE = [
 /** Sicherer Bereich: die Lichtstadt. */
 const ELEC_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo die Erfinderin Edda Volt steht (für Aufgabe und Pfeil). */
-const P_NORA = { x: 33.5, y: 28.8 };
+const P_NORA = { x: 32.6, y: 32.4 };
 /** Wo die Telefonistin vor dem Fernmeldeamt steht. */
 const P_OPERATOR = { x: 39.5, y: 25.6 };
 /** Ida, die Funkerin, am Funkturm. */
@@ -100,9 +100,7 @@ function plan() {
   lm('cinema', 19, 20, 6, 4);
   lm('exchange', 37, 21, 6, 4);
   lm('tram', 22, 26, 4, 2);
-  lm('fountain', 29, 32, 2, 2);
-  lm('kiosk', 25, 30, 2, 2);
-  lm('stall', 34, 30, 2, 2);
+  // Festbühne, Brunnen, Kiosk, Gäste und Armenviertel: world/volthafen.js
   for (const [x, y] of [
     [19, 30],
     [19, 37],

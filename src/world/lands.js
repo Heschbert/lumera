@@ -8,6 +8,8 @@
 import { paintArena } from './arena.js';
 import { paintAurelia } from './aurelia.js';
 import { paintMuseum } from './museum.js';
+import { paintGraveyard } from './graveyard.js';
+import { paintVolthafen } from './volthafen.js';
 import { paintSubstation } from './substation.js';
 import {
   AS,
@@ -319,6 +321,7 @@ export const LANDS = {
     road: CB,
     paint(k) {
       const [ex, ey] = k.at(56, 26);
+      paintGraveyard(k);
       // Osten: Halden, dazwischen der Ladegleisbogen
       k.rect(k.at(49, 20)[0], k.at(49, 20)[1], k.W - 3, k.H - 4, (x, y) => {
         if ([G, FL, DG].includes(k.tile(x, y))) k.gnd(x, y, AS);
@@ -444,6 +447,7 @@ export const LANDS = {
       paintSubstation(k);
       k.foe('spark', mx, my + 6);
       k.foe('rat', px + 7, py + 6);
+      paintVolthafen(k);
     },
   },
 

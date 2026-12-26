@@ -5,6 +5,7 @@
  */
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
+import { YARD40 } from '../world/graveyard.js';
 import { VH, VW, cx } from './view.js';
 
 const box = (g, c, x, y, w, h) => {
@@ -104,11 +105,84 @@ const METRO = {
     box(g, '#6a6874', x, y + 9.6, 96, 1.4);
   },
   /** Kreuz auf dem Armenfriedhof (1×1). */
-  cross(g, x, y) {
-    box(g, 'rgba(70,48,30,.6)', x + 2, y + 10, 12, 5);
-    box(g, '#6e5a44', x + 7, y - 2, 2.6, 14);
-    box(g, '#6e5a44', x + 3.5, y + 1.5, 9.6, 2.4);
-    box(g, 'rgba(255,240,210,.25)', x + 7, y - 2, 0.8, 14);
+  cross(g, x, y, l) {
+    const v = l.v || 0,
+      c = ['#6e5a44', '#5e4c3a', '#7a6650', '#54483c'][v % 4];
+    // Erdhügel, manche eingesunken, manche mit Gras
+    box(g, 'rgba(0,0,0,.25)', x + 1, y + 13, 14, 3);
+    box(g, v % 5 === 0 ? '#4a4a34' : '#4a3a2c', x + 2, y + 9, 12, 6);
+    box(g, 'rgba(255,230,190,.12)', x + 2, y + 9, 12, 1.4);
+    g.save();
+    g.translate(x + 8, y + 11);
+    g.rotate((((v * 13) % 7) - 3) * 0.045);
+    box(g, 'rgba(0,0,0,.3)', -0.4, -13, 3, 13);
+    box(g, c, -1.4, -14, 2.8, 14);
+    box(g, c, -5, -10.6, 10, 2.6);
+    box(g, 'rgba(255,240,210,.25)', -1.4, -14, 0.9, 14);
+    box(g, 'rgba(10,8,8,.45)', -4, -10, 8, 1);
+    g.restore();
+    if (v % 9 === 4)
+      (box(g, '#8a3a3a', x + 4, y + 11, 2, 2), box(g, '#b8b0a0', x + 7, y + 12, 2, 1.6));
+  },
+  /** Zaun um den Armenfriedhof mit Tor und Schriftbogen zur Straße. */
+  gravefence(g) {
+    const F = YARD40,
+      x0 = F.x0 * TS + 6,
+      x1 = F.x1 * TS + 8,
+      y0 = F.y0 * TS + 8,
+      y1 = F.y1 * TS + 8,
+      gy = F.gate * TS;
+    const post = (x, y) => (
+      box(g, '#241f22', x - 1, y - 13, 2.4, 15),
+      box(g, '#4a4248', x - 1, y - 13, 0.8, 15)
+    );
+    for (const y of [y0, y1]) {
+      box(g, 'rgba(0,0,0,.3)', x0, y + 1, x1 - x0, 2.4);
+      for (const a of [-10, -3]) box(g, '#2e282c', x0, y + a, x1 - x0, 1.4);
+      for (let x = x0; x <= x1; x += 5) box(g, '#2e282c', x, y - 13, 1.2, 14);
+      for (let x = x0; x <= x1 + 1; x += 32) post(x, y);
+    }
+    for (const x of [x0, x1])
+      for (let y = y0; y <= y1; y += 8) if (x === x0 || y < gy - 1 || y > gy + 18) post(x, y);
+    // Torbogen
+    for (const y of [gy - 2, gy + 20]) {
+      box(g, '#4c4448', x1 - 4, y - 22, 7, 24);
+      box(g, '#6a6066', x1 - 4, y - 22, 2, 24);
+      box(g, '#7a7076', x1 - 5, y - 24, 9, 3);
+    }
+  },
+  /** Kahler Baum. */
+  deadtree(g, x, y) {
+    box(g, 'rgba(0,0,0,.3)', x, y + 12, 17, 4);
+    g.strokeStyle = '#2c2422';
+    g.lineCap = 'round';
+    for (const [w, pts] of [
+      [5, [8, 14, 7, -4, 10, -18]],
+      [3, [7, -4, -4, -16, -7, -26]],
+      [2.6, [9, -10, 20, -22, 21, -31]],
+      [1.6, [-4, -16, -13, -19]],
+      [1.6, [10, -18, 6, -32]],
+      [1.4, [15, -17, 26, -19]],
+    ]) {
+      g.lineWidth = w;
+      g.beginPath();
+      for (let k = 0; k < pts.length; k += 2) g.lineTo(x + pts[k], y + pts[k + 1]);
+      g.stroke();
+    }
+    // Krähe
+    box(g, '#0c0c10', x + 23, y - 23, 5, 3.4);
+    box(g, '#0c0c10', x + 27, y - 25, 2.6, 2.6);
+    box(g, '#c08a30', x + 29.4, y - 24, 1.6, 1);
+  },
+  /** Ein offenes Grab, Erdhaufen und Spaten. */
+  opengrave(g, x, y) {
+    box(g, '#5a4634', x - 1, y + 1, 18, 14);
+    box(g, '#120c0a', x + 1, y + 3, 14, 10);
+    box(g, '#2a1e16', x + 1, y + 3, 14, 2);
+    box(g, '#6a5240', x + 2, y - 7, 13, 7);
+    box(g, '#7c6250', x + 4, y - 9, 8, 3);
+    box(g, '#8a6a44', x + 12, y - 19, 1.6, 14);
+    box(g, '#8a9098', x + 10.8, y - 7, 4, 5);
   },
   /** Felsflanke des Tempelbergs (6×4): gestufter heller Stein mit Gras in den Ritzen. */
   berg(g, x, y) {

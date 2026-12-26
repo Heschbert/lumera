@@ -33,6 +33,7 @@ import { aureliaFx, scrollsFx, thrownFx } from './aurelia.js';
 import { museumFx } from './museum.js';
 import { coastFx } from './coast.js';
 import { voltFx, voltOn } from './voltnight.js';
+import { volthafenFx, volthafenTall } from './volthafen.js';
 import { drawOpeningScreen, drawOpeningWorld, openSea, openingLights } from './opening.js';
 import { drawMemory, drawRift, drawVoid } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
@@ -644,7 +645,10 @@ function drawWorld() {
   );
   addHens(list);
   if (w.id === 'anti') arenaGate(list);
-  if (w.id === 'elec') substationTall(list, lights);
+  if (w.id === 'elec') {
+    substationTall(list, lights);
+    volthafenTall(list, lights);
+  }
   game.world.chests.forEach((c) => list.push([c.y * TS, () => drawChest(c)]));
   game.ents.forEach((e) =>
     list.push([
@@ -789,6 +793,7 @@ function drawWorld() {
   if (w.id === 'elec') {
     substationSky(lights);
     voltFx(w, lights);
+    volthafenFx();
   }
   metroFx(game.world, lights);
   thrownFx();

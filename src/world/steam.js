@@ -250,15 +250,7 @@ function plan() {
     { id: 'fritz', x: 28.5, y: 35.2, name: 'Fritz', col: '#8a6a3a', hair: '#6b3d1c', kid: 1 },
     { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
-  // Armenfriedhof im Park (Blatt 2) und Zeitungsstapel (Blatt 1): sichtbar, wovon Fritz erzählt
-  for (const [x, y] of [
-    [2, 32],
-    [4, 32],
-    [6, 32],
-    [5, 35],
-    [2, 35],
-  ])
-    lm('cross', x, y);
+  // Zeitungsstapel (Blatt 1); der Armenfriedhof (Blatt 2) liegt in world/graveyard.js
   rect(2, 33, 6, 34, (x, y) => gnd(x, y, DG));
   lm('papers', 19, 34);
   lm('papers', 21, 34);

@@ -24,12 +24,14 @@ import { IDA_AT, SHADE_AT, YARD } from '../world/substation.js';
 import { CB, LM } from '../world/tiles.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
+import { bark } from '../render/barks.js';
 import { pick } from './house.js';
 import { gossip, news } from './gossip.js';
 import { addLife, heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { broHints, theoKnown } from './quests.js';
 import { diaryPage } from './diary.js';
+import { GUEST_LINES, SLUM_LINES } from './volthafen.js';
 import { payPrice, priceHint } from './memory.js';
 
 const LINES = {
@@ -64,27 +66,14 @@ export function talkElec(n) {
   if (n.id === 'hanne') return (talkHanne(), true);
   if (n.id === 'kurt') return (talkKurt(), true);
   if (n.id === 'max' && theoKnown(game.S) && !game.S.flags.el_h2) return (hintMax(), true);
+  if (n.id.startsWith('gast')) return (bark(n, pick('gast', GUEST_LINES), 2.6), true);
+  if (n.id.startsWith('slum')) return (bark(n, pick('slum', SLUM_LINES), 3), true);
   if (LINES[n.id]) return gossip(n.id, LINES[n.id]);
   return false;
 }
 
 /** Wie viele Schattenkerne hat Lio bisher zerschlagen? */
 const coresBroken = (S = game.S) => bearers(S).broken;
-
-/** Ankunft: die große Eröffnungsfeier. Die ganze Stadt leuchtet zum ersten Mal. */
-export function elecArrive() {
-  const f = game.S.flags;
-  if (f.el_arr) return;
-  f.el_arr = 1;
-  game.voltAt = game.tm + 0.9; // die Laternen gehen nacheinander an (render/voltnight.js)
-  store();
-  say([
-    '|Musik in den Straßen. Irgendwo zieht Edda Volt an einem Hebel – und eine Laterne nach der anderen flammt auf.',
-    'Edda Volt|Volthafen wird nie wieder dunkel! Mein Bruder Theo hat sich als Kind im Dunkeln verlaufen. Kein Kind soll das je wieder.',
-    '|Neben dir sucht eine Frau unter einer Laterne. „Wie hieß noch … mein Junge?“ Das Licht summt. Hungrig.',
-    '|Ein Botenjunge drückt dir einen Zettel in die Hand: „Komm zum Funkturm im Osten. – Ida“',
-  ]);
-}
 
 /** Ida am Funkturm: Signale aus der Zukunft. Danach kommt sie mit. */
 function talkIda() {

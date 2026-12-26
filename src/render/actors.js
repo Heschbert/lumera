@@ -418,9 +418,9 @@ export function drawNPC(n) {
       cx.fillRect(4.5, -2, 2, 2);
     }
   }
-  if (game.world.id === 'elec' && n.id !== 'brick') {
+  if (game.world.id === 'elec' && n.id !== 'brick' && !n.id.startsWith('slum')) {
     // Zwanziger: Krawatte oder Perlenkette, Hüte je nach Person
-    const lady = ['nora', 'frieda', 'hanne', 'lotte', 'paula', 'ida'].includes(n.id);
+    const lady = n.lady || ['nora', 'frieda', 'hanne', 'lotte', 'paula', 'ida'].includes(n.id);
     if (lady) {
       cx.fillStyle = '#f4f1e8';
       for (let k = -2; k <= 2; k++) cx.fillRect(k * 1.4 - 0.5, -5 + Math.abs(k) * -0.4, 1, 1);
@@ -430,7 +430,7 @@ export function drawNPC(n) {
       cx.fillStyle = '#8a2a3a';
       cx.fillRect(-0.5, -5, 1.4, 6);
     }
-    if (n.id === 'max' || n.id === 'emil' || n.id === 'kurt') {
+    if (n.id === 'max' || n.id === 'emil' || n.id === 'kurt' || n.hat === 'bowler') {
       // Melone, Schirmmütze oder Hut mit Krempe
       cx.fillStyle = n.id === 'emil' ? '#2a3a5a' : '#2a2a30';
       cx.beginPath();
@@ -441,16 +441,16 @@ export function drawNPC(n) {
         cx.fillStyle = '#e0b050';
         cx.fillRect(-1, -18, 2, 1.4);
       }
-    } else if (n.id === 'lotte') {
+    } else if (n.id === 'lotte' || n.hat === 'band') {
       // Stirnband mit Feder
       cx.fillStyle = '#1a1a20';
       cx.fillRect(-5, -15, 10, 1.6);
       cx.fillStyle = '#f0e0a0';
       cx.fillRect(3, -21, 1.4, 6);
-    } else if (n.id === 'frieda' || n.id === 'nora') {
+    } else if (n.id === 'frieda' || n.id === 'nora' || n.hat === 'cloche') {
       // Glockenhut bzw. Kopfhörer der Telefonistin
-      if (n.id === 'nora') {
-        cx.fillStyle = '#3a5a7a';
+      if (n.id !== 'frieda') {
+        cx.fillStyle = n.id === 'nora' ? '#3a5a7a' : n.col;
         cx.beginPath();
         cx.ellipse(0, -15, 6, 4, 0, Math.PI, 0);
         cx.fill();
