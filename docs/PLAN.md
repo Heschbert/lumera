@@ -134,6 +134,14 @@ Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel,
    übrige Dungeonräume und Denkrätsel zählt die Messung nicht mit). v3.27.1: auf See nur Steuer und Horn, Kombo reißt nicht mehr ab. Technik: `docs/ARCHITECTURE.md`, „Seefahrt als Spielszenen“.
 4. **Übertragen – offen, erst nach Schritt 3 und auf Ansage:** nur was in der Seefahrt trägt, Kapitel für Kapitel.
 
+## Vorgemerkt: Denkrätsel verständlicher (vom Nutzer am 26.12.2026 beim Spielen gemeldet, umsetzen auf Ansage)
+
+- Knopf „Von vorn“ in allen Denkrätseln (`ui/games/riddle.js`): Der Zwischenstand bleibt nach „Aufhören“, zurück zum Anfang
+  geht es heute nur durch Neuladen.
+- Steinkreis (`stones`): dazusagen, dass nur die Nachbarn oben, unten, links und rechts mitkippen, nicht die schrägen.
+- Zunder (`bundles`): Nach einem falschen Griff ist es ein neuer Versuch mit neuen Bündeln, frühere Wiegungen zählen nicht mehr.
+  Das steht nur kurz in „Neue Bündel“ und wirkte wie ein Logikfehler. Klarer sagen, auch dass man mehrere zugleich wiegen darf.
+
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein
