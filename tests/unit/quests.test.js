@@ -43,7 +43,7 @@ test('Aufgaben: Zielorte sind Dungeons oder Felder innerhalb der Welt', () => {
     const w = ep === 'over' ? { w: 150, h: 112 } : EPOCHS[ep].gen();
     for (const st of q.steps) {
       const at = typeof st.at === 'function' ? st.at(S) : st.at;
-      if (!at) continue;
+      if (!at || at === 'vortex') continue;
       if (typeof at === 'string') {
         assert.ok(DUN[at], `${q.id}: Ziel ${at}`);
       } else {
@@ -101,7 +101,7 @@ test('Hauptgeschichte: Kapitel, Kurzziel und Kartenort für jeden Schritt', () =
   S.flags.c0_night = 1;
   mp = mainProgress(S);
   assert.equal(mp.ch, 1);
-  assert.deepEqual(mp.cur.at, [28.5, 66.5]);
+  assert.equal(mp.cur.at, 'vortex');
   S.flags.ep_stone = 1;
   mp = mainProgress(S);
   assert.equal(mp.ch, 1);

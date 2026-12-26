@@ -32,11 +32,6 @@ import { RH, RW, TS } from '../core/config.js';
 import { GREENHOUSE } from '../world/space.js';
 
 const LINES = {
-  ari: [
-    'Ari|Ich bin Ari, Astronomin. Von hier oben sieht man die Erde aufgehen. Jeden Morgen. Ich werde es nie leid.',
-    'Ari|Siehst du den blauen Punkt da oben? Da unten hast du angefangen. In einem Dorf mit einem Leuchtturm, richtig?',
-    'Ari|Das Licht mancher Sterne ist älter als alle Epochen, die du besucht hast. Sterne sind die besten Zeitreisenden.',
-  ],
   robbi: [
     'Robbi|PIEP. ICH BIN ROBBI, SERVICEROBOTER. MEINE AUFGABE: STAUB WISCHEN. AUF DEM MOND. PIEP. ES IST VIEL STAUB.',
     'Robbi|ANALYSE: DEIN SCHWERT IST NICHT DIGITAL. FASZINIEREND. DARF ICH ES SCANNEN? … DANKE. ES IST SPITZ.',

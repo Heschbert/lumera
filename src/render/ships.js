@@ -333,9 +333,9 @@ export function fogFx(w) {
   const wx = wall.x0 * TS;
   if (X0 + VW > wx - 40) {
     for (const [x, y] of [
-      [wall.x0 + 2.6, 25],
-      [wall.x0 + 3.4, 34],
-      [wall.x0 + 2.2, 42],
+      [wall.x0 + 2.6, w.h * 0.54],
+      [wall.x0 + 3.4, w.h * 0.72],
+      [wall.x0 + 2.2, w.h * 0.9],
     ])
       ghostShip(x * TS, y * TS + Math.sin(T * 0.6 + y) * 1.5, 0.85 * k);
     const g = cx.createLinearGradient(wx - 20, 0, wx + 80, 0);

@@ -70,8 +70,13 @@ export function gossip(id, lines = []) {
   if (i < 0) return false;
   S.talk[key] = seen;
   store();
-  const { p, q } = list[i];
-  if (!q) return (say(p), true);
+  tell(list[i]);
+  return true;
+}
+
+/** Ein Thema vortragen, mit Rückfrage an Lio, falls es eine hat. */
+function tell({ p, q }) {
+  if (!q) return void say(p);
   const [who, tx] = p[p.length - 1].split('|');
   const question = () =>
     ask(
@@ -82,6 +87,22 @@ export function gossip(id, lines = []) {
     );
   if (p.length > 1) say(p.slice(0, -1), question);
   else question();
+}
+
+/**
+ * Wer keine Plaudertasche ist (#137), erzählt jedes Thema genau einmal, sobald seine Bedingung gilt.
+ * Liefert false, wenn nichts Neues ansteht (dann genügt eine Sprechblase, siehe `quip`).
+ */
+export function news(id) {
+  const S = game.S,
+    key = epoch() + '_' + id,
+    seen = S.talk[key] || 0,
+    list = GOSSIP[epoch()]?.[id] || [];
+  const i = list.findIndex((t, k) => !(seen & (1 << k)) && holds(t.if, S));
+  if (i < 0) return false;
+  S.talk[key] = seen | (1 << i);
+  store();
+  tell(list[i]);
   return true;
 }
 

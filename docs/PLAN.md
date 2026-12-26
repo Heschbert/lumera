@@ -94,7 +94,10 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
 - #135 Pausenmenü neu → v3.18.0 (erledigt): Karte zuerst, sechs Seiten ohne Unterseiten, links antippen, rechts Beschreibung, eine Schrift.
 - #130 Aufträge vor Fundorten → v3.18.0 (erledigt): Feuerstein, Kartenteile und die Liste gehen erst nach dem Auftrag; Theo erst, wenn Edda
   von ihm erzählt; Mondlandung erst nach Juri; Kinder erst nach Pim. Jede Nebenaufgabe nennt „von wem“ und „warum“. „Die Flammensegen“ gestrichen.
-- #136 Geschichte und Lösbarkeit prüfen → offen. #137 mehr Platz, weniger Gerede → offen (nach #136).
+- #136 Geschichte und Lösbarkeit → v3.19.0 (erledigt): `tools/story.mjs` spielt die Hauptgeschichte von Anfang bis Abspann, je einmal mit den ersten
+  und den letzten Antworten; kein Stopper. Behoben: Pfeil nach Kapitel 3 zeigte auf eine leere Stelle, Lok-Pfeil auf den Wachmann.
+- #137 mehr Platz, weniger Gerede → v3.19.0 (erledigt): alle sieben Zeiten rund 1,7- bis 2-mal so groß, eigener Schnitt, Truhen, Strudel und Eingänge
+  nie an derselben Stelle (Test); Nebenfiguren antworten mit einer Sprechblase. Lumera selbst blieb unverändert.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

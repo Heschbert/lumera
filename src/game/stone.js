@@ -25,18 +25,6 @@ import { flints } from './quests.js';
 import { joinCompanion } from './companions.js';
 
 const LINES = {
-  hada: [
-    'Hada|Hada macht Faustkeil. Faustkeil gut für alles. Schneiden, hauen, Nüsse auf.',
-    'Hada|Dein Ding glänzt. Wie heißt? „Schwert“? Komisches Wort. Hada sagt „Langer Faustkeil“.',
-    'Hada|Stein schlagen, bis Stein spitz. Dann schlagen weiter. Dann Daumen weh.',
-    'Hada|Eines Tages Hada baut Rad. Rad rund. Weiß noch nicht, wofür.',
-  ],
-  li: [
-    'Li|Li malt Mammut an Wand. Mammut hält nicht still. Darum Li malt aus Kopf.',
-    'Li|Rote Farbe aus Erde. Gelbe Farbe aus Erde. Blaue Farbe … Li sucht noch.',
-    'Li|Du willst auf Wand? Dann tu etwas Großes. Li malt nur große Sachen.',
-    'Li|♪ Uh-uh, ah-ah, Feuer weg, alles kalt … ♪ Li übt noch an Lied.',
-  ],
   gru: [
     'Gru|Gru stark. Gru trägt Stein. Gru trägt zwei Stein. Dann Gru müde.',
     'Gru|Säbelzahn im Osten. Springt schnell. Du warten, bis er duckt – dann weg!',

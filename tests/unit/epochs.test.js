@@ -199,7 +199,7 @@ test('Industrie: deterministisch, Zeitstrudel, Eisentor und Zeche', () => {
   const e = a.ent.find((n) => n.d === 'mine');
   assert.equal(a.t[e.y * a.w + e.x], EN);
   for (const [x, y] of STEAM_GATE) assert.equal(a.t[y * a.w + x], PALI);
-  assert.equal(a.acts[Math.floor(LOCO.x) + ',27'], 'valve');
+  assert.equal(a.acts[Math.floor(LOCO.x) + ',' + Math.floor(LOCO.y)], 'valve');
 });
 
 test('Industrie: Stadt und Bewohner erreichbar, Zeche erst mit Dampf', () => {
@@ -360,5 +360,43 @@ test('Miras Muscheln: eine pro Epoche, ohne Werkzeuge vom Zeitstrudel aus erreic
     assert.equal(c.it, 'shell');
     assert.ok(!SOLID.has(w.t[at(w, c)]), id + ' liegt in einer Wand');
     assert.ok(near(reachable(w, w.start, { sword: true }), w, c), id + ' nicht erreichbar');
+  }
+});
+
+test('Zeiten haben Platz und einen eigenen Schnitt (#137)', () => {
+  const worlds = [genStone(), genAnti(), genSea(), genSteam(), genElec(), genCity(), genSpace()];
+  const spots = {};
+  for (const w of worlds) {
+    assert.ok(w.w * w.h > 60 * 46 * 1.6, w.id + ' ist zu klein');
+    const e = w.ent[0];
+    spots[w.id] = [w.vortex, e, ...w.chests.filter((c) => /:(hp|s|o|shell)$/.test(c.id))].map(
+      (p) => [p.x / w.w, p.y / w.h],
+    );
+    // Vor jeder Figur ist Luft: höchstens zwei Nachbarn auf Armlänge
+    for (const n of w.npcs.filter((q) => !q.after)) {
+      const close = w.npcs.filter(
+        (m) => m !== n && !m.after && Math.hypot(m.x - n.x, m.y - n.y) < 2,
+      );
+      assert.ok(close.length < 3, `${w.id}: Gedränge bei ${n.id}`);
+    }
+  }
+  // Strudel, Eingang und Truhen liegen in keinen zwei Zeiten gleich
+  const ids = Object.keys(spots);
+  for (const a of ids)
+    for (const b of ids)
+      if (a < b)
+        for (const i of [0, 1])
+          assert.ok(
+            Math.hypot(spots[a][i][0] - spots[b][i][0], spots[a][i][1] - spots[b][i][1]) > 0.005,
+            `${a} und ${b}: ${i ? 'Eingang' : 'Strudel'} an derselben Stelle`,
+          );
+  for (const id of ['hp', 's', 'o', 'shell']) {
+    const all = worlds
+      .map((w) => [w, w.chests.find((c) => c.id.endsWith(':' + id))])
+      .filter(([, c]) => c)
+      .map(([w, c]) => [w.id, c.x / w.w, c.y / w.h]);
+    for (const [i, p] of all.entries())
+      for (const q of all.slice(i + 1))
+        assert.ok(Math.hypot(p[1] - q[1], p[2] - q[2]) > 0.04, `Truhe ${id}: ${p[0]} wie ${q[0]}`);
   }
 });

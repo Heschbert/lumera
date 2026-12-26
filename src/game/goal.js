@@ -23,6 +23,10 @@ export function goalSpot() {
   const pinned = !!pin;
   if (Array.isArray(cur.at))
     return { x: cur.at[0], y: cur.at[1], label: cur.short, d: null, pinned };
+  // Der Zeitstrudel liegt in jeder Welt woanders
+  const v = game.over.vortex;
+  if (cur.at === 'vortex')
+    return v ? { x: v.x + 0.5, y: v.y + 0.5, label: cur.short, d: null, pinned } : null;
   const e = game.over.ent.find((n) => n.d === cur.at && !n.cave);
   return e ? { x: e.x + 0.5, y: e.y, label: cur.short, d: cur.at, pinned } : null;
 }

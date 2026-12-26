@@ -14,10 +14,10 @@ import { riddle } from './riddles.js';
 import { setTile } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { ANTI_GATE } from '../world/anti.js';
+import { ANTI_GATE, antiAt } from '../world/anti.js';
 import { MAR } from '../world/tiles.js';
 import { pick } from './house.js';
-import { gossip, gossipTurn } from './gossip.js';
+import { gossip, gossipTurn, news } from './gossip.js';
 import { BLESSINGS, chooseBlessing, heal, reblessCost, stat } from './progress.js';
 import { TS } from '../core/config.js';
 import { mkEnemy } from '../entities/enemies.js';
@@ -30,24 +30,6 @@ import { bark } from '../render/barks.js';
 import { diaryPage } from './diary.js';
 
 const LINES = {
-  brannos: [
-    'Brannos|Bronze! Kupfer und Zinn, zusammen geschmolzen. Härter als jeder Faustkeil.',
-    'Brannos|Dein Schwert ist aus … Eisen? Unsinn. So etwas kann noch niemand schmieden.',
-    'Brannos|Ich schmiede Helme für die Spiele. Und Pfannen. Vor allem Pfannen.',
-    'Brannos|Drei Dinge machen einen guten Schmied: Feuer, Geduld und taube Ohren. Was hast du gesagt?',
-  ],
-  lia: [
-    'Lia|Ich male Vasen. Schwarze Figuren auf rotem Ton. Oder rote auf schwarzem – je nach Laune.',
-    'Lia|Diese Amphore zeigt Gruon beim Diskuswurf. Er hat darauf bestanden, dass ich ihn größer male.',
-    'Lia|Die Götter male ich immer mit krummer Nase. Bisher hat sich keiner beschwert.',
-    'Lia|Wenn du die Spiele gewinnst, male ich dich! Mit Lorbeerkranz. Und mehr Muskeln.',
-  ],
-  pimon: [
-    'Pimon|Ich lerne schreiben! Alpha, Beta, Gamma … danach wird es schwer.',
-    'Pimon|Wenn ich groß bin, werde ich Olympionike. Oder Philosoph. Die müssen nicht rennen.',
-    'Pimon|Sophron sagt, man soll alles hinterfragen. Ich hab gefragt, warum ich ins Bett muss. Hat nicht geklappt.',
-    'Pimon|Der Mann in Schwarz nennt seine Toga „Anzug“. Komischer Typ.',
-  ],
   gruon: [
     'Gruon|Ich bin Gruon! 66 Meter mit dem Diskus! Merk dir das Gesicht. Es kommt bald auf eine Münze. Hoffe ich.',
     'Gruon|Training, Training, Training. Und Oliven. Viele Oliven.',
@@ -75,7 +57,8 @@ const LINES = {
   ],
 };
 
-const ARENA = { x: 49.5, y: 28.2 };
+const [ax, ay] = antiAt(49.5, 28.2);
+const ARENA = { x: ax, y: ay };
 const WAVES = [
   ['knight', 'knight'],
   ['boar', 'knight', 'archer'],
@@ -85,7 +68,7 @@ const SPOTS = [
   [47.5, 23.5],
   [54.5, 23.5],
   [51.5, 22.8],
-];
+].map(([x, y]) => antiAt(x, y));
 
 /** Gespräche der Antike. Liefert true, wenn hier geantwortet wurde. */
 export function talkAnti(n) {
@@ -172,8 +155,7 @@ export function antArrive() {
 
 /** Lio landet im Sand, Talia kommt heran und mustert ihn; danach steht sie wieder an ihrem Platz. */
 function arenaEntry() {
-  const x = 49.6,
-    y = 24.4; // vor der Tribüne
+  const [x, y] = antiAt(49.6, 24.4); // vor der Tribüne
   enterWorld(game.world, x, y, 1);
   const talia = game.world.npcs.find((n) => n.id === 'talia0');
   beat(0.7, () => {
@@ -186,7 +168,7 @@ function arenaEntry() {
           '|Eine Frau mit Rundschild geht einmal um dich herum und mustert dich, als wärst du ein Problem.',
           'Talia|Der hält keine drei Atemzüge durch. Komm zu mir, wenn du vier willst.',
         ],
-        () => glide(talia, 53.5, 25.2),
+        () => glide(talia, ...antiAt(53.5, 25.2)),
       ),
     );
   });
@@ -229,7 +211,7 @@ function talkJudge() {
       },
     );
   }
-  if (gossipTurn('judge')) return;
+  if (news('judge')) return;
   if (f.ant_games)
     return say([
       'Nikandros|' +

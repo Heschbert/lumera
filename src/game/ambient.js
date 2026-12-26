@@ -3,6 +3,7 @@
  * das Spiel anhält. Je Epoche ein paar Sätze, die die Welt lebendig machen und Hinweise streuen.
  * Figuren der Geschichte (mit eigenem Gespräch, siehe `QUIET_IDS`) und Wegkreuzungen bleiben still.
  */
+import { sfx } from '../audio/audio.js';
 import { game } from '../core/state.js';
 import { bark } from '../render/barks.js';
 import { PAIRS, SOLO } from './chatter.js';
@@ -206,6 +207,18 @@ function chat(id, near) {
   if (!list.length) return false;
   const p = fresh(list);
   for (let i = 0; i < p.length; i += 2) talk.push([by(p[i]), p[i + 1]]);
+  return true;
+}
+
+/** Angesprochen, aber nichts zu besprechen (#137): ein kurzer Satz als Blase, das Spiel läuft weiter. */
+export function quip(n) {
+  const lines = soloLines(game.world.id, n.id, game.S);
+  if (!lines.length) return false;
+  const tx = fresh(lines);
+  sfx.talk();
+  bark(n, tx, secs(tx));
+  talk = [];
+  wait = GAP[0];
   return true;
 }
 

@@ -5,13 +5,15 @@
  * Hinter dem Bauzaun im Norden steht der Fernsehturm, in dem Glitch wohnt.
  */
 import { rng } from '../core/rng.js';
-import { BO, BU, CB, DG, EN, FL, G, LM, PALI, RD, RO, SG, TR, VOR } from './tiles.js';
+import { CB, DG, EN, FL, G, LM, PALI, RD, RO, SG, TR, VOR } from './tiles.js';
+import { enlarge } from './grow.js';
+import { LANDS } from './lands.js';
 import { mkWorld } from './world.js';
 
 const CITY_W = 60;
 const CITY_H = 46;
 /** Der Bauzaun im Pass (öffnet sich mit dem Zugangscode). */
-export const CITY_GATE = [
+const P_CITY_GATE = [
   [29, 16],
   [30, 16],
   [31, 16],
@@ -19,15 +21,16 @@ export const CITY_GATE = [
 /** Sicherer Bereich: die Innenstadt. */
 const CITY_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo die Programmiererin steht (für Aufgabe und Pfeil). */
-export const LINA = { x: 33.5, y: 28.8 };
+const P_LINA = { x: 33.5, y: 28.8 };
 /** Das Terminal am Bauzaun. */
-export const TERMINAL = { x: 32.5, y: 22.5 };
+const P_TERMINAL = { x: 32.5, y: 22.5 };
 /** Der Kurator vor dem Stadtmuseum. */
-export const MUSEUM = { x: 40.5, y: 24.6 };
+const P_MUSEUM = { x: 40.5, y: 24.6 };
 /** Wo Brick am Zeitstrudel steht. */
-export const BRICK = { x: 33.5, y: 41.4 };
+const P_BRICK = { x: 33.5, y: 41.4 };
 
-export function genCity() {
+/** Grundriss, 60 × 46 Felder; `enlarge` macht daraus die fertige Welt (Zahlen hier gelten nur im Grundriss). */
+function plan() {
   const W = CITY_W,
     H = CITY_H,
     w = mkWorld('city', W, H, G),
@@ -45,7 +48,7 @@ export function genCity() {
   };
   const lm = (k, x, y, ww = 1, hh = 1) => {
     rect(x, y, x + ww - 1, y + hh - 1, (a, b) => set(a, b, LM));
-    w.lm.push({ k, x, y });
+    w.lm.push({ k, x, y, fw: ww, fh: hh });
   };
 
   // Grundboden
@@ -69,7 +72,7 @@ export function genCity() {
     set(x, y, RO);
   });
   rect(29, 13, 31, 19, (x, y) => gnd(x, y, CB));
-  CITY_GATE.forEach(([x, y]) => set(x, y, PALI));
+  P_CITY_GATE.forEach(([x, y]) => set(x, y, PALI));
   // Ränder
   rect(0, 0, W - 1, H - 1, (x, y) => {
     if (x < 2 || x >= W - 2 || y < 2 || y >= H - 2) set(x, y, R() < 0.3 ? TR : RO);
@@ -149,17 +152,7 @@ export function genCity() {
   w.grey = { x0: 37, y0: 34, x1: 47, y1: 44 }; // der ausgelöschte Straßenzug
 
   // ---------- Geheimnisse ----------
-  // Felsnische im Wald, Eingang mit Felsbrocken (Bomben)
-  rect(11, 38, 15, 42, (x, y) => set(x, y, RO));
-  rect(12, 39, 14, 41, (x, y) => gnd(x, y, DG));
-  set(13, 38, BO);
-  rect(12, 37, 14, 37, (x, y) => gnd(x, y, DG));
-  rect(13, 34, 13, 36, (x, y) => gnd(x, y, CB));
-  // Lichtung im Wald, von Büschen umringt (Schwert)
-  rect(5, 25, 9, 29, (x, y) => gnd(x, y, G));
-  rect(4, 24, 10, 30, (x, y) => {
-    if (x === 4 || x === 10 || y === 24 || y === 30) set(x, y, BU);
-  });
+  // Verstecke liegen im neuen Land (world/lands.js)
 
   // ---------- Norden: Fernsehturm ----------
   rect(23, 2, 37, 12, (x, y) => {
@@ -186,18 +179,25 @@ export function genCity() {
     { id: 'ci:shell', x: 56.5, y: 40.5, it: 'shell' }, // Miras Muschel
   ];
   w.npcs = [
-    { id: 'lina', x: LINA.x, y: LINA.y, name: 'Lina', col: '#4a3a6a', hair: '#2a1a10' },
+    { id: 'lina', x: P_LINA.x, y: P_LINA.y, name: 'Lina', col: '#4a3a6a', hair: '#2a1a10' },
     { id: 'ben', x: 28.5, y: 21.6, name: 'Ben', col: '#e07a20', hair: '#3a2210' },
     { id: 'tom', x: 21.5, y: 28.6, name: 'Tom', col: '#2a2a30', hair: '#1a1010' },
     { id: 'kemal', x: 25.5, y: 32.6, name: 'Kemal', col: '#f4f1e8', hair: '#1a1010' },
     { id: 'mia', x: 34.5, y: 32.6, name: 'Mia', col: '#e05a8a', hair: '#e0b050' },
     { id: 'erna', x: 22.5, y: 34.6, name: 'Erna', col: '#8a6a9a', hair: '#e8e8f0' },
     { id: 'jonas', x: 28.5, y: 35.2, name: 'Jonas', col: '#3a8a6a', hair: '#6b3d1c', kid: 1 },
-    { id: 'kurator', x: MUSEUM.x, y: MUSEUM.y, name: 'Kurator', col: '#3a3a4a', hair: '#c9c3b5' },
+    {
+      id: 'kurator',
+      x: P_MUSEUM.x,
+      y: P_MUSEUM.y,
+      name: 'Kurator',
+      col: '#3a3a4a',
+      hair: '#c9c3b5',
+    },
     // Sie laufen mitten durch den grauen Straßenzug und merken es nicht
     { id: 'pass1', x: 41.5, y: 35.6, name: 'Passantin', col: '#5a6a8a', hair: '#3a2a1a' },
     { id: 'pass2', x: 40.5, y: 41.4, name: 'Passant', col: '#7a4a4a', hair: '#1a1a1a' },
-    { id: 'brick', x: BRICK.x, y: BRICK.y, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
+    { id: 'brick', x: P_BRICK.x, y: P_BRICK.y, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
   const sign = (x, y, txt) => {
     set(x, y, SG);
@@ -241,3 +241,13 @@ export function genCity() {
   w.song = 'city';
   return w;
 }
+
+const LAND = enlarge(plan, LANDS.city);
+export const genCity = LAND.gen;
+/** Stelle des Grundrisses in der fertigen Welt. */
+export const cityAt = LAND.at;
+export const CITY_GATE = LAND.gate(P_CITY_GATE);
+export const LINA = LAND.pt(P_LINA);
+export const TERMINAL = LAND.pt(P_TERMINAL);
+export const MUSEUM = LAND.pt(P_MUSEUM);
+export const BRICK = LAND.pt(P_BRICK);

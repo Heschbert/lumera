@@ -111,11 +111,12 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
       await page.waitForTimeout(300);
       await drain();
       const visit = async () => {
-        await page.evaluate(() => {
-          const d = window.__dbg;
+        await page.evaluate(async () => {
+          const d = window.__dbg,
+            { FLINTS } = await import('/src/world/stone.js');
           d.game.ents.length = 0;
-          d.P.x = 9.5 * 16;
-          d.P.y = 31.4 * 16;
+          d.P.x = FLINTS[0].x * 16;
+          d.P.y = (FLINTS[0].y + 0.9) * 16;
           d.P.dir = 1;
           d.P.ang = -Math.PI / 2;
         });

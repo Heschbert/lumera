@@ -1,12 +1,10 @@
-import { JUDGE } from '../world/anti.js';
-import { CAPTAIN } from '../world/sea.js';
-import { ENGINEER, LOCO } from '../world/steam.js';
-import { NORA, RADIO, SUBSTATION, THEO } from '../world/elec.js';
+import { JUDGE, antiAt } from '../world/anti.js';
+import { CAPTAIN, MAP_PARTS, seaAt } from '../world/sea.js';
+import { ENGINEER, FORTY, LOCO, steamAt } from '../world/steam.js';
+import { NORA, RADIO, SUBSTATION, THEO, elecAt } from '../world/elec.js';
 import { BRICK, LINA, MUSEUM, TERMINAL } from '../world/city.js';
-import { ELIAS, PILOT, SOLA } from '../world/space.js';
-import { FLINTS } from '../world/stone.js';
-import { MAP_PARTS } from '../world/sea.js';
-import { FORTY } from '../world/steam.js';
+import { ELIAS, PILOT, SOLA, spaceAt } from '../world/space.js';
+import { FLINTS, stoneAt } from '../world/stone.js';
 import { EPOCHS, EPOCH_ENDS } from '../world/epochs.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
@@ -173,19 +171,19 @@ export const QUESTS = [
       {
         text: 'Folge der Heilerin Ula, die dich am Zeitstrudel gefunden hat.',
         short: 'Zu Ula',
-        at: [28.5, 39.4],
+        at: stoneAt(28.5, 39.4),
         done: (S) => S.flags.st_ula || S.flags.st_met,
       },
       {
         text: 'Niemand versteht dich. Lerne die Zeichen des Stammes an Lis Felswand.',
         short: 'Zeichen lernen bei Li',
-        at: [33.5, 25.7],
+        at: stoneAt(33.5, 25.7),
         done: (S) => S.flags.st_lang || S.flags.st_met,
       },
       {
         text: 'Sprich mit Häuptling Bruk am Feuerplatz.',
         short: 'Zu Häuptling Bruk',
-        at: [31.8, 33.8],
+        at: stoneAt(31.8, 33.8),
         done: (S) => S.flags.st_met,
       },
       {
@@ -200,13 +198,13 @@ export const QUESTS = [
       {
         text: 'Entfache am Feuerplatz das Urfeuer (A am Feuer).',
         short: 'Urfeuer entfachen',
-        at: [30, 32.4],
+        at: stoneAt(30, 32.4),
         done: (S) => S.flags.st_fire,
       },
       {
         text: 'Sprich mit Bruk am Feuer.',
         short: 'Zu Bruk ans Feuer',
-        at: [31.8, 33.8],
+        at: stoneAt(31.8, 33.8),
         done: (S) => S.flags.st_sab || S.done.mammoth,
       },
       {
@@ -218,7 +216,7 @@ export const QUESTS = [
       {
         text: 'Bring Bruk die Nachricht: Das Urfeuer brennt wieder.',
         short: 'Zurück zu Bruk',
-        at: [31.8, 33.8],
+        at: stoneAt(31.8, 33.8),
         done: (S) => S.flags.st_end,
       },
     ],
@@ -233,7 +231,7 @@ export const QUESTS = [
       {
         text: 'Reise mit dem Zeitstrudel weiter in die Antike.',
         short: 'Durch den Zeitstrudel',
-        at: [30.5, 41.5],
+        at: 'vortex',
         done: (S) => S.flags.ep_anti,
       },
       {
@@ -245,19 +243,19 @@ export const QUESTS = [
       {
         text: 'Lass dich vom Rat freisprechen: Archontin Thea wartet vor dem Tempel auf der Agora.',
         short: 'Zu Archontin Thea',
-        at: [31.8, 28.6],
+        at: antiAt(31.8, 28.6),
         done: (S) => S.flags.an_council,
       },
       {
         text: 'Geh zum Orakel Pythera an der Prachtstraße im Norden.',
         short: 'Zum Orakel Pythera',
-        at: [31.5, 19.6],
+        at: antiAt(31.5, 19.6),
         done: (S) => S.flags.an_oracle,
       },
       {
         text: 'Frag Archivar Kleon beim Tempel nach dem Orden der Glut und öffne die drei Siegel.',
         short: 'Ins Tempelarchiv',
-        at: [27.5, 27.4],
+        at: antiAt(27.5, 27.4),
         done: (S) => S.flags.an_sealed,
       },
       {
@@ -269,7 +267,7 @@ export const QUESTS = [
       {
         text: 'Geh zurück zu Thea. Das Volk will wissen, was mit dem Orakel geschehen ist.',
         short: 'Zurück zu Thea',
-        at: [31.8, 28.6],
+        at: antiAt(31.8, 28.6),
         done: (S) => S.flags.ant_end,
       },
     ],
@@ -284,7 +282,7 @@ export const QUESTS = [
       {
         text: 'Reise mit dem Zeitstrudel weiter zur Seefahrt.',
         short: 'Durch den Zeitstrudel',
-        at: [30.5, 41.5],
+        at: 'vortex',
         done: (S) => S.flags.ep_sea,
       },
       {
@@ -305,13 +303,13 @@ export const QUESTS = [
       {
         text: 'Bring die Kartenteile zu Marens Schiffskoch am Steg.',
         short: 'Zum Schiffskoch',
-        at: [44.5, 31.6],
+        at: seaAt(44.5, 31.6),
         done: (S) => S.flags.sea_map,
       },
       {
         text: 'Folge der Karte durch den Schlagbaum im Norden zur Nebelgrotte. Jemand wartet dort.',
         short: 'Zur Nebelgrotte',
-        at: [30.5, 9.6],
+        at: seaAt(30.5, 9.6),
         done: (S) => S.flags.sea_varga,
       },
       {
@@ -338,7 +336,7 @@ export const QUESTS = [
       {
         text: 'Reise mit dem Zeitstrudel weiter in die Zeit von Dampf und Maschinen.',
         short: 'Durch den Zeitstrudel',
-        at: [30.5, 41.5],
+        at: 'vortex',
         done: (S) => S.flags.ep_steam,
       },
       {
@@ -354,7 +352,11 @@ export const QUESTS = [
           return n < 3 ? `Zeugen ${n}/3` : 'Mit Hanna die Nacht ordnen';
         },
         at: (S) => {
-          const w = { otto: [42.5, 29.6], marlene: [22.5, 24.8], gruber: [45.5, 33.6] };
+          const w = {
+            otto: steamAt(42.5, 29.6),
+            marlene: steamAt(22.5, 24.8),
+            gruber: steamAt(45.5, 33.6),
+          };
           const k = Object.keys(w).find((id) => !S.flags['steam_w_' + id]);
           return k ? w[k] : [ENGINEER.x, ENGINEER.y];
         },
@@ -424,7 +426,7 @@ export const QUESTS = [
       {
         text: 'Reise mit dem Zeitstrudel weiter in die Zeit von Strom und Glühbirnen.',
         short: 'Durch den Zeitstrudel',
-        at: [30.5, 41.5],
+        at: 'vortex',
         done: (S) => S.flags.ep_elec,
       },
       {
@@ -454,7 +456,7 @@ export const QUESTS = [
       {
         text: 'Geh zu Kurt am Funkturm.',
         short: 'Zurück zu Kurt',
-        at: [45.5, 33.6],
+        at: elecAt(45.5, 33.6),
         done: (S) => S.flags.elec_end,
       },
     ],
@@ -483,7 +485,7 @@ export const QUESTS = [
       {
         text: 'Reise mit dem Zeitstrudel weiter in die moderne Stadt.',
         short: 'Durch den Zeitstrudel',
-        at: [30.5, 41.5],
+        at: 'vortex',
         done: (S) => S.flags.ep_city,
       },
       {
@@ -528,7 +530,7 @@ export const QUESTS = [
       {
         text: 'Reise mit dem Zeitstrudel weiter in die ferne Zukunft.',
         short: 'Durch den Zeitstrudel',
-        at: [30.5, 41.5],
+        at: 'vortex',
         done: (S) => S.flags.ep_space,
       },
       {
@@ -540,7 +542,7 @@ export const QUESTS = [
       {
         text: 'Robbi, der Serviceroboter, hat etwas aufgezeichnet. Sprich mit ihm.',
         short: 'Zu Robbi',
-        at: [27.5, 28.6],
+        at: spaceAt(27.5, 28.6),
         done: (S) => S.flags.sp_robbi,
       },
       {
@@ -731,7 +733,7 @@ export function curProgress(S, ep = 'over') {
           ...m.cur,
           text: `Reise mit dem Zeitstrudel weiter: ${CHAPTERS[m.ch]}.`,
           short: 'Zum Zeitstrudel',
-          at: [28.5, 66.5],
+          at: 'vortex',
         },
       };
     return m;
@@ -797,7 +799,7 @@ export function mainProgress(S) {
             text: `Reise mit dem Zeitstrudel weiter: ${CHAPTERS[ch]}.`,
             short: 'Zum Zeitstrudel',
             ch,
-            at: [28.5, 66.5],
+            at: 'vortex',
             done: false,
           },
         ],

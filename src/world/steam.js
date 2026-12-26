@@ -5,13 +5,15 @@
  * Hinter dem Eisentor im Norden führt die Zeche unter die Fabrik bis zum Hochofen.
  */
 import { rng } from '../core/rng.js';
-import { AS, BO, BU, CB, DG, EN, FL, G, LM, PALI, PLK, RL, RO, SG, TR, VOR, WA } from './tiles.js';
+import { AS, CB, DG, EN, FL, G, LM, PALI, PLK, RL, RO, SG, TR, VOR, WA } from './tiles.js';
+import { enlarge } from './grow.js';
+import { LANDS } from './lands.js';
 import { mkWorld } from './world.js';
 
 const STEAM_W = 60;
 const STEAM_H = 46;
 /** Das Eisentor im Pass (öffnet sich, wenn die Lok wieder unter Dampf steht). */
-export const STEAM_GATE = [
+const P_STEAM_GATE = [
   [29, 16],
   [30, 16],
   [31, 16],
@@ -19,17 +21,18 @@ export const STEAM_GATE = [
 /** Sicherer Bereich: die Fabrikstadt. */
 const STEAM_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo die Ingenieurin steht (für Aufgabe und Pfeil). */
-export const ENGINEER = { x: 33.5, y: 28.8 };
+const P_ENGINEER = { x: 33.5, y: 28.8 };
 /** Die drei Blätter der Liste der Vierzig: Zeitungsstapel, Armenfriedhof, Gewerkschaftshaus. */
-export const FORTY = [
+const P_FORTY = [
   { id: 'sm:l1', x: 20.5, y: 33.5, it: 'list1', rz: 'headline', need: 'steam_hid' },
   { id: 'sm:l2', x: 3.5, y: 33.5, it: 'list2', rz: 'graves', need: 'steam_hid' },
   { id: 'sm:l3', x: 43.5, y: 40.5, it: 'list3', rz: 'cipher', need: 'steam_hid' },
 ];
 /** Die Lokomotive am Bahnsteig (Druckventil). */
-export const LOCO = { x: 39.5, y: 28.8 };
+const P_LOCO = { x: 38.5, y: 27.6 }; // an der Lok, nicht beim Wachmann daneben
 
-export function genSteam() {
+/** Grundriss, 60 × 46 Felder; `enlarge` macht daraus die fertige Welt (Zahlen hier gelten nur im Grundriss). */
+function plan() {
   const W = STEAM_W,
     H = STEAM_H,
     w = mkWorld('steam', W, H, G),
@@ -47,7 +50,7 @@ export function genSteam() {
   };
   const lm = (k, x, y, ww = 1, hh = 1) => {
     rect(x, y, x + ww - 1, y + hh - 1, (a, b) => set(a, b, LM));
-    w.lm.push({ k, x, y });
+    w.lm.push({ k, x, y, fw: ww, fh: hh });
   };
 
   // Grundboden
@@ -71,7 +74,7 @@ export function genSteam() {
     set(x, y, RO);
   });
   rect(29, 13, 31, 19, (x, y) => gnd(x, y, CB));
-  STEAM_GATE.forEach(([x, y]) => set(x, y, PALI));
+  P_STEAM_GATE.forEach(([x, y]) => set(x, y, PALI));
   // Ränder
   rect(0, 0, W - 1, H - 1, (x, y) => {
     if (x < 2 || x >= W - 2 || y < 2 || y >= H - 2) set(x, y, R() < 0.3 ? TR : RO);
@@ -155,17 +158,7 @@ export function genSteam() {
     lm('stack', x, y);
 
   // ---------- Geheimnisse ----------
-  // Felsnische im Park, Eingang mit Felsbrocken (Bomben)
-  rect(11, 38, 15, 42, (x, y) => set(x, y, RO));
-  rect(12, 39, 14, 41, (x, y) => gnd(x, y, DG));
-  set(13, 38, BO);
-  rect(12, 37, 14, 37, (x, y) => gnd(x, y, DG));
-  rect(13, 34, 13, 36, (x, y) => gnd(x, y, CB));
-  // Lichtung im Park, von Büschen umringt (Schwert)
-  rect(5, 25, 9, 29, (x, y) => gnd(x, y, G));
-  rect(4, 24, 10, 30, (x, y) => {
-    if (x === 4 || x === 10 || y === 24 || y === 30) set(x, y, BU);
-  });
+  // Verstecke liegen im neuen Land (world/lands.js)
 
   // ---------- Norden: Zeche ----------
   rect(23, 2, 37, 12, (x, y) => {
@@ -205,10 +198,17 @@ export function genSteam() {
     { id: 'sm:s', x: 7.5, y: 27.5, it: 's30' },
     { id: 'sm:o', x: 43.5, y: 5.5, it: 'ore' },
     { id: 'sm:shell', x: 55.5, y: 42.5, it: 'shell' }, // Miras Muschel
-    ...FORTY.map((m) => ({ ...m })),
+    ...P_FORTY.map((m) => ({ ...m })),
   ];
   w.npcs = [
-    { id: 'hedda', x: ENGINEER.x, y: ENGINEER.y, name: 'Hanna', col: '#6a4a2a', hair: '#c8642a' },
+    {
+      id: 'hedda',
+      x: P_ENGINEER.x,
+      y: P_ENGINEER.y,
+      name: 'Hanna',
+      col: '#6a4a2a',
+      hair: '#c8642a',
+    },
     { id: 'wache', x: 40.5, y: 28.6, name: 'Wachmann', col: '#2a2a4a', hair: '#3a2a1a' },
     // Hannas Vater: bis zur Befreiung nur ein Automat ohne Namen
     ...[
@@ -303,3 +303,12 @@ export function genSteam() {
   w.song = 'steam';
   return w;
 }
+
+const LAND = enlarge(plan, LANDS.steam);
+export const genSteam = LAND.gen;
+/** Stelle des Grundrisses in der fertigen Welt. */
+export const steamAt = LAND.at;
+export const STEAM_GATE = LAND.gate(P_STEAM_GATE);
+export const ENGINEER = LAND.pt(P_ENGINEER);
+export const LOCO = LAND.pt(P_LOCO);
+export const FORTY = LAND.chests((c) => c.need);

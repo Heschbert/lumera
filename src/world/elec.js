@@ -6,13 +6,15 @@
  * Schranke im Norden liegt das Kraftwerk mit dem Dynamo.
  */
 import { rng } from '../core/rng.js';
-import { AS, BO, BU, CB, DG, EN, FL, G, LM, PALI, RL, RO, SG, TR, VOR } from './tiles.js';
+import { AS, CB, DG, EN, FL, G, LM, PALI, RL, RO, SG, TR, VOR } from './tiles.js';
+import { enlarge } from './grow.js';
+import { LANDS } from './lands.js';
 import { mkWorld } from './world.js';
 
 const ELEC_W = 60;
 const ELEC_H = 46;
 /** Die Schranke im Pass (öffnet sich nach der Begegnung im Umspannwerk). */
-export const ELEC_GATE = [
+const P_ELEC_GATE = [
   [29, 16],
   [30, 16],
   [31, 16],
@@ -20,17 +22,18 @@ export const ELEC_GATE = [
 /** Sicherer Bereich: die Lichtstadt. */
 const ELEC_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo die Erfinderin Edda Volt steht (für Aufgabe und Pfeil). */
-export const NORA = { x: 33.5, y: 28.8 };
+const P_NORA = { x: 33.5, y: 28.8 };
 /** Wo die Telefonistin vor dem Fernmeldeamt steht. */
-export const OPERATOR = { x: 39.5, y: 25.6 };
+const P_OPERATOR = { x: 39.5, y: 25.6 };
 /** Ida, die Funkerin, am Funkturm. */
-export const RADIO = { x: 50.5, y: 26.8 };
+const P_RADIO = { x: 50.5, y: 26.8 };
 /** Mitte des Umspannwerks: Hier wartet um Mitternacht der Schatten. */
-export const SUBSTATION = { x: 50.5, y: 35.5 };
+const P_SUBSTATION = { x: 50.5, y: 35.5 };
 /** Theo, Eddas Bruder, im Armenviertel am Stadtpark. */
-export const THEO = { x: 11.5, y: 32.6 };
+const P_THEO = { x: 11.5, y: 32.6 };
 
-export function genElec() {
+/** Grundriss, 60 × 46 Felder; `enlarge` macht daraus die fertige Welt (Zahlen hier gelten nur im Grundriss). */
+function plan() {
   const W = ELEC_W,
     H = ELEC_H,
     w = mkWorld('elec', W, H, G),
@@ -48,7 +51,7 @@ export function genElec() {
   };
   const lm = (k, x, y, ww = 1, hh = 1) => {
     rect(x, y, x + ww - 1, y + hh - 1, (a, b) => set(a, b, LM));
-    w.lm.push({ k, x, y });
+    w.lm.push({ k, x, y, fw: ww, fh: hh });
   };
 
   // Grundboden
@@ -72,7 +75,7 @@ export function genElec() {
     set(x, y, RO);
   });
   rect(29, 13, 31, 19, (x, y) => gnd(x, y, CB));
-  ELEC_GATE.forEach(([x, y]) => set(x, y, PALI));
+  P_ELEC_GATE.forEach(([x, y]) => set(x, y, PALI));
   // Ränder
   rect(0, 0, W - 1, H - 1, (x, y) => {
     if (x < 2 || x >= W - 2 || y < 2 || y >= H - 2) set(x, y, R() < 0.3 ? TR : RO);
@@ -152,17 +155,7 @@ export function genElec() {
   w.g[I(30, 41)] = CB;
 
   // ---------- Geheimnisse ----------
-  // Felsnische im Park, Eingang mit Felsbrocken (Bomben)
-  rect(11, 38, 15, 42, (x, y) => set(x, y, RO));
-  rect(12, 39, 14, 41, (x, y) => gnd(x, y, DG));
-  set(13, 38, BO);
-  rect(12, 37, 14, 37, (x, y) => gnd(x, y, DG));
-  rect(13, 34, 13, 36, (x, y) => gnd(x, y, CB));
-  // Lichtung im Park, von Büschen umringt (Schwert)
-  rect(5, 25, 9, 29, (x, y) => gnd(x, y, G));
-  rect(4, 24, 10, 30, (x, y) => {
-    if (x === 4 || x === 10 || y === 24 || y === 30) set(x, y, BU);
-  });
+  // Verstecke liegen im neuen Land (world/lands.js)
 
   // ---------- Norden: Kraftwerk ----------
   rect(23, 2, 37, 12, (x, y) => {
@@ -189,8 +182,8 @@ export function genElec() {
   w.npcs = [
     {
       id: 'nora',
-      x: NORA.x,
-      y: NORA.y,
+      x: P_NORA.x,
+      y: P_NORA.y,
       name: 'Edda Volt',
       col: '#2a4a6a',
       hair: '#1a1010',
@@ -198,8 +191,8 @@ export function genElec() {
     },
     {
       id: 'ida',
-      x: RADIO.x,
-      y: RADIO.y,
+      x: P_RADIO.x,
+      y: P_RADIO.y,
       name: 'Ida',
       col: '#4a4a8a',
       hair: '#e8d8a0',
@@ -207,14 +200,21 @@ export function genElec() {
     },
     {
       id: 'theo',
-      x: THEO.x,
-      y: THEO.y,
+      x: P_THEO.x,
+      y: P_THEO.y,
       name: 'Theo',
       col: '#4a3a2a',
       hair: '#c9c3b5',
       after: 'el_hints',
     },
-    { id: 'frieda', x: OPERATOR.x, y: OPERATOR.y, name: 'Frieda', col: '#5a2a4a', hair: '#c8642a' },
+    {
+      id: 'frieda',
+      x: P_OPERATOR.x,
+      y: P_OPERATOR.y,
+      name: 'Frieda',
+      col: '#5a2a4a',
+      hair: '#c8642a',
+    },
     { id: 'max', x: 22.5, y: 24.8, name: 'Max', col: '#1a1a22', hair: '#3a2210' },
     { id: 'hanne', x: 25.5, y: 32.2, name: 'Hanne', col: '#3a6a4a', hair: '#e0b050' },
     { id: 'lotte', x: 34.5, y: 32.2, name: 'Lotte', col: '#c8a040', hair: '#1a1010' },
@@ -268,3 +268,14 @@ export function genElec() {
   w.song = 'elec';
   return w;
 }
+
+const LAND = enlarge(plan, LANDS.elec);
+export const genElec = LAND.gen;
+/** Stelle des Grundrisses in der fertigen Welt. */
+export const elecAt = LAND.at;
+export const ELEC_GATE = LAND.gate(P_ELEC_GATE);
+export const NORA = LAND.pt(P_NORA);
+export const OPERATOR = LAND.pt(P_OPERATOR);
+export const RADIO = LAND.pt(P_RADIO);
+export const SUBSTATION = LAND.pt(P_SUBSTATION);
+export const THEO = LAND.pt(P_THEO);

@@ -6,13 +6,15 @@
  * Morrhan. Kapitel 7 spielt am Tag vor dem Unfall: Nova und Elias leben.
  */
 import { rng } from '../core/rng.js';
-import { BO, BU, DG, EN, LM, MN, MT, PALI, RO, SG, TR, VOR } from './tiles.js';
+import { DG, EN, LM, MN, MT, PALI, RO, SG, TR, VOR } from './tiles.js';
+import { enlarge } from './grow.js';
+import { LANDS } from './lands.js';
 import { mkWorld } from './world.js';
 
 const SPACE_W = 60;
 const SPACE_H = 46;
 /** Die Luftschleuse im Pass (öffnet sich, sobald der Versorgungslander gelandet ist). */
-export const SPACE_GATE = [
+const P_SPACE_GATE = [
   [29, 16],
   [30, 16],
   [31, 16],
@@ -20,15 +22,16 @@ export const SPACE_GATE = [
 /** Sicherer Bereich: die Station. */
 const SPACE_SAFE = { x0: 17, y0: 20, x1: 46, y1: 44 };
 /** Wo die Kommandantin steht (für Aufgabe und Pfeil). */
-export const SOLA = { x: 33.5, y: 28.8 };
+const P_SOLA = { x: 33.5, y: 28.8 };
 /** Wo der Pilot am Landeplatz steht. */
-export const PILOT = { x: 42.5, y: 28.6 };
+const P_PILOT = { x: 42.5, y: 28.6 };
 /** Wo Lio im Gewächshaus landet. */
-export const GREENHOUSE = { x: 12.5, y: 33.5 };
+const P_GREENHOUSE = { x: 12.5, y: 33.5 };
 /** Elias Morr im Atrium, neben Nova. */
-export const ELIAS = { x: 26.5, y: 35.4 };
+const P_ELIAS = { x: 26.5, y: 35.4 };
 
-export function genSpace() {
+/** Grundriss, 60 × 46 Felder; `enlarge` macht daraus die fertige Welt (Zahlen hier gelten nur im Grundriss). */
+function plan() {
   const W = SPACE_W,
     H = SPACE_H,
     w = mkWorld('space', W, H, MN),
@@ -46,7 +49,7 @@ export function genSpace() {
   };
   const lm = (k, x, y, ww = 1, hh = 1) => {
     rect(x, y, x + ww - 1, y + hh - 1, (a, b) => set(a, b, LM));
-    w.lm.push({ k, x, y });
+    w.lm.push({ k, x, y, fw: ww, fh: hh });
   };
 
   // Mondoberfläche
@@ -67,7 +70,7 @@ export function genSpace() {
     set(x, y, RO);
   });
   rect(29, 13, 31, 19, (x, y) => gnd(x, y, MT));
-  SPACE_GATE.forEach(([x, y]) => set(x, y, PALI));
+  P_SPACE_GATE.forEach(([x, y]) => set(x, y, PALI));
   // Ränder
   rect(0, 0, W - 1, H - 1, (x, y) => {
     if (x < 2 || x >= W - 2 || y < 2 || y >= H - 2) set(x, y, RO);
@@ -127,17 +130,7 @@ export function genSpace() {
   w.g[I(30, 41)] = MT;
 
   // ---------- Geheimnisse ----------
-  // Felsnische im Gewächshaus, Eingang mit Felsbrocken (Bomben)
-  rect(11, 38, 15, 42, (x, y) => set(x, y, RO));
-  rect(12, 39, 14, 41, (x, y) => gnd(x, y, DG));
-  set(13, 38, BO);
-  rect(12, 37, 14, 37, (x, y) => gnd(x, y, DG));
-  rect(13, 34, 13, 36, (x, y) => gnd(x, y, MT));
-  // Lichtung im Gewächshaus, von Büschen umringt (Schwert)
-  rect(5, 25, 9, 29, (x, y) => gnd(x, y, DG));
-  rect(4, 24, 10, 30, (x, y) => {
-    if (x === 4 || x === 10 || y === 24 || y === 30) set(x, y, BU);
-  });
+  // Verstecke liegen im neuen Land (world/lands.js)
 
   // ---------- Norden: Sternenreaktor ----------
   rect(23, 2, 37, 12, (x, y) => {
@@ -157,14 +150,14 @@ export function genSpace() {
     { id: 'sp:shell', x: 56.5, y: 42.5, it: 'shell' }, // Miras Muschel
   ];
   w.npcs = [
-    { id: 'sola', x: SOLA.x, y: SOLA.y, name: 'Sola', col: '#e8ecf4', hair: '#1a1010' },
-    { id: 'juri', x: PILOT.x, y: PILOT.y, name: 'Juri', col: '#e07a20', hair: '#c8a060' },
+    { id: 'sola', x: P_SOLA.x, y: P_SOLA.y, name: 'Sola', col: '#e8ecf4', hair: '#1a1010' },
+    { id: 'juri', x: P_PILOT.x, y: P_PILOT.y, name: 'Juri', col: '#e07a20', hair: '#c8a060' },
     { id: 'ari', x: 22.5, y: 26.2, name: 'Ari', col: '#3a4a8a', hair: '#e8e8f0' },
     { id: 'robbi', x: 27.5, y: 28.6, name: 'Robbi', col: '#9aa0ac', hair: '#9aa0ac' },
     { id: 'zed', x: 25.5, y: 32.6, name: 'Zed', col: '#4a6a8a', hair: '#3a2210' },
     { id: 'flora', x: 17.5, y: 34.6, name: 'Flora', col: '#3a8a4a', hair: '#c8642a' },
     { id: 'nova', x: 28.5, y: 35.2, name: 'Nova', col: '#c8566a', hair: '#8a4a22', kid: 1 },
-    { id: 'elias', x: ELIAS.x, y: ELIAS.y, name: 'Elias', col: '#e8ecf4', hair: '#6a5a4a' },
+    { id: 'elias', x: P_ELIAS.x, y: P_ELIAS.y, name: 'Elias', col: '#e8ecf4', hair: '#6a5a4a' },
     { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
   const sign = (x, y, txt) => {
@@ -204,3 +197,13 @@ export function genSpace() {
   w.song = 'space';
   return w;
 }
+
+const LAND = enlarge(plan, LANDS.space);
+export const genSpace = LAND.gen;
+/** Stelle des Grundrisses in der fertigen Welt. */
+export const spaceAt = LAND.at;
+export const SPACE_GATE = LAND.gate(P_SPACE_GATE);
+export const SOLA = LAND.pt(P_SOLA);
+export const PILOT = LAND.pt(P_PILOT);
+export const GREENHOUSE = LAND.pt(P_GREENHOUSE);
+export const ELIAS = LAND.pt(P_ELIAS);

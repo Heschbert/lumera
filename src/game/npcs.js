@@ -11,7 +11,8 @@ import { shop } from './shop.js';
 import { ask, say } from '../ui/dialog.js';
 import { talkStory, talkVillageExtra, ysoldeHint } from './story.js';
 import { pick, talkHouse } from './house.js';
-import { gossipTurn } from './gossip.js';
+import { quip } from './ambient.js';
+import { gossipTurn, news } from './gossip.js';
 import { talkAnti } from './anti.js';
 import { talkSea } from './sea.js';
 import { talkSteam } from './steam.js';
@@ -34,6 +35,8 @@ export function talk(n) {
   if (game.world.id === 'elec' && talkElec(n)) return;
   if (game.world.id === 'city' && talkCity(n)) return;
   if (game.world.id === 'space' && talkSpace(n)) return;
+  // Nebenfiguren der Zeiten (#137): Neuigkeiten einmal als Gespräch, sonst nur ein Satz im Vorbeigehen
+  if (game.world.vortex && game.world.id !== 'over') return void (news(n.id) || quip(n));
   const f = game.S.flags;
   if (n.id === 'cat') return talkCat(n);
   if (talkHouse(n)) return;

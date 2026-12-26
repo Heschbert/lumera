@@ -495,7 +495,11 @@ veränderliche Daten gehören in `game` oder `view`.
   Mittelalter (`over`), dazu kommen die Steinzeit (`stone`, `world/stone.js`), die Antike
   (`anti`, `world/anti.js`), die Seefahrt (`sea`, `world/sea.js`), die Industrie
   (`steam`, `world/steam.js`), die Elektrizität (`elec`, `world/elec.js`), die Moderne
-  (`city`, `world/city.js`) und die Zukunft (`space`, `world/space.js`), alle 60 × 46. `epochOpen()` sagt, wann eine Epoche offen ist.
+  (`city`, `world/city.js`) und die Zukunft (`space`, `world/space.js`). `epochOpen()` sagt, wann eine Epoche offen ist.
+- Größe und Schnitt (#137, v3.19): Jede Epoche zeichnet ihren Grundriss als `plan()` auf 60 × 46 (Konstanten `P_*`). `enlarge(plan, LANDS.<id>)`
+  (`world/grow.js`, Angaben in `world/lands.js`) dehnt ihn an Schnittlinien, spiegelt ihn auf Wunsch (`flip`) und malt mit `paint(k)` neue
+  Gegenden hinein. Bauwerke bleiben ganz, Figuren und Truhen daneben. Feste Orte außerhalb der Kartendatei immer über `stoneAt(x, y)`,
+  `antiAt` usw. aus dem Grundriss umrechnen, nie als fertige Zahl. Ziel `at: 'vortex'` in `game/quests.js` = Strudel der jeweiligen Welt.
 - `game.home` ist immer Lumera, `game.over` die Oberwelt der aktuellen Epoche, `game.epw`
   der Zwischenspeicher der übrigen. Oberwelten tragen `ow: true`, `safe` (sicherer Bereich
   ohne Gegner), `home` (Ziel der Heimreise), `vortex` und optional `song`. Allgemeine
@@ -670,6 +674,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Plaudern (#127, v3.15): Texte in `game/gossip-a.js` (Lumera bis Seefahrt) und `gossip-b.js` (Industrie bis Zukunft): Seiten `p`,
   Bedingung `if` (`a !b done:c`), Antworten `q`. `gossip(id, LINES)` wählt Neues vor Altem, Aktuelles vor Zeitlosem; `S.talk` merkt
   sich Gesagtes. Figuren mit Hinweisen: `gossipTurn(id)` (abwechselnd Hinweis und Plauderei), Händler: Eintrag „Plaudern“ (`small`).
+- Wer redet (#137, v3.19): Je Zeit haben nur wenige „Plaudertaschen“ Zeilen in `LINES`. Alle anderen erzählen über `news(id)` jedes ihrer
+  Themen genau einmal, sobald es passt, und antworten sonst mit einer Sprechblase aus `SOLO` (`quip(n)` in `game/ambient.js`), ohne Pause.
+  Neue Nebenfigur: nur `SOLO`-Sprüche schreiben, kein `LINES`.
 - Rätsel mit Kick (#128, v3.16): Raumfeld `par` = kürzeste Lösung in Zügen (der Löser in `tests/unit/helpers/kits.js` beweist sie),
   Meisterstern bis `starAt(par)` Züge: 30 Funken, 1 Gluterz, für den letzten Stern im Dungeon 3; Flagge `mz_<dungeon>_<x>_<y>`.
   `wake` = Gegner, die ab der Hälfte der Teilziele (`marks`/`goals` in `world/kits.js`) erscheinen. `progress`, `finish` und
@@ -712,5 +719,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   moss:1,0:1 mammoth:1,0:10 …` (Dungeon:Raum:Stufe; Werte je Stufe, ohne Ausrüstung und Tränke). Er hält Abstand
   nach Gegnergröße und schlägt; `--dodge` weicht Ausholen, Bodenfeldern, Geschossen und Schockwellen aus,
   `--tools` gibt Bogen, Bomben, Haken und Wendeflügel und zielt auf die Schwachstelle, `--why` protokolliert jeden Treffer. Ziel auf Normal: ohne Ausweichen gehen Bosse meist verloren.
+- `tools/story.mjs`: spielt die ganze Hauptgeschichte nach den Zielen im Aufgabenbuch, ohne Flaggen zu setzen (`--pick first|last`,
+  `--dump ordner`, `--from datei`, ~4 min). Orte müssen zu Fuß erreichbar sein; Kämpfe, Minispiele und Denkrätsel sind abgekürzt.
 - `tools/release.sh`: formatieren, prüfen, Version setzen, Commit, Push, CI abwarten (nur auf `main`).
 - CI (`.github/workflows/ci.yml`): Lint+Unit und Rauchtest als parallele Jobs.

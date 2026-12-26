@@ -6,63 +6,70 @@ import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { dlg, say } from '../ui/dialog.js';
+import { antiAt } from '../world/anti.js';
+import { cityAt } from '../world/city.js';
+import { elecAt } from '../world/elec.js';
+import { seaAt } from '../world/sea.js';
+import { spaceAt } from '../world/space.js';
+import { steamAt } from '../world/steam.js';
+import { stoneAt } from '../world/stone.js';
 
 /** id, Welt, Bedingung am Ort, Blickziel (Feld), Text; `until`: danach nicht mehr zeigen. */
 export const VISTAS = [
   {
     id: 'stone',
     w: 'stone',
-    below: 13.5,
+    below: stoneAt(30.5, 13.5)[1],
     until: (S) => S.done.mammoth,
-    at: [30.5, 5],
+    at: stoneAt(30.5, 5),
     tx: '|Eine Höhle im Fels. Über dem Eingang hängt ein Mammutschädel. Aus dem Dunkel riecht es nach kalter Asche.',
   },
   {
     id: 'anti',
     w: 'anti',
-    below: 13.5,
+    below: antiAt(30.5, 13.5)[1],
     until: (S) => S.done.labyr,
-    at: [30.5, 5],
+    at: antiAt(30.5, 5),
     tx: '|Der Tempelberg. Oben brennt die Orakelflamme, und sie wärmt nichts mehr.',
   },
   {
     id: 'elec',
     w: 'elec',
-    below: 13.5,
+    below: elecAt(30.5, 13.5)[1],
     until: (S) => S.done.plant,
-    at: [30.5, 6],
+    at: elecAt(30.5, 6),
     tx: '|Das Volt-Kraftwerk. Alle Leitungen der Stadt laufen hier zusammen. Du hörst sie summen.',
   },
   {
     id: 'space',
     w: 'space',
-    below: 13.5,
+    below: spaceAt(30.5, 13.5)[1],
     until: (S) => S.done.reactor,
-    at: [30.5, 5],
+    at: spaceAt(30.5, 5),
     tx: '|Der Sternenreaktor. Hinter dieser Tür fängt alles an.',
   },
   {
     id: 'steam',
     w: 'steam',
-    below: 13.5,
+    below: steamAt(30.5, 13.5)[1],
     until: (S) => S.done.mine,
-    at: [35.5, 5],
+    at: steamAt(35.5, 5),
     tx: '|Der Fabrikhof. Schlote, Bänder, Eisen. Dazwischen der Hochofen – und die Glut darin ist grau.',
   },
   {
     id: 'city',
     w: 'city',
-    below: 14.5,
+    below: cityAt(30.5, 14.5)[1],
     until: (S) => S.done.tv,
-    at: [30.5, 4],
+    at: cityAt(30.5, 4),
     tx: 'Kira|Da oben sitzt er. Glitch. Von da sendet er in jeden Bildschirm der Stadt.',
   },
   {
     id: 'sea',
     w: 'sea',
-    below: 13.5,
+    below: seaAt(30.5, 13.5)[1],
     until: (S) => S.flags.sea_varga,
-    at: [34.5, 7],
+    at: seaAt(34.5, 7),
     tx: '|Zwischen den Felsen liegt ein graues Kriegsschiff. Die Laterne an seinem Bug brennt ohne Farbe.',
   },
 ];

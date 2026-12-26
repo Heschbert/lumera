@@ -19,7 +19,7 @@ import { ENGINEER, STEAM_GATE } from '../world/steam.js';
 import { fortyFound } from './quests.js';
 import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
-import { gossip, gossipTurn } from './gossip.js';
+import { gossip, gossipTurn, news } from './gossip.js';
 import { heal, stat } from './progress.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, transition } from './flow.js';
@@ -27,21 +27,6 @@ import { diaryPage } from './diary.js';
 import { payPrice, priceHint, showMemory } from './memory.js';
 
 const LINES = {
-  otto: [
-    'Otto|Bahnhofsvorsteher Otto, sehr erfreut. Der Fahrplan ist heilig. Leider fährt gerade nichts.',
-    'Otto|Früher hat man Wochen gebraucht bis ans Meer. Mit der Bahn: einen Nachmittag! Wenn sie fährt.',
-    'Otto|Ich habe meine Taschenuhr nach dem Uhrturm gestellt. Und den Uhrturm nach meiner Taschenuhr. Hm.',
-  ],
-  marlene: [
-    'Marlene|Marlene, mir gehört die Tuchfabrik. Ohne Kesselfeuer stehen alle Webstühle still.',
-    'Marlene|Meine Arbeiterinnen bekommen bei mir sonntags frei. Und Suppe. Andere Fabrikanten lachen darüber. Ich nicht.',
-    'Marlene|Eine Maschine webt so viel wie zwanzig Hände. Aber sie lacht nicht und singt nicht. Das muss man bedenken.',
-  ],
-  gruber: [
-    'Gruber|Glück auf! Ich bin Gruber, Hauer in der Zeche. Also: war. Bis der Koloss kam.',
-    'Gruber|Der Dampfkoloss war mal unsere beste Fördermaschine. Dann hat er das Kesselfeuer gefressen und dreht durch.',
-    'Gruber|Ich wasche mich jeden Samstag. Sonntags erkennt mich dann keiner.',
-  ],
   fritz: [
     'Fritz|Extrablatt, Extrablatt! Fremder aus dem Wirbel gesichtet! … Ach, das bist ja du.',
     'Fritz|Ich verkaufe Zeitungen. Fünf am Tag. Meine Mama kauft drei davon.',
@@ -51,14 +36,6 @@ const LINES = {
     'Wachmann|Ich hab dich im Auge, Bürschchen. Diesmal entkommst du mir nicht.',
     'Wachmann|Die Hanna kann dich verstecken, so viel sie will. Ich vergesse kein Gesicht.',
     'Wachmann|Seit der Baron die Automaten hat, braucht man uns Wachleute kaum noch. Die schlafen ja nie.',
-  ],
-  auto1: [
-    'Automat|… Schicht … beginnt … Schicht … endet … nie …',
-    '|Graue Augen. Unter dem Blech sieht man noch eine Schiebermütze. Er hat einmal einen Namen gehabt.',
-  ],
-  arbeiter: [
-    'Arbeiter|Ich hab geträumt, ich wäre aus Eisen. Monatelang. Und dann hat jemand meinen Namen gerufen.',
-    'Arbeiter|Danke, Junge. Ich weiß nicht mal, wie du heißt. Aber du wusstest, wie ich heiße.',
   ],
   stahl: [
     'Baron Stahl|Corvin Stahl. Mir gehört die Fabrik. Und bald gehört ihr niemand mehr – sie gehört den Maschinen.',
@@ -438,7 +415,7 @@ function talkLili() {
       },
     );
   }
-  if (gossipTurn('lili')) return;
+  if (news('lili')) return;
   say([
     'Lili|' +
       pick('lili', [

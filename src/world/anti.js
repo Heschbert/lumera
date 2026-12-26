@@ -6,12 +6,14 @@
  */
 import { rng } from '../core/rng.js';
 import { BO, BU, DG, EN, FL, G, LM, MAR, PALI, RO, SA, SG, TR, VOR, WA } from './tiles.js';
+import { enlarge } from './grow.js';
+import { LANDS } from './lands.js';
 import { mkWorld } from './world.js';
 
 const ANTI_W = 60;
 const ANTI_H = 46;
 /** Das Bronzetor im Pass (öffnet sich, sobald Pythera den Tempel versiegelt hat). */
-export const ANTI_GATE = [
+const P_ANTI_GATE = [
   [29, 16],
   [30, 16],
   [31, 16],
@@ -19,9 +21,10 @@ export const ANTI_GATE = [
 /** Sicherer Bereich: die Polis. */
 const ANTI_SAFE = { x0: 17, y0: 20, x1: 44, y1: 44 };
 /** Wo der Kampfrichter im Stadion steht (für Aufgabe und Pfeil). */
-export const JUDGE = { x: 50.5, y: 26.6 };
+const P_JUDGE = { x: 50.5, y: 26.6 };
 
-export function genAnti() {
+/** Grundriss, 60 × 46 Felder; `enlarge` macht daraus die fertige Welt (Zahlen hier gelten nur im Grundriss). */
+function plan() {
   const W = ANTI_W,
     H = ANTI_H,
     w = mkWorld('anti', W, H, G),
@@ -43,7 +46,7 @@ export function genAnti() {
     });
   const lm = (k, x, y, ww = 1, hh = 1) => {
     rect(x, y, x + ww - 1, y + hh - 1, (a, b) => set(a, b, LM));
-    w.lm.push({ k, x, y });
+    w.lm.push({ k, x, y, fw: ww, fh: hh });
   };
 
   // Grundboden: sonnige Wiese, trockene Flecken
@@ -68,7 +71,7 @@ export function genAnti() {
     set(x, y, RO);
   });
   rect(29, 13, 31, 19, (x, y) => gnd(x, y, MAR));
-  ANTI_GATE.forEach(([x, y]) => set(x, y, PALI));
+  P_ANTI_GATE.forEach(([x, y]) => set(x, y, PALI));
   // Ränder
   rect(0, 0, W - 1, H - 1, (x, y) => {
     if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) set(x, y, R() < 0.3 ? TR : RO);
@@ -161,11 +164,6 @@ export function genAnti() {
   rect(46, 38, 50, 42, (x, y) => set(x, y, RO));
   rect(47, 39, 49, 41, (x, y) => gnd(x, y, SA));
   set(48, 38, BO);
-  // Lichtung im Olivenhain, von Büschen umringt (Schwert)
-  rect(5, 26, 9, 30, (x, y) => gnd(x, y, G));
-  rect(4, 25, 10, 31, (x, y) => {
-    if (x === 4 || x === 10 || y === 25 || y === 31) set(x, y, BU);
-  });
 
   // ---------- Norden: Tempelberg ----------
   rect(23, 2, 37, 12, (x, y) => {
@@ -231,7 +229,7 @@ export function genAnti() {
     { id: 'lia', x: 22.5, y: 31.6, name: 'Lia', col: '#3a7ac0', hair: '#e0b050' },
     { id: 'pimon', x: 33.5, y: 36.5, name: 'Pimon', col: '#d8c070', hair: '#6b3d1c', kid: 1 },
     { id: 'gruon', x: 48.5, y: 28.6, name: 'Gruon', col: '#c8a050', hair: '#7a6a5a' },
-    { id: 'judge', x: JUDGE.x, y: JUDGE.y, name: 'Nikandros', col: '#5a3a8a', hair: '#9a9aa0' },
+    { id: 'judge', x: P_JUDGE.x, y: P_JUDGE.y, name: 'Nikandros', col: '#5a3a8a', hair: '#9a9aa0' },
     { id: 'brick', x: 33.5, y: 41.4, name: 'Brick', col: '#151515', hair: '#0a0a0a' },
   ];
   const sign = (x, y, txt) => {
@@ -263,3 +261,10 @@ export function genAnti() {
   w.song = 'anti';
   return w;
 }
+
+const LAND = enlarge(plan, LANDS.anti);
+export const genAnti = LAND.gen;
+/** Stelle des Grundrisses in der fertigen Welt. */
+export const antiAt = LAND.at;
+export const ANTI_GATE = LAND.gate(P_ANTI_GATE);
+export const JUDGE = LAND.pt(P_JUDGE);

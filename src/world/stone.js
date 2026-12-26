@@ -6,18 +6,20 @@
  */
 import { rng } from '../core/rng.js';
 import { BO, BU, DG, EN, FL, G, LM, PA, PALI, RO, SA, SG, TR, VOR, WA } from './tiles.js';
+import { enlarge } from './grow.js';
+import { LANDS } from './lands.js';
 import { mkWorld } from './world.js';
 
 const STONE_W = 60;
 const STONE_H = 46;
 /** Die Palisade in der Felsenge (öffnet sich, wenn das Feuer brennt). */
-export const STONE_GATE = [
+const P_STONE_GATE = [
   [29, 16],
   [30, 16],
   [31, 16],
 ];
 /** Was das Urfeuer braucht: Feuerstein, Zunder und Trockenholz (Aufgabe und Richtungspfeil). */
-export const FLINTS = [
+const P_FLINTS = [
   { id: 'st:f1', x: 9.5, y: 30.5, it: 'flint', rz: 'stones', need: 'st_met' },
   { id: 'st:f2', x: 52.5, y: 24.5, it: 'tinder', rz: 'bundles', need: 'st_met' },
   { id: 'st:f3', x: 14.5, y: 40.5, it: 'wood', rz: 'logjam', need: 'st_met' },
@@ -25,7 +27,8 @@ export const FLINTS = [
 /** Sicherer Bereich: das Ur-Dorf (Gegner bleiben draußen). */
 const STONE_SAFE = { x0: 19, y0: 21, x1: 42, y1: 44 };
 
-export function genStone() {
+/** Grundriss, 60 × 46 Felder; `enlarge` macht daraus die fertige Welt (Zahlen hier gelten nur im Grundriss). */
+function plan() {
   const W = STONE_W,
     H = STONE_H,
     w = mkWorld('stone', W, H, G),
@@ -73,7 +76,7 @@ export function genStone() {
     set(x, y, RO);
   });
   rect(29, 14, 31, 18, (x, y) => gnd(x, y, PA));
-  STONE_GATE.forEach(([x, y]) => set(x, y, PALI));
+  P_STONE_GATE.forEach(([x, y]) => set(x, y, PALI));
   // Ränder
   rect(0, 0, W - 1, H - 1, (x, y) => {
     if (x < 2 || y < 2 || x >= W - 2 || y >= H - 2) set(x, y, R() < 0.35 ? TR : RO);
@@ -107,7 +110,7 @@ export function genStone() {
   ].forEach(([x, y]) => gnd(x, y, FL));
   // Feuerplatz
   rect(29, 31, 30, 32, (x, y) => set(x, y, LM));
-  w.lm.push({ k: 'firepit', x: 29, y: 31 });
+  w.lm.push({ k: 'firepit', x: 29, y: 31, fw: 2, fh: 2 });
   // Hütten aus Fell und Knochen
   for (const [x, y] of [
     [23, 27],
@@ -116,11 +119,11 @@ export function genStone() {
     [35, 34],
   ]) {
     rect(x, y, x + 2, y + 2, (a, b) => set(a, b, LM));
-    w.lm.push({ k: 'hut', x, y });
+    w.lm.push({ k: 'hut', x, y, fw: 3, fh: 3 });
   }
   // Höhlenmalerei-Felsen und Hinkelsteine
   rect(32, 23, 34, 24, (x, y) => set(x, y, LM));
-  w.lm.push({ k: 'paintrock', x: 32, y: 23 });
+  w.lm.push({ k: 'paintrock', x: 32, y: 23, fw: 3, fh: 2 });
   for (const [x, y] of [
     [26, 23],
     [37, 23],
@@ -128,7 +131,7 @@ export function genStone() {
     [33, 40],
   ]) {
     set(x, y, LM);
-    w.lm.push({ k: 'menhir', x, y });
+    w.lm.push({ k: 'menhir', x, y, fw: 1, fh: 1 });
   }
   // Knochen als Deko (begehbar)
   w.lm.push(
@@ -164,7 +167,7 @@ export function genStone() {
     if (t === TR || t === RO) gnd(x, y, G);
   });
   rect(27, 3, 33, 6, (x, y) => set(x, y, LM));
-  w.lm.push({ k: 'mamcave', x: 27, y: 3 });
+  w.lm.push({ k: 'mamcave', x: 27, y: 3, fw: 7, fh: 4 });
   set(30, 6, EN);
   rect(30, 7, 30, 13, (x, y) => gnd(x, y, PA));
   w.lm.push({ k: 'bones', x: 26, y: 8 }, { k: 'bones', x: 34, y: 9 });
@@ -172,7 +175,7 @@ export function genStone() {
   // ---------- Bewohner, Truhen, Schilder ----------
   w.ent = [{ x: 30, y: 6, d: 'mammoth' }];
   w.chests = [
-    ...FLINTS.map((f) => ({ ...f })),
+    ...P_FLINTS.map((f) => ({ ...f })),
     { id: 'st:hp', x: 52.5, y: 6.5, it: 'hp' },
     { id: 'st:s', x: 4.5, y: 21.5, it: 's30' },
     { id: 'st:shell', x: 56.5, y: 20.5, it: 'shell' }, // Miras Muschel
@@ -242,3 +245,10 @@ export function genStone() {
   w.song = 'stone';
   return w;
 }
+
+const LAND = enlarge(plan, LANDS.stone);
+export const genStone = LAND.gen;
+/** Stelle des Grundrisses in der fertigen Welt. */
+export const stoneAt = LAND.at;
+export const STONE_GATE = LAND.gate(P_STONE_GATE);
+export const FLINTS = LAND.chests((c) => c.need);

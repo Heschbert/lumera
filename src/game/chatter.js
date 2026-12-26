@@ -82,6 +82,7 @@ export const SOLO = {
       ['st_end', 'Suppe warm! Alle still. So gut ist Suppe.'],
     ],
     hada: [
+      'Hada baut Rad. Rad rund. Weiß noch nicht, wofür.',
       'Zack. Zack. Aua.',
       'Dieser Stein sagt nein. Hada fragt noch mal.',
       'Rund rollt. Hm. Hm!',
@@ -113,6 +114,7 @@ export const SOLO = {
       ],
     ],
     brannos: [
+      'Ich schmiede Helme. Und Pfannen. Vor allem Pfannen.',
       'Der Helm passt. Dein Kopf ist falsch.',
       'Heißer als der Tartaros hier. Und schlechter gelüftet.',
       'Wieder eine Delle. Wieder Gruon.',
@@ -124,6 +126,7 @@ export const SOLO = {
       ['an_mor', 'Heute Nacht hat jemand in der Arena gesungen. Schön. Und furchtbar allein.'],
     ],
     lia: [
+      'Götter male ich mit krummer Nase. Hat sich noch keiner beschwert.',
       'Bleib so stehen! … Nein, vorhin war besser.',
       'Achill hat bei mir sechs Zehen. Merkt keiner.',
       'Rot, Schwarz, Rot, Schwarz. Ich träume schon in zwei Farben.',
@@ -166,6 +169,7 @@ export const SOLO = {
       'Wer mit Gold winkt, hat zu wenig davon.',
     ],
     liana: [
+      'Das ist kein Seeungeheuer. Das ist Kaffee. Glaube ich.',
       'Hier Wasser, da Wasser, dort … auch Wasser. Fertig.',
       'Norden ist da, wo ich zuletzt recht hatte.',
       'Ich habe einen Fleck Meer frei gelassen. Er wird jeden Tag größer.',
@@ -192,6 +196,7 @@ export const SOLO = {
   },
   steam: {
     otto: [
+      'Meine Uhr geht nach dem Turm. Der Turm geht nach meiner Uhr. Hm.',
       'Zug auf Gleis eins hat Verspätung. Etwa ein Jahr.',
       'Bitte zurücktreten! Von was? Vom Prinzip her!',
       'Vier Uhr elf. Eine gute Zeit. Pünktlicher war ich nie.',
@@ -212,6 +217,7 @@ export const SOLO = {
       'Im Dunkeln entwickelt sich alles. Auch ich.',
     ],
     gruber: [
+      'Samstags wasche ich mich. Sonntags erkennt mich keiner.',
       'Husten ist gut. Wer hustet, lebt.',
       'Unter Tage gibt es kein Wetter. Fehlt mir. Das Untertage.',
       'Der Kanarienvogel hat gekündigt.',
@@ -225,7 +231,12 @@ export const SOLO = {
       'Hier gibt es nichts zu sehen. Ich hab nachgesehen.',
       'Mich ersetzt keine Maschine. Hat der Baron gesagt. Zweimal.',
     ],
-    arbeiter: ['Ich gewöhne mich noch an die Hände.', 'Atmen. Komisch, was man alles vermisst.'],
+    auto1: ['… Schicht … beginnt … Schicht … endet … nie …', '… wie … hieß … ich …'],
+    arbeiter: [
+      'Jemand hat meinen Namen gerufen. Da bin ich aufgewacht.',
+      'Ich gewöhne mich noch an die Hände.',
+      'Atmen. Komisch, was man alles vermisst.',
+    ],
     hedda: [
       'Heureka! … Nein. Doch nicht. Aua.',
       'Wenn es summt, lebt es. Wenn es raucht, lebte es.',
@@ -266,11 +277,16 @@ export const SOLO = {
       'Drei Akkorde kann ich noch. Der Rest ist Gefühl.',
       'Klatscht ruhig! Ich vergess es gleich wieder.',
     ],
-    rosa: ['Leiser spielen, Jupp. Die Lampen hören zu.', 'Das Lied hat vier Strophen. Hatte.'],
+    rosa: [
+      'Meine Geige braucht keinen Strom. Nur kalte Finger.',
+      'Leiser spielen, Jupp. Die Lampen hören zu.',
+      'Das Lied hat vier Strophen. Hatte.',
+    ],
     frieda: ['Verbinde … verbinde … mit wem noch gleich?'],
   },
   city: {
     ben: [
+      'Bauzaun? Nur mit Code. Den hat der Computer. Der Computer spinnt.',
       'Fertigstellung: Frühjahr. Welches Frühjahr, steht da nicht.',
       'Vorsicht, frisch gestrichen. Seit 2019.',
       'Wir warten auf ein Rohr. Das Rohr wartet auf einen Stempel.',
@@ -300,8 +316,12 @@ export const SOLO = {
       'Der Held in meinem Spiel sieht aus wie du. Nur mit besseren Haaren.',
       'Speichern nicht vergessen. Im Ernst jetzt.',
     ],
-    pass1: ['Wisch. Wisch. Wisch.', 'Warte, ich lade noch.'],
-    pass2: ['Zwei Prozent. ZWEI.', 'Ich kenne niemanden mehr auf diesem Foto. Süß, das Kind.'],
+    pass1: ['Grau? War hier doch schon immer so.', 'Wisch. Wisch. Wisch.', 'Warte, ich lade noch.'],
+    pass2: [
+      'Nicht stören. Gleich hundert Prozent.',
+      'Zwei Prozent. ZWEI.',
+      'Ich kenne niemanden mehr auf diesem Foto. Süß, das Kind.',
+    ],
   },
   space: {
     ari: [

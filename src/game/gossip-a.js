@@ -265,18 +265,6 @@ export const EARLY = {
   stone: {
     hada: [
       {
-        p: [
-          'Hada|Du hältst Stein falsch. So. Nein. So. … Du hast sehr weiche Hände. Was machst du den ganzen Tag?',
-        ],
-        q: [
-          ['Kämpfen.', 'Hada|Mit DEN Händen? Hm. Dann Gegner auch weich.'],
-          [
-            'Durch die Zeit reisen.',
-            'Hada|Hada kennt das. Mann von Hada auch immer „gleich da“. Kommt nach drei Monden.',
-          ],
-        ],
-      },
-      {
         if: 'st_fire',
         p: [
           'Hada|Hada hat Stein ins Feuer gelegt. Stein macht PENG. Jetzt Hada weiß zwei Dinge: Feuer mag keinen Stein. Und Augenbrauen wachsen nach.',
@@ -290,20 +278,6 @@ export const EARLY = {
       },
     ],
     li: [
-      {
-        p: ['Li|Li malt Bild von Morgen. Aber Li weiß nicht, was morgen ist. Was soll Li malen?'],
-        q: [
-          ['Sonne.', 'Li|Gut. Li malt große Sonne. Dann muss Morgen sich anstrengen.'],
-          [
-            'Uns alle zusammen.',
-            'Li|(Li malt lange. Es sind viele Striche. Einer trägt ein Schwert.) Du stehst neben Li. Ist besser so.',
-          ],
-          [
-            'Nichts. Lass Platz.',
-            'Li|… Leere Wand macht Li Angst. Aber du hast recht. Morgen braucht auch Platz.',
-          ],
-        ],
-      },
       {
         if: 'kroh_saved',
         p: [
@@ -396,24 +370,6 @@ export const EARLY = {
   anti: {
     brannos: [
       {
-        p: ['Brannos|Zeig mal die Klinge. Hm. HM. Wer hat die geschmiedet?'],
-        q: [
-          [
-            'Hadra. Eine Freundin.',
-            'Brannos|Sag ihr, sie soll herkommen. Nein. Sag ihr, sie soll bloß nicht herkommen. Ich habe hier einen Ruf.',
-          ],
-          [
-            'Betriebsgeheimnis.',
-            'Brannos|Ha! Einer, der den Mund hält. Dich würde ich einstellen. Du müsstest nur auch die Pfannen machen.',
-          ],
-        ],
-      },
-      {
-        p: [
-          'Brannos|Letzte Woche bestellt einer einen Helm für sein Pferd. Heute steht er wieder da: Das Pferd will einen Busch drauf.',
-        ],
-      },
-      {
         if: 'an_council',
         p: [
           'Brannos|Früher haben die Leute Schmuck gekauft. Seit das Orakel nur Untergang sieht, kaufen sie Schilde. Ich verdiene gut. Es macht keinen Spaß.',
@@ -428,31 +384,6 @@ export const EARLY = {
     ],
     lia: [
       {
-        p: [
-          'Lia|Halt still. Kopf nach links. Ich brauche jemanden, der aussieht, als hätte er gerade etwas verloren.',
-        ],
-        q: [
-          [
-            'Habe ich auch.',
-            'Lia|… (Der Pinsel hält an.) Entschuldige. Ich male dich mit offener Hand. Damit es wiederkommen kann.',
-          ],
-          [
-            'So gucke ich immer.',
-            'Lia|Dann solltest du mal die Theatermasken anprobieren. Die mit dem Lachen.',
-          ],
-        ],
-      },
-      {
-        p: [
-          'Lia|Gruon war hier. Er will auf die große Vase. Mit Muskeln. Ich habe ihm gesagt, die Vase ist schon breit genug.',
-        ],
-      },
-      {
-        p: [
-          'Lia|Weißt du, was von uns bleibt? Nicht die Reden vom Marktplatz. Scherben. Also male ich so, dass auch die Scherben schön sind.',
-        ],
-      },
-      {
         if: 'done:labyr',
         p: [
           'Lia|Ich male dich gerade gegen den Bronzekoloss. Er ist klein, du bist groß. Kunst darf das.',
@@ -464,23 +395,6 @@ export const EARLY = {
       },
     ],
     pimon: [
-      {
-        p: [
-          'Pimon|Sophron sagt, man soll alles hinterfragen. Darf ich an dir üben? Warum hast du ein Schwert?',
-        ],
-        q: [
-          [
-            'Um andere zu schützen.',
-            'Pimon|Und warum brauchen die Schutz? Und wovor? Und wer schützt dich? … Das macht Spaß! Ich hör gar nicht mehr auf!',
-          ],
-          ['Warum fragst du?', 'Pimon|(Er reißt die Augen auf.) Du kannst das auch!'],
-        ],
-      },
-      {
-        p: [
-          'Pimon|Ich kann schon „Aurelia“ schreiben. Und „Wurst“. Mehr braucht man nicht, sagt mein Vater.',
-        ],
-      },
       {
         if: 'pyth_dead',
         p: [
@@ -709,24 +623,6 @@ export const EARLY = {
   sea: {
     brannelli: [
       {
-        p: ['Brannelli|Leg das Ohr an die Glocke. Was hörst du?'],
-        q: [
-          [
-            'Nichts.',
-            'Brannelli|Genau. Eine gute Glocke schweigt, bis man sie braucht. Such mal einen Menschen, der das kann.',
-          ],
-          [
-            'Das Meer.',
-            'Brannelli|Das ist dein eigenes Blut, Junge. Aber mir gefällt deine Antwort besser.',
-          ],
-        ],
-      },
-      {
-        p: [
-          'Brannelli|Eine Kanone von mir hat noch nie jemanden getroffen. Der Kapitän sagt, das läge am Zielen. Ich sage: Absicht.',
-        ],
-      },
-      {
         if: 'sea_lost',
         p: [
           'Brannelli|Ich gieße eine Glocke für das Flaggschiff. Mit allen Namen. Sie wird schwerer als jede Kanone.',
@@ -734,24 +630,6 @@ export const EARLY = {
       },
     ],
     liana: [
-      {
-        p: [
-          'Liana|Hier fehlt noch ein Name. Kleine Insel, drei Palmen, ein sehr unfreundlicher Krebs. Wie soll sie heißen?',
-        ],
-        q: [
-          [
-            'Mira-Insel.',
-            'Liana|Mira. Klingt nach jemandem, den man wiederfinden will. (Sie schreibt es ganz klein und ganz ordentlich.)',
-          ],
-          ['Krebsland.', 'Liana|Der Krebs wird das für eine Eroberung halten. Verkauft!'],
-          ['Lio der Große.', 'Liana|Die Insel ist vierzig Schritte breit. … Na gut. Passt.'],
-        ],
-      },
-      {
-        p: [
-          'Liana|Am Rand der Karte schreibe ich nicht „Ende der Welt“. Ich schreibe: „Hier war mir das Papier zu kurz.“',
-        ],
-      },
       {
         if: 'sea_lost',
         p: [

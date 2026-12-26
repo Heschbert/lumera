@@ -5,13 +5,15 @@
  * Schlagbaum im Norden liegt die Nebelgrotte mit Vargas Flaggschiff.
  */
 import { rng } from '../core/rng.js';
-import { BO, BU, CB, DG, EN, FL, G, LM, PALI, PLK, RO, SA, SG, TR, VOR, WA } from './tiles.js';
+import { CB, DG, EN, FL, G, LM, PALI, PLK, RO, SA, SG, TR, VOR, WA } from './tiles.js';
+import { enlarge } from './grow.js';
+import { LANDS } from './lands.js';
 import { mkWorld } from './world.js';
 
 const SEA_W = 60;
 const SEA_H = 46;
 /** Der Schlagbaum im Pass (öffnet sich, sobald Brick die Ordenskarte gelesen hat). */
-export const SEA_GATE = [
+const P_SEA_GATE = [
   [29, 16],
   [30, 16],
   [31, 16],
@@ -19,17 +21,18 @@ export const SEA_GATE = [
 /** Sicherer Bereich: die Hafenstadt. */
 const SEA_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 /** Wo der Hafenmeister steht (für Aufgabe und Pfeil). */
-export const HARBOR = { x: 39.5, y: 31.6 };
+const P_HARBOR = { x: 39.5, y: 31.6 };
 /** Die drei Teile der Ordenskarte: Leuchtturm, Schiffsfriedhof, Perlentaucher-Bucht. */
-export const MAP_PARTS = [
+const P_MAP_PARTS = [
   { id: 'se:m1', x: 42.5, y: 24.5, it: 'map1', rz: 'compass', need: 'sea_met' },
   { id: 'se:m2', x: 46.5, y: 20.5, it: 'map2', rz: 'ropes', need: 'sea_met' },
   { id: 'se:m3', x: 46.5, y: 41.5, it: 'map3', rz: 'clam', need: 'sea_met' },
 ];
 /** Wo die Kapitänin steht. */
-export const CAPTAIN = { x: 46.5, y: 30.6 };
+const P_CAPTAIN = { x: 46.5, y: 30.6 };
 
-export function genSea() {
+/** Grundriss, 60 × 46 Felder; `enlarge` macht daraus die fertige Welt (Zahlen hier gelten nur im Grundriss). */
+function plan() {
   const W = SEA_W,
     H = SEA_H,
     w = mkWorld('sea', W, H, G),
@@ -47,7 +50,7 @@ export function genSea() {
   };
   const lm = (k, x, y, ww = 1, hh = 1) => {
     rect(x, y, x + ww - 1, y + hh - 1, (a, b) => set(a, b, LM));
-    w.lm.push({ k, x, y });
+    w.lm.push({ k, x, y, fw: ww, fh: hh });
   };
 
   // Grundboden
@@ -71,7 +74,7 @@ export function genSea() {
     set(x, y, RO);
   });
   rect(29, 13, 31, 19, (x, y) => gnd(x, y, CB));
-  SEA_GATE.forEach(([x, y]) => set(x, y, PALI));
+  P_SEA_GATE.forEach(([x, y]) => set(x, y, PALI));
   // Ränder
   rect(0, 0, W - 1, H - 1, (x, y) => {
     if (x < 2 || y < 2 || y >= H - 2) set(x, y, R() < 0.3 ? TR : RO);
@@ -150,17 +153,7 @@ export function genSea() {
   w.g[I(43, 34)] = PLK;
 
   // ---------- Geheimnisse ----------
-  // Felsnische im Wald, Eingang mit Felsbrocken (Bomben)
-  rect(11, 38, 15, 42, (x, y) => set(x, y, RO));
-  rect(12, 39, 14, 41, (x, y) => gnd(x, y, DG));
-  set(13, 38, BO);
-  rect(12, 37, 14, 37, (x, y) => gnd(x, y, DG));
-  rect(13, 34, 13, 36, (x, y) => gnd(x, y, PLK));
-  // Lichtung im Wald, von Büschen umringt (Schwert)
-  rect(5, 25, 9, 29, (x, y) => gnd(x, y, G));
-  rect(4, 24, 10, 30, (x, y) => {
-    if (x === 4 || x === 10 || y === 24 || y === 30) set(x, y, BU);
-  });
+  // Verstecke liegen im neuen Land (world/lands.js)
 
   // ---------- Norden: Nebelgrotte ----------
   rect(23, 2, 37, 12, (x, y) => {
@@ -201,13 +194,13 @@ export function genSea() {
     { id: 'se:s', x: 7.5, y: 27.5, it: 's30' },
     { id: 'se:o', x: 43.5, y: 5.5, it: 'ore' },
     { id: 'se:shell', x: 7.5, y: 34.5, it: 'shell' }, // Miras Muschel
-    ...MAP_PARTS.map((m) => ({ ...m })),
+    ...P_MAP_PARTS.map((m) => ({ ...m })),
   ];
   w.npcs = [
     {
       id: 'marena',
-      x: CAPTAIN.x,
-      y: CAPTAIN.y,
+      x: P_CAPTAIN.x,
+      y: P_CAPTAIN.y,
       name: 'Maren',
       col: '#2a5a7a',
       hair: '#c08a3a',
@@ -241,7 +234,14 @@ export function genSea() {
       hair: '#2a1c12',
       until: 'sea_sister',
     },
-    { id: 'ottavio', x: HARBOR.x, y: HARBOR.y, name: 'Ottavio', col: '#5a3a2a', hair: '#c9c3b5' },
+    {
+      id: 'ottavio',
+      x: P_HARBOR.x,
+      y: P_HARBOR.y,
+      name: 'Ottavio',
+      col: '#5a3a2a',
+      hair: '#c9c3b5',
+    },
     { id: 'leona', x: 24.5, y: 27.2, name: 'Leona', col: '#6a4a8a', hair: '#e0b050' },
     { id: 'sabia', x: 25.5, y: 32.2, name: 'Sabia', col: '#c07a2a', hair: '#3a2210' },
     { id: 'liana', x: 34.5, y: 32.2, name: 'Liana', col: '#3a8a6a', hair: '#e0b050' },
@@ -340,3 +340,12 @@ export function genSea() {
   w.song = 'sea';
   return w;
 }
+
+const LAND = enlarge(plan, LANDS.sea);
+export const genSea = LAND.gen;
+/** Stelle des Grundrisses in der fertigen Welt. */
+export const seaAt = LAND.at;
+export const SEA_GATE = LAND.gate(P_SEA_GATE);
+export const HARBOR = LAND.pt(P_HARBOR);
+export const CAPTAIN = LAND.pt(P_CAPTAIN);
+export const MAP_PARTS = LAND.chests((c) => c.need);

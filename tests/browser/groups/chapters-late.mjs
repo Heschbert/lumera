@@ -20,10 +20,11 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     await drain();
     await page.waitForTimeout(200);
     await drain();
-    await page.evaluate(() => {
-      const g = window.__dbg.game;
-      g.P.x = 50.5 * 16;
-      g.P.y = 36 * 16;
+    await page.evaluate(async () => {
+      const g = window.__dbg.game,
+        { SUBSTATION: s } = await import('/src/world/elec.js');
+      g.P.x = s.x * 16;
+      g.P.y = (s.y + 0.5) * 16;
     });
     await page.waitForTimeout(500);
     await drain();

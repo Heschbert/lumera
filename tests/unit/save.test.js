@@ -311,3 +311,21 @@ test('v16 → v17: Alte Kachel-Änderungen liegen nicht als Wiese im größeren 
   assert.equal(s.v, SAVE_VERSION);
   assert.deepEqual(s.tiles.over, { [at(60, 60)]: 2 });
 });
+
+test('v17 → v18: Größere Zeiten verwerfen alte Kacheln, Karte und Standort, nicht den Fortschritt (#137)', () => {
+  const s = sanitizeSave({
+    ...newSave(),
+    v: 17,
+    ep: 'anti',
+    pos: { x: 12, y: 30 },
+    tiles: { anti: { 700: 0 }, over: { 9000: 0 }, moss: { 7: 2 } },
+    visited: { 'o_anti:1,2': 1, 'o:3,3': 1, 'moss:0,1': 1 },
+    opened: { 'an:hp': 1 },
+    flags: { an_arena: 1 },
+  });
+  assert.ok(!s.tiles.anti && s.tiles.over && s.tiles.moss, 'Kacheln');
+  assert.deepEqual(Object.keys(s.visited).sort(), ['moss:0,1', 'o:3,3']);
+  assert.ok(!s.pos && s.ep === 'anti' && s.opened['an:hp'] && s.flags.an_arena);
+  const home = sanitizeSave({ ...newSave(), v: 17, pos: { x: 50, y: 60 } });
+  assert.deepEqual(home.pos, { x: 50, y: 60 }, 'in Lumera bleibt der Standort');
+});

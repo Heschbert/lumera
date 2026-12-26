@@ -10,7 +10,7 @@ for (const ep in GOSSIP)
   for (const id in GOSSIP[ep]) GOSSIP[ep][id].forEach((t, i) => all.push([`${ep}.${id}[${i}]`, t]));
 
 test('Gespräche: Aufbau stimmt (Seiten, Fragen, Antworten)', () => {
-  assert.ok(all.length > 120);
+  assert.ok(all.length > 90);
   for (const [at, t] of all) {
     assert.ok(t.p.length && t.p.length <= 4, at);
     for (const p of t.p) assert.match(p, /^[^|]*\|.+/, at);
@@ -65,4 +65,25 @@ test('Gespräche: der Spielstand merkt sich Gesagtes und wirft Unsinn weg', () =
   const old = newSave();
   delete old.talk;
   assert.deepEqual(sanitizeSave(old).talk, {});
+});
+
+test('Nicht jeder hält Reden (#137): je Zeit höchstens vier Plaudertaschen, alle anderen haben kurze Sprüche', async () => {
+  const { SOLO } = await import('../../src/game/chatter.js');
+  const src = (ep) =>
+    readFileSync(new URL(`../../src/game/${ep}.js`, import.meta.url), 'utf8').match(
+      /const LINES = \{([\s\S]*?)\n\};/,
+    )[1];
+  for (const ep of ['stone', 'anti', 'sea', 'steam', 'elec', 'city', 'space']) {
+    const talkers = [...src(ep).matchAll(/^ {2}(\w+): \[/gm)].map((m) => m[1]);
+    assert.ok(talkers.length <= 5, `${ep}: ${talkers}`);
+    const world = await import(`../../src/world/${ep}.js`);
+    const { npcs } = world['gen' + ep[0].toUpperCase() + ep.slice(1)]();
+    const quiet = npcs.filter(
+      (n) => !talkers.includes(n.id) && !GOSSIP[ep][n.id] && !SOLO[ep][n.id],
+    );
+    // Wer hier noch steht, ist eine Figur der Geschichte mit eigenem Gespräch
+    const game = readFileSync(new URL(`../../src/game/${ep}.js`, import.meta.url), 'utf8');
+    for (const n of quiet)
+      assert.ok(game.includes(`'${n.id}'`), `${ep}: ${n.id} hat nichts zu sagen`);
+  }
 });

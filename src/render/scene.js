@@ -37,6 +37,7 @@ import { bandFx, bandGround } from './band.js';
 import { gateLamps, magnetFx, stromGround } from './strom.js';
 import { metroFx, metroGround } from './metro.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
+import { spaceAt } from '../world/space.js';
 import { addHens } from './hens.js';
 import { drawArmsScreen, drawArmsWorld, drawTutScreen, drawTutWorld } from './yard.js';
 
@@ -385,8 +386,8 @@ function drawWorld() {
     const gd = w.lm.find((l) => l.k === 'glassdome'),
       gx = gd.x * TS,
       gy = gd.y * TS,
-      gw = 14 * TS,
-      gh = 24 * TS;
+      gw = gd.gw * TS,
+      gh = gd.gh * TS;
     cx.strokeStyle = 'rgba(190,235,255,.34)';
     cx.lineWidth = 2;
     cx.beginPath();
@@ -467,8 +468,7 @@ function drawWorld() {
     }
     if (S.flags.space_land) {
       // der Versorgungslander auf dem Landeplatz
-      const lx = 42 * TS + 8,
-        ly = 31 * TS + 8;
+      const [lx, ly] = LANDER;
       cx.fillStyle = 'rgba(0,0,0,.25)';
       cx.beginPath();
       cx.ellipse(lx, ly + 10, 18, 4, 0, 0, 7);
@@ -798,6 +798,8 @@ function drawWorld() {
 
 /** Baumkronen je Epoche (#90), zwischengespeichert nach Aussehen und Bildschirmmaßstab. */
 const treeCaches = {};
+/** Landeplatz des Versorgungslanders (Pixel). */
+const LANDER = spaceAt(42.5, 31.5).map((v) => v * TS);
 
 function buildTrees(look) {
   const treeCache = [];

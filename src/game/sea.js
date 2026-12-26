@@ -11,11 +11,11 @@ import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { SEA_GATE } from '../world/sea.js';
+import { SEA_GATE, seaAt } from '../world/sea.js';
 import { mapParts } from './quests.js';
 import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
-import { gossip, gossipTurn } from './gossip.js';
+import { gossip, news } from './gossip.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion, leaveCompanion } from './companions.js';
 import { diaryPage } from './diary.js';
@@ -23,17 +23,6 @@ import { payPrice, priceHint } from './memory.js';
 import { CREW, tooLate } from './sinking.js';
 
 const LINES = {
-  brannelli: [
-    'Brannelli|Ich gieße Glocken und Kanonen. Die Glocken klingen schöner. Die Kanonen lauter.',
-    'Brannelli|Bronze ist was für Großväter. Ich arbeite mit Eisen – und manchmal mit Glück.',
-    'Brannelli|Das Kontor zahlt gut. Die Kaufleute wollen alles in Kisten: Pfeffer, Seide, sogar Kartoffeln.',
-  ],
-  liana: [
-    'Liana|Ich zeichne Seekarten. Wo noch keiner war, male ich ein Seeungeheuer hin. Das ist Tradition.',
-    'Liana|Die Welt ist rund! Ich habe es ausgerechnet. Mit einer Orange und viel Geduld.',
-    'Liana|Jede Karte hat einen Fehler. Meiner ist Absicht. So erkenne ich, wer bei mir abschreibt.',
-    'Liana|Siehst du den Fleck auf meiner Karte? Das ist kein Seeungeheuer. Das ist Kaffee. Glaube ich.',
-  ],
   grumo: [
     'Grumo|Ahoi! Ich bin Grumo, Matrose. Ich kann jeden Knoten. Außer den in meinem Magen bei Sturm.',
     'Grumo|Mein Bruder Henk ist auf dem Flaggschiff. Er steht drüben auf der Tafel. Das hat nichts zu bedeuten. Gar nichts.',
@@ -118,7 +107,8 @@ export function seaArrive() {
       'Talia|(Sie starrt auf eine Galeere im Hafen, die Hand auf der verbundenen Schulter.) Lio … da. Auf der Ruderbank. Das ist Nerea. Meine Schwester.',
     );
   // erst hinsehen, dann reden: Schiffe am Kai, dahinter die Nebelwand
-  game.camFocus = { x: 53 * 16, y: 33 * 16 };
+  const [cx, cy] = seaAt(53, 33);
+  game.camFocus = { x: cx * 16, y: cy * 16 };
   say(first, () => {
     game.camFocus = null;
     say(lines);
@@ -219,7 +209,7 @@ function talkBrick() {
 
 /** Die geretteten Männer am Kai. */
 function talkCrew(n) {
-  if (gossipTurn(n.id)) return;
+  if (news(n.id)) return;
   say([
     pick(
       'crew_' + n.id,

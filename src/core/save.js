@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 17;
+export const SAVE_VERSION = 18;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -440,6 +440,19 @@ function migrate(s) {
       }),
     );
     s = { ...s, tiles: { ...s.tiles, over } };
+  }
+  // v17 → v18: Die sieben Zeiten sind größer und neu geschnitten (#137). Kachel-Änderungen, die aufgedeckte Karte
+  // und der Standort passen nicht mehr; offene Truhen und alles aus der Geschichte bleiben. Lio steht am Strudel.
+  if (typeof s.v !== 'number' || s.v < 18) {
+    const times = EPOCH_IDS.slice(1);
+    const tiles = isObj(s.tiles) ? { ...s.tiles } : s.tiles;
+    if (isObj(tiles)) for (const id of times) delete tiles[id];
+    const visited = isObj(s.visited)
+      ? Object.fromEntries(
+          Object.entries(s.visited).filter(([k]) => !times.some((id) => k.startsWith(`o_${id}:`))),
+        )
+      : s.visited;
+    s = { ...s, tiles, visited, pos: times.includes(s.ep) ? null : s.pos };
   }
   return s;
 }

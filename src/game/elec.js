@@ -23,7 +23,7 @@ import { CB } from '../world/tiles.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { pick } from './house.js';
-import { gossip, gossipTurn } from './gossip.js';
+import { gossip, news } from './gossip.js';
 import { addLife, heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { broHints, theoKnown } from './quests.js';
@@ -31,38 +31,19 @@ import { diaryPage } from './diary.js';
 import { payPrice, priceHint } from './memory.js';
 
 const LINES = {
-  max: [
-    'Max|Willkommen im Lichtspielhaus „Volt-Palast“! Heute: ein Film ganz ohne Ton. Wie jeden Tag.',
-    'Max|Seit die neuen Lampen brennen, vergessen die Leute mitten im Film, worum es ging. Ich erzähle ihn dann eben nochmal.',
-    'Max|Man sagt, bald sprechen die Filme. Dann brauche ich keinen Klavierspieler mehr. Der Klavierspieler ist dagegen.',
-  ],
   lotte: [
     'Lotte|Ich tanze Charleston! Knie zusammen, Füße auseinander, und dann wackeln, wackeln, wackeln!',
     'Lotte|Ich habe gestern den Namen meines Tanzpartners vergessen. Mitten im Tanz. Er meinen auch. Wir haben einfach weitergetanzt.',
     'Lotte|Meine Schuhe haben mehr erlebt als ich. Der linke sogar mehr als der rechte.',
-  ],
-  emil: [
-    'Emil|Straßenbahnfahrer Emil. Meine Bahn fährt mit Strom aus der Leitung da oben. Wenn welcher drin ist.',
-    'Emil|Bimm-bimm! Ich fahre die Strecke seit zwanzig Jahren. Heute hab ich mich verfahren. Zweimal.',
-    'Emil|Mein Großvater hat Dampfloks gefahren. Er sagt, Strom sei unheimlich. Man sieht ihn ja nicht.',
   ],
   kurt: [
     'Kurt|Ich bastle Radios! Mit einem Draht und einem Kristall hört man Musik aus der Luft. Zauberei? Nein, Physik!',
     'Kurt|Der Funkturm da drüben schickt Nachrichten bis ans Meer. Ida sagt, er empfängt auch welche. Von sehr weit her.',
     'Kurt|Die Funken, die hier herumschwirren, sind aus Eddas Netz entwischt. Fass sie lieber nicht an.',
   ],
-  rosa: [
-    'Rosa|Wir spielen jeden Abend. Seit das Licht brennt, vergisst Jupp den Mittelteil. Ich spiele ihn dann doppelt.',
-    'Rosa|Meine Geige ist älter als alle Lampen hier. Sie braucht keinen Strom. Nur kalte Finger.',
-  ],
   jupp: [
     'Jupp|Das nächste Lied heißt … Rosa? Wie heißt das nächste Lied?',
     'Jupp|Früher hab ich die Leute an der Haustür erkannt. Jetzt erkenn ich sie nur noch am Klatschen.',
-  ],
-  paula: [
-    'Paula|Ich will Pilotin werden! Oder Erfinderin. Oder beides – eine fliegende Erfinderin!',
-    'Paula|Im Kino gibt es einen Film über eine Reise zum Mond. Glaubst du, das geht wirklich?',
-    'Paula|Mein Bruder sagt, Glühbirnen sind Flaschen voller Blitz. Er hat keine Ahnung.',
   ],
   brick: [
     'Brick|Endlich Musik mit Schwung! Wenn hier ein Club aufmacht, stehe ich vor der Tür. Versprochen.',
@@ -553,7 +534,7 @@ function talkFrieda() {
     return say([
       'Frieda|Fernmeldeamt, guten Tag! Bitte warten … bitte warten … Entschuldigung, hier brennt gerade die Luft!',
     ]);
-  if (S.flags.el_h1 && gossipTurn('frieda')) return;
+  if (S.flags.el_h1 && news('frieda')) return;
   if (!theoKnown(S))
     return say([
       'Frieda|Bitte warten … bitte warten … Die ganze Stadt will telefonieren. Alle wollen Edda Volt gratulieren. Warst du schon bei ihr?',

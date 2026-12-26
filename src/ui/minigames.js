@@ -114,11 +114,8 @@ function slots() {
       loop();
       return;
     }
-    // Glücksmünze: manchmal rutscht die Walze auf das Symbol der ersten
     // die Walze rutscht noch ein Stück nach – schnelles Tippen bringt also nichts
     val[stopped] = Math.floor(Math.random() * SYM.length);
-    // Glücksmünze: manchmal rutscht die Walze auf das Symbol der ersten
-    if (stopped > 0 && S.flags.luckyCoin && Math.random() < 0.3) val[stopped] = val[0];
     spin[stopped] = false;
     reels[stopped].textContent = SYM[val[stopped]];
     tone(500 + stopped * 150, 0.08, 'square', 0.04);

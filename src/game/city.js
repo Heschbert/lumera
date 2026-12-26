@@ -14,10 +14,10 @@ import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { CITY_GATE } from '../world/city.js';
+import { CITY_GATE, cityAt } from '../world/city.js';
 import { CB, FO } from '../world/tiles.js';
 import { pick } from './house.js';
-import { gossip, gossipTurn } from './gossip.js';
+import { gossip, news } from './gossip.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
 import { diaryPage } from './diary.js';
@@ -28,19 +28,6 @@ import { RH, RW, TS } from '../core/config.js';
 import { burst, floatTxt, hurtPlayer } from '../entities/combat.js';
 
 const LINES = {
-  pass1: [
-    'Passantin|(Sie sieht nicht vom Bildschirm auf.) Grau? Hier war doch schon immer alles grau.',
-    'Passantin|Welche Straße? Ach, die. Ich glaube, ich hab mal hier gewohnt. Oder?',
-  ],
-  pass2: [
-    'Passant|(Er wischt über ein Foto. Darauf ist niemand mehr.) Komisch. Ich dachte, da war wer.',
-    'Passant|Nicht stören. Ich hab gleich hundert Prozent.',
-  ],
-  ben: [
-    'Ben|Ben, Bauleiter. Der Bauzaun geht nur mit Code auf. Den Code hat das Computersystem. Das Computersystem spinnt.',
-    'Ben|Wir sollten den Fernsehturm streichen. Jetzt streicht er uns – alle Termine.',
-    'Ben|Der Helm? Pflicht. Gegen herabfallende Formulare.',
-  ],
   tom: [
     'Tom|Taxi gefällig? Geht gerade nicht. Das Navi schickt mich dauernd in den Fluss. Wir haben gar keinen Fluss.',
     'Tom|Die Ampeln blinken heute alle gleichzeitig. Rot, Grün, Gelb, Pink. Pink gab es früher nicht.',
@@ -50,11 +37,6 @@ const LINES = {
     'Erna|Ich bin Erna, 84 Jahre. Mein Enkel hat mir ein Telefon geschenkt, das alles kann. Außer still sein.',
     'Erna|Früher hatte die ganze Straße ein Telefon. Beim Fernmeldeamt. Da musste man noch nett sein zum Fräulein.',
     'Erna|Junger Mann, Sie sehen aus wie aus einem alten Märchenbuch. Das ist ein Kompliment.',
-  ],
-  jonas: [
-    'Jonas|Ich bin Jonas! Ich programmiere ein Spiel. Mit einem Helden, der durch die Zeit reist. Total ausgedacht.',
-    'Jonas|Die Drohnen im Park waren mal Lieferdrohnen. Jetzt liefern sie nur noch Ärger.',
-    'Jonas|Wenn ich groß bin, baue ich einen Roboter, der meine Hausaufgaben macht. Lina sagt, das ist Schummeln.',
   ],
   brick: [
     'Brick|Endlich! Hochhäuser, Neonlicht, Handys! Ich bin fast zu Hause. Nur der Club fehlt noch.',
@@ -250,24 +232,25 @@ function codeDone() {
  */
 export function morrhanOffer() {
   const S = game.S,
-    f = S.flags;
+    f = S.flags,
+    [x, y] = cityAt(30.5, 13.6);
   const girl = {
     id: 'miraV',
     name: 'Mira',
     col: '#c8566a',
     hair: '#8a4a22',
     kid: 1,
-    x: 32.6,
-    y: 12.7,
+    x: x + 2.1,
+    y: y - 0.9,
   };
   stage(
     {
-      x: 30.5,
-      y: 13.6,
+      x,
+      y,
       night: 0.55,
       stay: 1,
       song: 'dread',
-      cast: [{ ...MORRHAN, x: 30.5, y: 12.3 }, girl],
+      cast: [{ ...MORRHAN, x, y: y - 1.3 }, girl],
     },
     (end) => {
       const mira = game.world.npcs.find((n) => n.id === 'miraV');
@@ -683,7 +666,7 @@ function talkMia() {
       },
     );
   }
-  if (gossipTurn('mia')) return;
+  if (news('mia')) return;
   say([
     'Mia|' +
       pick('mia', [
