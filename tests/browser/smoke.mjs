@@ -103,7 +103,8 @@ async function runGroup([name, fn, dev = 'ip', only], first) {
         continue;
       }
       idle = 0;
-      await page.tap('#dlg', { timeout: 1000 }).catch(() => {});
+      // an der Ecke tippen: In der Mitte träfe der Finger eine Antwort, die gerade erst erscheint
+      await page.tap('#dlg', { timeout: 1000, position: { x: 6, y: 6 } }).catch(() => {});
       await page.waitForTimeout(100);
     }
   };
