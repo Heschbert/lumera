@@ -1,4 +1,4 @@
-# Arbeitsplan (Stand 21.12.2026)
+# Arbeitsplan (Stand 26.12.2026)
 
 Jede Sitzung liest **nur diese Datei** und arbeitet den nächsten offenen Block ab.
 Issues: „[Bug] …“ zuerst, dann „[Änderung] …“ nach Stufe (1 Spielstopper, 2 Übersicht, 3 runder, 4 BEIZ).
@@ -98,6 +98,20 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   und den letzten Antworten; kein Stopper. Behoben: Pfeil nach Kapitel 3 zeigte auf eine leere Stelle, Lok-Pfeil auf den Wachmann.
 - #137 mehr Platz, weniger Gerede → v3.19.0 (erledigt): alle sieben Zeiten rund 1,7- bis 2-mal so groß, eigener Schnitt, Truhen, Strudel und Eingänge
   nie an derselben Stelle (Test); Nebenfiguren antworten mit einer Sprechblase. Lumera selbst blieb unverändert.
+- Arena in Aurelia → v3.20.0 (erledigt): Amphitheater mit Rängen, Publikum, Loge, Bogenfassade und Fallgitter (`world/arena.js`,
+  `render/arena.js`). Behoben: Die Siegesszene spielte seit v3.19.0 an der falschen Stelle.
+
+## Offen: Orte, die groß angekündigt werden und mager aussehen (Bestandsaufnahme 26.12.2026)
+Regel vom Nutzer: Was im Gespräch groß klingt, muss auch groß aussehen. Reihenfolge nach Wirkung in der Hauptgeschichte.
+1. Umspannwerk (Elektrizität): leeres Pflasterviereck für das Mitternachtsduell mit dem Schatten.
+2. Stadtmuseum (Moderne): Lios Reise hängt angeblich an den Wänden, es gibt nur ein Gespräch auf der Straße.
+3. Edda Volts Eröffnungsfeier: weder Bühne noch Gäste, nur Girlanden.
+4. Orakel Pythera: steht auf der Straße, kein Heiligtum.
+5. Volk auf der Agora: jubelt und wirft Steine, ist aber nicht zu sehen.
+6. Kommandobrücke/Atrium und Startanlage (Zukunft): offene, leere Platten.
+7. Schiffsfriedhof (Seefahrt): ein einziges kleines Wrack.
+8. Tempelarchiv (Antike): nur Text vor dem Tempel, kein Raum.
+9. Armenviertel und Armenfriedhof (Elektrizität): eine Hütte, wenige Kreuze.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

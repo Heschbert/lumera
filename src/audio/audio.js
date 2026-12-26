@@ -324,6 +324,11 @@ const SFX = {
     duck(0.4, 0.7);
   },
   flame: () => run([50, 57, 62, 65, 69, 74], 0.17, 1, 0.055),
+  // Publikum: dumpfes Raunen, das anschwillt (v 0–1)
+  crowd: (v = 1) => {
+    noise(1.2 + v, 0.07 * v, 420, 260, 0, bus.sfx, 0.5);
+    noise(0.9 + v, 0.04 * v, 900, 500, 0.12, bus.sfx, 0.4);
+  },
   place: () => tone(130, 0.1, 'sine', 0.09, -40),
   quest: () => {
     run([57, 62, 65], 0.14, 0.45, 0.05);
@@ -347,6 +352,7 @@ const GAP = {
   wind: 0.28,
   enemyDie: 0.08,
   bark: 0.4,
+  crowd: 0.8,
 };
 const last = {};
 export const sfx = Object.fromEntries(

@@ -5,6 +5,7 @@
  *
  * `k.at(x, y)` macht aus einer Stelle des Grundrisses ein Feld der fertigen Welt.
  */
+import { paintArena } from './arena.js';
 import {
   AS,
   BU,
@@ -113,7 +114,7 @@ export const LANDS = {
     },
   },
 
-  /** Antike, gespiegelt: Stadion im Westen, Olivenhain und Heckengarten im Osten, langer Strand im Süden. */
+  /** Antike, gespiegelt: Arena im Westen, Olivenhain und Heckengarten im Osten, langer Strand im Süden. */
   anti: {
     flip: true,
     cols: [
@@ -198,6 +199,7 @@ export const LANDS = {
       // Muschel weit draußen am Strand
       k.chest('an:shell', 4, bottom - 1, SA);
       k.chest('an:o', ...k.at(8, 9), G);
+      paintArena(k);
       k.foe('boar', a0 + 3, oy1 - 3);
       k.foe('boar', ...k.at(48, 9));
     },

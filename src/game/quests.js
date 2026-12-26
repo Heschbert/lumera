@@ -235,7 +235,7 @@ export const QUESTS = [
         done: (S) => S.flags.ep_anti,
       },
       {
-        text: 'Überlebe die Arena: Sprich mit Nikandros im Stadion und kämpf an Talias Seite.',
+        text: 'Überlebe die Arena im Westen: Sprich mit Nikandros und kämpf an Talias Seite.',
         short: 'Kampf in der Arena',
         at: [JUDGE.x, JUDGE.y],
         done: (S) => S.flags.an_arena,

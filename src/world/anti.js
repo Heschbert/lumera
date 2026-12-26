@@ -1,6 +1,6 @@
 /**
  * Epoche 2: die Antike. Die Polis Aurelia (60 × 46 Kacheln): in der Mitte
- * die Agora mit Tempel und Marktständen, im Osten das Stadion, im Westen ein
+ * die Agora mit Tempel und Marktständen, im Osten die Arena, im Westen ein
  * Olivenhain, im Südosten die Küste. Hinter dem Bronzetor im Norden liegt
  * der Tempelberg mit der Orakelflamme (Verlies `labyr`).
  */
@@ -141,17 +141,8 @@ function plan() {
   gnd(30, 41, VOR);
   w.g[I(30, 41)] = MAR;
 
-  // ---------- Stadion im Osten ----------
+  // ---------- Platz für die Arena im Osten (gebaut in world/arena.js) ----------
   rect(45, 21, 57, 31, (x, y) => gnd(x, y, G));
-  ell(51, 26, 6, 4, (x, y) => gnd(x, y, SA));
-  for (const [x, y] of [
-    [45, 22],
-    [57, 22],
-    [45, 30],
-    [57, 30],
-  ])
-    lm('column', x, y);
-  lm('stand', 47, 21, 9, 1);
   // Wildschweine in der Macchia rund ums Stadion
   for (let k = 0; k < 18; k++) {
     const x = 44 + Math.floor(R() * 13),
@@ -237,13 +228,12 @@ function plan() {
     w.signs.push({ x, y, txt });
   };
   sign(28, 20, 'Marmortafel|ZUM TEMPELBERG. Nur mit Erlaubnis des Orakels. – Der Rat');
-  sign(44, 31, 'Marmortafel|STADION → Arena und Spiele. Rekord im Diskus: Gruon (66 m).');
   sign(16, 32, 'Marmortafel|Heiliger Olivenhain. Oliven pflücken erlaubt, Bäume umarmen auch.');
   sign(36, 40, 'Marmortafel|Bitte nicht auf die Säulen klettern. Ja, auch du, Pimon.');
   w.spawns = [
-    ['boar', 47, 35],
-    ['boar', 53, 36],
-    ['boar', 50, 33],
+    ['boar', 50, 7],
+    ['boar', 5, 25],
+    ['boar', 9, 41],
     ['boar', 10, 22],
     ['boar', 8, 38],
     ['slime', 13, 41],

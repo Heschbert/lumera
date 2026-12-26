@@ -14,8 +14,9 @@ import { riddle } from './riddles.js';
 import { setTile } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { ANTI_GATE, antiAt } from '../world/anti.js';
-import { MAR } from '../world/tiles.js';
+import { ANTI_GATE } from '../world/anti.js';
+import { ARENA, DOORS, inArena } from '../world/arena.js';
+import { LM, MAR, SA } from '../world/tiles.js';
 import { pick } from './house.js';
 import { gossip, gossipTurn, news } from './gossip.js';
 import { BLESSINGS, chooseBlessing, heal, reblessCost, stat } from './progress.js';
@@ -57,19 +58,11 @@ const LINES = {
   ],
 };
 
-const [ax, ay] = antiAt(49.5, 28.2);
-const ARENA = { x: ax, y: ay };
 const WAVES = [
   ['knight', 'knight'],
   ['boar', 'knight', 'archer'],
   ['knight', 'knight', 'archer'],
 ];
-const SPOTS = [
-  [47.5, 23.5],
-  [54.5, 23.5],
-  [51.5, 22.8],
-].map(([x, y]) => antiAt(x, y));
-
 /** Gespräche der Antike. Liefert true, wenn hier geantwortet wurde. */
 export function talkAnti(n) {
   const S = game.S,
@@ -153,23 +146,35 @@ export function antArrive() {
   );
 }
 
-/** Lio landet im Sand, Talia kommt heran und mustert ihn; danach steht sie wieder an ihrem Platz. */
+/** Lio wird durchs Tor gestoßen, das Gitter fällt; die Kamera zeigt die Ränge, dann kommt Talia heran. */
 function arenaEntry() {
-  const [x, y] = antiAt(49.6, 24.4); // vor der Tribüne
-  enterWorld(game.world, x, y, 1);
-  const talia = game.world.npcs.find((n) => n.id === 'talia0');
-  beat(0.7, () => {
-    game.P.dir = 3;
-    glide(talia, x + 1.7, y - 0.2);
-    beat(1.5, () =>
-      say(
-        [
-          '|Die Wachen stoßen dich in den Sand des Stadions. Das Tor fällt zu. Auf den Rängen wird gelacht.',
-          '|Eine Frau mit Rundschild geht einmal um dich herum und mustert dich, als wärst du ein Problem.',
-          'Talia|Der hält keine drei Atemzüge durch. Komm zu mir, wenn du vier willst.',
-        ],
-        () => glide(talia, ...antiAt(53.5, 25.2)),
-      ),
+  const { x, y } = ARENA;
+  enterWorld(game.world, x, y + 5, 1);
+  const talia = game.world.npcs.find((n) => n.id === 'talia0'),
+    home = [talia.x, talia.y];
+  glide(game.P, x, y + 1);
+  cheer(1);
+  beat(1.8, () => {
+    game.camFocus = { x: x * TS, y: (y - 4) * TS };
+    say(
+      [
+        '|Hinter dir kracht das Gitter herunter. Ringsum Stein, Reihe über Reihe, und in jeder Reihe Gesichter.',
+        '|Sie sind nicht gekommen, um dich gewinnen zu sehen.',
+      ],
+      () => {
+        game.camFocus = null;
+        game.P.dir = 2;
+        glide(talia, x - 1.7, y + 0.8);
+        beat(1.4, () =>
+          say(
+            [
+              '|Eine Frau mit Rundschild geht einmal um dich herum und mustert dich, als wärst du ein Problem.',
+              'Talia|Der hält keine drei Atemzüge durch. Komm zu mir, wenn du vier willst.',
+            ],
+            () => glide(talia, ...home),
+          ),
+        );
+      },
     );
   });
 }
@@ -203,7 +208,7 @@ function talkJudge() {
     if (game.arena) return say(['Nikandros|Kämpfe! Die Menge will Sand fliegen sehen!']);
     return ask(
       'Nikandros',
-      'Spion! Drei Runden gegen die Gladiatoren des Stadions. Überlebst du, urteilt der Rat. Bereit?',
+      'Spion! Drei Runden gegen die Gladiatoren der Arena. Überlebst du, urteilt der Rat. Bereit?',
       ['Kämpfen!', 'Noch nicht'],
       (k) => {
         if (k === 0) startArena();
@@ -231,9 +236,10 @@ function talkJudge() {
   );
 }
 
-/** Die Arena: drei Wellen Gladiatoren im Stadion. */
+/** Die Arena: drei Runden gegen Gladiatoren. */
 function startArena() {
-  game.arena = { wave: -1, ents: [] };
+  game.arena = { wave: -1, ents: [], left: 0, rest: 0 };
+  cheer(1);
   playScene('boss');
   game.shake = 0.3;
   sfx.door();
@@ -245,25 +251,57 @@ function nextWave() {
   a.wave++;
   if (a.wave >= WAVES.length) return arenaWon();
   a.ents = WAVES[a.wave].map((t, i) => {
-    const [x, y] = SPOTS[i % SPOTS.length];
+    const [x, y] = DOORS[i % DOORS.length];
     const e = mkEnemy(t, x * TS, y * TS);
     e.arena = 1;
     burst(e.x, e.y, '#e8d8a8', 10, 60);
     return e;
   });
   game.ents.push(...a.ents);
+  a.left = a.ents.length;
   showBanner('Runde ' + (a.wave + 1) + ' von ' + WAVES.length);
   if (a.wave === WAVES.length - 1) a.help = 2.2;
 }
 
+/** Das Publikum tobt (`v` 0–1); render/arena.js lässt die Ränge aufspringen. */
+function cheer(v) {
+  game.crowd = Math.max(game.crowd || 0, v);
+  sfx.crowd(v);
+}
+
+/** Fallgitter: zu während des Kampfs und solange Lio als Gefangener drinnen steht. Draußen bleibt er nie ausgesperrt. */
+function gateTick(dt) {
+  const w = game.world,
+    f = game.S.flags,
+    { gx0, gx1, bars } = ARENA,
+    inside = game.P.y < (bars - 1) * TS && inArena(game.P.x / TS, game.P.y / TS),
+    shut = inside && (!!game.arena || (!!f.an_spy && !f.an_arena));
+  if (shut !== !!w.bars) {
+    w.bars = shut;
+    for (let x = gx0; x < gx1; x++) w.t[bars * w.w + x] = shut ? LM : SA;
+    if (shut) game.shake = 0.2;
+    sfx.door();
+  }
+  w.barsY = Math.max(0, Math.min(1, (w.barsY || 0) + (shut ? dt * 5 : -dt * 1.2)));
+  game.crowd = Math.max(0, (game.crowd || 0) - dt * 0.45);
+}
+
 /** Jedes Bild: Ist die Welle besiegt? Bricht ab, wenn Lio fällt oder die Welt wechselt. */
 export function arenaTick(dt = 1 / 60) {
+  if (game.world?.id === 'anti') gateTick(dt);
   const a = game.arena;
   if (!a) return;
   if (a.help > 0 && !dlg) hoodHelps(a, dt);
   if (game.state === 'dead' || !game.world || game.world.id !== 'anti') return (game.arena = null);
   if (a.ents.some((e) => e.hp > 0 && !game.ents.includes(e))) return (game.arena = null);
-  if (a.ents.every((e) => e.hp <= 0)) nextWave();
+  const left = a.ents.filter((e) => e.hp > 0).length;
+  if (left < a.left) {
+    a.left = left;
+    cheer(left ? 0.6 : 1);
+    // Atempause, bevor sich die Türen wieder öffnen
+    if (!left) a.rest = a.wave < WAVES.length - 1 ? 1.4 : 0.1;
+  }
+  if (!left && (a.rest -= dt) <= 0) nextWave();
 }
 
 /** Letzte Runde: Ein Junge mit Kapuze (der dunkle Lio) fällt einen Gladiator und ist wieder fort (Story S4). */
@@ -298,8 +336,10 @@ function arenaWon() {
   S.flags.an_arena = 1;
   sfx.flame();
   store();
-  const x = 51.4,
-    y = 24.6; // vor der Tribüne
+  const { x, y } = ARENA;
+  // Blumen von den Rängen
+  for (let k = 0; k < 10; k++)
+    burst((x - 6 + k * 1.3) * TS, (y - 3.4) * TS, k % 2 ? '#d8485a' : '#f2e6c8', 5, 40, 2, 2, 30);
   const fallen = { name: '', col: '#7a5a3a', hair: '#2a1c12', pose: 'lie' };
   // kurz stehen lassen, dann stehen Lio, Talia und der Richter gemeinsam im Bild
   beat(0.9, () =>
@@ -310,7 +350,7 @@ function arenaWon() {
         dir: 3,
         stay: 1,
         keep: ['judge', 'talia0'],
-        move: { talia0: [x + 0.9, y - 0.1], judge: [x + 0.1, y - 2.2] },
+        move: { talia0: [x + 0.9, y - 0.1], judge: [x + 0.1, y - 2] },
         cast: [
           { ...fallen, id: 'x_g1', x: x - 3.4, y: y - 1 },
           { ...fallen, id: 'x_g2', x: x + 3.6, y: y - 0.7 },
@@ -319,7 +359,7 @@ function arenaWon() {
       (end) =>
         say(
           [
-            '|Der letzte Gladiator sinkt in den Sand. Einen Atemzug lang ist es still. Dann brüllt das ganze Stadion.',
+            '|Der letzte Gladiator sinkt in den Sand. Einen Atemzug lang ist es still. Dann brüllt die ganze Arena.',
             '|Talia lehnt sich auf ihren zerbeulten Schild. Sie blutet an der Schulter und tut, als wäre nichts.',
             f.an_hood
               ? 'Talia|Wer war der mit der Kapuze? Er hat gekämpft wie du. Genau wie du.'
@@ -391,7 +431,7 @@ function talkThea() {
 function morrhanArena() {
   const f = game.S.flags;
   if (f.an_mor) return;
-  const [ax, ay] = [ARENA.x, ARENA.y];
+  const [ax, ay] = [ARENA.x, ARENA.y + 1];
   stage(
     { x: ax, y: ay, night: 1, song: 'dread', cast: [{ ...MORRHAN, x: ax, y: ay - 1.9 }] },
     (end) => {

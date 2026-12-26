@@ -1,4 +1,5 @@
 /** Prozedurale Kachel-Grafik (Boden, Objekte, Wahrzeichen). */
+import { drawArena } from './arena.js';
 import { drawShip } from './ships.js';
 import { drawMetro } from './metro.js';
 import { SEA_COL, drawBench, drawBoat, drawCliff, drawLadder, isSea } from './coast.js';
@@ -1233,6 +1234,7 @@ export function drawLandmark(g, l) {
   const px = l.x * TS,
     py = l.y * TS;
   if (drawShip(g, l) || drawMetro(g, l)) return;
+  if (l.k === 'arena') return drawArena(g);
   if (l.k === 'boat') return drawBoat(g, px, py);
   if (l.k === 'bench') return drawBench(g, px, py);
   if (l.k === 'temple') {
@@ -2720,28 +2722,6 @@ const ANTI = {
     g.beginPath();
     g.ellipse(px + 6.5, py - 4, 2.6, 10, 0, 0, 7);
     g.fill();
-  },
-  /** Zuschauertribüne am Stadion (9×1). */
-  stand(g, px, py) {
-    const W = 9 * TS;
-    g.fillStyle = 'rgba(0,0,0,.25)';
-    g.fillRect(px, py + 13, W, 4);
-    for (let k = 0; k < 3; k++) {
-      g.fillStyle = k % 2 ? '#d8d2c2' : '#ece6d8';
-      g.fillRect(px, py - 10 + k * 8, W, 8);
-    }
-    // Zuschauer
-    const cols = ['#c8402a', '#3a7ac0', '#e0b050', '#f2efe6', '#6a9a3a'];
-    for (let k = 0; k < 20; k++) {
-      const x0 = px + 4 + k * 7 + (k % 2) * 2;
-      const y0 = py - 13 + (k % 3) * 8;
-      g.fillStyle = cols[k % 5];
-      g.fillRect(x0, y0 + 2, 4, 4);
-      g.fillStyle = '#e8b890';
-      g.beginPath();
-      g.arc(x0 + 2, y0, 2, 0, 7);
-      g.fill();
-    }
   },
   /** Eingang zum Labyrinth: Torbau mit Stierhörnern (9×4). */
   labyrinth(g, px, py) {

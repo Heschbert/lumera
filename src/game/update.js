@@ -647,7 +647,7 @@ export function update(dt) {
   updCompanion(dt);
   if (game.S.comp) careTick(dt);
   roomTick();
-  arenaTick();
+  arenaTick(dt);
   shadeTick();
   morrhanTick();
   meetWatch();

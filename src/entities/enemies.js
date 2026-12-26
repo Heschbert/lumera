@@ -162,7 +162,7 @@ export function updEnemy(e, dt) {
     oy = e.y;
   updEnemyInner(e, dt * bossTime(e));
   bossTick(e, dt);
-  if (!game.world.safe || e.boss || !inVillage(e.x, e.y)) return;
+  if (!game.world.safe || e.boss || e.arena || !inVillage(e.x, e.y)) return;
   if (!inVillage(ox, oy)) {
     // an der Dorfgrenze umkehren
     e.x = ox;

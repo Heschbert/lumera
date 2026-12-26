@@ -141,6 +141,8 @@ veränderliche Daten gehören in `game` oder `view`.
 - `coast()` in `world/overworld.js`: Meer westlich des Dorfes bis an den linken Kartenrand (#122, Migration v17) (`SEA`, Uferlinie `SHORE` je Zeile), zwei Felder Klippe
   (`KL`, fest) unter dem Leuchtturm, begehbare Leiter (`LTR`, x 27). Der Weg ins Moor (x 2–14) bleibt trocken.
   Läuft nach dem Kartenrand, damit das Riff vor dem Moor stehen bleibt. `w.sea` ist der Meeresbereich.
+- `world/arena.js` + `render/arena.js`: Amphitheater von Aurelia. Maße (`ARENA`), Türen (`DOORS`) und Grundriss in `world`; Bau einmal
+  vorgezeichnet, Publikum (`game.crowd` 0–1), Wimpel, Feuerschalen, Torbau und Fallgitter (`world.bars`, `gateTick`) live.
 - `render/coast.js`: Klippe, Leiter, Boot, Aldrens Bank (nach `c0_night` sein Grab), Wassertiefe (`isSea`), dazu
   bewegt (`coastFx` aus `scene.js`): Brandung, Muscheln, Möwen (nur vor der Nacht oder im besten Ende) und graue Flecken
   (2 plus je Heiligtum einer, nach der Nacht sechs, mit `void_gone` keine). Texte an Boot und Bank über `w.acts` →

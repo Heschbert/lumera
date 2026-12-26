@@ -142,7 +142,7 @@ export const SOLO = {
       'Nicht hinter mir stehen, wenn ich werfe. Vor mir auch nicht.',
     ],
     judge: [
-      'Ruhe auf den Rängen! … Da sitzt ja noch gar keiner.',
+      'Ruhe auf den Rängen! … Hat noch nie gewirkt.',
       'Regeln sind einfach: Wer steht, hat recht.',
       ['an_arena', 'Dreißig Jahre Richter. So einen Kampf sieht man einmal.'],
     ],

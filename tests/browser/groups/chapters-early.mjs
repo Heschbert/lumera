@@ -121,16 +121,29 @@ export default async function ({ page, step, drain, talk, expect }) {
     await talk('judge');
     await drain();
     await page.tap('#dlg .ch button >> nth=0');
-    for (let w = 0; w < 4; w++) {
-      await page.waitForTimeout(300);
-      await page.evaluate(() => {
+    // Drei Runden mit Atempause dazwischen; am Ende geht das Fallgitter wieder auf
+    for (let w = 0; w < 40; w++) {
+      await page.waitForTimeout(200);
+      const won = await page.evaluate(() => {
         const d = window.__dbg;
         d.S.hp = d.S.max;
+        if (d.game.arena && !d.game.world.bars) throw new Error('Fallgitter steht im Kampf offen');
         for (const e of d.game.ents) if (e.arena) e.hp = 0;
+        return d.S.flags.an_arena;
       });
+      if (won) break;
     }
+    expect(await page.evaluate(() => window.__dbg.S.flags.an_arena), 'Arena nicht gewonnen');
     await page.waitForTimeout(300);
     await drain();
+    // Noch auf dem Sand: Nach der Siegesszene muss der Weg hinaus frei sein
+    let open = false;
+    for (let i = 0; i < 40 && !open; i++) {
+      await drain();
+      await page.waitForTimeout(150);
+      open = await page.evaluate(() => !window.__dbg.game.world.bars);
+    }
+    expect(open, 'Fallgitter bleibt zu');
     await talk('thea');
     // Morrhan in der leeren Arena (Story S2): umblenden, reden, eine Wahl, zurück
     for (let i = 0; i < 140; i++) {

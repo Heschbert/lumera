@@ -27,6 +27,7 @@ import { SC, SC0, VH, VW, cv, cx, LIGHT_DIV, lightC, lx, view } from './view.js'
 import { BEA, CRYON, EN, EY, TO, TOL, TR, VOR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
+import { arenaFx, arenaGate } from './arena.js';
 import { coastFx } from './coast.js';
 import { voltFx, voltOn } from './voltnight.js';
 import { drawOpeningScreen, drawOpeningWorld, openSea, openingLights } from './opening.js';
@@ -246,6 +247,7 @@ function drawWorld() {
       drawFlameFx(tx, ty, 1.3, '#ffcf60');
       lights.push([tx, ty, 80]);
     }
+    arenaFx(lights, drawFlameFx);
     const lb = w.lm.find((l) => l.k === 'labyrinth');
     // Orakelflamme auf dem Berg: golden, nach Morrhans Besuch grau, bis Lio sie befreit (#106)
     const ash = (game.S.flags.an_sealed || game.oracleGrey) && !game.S.done.labyr;
@@ -634,6 +636,7 @@ function drawWorld() {
     ]),
   );
   addHens(list);
+  if (w.id === 'anti') arenaGate(list);
   game.world.chests.forEach((c) => list.push([c.y * TS, () => drawChest(c)]));
   game.ents.forEach((e) =>
     list.push([
