@@ -4,7 +4,7 @@ import { genOver } from '../../src/world/overworld.js';
 import { genCity } from '../../src/world/city.js';
 import { genSteam } from '../../src/world/steam.js';
 import { genSea } from '../../src/world/sea.js';
-import { KL, LTR, SA, SOLID, WA } from '../../src/world/tiles.js';
+import { KL, LTR, PLK, SA, SOLID, WA } from '../../src/world/tiles.js';
 
 const w = genOver();
 const at = (x, y) => w.t[Math.floor(y) * w.w + Math.floor(x)];
@@ -78,7 +78,12 @@ test('Seefahrt (#106): Ankunft am Kai mit Schiffen im Bild, Flaggschiff im Wasse
   assert.equal(m.t[(f.y + 1) * m.w + 28], WA, 'Wasser neben dem Steg');
   const wreck = ship('wreck'),
     part = m.chests.find((c) => c.id === 'se:m2');
-  assert.ok(Math.hypot(wreck.x - part.x, wreck.y - part.y) < 5, 'Kartenteil bei den Wracks');
+  assert.ok(part.x - (wreck.x + wreck.fw) < 5, 'Kartenteil bei den Wracks');
+  assert.equal(
+    m.t[Math.floor(part.y) * m.w + Math.floor(part.x) - 1],
+    PLK,
+    'Steg bis zur Seekiste',
+  );
 });
 
 test('Rußheim und Lumen City (#106): Schlote, Neon und grauer Straßenzug schon bei der Ankunft im Bild', () => {

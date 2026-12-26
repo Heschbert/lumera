@@ -11,17 +11,15 @@ import { store } from '../core/save.js';
 import { PAGES, allPages, bearers, choose, consequence, endings, price } from './choices.js';
 import { game } from '../core/state.js';
 import { riddle } from './riddles.js';
-import { setTile } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { SPACE_GATE } from '../world/space.js';
-import { MT } from '../world/tiles.js';
 import { pick } from './house.js';
+import { bridgeScene, crewTalk } from './lumen.js';
 import { gossip } from './gossip.js';
 import { heal, refreshStats, stat } from './progress.js';
 import { joinCompanion } from './companions.js';
 import { clampCam } from './camera.js';
-import { enterWorld, transition, travel } from './flow.js';
+import { transition, travel } from './flow.js';
 import { presentBoss } from './rooms.js';
 import { diaryPage } from './diary.js';
 import { MEMORIES, isLost, lostCount } from './memory.js';
@@ -29,7 +27,6 @@ import { MORRHAN, stage } from './stage.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { RH, RW, TS } from '../core/config.js';
-import { GREENHOUSE } from '../world/space.js';
 
 const LINES = {
   robbi: [
@@ -57,6 +54,7 @@ const LINES = {
 
 /** Gespräche der Zukunft. Liefert true, wenn hier geantwortet wurde. */
 export function talkSpace(n) {
+  if (n.id.startsWith('lum')) return crewTalk(n);
   if (n.id === 'sola') return (talkSola(), true);
   if (n.id === 'elias') return (talkElias(), true);
   if (n.id === 'robbi' && !game.S.flags.sp_robbi) return (talkRobbi(), true);
@@ -66,32 +64,6 @@ export function talkSpace(n) {
   if (n.id === 'nova' && !game.S.flags.space_star) return (talkNova(), true);
   if (LINES[n.id]) return gossip(n.id, LINES[n.id]);
   return false;
-}
-
-/** Ankunft im Gewächshaus: Sola hält Lio für einen Eindringling. */
-export function spaceArrive() {
-  const f = game.S.flags;
-  if (f.sp_arr) return;
-  transition(() => {
-    enterWorld(game.world, GREENHOUSE.x, GREENHOUSE.y, 0);
-    beat(0.7, () =>
-      say(
-        [
-          '|Metall unter den Füßen. Mitten auf dem Platz dreht sich ein blauer Planet aus Licht. Die Erde. Weit weg. Eine Sirene: „Eindringling in Kuppel B.“',
-          'Sola|Keine Bewegung! Kommandantin Sola, Mondstation Lumen. Du bist entweder ein Saboteur oder der schlechteste Tourist des Jahrhunderts.',
-          '|„Morgen startet euer Reaktor. Dann stirbt hier ein Kind, und daraus wird etwas, das alle Zeiten auffrisst.“',
-          'Sola|Der Reaktorstart stimmt. Der Rest klingt nach Raumkoller. Beweise es mir – und lass die Finger von meinem Reaktor.',
-        ],
-        () => {
-          f.sp_arr = f.space_met = 1;
-          store();
-          say([
-            '|Die Wachen lassen dich stehen. Irgendwo hinter der Kuppel, im Atrium, singt jemand.',
-          ]);
-        },
-      ),
-    );
-  }, 0.8);
 }
 
 /** Lio nähert sich dem Atrium: Das singende Mädchen hat Miras Gesicht (Story S3). */
@@ -259,33 +231,18 @@ function convinceSola() {
   const n = pageCount(S);
   say(
     [
-      `|Du legst Sola ${n} Seiten aus Elias' Tagebuch hin, aus ${n} verschiedenen Zeiten. Seine Handschrift: „Ich habe die Messwerte geglättet.“`,
+      `|Du legst Sola ${n === 1 ? 'eine Seite aus Elias’ Tagebuch hin' : `${n} Seiten aus Elias’ Tagebuch hin, aus ${n} verschiedenen Zeiten`}. Seine Handschrift: „Ich habe die Messwerte geglättet.“`,
       ...(f.sp_robbi && f.sven_saved
         ? ['Robbi|PIEP. ORIGINALWERTE WIEDERHERGESTELLT. DER REAKTOR IST INSTABIL. 94 PROZENT.']
         : ['Robbi|PIEP. BESTÄTIGT. DIE MESSWERTE WURDEN VERÄNDERT.']),
       'Sola|… Ich glaube dir. Der Start wird abgesagt.',
       '|Ein Ruck geht durch die Station. Die Lampen flackern violett. „Reaktorstart eingeleitet. Countdown: zehn Minuten.“',
+      'Sola|Auf die Brücke. Sofort!',
     ],
     () => {
       game.shake = 0.5;
       sfx.boss();
-      say(
-        [
-          '|Auf dem Monitor: ein grauer Mann in schwarzem Mantel an der Luftschleuse. Violette Augen. Er sieht direkt in die Kamera.',
-          'Morrhan|Es muss geschehen, Junge. Sonst gibt es mich nicht. Und dann finde ich sie nie wieder.',
-          'Sola|Ich öffne dir die Schleuse. Geh. Halt ihn auf.',
-        ],
-        () => {
-          f.sp_sola = 1;
-          for (const [x, y] of SPACE_GATE) setTile(game.over, x, y, MT);
-          sfx.flame();
-          game.shake = 0.5;
-          store();
-          say([
-            '|Im Norden zischt die Luftschleuse und gleitet auf. Dahinter: der Sternenreaktor.',
-          ]);
-        },
-      );
+      bridgeScene();
     },
   );
 }

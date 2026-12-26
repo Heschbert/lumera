@@ -30,7 +30,9 @@ import { visibleNpcs } from '../game/story.js';
 import { arenaFx, arenaGate } from './arena.js';
 import { substationFx, substationSky, substationTall } from './substation.js';
 import { aureliaFx, scrollsFx, thrownFx } from './aurelia.js';
+import { bridgeFx, lumenSky, lumenTall } from './lumen.js';
 import { museumFx } from './museum.js';
+import { wrecksFx, wrecksTall } from './wrecks.js';
 import { coastFx } from './coast.js';
 import { voltFx, voltOn } from './voltnight.js';
 import { volthafenFx, volthafenTall } from './volthafen.js';
@@ -422,40 +424,6 @@ function drawWorld() {
     for (const l of w.lm) {
       const px = l.x * TS,
         py = l.y * TS;
-      if (l.k === 'hologram') {
-        const hx = px + 16,
-          hy = py + 4 + Math.sin(game.tm * 2) * 1.5,
-          r = 9;
-        cx.fillStyle = 'rgba(64,224,255,.18)';
-        cx.beginPath();
-        cx.moveTo(hx - 7, py + 22);
-        cx.lineTo(hx + 7, py + 22);
-        cx.lineTo(hx + r, hy);
-        cx.lineTo(hx - r, hy);
-        cx.closePath();
-        cx.fill();
-        cx.fillStyle = 'rgba(80,160,255,.55)';
-        cx.beginPath();
-        cx.arc(hx, hy, r, 0, 7);
-        cx.fill();
-        // Kontinente wandern über die Kugel
-        cx.save();
-        cx.beginPath();
-        cx.arc(hx, hy, r, 0, 7);
-        cx.clip();
-        cx.fillStyle = 'rgba(120,255,170,.7)';
-        for (let k = 0; k < 3; k++) {
-          const ox = ((game.tm * 6 + k * 9) % 27) - 13.5;
-          cx.fillRect(hx + ox - 2, hy - 5 + k * 4, 5 + k, 2.5);
-        }
-        cx.restore();
-        cx.strokeStyle = 'rgba(160,240,255,.8)';
-        cx.lineWidth = 0.8;
-        cx.beginPath();
-        cx.ellipse(hx, hy, r + 4, 2.5, -0.2, 0, 7);
-        cx.stroke();
-        lights.push([hx, hy, 40]);
-      }
       if (l.k === 'beacon') {
         const on = Math.floor(game.tm * 2 + l.x) % 3 === 0;
         cx.fillStyle = on ? '#ff4060' : '#5a2030';
@@ -620,6 +588,7 @@ function drawWorld() {
   }
   if (w.club) drawClub(w);
   if (w.inside === 'museum') museumFx(lights);
+  if (w.inside === 'bruecke') bridgeFx(lights);
   if (w.inside === 'scrolls') scrollsFx(lights, drawFlameFx);
   // entities sorted
   const list = [];
@@ -649,6 +618,8 @@ function drawWorld() {
     substationTall(list, lights);
     volthafenTall(list, lights);
   }
+  if (w.id === 'space') lumenTall(list, lights);
+  if (w.id === 'sea') wrecksTall(list);
   game.world.chests.forEach((c) => list.push([c.y * TS, () => drawChest(c)]));
   game.ents.forEach((e) =>
     list.push([
@@ -788,6 +759,7 @@ function drawWorld() {
     cx.fillText(f.t, f.x, f.y);
   }
   cx.globalAlpha = 1;
+  if (w.id === 'sea') wrecksFx(lights);
   fogFx(game.world);
   sinkTop();
   if (w.id === 'elec') {
@@ -795,6 +767,7 @@ function drawWorld() {
     voltFx(w, lights);
     volthafenFx();
   }
+  if (w.id === 'space') lumenSky(lights);
   metroFx(game.world, lights);
   thrownFx();
   drawBarks();

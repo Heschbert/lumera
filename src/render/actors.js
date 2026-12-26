@@ -504,7 +504,7 @@ export function drawNPC(n) {
       cx.fillRect(5.5, -5.5, 1.6, 3);
     }
   }
-  if (game.world.id === 'space' && n.id !== 'brick') {
+  if ((game.world.id === 'space' || game.world.inside === 'bruecke') && n.id !== 'brick') {
     if (n.id === 'robbi') {
       // Robbi: Roboterkopf mit Antenne und Leuchtaugen
       cx.fillStyle = '#c8ccd8';

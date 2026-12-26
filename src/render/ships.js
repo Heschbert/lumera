@@ -4,6 +4,7 @@
  */
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
+import { COVE } from '../world/wrecks.js';
 import { VH, VW, cx } from './view.js';
 
 const box = (g, c, x, y, w, h) => {
@@ -83,43 +84,6 @@ const SHIPS = {
       g.stroke();
     }
     box(g, '#c86a2a', x + 48, y + 14, 7, 7);
-  },
-  /** Wrack (4×3): zerbrochener Rumpf mit Rippen, der Mast liegt im Wasser. */
-  wreck(g, x, y) {
-    foam(g, x - 2, y + 42, 68);
-    poly(g, '#4a4440', [
-      [x - 4, y + 18],
-      [x + 26, y + 24],
-      [x + 34, y + 12],
-      [x + 40, y + 27],
-      [x + 66, y + 20],
-      [x + 58, y + 43],
-      [x + 6, y + 43],
-    ]);
-    g.strokeStyle = '#6e655c';
-    g.lineWidth = 2.2;
-    for (let k = 0; k < 6; k++) {
-      g.beginPath();
-      g.moveTo(x + 8 + k * 9, y + 36);
-      g.quadraticCurveTo(x + 4 + k * 9, y + 16, x + 10 + k * 9, y + 5 + (k % 3) * 5);
-      g.stroke();
-    }
-    g.strokeStyle = '#3a322c';
-    g.lineWidth = 3;
-    g.beginPath();
-    g.moveTo(x + 30, y + 30);
-    g.lineTo(x + 74, y + 2);
-    g.stroke();
-    poly(g, 'rgba(190,190,184,.75)', [
-      [x + 56, y + 13],
-      [x + 72, y + 4],
-      [x + 70, y + 24],
-      [x + 63, y + 17],
-      [x + 60, y + 26],
-    ]);
-    g.fillStyle = '#5a8a5a';
-    for (let k = 0; k < 6; k++) g.fillRect(x + 6 + k * 9, y + 38, 3, 4);
-    g.lineWidth = 1;
   },
   /** Bugstück eines zweiten Wracks im Sand (2×1). */
   wreckbow(g, x, y) {
@@ -318,6 +282,12 @@ function stormLantern(w) {
   cx.fillRect(x - 2, y - 3, 4, 6);
 }
 
+/** Wie weit der Nebel in Höhe y (Pixel) zurückweicht: Der Schiffsfriedhof bleibt zu sehen. */
+const cove = (y) => {
+  const q = Math.min((y / TS - COVE.y0 + 3) / 3, (COVE.y1 + 3 - y / TS) / 3);
+  return COVE.dx * TS * Math.max(0, Math.min(1, q));
+};
+
 /** Die graue Wand auf dem Meer und der Nebel über der Lagune (Bereiche in `w.fog`). */
 export function fogFx(w) {
   if (!w.fog) return;
@@ -342,12 +312,17 @@ export function fogFx(w) {
     g.addColorStop(0, 'rgba(150,154,168,0)');
     g.addColorStop(1, `rgba(132,136,150,${0.82 * k})`);
     cx.fillStyle = g;
-    cx.fillRect(wx - 20, Y0 - 10, w.w * TS - wx + 60, VH + 20);
+    for (let y = Math.floor((Y0 - 10) / 8) * 8; y < Y0 + VH + 10; y += 8) {
+      const d = cove(y);
+      cx.translate(d, 0);
+      cx.fillRect(wx - 20, y, w.w * TS - wx + 60, 8);
+      cx.translate(-d, 0);
+    }
     cx.globalAlpha = k;
     for (let i = 0; i < w.h / 2; i++) {
       const y = i * 32 + Math.sin(T * 0.3 + i) * 8;
       if (y < Y0 - 60 || y > Y0 + VH + 60) continue;
-      const x = wx + 8 + Math.sin(T * 0.22 + i * 1.9) * 14;
+      const x = wx + 8 + cove(y) + Math.sin(T * 0.22 + i * 1.9) * 14;
       cx.drawImage(img, x - 44, y - 40, 96, 80);
       cx.drawImage(img, x + 6, y - 24, 110, 90);
     }

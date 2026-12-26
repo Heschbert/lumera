@@ -2,7 +2,9 @@
 import { drawArena } from './arena.js';
 import { drawHut, drawSlum, drawTribune } from './volthafen.js';
 import { drawScrolls, drawShrine } from './aurelia.js';
+import { drawLumen } from './lumen.js';
 import { drawMuseumFront, drawMuseumHall } from './museum.js';
+import { drawWreck } from './wrecks.js';
 import { drawSubstation } from './substation.js';
 import { drawShip } from './ships.js';
 import { drawMetro } from './metro.js';
@@ -1249,6 +1251,7 @@ export function drawLandmark(g, l) {
   if (l.k === 'barrel') return; // Feuer im Fass: live in render/volthafen.js
   if (l.k === 'in_scrolls') return drawScrolls(g);
   if (l.k === 'museumfront') return drawMuseumFront(g);
+  if (drawLumen(g, l) || drawWreck(g, l)) return;
   if (l.k === 'in_museum') return drawMuseumHall(g);
   if (l.k === 'boat') return drawBoat(g, px, py);
   if (l.k === 'bench') return drawBench(g, px, py);
@@ -4150,41 +4153,6 @@ const SPACE = {
     g.roundRect(px + W / 2 - 6, py + H - 16, 12, 16, [6, 6, 0, 0]);
     g.fill();
   },
-  /** Kommandozentrale mit Glasfront und Antennen (6×4). */
-  command(g, px, py) {
-    const W = 6 * TS,
-      H = 4 * TS;
-    g.fillStyle = 'rgba(0,0,0,.25)';
-    g.fillRect(px + 2, py + H - 3, W - 4, 4);
-    g.fillStyle = '#d8dce8';
-    g.beginPath();
-    g.roundRect(px + 2, py + 2, W - 4, H - 2, [14, 14, 2, 2]);
-    g.fill();
-    g.fillStyle = '#b8c0d0';
-    g.fillRect(px + 2, py + H - 10, W - 4, 10);
-    g.fillStyle = '#1a3050';
-    g.beginPath();
-    g.roundRect(px + 10, py + 10, W - 20, 18, 8);
-    g.fill();
-    g.fillStyle = 'rgba(64,224,255,.35)';
-    g.fillRect(px + 14, py + 13, W - 28, 3);
-    g.fillStyle = '#1a2038';
-    g.fillRect(px + W / 2 - 8, py + H - 20, 16, 20);
-    g.fillStyle = '#40e0ff';
-    g.fillRect(px + W / 2 - 8, py + H - 22, 16, 2);
-    g.strokeStyle = '#9aa4b8';
-    g.lineWidth = 1.4;
-    g.beginPath();
-    g.moveTo(px + 12, py + 4);
-    g.lineTo(px + 12, py - 16);
-    g.moveTo(px + W - 14, py + 4);
-    g.lineTo(px + W - 14, py - 10);
-    g.stroke();
-    g.fillStyle = '#e8ecf4';
-    g.beginPath();
-    g.ellipse(px + W - 14, py - 12, 7, 3, -0.3, 0, Math.PI);
-    g.fill();
-  },
   /** Sockel des Hologramms; den Planeten malt scene.js (2×2). */
   hologram(g, px, py) {
     g.fillStyle = 'rgba(0,0,0,.25)';
@@ -4310,45 +4278,6 @@ const SPACE = {
     g.moveTo(px + 2, py + 1);
     g.lineTo(px + 30, py + 1);
     g.stroke();
-  },
-  /** Rakete auf der Startrampe (3×3, ragt hoch hinaus). */
-  rocket(g, px, py) {
-    const cx0 = px + 1.5 * TS;
-    g.fillStyle = 'rgba(0,0,0,.3)';
-    g.fillRect(px + 2, py + 42, 44, 6);
-    g.fillStyle = '#5a6478';
-    g.fillRect(px + 2, py + 36, 44, 8);
-    g.fillStyle = '#e8ecf4';
-    g.beginPath();
-    g.moveTo(cx0 - 9, py + 36);
-    g.lineTo(cx0 - 9, py - 30);
-    g.quadraticCurveTo(cx0, py - 60, cx0 + 9, py - 30);
-    g.lineTo(cx0 + 9, py + 36);
-    g.closePath();
-    g.fill();
-    g.fillStyle = '#c8d0e0';
-    g.fillRect(cx0 + 3, py - 30, 6, 66);
-    g.fillStyle = '#d83a3a';
-    g.beginPath();
-    g.moveTo(cx0 - 9, py + 20);
-    g.lineTo(cx0 - 18, py + 38);
-    g.lineTo(cx0 - 9, py + 36);
-    g.closePath();
-    g.moveTo(cx0 + 9, py + 20);
-    g.lineTo(cx0 + 18, py + 38);
-    g.lineTo(cx0 + 9, py + 36);
-    g.closePath();
-    g.fill();
-    g.fillStyle = '#1a3050';
-    g.beginPath();
-    g.arc(cx0, py - 18, 4.5, 0, 7);
-    g.fill();
-    g.fillStyle = '#40e0ff';
-    g.beginPath();
-    g.arc(cx0 - 1, py - 19, 1.8, 0, 7);
-    g.fill();
-    g.fillStyle = '#e05a8a';
-    g.fillRect(cx0 - 9, py + 2, 18, 3);
   },
   /** Krater (2×2). */
   crater(g, px, py) {

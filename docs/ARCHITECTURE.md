@@ -153,6 +153,9 @@ veränderliche Daten gehören in `game` oder `view`.
   Bronzetor (`game.gateT`), Volk auf der Agora (`CROWD`, `hop` = Jubel/Wut), Wurf und Flucht (`game.thrown`, `disperse`).
 - `world|game|render/volthafen.js`: Festbühne (`TRIBUNE`), Gäste, Feier (`feastTick` startet sie auf dem Platz; `game.voltAt` Beginn der
   Lichtwelle, `Infinity` = Hebel noch oben; `game.lever`, `game.sip`), Armenviertel. `world/graveyard.js`: Armenfriedhof von Rußheim.
+- `world|game|render/lumen.js`: Mondstation: Atrium (`ATRIUM`, Erde als Hologramm), Kommandobrücke (`BRIDGE`, Raum `bruecke`),
+  Startanlage (`PAD`), Landeplatz. `bridgeScene` ist die Szene mit Morrhan auf dem Monitor; `game.bridge` = {alarm, cam: 'mor'|'open', t0}.
+- `world|render/wrecks.js`: Schiffsfriedhof (`WRECKS`, Steg `PLANKS`, Kiste im Tauwerk `NET`); `COVE` = dort weicht die Nebelwand zurück.
 - `render/coast.js`: Klippe, Leiter, Boot, Aldrens Bank (nach `c0_night` sein Grab), Wassertiefe (`isSea`), dazu
   bewegt (`coastFx` aus `scene.js`): Brandung, Muscheln, Möwen (nur vor der Nacht oder im besten Ende) und graue Flecken
   (2 plus je Heiligtum einer, nach der Nacht sechs, mit `void_gone` keine). Texte an Boot und Bank über `w.acts` →

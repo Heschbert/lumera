@@ -8,6 +8,8 @@
 import { paintArena } from './arena.js';
 import { paintAurelia } from './aurelia.js';
 import { paintMuseum } from './museum.js';
+import { paintLumen } from './lumen.js';
+import { paintWrecks } from './wrecks.js';
 import { paintGraveyard } from './graveyard.js';
 import { paintVolthafen } from './volthafen.js';
 import { paintSubstation } from './substation.js';
@@ -245,6 +247,7 @@ export const LANDS = {
       });
       k.lm('sloop', wx + 11, south - 1, 4, 3);
       k.lm('wreckbow', bx - 6, by + 2, 2, 1);
+      paintWrecks(k);
       // Sandbank mit Steg: Wer hinausgeht, findet Erz
       const ix = k.at(58, 40)[0] + 3,
         iy = by - 1;
@@ -598,6 +601,7 @@ export const LANDS = {
       Object.assign(dome, { x: a0, y: b0 - 1, gw: a1 - a0 + 2, gh: b1 - b0 + 3 });
       k.foe('drone', mx + 10, my + 2);
       k.foe('spark', mx, my + 14);
+      paintLumen(k);
     },
   },
 };

@@ -9,6 +9,7 @@
 import { DW, EX, FO, LM } from './tiles.js';
 import { mkWorld } from './world.js';
 import { SCROLLS_ROOM } from './aurelia.js';
+import { BRIDGE_ROOM } from './lumen.js';
 import { MUSEUM_ROOM } from './museum.js';
 
 /** Haustüren im Dorf (Kachel der Tür) → Innenraum. */
@@ -35,6 +36,7 @@ const WOOD = {
 const ROOMS = {
   museum: MUSEUM_ROOM,
   scrolls: SCROLLS_ROOM,
+  bruecke: BRIDGE_ROOM,
   brann: {
     name: 'Branns Haus',
     w: 16,

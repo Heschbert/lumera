@@ -6,7 +6,10 @@ import { SOLID } from '../../src/world/tiles.js';
 import { genAnti } from '../../src/world/anti.js';
 import { genCity } from '../../src/world/city.js';
 import { genElec } from '../../src/world/elec.js';
+import { genSea } from '../../src/world/sea.js';
+import { genSpace } from '../../src/world/space.js';
 import { genSteam } from '../../src/world/steam.js';
+import { PAD } from '../../src/world/lumen.js';
 import { interiorAt } from '../../src/world/interiors.js';
 import { BARREL, FRONT_ROW, GUESTS } from '../../src/world/volthafen.js';
 
@@ -30,8 +33,8 @@ function walk(w) {
   return (x, y) => seen.has([Math.floor(x), Math.floor(y)].join());
 }
 
-test('Begehbare Räume: Vor jeder Tür in Aurelia und Lumen City kann Lio stehen', () => {
-  for (const w of [genAnti(), genCity()]) {
+test('Begehbare Räume: Vor jeder Tür in Aurelia, Lumen City und auf dem Mond kann Lio stehen', () => {
+  for (const w of [genAnti(), genCity(), genSpace()]) {
     const at = walk(w),
       doors = Object.keys(w.rooms || {});
     assert.ok(doors.length, w.id);
@@ -61,4 +64,17 @@ test('Rußheim: vierzig Kreuze, und das zweite Blatt liegt erreichbar dazwischen
     c = w.chests.find((n) => n.id === 'sm:l2');
   assert.equal(w.lm.filter((l) => l.k === 'cross').length, 40);
   assert.ok(at(c.x, c.y));
+});
+
+test('Mondstation: Leute, Startknopf und Rakete sind erreichbar; Schiffsfriedhof: die Kiste auch', () => {
+  const w = genSpace(),
+    at = walk(w);
+  assert.ok(at(PAD.x, PAD.rocket.y + 3), 'vor der Rakete');
+  for (const n of w.npcs) assert.ok(at(n.x, n.y), n.id);
+  for (const k of ['bridge', 'launchpad', 'starfloor', 'landpad'])
+    assert.equal(w.lm.filter((l) => l.k === k).length, 1, k);
+  const sea = genSea(),
+    c = sea.chests.find((q) => q.id === 'se:m2');
+  assert.ok(walk(sea)(c.x - 1, c.y), 'Steg zur Seekiste');
+  assert.ok(sea.lm.filter((l) => l.k.startsWith('wreck')).length >= 5);
 });
