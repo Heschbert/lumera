@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 18;
+export const SAVE_VERSION = 19;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -592,6 +592,12 @@ export function sanitizeSave(input) {
   if ((out.flags.sea_nav || out.done.nebel) && !out.flags.sea_map)
     out.flags.sea_met = out.flags.sea_map = 1;
   if (out.done.nebel && !out.flags.sea_varga) out.flags.sea_varga = out.flags.varga_alive = 1;
+  // v18 → v19: Der Weg zur Nebelgrotte ist eine Seefahrt, und Maren gibt das Sturmhorn schon am Steg. Wer den
+  // Schlagbaum schon offen hatte, behält ihn offen.
+  if (!(s.v >= 19)) {
+    if (out.flags.sea_map) out.flags.sea_sail = 1;
+    if (out.flags.sea_met) out.items.horn = true;
+  }
   if ((out.flags.steam_valve || out.done.mine) && !out.flags.steam_wit)
     out.flags.steam_hid = out.flags.steam_wit = 1;
   if (out.done.mine) out.flags.steam_stahl = 1;

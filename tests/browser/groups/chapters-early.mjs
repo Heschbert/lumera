@@ -231,10 +231,61 @@ export default async function ({ page, step, drain, talk, expect }) {
       await page.evaluate(() => window.__dbg.S.flags.sea_map),
       'Brick hat die Karte nicht gelesen',
     );
+    // Überfahrt: Maren fragt, das Horn öffnet den Nebel, am Flaggschiff geht es an Land
+    const wait = async (fn, was, ms = 15000) => {
+      for (const end = Date.now() + ms; Date.now() < end;) {
+        if (await page.evaluate(fn)) return;
+        await page.waitForTimeout(80);
+      }
+      throw new Error('Seefahrt: ' + was);
+    };
+    await talk('marena');
+    await drain();
+    await page.tap('#dlg .ch button');
+    await wait(
+      () => window.__dbg.world.id === 'voyage' && !window.__dbg.game.fadeDir,
+      'legt nicht ab',
+    );
+    await drain();
+    await page.waitForTimeout(300);
+    await page.tap('#bB');
+    await wait(() => window.__dbg.game.sail.clear.length > 0, 'Horn bläst keinen Nebel weg');
+    await page.evaluate(async () => {
+      const s = window.__dbg.game.sail,
+        { GOAL } = await import('/src/world/voyage.js');
+      s.x = GOAL.x * 16;
+      s.y = GOAL.y * 16 + 60;
+      s.vy = -30;
+    });
+    await page.keyboard.down('KeyW');
+    await wait(
+      () => window.__dbg.world.id === 'sea' && !window.__dbg.game.fadeDir,
+      'keine Landung',
+    );
+    await page.keyboard.up('KeyW');
+    await drain();
+    // Duell: erst wenn Varga kniet, fällt die Entscheidung
     await talk('varga');
     await drain();
+    for (let i = 0; i < 40 && !(await page.evaluate(() => !!window.__dbg.game.duel)); i++) {
+      await page.waitForTimeout(150);
+      await drain();
+    }
+    await page.evaluate(async () => {
+      const d = window.__dbg,
+        e = d.game.duel.e;
+      Object.assign(e, { st: 'open', tt: 1, inv: 0 });
+      (await import('/src/entities/combat.js')).hitEnemy(e, 9999, d.P.x, d.P.y, 'sword', 0);
+    });
+    for (let i = 0; i < 60 && !(await page.isVisible('#dlg .ch button')); i++) {
+      await drain();
+      await page.waitForTimeout(120);
+    }
     await page.tap('#dlg .ch button.tone-ehrlich');
     await page.waitForTimeout(200);
+    await drain();
+    await wait(() => window.__dbg.world.id === 'sea', 'nicht zurück am Steg');
+    await page.waitForTimeout(900);
     await drain();
     await page.evaluate(async () => {
       (await import('/src/game/sea.js')).krakenScene(() => (window.__krDone = 1));
@@ -286,6 +337,56 @@ export default async function ({ page, step, drain, talk, expect }) {
     expect(r.f.sea_lost && !r.f.sea_s_henk && !r.f.sea_s_tjark, 'Verlust der Sturmlaterne fehlt');
     expect(r.f.sea_end && r.f.ally_maren && r.f.ally_talia, 'Ende der Seefahrt stimmt nicht');
   });
+  await step('Seefahrt: Floß anblasen, Flutkammer fluten und leeren', async () => {
+    const horn = async (d) => {
+      await page.waitForFunction(() => !(window.__dbg.P.kitCd > 0));
+      await page.evaluate((d) => {
+        const g = window.__dbg;
+        g.P.dir = d;
+        g.S.hp = g.S.max;
+        g.S.sel = 'horn';
+        g.game.ents.length = 0;
+      }, d);
+      await page.tap('#bB');
+      await page.waitForTimeout(80);
+    };
+    await page.evaluate(() => {
+      const d = window.__dbg;
+      delete d.S.opened['se:m2'];
+      delete d.S.cleared['sea:raft'];
+      d.game.boats = null;
+      d.S.items.horn = true;
+      d.tp(63, 26);
+    });
+    await page.waitForFunction(() => window.__dbg.game.boats?.raft);
+    for (const d of [0, 3, 1, 2, 1]) await horn(d);
+    expect(await page.evaluate(() => !!window.__dbg.S.cleared['sea:raft']), 'Floß legt nicht an');
+    await page.evaluate(() => {
+      const d = window.__dbg;
+      d.S.opened['se:m2'] = 1;
+      d.enterDun('nebel');
+      for (const k of ['3,2', '4,2:pz']) delete d.S.cleared['nebel:' + k];
+      d.P.x = 61 * 16;
+      d.P.y = 28 * 16;
+    });
+    await page.waitForFunction(() => window.__dbg.game.tide);
+    await page.evaluate(() => (window.__dbg.game.ents.length = 0));
+    await page.waitForFunction(() => window.__dbg.game.tide.ph === 'flood', null, {
+      timeout: 15000,
+    });
+    const x = await page.evaluate(() => window.__dbg.P.x / 16);
+    expect(x < 54 || x >= 67, 'Die Flut spült Lio nicht ans Ufer: ' + x);
+    for (const d of [0, 2, 0, 3, 1, 3]) await horn(d);
+    await page.waitForFunction(() => window.__dbg.game.tide.ph === 'dry', null, { timeout: 15000 });
+    expect(await page.evaluate(() => !!window.__dbg.S.cleared['nebel:4,2:pz']), 'Tor bleibt zu');
+    await page.evaluate(() => {
+      window.__dbg.game.ents.length = 0;
+      window.__dbg.travel('sea');
+    });
+    await page.waitForTimeout(2600);
+    await drain();
+  });
+
   await step('Kapitel 4: Hanna, die Zeugen und die Liste der Vierzig', async () => {
     await page.evaluate(() => window.__dbg.travel('steam'));
     await page.waitForTimeout(2600);

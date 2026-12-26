@@ -3,7 +3,7 @@
  * kostet Leben. Nach einer Weile hilft „Tipp“ mit einem sicheren Schritt; wer aufhört, macht später dort weiter.
  */
 import { tone } from '../../audio/audio.js';
-import { KINDS, tangled } from '../../world/riddles.js';
+import { KINDS } from '../../world/riddles.js';
 import { RIDDLES } from '../../world/riddlebook.js';
 import { el } from '../dom.js';
 import { openScene } from './scene.js';
@@ -207,50 +207,6 @@ const VIEW = {
         if (s[i]) sc.px(x, 78 - s[i] * 5, 22, 1, '#a8e0f0');
         for (let k = 1; k < c; k++) sc.px(x, 78 - k * 5, 3, 0.5, 'rgba(255,255,255,.35)');
         sc.text(`${s[i]} / ${c}`, x + 11, y - 5, 5, '#f4ead2');
-      });
-    },
-  },
-  knots: {
-    down(q, x, y) {
-      let d = 11;
-      q.ui.i = null;
-      q.s.forEach((p, k) => {
-        const e = Math.hypot(p[0] - x, p[1] - y);
-        if (e < d) ((d = e), (q.ui.i = k));
-      });
-    },
-    move(q, x, y) {
-      if (q.ui.i === null || q.ui.i === undefined) return;
-      const c = (v, a, b) => Math.round(Math.max(a, Math.min(b, v)) * 10) / 10;
-      q.s = KINDS.knots.act(q.r, q.s, q.ui.i, c(x, 10, 150), c(y, 22, 80));
-    },
-    up(q) {
-      if (q.ui.i === null || q.ui.i === undefined) return;
-      q.ui.i = null;
-      tick();
-      q.set(q.s);
-    },
-    draw({ r, s, sc, ui }) {
-      const t = tangled(r, s),
-        g = sc.g;
-      sc.px(6, 19, 148, 65, '#1c2630');
-      r.edges.forEach(([a, b], i) => {
-        for (const [w, c] of [
-          [2.4, '#0c1218'],
-          [1.4, t[i] ? '#c8553c' : '#d8c090'],
-        ]) {
-          g.strokeStyle = c;
-          g.lineWidth = w * sc.s;
-          g.beginPath();
-          g.moveTo(sc.ox + s[a][0] * sc.s, sc.oy + s[a][1] * sc.s);
-          g.lineTo(sc.ox + s[b][0] * sc.s, sc.oy + s[b][1] * sc.s);
-          g.stroke();
-        }
-      });
-      s.forEach(([x, y], k) => {
-        const z = ui.i === k ? 4 : 3;
-        sc.px(x - z, y - z, 2 * z, 2 * z, '#4a3420');
-        sc.px(x - z + 1, y - z + 1, 2 * z - 2, 2 * z - 2, ui.i === k ? '#ffe08a' : '#b08850');
       });
     },
   },

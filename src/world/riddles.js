@@ -29,19 +29,6 @@ const search = (r, s) => solve(r, s)?.[0] || null;
 const range = (n) => [...Array(n).keys()];
 const swap = (a, i, j) => a.map((v, k) => (k === i ? a[j] : k === j ? a[i] : v));
 
-/** Schneiden sich zwei Seile, die keinen Knoten gemeinsam haben? */
-function crosses(p, [a, b], [c, d]) {
-  if (a === c || a === d || b === c || b === d) return false;
-  const o = (i, j, k) =>
-    Math.sign(
-      (p[j][0] - p[i][0]) * (p[k][1] - p[i][1]) - (p[j][1] - p[i][1]) * (p[k][0] - p[i][0]),
-    );
-  return o(a, b, c) !== o(a, b, d) && o(c, d, a) !== o(c, d, b);
-}
-/** Seile, die noch über einem anderen liegen. */
-export const tangled = (r, p) =>
-  r.edges.map((e, i) => r.edges.some((f, j) => i !== j && crosses(p, e, f)));
-
 /** Drei Runden aus dem Vorrat; `n` bestimmt die Auswahl. */
 const threeOf = (r, n) => range(3).map((i) => (n * 2 + i * (1 + (n % 2))) % r.rounds.length);
 
@@ -103,16 +90,6 @@ export const KINDS = {
     },
     won: (r, s) => s.includes(r.goal),
     tip: search,
-  },
-  /** Seile entwirren: Knoten ziehen, bis sich keine zwei Seile kreuzen. */
-  knots: {
-    init: (r) => r.start.map((p) => [...p]),
-    act: (r, s, i, x, y) => s.map((p, k) => (k === i ? [x, y] : p)),
-    won: (r, s) => !tangled(r, s).includes(true),
-    tip(r, s) {
-      const i = s.findIndex((p, k) => p[0] !== r.sol[k][0] || p[1] !== r.sol[k][1]);
-      return i < 0 ? null : KINDS.knots.act(r, s, i, ...r.sol[i]);
-    },
   },
   /** Zerrissenes Blatt: Schnipsel tauschen (a ≠ b) oder drehen (a = b). `at[Feld]` = Schnipsel, `rot[Feld]` = Vierteldrehungen. */
   torn: {

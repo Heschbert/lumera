@@ -84,31 +84,6 @@ const LOOK = {
     }
     if (open) box(cx, [[-1, -8, 2, 6, '#fff0c8']]);
   },
-  ropes(cx, open) {
-    box(cx, [
-      [-7, -4, 14, 9, '#5c3d22'],
-      [-7, -4, 14, 1, '#83592f'],
-      [-1, -1, 2, 3, '#c8a860'],
-    ]);
-    if (open)
-      return box(cx, [
-        [-7, -7, 14, 3, '#76502c'],
-        [-6, -4, 12, 2, '#1a120a'],
-      ]);
-    cx.strokeStyle = '#d8c090';
-    cx.lineWidth = 1;
-    cx.beginPath();
-    for (const [a, b, c, d] of [
-      [-10, -11, 7, 6],
-      [10, -10, -8, 5],
-      [-11, 0, 10, -5],
-      [0, -12, -3, 7],
-    ]) {
-      cx.moveTo(a, b);
-      cx.lineTo(c, d);
-    }
-    cx.stroke();
-  },
   clam(cx, open) {
     box(cx, [
       [-7, 0, 14, 4, '#b890a8'],

@@ -47,24 +47,14 @@ const TALK = {
   },
   compass: {
     pre: [
-      '|Am Fuß des Leuchtturms sitzt ein Schloss aus vier Messingringen im Stein. In jeden ist eine Kerbe gefeilt.',
-      '|Drehst du einen Ring, ziehen die Zahnräder andere mit. Der letzte Wärter wollte wohl keinen Besuch.',
+      '|Ein Schloss aus vier Messingringen, in jeden ist eine Kerbe gefeilt. Der letzte Wärter wollte wohl keinen Besuch.',
     ],
     again: '|Das Kompassschloss. Die Kerben stehen noch durcheinander.',
     post: '|Vier Kerben, eine Linie: Norden. Das Schloss klickt, und eine Steinplatte schwenkt auf.',
   },
-  ropes: {
-    pre: [
-      '|Zwischen den Wracks hängt eine Seekiste im Tauwerk, wie eine Fliege im Netz.',
-      '|Durchschneiden geht nicht, dann stürzt sie ins Wasser. Du musst die Taue entwirren.',
-    ],
-    again: '|Die Seekiste hängt noch im Tauwerk.',
-    post: '|Das letzte Tau gleitet frei, die Kiste sinkt dir vor die Füße. Um den Griff ist ein Halstuch geknotet.',
-  },
   clam: {
     pre: [
-      '|Eine Riesenmuschel, fest geschlossen. Daneben drei Krüge der Perlentaucher und ein Zettel aus Wachstuch:',
-      '|„Fünf Maß Meerwasser, nicht mehr und nicht weniger. Sie zählt mit. Meinen Bruder hat sie die Hand gekostet.“',
+      '|Eine Riesenmuschel, daneben drei Krüge. Auf Wachstuch: „Fünf Maß Meerwasser, genau. Meinen Bruder hat sie die Hand gekostet.“',
     ],
     again: '|Die Muschel wartet auf genau fünf Maß.',
     post: '|Du gießt fünf Maß hinein. Ganz langsam geht die Muschel auf. Du greifst schnell zu.',
@@ -123,7 +113,6 @@ export const WAITS = {
   bundles: '|Neun Bündel Gras. Jemand hat für den Winter gesammelt.',
   logjam: '|Ein eingestürzter Unterstand. Besser nichts anfassen.',
   compass: '|Eine alte Kiste mit einem Kompass-Schloss. Sie gehört dir nicht.',
-  ropes: '|Altes Tauwerk, hoffnungslos verknotet.',
   clam: '|Eine Riesenmuschel, fest geschlossen.',
   headline: '|Ein Stapel alter Zeitungen, vom Regen gewellt.',
   graves: '|Kreuze ohne Namen. Du nimmst die Mütze ab und gehst leise weiter.',

@@ -162,7 +162,8 @@ export function giveItem(it, done) {
   if (it === 'shell') extra = [`|Muscheln für Miras Kette: ${shellsFound(game.S)}/7`];
   if (/^map\d$/.test(it)) extra = [`|Teile der Ordenskarte: ${mapParts(game.S)}/3`];
   // Erster Fund: Dialog mit Erklärung (#30). Danach nur kurz einblenden, ohne Bestätigen (#56).
-  const first = !game.S.flags['seen_' + it];
+  // Kartenteile sind Fundstücke einer Suche: kurze Einblendung statt drei Seiten
+  const first = !game.S.flags['seen_' + it] && !/^map\d$/.test(it);
   game.S.flags['seen_' + it] = 1;
   game.P.hold = { it, t: first ? 1.4 : 0.7 };
   if (!first) {

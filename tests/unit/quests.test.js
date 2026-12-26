@@ -135,7 +135,7 @@ test('Fundorte warten auf ihren Auftrag (#130)', async () => {
       const S = newSave();
       n++;
       assert.ok(chestWaits(c, S), c.id);
-      assert.ok(WAITS[c.rz], `${c.id}: ohne Satz`);
+      if (!c.hidden) assert.ok(WAITS[c.rz], `${c.id}: ohne Satz`);
       S.flags[c.need] = 1;
       assert.ok(!chestWaits(c, S), c.id);
     }

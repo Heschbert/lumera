@@ -34,9 +34,16 @@ export function presentBoss(e, done) {
 
 export function updRoom(force) {
   if (!game.world.def) return;
-  const rx = Math.floor(game.P.x / (RW * TS)),
+  let rx = Math.floor(game.P.x / (RW * TS)),
     ry = Math.floor(game.P.y / (RH * TS)),
     k = rx + ',' + ry;
+  // Zweites Feld eines Raums mit `span`: gehört zum ersten
+  const of = game.world.def.rooms[k]?.of;
+  if (of) {
+    game.S.visited[game.world.id + ':' + k] = 1;
+    [rx, ry] = of.split(',').map(Number);
+    k = of;
+  }
   if (!force && game.room && game.room.k === k) return;
   const def = game.world.def.rooms[k];
   if (!def) return;
@@ -48,7 +55,7 @@ export function updRoom(force) {
     game.shutTiles.forEach(([x, y]) => setTile(game.world, x, y, FO));
     game.shutTiles = null;
   }
-  game.room = { x: rx, y: ry, k, def };
+  game.room = { x: rx, y: ry, k, def, w: def.span || 1 };
   if (prev && prev.k !== k) playScene(null);
   game.roomIn = { x: game.P.x, y: game.P.y, k };
   game.S.visited[game.world.id + ':' + k] = 1;
@@ -109,7 +116,7 @@ export function updRoom(force) {
     }
     game.shutPend = !!def.shut && !game.S.cleared[ck];
   }
-  game.roomCam = { x: ox + (RW * TS) / 2, y: oy + (RH * TS) / 2 };
+  game.roomCam = { x: ox + (RW * TS * game.room.w) / 2, y: oy + (RH * TS) / 2 };
   if (prev) game.P.tr = 0.25;
 }
 

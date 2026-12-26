@@ -127,9 +127,12 @@ Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel,
    Hinweis auf wartende Segen beim Fallen, Übungshof mit vier Stationen, Endgegner treffen mit rund 10 % des Lebens.
 2. **Zeigen, was der Text sagt – ERLEDIGT in v3.26.0:** Kulissen in allen sieben Bossräumen, die auf die Geschichte
    reagieren (`render/lairs.js`), Moosforst mit Farbwelle und grauem Fleck, großes Urfeuer mit jubelndem Stamm.
-3. **Musterkapitel Seefahrt – offen:** zwei Gesprächsziele als Spielszenen, ein Denkrätsel mit dem Sturmhorn in der Welt,
-   ein Gegner mit eigenem Verhalten, ein großer Raum, der sich verändert. Dialog und Szenen unter die Hälfte (jetzt 68 %).
-4. **Übertragen – offen:** nur was in der Seefahrt trägt, Kapitel für Kapitel.
+3. **Musterkapitel Seefahrt – gebaut in v3.27.0, wartet auf das Urteil des Nutzers:**
+   Überfahrt am Ruder der „Morgenstern“ (Nebel, Klippen, Geisterschiffe, Schiffbrüchige), Duell mit Varga vor der
+   Entscheidung, Floß im Schiffsfriedhof statt des Tauwerk-Rätsels, Nebelgänger, Flutkammer in der Nebelgrotte. Texte des
+   Kapitels gekürzt. Anteil von Dialog und Szenen, mit demselben Testspieler gemessen: 68 % → 55 % (mit Flutkammer 51 %;
+   übrige Dungeonräume und Denkrätsel zählt die Messung nicht mit). Technik: `docs/ARCHITECTURE.md`, „Seefahrt als Spielszenen“.
+4. **Übertragen – offen, erst nach Schritt 3 und auf Ansage:** nur was in der Seefahrt trägt, Kapitel für Kapitel.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 

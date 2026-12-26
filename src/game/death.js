@@ -34,7 +34,9 @@ function revive() {
     enterWorld(w, w.start.x, w.start.y, 1);
   } else {
     game.vortexIn = true;
-    enterWorld(game.over, game.over.start.x, game.over.start.y, 0);
+    // manche Szenen legen fest, wo es weitergeht (`w.back`)
+    const at = game.world.back || game.over.start;
+    enterWorld(game.over, at.x, at.y, 0);
   }
   game.state = 'play';
 }

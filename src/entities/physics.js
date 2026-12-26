@@ -11,7 +11,16 @@ export function tileAt(px, py) {
   return game.world.t[y * game.world.w + x];
 }
 
-function solidFor(e, t) {
+/** Wasser mit Sog (`game.deep`: Rechteck in Feldern): Lio kann hier nicht schwimmen; wer schon drin ist, kommt heraus. */
+const inDeep = (px, py) => {
+  const d = game.deep,
+    x = Math.floor(px / TS),
+    y = Math.floor(py / TS);
+  return !!d && d.world === game.world && x >= d.x0 && x <= d.x1 && y >= d.y0 && y <= d.y1;
+};
+
+function solidFor(e, t, x, y) {
+  if (e === game.P && t === WA && inDeep(x, y) && !inDeep(e.x, e.y)) return true;
   if (e.fly && !e.boss && FLY_OVER.has(t)) return false;
   if (t === WA) return !(e === game.P && game.S.items.fins) && !e.fly;
   if (e !== game.P && (t === EN || t === EX)) return true;
@@ -27,7 +36,7 @@ function blocked(e, x, y) {
     [x - hw, y + hh - 0.01],
     [x + hw - 0.01, y + hh - 0.01],
   ]) {
-    if (solidFor(e, tileAt(a, b))) return true;
+    if (solidFor(e, tileAt(a, b), a, b)) return true;
   }
   if (e === game.P) {
     for (const n of visibleNpcs().concat(
@@ -45,7 +54,7 @@ function blocked(e, x, y) {
     if (
       x - hw < rx + TS ||
       y - hh < ry + TS ||
-      x + hw > rx + (RW - 1) * TS ||
+      x + hw > rx + (RW * (game.room.w || 1) - 1) * TS ||
       y + hh > ry + (RH - 1) * TS
     )
       return true;

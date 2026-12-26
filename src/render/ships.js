@@ -217,6 +217,24 @@ const SHIPS = {
     box(g, '#2c1c10', x + 2, y + 6, 11, 1.4);
     box(g, 'rgba(190,190,200,.7)', x - 3, y + 9, 9, 6);
   },
+  /** Stehender Mast an Deck: Fuß mit Tauen, der Schaft läuft nach oben aus dem Bild. */
+  deckpost(g, x, y) {
+    box(g, 'rgba(0,0,0,.3)', x + 1, y + 12, 15, 4);
+    box(g, '#1c1c24', x + 3, y - 34, 10, 48);
+    box(g, '#4a4c58', x + 4, y - 34, 4, 47);
+    box(g, '#8f8a78', x + 2, y + 2, 12, 2);
+    box(g, '#8f8a78', x + 2, y + 6, 12, 2);
+    box(g, '#26262e', x - 8, y - 30, 32, 3);
+    poly(g, 'rgba(154,155,166,.8)', [
+      [x - 7, y - 27],
+      [x + 23, y - 27],
+      [x + 19, y - 15],
+      [x + 13, y - 20],
+      [x + 8, y - 13],
+      [x + 1, y - 19],
+      [x - 4, y - 12],
+    ]);
+  },
   /** Fuß der Sturmlaterne am Bug; das Licht zeichnet `sinkFx`. */
   decklantern(g, x, y) {
     box(g, '#1c1c24', x + 6, y - 6, 4, 20);
@@ -235,7 +253,7 @@ export function drawShip(g, l) {
 
 let puff = null;
 /** Weiche Nebelwolke, einmal vorgezeichnet. */
-function puffImg() {
+export function puffImg() {
   if (puff) return puff;
   puff = document.createElement('canvas');
   puff.width = puff.height = 64;

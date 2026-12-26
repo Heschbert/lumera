@@ -17,6 +17,7 @@ import { KFL, KSO, PIT, SOLID, WA } from '../world/tiles.js';
 import { gateStep } from './gate.js';
 import { store } from '../core/save.js';
 import { mkEnemy } from '../entities/enemies.js';
+import { blowBoats } from './drift.js';
 import { moment } from '../render/fx.js';
 import { DIRV, fireAt, nearDoor, solveRoom } from './tools.js';
 
@@ -300,6 +301,7 @@ const USE = {
       e.stun = Math.max(e.stun || 0, 0.8);
     });
     for (const s of game.shots) if (!s.pl) s.life = 0;
+    blowBoats(d);
     const s = q?.pz && !q.solved && KITS.horn.act(q.m, q.s, i, d);
     if (!s) return;
     const old = q.s.b.filter((v) => v < 0).length;

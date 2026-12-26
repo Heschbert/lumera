@@ -84,12 +84,6 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
         ];
       };
       const tap = async (x, y) => page.touchscreen.tap(...(await at(x, y)));
-      const drag = async (a, b) => {
-        await page.mouse.move(...(await at(...a)));
-        await page.mouse.down();
-        await page.mouse.move(...(await at(...b)), { steps: 6 });
-        await page.mouse.up();
-      };
       const open = (id, opt = {}) =>
         page.evaluate(
           async ([id, opt]) => {
@@ -158,13 +152,6 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
         window.__dbg.S.flags.rz_stones,
       ]);
       expect(st[0] && st[1], 'Feuerstein fehlt nach dem Steinkreis');
-      // Taue: jeden Knoten an seinen Platz ziehen, rückwärts, damit nichts übereinanderliegt
-      await open('ropes');
-      await page.waitForSelector('#drill');
-      const { start, sol } = RIDDLES.ropes;
-      for (let i = 0; i < sol.length && (await page.evaluate(() => window.__rz === null)); i++)
-        await drag(start[i], sol[i]);
-      await solved('Tauwerk');
       // Waage: 1 2 3 gegen 4 5 6, dann 7 gegen 8, übrig bleibt 9 oder eine Seite
       await open('bundles');
       await page.waitForSelector('#drill');

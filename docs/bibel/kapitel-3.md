@@ -8,7 +8,11 @@ In der Hafenstadt Kap Weißwind verschwinden Schiffe im **Grauen Meer**, einem N
 - Inseln erkunden: Leuchtturm-Ruine, Schiffsfriedhof, Perlentaucher-Bucht. Auf jeder liegt ein Teil einer alten Ordenskarte.
 - Brick taucht als Schiffskoch auf. Er liest die Ordenskarte, als hätte er sie selbst gezeichnet, und weicht jeder Frage aus.
 - Die Karte führt zum Flaggschiff der Admiralin **Varga**, das im Grauen Meer treibt. Die Sturmlaterne im Bug brennt grau.
-- Entern, Kampf über drei Decks bis zur Kapitänskajüte (Verlies).
+- **Überfahrt (v3.27):** Lio steht am Ruder der „Morgenstern“ und bläst mit dem Sturmhorn den Nebel auf. Bricks Satz ist der Weg.
+  Vier Schiffbrüchige rufen im Nebel; wer vorbeifährt, lässt sie zurück.
+- **Duell (v3.27):** Varga holt Lio an Deck. Erst wenn sie kniet, fällt die Entscheidung.
+- **Nebelgänger:** ertrunkene Matrosen der Flotte. Das Graue Meer hat sie behalten.
+- Die Nebelgrotte unter dem Flaggschiff (Verlies) mit der Flutkammer.
 - **Zu spät (v3.1):** Während Lio gegen den Kraken kämpft, steht Morrhan am Bug und löscht die Sturmlaterne. Es bleibt nur ein letzter Funke.
   Das Flaggschiff bricht. Lio flieht über das Deck, unter den Masten liegen Steuermann Broder, Matrose Henk (Grumos Bruder)
   und Schiffsjunge Tjark (11). Wen er nicht befreit, der ertrinkt. Der Nebel über dem Grauen Meer bleibt für immer.
@@ -18,8 +22,8 @@ In der Hafenstadt Kap Weißwind verschwinden Schiffe im **Grauen Meer**, einem N
 - **Ihr Schmerz:** Ihr Sohn ging vor zehn Jahren über Bord. Morrhan hat ihr versprochen, das Graue Meer gebe ihn zurück.
 - **Wendung:** Ihr Sohn lebt. Er ist **Jonte**, Marens Erster Maat, und hat seinen Namen abgelegt.
 - **Entscheidung:**
-  - *Varga die Wahrheit sagen:* Sie legt den Kern freiwillig ab. Jonte muss sich ihr stellen. Kein Bosskampf gegen Varga, nur gegen den Kern.
-  - *Schweigen und kämpfen:* Varga stirbt im Kampf. Jonte erfährt es später und verlässt Marens Schiff.
+  - *Varga die Wahrheit sagen:* Sie legt den Kern freiwillig ab. Jonte muss sich ihr stellen. Danach nur noch der Kampf gegen den Kern.
+  - *Schweigen und zuschlagen:* Varga stirbt durch Lios Hand. Jonte erfährt es später und verlässt Marens Schiff.
   - Wer in der Antike die Wahrheit gesagt hat, bekommt hier eine zusätzliche Antwort: „Die Wahrheit hat schon einmal viel gekostet.“
 
 

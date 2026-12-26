@@ -9,7 +9,9 @@ import { NPC_BODY, npcSwap } from './art/people.js';
 import { drawHeart, drawItemIcon } from './hero.js';
 import { RARITY } from '../game/loot.js';
 import { OUTLINE, dirFromAngle, drawSprite, facingSprite } from './sprites.js';
+import { puffImg } from './ships.js';
 import { cx, view } from './view.js';
+import { veiled } from '../entities/mist.js';
 import { drawBossShot, drawEyes } from './bossshots.js';
 import { dlg, pageState, speaking } from '../ui/dialog.js';
 
@@ -805,6 +807,95 @@ const MORRHAN_LOOK = {
   f: '#0a0a10',
 };
 
+/** Admiralin Varga: graues Haar, graue Uniform, der Kern in der Brust. */
+const VARGA_LOOK = {
+  h: '#c8c8cc',
+  H: '#e8e8ec',
+  k: '#8a8a92',
+  s: '#e0c0a8',
+  S: '#b8947c',
+  e: '#2a2a3a',
+  w: '#f0f0f4',
+  o: '#3a3c46',
+  O: '#26282f',
+  t: '#5c5e6a',
+  T: '#40424c',
+  u: '#8a8c98',
+  b: '#c8a040',
+  y: '#c8a040',
+  p: '#30323a',
+  f: '#1c1c22',
+};
+
+/** Nebelgänger: im Nebel nur zwei matte Lichter; ohne Nebel ein ertrunkener Matrose. */
+function drawMist(e, faceDir, flash) {
+  const T = game.tm,
+    solid = !veiled(e);
+  if (e.st === 'wind') cx.translate(Math.round(Math.sin(e.anim * 50)), 0);
+  cx.globalAlpha *= solid ? 0.95 : 0.3;
+  const spr = facingSprite('archer', faceDir, e.st === 'wind' ? null : Math.floor(e.anim * 4));
+  drawSprite(spr.name, 0, 8, { flip: spr.flip, flash, swap: ARCHER_SWAPS.mist, swapKey: 'mist' });
+  cx.globalAlpha = 1;
+  if (solid) {
+    // Wasser rinnt an ihm herab
+    cx.fillStyle = 'rgba(170,214,232,.8)';
+    for (let k = 0; k < 3; k++) cx.fillRect(-4 + k * 4, -4 + ((T * 16 + k * 5) % 12), 1, 2.4);
+    return;
+  }
+  const img = puffImg();
+  for (let k = 0; k < 4; k++) {
+    const a = T * 0.7 + k * 1.6 + e.sx,
+      r = 26 + Math.sin(T * 1.3 + k * 2) * 4;
+    cx.drawImage(img, Math.cos(a) * 7 - r / 2, Math.sin(a) * 4 - 3 - r / 2, r, r);
+  }
+  cx.fillStyle = `rgba(190,240,255,${0.65 + Math.sin(T * 3 + e.sx) * 0.3})`;
+  cx.fillRect(-3.4, -6, 1.8, 1.8);
+  cx.fillRect(1.6, -6, 1.8, 1.8);
+}
+
+function drawVarga(e, faceDir, flash) {
+  if (e.st === 'wind') cx.translate(Math.round(Math.sin(e.anim * 60)), 0);
+  const still = ['wind', 'guard', 'call', 'open'].includes(e.st);
+  const spr = facingSprite('hero', faceDir, still ? null : Math.floor(e.anim * 7));
+  drawSprite(spr.name, 0, 8, { flip: spr.flip, flash, swap: VARGA_LOOK, swapKey: 'varga' });
+  const T = game.tm;
+  cx.fillStyle = `rgba(120,50,170,${0.65 + Math.sin(T * 7) * 0.3})`;
+  cx.fillRect(-1.6, 0, 3.2, 3.2);
+  // Säbel: gehoben, quer in Deckung oder gestreckt im Ausfall
+  const a =
+      e.st === 'call'
+        ? -1.57
+        : e.st === 'guard'
+          ? e.la + 1.57
+          : e.st === 'open'
+            ? 1.2
+            : (e.la ?? 0),
+    out = e.st === 'lunge' ? 9 : e.st === 'guard' ? 7 : 5;
+  const hx = e.st === 'guard' ? Math.cos(e.la) * out : Math.cos(a) * out,
+    hy = (e.st === 'guard' ? Math.sin(e.la) * out : Math.sin(a) * out) - 1;
+  cx.save();
+  cx.translate(hx, hy);
+  cx.rotate(a);
+  const from = e.st === 'guard' ? -9 : 0;
+  cx.strokeStyle = '#e8ecf4';
+  cx.lineWidth = 1.8;
+  cx.beginPath();
+  cx.moveTo(from, 0);
+  cx.quadraticCurveTo(from + 9, -2.4, from + 18, 0);
+  cx.stroke();
+  cx.fillStyle = '#c8a040';
+  cx.fillRect(from - 1.4, -2.2, 2.2, 4.4);
+  cx.restore();
+  if (e.st === 'guard') {
+    cx.strokeStyle = `rgba(232,240,255,${0.5 + Math.sin(T * 10) * 0.25})`;
+    cx.lineWidth = 1.6;
+    cx.beginPath();
+    cx.arc(0, -1, 14, e.la - 0.9, e.la + 0.9);
+    cx.stroke();
+  }
+  cx.lineWidth = 1;
+}
+
 function drawShade(e, faceDir, flash, look = SHADE_LOOK, key = 'shade') {
   const moving = e.st !== 'wind';
   cx.save();
@@ -888,6 +979,12 @@ export function drawEnemy(e) {
     e.st === 'lunge' || e.st === 'wind' ? (e.la ?? e.dir) : Math.atan2(P.y - e.y, P.x - e.x),
   );
   switch (e.ai) {
+    case 'mist':
+      drawMist(e, faceDir, flash);
+      break;
+    case 'varga':
+      drawVarga(e, faceDir, flash);
+      break;
     case 'dummy': {
       // Strohpuppe im Übungshof: Pfahl, Strohleib, Sackkopf; wackelt bei Treffern
       cx.rotate(Math.sin(game.tm * 30) * 0.18 * Math.min(1, e.fl * 8));

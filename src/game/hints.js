@@ -32,6 +32,7 @@ const BOSS_TIPS = {
   mammoth: 'Wird es dunkel: ans Feuer. Dort blendest du ihn.',
   taurox: 'Der Diskus kommt zurück. Schnaubt er: zur Seite.',
   kraken: 'Das Sturmhorn fegt die Fangarme weg.',
+  varga: 'Nach ihrem Ausfall steht sie offen. Das Sturmhorn bricht ihre Deckung.',
   umbra: 'Weg vom schwarzen Loch. Ring leuchtet: rollen!',
   glitch: 'Nur der Echte hat einen Ring am Boden.',
   dynamo: 'Leuchtender Boden: weg da! Stoß ihm Eisen entgegen.',

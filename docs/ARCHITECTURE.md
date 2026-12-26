@@ -157,7 +157,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Lichtwelle, `Infinity` = Hebel noch oben; `game.lever`, `game.sip`), Armenviertel. `world/graveyard.js`: Armenfriedhof von Rußheim.
 - `world|game|render/lumen.js`: Mondstation: Atrium (`ATRIUM`, Erde als Hologramm), Kommandobrücke (`BRIDGE`, Raum `bruecke`),
   Startanlage (`PAD`), Landeplatz. `bridgeScene` ist die Szene mit Morrhan auf dem Monitor; `game.bridge` = {alarm, cam: 'mor'|'open', t0}.
-- `world|render/wrecks.js`: Schiffsfriedhof (`WRECKS`, Steg `PLANKS`, Kiste im Tauwerk `NET`); `COVE` = dort weicht die Nebelwand zurück.
+- `world|render/wrecks.js`: Schiffsfriedhof (`WRECKS`, Steg `PLANKS`, treibendes Floß `RAFT`, siehe „Seefahrt als Spielszenen“); `COVE` = dort weicht die Nebelwand zurück.
 - `render/coast.js`: Klippe, Leiter, Boot, Aldrens Bank (nach `c0_night` sein Grab), Wassertiefe (`isSea`), dazu
   bewegt (`coastFx` aus `scene.js`): Brandung, Muscheln, Möwen (nur vor der Nacht oder im besten Ende) und graue Flecken
   (2 plus je Heiligtum einer, nach der Nacht sechs, mit `void_gone` keine). Texte an Boot und Bank über `w.acts` →
@@ -414,11 +414,28 @@ veränderliche Daten gehören in `game` oder `view`.
   Talia hat dauerhaft 20 % weniger Leben). Tagebuchseiten kommen über `diaryPage` aus `game/diary.js`.
 - Kapitel 3 „Die Sturmlaterne“ in `game/sea.js` (Kap Weißwind): `seaArrive`, Maren (`sea_met`),
   drei Kartenteile als Truhen (`MAP_PARTS` in `world/sea.js`, `mapParts` in `game/quests.js`), Brick
-  liest die Karte (`sea_map` öffnet den Schlagbaum). Vor der Nebelgrotte hält `update.js` Lio auf, bis
-  `talkVarga` entschieden ist (`sea_varga`: Wahrheit → `varga_alive`, Schweigen → `varga_dead` und
-  später `jonte_gone`). Nach dem Schattenkraken `krakenScene` (Seite 3), bei Maren `seaFinale`: Maren
+  liest die Karte (`sea_map`), dann Überfahrt (`sea_sail` öffnet den Schlagbaum). Vor der Nebelgrotte hält
+  `update.js` Lio auf, bis das Duell mit Varga entschieden ist (`game/varga.js`, `sea_varga`: Wahrheit → `varga_alive`,
+  Zuschlagen → `varga_dead` und später `jonte_gone`). Nach dem Schattenkraken `krakenScene` (Seite 3), bei Maren `seaFinale`: Maren
   kommt mit; war Talia verletzt und Nerea nicht frei (`sea_sister`), geht Talia für immer
   (`leaveCompanion` setzt `gone_<id>`, `joinCompanion` lehnt danach ab).
+- Seefahrt als Spielszenen (v3.27, Musterkapitel): Das Sturmhorn gibt Maren schon beim Anheuern (`giveItem('horn')`,
+  Migration v19 reicht es nach). Tests: `tests/unit/seafaring.test.js`, Rauchtest „Seefahrt“.
+  - Boote außerhalb der Rätselräume: `game/drift.js` (`setBoats`, `blowBoats`, `game.boats`) mit der Regel `KITS.horn`; Bild
+    `render/drift.js`. Kein „Raum neu“-Knopf, deshalb darf keine Karte eine Sackgasse haben (Test `noDeadEnd`).
+    `game.deep` = Rechteck, in das Lio nicht hineinschwimmen kann (`physics.js`).
+  - Floß im Schiffsfriedhof (`RAFT` in `world/wrecks.js`): liegt es an, setzt es `cleared['sea:raft']`, und die Truhe `se:m2`
+    (`hidden: 'raft'`) steht am Steg.
+  - Überfahrt: Karte als Zeichenraster in `world/voyage.js` (`CHART`, ein Zeichen = 2 × 2 Felder, `CALLS` = Zurufe), Ablauf
+    `game/voyage.js` (`game.sail`, `sailTick` ersetzt in `update.js` Lios Bewegung), Bild und Nebel `render/voyage.js`.
+    Fünf Stöße, dann zurück zur letzten Boje. Schiffbrüchige: `sea_fish`, `sea_fish_all`.
+  - Duell: `game/varga.js` (Welt `deck` aus `genDuelDeck`, `game.duel`, `w.back` = wo Lio nach einem Fall steht), Verhalten
+    `entities/varga.js` (Ausfall, Deckung, Breitseite `cannon`). Gewählt wird erst, wenn sie kniet.
+  - Nebelgänger `mist` (`entities/mist.js`): im Nebel unverwundbar, offen nach seinem Ausfall oder vom Horn freigeblasen.
+    `e.ward(e, src, fx, fy)` ist die allgemeine Abwehr je Gegner (`WARD` in `enemies.js`), `e.firm` = standfest,
+    `e.soak` = Anteil des Schadens, der durchkommt (Varga: ganz nur, wenn sie offen steht).
+  - Flutkammer (`world/tide.js`, `game/tide.js`, `game.tide.ph`: ebb, rise, flood, drain, dry): Raum über zwei Rasterfelder.
+    Allgemein: erstes Feld `span: 2`, zweites `of: '<erstes>'`; `game.room.w` ist die Breite, Kamera, Rand und Gegnergrenzen folgen ihr.
 - Kapitel 4 „Das Glutherz“ in `game/steam.js` (Rußheim): `steamArrive` (Wachmann, Hanna versteckt
   Lio, `steam_hid`, Kessel kommt mit), drei Zeugen (`WITNESS`, `steam_w_<id>` → `steam_wit`, erster Teil
   der Schatten-Mission), danach Lok und Eisentor wie bisher. Nebenaufgabe „Liste der Vierzig“: drei
@@ -716,7 +733,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Denkrätsel vor den Toren (#129, v3.17): Regeln je Art in `world/riddles.js` (`KINDS`: init, act, won, tip; `solve` = Breitensuche),
   Aufgaben in `world/riddlebook.js`, Worte/Belohnung in `game/riddles.js` (`riddle(id, done)`, Flagge `rz_<id>`), Szene in
   `ui/games/riddle.js` (`VIEW` je Art, Tipp nach 40 s, Zwischenstand je Sitzung). Fundorte: Truhe mit Feld `rz`, Bild in
-  `render/riddles.js`. Steinzeit stones/bundles/logjam, Antike caskets (Kleon), Seefahrt compass/ropes/clam, Industrie night (Hanna),
+  `render/riddles.js`. Steinzeit stones/bundles/logjam, Antike caskets (Kleon), Seefahrt compass/clam (das dritte Teil holt das Floß), Industrie night (Hanna),
   headline/graves/cipher, Strom morse (Ida), Zukunft memory (Robbi). Neues Rätsel: Eintrag im Buch, Worte, Bild; Tests prüfen es mit.
 - Zeitdruck (#86, v2.1): `ask(who, tx, opts, cb, { timer, def })` zeigt einen schrumpfenden Balken; läuft er ab,
   gilt `def`. Eingesetzt bei Bricks letzten Worten, dem Fremden am Waldpfad und dem fliehenden Kämpfer – nie bei

@@ -919,13 +919,24 @@ const POOLS = [
   '.~~~~...~~~~.',
   '.............',
 ];
+const HALL_EAST = [
+  '.............',
+  '.............',
+  '.............',
+  '.............',
+  '..%..........',
+  '.............',
+  '.............',
+  '.............',
+  '.............',
+];
 /**
  * Nebelgrotte (Zeitwerkzeug „Sturmhorn“): Ein Stoß treibt alle Laternenboote zugleich, bis sie anstoßen. Liegt an
  * jedem Steg eines, geht es weiter. Eine lange Fahrt nach Osten.
  */
 DUN.nebel = {
   gw: 5,
-  gh: 2,
+  gh: 3,
   st: '2,1',
   pal: 'nebel',
   item: 'Sturmlaterne',
@@ -948,7 +959,7 @@ DUN.nebel = {
         '.............',
       ],
     },
-    '1,1': { e: ['crab', 'crab', 'pirate'], clear: 'horn', shut: 1, m: POOLS },
+    '1,1': { e: ['crab', 'mist', 'pirate'], clear: 'ore', shut: 1, m: POOLS },
     '2,0': {
       e: ['crab'],
       pz: 'horn',
@@ -967,7 +978,7 @@ DUN.nebel = {
         '%............',
       ],
     },
-    '1,0': { e: ['pirate', 'slime', 'bat'], chest: 's30', shut: 1, l: 'statues' },
+    '1,0': { e: ['mist', 'crab', 'mist'], chest: 's30', shut: 1, l: 'statues' },
     '3,0': {
       e: ['pirate'],
       pz: 'horn',
@@ -986,7 +997,7 @@ DUN.nebel = {
         '%............',
       ],
     },
-    '4,0': { chest: 'hp', e: ['pirate', 'bat'], l: 'pillars' },
+    '4,0': { chest: 'hp', e: ['mist', 'mist'], l: 'pillars' },
     '3,1': {
       pz: 'horn',
       pzNeed: 'horn',
@@ -1006,6 +1017,9 @@ DUN.nebel = {
       ],
     },
     '0,1': { chest: 'shard', l: 'pool', quiet: 1 },
+    // Flutkammer: zwei Felder des Rasters, ein Raum (world/tide.js, game/tide.js)
+    '3,2': { e: ['crab', 'mist', 'crab'], span: 2 },
+    '4,2': { of: '3,2', pz: 'tide', pzNeed: 'horn', pzChest: 's50', m: HALL_EAST },
     '4,1': { boss: 'kraken', l: 'empty' },
   },
   doors: [
@@ -1016,7 +1030,9 @@ DUN.nebel = {
     '2,0>3,0:q',
     '3,0>4,0:b',
     '3,0>3,1:q',
-    '3,1>4,1:q',
+    '3,1>3,2:q',
+    '3,2>4,2:o',
+    '4,2>4,1:q',
     '2,1>3,1:z',
   ],
 };
@@ -1757,6 +1773,15 @@ export function genDungeon(id) {
         hidden: k,
       });
   }
+  // Ein Raum über zwei Felder des Rasters (`span`): Die Wand dazwischen fällt weg
+  for (const k in d.rooms)
+    if (d.rooms[k].of) {
+      const [rx, ry] = k.split(',').map(Number);
+      for (let y = 1; y < RH - 1; y++) {
+        set(rx * RW - 1, ry * RH + y, FO);
+        set(rx * RW, ry * RH + y, FO);
+      }
+    }
   for (const s of d.doors) {
     const [a, rest] = s.split('>'),
       [b, ty] = rest.split(':'),

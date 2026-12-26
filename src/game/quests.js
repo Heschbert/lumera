@@ -293,7 +293,7 @@ export const QUESTS = [
         done: (S) => S.flags.sea_met,
       },
       {
-        text: 'Finde die drei Teile der Ordenskarte: hinter dem Schloss am alten Leuchtturm, im Tauwerk am Schiffsfriedhof und bei der Riesenmuschel in der Perlentaucher-Bucht.',
+        text: 'Finde die drei Teile der Ordenskarte: hinter dem Schloss am alten Leuchtturm, auf dem treibenden Floß im Schiffsfriedhof (blas es mit dem Sturmhorn an den Steg) und bei der Riesenmuschel in der Perlentaucher-Bucht.',
         short: (S) => `Ordenskarte ${mapParts(S)}/3`,
         at: (S) => {
           const m = MAP_PARTS.find((q) => !S.opened[q.id]);
@@ -308,7 +308,13 @@ export const QUESTS = [
         done: (S) => S.flags.sea_map,
       },
       {
-        text: 'Folge der Karte durch den Schlagbaum im Norden zur Nebelgrotte. Jemand wartet dort.',
+        text: 'Leg mit Maren ab und steuere die „Morgenstern“ durch das Graue Meer. Brick kennt den Weg: Nordnordost durch die Klippen, an der zweiten Felsnase rechts, gegen die Strömung halten.',
+        short: 'Mit Maren ablegen',
+        at: [CAPTAIN.x, CAPTAIN.y],
+        done: (S) => S.flags.sea_sail || S.flags.sea_varga,
+      },
+      {
+        text: 'Vor der Nebelgrotte liegt das Flaggschiff. Jemand wartet dort auf dem Steg.',
         short: 'Zur Nebelgrotte',
         at: seaAt(30.5, 9.6),
         done: (S) => S.flags.sea_varga,

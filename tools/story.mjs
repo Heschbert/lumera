@@ -53,8 +53,8 @@ await page.waitForFunction(() => !!window.__dbg.P);
 
 await page.evaluate(
   async ([PICK, FROM]) => {
-    const [quests, combat, items, dialog] = await Promise.all(
-      ['game/quests', 'entities/combat', 'game/items', 'ui/dialog'].map(
+    const [quests, combat, items, dialog, voyage] = await Promise.all(
+      ['game/quests', 'entities/combat', 'game/items', 'ui/dialog', 'game/voyage'].map(
         (m) => import(`/src/${m}.js`),
       ),
     );
@@ -100,10 +100,14 @@ await page.evaluate(
         );
       }
       if (g.nightAldren) d.tp(33, 63);
+      // Floß und Überfahrt gelten wie Denkrätsel als gelöst (eigene Tests)
+      if (g.boats?.raft && !g.boats.done && d.S.flags.sea_met)
+        ((g.boats.done = true), g.boats.won());
+      if (g.sail && !g.sail.done) voyage.landVoyage();
       // Zeitraffer: die Spielzeit läuft etwa dreimal so schnell
       for (let i = 0; i < 4; i++) d.update(1 / 30);
       // Draußen keine Zufallsgegner; Kämpfe der Geschichte gewinnt Lio sofort
-      if (!d.world.def && !g.arena && !g.shade && !g.mor && !g.sink)
+      if (!d.world.def && !g.arena && !g.shade && !g.mor && !g.sink && !g.duel)
         return void (g.ents.length = 0);
       for (const e of [...g.ents]) if (e.hp > 0) combat.hitEnemy(e, 9999, g.P.x, g.P.y, 'sword', 0);
     }, 60);
@@ -113,7 +117,7 @@ await page.evaluate(
       return (
         vis(document.querySelector('#dlg')) ||
         g.state !== 'play' ||
-        !!(g.arena || g.sink || g.night || g.epilog || g.shade || g.mor)
+        !!(g.arena || g.sink || g.night || g.epilog || g.shade || g.mor || g.sail || g.duel)
       );
     };
     bot.goal = () => {

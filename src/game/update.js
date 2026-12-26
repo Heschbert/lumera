@@ -71,10 +71,13 @@ import { meetTick, meetWatch } from './stranger.js';
 import { nightTick } from './prologue.js';
 import { vistaTick } from './vistas.js';
 import { sinkTick } from './sinking.js';
+import { boatsTick } from './drift.js';
+import { tideTick } from './tide.js';
+import { duelTick, talkVarga } from './varga.js';
+import { sailTick } from './voyage.js';
 import { flightTick, morrhanOffer } from './city.js';
 import { ambientTick } from './ambient.js';
 import { barkTick } from '../render/barks.js';
-import { talkVarga } from './sea.js';
 import { questWatch } from './questfx.js';
 
 let wasPortrait = false;
@@ -322,6 +325,17 @@ export function update(dt) {
   if (il > 1) {
     ix /= il;
     iy /= il;
+  }
+  if (game.sail) {
+    // Auf See: Lio steht am Ruder, A und B blasen ins Horn (game/voyage.js)
+    sailTick(dt, ix, iy, inp.ap || inp.bp);
+    inp.ap = inp.bp = inp.rp = inp.lp = inp.sp = inp.cp = inp.hp = inp.pick = 0;
+    barkTick(dt);
+    ambientTick(dt);
+    drift(dt);
+    if (game.shake > 0) game.shake -= dt;
+    clampCam(false, dt);
+    return;
   }
   if (game.hs > 0) {
     game.hs -= dt;
@@ -662,6 +676,9 @@ export function update(dt) {
   vistaTick();
   novaTick();
   sinkTick(dt);
+  boatsTick(dt);
+  tideTick(dt);
+  duelTick();
   meetTick(dt);
   nightTick(dt);
   flightTick(dt);

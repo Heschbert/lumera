@@ -41,6 +41,8 @@ import { drawLair } from './lairs.js';
 import { mossPale, paleTree } from './moss.js';
 import { drawMemory, drawRift, drawVoid } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
+import { boatsFx, tideFx } from './drift.js';
+import { voyageFog, voyageSea } from './voyage.js';
 import { kitFx, kitGround } from './kits.js';
 import { bandFx, bandGround } from './band.js';
 import { gateLamps, magnetFx, stromGround } from './strom.js';
@@ -170,6 +172,9 @@ function drawWorld() {
   drawVoid();
   drawOpeningWorld();
   sinkFx();
+  tideFx(lights);
+  boatsFx(lights);
+  voyageSea();
   // water shimmer + torches + entrances
   const tx0 = Math.floor(sx / TS),
     ty0 = Math.floor(sy / TS),
@@ -649,12 +654,12 @@ function drawWorld() {
       },
     ]),
   );
-  if (game.comp && !game.heroHide)
+  if (game.comp && !game.heroHide && !game.sail)
     list.push([game.comp.y, () => outlined(drawCompanion, game.comp.x, game.comp.y - 4, 22, 24)]);
   list.push([
     game.P.y,
     () => {
-      if (game.heroHide) return; // dunkler Epilog: Lio ist jetzt der Fremde
+      if (game.heroHide || game.sail) return; // dunkler Epilog: Lio ist jetzt der Fremde
       if (!game.P.swim) {
         cx.fillStyle = 'rgba(0,0,0,.3)';
         cx.beginPath();
@@ -778,6 +783,7 @@ function drawWorld() {
   cx.globalAlpha = 1;
   if (w.id === 'sea') wrecksFx(lights);
   fogFx(game.world);
+  voyageFog();
   sinkTop();
   if (w.id === 'elec') {
     substationSky(lights);
@@ -792,7 +798,8 @@ function drawWorld() {
   // die Nachbarräume ahnen lassen, statt schwarzer Balken.
   if (game.room && game.world.id !== 'over') {
     const rx = game.room.x * RW * TS,
-      ry = game.room.y * RH * TS;
+      ry = game.room.y * RH * TS,
+      rw = RW * TS * (game.room.w || 1);
     cx.fillStyle = 'rgba(7,8,12,.8)';
     const x0 = game.cam.x - 10,
       y0 = game.cam.y - 10,
@@ -801,7 +808,7 @@ function drawWorld() {
     cx.fillRect(x0, y0, x1 - x0, Math.max(0, ry - y0));
     cx.fillRect(x0, ry + RH * TS, x1 - x0, Math.max(0, y1 - ry - RH * TS));
     cx.fillRect(x0, ry, Math.max(0, rx - x0), RH * TS);
-    cx.fillRect(rx + RW * TS, ry, Math.max(0, x1 - rx - RW * TS), RH * TS);
+    cx.fillRect(rx + rw, ry, Math.max(0, x1 - rx - rw), RH * TS);
   }
   return lights;
 }

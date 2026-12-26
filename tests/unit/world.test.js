@@ -193,7 +193,7 @@ const ITEMS_BEFORE = {
   sky: ['sword', 'bombs', 'fins', 'hook', 'lantern', 'glove'],
   mammoth: ['sword', 'bombs'],
   labyr: ['sword', 'bombs'],
-  nebel: ['sword', 'bombs'],
+  nebel: ['sword', 'bombs', 'horn'],
   mine: ['sword', 'bombs'],
   plant: ['sword', 'bombs'],
   tv: ['sword', 'bombs'],

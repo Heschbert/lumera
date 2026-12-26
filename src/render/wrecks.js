@@ -1,6 +1,6 @@
 /**
  * Schiffsfriedhof von Kap Weißwind: Heck und Bug einer Galeone, ein Gerippe, zwei versunkene Schiffe, von denen nur die
- * Masten bleiben. Dazwischen Taue, in denen die Seekiste hängt, und Irrlichter im Nebel. Maße in world/wrecks.js.
+ * Masten bleiben. Dazwischen lose Taue und Irrlichter im Nebel; das Floß mit der Seekiste zeichnet render/drift.js. Maße in world/wrecks.js.
  */
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
@@ -217,7 +217,7 @@ export function drawWreck(g, l) {
 }
 
 const top = (i, dx, dy) => [WRECKS[i].x * TS + dx, WRECKS[i].y * TS + dy];
-/** Taue zwischen den Wracks; die Kiste hängt dort, wo sie sich kreuzen. */
+/** Lose Taue zwischen den Wracks und wo sie sich kreuzen. */
 const KNOT = [NET.x * TS + 8, NET.y * TS - 4];
 const ROPES = [
   top(0, 92, -42),
@@ -228,50 +228,19 @@ const ROPES = [
   top(3, 10, -30),
 ];
 
-/** Die Seekiste: Eisenbänder, Schloss, ein Strick quer darüber. */
-function seaChest(x, y) {
-  oval(cx, 'rgba(20,12,6,.4)', x, y + 14, 11, 3);
-  box(cx, '#2a1a10', x - 11, y - 6, 22, 16);
-  box(cx, '#a8652e', x - 10, y + 0.6, 20, 8.4);
-  box(cx, '#c27e3e', x - 10, y - 5, 20, 5);
-  for (const a of [-8, 5.4]) box(cx, '#c9ced6', x + a, y - 5, 2.6, 14);
-  box(cx, '#2a1a10', x - 10, y, 20, 0.9);
-  box(cx, '#ffd45a', x - 2, y - 1.4, 4, 5);
-  box(cx, '#5a3a10', x - 0.5, y + 0.4, 1, 1.8);
-  curve(cx, '#d8c8a0', 1.3, x - 12, y - 7, x + 2, y + 3, x + 12, y + 9);
-  curve(cx, '#d8c8a0', 1.3, x + 12, y - 7, x - 2, y + 4, x - 12, y + 9);
-}
-
 /** Das Tauwerk vor und über dem Steg. */
 export function wrecksTall(list) {
   list.push([
     NET.y * TS + 7,
     () => {
-      const t = game.tm,
-        open = game.S.opened['se:m2'] || !game.S.flags.sea_met; // vorher hängen die Taue lose
+      const t = game.tm;
       ROPES.forEach(([x, y], k) => {
         const s = Math.sin(t * 0.7 + k) * 2,
           mx = (x + KNOT[0]) / 2 + s,
-          my = (y + KNOT[1]) / 2 + (open ? 26 : 9);
-        curve(cx, 'rgba(40,30,22,.8)', 2.2, x, y, mx, my, KNOT[0], KNOT[1] + (open ? 14 : 0));
-        curve(cx, '#b6a482', 1.1, x, y, mx, my, KNOT[0], KNOT[1] + (open ? 14 : 0));
+          my = (y + KNOT[1]) / 2 + 26;
+        curve(cx, 'rgba(40,30,22,.8)', 2.2, x, y, mx, my, KNOT[0], KNOT[1] + 14);
+        curve(cx, '#b6a482', 1.1, x, y, mx, my, KNOT[0], KNOT[1] + 14);
       });
-      if (!open) seaChest(KNOT[0] + Math.sin(t * 0.7) * 0.8, KNOT[1]);
-      if (!open)
-        for (const [a, b] of [
-          [15, 9],
-          [24, 15],
-        ]) {
-          // Maschen rings um die Kiste
-          cx.strokeStyle = 'rgba(182,164,130,.75)';
-          cx.lineWidth = 0.8;
-          cx.beginPath();
-          for (let k = 0; k <= 6; k++) {
-            const q = (k / 6) * Math.PI * 2 + 0.3;
-            cx.lineTo(KNOT[0] + Math.cos(q) * a, KNOT[1] + Math.sin(q) * b);
-          }
-          cx.stroke();
-        }
       cx.lineWidth = 1;
     },
   ]);

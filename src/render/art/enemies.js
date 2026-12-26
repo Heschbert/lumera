@@ -211,6 +211,7 @@ export const ARCHER_SWAPS = {
   bog: { c: '#4a6a3a', C: '#2a4020', l: '#7a9a60' },
   ruin: { c: '#8a5a3a', C: '#5a3a20', l: '#b88a60' },
   sea: { c: '#b83a3a', C: '#7a2020', l: '#f0f0f0' },
+  mist: { c: '#5c6472', C: '#363c48', l: '#a8b0be' },
 };
 
 const WISP_PAL = { w: '#e8fff8', c: '#7fe0d0', C: '#2a9a90', e: '#1a1224', g: '#bffff0' };

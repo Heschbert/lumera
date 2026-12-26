@@ -10,6 +10,8 @@ export const solemn = () =>
     game.nightAldren ||
     game.flight ||
     game.sink ||
+    game.sail ||
+    game.duel ||
     game.meet ||
     game.mor ||
     game.epilog ||

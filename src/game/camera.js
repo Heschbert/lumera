@@ -3,7 +3,7 @@
  * Im Gespräch gehören Lio und wer spricht zusammen ins Bild, über die Dialogbox. Steht Lio zu weit weg,
  * geht er selbst hin (`gather`); die Kamera zeigt nie eine Szene ohne ihn, außer sie gibt ein Blickziel vor.
  */
-import { TS } from '../core/config.js';
+import { RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { DPR, SC, VH, VW, setZoom } from '../render/view.js';
 import { route, walkable } from '../world/path.js';
@@ -133,6 +133,9 @@ export function clampCam(snap, dt = 1 / 60) {
   let mx, my;
   if (game.room && game.world.id !== 'over') {
     mx = game.roomCam.x;
+    // Halle über zwei Felder: Das Bild läuft mit, soweit sie breiter ist als der Bildschirm
+    const slack = ((game.room.w || 1) * RW * TS - VW) / 2;
+    if (game.room.w > 1 && slack > 0) mx += Math.max(-slack, Math.min(slack, f.x - mx));
     my = game.roomCam.y + 6;
     // Bühne im Bossraum: Figuren über die Dialogbox heben, bei einer Frage noch höher
     if (f.dlg && game.stageFocus)

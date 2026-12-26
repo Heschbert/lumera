@@ -16,8 +16,9 @@ const perms = (n) =>
     : [[]];
 
 test('Jeder Fundort vor den Toren hat ein eigenes Rätsel', () => {
-  const ids = [...FLINTS, ...MAP_PARTS, ...FORTY].map((c) => c.rz);
-  assert.equal(new Set(ids).size, 9);
+  const ids = [...FLINTS, ...MAP_PARTS, ...FORTY].filter((c) => !c.hidden).map((c) => c.rz);
+  // das neunte ist das Floß im Schiffsfriedhof (seafaring.test.js)
+  assert.equal(new Set(ids).size, 8);
   for (const id of ids) assert.ok(RIDDLES[id], id);
 });
 

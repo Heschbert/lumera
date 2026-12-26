@@ -6,21 +6,21 @@
  */
 import { sfx } from '../audio/audio.js';
 import { store } from '../core/save.js';
-import { choose, consequence, price } from './choices.js';
+import { consequence, price } from './choices.js';
 import { game } from '../core/state.js';
-import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { SEA_GATE, seaAt } from '../world/sea.js';
+import { seaAt } from '../world/sea.js';
 import { mapParts } from './quests.js';
-import { CB } from '../world/tiles.js';
 import { pick } from './house.js';
 import { gossip, news } from './gossip.js';
 import { heal, stat } from './progress.js';
 import { ally, joinCompanion, leaveCompanion } from './companions.js';
 import { diaryPage } from './diary.js';
-import { payPrice, priceHint } from './memory.js';
 import { CREW, tooLate } from './sinking.js';
+import { giveItem } from './items.js';
+import { talkVarga } from './varga.js';
+import { startVoyage } from './voyage.js';
 
 const LINES = {
   grumo: [
@@ -95,12 +95,10 @@ export function seaArrive() {
   f.sea_arr = 1;
   store();
   const first = [
-    '|Teer. Salz. Ein Hafen voller Schiffe – und keins davon hat die Segel gesetzt.',
-    '|Draußen auf dem Meer liegt eine graue Wand. Kein Nebel, wie du ihn kennst. Er bewegt sich gegen den Wind.',
+    '|Ein Hafen voller Schiffe, und keins hat die Segel gesetzt. Draußen steht eine graue Wand. Sie bewegt sich gegen den Wind.',
   ];
   const lines = [
-    'Grumo|Das Graue Meer. Wer hineinfährt, kommt nicht zurück. Sogar die Admiralin ist mit der ganzen Flotte darin verschwunden.',
-    'Grumo|Nur eine fährt noch raus: Maren, die Schmugglerin. Unten am Steg. Die ist entweder mutig oder verrückt.',
+    'Grumo|Das Graue Meer. Die Admiralin ist mit der ganzen Flotte darin verschwunden. Nur Maren fährt noch raus. Unten am Steg.',
   ];
   if (ally('talia') && f.talia_hurt)
     lines.push(
@@ -121,12 +119,12 @@ function talkMaren() {
   if (!f.sea_met) {
     f.sea_met = 1;
     store();
-    return say([
-      'Maren|Maren. Kapitänin der „Morgenstern“. Schmugglerin, sagen die Leute. Ich sage: Händlerin ohne Papiere.',
-      'Maren|Du willst ins Graue Meer? Gut. Ich auch. Die Admiralin hat die ganze Flotte hineingeführt, und meine Mannschaft hat Brüder auf diesen Schiffen.',
-      'Maren|Aber ohne Karte finde ich das Flaggschiff nie. Es gibt eine alte Karte, in drei Teile gerissen. Die Fischer erzählen davon.',
-      'Maren|Ein Teil liegt beim alten Leuchtturm, einer bei den Wracks, einer in der Perlentaucher-Bucht. Bring sie meinem Koch. Er sagt, er kann Karten lesen. Und kochen.',
-    ]);
+    const lines = [
+      'Maren|Maren, Kapitänin der „Morgenstern“. Du willst ins Graue Meer? Ich auch. Meine Mannschaft hat Brüder auf diesen Schiffen.',
+      'Maren|Aber ohne Karte finde ich das Flaggschiff nie. Drei Teile: eins am Leuchtturm, eins in der Perlentaucher-Bucht, eins treibt auf einem Floß bei den Wracks. Bring sie meinem Koch.',
+      'Maren|Und nimm das Sturmhorn. Bei uns macht es nur Krach. Vielleicht hört der Wind ja auf dich.',
+    ];
+    return say(lines, () => giveItem('horn'));
   }
   if (!f.sea_map)
     return say([
@@ -137,10 +135,16 @@ function talkMaren() {
           'Mein Koch steht beim Steg. Groß, Anzug, Sonnenbrille. Nachts. Frag nicht.',
         ]),
     ]);
+  if (!f.sea_sail && !f.sea_varga)
+    return ask(
+      'Maren',
+      'Die Segel sind gesetzt. Legen wir ab?',
+      ['Leinen los', 'Noch nicht'],
+      (k) => (k === 0 ? startVoyage() : say(['Maren|Der Nebel läuft uns nicht weg. Leider.'])),
+    );
   if (!S.done.nebel)
     return say([
-      'Maren|Die Karte zeigt in die Nebelgrotte im Norden. Dort liegt das Flaggschiff fest, zwischen den Felsen.',
-      'Maren|Der Schlagbaum ist offen. Geh vor. Ich bringe die „Morgenstern“ so nah ran, wie ich kann.',
+      'Maren|Das Flaggschiff liegt vor der Nebelgrotte im Norden. Durch den Schlagbaum, immer geradeaus.',
     ]);
   if (!f.sea_end) return seaFinale();
   say([
@@ -189,15 +193,13 @@ function talkBrick() {
     f = S.flags;
   if (f.sea_met && !f.sea_map && mapParts(S) >= 3) {
     f.sea_map = 1;
-    for (const [x, y] of SEA_GATE) setTile(game.over, x, y, CB);
     sfx.flame();
     game.shake = 0.2;
     store();
     return say([
-      '|Du legst die drei Teile vor Brick auf ein Fass. Sie passen genau. In der Ecke: eine eingeritzte Flamme und ein verblasstes „B.“, dreihundert Jahre alt.',
+      '|Die drei Teile passen genau. In der Ecke: eine eingeritzte Flamme und ein verblasstes „B.“, dreihundert Jahre alt.',
       'Brick|Nordnordost durch die Klippen, an der zweiten Felsnase rechts, gegen die Strömung halten.',
-      '|„Du liest die Karte, als hättest du sie selbst gezeichnet.“',
-      'Brick|Ich lese viel. Und das B? Gibt viele Bs. Bäcker, Bootsleute. Raus mit dir, der Schlagbaum ist offen.',
+      'Brick|Das B? Gibt viele Bs. Bäcker, Bootsleute. Sag Maren, wir können ablegen.',
     ]);
   }
   if (f.sea_met && !f.sea_map)
@@ -244,78 +246,6 @@ export function missingBoard() {
         CREW.map((c) => `${c.name}, ${c.job}`).join(' · '),
   ]);
   return true;
-}
-
-/** Admiralin Varga vor der Nebelgrotte: Wahrheit oder Schweigen. */
-export function talkVarga() {
-  const S = game.S,
-    f = S.flags;
-  const truth = f.an_truth
-    ? 'Die Wahrheit hat schon einmal viel gekostet. Ich sage sie trotzdem.'
-    : 'Ihr die Wahrheit über Jonte sagen';
-  say(
-    [
-      '|Eine Frau in grauer Uniform steht vor dem Bug ihres Schiffs, als hätte sie auf dich gewartet. In ihrer Brust pocht ein schwarzer Kern.',
-      'Varga|Admiralin Varga. Kehr um, Junge. Das Graue Meer gehört mir. Es hat mir versprochen, meinen Sohn zurückzugeben.',
-      'Varga|Zehn Jahre. Jonas war zwölf, als ihn die Welle holte. Der Mann in Schwarz sagt: Füttere das Meer mit Licht, und es gibt ihn frei.',
-      '|Du denkst an den Kompass an Jontes Gürtel. „Für Jonas. Komm immer heim.“',
-    ],
-    () =>
-      ask(
-        '',
-        'Varga zieht den Säbel. Der Kern pocht im Takt ihres Herzens.' + priceHint('varga'),
-        [
-          { t: truth, tone: 'ehrlich' },
-          { t: 'Schweigen und kämpfen', tone: 'hart' },
-        ],
-        (k) => {
-          f.sea_varga = 1;
-          choose('sea_varga', k, {
-            t: 'Admiralin Varga trug einen Schattenkern. Sie suchte ihren Sohn im Grauen Meer.',
-            k:
-              k === 0
-                ? 'Du hast ihr die Wahrheit über Jonte gesagt.'
-                : 'Du hast geschwiegen und gekämpft.',
-            tone: k === 0 ? 'ehrlich' : 'hart',
-            light: k === 0 ? (f.an_truth ? 3 : 2) : 0,
-            shadow: k === 1 ? 2 : 0,
-            npc: 'varga',
-          });
-          if (k === 0) {
-            f.varga_alive = 1;
-            consequence(
-              'sea_varga',
-              'Varga hat den Kern freiwillig abgelegt. Jonte musste sich seiner Mutter stellen – und ist an Bord der „Morgenstern“ geblieben.',
-            );
-          } else {
-            f.varga_dead = 1;
-            consequence(
-              'sea_varga',
-              'Varga ist im Kampf gestorben. Als Jonte erfuhr, wer sie war, hat er Marens Schiff verlassen.',
-            );
-          }
-          store();
-          say(
-            k === 0
-              ? [
-                  '|„Dein Sohn lebt. Er heißt jetzt Jonte. Er ist Erster Maat auf der ‚Morgenstern‘. Er trägt deinen Kompass.“',
-                  'Varga|… Lüg nicht. Lüg mich nicht an.',
-                  '|Ihr Säbel zittert. Dann fällt er auf die Planken.',
-                  'Varga|Der Kompass. Den habe ich ihm geschenkt. Oh, ich Närrin. Eine Mutter erkennt ihr Kind. Immer.',
-                  '|Sie greift sich an die Brust und reißt den Kern heraus. Er zischt, windet sich – und gleitet ins Wasser der Grotte.',
-                  'Varga|Er ist nicht fort. Er ist hinab in die Tiefe. Dort unter meinem Schiff wartet er. Ich kann ihn nicht aufhalten. Du schon.',
-                ]
-              : [
-                  '|Du sagst nichts. Du ziehst das Schwert.',
-                  '|Varga kämpft wie jemand, der nichts mehr zu verlieren hat. Am Ende liegt sie auf den nassen Planken.',
-                  'Varga|Jonas … ich hab dich gesucht …',
-                  '|Der Kern löst sich aus ihrer Brust und gleitet ins Wasser der Grotte. Tief unten, unter dem Flaggschiff, wartet er.',
-                ],
-            () => k === 0 && payPrice('varga', () => {}),
-          );
-        },
-      ),
-  );
 }
 
 /** Nach dem Schattenkraken: zu spät (Story S5), dann eine Seite aus Elias' Tagebuch. */
@@ -400,6 +330,12 @@ function seaFinale() {
     : [
         'Maren|Die Sturmlaterne brennt wieder. Der Nebel zieht sich zurück, und eins nach dem anderen tauchen die Schiffe auf.',
       ];
+  if (f.sea_fish)
+    lines.push(
+      f.sea_fish_all
+        ? 'Maren|Und die vier aus dem Nebel? Haben heute Nacht geschlafen. Alle vier.'
+        : 'Maren|Die du aus dem Nebel geholt hast, haben heute Nacht geschlafen. Die anderen höre ich noch rufen.',
+    );
   if (f.varga_dead) {
     f.jonte_gone = 1;
     lines.push(

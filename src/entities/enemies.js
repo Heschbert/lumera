@@ -6,7 +6,9 @@ import { RH, RW, TS } from '../core/config.js';
 import { diff } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { POISON, burst, floatTxt, hurtPlayer } from './combat.js';
+import { mistAI, mistWard } from './mist.js';
 import { move } from './physics.js';
+import { vargaAI, vargaWard } from './varga.js';
 import { areaLevel, enemyHpMul } from '../game/progress.js';
 import { VW } from '../render/view.js';
 
@@ -48,6 +50,8 @@ export const ED = {
   // Seefahrt
   crab: { hp: 2, sp: 30, dmg: 1, r: 6, ai: 'slime' },
   pirate: { hp: 3, sp: 34, dmg: 1, r: 6, ai: 'archer', reg: 'sea' },
+  mist: { hp: 3, sp: 40, dmg: 2, r: 6, fly: 1 },
+  varga: { hp: 13, sp: 46, dmg: 2, r: 7, name: 'Admiralin Varga' },
   kraken: { hp: 18, sp: 0, dmg: 2, r: 14, boss: 1, ai: 'hydra', name: 'Der Schattenkraken' },
   // Industrie
   rat: { hp: 2, sp: 40, dmg: 1, r: 6, ai: 'slime' },
@@ -81,6 +85,7 @@ export const BOSS_SUB = {
   mammoth: 'Ein Höhlenbär mit Morrhans Schattenkern',
   taurox: 'Wächter des versiegelten Tempelbergs',
   kraken: 'Er lauert unter Vargas Flaggschiff',
+  varga: 'Zehn Jahre hat sie das Meer mit Licht gefüttert',
   automaton: 'Baron Stahls Maschine, die nie müde wird',
   dynamo: 'Jedes Licht in Volthafen frisst eine Erinnerung',
   glitch: 'Das Programm, das Menschen aus der Welt löscht',
@@ -96,6 +101,7 @@ export const BOSS_TIER = {
   mammoth: 2,
   taurox: 2,
   kraken: 2,
+  varga: 2,
   automaton: 2,
   dynamo: 2,
   glitch: 2,
@@ -103,6 +109,9 @@ export const BOSS_TIER = {
   umbra: 3,
   morrhan: 3,
 };
+
+/** Abwehr je Art: wahr, wenn ein Treffer nichts ausrichtet (`hitEnemy`). */
+const WARD = { mist: mistWard, varga: vargaWard };
 
 export function mkEnemy(t, x, y) {
   const d = ED[t];
@@ -115,6 +124,7 @@ export function mkEnemy(t, x, y) {
   const o = {
     t,
     ai: d.ai || t,
+    ward: WARD[t],
     scale: d.scale,
     reg: d.reg,
     x,
@@ -225,8 +235,13 @@ function updEnemyInner(e, dt) {
     return;
   }
   if (e.t === 'morrhan' && e.st === 'gone') e.hide = true;
-  if (dist < e.r + 5 && !e.hide && e.kt <= 0) hurtPlayer(e.dmg, e.x, e.y, POISON[e.t] || 0);
+  // Nebel allein tut nicht weh, und Varga trifft nur mit dem Säbel
+  const harmless = e.ward && e.st !== 'lunge';
+  if (dist < e.r + 5 && !e.hide && !harmless && e.kt <= 0)
+    hurtPlayer(e.dmg, e.x, e.y, POISON[e.t] || 0);
   if (e.ai === 'morrhan') return morrhanAI(e, dt, { dist, ang });
+  if (e.ai === 'mist') return mistAI(e, dt, { dist, ang });
+  if (e.ai === 'varga') return vargaAI(e, dt, { dist, ang });
   if (BOSS_AI[e.ai]) return BOSS_AI[e.ai](e, dt, { dist, ang });
   switch (e.ai) {
     case 'slime': {
@@ -671,6 +686,7 @@ export function strike(s) {
     void: '#6a6478',
     flame: s.col,
     claim: '#c8a0ff',
+    cannon: '#dff4ff',
   }[s.k];
   if (own) {
     const [w, h] = s.rect || [6, 6];

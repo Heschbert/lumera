@@ -107,6 +107,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   if (e.inv > 0 || e.hp <= 0) return;
   if (e.hide) return;
   if (e.ghost) return ghostHit(e);
+  if (e.ward?.(e, src, fx, fy)) return;
   if (e.ai === 'dimmer' && e.shield > 0) {
     if (src === 'arrow') {
       e.shield = 0;
@@ -137,7 +138,7 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   const crit = own && Math.random() < (g.crit + stat.crit()) / 100;
   if (crit) dmg *= 2;
   const armor = armored(e) && !WEAK[e.t].includes(src);
-  dmg = bossArmor(e, src, dmg);
+  dmg = bossArmor(e, src, dmg) * (e.soak ?? 1);
   e.hp -= dmg;
   e.lastSrc = src;
   if (own && g.ls && game.S.hp < game.S.max)
@@ -148,7 +149,8 @@ export function hitEnemy(e, dmg, fx, fy, src, kb = 1) {
   // Rundumschlag) unterbrechen, und Rückstoß wirkt höchstens alle POISE_CD Sekunden.
   // Sonst hielt Draufhauen jeden Gegner im Dauer-Taumel, und Ausweichen lohnte nie.
   const busy = e.st === 'wind' || e.st === 'lunge';
-  if (!e.boss && (kb > 1 || (!busy && game.tm - (e.kbAt ?? -9) >= POISE_CD))) {
+  // `firm` (Varga): lässt sich von der Klinge nicht aus dem Tritt bringen
+  if (!e.boss && !e.firm && (kb > 1 || (!busy && game.tm - (e.kbAt ?? -9) >= POISE_CD))) {
     e.kbAt = game.tm;
     e.kx = Math.cos(a) * 200 * kb;
     e.ky = Math.sin(a) * 200 * kb;

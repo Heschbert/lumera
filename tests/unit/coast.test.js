@@ -80,9 +80,9 @@ test('Seefahrt (#106): Ankunft am Kai mit Schiffen im Bild, Flaggschiff im Wasse
     part = m.chests.find((c) => c.id === 'se:m2');
   assert.ok(part.x - (wreck.x + wreck.fw) < 5, 'Kartenteil bei den Wracks');
   assert.equal(
-    m.t[Math.floor(part.y) * m.w + Math.floor(part.x) - 1],
+    m.t[(Math.floor(part.y) - 1) * m.w + Math.floor(part.x)],
     PLK,
-    'Steg bis zur Seekiste',
+    'Das Floß legt am Steg an',
   );
 });
 

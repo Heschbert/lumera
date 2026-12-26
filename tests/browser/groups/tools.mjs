@@ -53,7 +53,9 @@ export default async function ({ page, step, drain, expect, shot = async () => {
       await drain();
       await page.evaluate(async (kit) => {
         const c = window.__dbg.world.chests.find((q) => q.it === kit);
-        (await import('/src/game/items.js')).openChest(c);
+        const m = await import('/src/game/items.js');
+        // das Sturmhorn gibt Maren schon am Hafen
+        c ? m.openChest(c) : m.giveItem(kit);
       }, kit);
       await page.waitForTimeout(200);
       await drain();

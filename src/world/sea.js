@@ -12,7 +12,7 @@ import { mkWorld } from './world.js';
 
 const SEA_W = 60;
 const SEA_H = 46;
-/** Der Schlagbaum im Pass (öffnet sich, sobald Brick die Ordenskarte gelesen hat). */
+/** Der Schlagbaum im Pass (öffnet sich, sobald die „Morgenstern“ die Nebelgrotte erreicht hat). */
 const P_SEA_GATE = [
   [29, 16],
   [30, 16],
@@ -25,7 +25,7 @@ const P_HARBOR = { x: 39.5, y: 31.6 };
 /** Die drei Teile der Ordenskarte: Leuchtturm, Schiffsfriedhof, Perlentaucher-Bucht. */
 const P_MAP_PARTS = [
   { id: 'se:m1', x: 42.5, y: 24.5, it: 'map1', rz: 'compass', need: 'sea_met' },
-  { id: 'se:m2', x: 46.5, y: 20.5, it: 'map2', rz: 'ropes', need: 'sea_met' },
+  { id: 'se:m2', x: 46.5, y: 20.5, it: 'map2', hidden: 'raft', need: 'sea_met' },
   { id: 'se:m3', x: 46.5, y: 41.5, it: 'map3', rz: 'clam', need: 'sea_met' },
 ];
 /** Wo die Kapitänin steht. */
@@ -306,11 +306,11 @@ function plan() {
     ['crab', 45, 8],
     ['crab', 45, 39],
     ['crab', 44, 42],
-    ['crab', 46, 12],
+    ['mist', 46, 12],
     ['slime', 10, 28],
-    ['bat', 21, 8],
-    ['bat', 40, 9],
-    ['pirate', 15, 8],
+    ['mist', 21, 8],
+    ['mist', 40, 9],
+    ['mist', 15, 8],
     ['pirate', 17, 11],
   ];
   // unter Schiffen und Lagunenfelsen liegt Wasser

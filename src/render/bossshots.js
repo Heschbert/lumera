@@ -19,6 +19,30 @@ function warnRect(s, k, rgb) {
 }
 
 const DRAW = {
+  /** Breitseite: ein Ring zieht sich zu, der Schatten der Kugel wächst, dann splittert das Deck. */
+  cannon(s, k) {
+    if (k < 1) {
+      oval(`rgba(10,10,16,${0.15 + k * 0.45})`, 3 + k * 8, 2 + k * 5);
+      oval(
+        `rgba(255,90,60,${0.4 + k * 0.5})`,
+        s.area + (1 - k) * 16,
+        (s.area + (1 - k) * 16) * 0.75,
+        1.4,
+      );
+      return;
+    }
+    const a = s.life / s.full;
+    oval(`rgba(255,190,90,${a})`, 15 - a * 5, 11 - a * 4);
+    oval(`rgba(60,46,40,${a * 0.8})`, 8, 6);
+    for (let i = 0; i < 7; i++)
+      box(
+        `rgba(120,92,64,${a})`,
+        Math.cos(i * 0.9) * (1 - a) * 26 - 2,
+        Math.sin(i * 0.9) * (1 - a) * 18 - 2 - a * 6,
+        4,
+        2.4,
+      );
+  },
   tentacle(s, k) {
     const [w, h] = s.rect;
     if (k < 1) {

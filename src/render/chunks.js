@@ -11,7 +11,7 @@ function groundOf(w, x, y) {
   return t === WA
     ? WA
     : SOLID.has(t) || t === EN || t === EX || t === VOR
-      ? w.pal
+      ? w.pal && !w.openSea
         ? FO
         : w.g[y * w.w + x]
       : t;

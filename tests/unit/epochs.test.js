@@ -153,7 +153,7 @@ test('Seefahrt: deterministisch, Zeitstrudel, Schlagbaum und Nebelgrotte', () =>
   for (const [x, y] of SEA_GATE) assert.equal(a.t[y * a.w + x], PALI);
 });
 
-test('Seefahrt: Hafen, Bewohner und Kartenteile erreichbar, Grotte erst mit der Karte', () => {
+test('Seefahrt: Hafen, Bewohner und Kartenteile erreichbar, Grotte erst nach der Überfahrt', () => {
   const w = genSea();
   const can = { sword: true, bombs: true };
   const r = reachable(w, w.start, can);
@@ -162,7 +162,7 @@ test('Seefahrt: Hafen, Bewohner und Kartenteile erreichbar, Grotte erst mit der 
   assert.ok(near(r, w, CAPTAIN) && near(r, w, HARBOR), 'Kapitänin und Hafenmeister');
   for (const c of w.chests) assert.ok(!SOLID.has(w.t[at(w, c)]), `Truhe ${c.id} frei`);
   const cave = w.ent[0];
-  assert.ok(!near(r, w, cave), 'Grotte ohne Karte zu');
+  assert.ok(!near(r, w, cave), 'Grotte vor der Überfahrt zu');
   const noBomb = reachable(w, w.start, { sword: true });
   assert.ok(
     !near(
@@ -175,8 +175,14 @@ test('Seefahrt: Hafen, Bewohner und Kartenteile erreichbar, Grotte erst mit der 
   const S = newSave();
   S.flags.sea_map = 1;
   applyEpochState(w, S);
+  assert.ok(
+    !near(reachable(w, w.start, can), w, cave),
+    'die Karte allein öffnet den Schlagbaum nicht',
+  );
+  S.flags.sea_sail = 1;
+  applyEpochState(w, S);
   const r2 = reachable(w, w.start, can);
-  assert.ok(near(r2, w, cave), 'Grotte mit der Karte erreichbar');
+  assert.ok(near(r2, w, cave), 'Grotte nach der Überfahrt erreichbar');
   assert.ok(
     near(
       r2,
