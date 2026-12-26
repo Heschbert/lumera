@@ -329,6 +329,17 @@ const SFX = {
     noise(1.2 + v, 0.07 * v, 420, 260, 0, bus.sfx, 0.5);
     noise(0.9 + v, 0.04 * v, 900, 500, 0.12, bus.sfx, 0.4);
   },
+  // Turmuhr: tiefer, weicher Glockenschlag
+  toll: () => {
+    tone(98, 2.6, 'sine', 0.11, -3);
+    tone(196, 1.8, 'triangle', 0.03, -4);
+    tone(262, 1.1, 'sine', 0.015, -4);
+  },
+  // Lichtbogen: dumpfes Prasseln statt Zischen
+  arc: () => {
+    noise(0.7, 0.09, 900, 260, 0, bus.sfx, 0.05);
+    tone(100, 0.8, 'sawtooth', 0.025, -8);
+  },
   place: () => tone(130, 0.1, 'sine', 0.09, -40),
   quest: () => {
     run([57, 62, 65], 0.14, 0.45, 0.05);

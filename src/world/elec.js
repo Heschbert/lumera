@@ -27,8 +27,6 @@ const P_NORA = { x: 33.5, y: 28.8 };
 const P_OPERATOR = { x: 39.5, y: 25.6 };
 /** Ida, die Funkerin, am Funkturm. */
 const P_RADIO = { x: 50.5, y: 26.8 };
-/** Mitte des Umspannwerks: Hier wartet um Mitternacht der Schatten. */
-const P_SUBSTATION = { x: 50.5, y: 35.5 };
 /** Theo, Eddas Bruder, im Armenviertel am Stadtpark. */
 const P_THEO = { x: 11.5, y: 32.6 };
 
@@ -137,17 +135,8 @@ function plan() {
   lm('advert', 23, 34);
   lm('advert', 37, 34);
   lm('radiotower', 50, 24, 2, 2);
-  for (const [x, y] of [
-    [47, 29],
-    [53, 29],
-    [47, 35],
-    [53, 35],
-    [50, 40],
-  ])
-    lm('pylon', x, y);
-  // Umspannwerk zwischen den Masten: freier Platz
-  rect(48, 33, 53, 38, (x, y) => gnd(x, y, CB));
-  rect(48, 32, 53, 32, (x, y) => gnd(x, y, G));
+  for (const [x, y] of [[53, 29]]) lm('pylon', x, y);
+  // Umspannwerk südlich davon: gebaut in world/substation.js
   // Armenviertel am Parkrand
   rect(10, 31, 13, 33, (x, y) => gnd(x, y, DG));
   // Zeitstrudel im Süden
@@ -239,7 +228,6 @@ function plan() {
     w.signs.push({ x, y, txt });
   };
   sign(28, 20, 'Volt-Kraftwerk|SCHRANKE. Zutritt nur für Personal von Edda Volt.');
-  sign(47, 33, 'Umspannwerk|Hochspannung! Lebensgefahr! Nachts bitte erst recht nicht betreten.');
   sign(36, 25, 'Fernmeldeamt|Bitte fassen Sie sich kurz. Hinter Ihnen warten noch 40 Anrufer.');
   sign(
     16,
@@ -277,5 +265,5 @@ export const ELEC_GATE = LAND.gate(P_ELEC_GATE);
 export const NORA = LAND.pt(P_NORA);
 export const OPERATOR = LAND.pt(P_OPERATOR);
 export const RADIO = LAND.pt(P_RADIO);
-export const SUBSTATION = LAND.pt(P_SUBSTATION);
+export { SUBSTATION } from './substation.js';
 export const THEO = LAND.pt(P_THEO);

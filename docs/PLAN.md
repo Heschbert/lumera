@@ -100,18 +100,19 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   nie an derselben Stelle (Test); Nebenfiguren antworten mit einer Sprechblase. Lumera selbst blieb unverändert.
 - Arena in Aurelia → v3.20.0 (erledigt): Amphitheater mit Rängen, Publikum, Loge, Bogenfassade und Fallgitter (`world/arena.js`,
   `render/arena.js`). Behoben: Die Siegesszene spielte seit v3.19.0 an der falschen Stelle.
+- Umspannwerk → v3.21.0 (erledigt): Schalthaus mit Uhr, Stahlmasten mit Lichtbogen, Hof mit Erdungsring, Tor unter Strom
+  (`world/substation.js`, `render/substation.js`). Der dunkle Lio und Ida stehen jetzt sichtbar im Bild.
 
 ## Offen: Orte, die groß angekündigt werden und mager aussehen (Bestandsaufnahme 26.12.2026)
 Regel vom Nutzer: Was im Gespräch groß klingt, muss auch groß aussehen. Reihenfolge nach Wirkung in der Hauptgeschichte.
-1. Umspannwerk (Elektrizität): leeres Pflasterviereck für das Mitternachtsduell mit dem Schatten.
-2. Stadtmuseum (Moderne): Lios Reise hängt angeblich an den Wänden, es gibt nur ein Gespräch auf der Straße.
-3. Edda Volts Eröffnungsfeier: weder Bühne noch Gäste, nur Girlanden.
-4. Orakel Pythera: steht auf der Straße, kein Heiligtum.
-5. Volk auf der Agora: jubelt und wirft Steine, ist aber nicht zu sehen.
-6. Kommandobrücke/Atrium und Startanlage (Zukunft): offene, leere Platten.
-7. Schiffsfriedhof (Seefahrt): ein einziges kleines Wrack.
-8. Tempelarchiv (Antike): nur Text vor dem Tempel, kein Raum.
-9. Armenviertel und Armenfriedhof (Elektrizität): eine Hütte, wenige Kreuze.
+1. Stadtmuseum (Moderne): Lios Reise hängt angeblich an den Wänden, es gibt nur ein Gespräch auf der Straße.
+2. Edda Volts Eröffnungsfeier: weder Bühne noch Gäste, nur Girlanden.
+3. Orakel Pythera: steht auf der Straße, kein Heiligtum.
+4. Volk auf der Agora: jubelt und wirft Steine, ist aber nicht zu sehen.
+5. Kommandobrücke/Atrium und Startanlage (Zukunft): offene, leere Platten.
+6. Schiffsfriedhof (Seefahrt): ein einziges kleines Wrack.
+7. Tempelarchiv (Antike): nur Text vor dem Tempel, kein Raum.
+8. Armenviertel und Armenfriedhof (Elektrizität): eine Hütte, wenige Kreuze.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

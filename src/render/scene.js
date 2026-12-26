@@ -28,6 +28,7 @@ import { BEA, CRYON, EN, EY, TO, TOL, TR, VOR, WA } from '../world/tiles.js';
 import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { arenaFx, arenaGate } from './arena.js';
+import { substationFx, substationSky, substationTall } from './substation.js';
 import { coastFx } from './coast.js';
 import { voltFx, voltOn } from './voltnight.js';
 import { drawOpeningScreen, drawOpeningWorld, openSea, openingLights } from './opening.js';
@@ -314,6 +315,7 @@ function drawWorld() {
   if (w.id === 'elec') {
     // Volthafen bei Nacht: Laternen, Fenster und Lichterketten in render/voltnight.js
     const on = voltOn();
+    substationFx(lights);
     for (const l of w.lm) {
       if (l.k === 'cinema' && on) {
         for (let k = 0; k < 15; k++) {
@@ -637,6 +639,7 @@ function drawWorld() {
   );
   addHens(list);
   if (w.id === 'anti') arenaGate(list);
+  if (w.id === 'elec') substationTall(list, lights);
   game.world.chests.forEach((c) => list.push([c.y * TS, () => drawChest(c)]));
   game.ents.forEach((e) =>
     list.push([
@@ -778,7 +781,10 @@ function drawWorld() {
   cx.globalAlpha = 1;
   fogFx(game.world);
   sinkTop();
-  if (w.id === 'elec') voltFx(w, lights);
+  if (w.id === 'elec') {
+    substationSky(lights);
+    voltFx(w, lights);
+  }
   metroFx(game.world, lights);
   drawBarks();
   // Dungeon: außerhalb des Raums abdunkeln. Nicht ganz schwarz, damit breite Telefone links und rechts

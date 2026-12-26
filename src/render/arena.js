@@ -7,6 +7,7 @@ import { RES, TS } from '../core/config.js';
 import { rng } from '../core/rng.js';
 import { game } from '../core/state.js';
 import { ARENA as A } from '../world/arena.js';
+import { sheet as newSheet } from './sheet.js';
 import { cx } from './view.js';
 
 /** Bildausschnitt in Weltpixeln. */
@@ -38,15 +39,7 @@ const at = (t, a) => {
   return [MX + Math.cos(a) * e.rx, e.y + Math.sin(a) * e.ry];
 };
 
-function sheet() {
-  const c = document.createElement('canvas');
-  c.width = W * RES;
-  c.height = H * RES;
-  const g = c.getContext('2d');
-  g.scale(RES, RES);
-  g.translate(-X0, -Y0);
-  return [c, g];
-}
+const sheet = () => newSheet(X0, Y0, W, H);
 const blit = (g, c) => g.drawImage(c, X0, Y0, W, H);
 
 /** Winkel der Treppen zwischen den Blöcken. */

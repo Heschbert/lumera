@@ -7,7 +7,8 @@
  * Friedas Klappenschrank und ein Elektromotor für Kessel.
  */
 import { shop, small } from './shop.js';
-import { sfx } from '../audio/audio.js';
+import { playScene, sfx } from '../audio/audio.js';
+import { beat, fadeActor, glide, sceneOn } from './beat.js';
 import { TS } from '../core/config.js';
 import { bossStage, askIf } from './stage.js';
 import { store } from '../core/save.js';
@@ -19,7 +20,8 @@ import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
 import { presentBoss } from './rooms.js';
 import { ELEC_GATE, SUBSTATION } from '../world/elec.js';
-import { CB } from '../world/tiles.js';
+import { IDA_AT, SHADE_AT, YARD } from '../world/substation.js';
+import { CB, LM } from '../world/tiles.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst } from '../entities/combat.js';
 import { pick } from './house.js';
@@ -88,6 +90,10 @@ export function elecArrive() {
 function talkIda() {
   const f = game.S.flags;
   if (!f.el_arr) return say(['Ida|Psst. Ich höre gerade zu.']);
+  if (f.el_ida)
+    return say([
+      'Ida|Er steht da drin, am Mast. Er sieht aus wie du. Geh. Ich bin gleich hinter dir.',
+    ]);
   riddle('morse', idaMessage);
 }
 
@@ -105,7 +111,9 @@ function idaMessage() {
       f.el_ida = 1;
       joinCompanion('ida');
       store();
-      say(['|Das Umspannwerk liegt zwischen den Strommasten im Osten. Es ist fast Mitternacht.']);
+      say([
+        '|Das Umspannwerk liegt im Osten der Stadt, das Tor auf der Südseite. Es ist fast Mitternacht.',
+      ]);
     },
   );
 }
@@ -144,9 +152,33 @@ function talkEdda() {
   say(['Edda Volt|Die Lichter … sind aus. Bitte. Lass mich einen Moment allein.']);
 }
 
+/** Aussehen der beiden, die am Umspannwerk warten. */
+const WAITING = {
+  shade: { name: 'Der dunkle Lio', col: '#241c34', hair: '#120e1c', dir: 2, ...SHADE_AT },
+  ida: { name: 'Ida', col: '#4a4a8a', hair: '#e8d8a0', ...IDA_AT },
+};
+const waiting = (id) => game.world.npcs.find((n) => n.guest && n.id === id);
+const leave = (id) => (game.world.npcs = game.world.npcs.filter((n) => !n.guest || n.id !== id));
+/** Stellt eine Gastfigur auf, falls sie fehlt. */
+function arrive(id, o) {
+  if (!waiting(id)) game.world.npcs.push({ id, guest: 1, ...WAITING[id], ...o });
+  return waiting(id);
+}
+
+/** Das Tor steht im Duell unter Strom und wird mit dessen Ende wieder frei. */
+function arcGate() {
+  const w = game.world,
+    shut = !!game.shade?.e;
+  if (shut === !!w.arcs) return;
+  w.arcs = shut;
+  for (let x = YARD.gx0; x <= YARD.gx1; x++) w.t[YARD.y1 * w.w + x] = shut ? LM : CB;
+  sfx.arc();
+}
+
 /** Jedes Bild: Begegnung und Kampf im Umspannwerk. */
 export function shadeTick() {
   const S = game.S;
+  if (game.world?.id === 'elec') arcGate();
   if (!game.world || game.world.id !== 'elec' || !S || !S.flags.el_ida || S.flags.el_shade) {
     if (game.shade) endFight();
     return;
@@ -154,17 +186,25 @@ export function shadeTick() {
   const P = game.P;
   if (game.shade) {
     const e = game.shade.e;
+    if (!e) return; // sie reden noch
     if (game.state === 'dead' || (e.hp > 0 && !game.ents.includes(e))) return endFight();
     if (e.hp <= 0 && !game.shade.won) {
       game.shade.won = 1;
+      game.ents = game.ents.filter((n) => n !== e); // ab hier liegt er als Figur da
+      const at = {
+        x: Math.max(YARD.x0 + 4, Math.min(YARD.x1 - 3, e.x / TS)),
+        y: Math.max(YARD.hy + 2.5, Math.min(YARD.y1 - 1.5, e.y / TS)),
+      };
       endFight();
-      shadeChoice();
+      shadeChoice(at);
     }
     return;
   }
-  if (dlg || game.state !== 'play') return;
+  if (dlg || game.state !== 'play' || sceneOn()) return;
+  arrive('shade');
+  arrive('ida');
   const d = Math.hypot(P.x / TS - SUBSTATION.x, P.y / TS - SUBSTATION.y);
-  if (d < 2.4) shadeMeet();
+  if (d < 3.4) shadeMeet();
 }
 
 function endFight() {
@@ -172,16 +212,53 @@ function endFight() {
   game.shade = null;
 }
 
-/** Der dunkle Lio wartet. Drei Haltungen: angreifen, zuhören oder um Hilfe bitten. */
+/** Zwölf Uhr: Die Uhr schlägt, dann erst löst sich jemand vom Mast. Drei Haltungen: angreifen, zuhören oder bitten. */
 function shadeMeet() {
-  const f = game.S.flags;
+  const f = game.S.flags,
+    { x, y } = SUBSTATION,
+    shade = arrive('shade'),
+    ida = arrive('ida');
+  game.shade = { e: null, wait: 1 };
   if (f.el_shade_talk)
     return startFight(['Der dunkle Lio|Noch einmal? Gut. Ich habe Zeit. Mehr als du.']);
-  game.shade = { e: null, wait: 1 };
+  glide(game.P, x - 0.9, y - 1.2);
+  ida.x = YARD.cx;
+  ida.y = YARD.y1 + 0.4;
+  glide(ida, x - 2.1, y - 0.9);
+  game.midnight = 1;
+  // Schalthaus mit Uhr, Lio kommt unten ins Bild
+  game.stageFocus = { x: x * TS, y: (YARD.hy - 0.4) * TS, low: (YARD.hy - 1) * TS, zoom: 0.86 };
+  playScene('dread');
+  for (const t of [0.9, 1.3, 1.3]) beat(t, sfx.toll);
+  beat(1.1, () =>
+    say(['|Mitternacht. Zwischen den Masten knistert die Luft.'], () => {
+      game.stageFocus = null;
+      sfx.arc();
+      game.P.dir = 1;
+      beat(0.8, () => shadeTalk(shade));
+    }),
+  );
+}
+
+function shadeTalk(shade) {
+  const f = game.S.flags;
+  game.camFocus = { x: shade.x * TS, y: shade.y * TS };
   say(
     [
-      '|Mitternacht. Zwischen den Masten knistert die Luft.',
       '|Jemand lehnt an einem der Masten. Deine Jacke. Deine Haare. Dein Gesicht. Nur die Augen sind schwarz, ganz und gar.',
+    ],
+    () => {
+      game.camFocus = null;
+      game.P.dir = 3;
+      glide(shade, SUBSTATION.x + 1.4, SUBSTATION.y - 1.3);
+      beat(1, () => shadeAsk(f));
+    },
+  );
+}
+
+function shadeAsk(f) {
+  say(
+    [
       'Der dunkle Lio|Pünktlich. Das war ich auch mal.',
       'Der dunkle Lio|Gleich wirst du sagen: „Wer bist du?“ Und ich sage: „Du weißt es doch längst.“',
     ],
@@ -234,7 +311,13 @@ function startFight(lines) {
   const S = game.S;
   game.shade = { e: null, wait: 1 };
   say(lines, () => {
-    const e = mkEnemy('shade', SUBSTATION.x * TS + 26, SUBSTATION.y * TS - 10);
+    // Ida weicht vor das Tor zurück, bevor es unter Strom steht
+    const from = waiting('shade') || SHADE_AT,
+      ida = arrive('ida');
+    Object.assign(ida, IDA_AT);
+    const e = mkEnemy('shade', from.x * TS, from.y * TS);
+    leave('shade');
+    game.midnight = 0;
     e.hp = e.max = Math.round(e.max * 2.4);
     e.dmg = 2 + Math.floor(S.lv / 10);
     e.st = 'walk';
@@ -247,85 +330,144 @@ function startFight(lines) {
   });
 }
 
-/** Der Schatten liegt am Boden. Vernichten, gehen lassen oder umarmen. */
-function shadeChoice() {
+/** Der Schatten liegt am Boden, bei `at` (Felder). Vernichten, gehen lassen oder umarmen. */
+function shadeChoice(at) {
   const S = game.S,
     f = S.flags;
-  const hug = coresBroken(S) <= 2;
-  const opts = [
-    { t: 'Ihn vernichten und seine Kraft nehmen', tone: 'hart' },
-    { t: 'Ihn gehen lassen', tone: 'still' },
-  ];
-  if (hug) opts.push({ t: 'Ihn umarmen', tone: 'mit' });
-  say(
-    [
-      '|Der Schatten liegt zwischen den Masten. Er lacht leise.',
-      'Der dunkle Lio|Frag sie nach dem Stern, Lio. Mira. Ich habe es nie getan. Ich hatte immer keine Zeit.',
-      'Der dunkle Lio|Na los. Mach es wie ich. Nimm, was ich habe. Es ist ja eigentlich schon deins.',
-      ...(hug
-        ? []
-        : [
-            '|Du spürst die Splitter der zerschlagenen Kerne in dir. Sie ziehen zu ihm hin wie Eisen zum Magneten.',
-          ]),
-    ],
-    () =>
-      ask('', 'Was tust du mit dir selbst?', opts, (k) => {
-        f.el_shade = 1;
-        choose('el_shade', k, {
-          t: 'Der dunkle Lio war der Lio aus dem dunklen Ende. Er lag besiegt im Umspannwerk.',
-          k: ['Du hast ihn vernichtet.', 'Du hast ihn gehen lassen.', 'Du hast ihn umarmt.'][k],
-          tone: ['hart', 'still', 'mit'][k],
-          shadow: k === 0 ? 4 : 0,
-          light: k === 2 ? 4 : 0,
-          npc: 'shade',
-        });
-        let lines;
-        if (k === 0) {
-          f.shade_dead = 1;
-          addLife(25, S);
-          consequence(
-            'el_shade',
-            'Seine Kraft ist jetzt deine (+25 Leben). Die Waage neigt sich zum dunklen Ende.',
-          );
-          lines = [
-            '|Du schlägst zu. Der Schatten zerfällt zu schwarzem Staub, und der Staub fließt in dich hinein.',
-            '|Du fühlst dich stark. Stärker als je zuvor. Und sehr, sehr kalt.',
-            '|Dein Leben steigt dauerhaft um 25.',
-          ];
-        } else if (k === 1) {
-          f.shade_free = f.morrhan_weak = 1;
-          consequence(
-            'el_shade',
-            'Er hat dir Morrhans Schwachstelle verraten. Im Finale hat Morrhan eine Kampfphase weniger.',
-          );
-          lines = [
-            'Der dunkle Lio|Du lässt mich gehen? … Dann hör zu. Morrhan trägt das Licht seiner Tochter in einem Medaillon. Wenn es bricht, bricht er.',
-            '|Der Schatten verschwindet zwischen den Funken. Nur ein Geruch nach verbranntem Kupfer bleibt.',
-          ];
-        } else {
-          f.shade_hug = f.no_dark_end = 1;
-          S.story.shadow = 0;
-          consequence(
-            'el_shade',
-            'Der Schatten hat sich aufgelöst und alle Splitter mitgenommen. Das dunkle Ende ist ausgeschlossen.',
-          );
-          lines = [
-            '|Du kniest dich hin und legst die Arme um ihn. Er ist eiskalt. Er zittert.',
-            'Der dunkle Lio|… Niemand hat mich je … so …',
-            '|Er wird leichter in deinen Armen, durchsichtig, und dann ist er fort. Mit ihm gehen die Splitter. Du spürst sie nicht mehr.',
-            '|Die Schattenseite deiner Waage ist leer.',
-          ];
-        }
-        for (const [x, y] of ELEC_GATE) setTile(game.over, x, y, CB);
-        sfx.flame();
-        store();
-        say([
-          ...lines,
-          'Ida|… Lio. Alles gut? Ich habe die Steuerung der Schranke angezapft. Der Weg zum Kraftwerk ist offen.',
-          'Ida|Dort sitzt das Herz von allem. Eddas Netz. Wenn wir es abschalten, hören die Menschen auf zu vergessen.',
-        ]);
-      }),
-  );
+  const shade = arrive('shade', { ...at, pose: 'lie' }),
+    ida = arrive('ida'),
+    P = game.P;
+  playScene('grief');
+  // Lio tritt an ihn heran, Ida kommt durchs offene Tor
+  glide(P, at.x - 1.5, at.y + 0.1);
+  ida.x = YARD.cx;
+  ida.y = YARD.y1 + 0.4;
+  glide(ida, at.x - 2.6, Math.min(at.y + 0.9, YARD.y1 - 0.6));
+  beat(1.6, () => {
+    P.dir = 3;
+    words();
+  });
+
+  function words() {
+    const hug = coresBroken(S) <= 2;
+    const opts = [
+      { t: 'Ihn vernichten und seine Kraft nehmen', tone: 'hart' },
+      { t: 'Ihn gehen lassen', tone: 'still' },
+    ];
+    if (hug) opts.push({ t: 'Ihn umarmen', tone: 'mit' });
+    say(
+      [
+        '|Der Schatten liegt zwischen den Masten. Er lacht leise.',
+        'Der dunkle Lio|Frag sie nach dem Stern, Lio. Mira. Ich habe es nie getan. Ich hatte immer keine Zeit.',
+        'Der dunkle Lio|Na los. Mach es wie ich. Nimm, was ich habe. Es ist ja eigentlich schon deins.',
+        ...(hug
+          ? []
+          : [
+              '|Du spürst die Splitter der zerschlagenen Kerne in dir. Sie ziehen zu ihm hin wie Eisen zum Magneten.',
+            ]),
+      ],
+      () =>
+        ask('', 'Was tust du mit dir selbst?', opts, (k) => {
+          f.el_shade = 1;
+          choose('el_shade', k, {
+            t: 'Der dunkle Lio war der Lio aus dem dunklen Ende. Er lag besiegt im Umspannwerk.',
+            k: ['Du hast ihn vernichtet.', 'Du hast ihn gehen lassen.', 'Du hast ihn umarmt.'][k],
+            tone: ['hart', 'still', 'mit'][k],
+            shadow: k === 0 ? 4 : 0,
+            light: k === 2 ? 4 : 0,
+            npc: 'shade',
+          });
+          let lines;
+          if (k === 0) {
+            // Staub, der in Lio hineinzieht
+            for (let i = 0; i < 5; i++)
+              burst(
+                shade.x * TS + (P.x - shade.x * TS) * (i / 5),
+                shade.y * TS,
+                '#2a1a3a',
+                14,
+                40,
+                1.2,
+                2.5,
+              );
+            fadeActor(shade, 0, 1.4);
+            f.shade_dead = 1;
+            addLife(25, S);
+            consequence(
+              'el_shade',
+              'Seine Kraft ist jetzt deine (+25 Leben). Die Waage neigt sich zum dunklen Ende.',
+            );
+            lines = [
+              '|Du schlägst zu. Der Schatten zerfällt zu schwarzem Staub, und der Staub fließt in dich hinein.',
+              '|Du fühlst dich stark. Stärker als je zuvor. Und sehr, sehr kalt.',
+              '|Dein Leben steigt dauerhaft um 25.',
+            ];
+          } else if (k === 1) {
+            delete shade.pose;
+            shade.dir = 2;
+            f.shade_free = f.morrhan_weak = 1;
+            consequence(
+              'el_shade',
+              'Er hat dir Morrhans Schwachstelle verraten. Im Finale hat Morrhan eine Kampfphase weniger.',
+            );
+            lines = [
+              'Der dunkle Lio|Du lässt mich gehen? … Dann hör zu. Morrhan trägt das Licht seiner Tochter in einem Medaillon. Wenn es bricht, bricht er.',
+              '|Der Schatten verschwindet zwischen den Funken. Nur ein Geruch nach verbranntem Kupfer bleibt.',
+            ];
+          } else {
+            shade.pose = 'kneel';
+            shade.dir = 2;
+            glide(P, shade.x - 0.6, shade.y);
+            fadeActor(shade, 0.35, 4);
+            f.shade_hug = f.no_dark_end = 1;
+            S.story.shadow = 0;
+            consequence(
+              'el_shade',
+              'Der Schatten hat sich aufgelöst und alle Splitter mitgenommen. Das dunkle Ende ist ausgeschlossen.',
+            );
+            lines = [
+              '|Du kniest dich hin und legst die Arme um ihn. Er ist eiskalt. Er zittert.',
+              'Der dunkle Lio|… Niemand hat mich je … so …',
+              '|Er wird leichter in deinen Armen, durchsichtig, und dann ist er fort. Mit ihm gehen die Splitter. Du spürst sie nicht mehr.',
+              '|Die Schattenseite deiner Waage ist leer.',
+            ];
+          }
+          for (const [x, y] of ELEC_GATE) setTile(game.over, x, y, CB);
+          sfx.flame();
+          store();
+          const idaSpeaks = () => {
+            if (waiting('shade') && k > 0) {
+              burst(
+                shade.x * TS,
+                shade.y * TS,
+                k === 1 ? '#8ab4ff' : '#e8dcff',
+                26,
+                60,
+                1.2,
+                2.5,
+                -20,
+              );
+              fadeActor(shade, 0, 0.9);
+            }
+            beat(1, () => {
+              leave('shade');
+              ida.dir = 3;
+              say(
+                [
+                  'Ida|… Lio. Alles gut? Ich habe die Steuerung der Schranke angezapft. Der Weg zum Kraftwerk ist offen.',
+                  'Ida|Dort sitzt das Herz von allem. Eddas Netz. Wenn wir es abschalten, hören die Menschen auf zu vergessen.',
+                ],
+                () => {
+                  playScene(null);
+                  fadeActor(ida, 0, 0.8);
+                },
+              );
+            });
+          };
+          say(lines, idaSpeaks);
+        }),
+    );
+  }
 }
 
 /** Nach dem Dynamo: Edda Volt und ihr Kern. */

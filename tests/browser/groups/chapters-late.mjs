@@ -35,6 +35,13 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     await introDone();
     const fight = await page.evaluate(() => !!window.__dbg.game.shade?.e);
     expect(fight, 'Der dunkle Lio erscheint nicht');
+    // Im Duell steht das Tor unter Strom
+    const arcs = () => page.evaluate(() => !!window.__dbg.game.world.arcs);
+    for (let i = 0; i < 30 && !(await arcs()); i++) {
+      await introDone();
+      await page.waitForTimeout(100);
+    }
+    expect(await arcs(), 'Das Tor des Umspannwerks bleibt offen');
     await page.evaluate(() => {
       const e = window.__dbg.game.shade.e;
       e.hp = 0;
@@ -45,6 +52,8 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     await page.tap('#dlg .ch button.tone-still');
     await page.waitForTimeout(200);
     await drain();
+    await page.waitForTimeout(400);
+    expect(!(await arcs()), 'Das Tor bleibt nach dem Duell zu');
     await page.evaluate(async () =>
       (await import('/src/game/elec.js')).eddaScene(() => (window.__edDone = 1)),
     );

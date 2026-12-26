@@ -10,7 +10,7 @@ const box = (c, x, y, w, h) => ((cx.fillStyle = c), cx.fillRect(x, y, w, h));
 const tm = () => game.tm;
 
 /** Gezackter Blitz zwischen zwei Punkten. */
-function bolt(x0, y0, x1, y1, col, wide = 1.4, seed = 0) {
+export function bolt(x0, y0, x1, y1, col, wide = 1.4, seed = 0) {
   const n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) / 7)),
     nx = -(y1 - y0),
     ny = x1 - x0,

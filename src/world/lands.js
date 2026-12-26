@@ -6,6 +6,7 @@
  * `k.at(x, y)` macht aus einer Stelle des Grundrisses ein Feld der fertigen Welt.
  */
 import { paintArena } from './arena.js';
+import { paintSubstation } from './substation.js';
 import {
   AS,
   BU,
@@ -413,7 +414,7 @@ export const LANDS = {
       k.rect(x1 + 5, top + 1, k.W - 3, k.H - 4, (x, y) =>
         k.gnd(x, y, (x * 3 + y * 5) % 7 ? G : FL),
       );
-      for (const b of [3, 8]) k.lm('pylon', mx - 3, my + b);
+      k.lm('pylon', mx - 3, my + 8);
       k.vault(mx + 3, my + 6, G, 1);
       k.chest('el:hp', mx + 3, my + 6);
       // Stadtpark: Musikpavillon auf einer runden Wiese, davor Laternen
@@ -437,6 +438,7 @@ export const LANDS = {
         CB,
       );
       k.chest('el:o', ...k.at(47, 4), G);
+      paintSubstation(k);
       k.foe('spark', mx, my + 6);
       k.foe('rat', px + 7, py + 6);
     },

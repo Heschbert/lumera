@@ -1,5 +1,6 @@
 /** Prozedurale Kachel-Grafik (Boden, Objekte, Wahrzeichen). */
 import { drawArena } from './arena.js';
+import { drawSubstation } from './substation.js';
 import { drawShip } from './ships.js';
 import { drawMetro } from './metro.js';
 import { SEA_COL, drawBench, drawBoat, drawCliff, drawLadder, isSea } from './coast.js';
@@ -1235,6 +1236,7 @@ export function drawLandmark(g, l) {
     py = l.y * TS;
   if (drawShip(g, l) || drawMetro(g, l)) return;
   if (l.k === 'arena') return drawArena(g);
+  if (l.k === 'substation') return drawSubstation(g);
   if (l.k === 'boat') return drawBoat(g, px, py);
   if (l.k === 'bench') return drawBench(g, px, py);
   if (l.k === 'temple') {

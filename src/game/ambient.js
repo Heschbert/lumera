@@ -226,7 +226,7 @@ export function quip(n) {
 export function ambientTick(dt) {
   const w = game.world,
     S = game.S;
-  if (!w || !w.ow || !S || game.state !== 'play' || dlg || game.night || game.arena)
+  if (!w || !w.ow || !S || game.state !== 'play' || dlg || game.night || game.arena || game.shade)
     return void (talk = []);
   wait -= dt;
   if (wait > 0) return;

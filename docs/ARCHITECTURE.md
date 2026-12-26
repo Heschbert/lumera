@@ -143,6 +143,8 @@ veränderliche Daten gehören in `game` oder `view`.
   Läuft nach dem Kartenrand, damit das Riff vor dem Moor stehen bleibt. `w.sea` ist der Meeresbereich.
 - `world/arena.js` + `render/arena.js`: Amphitheater von Aurelia. Maße (`ARENA`), Türen (`DOORS`) und Grundriss in `world`; Bau einmal
   vorgezeichnet, Publikum (`game.crowd` 0–1), Wimpel, Feuerschalen, Torbau und Fallgitter (`world.bars`, `gateTick`) live.
+- `world/substation.js` + `render/substation.js`: Umspannwerk (`YARD`, `MASTS`), Uhr, Lichtbogen, Tor (`world.arcs`, `arcGate` in
+  `game/elec.js`). `render/sheet.js`: vorgezeichnete Bilder für große Bauwerke.
 - `render/coast.js`: Klippe, Leiter, Boot, Aldrens Bank (nach `c0_night` sein Grab), Wassertiefe (`isSea`), dazu
   bewegt (`coastFx` aus `scene.js`): Brandung, Muscheln, Möwen (nur vor der Nacht oder im besten Ende) und graue Flecken
   (2 plus je Heiligtum einer, nach der Nacht sechs, mit `void_gone` keine). Texte an Boot und Bank über `w.acts` →

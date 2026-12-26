@@ -177,6 +177,11 @@ export function drawNPC(n) {
     cx.restore();
     return;
   }
+  if (n.id === 'shade') {
+    drawShade({ x: n.x * TS, y: n.y * TS, st: 'wind', anim: 0 }, n.dir ?? 0, 0);
+    cx.restore();
+    return;
+  }
   const sw = npcSwap(n);
   drawSprite(NPC_BODY[n.id] || 'npc_plain', 0, 8, { swap: sw, swapKey: n.id });
   if (zeit === 'stone' && n.id !== 'brick') {
