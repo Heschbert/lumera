@@ -4,6 +4,7 @@
  * und beißt dann; im Kampf fällt er nur aus. Außerhalb des Kampfes wittert er
  * Truhen und schnüffelt am Boden. Lio kann ihn mit A streicheln.
  */
+import { chestWaits } from '../world/epochs.js';
 import { digUp, nearDig } from '../game/dig.js';
 import { sfx } from '../audio/audio.js';
 import { TS } from '../core/config.js';
@@ -114,7 +115,7 @@ function sniff(c, dt) {
   let best = null,
     bd = 7 * TS;
   for (const ch of w.chests || []) {
-    if (game.S.opened[ch.id]) continue;
+    if (game.S.opened[ch.id] || chestWaits(ch, game.S)) continue;
     if (ch.hidden && !game.S.cleared[w.id + ':' + ch.hidden]) continue;
     const d = Math.hypot(ch.x * TS - game.P.x, ch.y * TS - game.P.y);
     if (d < bd) {

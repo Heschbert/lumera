@@ -22,9 +22,9 @@ const STEAM_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 export const ENGINEER = { x: 33.5, y: 28.8 };
 /** Die drei Blätter der Liste der Vierzig: Zeitungsstapel, Armenfriedhof, Gewerkschaftshaus. */
 export const FORTY = [
-  { id: 'sm:l1', x: 20.5, y: 33.5, it: 'list1', rz: 'headline' },
-  { id: 'sm:l2', x: 3.5, y: 33.5, it: 'list2', rz: 'graves' },
-  { id: 'sm:l3', x: 43.5, y: 40.5, it: 'list3', rz: 'cipher' },
+  { id: 'sm:l1', x: 20.5, y: 33.5, it: 'list1', rz: 'headline', need: 'steam_hid' },
+  { id: 'sm:l2', x: 3.5, y: 33.5, it: 'list2', rz: 'graves', need: 'steam_hid' },
+  { id: 'sm:l3', x: 43.5, y: 40.5, it: 'list3', rz: 'cipher', need: 'steam_hid' },
 ];
 /** Die Lokomotive am Bahnsteig (Druckventil). */
 export const LOCO = { x: 39.5, y: 28.8 };

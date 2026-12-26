@@ -1,5 +1,6 @@
 /** Der Held: Werte, Aktionen (Angriff, Rundumschlag, Rolle, Gegenstände) und Interaktion. */
-import { riddle } from '../game/riddles.js';
+import { WAITS, riddle } from '../game/riddles.js';
+import { chestWaits } from '../world/epochs.js';
 import { useMagnet } from '../game/magnet.js';
 import { useJet } from '../game/steamjet.js';
 import { isKit, useKit } from '../game/kits.js';
@@ -117,7 +118,8 @@ export function interact() {
   for (const c of game.world.chests) {
     if (c.hidden && !game.S.cleared[game.world.id + ':' + c.hidden]) continue;
     if (!game.S.opened[c.id] && Math.hypot(c.x * TS - fx, c.y * TS - fy) < 14) {
-      if (c.rz) riddle(c.rz, () => openChest(c));
+      if (chestWaits(c, game.S)) say([WAITS[c.rz] || '|Das lässt du lieber liegen.']);
+      else if (c.rz) riddle(c.rz, () => openChest(c));
       else openChest(c);
       return true;
     }

@@ -91,6 +91,10 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   Kleon, Hanna, Ida und Robbi, mit Tipps und Belohnung. Offen: Moderne behält das Code-Terminal, Theos Hinweise bleiben Gespräche.
 - #132 Gespräch mit Emil führte zum anderen Automaten, #131/#133 Melden-Fenster (Fehler rot, Verbesserung orange, keine Stufen),
   #134 Version im Intro, Antippen auch hochkant → v3.17.1 (erledigt). Alle Figuren aller Welten auf denselben Fehler geprüft (Ula verschwand mitten im Satz).
+- #135 Pausenmenü neu → v3.18.0 (erledigt): Karte zuerst, sechs Seiten ohne Unterseiten, links antippen, rechts Beschreibung, eine Schrift.
+- #130 Aufträge vor Fundorten → v3.18.0 (erledigt): Feuerstein, Kartenteile und die Liste gehen erst nach dem Auftrag; Theo erst, wenn Edda
+  von ihm erzählt; Mondlandung erst nach Juri; Kinder erst nach Pim. Jede Nebenaufgabe nennt „von wem“ und „warum“. „Die Flammensegen“ gestrichen.
+- #136 Geschichte und Lösbarkeit prüfen → offen. #137 mehr Platz, weniger Gerede → offen (nach #136).
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

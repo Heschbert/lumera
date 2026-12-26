@@ -8,9 +8,10 @@ import { RH, RW } from '../core/config.js';
 import { game } from '../core/state.js';
 import { goalSpot } from '../game/goal.js';
 import { curProgress } from '../game/quests.js';
-import { visKey } from '../world/epochs.js';
+import { chestWaits, visKey } from '../world/epochs.js';
 import { PLACE, buildMini } from '../render/hud.js';
 import { el } from './dom.js';
+import { sure } from './menu-kit.js';
 
 /** Zoom in CSS-Pixeln pro Feld und Mittelpunkt in Feldern. Bleibt zwischen zwei Öffnungen. */
 const cam = { z: 0, x: 0, y: 0 };
@@ -127,7 +128,7 @@ function drawOver(g, W, H, t) {
     if (S.beacons[b.id]) dot(g, px(b.x + 0.5), py(b.y + 0.5), 4, '#7fe0ff');
   if (small)
     for (const c of o.chests || [])
-      if ((seen(c.x, c.y) || S.flags.chestMap) && !S.opened[c.id]) {
+      if ((seen(c.x, c.y) || S.flags.chestMap) && !S.opened[c.id] && !chestWaits(c, S)) {
         g.fillStyle = '#e8b04a';
         g.fillRect(px(c.x + 0.5) - 3, py(c.y + 0.5) - 3, 6, 6);
         g.strokeStyle = '#000';
@@ -263,7 +264,7 @@ function drawDungeon(g, W, H) {
 
 /** Baut die Karte für das Menü-Panel. */
 /**
- * @param {{shrink?: () => void, close?: () => void}} [h] Verkleinern (zurück ins Menü) und Weiterspielen
+ * @param {{home?: (() => void)|null, room?: (() => void)|null}} [h] Heimreise und „Raum neu starten“
  */
 export function mapView(h = {}) {
   const cv = el('canvas', { class: 'mapcv' });
@@ -309,11 +310,12 @@ export function mapView(h = {}) {
     n.style.setProperty('--c', c);
     return n;
   };
-  const top = el(
+  // Heimreise und „Raum neu“ fragen nach, damit ein Fehltipp nichts auslöst
+  const acts = el(
     'div',
-    { class: 'maptop' },
-    h.shrink ? btn('✕', 'Karte verkleinern', h.shrink) : null,
-    h.close ? btn('▶', 'Weiterspielen', h.close) : null,
+    { class: 'mapacts' },
+    h.room ? sure('Raum neu starten', 'Wirklich neu starten?', h.room) : null,
+    h.home ? sure('⌂ Heimreise', 'Wirklich ins Dorf?', h.home) : null,
   );
   const legend = isOver
     ? el(
@@ -348,12 +350,12 @@ export function mapView(h = {}) {
       );
   const cur = game.S && curProgress(game.S, game.over ? game.over.id : 'over').cur;
   const info =
-    cur && isOver ? el('div', { class: 'mapinfo' }, el('i', {}, '★'), ' ' + cur.text) : null;
+    cur && isOver ? el('div', { class: 'mapinfo' }, '★ ' + (cur.short || cur.text)) : null;
   const wrap = el(
     'div',
     { class: 'mapwrap' },
     cv,
-    top,
+    acts,
     ...(info ? [info] : []),
     ...(controls ? [controls] : []),
     legend,

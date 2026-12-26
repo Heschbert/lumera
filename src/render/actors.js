@@ -1,4 +1,5 @@
 /** Zeichnen von Figuren und Objekten: Bewohner, Gegner, Truhen, Geschosse, Aufsammelbares. */
+import { chestWaits } from '../world/epochs.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { drawRiddleSpot } from './riddles.js';
@@ -654,7 +655,7 @@ export function drawChest(c) {
   cx.save();
   cx.translate(x, y);
   if (c.rz) {
-    drawRiddleSpot(cx, c.rz, op, game.tm + c.x);
+    drawRiddleSpot(cx, c.rz, op, chestWaits(c, game.S) ? null : game.tm + c.x);
     return cx.restore();
   }
   cx.fillStyle = 'rgba(0,0,0,.3)';

@@ -22,9 +22,9 @@ const SEA_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 export const HARBOR = { x: 39.5, y: 31.6 };
 /** Die drei Teile der Ordenskarte: Leuchtturm, Schiffsfriedhof, Perlentaucher-Bucht. */
 export const MAP_PARTS = [
-  { id: 'se:m1', x: 42.5, y: 24.5, it: 'map1', rz: 'compass' },
-  { id: 'se:m2', x: 46.5, y: 20.5, it: 'map2', rz: 'ropes' },
-  { id: 'se:m3', x: 46.5, y: 41.5, it: 'map3', rz: 'clam' },
+  { id: 'se:m1', x: 42.5, y: 24.5, it: 'map1', rz: 'compass', need: 'sea_met' },
+  { id: 'se:m2', x: 46.5, y: 20.5, it: 'map2', rz: 'ropes', need: 'sea_met' },
+  { id: 'se:m3', x: 46.5, y: 41.5, it: 'map3', rz: 'clam', need: 'sea_met' },
 ];
 /** Wo die Kapitänin steht. */
 export const CAPTAIN = { x: 46.5, y: 30.6 };

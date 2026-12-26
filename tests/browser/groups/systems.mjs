@@ -131,6 +131,15 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
         prev = s;
         await tap(56 + (i % 3) * 24, 31 + Math.floor(i / 3) * 20);
       };
+      // Ohne Bruks Auftrag nur ein Satz, kein Rätsel (#130)
+      await page.evaluate(() => (window.__dbg.S.flags.st_met = 0));
+      expect(
+        await visit()
+          .then(() => false)
+          .catch(() => true),
+        'Fundort offen ohne Auftrag',
+      );
+      await page.evaluate(() => (window.__dbg.S.flags.st_met = 1));
       await visit();
       expect(await page.isDisabled('#drillTip'), 'Tipp ist sofort frei');
       await press(steps[0]);
@@ -579,8 +588,7 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     expect(!(await page.isVisible('#dlg')), 'Segen unterbricht das Spiel');
     await page.tap('#bM');
     await page.waitForTimeout(200);
-    await page.tap('#menu .tabs [data-tab="char"]');
-    await page.tap('#menu .subs [data-sub="bless"]');
+    await page.tap('#menu .tabs [data-tab="powers"]');
     await page.tap('#menu .takebless >> nth=0');
     await page.waitForTimeout(100);
     await page.tap('#menu .tabs .close');
@@ -589,9 +597,8 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     expect(t[0] === 3 && t[1] === 'bolt', 'Lichtschlag nicht gewählt: ' + JSON.stringify(t));
     await page.tap('#bM');
     await page.waitForTimeout(200);
-    await page.tap('#menu .tabs [data-tab="char"]');
-    await page.tap('#menu .subs [data-sub="bless"]');
-    expect(await page.isVisible('#menu .bless.on'), 'Segen fehlt im Menü');
+    await page.tap('#menu .tabs [data-tab="powers"]');
+    expect(await page.isVisible('#menu .row.have'), 'Segen fehlt im Menü');
     await page.tap('#menu .tabs .close');
     await page.waitForTimeout(200);
     expect(await page.isVisible('#bL'), 'Lichtkugel fehlt');

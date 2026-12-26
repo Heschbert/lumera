@@ -117,6 +117,19 @@ const TALK = {
   },
 };
 
+/** Fundorte vor ihrem Auftrag (#130): Lio sieht sie, aber sie gehen ihn noch nichts an. */
+export const WAITS = {
+  stones: '|Neun Steine im Moos, im Quadrat. Du lässt sie, wie sie sind.',
+  bundles: '|Neun Bündel Gras. Jemand hat für den Winter gesammelt.',
+  logjam: '|Ein eingestürzter Unterstand. Besser nichts anfassen.',
+  compass: '|Eine alte Kiste mit einem Kompass-Schloss. Sie gehört dir nicht.',
+  ropes: '|Altes Tauwerk, hoffnungslos verknotet.',
+  clam: '|Eine Riesenmuschel, fest geschlossen.',
+  headline: '|Ein Stapel alter Zeitungen, vom Regen gewellt.',
+  graves: '|Kreuze ohne Namen. Du nimmst die Mütze ab und gehst leise weiter.',
+  cipher: '|Das Gewerkschaftshaus, von der Wache verwüstet. Hier ist niemand mehr.',
+};
+
 /** Rätsel stellen; danach (oder wenn es schon gelöst ist) geht es mit `done` weiter. */
 export function riddle(id, done) {
   const f = game.S.flags,

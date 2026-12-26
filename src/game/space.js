@@ -926,6 +926,7 @@ function talkJuri() {
         ]),
     ]);
   if (!f.sp_arr) return say(['Juri|Hey! Pilot Juri. Ich warte auf den Versorgungslander.']);
+  f.sp_juri = 1;
   ask(
     'Juri',
     'Der Lander kommt runter, aber der Autopilot ist tot! Ich habe hier die Fernsteuerung. Halt den Schub, um zu bremsen – und lande sanft. Übernimmst du?',

@@ -8,7 +8,7 @@ import { USABLE } from '../core/save.js';
 import { game } from '../core/state.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { el } from './dom.js';
-import { ITEM_LABEL } from './menu.js';
+import { ITEM_LABEL } from './labels.js';
 import { waitingBlessings } from '../game/blessing.js';
 import { solemn } from '../game/solemn.js';
 import { maxLight, skillCost } from '../game/progress.js';

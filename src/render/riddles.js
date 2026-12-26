@@ -201,5 +201,5 @@ export function drawRiddleSpot(cx, id, open, t) {
   cx.ellipse(0, 6, 11, 3, 0, 0, 7);
   cx.fill();
   LOOK[id](cx, open);
-  if (!open && Math.sin(t * 3) > 0.6) box(cx, [[5, -11, 2, 2, '#fff0c8']]);
+  if (!open && t !== null && Math.sin(t * 3) > 0.6) box(cx, [[5, -11, 2, 2, '#fff0c8']]);
 }

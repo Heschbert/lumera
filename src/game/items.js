@@ -106,6 +106,12 @@ const ITEM = {
   s50: ['50 Funken', 'Ein ganzer Beutel voller Funken!'],
 };
 
+/** Was ein Werkzeug kann (Menü); das Schwert liegt in keiner Truhe. */
+export const itemInfo = (it) =>
+  it === 'sword'
+    ? 'Deine Klinge. A schlägt zu, A halten ist der Rundumschlag. Hadra im Dorf schmiedet sie besser.'
+    : ITEM[it][1];
+
 export function giveItem(it, done) {
   sfx.chest();
   const [n, d] = ITEM[it];

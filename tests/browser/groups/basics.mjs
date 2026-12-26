@@ -360,7 +360,7 @@ export default async function ({ page, step, drain, expect, base }) {
     expect((await page.evaluate(() => window.__dbg.S.sel)) === 'bombs', 'Taste 1 wählt nicht');
   });
 
-  await step('Überblick: Zielanzeige, Reise-Reiter und zoombare Karte', async () => {
+  await step('Überblick: Zielanzeige, Menü mit Karte zuerst, jede Seite', async () => {
     await page.evaluate(() => {
       const d = window.__dbg;
       d.enterOver(40, 62);
@@ -371,9 +371,12 @@ export default async function ({ page, step, drain, expect, base }) {
     expect(((await page.textContent('#goal')) || '').length > 4, 'Zielanzeige leer');
     await page.tap('#goal');
     await page.waitForTimeout(200);
-    expect(await page.isVisible('#menu .nowbox'), 'Reise-Überblick fehlt');
+    expect(
+      (await page.getAttribute('#menu .detail', 'data-for')) === 'story',
+      'Aufgabe der Geschichte ist nicht offen',
+    );
     expect(!(await page.isVisible('#bA')), 'Tasten liegen über dem Menü');
-    await page.tap('#goalMapBtn');
+    await page.tap('#menu .detail .acts button:first-child');
     await page.waitForTimeout(300);
     const snap = () =>
       page.$eval('.mapcv', (c) => c.toDataURL().length + ':' + c.toDataURL().slice(-200));
@@ -381,24 +384,29 @@ export default async function ({ page, step, drain, expect, base }) {
     await page.tap('.mapctl button:first-child');
     await page.waitForTimeout(150);
     expect(a !== (await snap()), 'Zoom ändert die Karte nicht');
-    expect(!(await page.isVisible('#menu .tabs')), 'Karte ist nicht bildschirmfüllend');
-    await page.tap('.maptop button:first-child');
+    // Heimreise fragt nach: Ein Tipp allein bewirkt nichts
+    await page.tap('.mapacts button:last-child');
+    expect(await page.isVisible('.mapacts .armed'), 'Heimreise fragt nicht nach');
+    // #135: Karte zuerst, eine Ebene; jeder Eintrag öffnet rechts seine Beschreibung ohne Querscrollen
+    await page.tap('#menu .tabs .close');
     await page.waitForTimeout(150);
-    expect(await page.isVisible('#menu .tabs'), 'Verkleinern führt nicht ins Menü zurück');
-    // #100: drei Reiter, Unterreiter, jede Seite passt auf einen Bildschirm
+    await page.tap('#bM');
+    await page.waitForTimeout(200);
+    expect(await page.isVisible('.mapcv'), 'Menü öffnet nicht mit der Karte');
     const tabs = await page.$$eval('#menu .tabs [data-tab]', (b) => b.map((x) => x.dataset.tab));
-    expect(tabs.join() === 'char,quests,options', 'Reiter: ' + tabs);
-    for (const [t, s] of [
-      ['char', 'over'],
-      ['char', 'bless'],
-      ['char', 'bag'],
-      ['quests', 'story'],
-      ['quests', 'diary'],
-    ]) {
+    expect(tabs.join() === 'map,quests,held,powers,diary,options', 'Seiten: ' + tabs);
+    for (const t of tabs.slice(1)) {
       await page.tap(`#menu .tabs [data-tab="${t}"]`);
-      await page.tap(`#menu .subs [data-sub="${s}"]`);
-      const fit = await page.$eval('#menu .panel', (p) => p.scrollHeight - p.clientHeight);
-      expect(fit <= 2, `${t}/${s} ist ${fit}px zu hoch`);
+      const ids = await page.$$eval('#menu .pick [data-id]', (b) => b.map((x) => x.dataset.id));
+      for (const id of ids) {
+        await page.tap(`#menu .pick [data-id="${id}"]`);
+        const r = await page.$eval('#menu .detail', (d) => [
+          d.dataset.for,
+          d.innerText.trim().length,
+          d.scrollWidth - d.clientWidth,
+        ]);
+        expect(r[0] === id && r[1] > 3 && r[2] <= 1, `${t}/${id}: ${r}`);
+      }
     }
     await page.tap('#menu .tabs .close');
     await page.waitForTimeout(150);
@@ -533,6 +541,8 @@ export default async function ({ page, step, drain, expect, base }) {
     const ok = await page.evaluate(async () => {
       const st = window.__dbg.S.story;
       const m = await import('/src/ui/menu.js');
+      const { chosen } = await import('/src/ui/menu-kit.js');
+      delete chosen.diary;
       m.openMenu('diary');
       const shown = [...document.querySelectorAll('#menu .dentry')].some((x) =>
         x.textContent.includes('Geholfen'),

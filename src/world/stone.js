@@ -18,9 +18,9 @@ export const STONE_GATE = [
 ];
 /** Was das Urfeuer braucht: Feuerstein, Zunder und Trockenholz (Aufgabe und Richtungspfeil). */
 export const FLINTS = [
-  { id: 'st:f1', x: 9.5, y: 30.5, it: 'flint', rz: 'stones' },
-  { id: 'st:f2', x: 52.5, y: 24.5, it: 'tinder', rz: 'bundles' },
-  { id: 'st:f3', x: 14.5, y: 40.5, it: 'wood', rz: 'logjam' },
+  { id: 'st:f1', x: 9.5, y: 30.5, it: 'flint', rz: 'stones', need: 'st_met' },
+  { id: 'st:f2', x: 52.5, y: 24.5, it: 'tinder', rz: 'bundles', need: 'st_met' },
+  { id: 'st:f3', x: 14.5, y: 40.5, it: 'wood', rz: 'logjam', need: 'st_met' },
 ];
 /** Sicherer Bereich: das Ur-Dorf (Gegner bleiben draußen). */
 const STONE_SAFE = { x0: 19, y0: 21, x1: 42, y1: 44 };

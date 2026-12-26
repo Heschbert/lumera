@@ -31,7 +31,7 @@ export function syncNpcs(w = game.over) {
     n.hidden = false;
     if (n.id === 'tamo' && f.tamoGone) n.hidden = true;
     if (KIDS[n.id]) {
-      const [x, y] = f['kid_' + n.id] ? KIDS[n.id] : n.home;
+      const [x, y] = f['kid_' + n.id] || !f.kidsAsked ? KIDS[n.id] : n.home;
       n.x = x;
       n.y = y;
     }
@@ -160,6 +160,11 @@ export function talkStory(n) {
 function talkKid(n) {
   const f = game.S.flags,
     key = 'kid_' + n.id;
+  // Bis Pim um Hilfe bittet, sind die drei noch zu Hause (#130)
+  if (!f.kidsAsked && !f[key]) {
+    say([`${n.name}|Pim sagt, die Flammen leuchten schöner als Sterne. Ich will das sehen!`]);
+    return true;
+  }
   if (f[key]) {
     say([`${n.name}|Zu Hause ist es am schönsten! Danke, Lio.`]);
     return true;
@@ -184,6 +189,7 @@ export function talkVillageExtra(n) {
     const found = Object.keys(KIDS).filter((k) => f['kid_' + k]).length;
     if (!f.kidsAsked && S.done.moss) {
       f.kidsAsked = 1;
+      syncNpcs();
       store();
       say([
         'Pim|Lio, hilf mir! Lotti, Bo und Tiki wollten das Licht der Flammen sehen und sind nicht zurückgekommen.',

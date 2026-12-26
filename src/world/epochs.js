@@ -64,6 +64,9 @@ export function npcShown(n, S) {
   return !(n.until && S.flags[n.until]);
 }
 
+/** Truhe oder Fundort, mit dem Lio noch nichts anfangen kann (`need`: Flagge des Auftrags, #130). */
+export const chestWaits = (c, S) => !!c.need && !S.flags[c.need] && !S.opened[c.id];
+
 /** Brennt das Urfeuer? (Nach Krohs Sabotage erst wieder, wenn die Bärenhöhle befreit ist.) */
 export const fireBurns = (S) => !!S.flags.st_fire && (!S.flags.st_sab || !!S.done.mammoth);
 

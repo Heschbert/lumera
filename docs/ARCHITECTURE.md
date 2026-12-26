@@ -282,7 +282,7 @@ veränderliche Daten gehören in `game` oder `view`.
   ersetzt höchstens einen schwächeren Ersatz. `swapAlt` tauscht jederzeit; trägt Lio bewusst das schwächere Teil
   (`pinned`), landen Funde nur noch im Ersatz. Einzelstücke (#114) kommen ins Andenken-Regal (`S.relics`, `wearRelic`) statt
   zu Funken, fallen erst, wenn Lio die Figur kennt (`UNIQUES[].f`), jedes nur einmal, und wachsen mit Lios Stufe
-  (`growUniques`). Menü: `slotDetail`/`swapCard` in `ui/menu.js`. `lootText` für Meldungen.
+  (`growUniques`). Menü: Seite „Lio“ in `ui/menu-held.js`. `lootText` für Meldungen.
   `sanitizeItem` prüft Teile aus dem Speicher und rechnet alte Grundwerte um (`OLD_MODS`: Stärke → Schwertschaden
   usw.). Heiltränke in `S.pots` (`potMax` = 6). Gegner lassen Beute in `entities/combat.js` fallen; das
   Menü zeigt die Plätze unter Held → Übersicht, Symbole aus `ui/itemicon.js`. Bricks Sonnenbrille ist
@@ -330,7 +330,7 @@ veränderliche Daten gehören in `game` oder `view`.
   liegen auf der blauen Lichtkugel (`S.skill`) und kosten Licht (`S.lp`, `maxLight`, `lightRegen`,
   `skillCost`). Gewirkt wird in `game/skills.js` (`castSkill`: Lichtschlag, Heilung, Lichtkreis = Id `lantern`;
   `lightTick`), Knopf `#bL` bzw. Taste F; er vergrößert den Lichtkreis (`darkness` in
-  `render/tools.js`). Menü: Held → Segen (`blessPanel` in `ui/menu.js`). Spielwerte wie Rollen-Abklingzeit,
+  `render/tools.js`). Menü: Seite „Kräfte“ (`ui/menu-powers.js`). Spielwerte wie Rollen-Abklingzeit,
   Aufsammel-Radius oder Vorratsgrenzen kommen **nur** über `stat.*` – nie fest im Code.
 
 ## Geschichte: Kapitel 0–7 (Ablauf je Epoche)
@@ -455,20 +455,19 @@ veränderliche Daten gehören in `game` oder `view`.
 - `core/settings.js`: Lautstärken, Tastengröße, Schwierigkeit, Zielanzeige (`goal`) und Zielpfeil
   (`arrow`; aus = „Frei erkunden“, die Zielanzeige wird blass); eigener Speicher-Schlüssel,
   gilt für alle Speicherplätze, wird wie der Spielstand geprüft.
-- `ui/menu.js`: Pausemenü mit drei Reitern in einer Seitenleiste (seit v2.6, #100); darunter Weiterspielen und
-  Hauptmenü (zweimal tippen: speichert und kehrt zum Titel zurück). Seit v1.44.0 (#27) hat jeder
-  Reiter Unterreiter (`SUBS`, Zustand in `sub`, Leiste `subBar(tab)`, CSS `.subs`), damit jede Seite
-  auf einen iPhone-Bildschirm quer passt: Held (Übersicht mit Werten und vier Plätzen · Segen ·
-  Taschen · Doggo, sobald er dabei ist), Reise (Jetzt · Geschichte · Aufgaben · Tagebuch · Karte),
-  Optionen (Spiel · Ton & Tasten · Test im Entwicklermodus). `openMenu(tab, part)`/`show(tab, part)`
-  springen direkt auf einen Unterreiter; alte Namen (`journey`, `comp`, `gear`, `talents`, `diary`)
-  werden umgeleitet. Die Karte öffnet
-  bildschirmfüllend (`#menu.mapfull`, ✕ zurück zum vorigen Reiter, ▶ weiterspielen).
-  „Fehler melden“ steht im Entwicklermodus unter Optionen · Test und geht auch im Hochformat
-  (`body.reporting` blendet den Drehhinweis aus).
+- `ui/menu.js`: Pausemenü (#135, v3.18). Eine Reihe Reiter, eine Ebene: Karte · Aufgaben · Lio · Kräfte · Tagebuch ·
+  Optionen, dazu „▶ Weiter“. `openMenu(tab = 'map', pick)` öffnet immer mit der Karte, `pick` wählt einen Eintrag vor.
+  Jede Seite außer der Karte entsteht mit `split(page, entries)` aus `ui/menu-kit.js`: links antippen, rechts steht, was es
+  ist. Seiten: `menu-quests`, `menu-held`, `menu-powers`, `menu-diary`, `menu-options`. Aussehen nur in `styles/menu.css`
+  (eine Schrift, drei Größen `--t/--m/--s`); keine eigenen Größen je Seite. Namen der Werkzeuge in `ui/labels.js`.
+  „Melden“ steht unter Optionen und geht auch im Hochformat (`body.reporting` blendet den Drehhinweis aus).
   Solange es offen ist, trägt `body` die Klasse `inmenu` und die Touch-Tasten sind ausgeblendet.
 - `ui/mapview.js`: zoombare Karte als eigenes Canvas im Menü (ziehen, zwei Finger, Mausrad,
-  Doppeltipp, +/−). Das Ziel der Hauptgeschichte ist ein Stern.
+  Doppeltipp, +/−), darunter Kurzziel, „Raum neu starten“ und „Heimreise“ (mit Rückfrage). Das Ziel der Hauptgeschichte ist
+  ein Stern.
+- Aufträge und Fundorte (#130): Truhen/Fundorte mit `need: '<Flagge>'` sieht Lio, sie öffnen sich aber erst nach dem
+  Auftrag (`chestWaits` in `world/epochs.js`, ein Satz dazu in `WAITS`, `game/riddles.js`). Jede Nebenaufgabe hat `from`
+  (von wem) und `why` (wozu); beginnt eine, zeigt `questfx.js` kurz „Neue Nebenaufgabe“, ohne das Spiel anzuhalten.
 - `ui/goal.js`: Zielanzeige unter der Lebenskugel. Die Hauptschritte in `game/quests.js` haben dafür
   `short` (Kurztext), `ch` (Kapitel aus `CHAPTERS`) und `at` (Dungeon-Id oder Feld [x,y]);
   `mainProgress(S)` liefert den aktuellen Stand. Ein neues Ziel leuchtet kurz auf und wird dann blass (#124).

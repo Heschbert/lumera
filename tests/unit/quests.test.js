@@ -124,3 +124,25 @@ test('Kapitelzählung: nie 0/0, fertige Epochen zählen voll (#51)', async () =>
   assert.equal(a, b);
   assert.ok(storyShare(s) > 0 && storyShare(s) < 1);
 });
+
+test('Fundorte warten auf ihren Auftrag (#130)', async () => {
+  await import('./helpers/dom-stub.js');
+  const { chestWaits } = await import('../../src/world/epochs.js');
+  const { WAITS } = await import('../../src/game/riddles.js');
+  let n = 0;
+  for (const ep of ['stone', 'sea', 'steam'])
+    for (const c of EPOCHS[ep].gen().chests.filter((q) => q.need)) {
+      const S = newSave();
+      n++;
+      assert.ok(chestWaits(c, S), c.id);
+      assert.ok(WAITS[c.rz], `${c.id}: ohne Satz`);
+      S.flags[c.need] = 1;
+      assert.ok(!chestWaits(c, S), c.id);
+    }
+  assert.equal(n, 9);
+});
+
+test('Nebenaufgaben sagen, von wem und wozu (#130)', () => {
+  for (const q of QUESTS.filter((x) => !x.main && !x.ep))
+    assert.ok(q.from && q.why, `${q.id}: from oder why fehlt`);
+});

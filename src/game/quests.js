@@ -15,6 +15,9 @@ export const flints = (S) => FLINTS.filter((f) => S.opened[f.id]).length;
 export const fortyFound = (S) => FORTY.filter((m) => S.opened[m.id]).length;
 /** Hinweise auf Eddas verschwundenen Bruder (Elektrizität). */
 export const broHints = (S) => ['el_h1', 'el_h2', 'el_h3'].filter((f) => S.flags[f]).length;
+/** Weiß Lio von Eddas Bruder? Sie erzählt es ihm selbst; nach dem Umspannwerk weiß es die ganze Stadt. */
+export const theoKnown = (S) =>
+  !!(S.flags.el_asked || S.flags.edda_saved || S.flags.edda_dead || broHints(S));
 /** Miras sieben Muscheln, eine pro Epoche (Truhen-IDs). */
 export const SHELLS = ['st', 'an', 'se', 'sm', 'el', 'ci', 'sp'].map((p) => p + ':shell');
 export const shellsFound = (S) => SHELLS.filter((id) => S.opened[id]).length;
@@ -34,7 +37,8 @@ export const mapParts = (S) => MAP_PARTS.filter((m) => S.opened[m.id]).length;
  * @typedef {{text:string, short?:string, ch?:number, at?:string|number[], done:(S:any)=>boolean}} Step
  * short: Kurzform für die Zielanzeige, ch: Kapitel, at: Dungeon-Id oder Feld [x,y] für die Karte.
  */
-/** @typedef {{id:string, title:string, main?:boolean, start:(S:any)=>boolean, steps:Step[]}} Quest */
+/** @typedef {{id:string, title:string, main?:boolean, start:(S:any)=>boolean, steps:Step[],
+ *   from?:string, why?:string}} Quest */
 
 /** @type {Quest[]} */
 export const QUESTS = [
@@ -71,6 +75,8 @@ export const QUESTS = [
     // Freigestellt: Lumeras übrige Leuchtfeuer, wenn Lio zwischen zwei Zeiten heimkommt (Review 3)
     id: 'fires',
     title: 'Das ergraute Lumera',
+    from: 'freiwillig, wenn du zu Hause bist',
+    why: 'Jedes Leuchtfeuer gibt Lumera ein Stück Farbe zurück.',
     start: (S) => !!S.flags.c0_night,
     steps: [
       {
@@ -90,6 +96,8 @@ export const QUESTS = [
   {
     id: 'seal',
     title: 'Das Schattensiegel',
+    from: 'freiwillig, wenn du zu Hause bist',
+    why: 'Im Aschenturm sitzt der Verlöscher, der Lumeras Feuer frisst.',
     start: (S) => !!S.flags.c0_night && !!S.done.dune && !!S.done.tide,
     steps: [
       {
@@ -145,6 +153,8 @@ export const QUESTS = [
   {
     id: 'trade',
     title: 'Ein Fisch auf Reisen',
+    from: 'die Leute von Lumera',
+    why: 'Jeder tauscht, was er hat, gegen das, was ihm fehlt. Am Ende bekommst du etwas Gutes.',
     start: (S) => S.trade > 0,
     steps: [
       { text: 'Bring den Silberfisch zu Frida im Eisgebirge.', done: (S) => S.trade >= 2 },
@@ -373,6 +383,8 @@ export const QUESTS = [
   {
     id: 'forty',
     title: 'Die Liste der Vierzig',
+    from: 'Hanna in der Fabrikstadt',
+    why: 'Mit den Namen der Toten kannst du Baron Stahl vielleicht noch erreichen.',
     start: (S) => !!S.flags.steam_hid,
     steps: [
       {
@@ -385,7 +397,9 @@ export const QUESTS = [
   {
     id: 'theo',
     title: 'Der verschwundene Bruder',
-    start: (S) => !!S.flags.el_arr,
+    from: 'Edda Volt in Volthafen',
+    why: 'Edda sucht ihn, seit sie ein Kind war. Vielleicht ist er noch zu finden.',
+    start: theoKnown,
     steps: [
       {
         text: 'Edda Volts kleiner Bruder Theo verschwand vor fünfzig Jahren. Frag Frieda am Klappenschrank, Max am Kino und Hanne am Kiosk.',
@@ -448,6 +462,8 @@ export const QUESTS = [
   {
     id: 'club',
     title: 'Bricks Club',
+    from: 'Brick',
+    why: 'Es war sein letzter Wunsch.',
     start: (S) => !!S.flags.brick_dead,
     steps: [
       {
@@ -550,6 +566,8 @@ export const QUESTS = [
   {
     id: 'shells',
     title: 'Miras Muschelkette',
+    from: 'Mira',
+    why: 'Jede Muschel hält eine von Miras Erinnerungen fest, bevor sie verblasst.',
     start: (S) => shellsFound(S) > 0 || !!S.flags.page_8,
     steps: [
       {
@@ -567,7 +585,9 @@ export const QUESTS = [
   {
     id: 'lander',
     title: 'Mondlandung',
-    start: (S) => !!S.flags.sp_arr,
+    from: 'Pilot Juri auf der Mondstation',
+    why: 'Im Lander stecken die Vorräte der Station für einen Monat.',
+    start: (S) => !!(S.flags.sp_juri || S.flags.space_land),
     steps: [
       {
         text: 'Pilot Juri am Landeplatz braucht Hilfe: Der Autopilot des Versorgungslanders ist ausgefallen.',
@@ -580,6 +600,8 @@ export const QUESTS = [
   {
     id: 'kids',
     title: 'Verirrte Kinder',
+    from: 'Pim im Dorf',
+    why: 'Drei Kinder sind nicht nach Hause gekommen.',
     start: (S) => S.flags.kidsAsked,
     steps: [
       { text: 'Finde Lotti (im Osten, in den Bergen).', done: (S) => S.flags.kid_lina },
@@ -591,6 +613,8 @@ export const QUESTS = [
   {
     id: 'bounty',
     title: 'Branns Kopfgeld',
+    from: 'Brann im Dorf',
+    why: 'Er zahlt für jedes erledigte Ziel.',
     start: (S) => S.flags.bounty,
     steps: [
       {
@@ -613,6 +637,8 @@ export const QUESTS = [
   {
     id: 'beacons',
     title: 'Leuchtfeuer der Reisenden',
+    from: 'selbst entdeckt',
+    why: 'Zwischen brennenden Säulen kannst du sofort hin und her reisen.',
     start: (S) => Object.keys(S.beacons).length > 0,
     steps: [
       {
@@ -624,6 +650,8 @@ export const QUESTS = [
   {
     id: 'smith',
     title: 'Hadras Schmiede',
+    from: 'Schmiedin Hadra',
+    why: 'Dein Schwert und deine Rüstung werden stärker.',
     start: (S) => S.flags.metHadra,
     steps: [
       {
@@ -636,21 +664,6 @@ export const QUESTS = [
         at: [50.5, 66.5],
         text: 'Hol dir bei Hadra den Meisterschliff.',
         done: (S) => S.swordLv >= 3,
-      },
-    ],
-  },
-  {
-    id: 'bless',
-    title: 'Die Flammensegen',
-    start: (S) => !!S.done.moss,
-    steps: [
-      {
-        text: 'Wähle den Segen des Moosfeuers.',
-        done: (S) => S.bless.moss !== undefined,
-      },
-      {
-        text: 'Sammle vier Flammensegen.',
-        done: (S) => Object.keys(S.bless).length >= 4,
       },
     ],
   },
@@ -670,6 +683,8 @@ export function questStatus(S) {
     return {
       id: q.id,
       title: q.title,
+      from: q.from || '',
+      why: q.why || '',
       main: !!q.main,
       ep: q.ep || null,
       prev: q.prev || null,

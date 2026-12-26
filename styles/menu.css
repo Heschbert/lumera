@@ -1,0 +1,571 @@
+/*
+ * Pausemenü (#135): eine Schrift (Nunito, gut lesbar, auch bei Zahlen) in drei Größen.
+ * --t Titel, --m Text, --s Notiz. Andere Größen gibt es hier bewusst nicht.
+ */
+#menu {
+  --t: 18px;
+  --m: 14px;
+  --s: 12px;
+  --gold: #ffd77a;
+  --line: rgba(255, 255, 255, 0.1);
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  gap: 10px;
+  pointer-events: none;
+  padding: calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+  color: #dfe6f5;
+}
+#menu:not(.hide) {
+  background: rgba(6, 8, 16, 0.8);
+}
+#menu,
+#menu button {
+  font:
+    600 var(--m) / 1.35 Nunito,
+    sans-serif;
+}
+#menu small,
+#menu .note {
+  font-size: var(--s);
+  font-weight: 500;
+  color: #9aa6c4;
+}
+#menu p {
+  margin: 6px 0;
+}
+#menu b {
+  font-weight: 800;
+}
+#menu h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin: 0 0 8px;
+  font-size: var(--t);
+  font-weight: 800;
+  color: var(--gold);
+}
+#menu * + h3 {
+  margin-top: 14px;
+}
+#menu button {
+  color: #1b1b2b;
+  background: var(--gold);
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  min-height: 40px;
+}
+#menu button.sec {
+  background: rgba(255, 255, 255, 0.1);
+  color: #dfe6f5;
+}
+#menu button.armed {
+  background: #e86a50;
+  color: #fff;
+}
+#menu .dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff7a5a;
+  box-shadow: 0 0 8px #ff7a5a;
+}
+/* Leiste links */
+#menu .tabs {
+  pointer-events: auto;
+  flex: none;
+  width: 128px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#menu .tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 1 44px;
+  min-height: 32px;
+  padding: 2px 12px;
+  background: rgba(30, 35, 55, 0.92);
+  color: #dfe6f5;
+}
+#menu .tabs button.on {
+  background: var(--gold);
+  color: #2a1a08;
+}
+#menu .tabs .gap {
+  flex: 1;
+}
+#menu .tabs .close {
+  justify-content: center;
+  background: #2a9a62;
+  color: #fff;
+}
+/* Seite rechts */
+#menu .panel {
+  pointer-events: auto;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: #171b2e;
+  border: 2px solid #e8c66a;
+  border-radius: 14px;
+}
+#menu .split {
+  display: flex;
+  height: 100%;
+}
+#menu .pick,
+#menu .detail {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+#menu .pick {
+  flex: none;
+  width: 38%;
+  max-width: 270px;
+  box-sizing: border-box;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+#menu .detail {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 16px;
+}
+#menu .detail.alone {
+  height: 100%;
+  box-sizing: border-box;
+}
+#menu .group {
+  margin-top: 6px;
+}
+#menu .group:first-child {
+  margin-top: 0;
+}
+#menu .row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+}
+#menu .row span {
+  min-width: 0;
+}
+#menu .row small {
+  flex: none;
+}
+#menu .row.sel {
+  background: rgba(255, 215, 122, 0.2);
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+#menu .cells {
+  flex: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+  gap: 5px;
+}
+#menu .cell {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  min-width: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid var(--line);
+}
+#menu .cell.sel {
+  background: rgba(255, 215, 122, 0.25);
+  border-color: var(--gold);
+}
+#menu .cell.onb:not(.sel) {
+  border-color: #6ad08a;
+}
+#menu .icon {
+  image-rendering: pixelated;
+}
+/* Seltenheit: Name und Rahmen */
+#menu .r1 {
+  color: #7aa4ff;
+}
+#menu .r2 {
+  color: #ffd84a;
+}
+#menu .r3 {
+  color: #5ae06a;
+}
+#menu .r4 {
+  color: #e8a040;
+}
+#menu h3.r0,
+#menu b.r0 {
+  color: #e8e8e8;
+}
+#menu .cell.r1:not(.sel),
+#menu .cell.r2:not(.sel),
+#menu .cell.r3:not(.sel),
+#menu .cell.r4:not(.sel) {
+  border-color: currentColor;
+}
+/* Inhalt rechts */
+#menu .stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+#menu .stat span {
+  color: #b8c2da;
+}
+#menu .stats2 b {
+  white-space: nowrap;
+}
+#menu .stat b {
+  text-align: right;
+}
+#menu .stats2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 20px;
+  margin-top: 6px;
+}
+#menu .bar {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--line);
+  overflow: hidden;
+}
+#menu .bar .fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ffb84a, #ffe9a8);
+}
+#menu .meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+}
+#menu .meter span {
+  width: 72px;
+  color: #b8c2da;
+}
+#menu .mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: var(--s);
+  color: #b8c2da;
+}
+#menu .mods .up {
+  color: #6ae07a;
+}
+#menu .mods .down {
+  color: #ff8a7a;
+}
+#menu .swapc {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+#menu .swapc button {
+  flex: none;
+}
+#menu .swapc p {
+  margin: 2px 0 0;
+}
+#menu .acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+#menu .steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--s);
+  color: #8fd49a;
+}
+#menu .steps li::before {
+  content: '✓ ';
+}
+#menu .takebless {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+  background: rgba(255, 215, 122, 0.14);
+  box-shadow: inset 0 0 0 2px var(--gold);
+  color: inherit;
+}
+#menu .takebless b {
+  display: block;
+  color: var(--gold);
+}
+#menu .opt {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+#menu .opt.dev {
+  flex-wrap: wrap;
+}
+#menu .seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#menu .seg button {
+  background: rgba(255, 255, 255, 0.1);
+  color: #dfe6f5;
+}
+#menu .seg button.on {
+  background: var(--gold);
+  color: #1b1b2b;
+}
+#menu input[type='range'] {
+  width: 55%;
+  accent-color: var(--gold);
+}
+/* Tagebuch */
+#menu .dentry {
+  margin: 6px 0;
+  padding: 6px 10px;
+  border-left: 4px solid #6d6a80;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+}
+#menu .dentry > summary {
+  cursor: pointer;
+  list-style: none;
+}
+#menu .dentry > summary::-webkit-details-marker {
+  display: none;
+}
+#menu .dentry b,
+#menu .dentry summary span {
+  display: block;
+}
+#menu .dentry summary span {
+  font-size: var(--s);
+  color: #b8c2da;
+}
+#menu .dentry.tone-mit {
+  border-left-color: #5fcf86;
+}
+#menu .dentry.tone-hart {
+  border-left-color: #e05a52;
+}
+#menu .dentry.tone-ehrlich {
+  border-left-color: #6a9cf0;
+}
+#menu .dentry.tone-still {
+  border-left-color: #9a9aaa;
+}
+#menu .beam {
+  position: relative;
+  height: 10px;
+  margin: 12px 4px 8px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #ffd77a, #6d6a80 50%, #7a4fd0);
+}
+#menu .knob {
+  position: absolute;
+  top: -4px;
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #fff;
+  border: 3px solid #1b2036;
+}
+#menu .ends {
+  display: flex;
+  justify-content: space-between;
+}
+/* Karte */
+.mapwrap {
+  position: absolute;
+  inset: 0;
+}
+.mapcv {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+.mapctl {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#menu .mapctl button {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: var(--t);
+}
+#menu .mapctl button,
+#menu .mapacts button:not(.armed) {
+  background: rgba(27, 32, 54, 0.92);
+  color: #ffe9a8;
+  box-shadow: inset 0 0 0 2px #e8c66a;
+}
+.mapacts {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: flex;
+  gap: 6px;
+}
+#menu .mapinfo {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  max-width: calc(100% - 76px);
+  box-sizing: border-box;
+  padding: 5px 10px;
+  border-radius: 9px;
+  background: rgba(12, 14, 26, 0.85);
+  color: var(--gold);
+  pointer-events: none;
+}
+#menu .maplegend {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  max-width: 52%;
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(10, 12, 24, 0.75);
+  font-size: var(--s);
+  pointer-events: none;
+}
+.maplegend .lg::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--c);
+  margin-right: 4px;
+  vertical-align: -1px;
+  border: 1px solid #000;
+}
+.maplegend .lg.sq::before {
+  border-radius: 2px;
+}
+/* Melden (#77, #131, #133): ganze Fläche, auch hochkant */
+#menu.reporting .tabs {
+  display: none;
+}
+#menu.reporting .panel {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+}
+#menu.reporting textarea.report {
+  flex: 1;
+  min-height: 90px;
+  /* 16px, damit iOS beim Tippen nicht hineinzoomt */
+  font: 16px/1.35 sans-serif;
+}
+#menu .rhead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+#menu .rhead h3 {
+  margin: 0;
+}
+#menu .rver {
+  margin-left: auto;
+  font-size: var(--s);
+  color: var(--gold);
+}
+#menu .report-kind,
+#menu .report-btns {
+  margin: 6px 0;
+}
+#menu .report-kind button,
+#menu .report-btns button {
+  flex: 1;
+}
+#menu .report-kind .k-bug {
+  background: rgba(201, 72, 60, 0.22);
+  color: #ffa79c;
+}
+#menu .report-kind .k-bug.on {
+  background: #c9483c;
+  color: #fff;
+}
+#menu .report-kind .k-better {
+  background: rgba(255, 179, 92, 0.16);
+  color: #ffc98a;
+}
+#menu .report-kind .k-better.on {
+  background: #ffb35c;
+  color: #2a1606;
+}
+/* hochkant gibt es aus dem Meldebildschirm nur einen Weg zurück: quer drehen */
+@media (orientation: portrait) and (pointer: coarse) {
+  #menu.reporting .rhead button.sec {
+    display: none;
+  }
+}
+/* Kleine Handys (SE, Galaxy S9+ quer) */
+@media (max-height: 360px) {
+  #menu {
+    --t: 16px;
+    --m: 13px;
+    --s: 12px;
+    padding-top: calc(6px + env(safe-area-inset-top));
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  #menu .tabs {
+    width: 112px;
+  }
+  #menu button {
+    min-height: 36px;
+    padding: 5px 12px;
+  }
+  #menu .detail {
+    padding: 10px 12px;
+  }
+}

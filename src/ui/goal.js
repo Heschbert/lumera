@@ -1,6 +1,6 @@
 /**
  * Zielanzeige oben links unter den Herzen: das aktuelle Ziel der
- * Hauptgeschichte. Antippen öffnet den Reise-Überblick im Menü. Wechselt das
+ * Hauptgeschichte. Antippen öffnet den Aufgabe im Menü. Wechselt das
  * Ziel, leuchtet die Anzeige kurz auf und wird dann langsam blass (#124), ebenso der Pfeil (`game.goalCalm`).
  */
 import { settings } from '../core/settings.js';
@@ -36,7 +36,7 @@ export function initGoal() {
       onclick: () => {
         if (game.state !== 'play' || dlg) return;
         game.state = 'map';
-        openMenu('quests', 'now');
+        openMenu('quests', 'story');
       },
     },
     el('i', {}, '★'),

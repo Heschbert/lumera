@@ -26,7 +26,7 @@ import { pick } from './house.js';
 import { gossip, gossipTurn } from './gossip.js';
 import { addLife, heal, stat } from './progress.js';
 import { ally, joinCompanion } from './companions.js';
-import { broHints } from './quests.js';
+import { broHints, theoKnown } from './quests.js';
 import { diaryPage } from './diary.js';
 import { payPrice, priceHint } from './memory.js';
 
@@ -80,7 +80,7 @@ export function talkElec(n) {
   if (n.id === 'frieda') return (talkFrieda(), true);
   if (n.id === 'hanne') return (talkHanne(), true);
   if (n.id === 'kurt') return (talkKurt(), true);
-  if (n.id === 'max' && game.S.flags.el_arr && !game.S.flags.el_h2) return (hintMax(), true);
+  if (n.id === 'max' && theoKnown(game.S) && !game.S.flags.el_h2) return (hintMax(), true);
   if (LINES[n.id]) return gossip(n.id, LINES[n.id]);
   return false;
 }
@@ -143,6 +143,14 @@ function talkEdda() {
             : 'Ida sagt, es gibt einen Turm in der Zukunft, der bis zu den Sternen funkt. Vielleicht baue ich ihn.',
         ]),
     ]);
+  if (!S.done.plant && !f.el_asked) {
+    f.el_asked = 1;
+    store();
+    return say([
+      'Edda Volt|Weißt du, warum ich das alles baue? Mein kleiner Bruder. Theo. Er ging im Dunkeln verloren. Das ist fünfzig Jahre her.',
+      'Edda Volt|Man hat ihn nie gefunden. Falls du etwas hörst … Frieda im Fernmeldeamt, Max am Kino, Hanne am Kiosk. Die wissen alles in dieser Stadt.',
+    ]);
+  }
   if (!S.done.plant)
     return say([
       'Edda Volt|' +
@@ -546,6 +554,10 @@ function talkFrieda() {
       'Frieda|Fernmeldeamt, guten Tag! Bitte warten … bitte warten … Entschuldigung, hier brennt gerade die Luft!',
     ]);
   if (S.flags.el_h1 && gossipTurn('frieda')) return;
+  if (!theoKnown(S))
+    return say([
+      'Frieda|Bitte warten … bitte warten … Die ganze Stadt will telefonieren. Alle wollen Edda Volt gratulieren. Warst du schon bei ihr?',
+    ]);
   if (S.flags.el_h1)
     return say([
       'Frieda|' +
@@ -601,7 +613,7 @@ function talkHanne() {
         fn: () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10)),
         got: '+10 Pfeile',
       },
-      S.flags.el_arr &&
+      theoKnown(S) &&
         !S.flags.el_h3 && {
           t: 'Nach Eddas Bruder fragen',
           act: () =>

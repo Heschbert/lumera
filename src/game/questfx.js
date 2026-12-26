@@ -47,6 +47,9 @@ export function questWatch(dt) {
     let chapterDone = false;
     for (const [id, q] of Object.entries(now)) {
       const before = snap[id];
+      // Neue Nebenaufgabe: kurz sagen, dass es jetzt etwas zu tun gibt (#130)
+      if (!before && !q.f && !q.main && !q.ep)
+        queue.push({ kind: 'side', head: 'Neue Nebenaufgabe', t: q.t, big: false });
       if (!q.f || !before || before.f) continue;
       // Art der Meldung (#61): Nebenaufgabe dezent, Kapitel groß
       const chapter = !!(q.ep || q.main);

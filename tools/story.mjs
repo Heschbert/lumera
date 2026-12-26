@@ -1,0 +1,241 @@
+/**
+ * Automatischer Durchlauf der ganzen Hauptgeschichte (#136), vom ersten Gespräch bis zum Abspann.
+ *
+ *   node tools/story.mjs [--pick first|last] [--verbose]
+ *
+ * Folgt nur den Zielen aus dem Aufgabenbuch und setzt keine einzige Flagge. Jeder Ort muss mit den Werkzeugen
+ * erreichbar sein, die Lio zu diesem Zeitpunkt wirklich hat (Wegsuche über die Kacheln), sonst ist es ein Stopper.
+ * Abgekürzt wird nur, was eigene Tests hat: Kämpfe gewinnt Lio sofort, Minispiele und Denkrätsel gelten als gelöst,
+ * und im Dungeon werden die Truhen und der Boss direkt angesteuert (Schlüssel, Wege und Rätsel prüft tests/unit).
+ */
+import { launch, phonePage, serve } from './lib/browser.mjs';
+
+const arg = (k) =>
+  process.argv.includes('--' + k) && process.argv[process.argv.indexOf('--' + k) + 1];
+const PICK = arg('pick') || 'first',
+  VERBOSE = process.argv.includes('--verbose');
+const server = await serve();
+const browser = await launch();
+const { page, problems } = await phonePage(browser, { dev: 'ip', app: true });
+
+// Minispiele und Rätsel sofort gewinnen (eigene Tests), alles andere bleibt das echte Spiel
+await page.route('**/src/ui/minigames.js', async (r) => {
+  const body = (await (await r.fetch()).text())
+    .replace('export function openMinigame(', 'function openMinigame0(')
+    .replace('export function openRiddle(', 'function openRiddle0(');
+  const win = `
+export const openMinigame = (k, won) => setTimeout(() => won && won(99), 50);
+export const openRiddle = (id, won) => setTimeout(() => won(0), 50);
+void openMinigame0, openRiddle0;`;
+  await r.fulfill({ body: body + win, contentType: 'text/javascript; charset=utf-8' });
+});
+
+await page.goto(server.base + '?debug');
+await page.waitForSelector('#slot1');
+await page.tap('#slot1');
+while (await page.isVisible('#nx')) await page.tap('#nx');
+await page.waitForFunction(() => !!window.__dbg.P);
+
+await page.evaluate(async (PICK) => {
+  const [quests, combat, items] = await Promise.all(
+    ['game/quests', 'entities/combat', 'game/items'].map((m) => import(`/src/${m}.js`)),
+  );
+  const d = window.__dbg,
+    asked = {};
+  // Der Testmodus schenkt alle Werkzeuge; hier zählt nur, was die Geschichte gibt
+  d.S.items = (await import('/src/core/save.js')).newSave().items;
+  const bot = (window.__bot = { log: [], talk: [] });
+  const vis = (e) => e && e.offsetParent !== null;
+
+  /** Dialoge weitertippen, Fragen beantworten, Kämpfe gewinnen, Lio am Leben halten. */
+  bot.timer = setInterval(() => {
+    const g = d.game,
+      dlg = document.querySelector('#dlg');
+    if (!g.S || !g.P) return;
+    g.S.hp = g.S.max;
+    if (vis(dlg)) {
+      const ch = [...dlg.querySelectorAll('.ch button')].filter(vis);
+      if (!ch.length)
+        return (dlg.click(), dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })));
+      const q = dlg.innerText.replace(/\s+/g, ' ');
+      asked[q] = (asked[q] || 0) + 1;
+      const tone = ch.some((b) => /tone-/.test(b.className));
+      // Haltung je nach Lauf; Angebote annehmen, nach dem zweiten Mal ablehnen
+      const b = tone
+        ? PICK === 'last'
+          ? ch[ch.length - 1]
+          : ch[0]
+        : ch[asked[q] > 2 ? ch.length - 1 : 0];
+      bot.log.push('» ' + b.innerText.replace(/\s+/g, ' '));
+      return b.click();
+    }
+    if (g.nightAldren) d.tp(33, 63);
+    for (const e of [...g.ents])
+      if (e.hp > 0 && !e.intro) combat.hitEnemy(e, 9999, g.P.x, g.P.y, 'sword', 0);
+  }, 60);
+
+  bot.busy = () => {
+    const g = d.game;
+    return (
+      vis(document.querySelector('#dlg')) ||
+      g.state !== 'play' ||
+      !!(g.arena || g.sink || g.night || g.epilog || g.shade || g.mor)
+    );
+  };
+  bot.goal = () => {
+    const m = quests.mainProgress(d.S);
+    if (!m.cur) return null;
+    const at = typeof m.cur.at === 'function' ? m.cur.at(d.S) : m.cur.at;
+    return { ch: m.ch, done: m.done, short: m.cur.short, at, world: d.world.id };
+  };
+
+  /** Alle Felder, die Lio mit seinen Werkzeugen zu Fuß erreicht. */
+  function reach() {
+    const w = d.world,
+      it = d.S.items,
+      T = bot.T;
+    const free = (x, y) => {
+      if (x < 0 || y < 0 || x >= w.w || y >= w.h) return false;
+      const t = w.t[y * w.w + x];
+      if (t === T.BU) return !!it.sword;
+      if (t === T.BO) return !!it.bombs;
+      if (t === T.WA) return !!it.fins;
+      return !T.SOLID.has(t);
+    };
+    const s = [Math.floor(d.P.x / 16), Math.floor(d.P.y / 16)],
+      seen = new Map([[s[1] * w.w + s[0], 0]]),
+      q = [s];
+    for (let i = 0; i < q.length; i++) {
+      const [x, y] = q[i];
+      for (const [a, b] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const k = (y + b) * w.w + x + a;
+        if (!seen.has(k) && free(x + a, y + b)) (seen.set(k, i), q.push([x + a, y + b]));
+      }
+    }
+    return q;
+  }
+  /** Neben (x, y) stellen und hinsehen; false, wenn kein Weg hinführt. */
+  bot.go = (x, y) => {
+    const spots = reach()
+      .map(([a, b]) => ({ a: a + 0.5, b: b + 0.5, r: Math.hypot(a + 0.5 - x, b + 0.5 - y) }))
+      .sort((p, q) => p.r - q.r);
+    const s = spots.find((p) => p.r >= 0.7) || spots[0];
+    if (!s || s.r > 2.3) return false;
+    const len = s.r || 1;
+    d.P.x = (x + ((s.a - x) / len) * Math.min(1.1, s.r)) * 16;
+    d.P.y = (y + ((s.b - y) / len) * Math.min(1.1, s.r)) * 16;
+    d.P.ang = Math.atan2(y * 16 - d.P.y, x * 16 - d.P.x);
+    d.P.dir =
+      Math.abs(Math.sin(d.P.ang)) > 0.7 ? (d.P.ang < 0 ? 1 : 0) : Math.cos(d.P.ang) < 0 ? 2 : 3;
+    return true;
+  };
+  /** Auf ein Feld treten (Eingang, Strudel); false, wenn kein Weg hinführt. */
+  bot.step = (x, y) => {
+    if (!reach().some(([a, b]) => Math.abs(a - x) + Math.abs(b - y) <= 1)) return false;
+    d.tp(x, y);
+    return true;
+  };
+  /** Im Dungeon: eine Truhe je Aufruf, danach in den Bossraum, danach zum Preis. */
+  bot.dungeon = () => {
+    const w = d.world,
+      c = w.chests.find((q) => !d.S.opened[q.id]);
+    if (c) return (items.openChest(c), 'Truhe');
+    const prize = d.game.pick.find((p) => !p.got);
+    if (prize) return ((d.P.x = prize.x), (d.P.y = prize.y), 'Beute');
+    const k = Object.keys(w.def.rooms).find((r) => w.def.rooms[r].boss);
+    const [x, y] = k.split(',').map(Number);
+    d.tp(x * RW + 7, y * RH + 6);
+    return 'Bossraum';
+  };
+  bot.T = await import('/src/world/tiles.js');
+  const { RW, RH } = await import('/src/core/config.js');
+}, PICK);
+
+const idle = async (ms = 25000) => {
+  let calm = 0;
+  for (const end = Date.now() + ms; Date.now() < end;) {
+    calm = (await page.evaluate(() => window.__bot.busy())) ? 0 : calm + 1;
+    if (calm >= 6) return true;
+    await page.waitForTimeout(60);
+  }
+  return false;
+};
+
+let fail = '',
+  last = '',
+  tries = 0,
+  steps = 0;
+const t0 = Date.now();
+while (!fail) {
+  if (!(await idle(60000))) {
+    fail =
+      'Spiel hängt: ' +
+      (await page.evaluate(() =>
+        JSON.stringify([
+          window.__bot.goal(),
+          window.__dbg.game.state,
+          document.querySelector('#dlg')?.innerText,
+        ]),
+      ));
+    break;
+  }
+  const g = await page.evaluate(() => window.__bot.goal());
+  if (!g) break;
+  const key = g.ch + ':' + g.done + ' ' + g.short;
+  if (key !== last) {
+    if (VERBOSE || g.ch !== +last.split(':')[0]) console.log(`Kapitel ${g.ch}: ${g.short}`);
+    last = key;
+    tries = 0;
+    steps++;
+  }
+  if (++tries > 30) {
+    fail = `kein Fortschritt bei „${g.short}“ (Kapitel ${g.ch}, Welt ${g.world})`;
+    break;
+  }
+  const did = await page.evaluate((g) => {
+    const d = window.__dbg,
+      b = window.__bot,
+      w = d.world;
+    if (w.def) return b.dungeon();
+    if (!g.at) return 'ohne Ort';
+    let [x, y] = Array.isArray(g.at) ? g.at : [];
+    if (typeof g.at === 'string') {
+      const e = w.ent.find((n) => n.d === g.at);
+      if (!e) return 'Eingang fehlt: ' + g.at;
+      return b.step(e.x, e.y) ? 'Eingang' : 'KEIN WEG';
+    }
+    if (w.vortex && Math.hypot(w.vortex.x + 0.5 - x, w.vortex.y + 0.5 - y) < 1.5)
+      return b.step(w.vortex.x, w.vortex.y) ? 'Strudel' : 'KEIN WEG';
+    return b.go(x, y) ? 'A' : 'KEIN WEG';
+  }, g);
+  if (VERBOSE) console.log('   ', did, JSON.stringify(await page.evaluate(() => [window.__dbg.world.id, Math.floor(window.__dbg.P.x / 16), Math.floor(window.__dbg.P.y / 16), window.__dbg.game.state])));
+  if (did === 'KEIN WEG' && tries > 5)
+    fail = `kein Weg zu „${g.short}“ (Kapitel ${g.ch}, Welt ${g.world})`;
+  if (did === 'A') await page.keyboard.press('KeyJ');
+  await page.waitForTimeout(150);
+}
+const end = await page.evaluate(() => {
+  clearInterval(window.__bot.timer);
+  const { S } = window.__dbg;
+  return {
+    picks: window.__bot.log.length,
+    items: Object.keys(S.items).filter((k) => S.items[k]),
+    end: S.flags.space_end,
+  };
+});
+if (!fail && !end.end) fail = 'Aufgaben fertig, aber der Epilog fehlt';
+console.log(
+  `${steps} Ziele, ${end.picks} Antworten, ${Math.round((Date.now() - t0) / 1000)} s · Werkzeuge: ${end.items.join(', ')}`,
+);
+if (problems.length) console.log('Fehler im Spiel:\n  ' + problems.join('\n  '));
+console.log(
+  fail ? 'STOPPER: ' + fail : 'ok: Geschichte von Anfang bis Ende spielbar (' + PICK + ')',
+);
+await browser.close();
+server.close();
+process.exit(fail || problems.length ? 1 : 0);
