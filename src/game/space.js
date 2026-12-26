@@ -421,13 +421,20 @@ function castFinale(who, pose) {
   const cx = r.x * RW + RW / 2,
     cy = r.y * RH + RH / 2;
   w.npcs ||= [];
-  game.stageFocus = { x: cx * TS, y: cy * TS, low: (cy + 0.4) * TS };
+  // Reaktorherz und Hauptschalter (render/lairs.js) bleiben im Bild
+  game.stageFocus = {
+    x: cx * TS,
+    y: cy * TS,
+    low: (cy - 0.7) * TS,
+    head: (r.y * RH - 1.05) * TS,
+    zoom: 1,
+  };
   if (who === 'riss') game.rift = { x: cx * TS, y: (cy - 2.4) * TS, t: game.tm };
   if (who === 'morrhan') {
-    w.npcs.push({ ...MORRHAN, x: cx - 1.8, y: cy - 0.6, guest: 1, pose });
-    game.P.x = (cx + 0.4) * TS;
-    game.P.y = (cy + 0.4) * TS;
-    game.P.dir = 1;
+    w.npcs.push({ ...MORRHAN, x: cx - 1.8, y: cy - 1.2, guest: 1, pose });
+    game.P.x = (cx + 1.5) * TS;
+    game.P.y = (cy - 0.8) * TS;
+    game.P.dir = 2;
   }
   // Wer dazukommt, tritt sichtbar auf: aus dem Dunkel, ein paar Schritte
   const enter = (n, from) => {
@@ -443,8 +450,8 @@ function castFinale(who, pose) {
         name: 'Elias',
         col: '#e8ecf4',
         hair: '#6a5a4a',
-        x: cx - 3,
-        y: cy - 0.6,
+        x: cx - 3.4,
+        y: cy - 1.1,
         guest: 1,
       },
       cx - 5,
@@ -457,8 +464,8 @@ function castFinale(who, pose) {
         col: '#8c8c92',
         hair: '#b4b4b8',
         kid: 1,
-        x: cx + 1.8,
-        y: cy,
+        x: cx + 2.7,
+        y: cy - 0.9,
         guest: 1,
       },
       cx + 4.6,

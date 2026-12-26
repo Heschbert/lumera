@@ -128,7 +128,14 @@ export function bossStage(cast, play) {
     game.P.y = cy * TS;
     game.P.dir = 3;
     game.shots = [];
-    game.stageFocus = { x: cx * TS, y: cy * TS, low: cy * TS };
+    // Die Kulisse an der Nordwand (render/lairs.js) gehört mit ins Bild
+    game.stageFocus = {
+      x: cx * TS,
+      y: cy * TS,
+      low: cy * TS,
+      head: (r.y * RH - 1.05) * TS,
+      zoom: 1,
+    };
     cast.forEach((c) => act(c.id, c));
     setup = false;
     playScene('grief');

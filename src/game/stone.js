@@ -4,7 +4,7 @@
  * gleiche Gesichter, einfachere Sätze.
  */
 import { playScene, sfx } from '../audio/audio.js';
-import { beat } from './beat.js';
+import { beat, glide } from './beat.js';
 import { bossStage } from './stage.js';
 import { store } from '../core/save.js';
 import { choose, chosen, consequence, price } from './choices.js';
@@ -289,7 +289,11 @@ function sabotage() {
         () => {
           S.flags.st_sab = 1;
           store();
-          transition(() => ((game.night = 0), playScene(null)), 1);
+          transition(() => {
+            game.night = 0;
+            playScene(null);
+            tribeToFire(true);
+          }, 1);
         },
       ),
     );
@@ -486,11 +490,52 @@ function fireLit() {
   sfx.flame();
   game.shake = 0.3;
   store();
-  say([
-    '|Ein Funke springt über – das Holz fängt Feuer! Flammen schlagen hoch.',
-    'Bruk|FEUER! UUUGH! Du hast Feuer gemacht! Stamm ist gerettet!',
-    'Bruk|Heute Nacht alle schlafen am Feuer. Warm! Zum ersten Mal seit langem.',
-    '|Nur einer bleibt im Dunkeln stehen und sieht in die Flammen: Kroh, der Jäger.',
-    'Bruk|Morgen Bruk öffnet Palisade im Norden. Jäger brauchen Weg. Jetzt schlaf, Fremder.',
-  ]);
+  game.fireAt = game.tm;
+  tribeToFire();
+  // Erst sehen, dann lesen: Die Flammen schlagen hoch, der Stamm kommt gelaufen
+  beat(1.8, fireTalk);
+}
+
+/** Wer ans Urfeuer läuft und wohin (Felder neben der Feuermitte); Kroh bleibt im Dunkeln stehen. */
+const AT_FIRE = {
+  ma: [-3.4, -1.7],
+  li: [-1.2, -2.7],
+  hada: [1.6, -2.5],
+  pi: [3.1, -0.8],
+  gru: [-3.3, 2.1],
+};
+
+/** Der Stamm läuft zum Feuer und hüpft vor Freude; `home` bringt alle zurück an ihren Platz. */
+function tribeToFire(home) {
+  const w = game.world,
+    fl = w.lm?.find((l) => l.k === 'firepit');
+  if (!fl) return;
+  for (const n of w.npcs) {
+    const at = AT_FIRE[n.id];
+    if (home) {
+      if (n.fireHome) [n.x, n.y] = n.fireHome;
+      delete n.fireHome;
+      if (at || n.id === 'bruk') delete n.hop;
+    } else if (at) {
+      n.fireHome = [n.x, n.y];
+      n.hop = 0.8;
+      glide(n, fl.x + 1 + at[0], fl.y + 1.3 + at[1], 1.7);
+    } else if (n.id === 'bruk') n.hop = 0.8;
+  }
+}
+
+function fireTalk() {
+  say(
+    [
+      '|Ein Funke springt über – das Holz fängt Feuer! Flammen schlagen hoch.',
+      'Bruk|FEUER! UUUGH! Du hast Feuer gemacht! Stamm ist gerettet!',
+      'Bruk|Heute Nacht alle schlafen am Feuer. Warm! Zum ersten Mal seit langem.',
+      '|Nur einer bleibt im Dunkeln stehen und sieht in die Flammen: Kroh, der Jäger.',
+      'Bruk|Morgen Bruk öffnet Palisade im Norden. Jäger brauchen Weg. Jetzt schlaf, Fremder.',
+    ],
+    () => {
+      // sie bleiben am Feuer, aber ruhig
+      for (const n of game.world.npcs) if (n.hop) n.hop = 0;
+    },
+  );
 }

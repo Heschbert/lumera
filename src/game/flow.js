@@ -156,6 +156,14 @@ export function gotFlame() {
         game.over.ent.find((e) => e.d === id).y + 1.6,
         0,
       );
+      if (id === 'moss') {
+        // Erst ist der Wald noch grau, dann läuft die Farbe vom Tempel aus durch ihn (render/moss.js)
+        game.mossWave = game.tm + 0.7;
+        beat(0.7, () => {
+          sfx.flame();
+          beat(3, () => {});
+        });
+      }
       if (game.S.flames >= 3) showBanner('Drei Leuchtfeuer brennen');
       store();
     }),

@@ -37,6 +37,8 @@ import { coastFx } from './coast.js';
 import { voltFx, voltOn } from './voltnight.js';
 import { volthafenFx, volthafenTall } from './volthafen.js';
 import { drawOpeningScreen, drawOpeningWorld, openSea, openingLights } from './opening.js';
+import { drawLair } from './lairs.js';
+import { mossPale, paleTree } from './moss.js';
 import { drawMemory, drawRift, drawVoid } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
 import { kitFx, kitGround } from './kits.js';
@@ -162,6 +164,8 @@ function drawWorld() {
   }
   coastFx(w, sx, sy, ex, ey);
   metroGround(w);
+  const lights = [];
+  drawLair(lights);
   drawRift();
   drawVoid();
   drawOpeningWorld();
@@ -171,7 +175,6 @@ function drawWorld() {
     ty0 = Math.floor(sy / TS),
     tx1 = Math.ceil(ex / TS),
     ty1 = Math.ceil(ey / TS);
-  const lights = [];
   gateLamps(lights);
   stromGround(sx, sy, ex, ey, lights);
   bandGround(sx, sy, ex, ey, lights);
@@ -226,14 +229,27 @@ function drawWorld() {
     const fl = w.lm.find((l) => l.k === 'firepit');
     const fx = (fl.x + 1) * TS,
       fy = (fl.y + 1) * TS + 4;
-    if (fireBurns(game.S)) {
-      drawFlameFx(fx, fy - 4, 1.6, '#ffb040');
-      for (let k = 0; k < 3; k++) {
-        const ph = (game.tm * 0.6 + k / 3) % 1;
-        cx.fillStyle = `rgba(255,${150 + k * 30},60,${0.9 * (1 - ph)})`;
-        cx.fillRect(fx - 4 + Math.sin(ph * 9 + k) * 6, fy - 10 - ph * 26, 1.5, 1.5);
+    // in der Nacht, in der es gelöscht wird, ist es schon beim Aufwachen aus
+    if (fireBurns(game.S) && !(game.night && !game.S.done.mammoth)) {
+      // Beim Entfachen schlagen die Flammen mannshoch, danach brennt es groß und ruhig (game/stone.js)
+      const up = Math.max(0, 1 - (game.tm - (game.fireAt ?? -99)) / 7),
+        s = 2 + up * up * 2.6;
+      if (up > 0) drawFlameFx(fx, fy - 6, s * 1.15, '#ff7a2a');
+      drawFlameFx(fx - 5, fy - 3, s * 0.72, '#ff9a34');
+      drawFlameFx(fx + 5, fy - 3, s * 0.66, '#ff9a34');
+      drawFlameFx(fx, fy - 5, s, '#ffb040');
+      const n = 5 + Math.round(up * 14);
+      for (let k = 0; k < n; k++) {
+        const ph = (game.tm * 0.6 + k / n) % 1;
+        cx.fillStyle = `rgba(255,${150 + (k % 3) * 30},60,${0.9 * (1 - ph)})`;
+        cx.fillRect(
+          fx - 4 + Math.sin(ph * 9 + k) * (6 + up * 8),
+          fy - 10 - ph * (30 + up * 46),
+          1.5,
+          1.5,
+        );
       }
-      lights.push([fx, fy - 4, 90]);
+      lights.push([fx, fy - 4, 110 + up * 110]);
     } else {
       for (let k = 0; k < 2; k++) {
         const ph = (game.tm * 0.25 + k / 2) % 1;
@@ -867,7 +883,8 @@ function drawTree(x, y) {
     sw = 0,
     sc = (8.5 + h * 2) / 11;
   const cover = Math.abs(game.P.x - px) < 12 && game.P.y < py + 6 && game.P.y > py - 22;
-  const img = treeCache[h > 0.8 ? 2 : h < 0.5 ? 0 : 1];
+  let img = treeCache[h > 0.8 ? 2 : h < 0.5 ? 0 : 1];
+  if (game.world.id === 'over') img = paleTree(img, x, y);
   if (cover) cx.globalAlpha = 0.55;
   cx.drawImage(img, px + sw - 15 * sc, py - 17 * sc, 30 * sc, 30 * sc);
   cx.globalAlpha = 1;
@@ -966,15 +983,19 @@ export function render() {
     cx.fillRect(0, 0, cx.canvas.width, cx.canvas.height);
     cx.restore();
   }
+  mossPale(camX, camY, SC);
   // Steinzeit ohne Urfeuer: Raureif über allem, einzelne Flocken
   if (game.world.id === 'stone' && !game.S.done.mammoth) {
     const { width: W, height: H } = cx.canvas;
+    // brennt das Urfeuer, weicht die Kälte – bis es in der Nacht gelöscht wird
+    const warm =
+      fireBurns(game.S) && !game.night ? Math.min(1, (game.tm - (game.fireAt ?? -99)) / 2) : 0;
     cx.save();
     cx.globalCompositeOperation = 'saturation';
-    cx.fillStyle = 'rgba(0,0,0,.45)';
+    cx.fillStyle = `rgba(0,0,0,${0.45 - 0.35 * warm})`;
     cx.fillRect(0, 0, W, H);
     cx.globalCompositeOperation = 'source-over';
-    cx.fillStyle = 'rgba(205,225,250,.26)';
+    cx.fillStyle = `rgba(205,225,250,${0.26 - 0.2 * warm})`;
     cx.fillRect(0, 0, W, H);
     cx.fillStyle = 'rgba(255,255,255,.8)';
     for (let i = 0; i < 40; i++) {

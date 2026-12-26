@@ -160,7 +160,11 @@ export function clampCam(snap, dt = 1 / 60) {
     my = Math.max(VH / 2, Math.min(H - VH * (f.dlg ? 0.5 - DLG_FREE : 0.5), my));
   }
   // Szenen vor einer Wand: Oberkante des Bildes fest, der Filmbalken verdeckt rund ein Feld
-  if (game.stageFocus?.head !== undefined && !game.room) my = game.stageFocus.head + VH / 2;
+  if (game.stageFocus?.head !== undefined && (!game.room || f.dlg))
+    my = game.stageFocus.head + VH / 2;
+  // im Bossraum rückt eine Frage mit Antworten die Figuren noch etwas höher
+  if (game.room && f.dlg && dlg?.opts && game.stageFocus)
+    my = Math.max(my, game.stageFocus.low + TS * 0.7);
   // Im Gespräch wandert der Blick nur, wenn sonst jemand nicht zu sehen wäre
   if (f.see && camAt.dlg && !snap && !game.room && f.see.every(inFrame)) {
     mx = camAt.x;

@@ -1,4 +1,5 @@
 /** Vorgerenderte Kachel-Ebenen in Chunks. Statische Welt wird nur einmal gezeichnet; Änderungen über setTile(). */
+import { bakePale } from './moss.js';
 import { CH, RES, TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { drawGround, drawLandmark, drawObj } from './tileart.js';
@@ -50,6 +51,7 @@ function chunkDraw(w, ci, cj, clip) {
       if (t !== WA) drawObj(w, g, t, x, y);
     }
   w.lm.forEach((l) => drawLandmark(g, l));
+  if (w.id === 'over') bakePale(g, x0 * TS, y0 * TS, CH * TS, CH * TS);
   if (w.id === 'over' && game.S) {
     const a = [0.28, 0.16, 0.07, 0][Math.min(3, game.S.flames)];
     if (a > 0) {

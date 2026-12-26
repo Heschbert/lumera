@@ -17,16 +17,16 @@ main.js ──► ui/screens ──► game/* ──► entities/* ──► wor
               └──► render/* ◄┴────────────┘          audio/, input/ (von allen nutzbar)
 ```
 
-| Ordner | Verantwortung | Darf DOM/Canvas nutzen? |
-|---|---|---|
-| `core/` | Konfiguration, gemeinsamer Zustand, Spielstand, Zufall | nein |
-| `world/` | Kachel-IDs, Oberwelt- und Dungeon-Erzeugung, Farbpaletten | nein |
-| `entities/` | Held, Gegner, Kampf, Bewegung/Kollision | nein (nur über `render/`) |
-| `game/` | Spielablauf: Update-Schleife, Räume, Gegenstände, Gespräche, Weltwechsel | nein |
-| `render/` | Alles, was zeichnet: Kacheln, Chunks, Figuren, Szene, HUD, Canvas-Setup | ja |
-| `audio/` | Soundeffekte und Musik (Web Audio) | – |
-| `input/` | Tastatur, Touch-Joystick, Bildschirmtasten | ja |
-| `ui/` | Dialogfenster, Vollbild-Bildschirme, DOM-Baukasten `el()` | ja |
+| Ordner      | Verantwortung                                                            | Darf DOM/Canvas nutzen?   |
+| ----------- | ------------------------------------------------------------------------ | ------------------------- |
+| `core/`     | Konfiguration, gemeinsamer Zustand, Spielstand, Zufall                   | nein                      |
+| `world/`    | Kachel-IDs, Oberwelt- und Dungeon-Erzeugung, Farbpaletten                | nein                      |
+| `entities/` | Held, Gegner, Kampf, Bewegung/Kollision                                  | nein (nur über `render/`) |
+| `game/`     | Spielablauf: Update-Schleife, Räume, Gegenstände, Gespräche, Weltwechsel | nein                      |
+| `render/`   | Alles, was zeichnet: Kacheln, Chunks, Figuren, Szene, HUD, Canvas-Setup  | ja                        |
+| `audio/`    | Soundeffekte und Musik (Web Audio)                                       | –                         |
+| `input/`    | Tastatur, Touch-Joystick, Bildschirmtasten                               | ja                        |
+| `ui/`       | Dialogfenster, Vollbild-Bildschirme, DOM-Baukasten `el()`                | ja                        |
 
 `core/` und `world/` sind bewusst frei von DOM und Canvas (nur `save.js` nutzt – abgesichert – `localStorage`). Deshalb laufen die Unit-Tests
 (`tests/unit/`) direkt in Node.js. `tests/unit/layers.test.js` wacht darüber: `world/` importiert nur `world/`
@@ -101,20 +101,20 @@ veränderliche Daten gehören in `game` oder `view`.
 - Epochen-Dungeons (seit v3.3–v3.5): Jeder ist in `world/dungeons.js` eigens gebaut und hat ein **Zeitwerkzeug** (liegt in der
   Truhe des ersten Kampfraums), eine eigene Rätselregel, einen Lernraum und drei schwerere Räume. Weiter geht es durch
   Rätseltüren (`q`) oder ein Stahltor (`h`, `main`); Abkürzungen `z` öffnen sich von hinten.
-  | Dungeon | Werkzeug (`items`) | Regel | Dateien |
-  | --- | --- | --- | --- |
-  | mammoth | `fire` Glutfackel | brennt `GLUT` Felder weit, Schalen, Eis, Zugluft | `world/kits.js` |
-  | labyr | `beam` Bronzespiegel | Lio lenkt Sonnenstrahlen, dreht Spiegel | `world/kits.js` |
-  | nebel | `horn` Sturmhorn | alle Boote fahren zugleich bis zum Hindernis | `world/kits.js` |
-  | mine | `jet` Dampfstoß | Loren, Förderbänder, Schaufelräder | `world/band.js` |
-  | plant | `magnet` Volt-Magnet | Eisen leitet Strom | `world/strom.js` |
-  | tv | `holo` Hologramm | Abbild hält Platten, Tausch der Plätze | `world/kits.js` |
-  | reactor | `grav` Schwebegurt | schwebt geradeaus bis zum Hindernis | `world/kits.js` |
-  Die fünf Baukästen in `world/kits.js` sind reine Zustandsmaschinen (`init`, `solid`, `act`, `step`, `won`, `done`). `game/kits.js`
-  schließt sie an Kacheln (`KSO`/`KFL`), Lio und Gegner an, `render/kits.js` zeichnet sie, `charsOf(def)` liefert die Zeichen einer
-  Raumkarte. Neue Karte: Zeichen setzen, Zahl der Züge in `tests/unit/kits.test.js` eintragen; der Löser
-  (`tests/unit/helpers/kits.js`) beweist sie. Außerhalb ihrer Dungeons sind alle Werkzeuge Kampf- und Hilfswerkzeuge.
-  Rauchtest-Gruppe „Zeitwerkzeuge“ spielt alle Rätsel mit den Wegen der Löser durch.
+  | Dungeon                                                                                                                            | Werkzeug (`items`)   | Regel                                            | Dateien          |
+  | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------ | ---------------- |
+  | mammoth                                                                                                                            | `fire` Glutfackel    | brennt `GLUT` Felder weit, Schalen, Eis, Zugluft | `world/kits.js`  |
+  | labyr                                                                                                                              | `beam` Bronzespiegel | Lio lenkt Sonnenstrahlen, dreht Spiegel          | `world/kits.js`  |
+  | nebel                                                                                                                              | `horn` Sturmhorn     | alle Boote fahren zugleich bis zum Hindernis     | `world/kits.js`  |
+  | mine                                                                                                                               | `jet` Dampfstoß      | Loren, Förderbänder, Schaufelräder               | `world/band.js`  |
+  | plant                                                                                                                              | `magnet` Volt-Magnet | Eisen leitet Strom                               | `world/strom.js` |
+  | tv                                                                                                                                 | `holo` Hologramm     | Abbild hält Platten, Tausch der Plätze           | `world/kits.js`  |
+  | reactor                                                                                                                            | `grav` Schwebegurt   | schwebt geradeaus bis zum Hindernis              | `world/kits.js`  |
+  | Die fünf Baukästen in `world/kits.js` sind reine Zustandsmaschinen (`init`, `solid`, `act`, `step`, `won`, `done`). `game/kits.js` |
+  | schließt sie an Kacheln (`KSO`/`KFL`), Lio und Gegner an, `render/kits.js` zeichnet sie, `charsOf(def)` liefert die Zeichen einer  |
+  | Raumkarte. Neue Karte: Zeichen setzen, Zahl der Züge in `tests/unit/kits.test.js` eintragen; der Löser                             |
+  | (`tests/unit/helpers/kits.js`) beweist sie. Außerhalb ihrer Dungeons sind alle Werkzeuge Kampf- und Hilfswerkzeuge.                |
+  | Rauchtest-Gruppe „Zeitwerkzeuge“ spielt alle Rätsel mit den Wegen der Löser durch.                                                 |
 - Zeche von Rußheim (v3.4, Zeitwerkzeug „Dampfstoß“, `items.jet`): eigener Aufbau in `DUN.mine` (Kesselhaus in der Mitte). Räume mit
   `pz: 'band'`: Bänder (`> < ^ v` fest, `1–4` rot, `5–8` blau) tragen Glutloren (`K`) in Öfen (`F`, nehmen nur vom Band); Dampf
   treibt Loren drei Felder weit und kehrt mit den Rädern `r`/`b` die Bänder ihrer Farbe um; `O` wirft die Lore an ihren Platz
@@ -136,7 +136,9 @@ veränderliche Daten gehören in `game` oder `view`.
   (`CV` im Felsrahmen) auf den am weitesten vom Strudel entfernten offenen 5×5-Platz, den eine Breitensuche vom
   Strudel erreicht (Tore und Büsche zählen als passierbar). Sammelstand: Höhlen zählen Lumera + Epochen, Geheimnisse
   zusätzlich Doggos 26 Grabstellen.
+
 ### Küste von Lumera (#106, v2.7)
+
 - Regel „Kein Satz ohne Bild“: Nennt ein Text einen Ort, ist er zu sehen; sonst bauen oder Satz streichen.
 - `coast()` in `world/overworld.js`: Meer westlich des Dorfes bis an den linken Kartenrand (#122, Migration v17) (`SEA`, Uferlinie `SHORE` je Zeile), zwei Felder Klippe
   (`KL`, fest) unter dem Leuchtturm, begehbare Leiter (`LTR`, x 27). Der Weg ins Moor (x 2–14) bleibt trocken.
@@ -212,6 +214,7 @@ veränderliche Daten gehören in `game` oder `view`.
 - Aussehen je Epoche (#90, v1.63, `render/epochlook.js`): `LOOK[w.id]` gibt Rasenfarben und Halme (`drawGround` für
   G/DG/FL), Randfelsen (`RO` in `drawObj`) und Baumkronen (`buildTrees(look)` in `scene.js`, Cache je Epoche und Maßstab).
   Lumera und Dungeons haben keinen Eintrag und sehen aus wie zuvor.
+
 ## Effekte, Intro, Logo
 
 - `render/fx.js`: große Momente über `moment(art, x, y)` – `gate` (Tor/Tür geht auf, über
@@ -233,6 +236,11 @@ veränderliche Daten gehören in `game` oder `view`.
   zeigen in der Warnzeit einen roten Zielring (`drawHazard`).
 - Gespräche (#31): `speaking(n)`/`pageState()` in `ui/dialog.js`. Wer spricht, steht im warmen Licht,
   wippt beim Tippen, hüpft bei „!“ und lehnt sich zu Lio (`drawNPC`); Lio dreht sich zum Sprecher.
+- Kulissen der Bossräume (`render/lairs.js`): je Epochen-Dungeon `paint` (einmal vorgezeichnet) und `live` (folgt den
+  Flaggen, z. B. `sven_dead`: Bildschirme schwarz, `edda_dead`/`edda_saved`: Stadtlichter gehen aus). Nur Zeichnung an der
+  Nordwand und flach am Boden, keine Kollision. `bossStage` und `castFinale` setzen `stageFocus.head`, damit die Wand über
+  den Figuren im Bild bleibt. Moosforst (`render/moss.js`): blass bis zum Sieg, dann Farbwelle (`game.mossWave`), grauer
+  Fleck am Treffpunkt mit dem Fremden. Urfeuer: `game.fireAt` lässt es hochschlagen, `tribeToFire` holt den Stamm.
 - Übungshof (#41, `game/tutorial.js`): Aldren bietet nach der Klinge eine kurze Übung an
   (nur neue Spielstände, ablehnbar). Eigene Welt `tut`: Sandhof der Wärter (`w.yard` →
   `yardSand`/`palisade`/`yardStone` in `render/tileart.js`), Requisiten `PROPS` (u. a. `hay`, `target`,
@@ -590,19 +598,20 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 
 ## Häufige Erweiterungen
 
-| Vorhaben | Wo |
-|---|---|
-| Neuer Gegner | Werte in `ED` (`entities/enemies.js`), Verhalten als `case` in `updEnemy`, Pixel-Art in `render/art/enemies.js`, Zeichnen in `drawEnemy` (`render/actors.js`) |
-| Neue Kachel | freie ID in `world/tiles.js` (+ ggf. `SOLID`), Grafik in `render/tileart.js` |
-| Neuer Dungeon-Raum | Eintrag in `DUN` (`world/dungeons.js`); `npm test` prüft Lösbarkeit |
-| Neuer Gegenstand | Text in `ITEM` (`game/items.js`), Nutzung in `entities/player.js → useItem`, Symbol in `render/hero.js → drawItemIcon` |
-| Neuer Dialog | `talk()` in `game/npcs.js`, Kapitel-2-Gespräche in `game/story.js` |
-| Neues Rätsel | Raumkarte `m` + `pz` in `DUN`; neue Rätselart in `puzzleSolved()` (`game/tools.js`) |
-| Neue Region / Geheimnis | `world/regions.js`; `npm test` prüft Erreichbarkeit mit und ohne Werkzeug |
-| Neue Aufgabe | Eintrag in `QUESTS` (`game/quests.js`) |
-| Neues Musikstück | `SONGS` in `audio/songs.js` (Aufbau steht im Dateikopf; `tests/unit/audio.test.js` prüft Längen, Lage, Pausen) |
+| Vorhaben                | Wo                                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Neuer Gegner            | Werte in `ED` (`entities/enemies.js`), Verhalten als `case` in `updEnemy`, Pixel-Art in `render/art/enemies.js`, Zeichnen in `drawEnemy` (`render/actors.js`) |
+| Neue Kachel             | freie ID in `world/tiles.js` (+ ggf. `SOLID`), Grafik in `render/tileart.js`                                                                                  |
+| Neuer Dungeon-Raum      | Eintrag in `DUN` (`world/dungeons.js`); `npm test` prüft Lösbarkeit                                                                                           |
+| Neuer Gegenstand        | Text in `ITEM` (`game/items.js`), Nutzung in `entities/player.js → useItem`, Symbol in `render/hero.js → drawItemIcon`                                        |
+| Neuer Dialog            | `talk()` in `game/npcs.js`, Kapitel-2-Gespräche in `game/story.js`                                                                                            |
+| Neues Rätsel            | Raumkarte `m` + `pz` in `DUN`; neue Rätselart in `puzzleSolved()` (`game/tools.js`)                                                                           |
+| Neue Region / Geheimnis | `world/regions.js`; `npm test` prüft Erreichbarkeit mit und ohne Werkzeug                                                                                     |
+| Neue Aufgabe            | Eintrag in `QUESTS` (`game/quests.js`)                                                                                                                        |
+| Neues Musikstück        | `SONGS` in `audio/songs.js` (Aufbau steht im Dateikopf; `tests/unit/audio.test.js` prüft Längen, Lage, Pausen)                                                |
 
 ## Kampf und Bosse
+
 - Treffer auf Lio: `hurtPlayer(dmg, fx, fy, poison)` (`entities/combat.js`), danach 1,1 s Schonzeit, Rolle weicht aus.
   Gift aus `POISON` (Skorpion, Ratte, Moorhydra) und Pfeilen im Moorgrund; `poisonTick` (`update.js`) zieht 3 %
   je Sekunde, nie unter 1 Leben; Heiltrank, Wenna, Bett und Tod heilen es.
@@ -632,7 +641,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Talente mit sichtbarer Wirkung (#93, v2.4): `pull` „Sog“ (Klinge, `spinAttack` zieht Gegner in 72 px heran),
   `pierce` „Durchschlag“ (Jäger, Pfeile fliegen durch bis zu Rang + 1 Gegner, `s.hits` in `update.js`), `chain`
   „Kettenlicht“ (Lichtträger, der Lichtschlag springt auf Rang Gegner in 90 px um Getroffene, 60 % Stärke).
+
 ## Doggo
+
 - Einziger Begleiter (`game/companions.js`, Zeichnung `render/companion.js`, KI `entities/companion.js`):
   0,76-fach, folgt in 26 px Abstand, greift nur Gegner bis 72 px um Lio an, Biss alle 1,1 s. Doggo stirbt nie.
 - Pflege: `food`/`mood` je Begleiter, `S.comp.treats`; `careTick` (sinkt unterwegs in 30/25 min, steigt im Dorf),
@@ -643,7 +654,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   fest (Lumera 5, Epochen je 3, zusammen 26). Doggo wittert eine Stelle in 8 Kacheln (`nearDig`, nicht wenn er traurig
   ist), läuft hin und scharrt; steht Lio daneben, gräbt er sie aus (`digUp`: Ausrüstung, Funken, Leckerli + Heiltrank,
   in Lumera auch ein Lichtsplitter). Gefunden: `S.opened['dig:<welt>:<i>']`; das Menü zeigt „Ausgegraben n von 26“.
+
 ## Rückmeldungen im Bild
+
 - Aufgabenabschluss (`game/questfx.js`): `questWatch` vergleicht zweimal je Sekunde mit dem letzten Abbild;
   Bänder nach Art (#103, durchscheinend): side (klein, grün, Haken im Kreis, „Nebenaufgabe erfüllt“), step
   („Hauptgeschichte · Ziel erreicht“, gold, Stern), chapter (groß, gold, Stern, Licht), game (Geschichte fertig).
@@ -656,6 +669,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Funde (`giveItem`): erster Fund mit Dialog und Erklärung, danach nur ein kleines Band (`showBanner(text, true)`).
 
 ## Klang (v3.12, v3.13)
+
 - Leitlinie: dumpf, weich, leise, mit Pausen. `audio/audio.js`: je Bus Tiefpass (`CUT`) und dunkler Hall (`WET`), dahinter ein Begrenzer;
   `square`/`sawtooth` werden durch weiche Wellen ersetzt, jeder Ton setzt weich ein. `GAP`: Mindestabstand gleicher Effekte.
 - `audio/songs.js`: Stücke als Daten (Akkorde, Phrasen, `plan` mit Runden ohne Melodie); `stepOf` rechnet ein Achtel ohne Ton aus.
@@ -667,6 +681,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   `sfx.hit({ kb, crit, boss, armor })` klingt je nach Treffer anders, `sfx.wind(boss)` kündigt den Schlag an.
 
 ## Szenenfluss (v3.13)
+
 - `game/beat.js`: `beat(sek, fn)` reiht Atempausen aneinander, `glide` lässt Figuren gehen statt springen, `fadeActor` blendet
   sie ein und aus. `sceneOn()` hält solange das Spiel an; Knöpfe und Zielanzeige bleiben dann verborgen.
 - `transition(cb, true)` blendet langsam mit kurzer Schwarzpause; Ortswechsel und Umbauten nur im Schwarzen.
@@ -675,6 +690,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Tests: `drain` im Rauchtest wartet Pausen und Blenden ab.
 
 ## Dialog
+
 - Antworten (`ui/dialog.js`): Raster mit zwei Spalten, Tonfarbe als linker Rand. Antworten ohne Wirkung (`EXIT`:
   „Später“, „Nein danke“ …) tragen `.exit` und stehen per CSS unten rechts; der DOM-Index für `cb` bleibt.
 - Neue Antworten sind `ARM_MS` (0,45 s) gesperrt, damit Weitertippen nicht ungewollt wählt (im Test aus).
@@ -705,7 +721,9 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Zeitdruck (#86, v2.1): `ask(who, tx, opts, cb, { timer, def })` zeigt einen schrumpfenden Balken; läuft er ab,
   gilt `def`. Eingesetzt bei Bricks letzten Worten, dem Fremden am Waldpfad und dem fliehenden Kämpfer – nie bei
   großen Entscheidungen. Abschaltbar: Optionen → Zeitdruck (`settings.timed`).
+
 ## Start, Titel und Menüs
+
 - Start-Animation (`ui/intro.js`): hält bei `HOLD` an, „Antippen zum Starten“; Tippen vorher springt ans Ende.
   Acht Flammen auf einem Kreis ohne Lichthöfe, große Flamme mit kleinem Schein, Name ohne Schein (Safari zeichnete
   ihn als gelben Schweif). Läuft immer zuerst und ganz, auch im Hochformat: `body` trägt `introrun` schon im HTML,
@@ -719,6 +737,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Tagebuch: Unterreiter „Entscheidungen“/„Fremde Seiten“, Einträge als `<details>` je Zeit und Frage.
 
 ## Tests und Werkzeuge
+
 - `npm run check`: ESLint + Prettier und die Unit-Tests (`tests/unit/*.test.js`, Node, ~11 s). Module mit DOM
   laden über `tests/unit/helpers/dom-stub.js`. Lösbarkeit: `helpers/sokoban.js` (Schieberätsel per Breitensuche
   mit toten Feldern), `helpers/plates.js`; 4-Block-Räume in `puzzles-big.test.js` (läuft parallel).
@@ -731,7 +750,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Leistung älterer Smartphones: `node tools/play.mjs --cpu 4 --do 'dun:sky wait:1200 perf:3000'` drosselt die CPU
   (CDP) und misst die Bildrate (Mittel, 95 %-Wert, Anteil über 33 ms, Render-Auflösung `dprCap`).
 - `tools/fight.mjs`: Kampf-Bot als Balance-Messlatte, `node tools/fight.mjs [--dodge] [--why] [--diff easy|normal|hard]
-  moss:1,0:1 mammoth:1,0:10 …` (Dungeon:Raum:Stufe; Werte je Stufe, ohne Ausrüstung und Tränke). Er hält Abstand
+moss:1,0:1 mammoth:1,0:10 …` (Dungeon:Raum:Stufe; Werte je Stufe, ohne Ausrüstung und Tränke). Er hält Abstand
   nach Gegnergröße und schlägt; `--dodge` weicht Ausholen, Bodenfeldern, Geschossen und Schockwellen aus,
   `--tools` gibt Bogen, Bomben, Haken und Wendeflügel und zielt auf die Schwachstelle, `--why` protokolliert jeden Treffer. Ziel auf Normal: ohne Ausweichen gehen Bosse meist verloren.
 - `tools/story.mjs`: spielt die ganze Hauptgeschichte nach den Zielen im Aufgabenbuch, ohne Flaggen zu setzen (`--pick first|last`,

@@ -5,6 +5,7 @@ Issues: „[Bug] …“ zuerst, dann „[Änderung] …“ nach Stufe (1 Spielst
 Label `gameplay`: Vorschläge der Spielspaß-Sitzung; Label `entscheidung`: vorher den Nutzer fragen.
 
 ## Sparsam arbeiten (Token)
+
 - Ein Block = ein Code-Bereich = eine Version. Kontext nur einmal laden, dann alle Issues des Blocks.
 - Pro Block: `grep`/`sed -n` gezielt, Fix, `node tools/play.mjs` (mit `--save` aus dem Issue), am Ende
   **ein** `tools/release.sh`. Zwischendurch nur `npm run check` (Lint + Unit, wenige Sekunden).
@@ -12,6 +13,7 @@ Label `gameplay`: Vorschläge der Spielspaß-Sitzung; Label `entscheidung`: vorh
 - Screenshots nur bei neuer Grafik, Pixeldichte 1.
 
 ## Entscheidungen (vom Nutzer, 20.12.2026)
+
 - **#33 Begleiter:** Nur noch der Hund „Doggo“ (ersetzt Fenn, Steinzeit) läuft mit. Talia, Maren, Kessel, Ida,
   Kira und Robbi bleiben Figuren der Geschichte, laufen aber nicht mehr mit. Handling von Doggo hochwertig.
 - **#27 Menü:** Reiter Held, Inventar, Talente, Aufgaben mit Karte, Tagebuch, Optionen; pro Reiter höchstens
@@ -24,6 +26,7 @@ Label `gameplay`: Vorschläge der Spielspaß-Sitzung; Label `entscheidung`: vorh
   (reduziert, Fokus nur auf Handling: Kombo, Rundumschlag, Rolle, Heben/Werfen, Werkzeug, Menü).
 
 ## Erledigt (Kurzfassung, Einzelheiten in `git log`)
+
 A Spielstopper v1.33 · B Übersicht v1.34 · D BEIZ v1.35 · C Spielgefühl v1.36–1.37 · F Übungshof,
 Waffenplatz, Dorf v1.38–1.41 · G Meldungen v1.42 · E Doggo, Menü, Logo v1.43–1.44 · H Dialog/Funde/Minispiele
 v1.45–1.47 · I Start, Menüs, Spielwelt v1.48–1.50 · J Meldungen v1.51 · K Endgegner und Doggo-Pflege v1.52.
@@ -48,7 +51,9 @@ grün mit Haken, Hauptgeschichte gold mit Stern; #104 Doggo sitzt in der BEIZ am
 Kauf offen, voller Vorrat kostet nichts v2.6.1 (erledigt).
 
 ## Block S – Story „Wer ist Mira?“ (ab v2.7, Konzept: `docs/STORY-KONZEPT.md`, vom Nutzer beschlossen)
+
 Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Review-Fehler #112–#114.
+
 - **S0 #106 Orte zeigen, wovon geredet wird:** Küste von Lumera v2.7.0 (erledigt): Meer, Strand, Boot, Klippe mit Leiter,
   Bank/Grab, graue Flecken. Kap Weißwind und Nebelgrotte v2.8.0 (erledigt): Kai, Schiffe,
   Wracks, Nebelwand, Lagune mit Flaggschiff. Rußheim (Fabrikhof, Hochofen, Schlote)
@@ -66,6 +71,7 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   Damit ist Review 2 abgearbeitet.
 
 ## Review 3 (`docs/GAMEPLAY-REVIEW-3.md`)
+
 - **Block A „Zeigen statt sagen“ v3.7.0 (erledigt):** Vorschläge 1, 2, 3, 5; dazu vom Nutzer: Segen unterbrechen das Spiel nie mehr,
   gewählt wird im Menü.
 - **Block B „Schneller Anfang“ v3.8.0 (erledigt):** 4 (Nacht nach dem Moostempel, Düne und Gezeiten im ergrauten Lumera),
@@ -75,6 +81,7 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   - v3.10.0 (erledigt): 9 (neun Rätselräume von Hand) und 11 (Volthafen bei Nacht). Damit ist Review 3 abgearbeitet.
 
 ## Rückmeldungen des Nutzers (ab v3.10)
+
 - Vorspann „nicht würdig“ → v3.11.0 (erledigt): Vorspann in der Spielwelt mit nahtlosem Übergang statt zweier Texttafeln.
 - Töne „sehr nervig“ → v3.12.0 (erledigt): alle Klänge und Stücke neu, dumpf und ruhig, mit Pausen (`audio/songs.js`). Nur gemessen, nicht
   angehört: das Urteil des Nutzers steht aus.
@@ -104,24 +111,28 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   (`world/substation.js`, `render/substation.js`). Der dunkle Lio und Ida stehen jetzt sichtbar im Bild.
 
 ## Erledigt: Orte, die groß angekündigt werden und mager aussahen (Bestandsaufnahme 26.12.2026)
+
 Regel vom Nutzer: Was im Gespräch groß klingt, muss auch groß aussehen.
 Erledigt v3.22.0: Stadtmuseum als begehbare Halle mit Führung; Aurelia mit Heiligtum, Tempelarchiv, Bronzetor und sichtbarem Volk.
 Erledigt v3.23.0: Eddas Eröffnungsfeier (dunkle Stadt, Festbühne, Gäste, Lichtwelle), Armenviertel, Armenfriedhof mit vierzig Kreuzen.
 Erledigt v3.24.0: Mondstation (Atrium mit Erde aus Licht, begehbare Kommandobrücke, Startanlage), Schiffsfriedhof mit Steg.
 
 ## Kritik v3.24.0 (26.12.2026, Note 6,5): Plan in vier Schritten
+
 Leitgedanke: kein neuer Inhalt, bis das Vorhandene wirkt. Nach jedem Schritt spielt der Nutzer und entscheidet.
 Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel, Arena, Menü.
+
 1. **Schnelle Korrekturen – ERLEDIGT in v3.25.0:** Hütten der Steinzeit und Gezeitenschrein (doppelte Bauwerksnamen,
    Test in `epochs.test.js`), Nacht der Leere ohne Dorf und Hühner, Zuruf unten im Bild, Meldungen nacheinander,
    Hinweis auf wartende Segen beim Fallen, Übungshof mit vier Stationen, Endgegner treffen mit rund 10 % des Lebens.
-2. **Zeigen, was der Text sagt – offen:** Bossräume ausstatten (Svens Bildschirmwand, Eddas Schaltpult, Reaktorherz …),
-   Moosforst erst bleich, dann kehrt die Farbe zurück, Urfeuer lodert groß und das Dorf reagiert.
+2. **Zeigen, was der Text sagt – ERLEDIGT in v3.26.0:** Kulissen in allen sieben Bossräumen, die auf die Geschichte
+   reagieren (`render/lairs.js`), Moosforst mit Farbwelle und grauem Fleck, großes Urfeuer mit jubelndem Stamm.
 3. **Musterkapitel Seefahrt – offen:** zwei Gesprächsziele als Spielszenen, ein Denkrätsel mit dem Sturmhorn in der Welt,
    ein Gegner mit eigenem Verhalten, ein großer Raum, der sich verändert. Dialog und Szenen unter die Hälfte (jetzt 68 %).
 4. **Übertragen – offen:** nur was in der Seefahrt trägt, Kapitel für Kapitel.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
+
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein
 Schieberätsel-Löser (5 Räume); Browser-Rauchtest 3 min 40 s, 42 Schritte nacheinander in einer Seite,
 ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dateien uneinheitlich benannt
@@ -129,6 +140,7 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 (Icons, Schriften, ARCHITECTURE.md, .prettierrc); ARCHITECTURE.md mit Versions-Anhängen statt Themen.
 
 **L1 Struktur – ERLEDIGT in v1.53.0**
+
 - ERLEDIGT: Epochen einheitlich nach Id: `world/<id>.js` und `game/<id>.js` für stone, anti, sea, steam, elec, city, space.
 - ERLEDIGT: Wurzel: `icon-*.png` und `fonts/` nach `assets/`, `ARCHITECTURE.md` nach `docs/`, Prettier-Einstellung in
   `package.json`; Pfade in index.html, manifest, sw.js, CSS, Tools anpassen. Bleiben in der Wurzel (technisch nötig):
@@ -137,6 +149,7 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
   Steinzeit-Datei nach `game/diary.js`.
 
 **L2 Tests und L3 Ablauf – ERLEDIGT in v1.54.0** (zusammen, weil Rauchtest, CI und release.sh ineinandergreifen)
+
 - Unit-Tests 65 s → 11 s: Schieberätsel-Löser mit toten Feldern und kompakten Schlüsseln; der bisher „von Hand
   geprüfte“ 4-Block-Raum (ruin 0,1) wird jetzt auch gelöst, in eigener Datei parallel (`puzzles-big.test.js`).
 - Neue Tests: `combat.test.js` (Treffer, Schonzeit, Rolle, Gift, Bosswerte, zweite Phase, Sieg),
@@ -153,6 +166,7 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 - (erledigt in v2.5.7) DJ-Pult der BEIZ lag in Safari mit Leisten (750×342) unter der Lebensanzeige.
 
 **L4 Doku – ERLEDIGT in v1.55.0**
+
 - README: Spielerteil aktualisiert (Doggo statt sieben Begleiter, „Fehler melden“), Entwicklerteil mit Befehlen
   und Ordnertabelle. CONTRIBUTING: Ablauf mit Issues, Labels und Stufen; Issue-Vorlagen für Bug und Änderung.
 - `docs/ARCHITECTURE.md`: Versions-Anhänge (v1.42–v1.52) in Themenabschnitte (Kampf und Bosse, Doggo,
@@ -161,16 +175,19 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
   `netlify.toml` und der `.netlify/`-Eintrag in `.gitignore` sind in v1.58.1 entfernt. Live nur noch GitHub Pages.
 
 **L5 Android – ERLEDIGT in v1.56.0** (Vorgabe des Nutzers: alle gängigen Smartphones)
+
 - `tools/lib/browser.mjs`: Geräte ip, se, pixel (Pixel 7), galaxy (Galaxy S9+), `phonePage`; `play.mjs --dev pixel|galaxy`.
 - Rauchtest: Gruppe „Grundlagen“ zusätzlich auf Pixel 7 (Web-App 915×412), Laufzeit unverändert ~90 s.
 - Entscheidung: nicht alle Gruppen doppelt (Laufzeit); Android-Abweichungen zeigen sich in Start, Steuerung,
   Menü, Werkzeugen und Dungeons. Galaxy S9+ (658×320, kleinster Bildschirm) per `play.mjs` prüfbar.
 
 **L6 Rauchtest aufgeteilt – ERLEDIGT in v1.57.0**
+
 - `tests/browser/smoke.mjs` (1 440 Zeilen) ist nur noch der Läufer (126 Zeilen); Schritte in `tests/browser/groups/`
   basics, chapters-early, chapters-late, systems. Weniger Konflikte, wenn zwei Sitzungen Schritte ergänzen.
 
 **L7 Schichtgrenzen – ERLEDIGT in v1.58.0**
+
 - Bestand: `world/` sauber; `core/save.js` nutzt vier DOM-freie Prüffunktionen aus `game/` (gewollt);
   `entities/` ↔ `game/` eng verflochten (Kampf → Beute, Erfahrung, Bossende).
 - Entscheidung: nichts umbauen (Kampfcode gehört gerade der Gameplay-Sitzung), sondern den Ist-Zustand als Regel
@@ -179,19 +196,21 @@ ohne Touch-Emulation; ~40 überflüssige Exporte, 8 tote Funktionen; Epochen-Dat
 **Danach:** Block L abgeschlossen. Nächste Sitzungen: `[Bug]`-Issues, dann `gameplay`-Vorschläge nach Freigabe.
 
 ## Block M – Gameplay (Meilenstein 2.0.0, Grundlage `docs/GAMEPLAY-REVIEW.md`)
+
 Reihenfolge: #82 → #83 → #87/#94 → #88/#81 → #90; kleinere (#84, #85, #86, #89, #91, #92, #93) dazwischen.
 #94: Variante 1 (spielbare Begegnung mit Morrhan nach dem Moostempel). 2.0.0 erst, wenn der Meilenstein fertig ist.
 Prüfen je Block auf iPhone (`--dev ip`) und Android (`--dev pixel`).
-| Issue | Stand |
-|---|---|
-| #82 Kampfbalance | ERLEDIGT in v1.57.0: Standfestigkeit, Boss-Herzen nur „Entspannt“, Bot `tools/fight.mjs` |
-| #83 Boss-Schwachstellen | ERLEDIGT in v1.58.0: Panzer, Werkzeug öffnet, Munitionsnachschub, Hinweis |
-| #94 Prolog-Haken | ERLEDIGT in v1.59.0: spielbare Begegnung mit Morrhan am Waldpfad (`game/stranger.js`) |
-| #87 Entscheidungen | ERLEDIGT in v1.60.0: sieben Wegkreuzungen mit Folgen über Epochen (`game/crossroads.js`) |
-| #88 Dungeon-Grundrisse | ERLEDIGT in v1.61.0: eigene Grundrisse der Epochen-Dungeons, Abkürzungen, ruhige Räume, Spielstand v10 |
-| #81 Szenen spielbar | ERLEDIGT in v1.62.0: Nacht der Leere (Staub, Gang zu Aldren) und Bricks Opfer (Wahl, Flucht) |
-| #90 Epochen-Optik | ERLEDIGT in v1.63.0: Rasen, Halme, Bäume und Randfelsen je Epoche (`render/epochlook.js`) |
-| #84 Dialog-Diät | ERLEDIGT in v2.0.0: alle Textwände gekürzt, Ankünfte kurz, Test gegen neue Textwände |
+
+| Issue                   | Stand                                                                                                  |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| #82 Kampfbalance        | ERLEDIGT in v1.57.0: Standfestigkeit, Boss-Herzen nur „Entspannt“, Bot `tools/fight.mjs`               |
+| #83 Boss-Schwachstellen | ERLEDIGT in v1.58.0: Panzer, Werkzeug öffnet, Munitionsnachschub, Hinweis                              |
+| #94 Prolog-Haken        | ERLEDIGT in v1.59.0: spielbare Begegnung mit Morrhan am Waldpfad (`game/stranger.js`)                  |
+| #87 Entscheidungen      | ERLEDIGT in v1.60.0: sieben Wegkreuzungen mit Folgen über Epochen (`game/crossroads.js`)               |
+| #88 Dungeon-Grundrisse  | ERLEDIGT in v1.61.0: eigene Grundrisse der Epochen-Dungeons, Abkürzungen, ruhige Räume, Spielstand v10 |
+| #81 Szenen spielbar     | ERLEDIGT in v1.62.0: Nacht der Leere (Staub, Gang zu Aldren) und Bricks Opfer (Wahl, Flucht)           |
+| #90 Epochen-Optik       | ERLEDIGT in v1.63.0: Rasen, Halme, Bäume und Randfelsen je Epoche (`render/epochlook.js`)              |
+| #84 Dialog-Diät         | ERLEDIGT in v2.0.0: alle Textwände gekürzt, Ankünfte kurz, Test gegen neue Textwände                   |
 
 **Meilenstein 2.0.0 erreicht** (v2.0.0).
 | #85 Sprechblasen, #86 Zeitdruck | ERLEDIGT in v2.1.0: Umgebungssprüche als Blasen, Zeitbalken bei drei Wahlen, Optionen kompakt |
@@ -207,7 +226,9 @@ Prüfen je Block auf iPhone (`--dev ip`) und Android (`--dev pixel`).
 Alle Issues aus dem Gameplay-Review sind erledigt.
 
 ## Struktur steht
+
 Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L4) verschieben keine Spieldateien.
+
 - Epochen: `src/world/<id>.js` (Karte) und `src/game/<id>.js` (Ablauf, Gespräche) mit
   id = stone, anti, sea, steam, elec, city, space; Lumera: `world/overworld.js` + `world/regions.js`,
   Ablauf `game/prologue.js` (Kapitel 0/1) und `game/story.js` (Kapitel 2).

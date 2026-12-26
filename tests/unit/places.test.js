@@ -78,3 +78,19 @@ test('Mondstation: Leute, Startknopf und Rakete sind erreichbar; Schiffsfriedhof
   assert.ok(walk(sea)(c.x - 1, c.y), 'Steg zur Seekiste');
   assert.ok(sea.lm.filter((l) => l.k.startsWith('wreck')).length >= 5);
 });
+
+test('Kulissen: Jeder Bossraum einer Zeit hat eine, und in der Nordwand steht keine Tür im Weg', async () => {
+  const { LAIR_IDS } = await import('../../src/render/lairs.js');
+  const { DUN } = await import('../../src/world/dungeons.js');
+  const epoch = Object.keys(DUN).filter((id) => DUN[id].epoch && DUN[id].boss);
+  assert.deepEqual([...LAIR_IDS].sort(), epoch.sort());
+  for (const id of epoch) {
+    const k = Object.keys(DUN[id].rooms).find((r) => DUN[id].rooms[r].boss),
+      [x, y] = k.split(',').map(Number),
+      north = `${x},${y - 1}`;
+    assert.ok(
+      !DUN[id].doors.some((d) => d.includes(north + '>' + k) || d.includes(k + '>' + north)),
+      id,
+    );
+  }
+});
