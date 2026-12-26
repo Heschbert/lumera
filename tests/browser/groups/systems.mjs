@@ -701,7 +701,7 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
   });
 
   await step(
-    'Intro: läuft auch im Hochformat zuerst ganz, erst danach der Drehhinweis',
+    'Intro: wartet auch im Hochformat auf das Antippen, erst danach der Drehhinweis',
     async () => {
       const quer = page.viewportSize();
       const hoch = { width: quer.height, height: quer.width };
@@ -721,7 +721,11 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
         'Steuertasten während des Intros sichtbar',
       );
       expect(await page.evaluate(() => !!document.querySelector('#intro')), 'Intro läuft nicht');
-      // ohne Antippen: nach der Animation (gut 3 s), kurzer Pause und Ausblenden kommt der Hinweis
+      // Die Animation steht (gut 3 s) und wartet: ohne Antippen kommt kein Hinweis (#134)
+      await page.waitForTimeout(3500);
+      expect(await page.evaluate(() => !!document.querySelector('#intro')), 'Intro wartet nicht');
+      expect((await rot()) === 'none', 'Drehhinweis vor dem Antippen');
+      await page.tap('#intro');
       for (let i = 0; i < 40 && !(await page.evaluate(() => window.__intro)); i++)
         await page.waitForTimeout(150);
       expect(await page.evaluate(() => window.__intro === 1), 'Intro endet im Hochformat nicht');

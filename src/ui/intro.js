@@ -2,10 +2,11 @@
  * Kurze Intro-Animation beim Öffnen der App (gut drei Sekunden, Antippen springt ans Ende):
  * In der Mitte wächst eine Flamme (ohne Aufstieg, ohne Funkenregen – #79), acht Flammen in den Farben
  * der Epochen entzünden sich im Kreis, dann leuchtet der Name auf und alles blendet in
- * den Titel über – erst nach Antippen (#70). Läuft immer zuerst und ganz, auch im Hochformat; dort folgt
- * danach ohne Antippen der Drehhinweis. Nur die große Flamme hat einen (kleinen) Schein, der Name keinen.
+ * den Titel über – erst nach Antippen (#70). Läuft immer zuerst und ganz, auch im Hochformat; der Drehhinweis
+ * folgt dort ebenfalls erst nach dem Antippen (#134). Unter der Aufforderung steht dezent die Version. Nur die große Flamme hat einen (kleinen) Schein, der Name keinen.
  * Eigenes Canvas über dem Titelbildschirm, keine Abhängigkeit vom Spiel. In automatisierten Tests entfällt sie.
  */
+import { APP_VERSION } from '../core/config.js';
 
 /** Farben der acht Flammen: Mittelalter, Steinzeit, Antike, Seefahrt, Industrie, Elektrizität, Moderne, Zukunft. */
 const FLAMES = [
@@ -19,8 +20,7 @@ const FLAMES = [
   '#bfe8ff',
 ];
 const DUR = 3.6,
-  HOLD = DUR - 0.5,
-  PORTRAIT_REST = 1.2;
+  HOLD = DUR - 0.5;
 
 const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 const span = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
@@ -71,9 +71,7 @@ export function playIntro(done = () => {}, force = false) {
   cv.id = 'intro';
   cv.setAttribute('aria-label', 'Lumera – Die acht Flammen');
   document.body.append(cv);
-  // Das Intro läuft immer zuerst und ganz, auch im Hochformat; der Drehhinweis kommt erst danach.
-  // Im Hochformat geht es am Ende ohne Antippen weiter (dann direkt in den Drehhinweis).
-  const portrait = matchMedia('(orientation: portrait) and (pointer: coarse)');
+  // Das Intro läuft immer zuerst und ganz, auch im Hochformat; der Drehhinweis kommt erst nach dem Antippen.
   document.body.classList.add('introrun');
   const g = cv.getContext('2d');
   // Zeitleiste hält am Ende der Animation an, bis angetippt wird (#70);
@@ -212,17 +210,18 @@ export function playIntro(done = () => {}, force = false) {
     g.fillStyle = vig;
     g.fillRect(0, 0, W, H);
     g.globalAlpha = 1;
-    // Hochformat: kurz stehen lassen, dann ohne Antippen weiter in den Drehhinweis
-    if (go === null && t >= HOLD && portrait.matches) {
-      if (raw + jump >= HOLD + PORTRAIT_REST) tap();
-    }
-    // Aufforderung, sobald die Animation steht (nur quer, hochkant gibt es nichts zu starten)
-    else if (go === null && t >= HOLD) {
+    // Aufforderung, sobald die Animation steht; darunter die Version
+    if (go === null && t >= HOLD) {
+      const ty = Math.min(H - 34 * u, H * 0.78 + 60 * u);
       g.globalAlpha = 0.55 + Math.sin(raw * 4) * 0.35;
       g.fillStyle = '#f4ead2';
       g.font = `600 ${Math.round(14 * u)}px "Pixelify Sans", sans-serif`;
       g.textAlign = 'center';
-      g.fillText('Antippen zum Starten', cx, Math.min(H - 12 * u, H * 0.78 + 60 * u));
+      g.fillText('Antippen zum Starten', cx, ty);
+      g.globalAlpha = 0.7;
+      g.fillStyle = '#a8b4d0';
+      g.font = `${Math.max(12, Math.round(11 * u))}px sans-serif`;
+      g.fillText('Version ' + APP_VERSION, cx, ty + 20 * u);
       g.globalAlpha = 1;
     }
     if (t >= DUR) return end();

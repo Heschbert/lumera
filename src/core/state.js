@@ -10,6 +10,7 @@ export const game = {
   flash: 0,
   night: 0, // Nacht der Leere (Kapitel 0): erzwungene Dunkelheit
   goalCalm: false, // Zielanzeige und Pfeil sind blass (ui/goal.js)
+  talkTo: null, // wen Lio angesprochen hat, solange das Gespräch läuft (game/camera.js)
   camFocus: null, // Blickziel der Kamera während eines Dialogs ({x, y} in Pixeln), endet mit dem Dialog
   aldrenDown: 0, // Aldren liegt am Boden (Zwischensequenz)
   clouds: null,

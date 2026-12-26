@@ -15,7 +15,7 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 
 ## Ablauf pro Block (Checkliste)
 1. `git checkout main && git pull` (Sitzungen starten teils mit abgekoppeltem HEAD; `release.sh` bricht dann ab).
-2. Issues holen: `[Bug]` zuerst, dann `[Änderung]` nach Stufe 1–4 (siehe Befehle); Block in `docs/PLAN.md` eintragen.
+2. Issues holen: `[Bug]` zuerst, dann `[Verbesserung]` (ältere heißen `[Änderung]`) (siehe Befehle); Block in `docs/PLAN.md` eintragen.
 3. Gezielt lesen: `docs/PLAN.md`, dann `grep -n` in `docs/ARCHITECTURE.md` und im Code (keine ganzen Dateien/Karten);
    Story nur das Kapitel `docs/bibel/kapitel-N.md`.
 4. Ändern, zwischendurch nur `npm run check` (Lint + Unit, ~15 s) und `node tools/play.mjs` für den betroffenen Ablauf.
@@ -40,8 +40,7 @@ Regel vom Nutzer: Segen, Talente und Ähnliches unterbrechen das Spiel nie von s
   `gh api 'repos/Heschbert/lumera/issues?state=open' --jq '.[]|select(.title|startswith("[Bug]"))|"#\(.number) \(.title)"'`.
   Spielstand darin (`lumera-save:1:…`) in eine Datei schreiben und mit `node tools/play.mjs --save datei`
   laden (Achtung: der Testmodus gibt alle Werkzeuge, für Werkzeug-Fehler per `eval` wegnehmen).
-- Issues: „[Bug] …“, „[Änderung] …“ (Label `enhancement`, Stufe im Text: 1 Spielstopper, 2 Übersicht,
-  3 gehobener/runder, 4 BEIZ), `gameplay` (Vorschläge der Spielspaß-Sitzung). Ablauf: `CONTRIBUTING.md`.
+- Issues: „[Bug] …“, „[Verbesserung] …“ (Label `enhancement`, keine Stufen mehr), `gameplay` (Vorschläge der Spielspaß-Sitzung). Ablauf: `CONTRIBUTING.md`.
 
 ## Muster für ein Kapitel (siehe auch docs/ARCHITECTURE.md, „Epochen“)
 - Welt: `src/world/<id>.js` mit Epochen-Id (stone, anti, sea, steam, elec, city, space; Orte als Konstanten, NPCs mit `after`/`until`-Flaggen, Truhen).

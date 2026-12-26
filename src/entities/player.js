@@ -109,6 +109,7 @@ export function interact() {
     // hinter Theke oder Pult reicht das Gespräch etwas weiter
     if (Math.hypot(n.x * TS - fx, n.y * TS - fy) < (game.world.inside ? 24 : 14)) {
       n.face = Math.atan2(game.P.y - n.y * TS, game.P.x - n.x * TS);
+      game.talkTo = n;
       talk(n);
       return true;
     }

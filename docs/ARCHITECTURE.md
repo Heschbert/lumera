@@ -536,10 +536,10 @@ veränderliche Daten gehören in `game` oder `view`.
 - Reiter „Fehler melden“ (`ui/report.js`, sichtbar mit `?debug` oder im Testmodus): Der Spieler
   beschreibt den Fehler, dazu kommen Version, Ort (Welt, Kachel, Raum), Ziel, Held, Werkzeuge,
   Begleiter, Gerät, die letzten Laufzeitfehler und Dialogzeilen (`core/log.js`) und der gepackte
-  Spielstand (`core/pack.js`: `lumera-save:1:` + deflate-raw + Base64). Oben wählt man die Art: Fehler oder Änderung
-  mit Stufe 1–4 (#98). „An GitHub senden“ öffnet ein neues Issue mit dem ganzen
-  Bericht im Text (`body`), Titel aus dem ersten Satz (`issueTitle`, `[Bug]`/`[Änderung]`) und Labels (`bug` bzw.
-  `enhancement,stufe-N`) (`issueUrl`, Test `report.test.js`). Das Repository hat bewusst keine Issue-Vorlagen:
+  Spielstand (`core/pack.js`: `lumera-save:1:` + deflate-raw + Base64). Oben wählt man die Art: Fehler (rot)
+  oder Verbesserung (orange, #98, #133). „An GitHub senden“ öffnet ein neues Issue mit dem ganzen
+  Bericht im Text (`body`), Titel aus dem ersten Satz (`issueTitle`, `[Bug]`/`[Verbesserung]`) und Labels (`bug` bzw.
+  `enhancement`) (`issueUrl`, Test `report.test.js`). Das Repository hat bewusst keine Issue-Vorlagen:
   Mit Vorlagen (v2.5.9) schaltete GitHub am iPhone eine Auswahl davor und der Text kam leer an (#104, #105). Ist der Link zu lang, kommt der Spielstand in die Zwischenablage. Der Spielstand wird schon beim Öffnen des Reiters gepackt,
   damit der Tipp auf „Senden“ synchron bleibt (sonst blockt iOS das neue Fenster).
 - Berichte lesen: `gh api 'repos/Heschbert/lumera/issues?state=open'`. Den Spielstand aus einem

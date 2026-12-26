@@ -57,7 +57,7 @@ function deviceText() {
 }
 
 /** Der ganze Bericht als Markdown. `save` ist der gepackte Spielstand oder ein Hinweis. */
-function reportBody(text, save, k = kind, st = stufe) {
+function reportBody(text, save) {
   const S = game.S;
   const errs = recentErrors();
   const lines = recentLines();
@@ -67,7 +67,6 @@ function reportBody(text, save, k = kind, st = stufe) {
   const out = [
     '### Beschreibung',
     text.trim() || '(keine Beschreibung)',
-    ...(k === 'change' ? ['', `**Stufe:** ${STUFEN[st - 1]}`] : []),
     '',
     '### Spiel',
     `- **Version:** ${APP_VERSION} · ${new Date().toISOString()}`,
@@ -110,26 +109,22 @@ function reportBody(text, save, k = kind, st = stufe) {
   return out.join('\n');
 }
 
-/** Art der Meldung (#98): Fehler oder Änderung mit Stufe; bestimmt Titel und Labels. */
+/** Art der Meldung (#98, #133): Fehler oder Verbesserung; bestimmt Titel und Label. */
 const KINDS = {
   bug: { name: 'Fehler', tag: '[Bug] ', labels: 'bug' },
-  change: { name: 'Änderung', tag: '[Änderung] ', labels: 'enhancement' },
+  better: { name: 'Verbesserung', tag: '[Verbesserung] ', labels: 'enhancement' },
 };
-/** Stufen für Änderungen (CONTRIBUTING.md). */
-const STUFEN = ['1 Spielstopper', '2 Übersicht', '3 gehobener/runder', '4 BEIZ'];
 let kind = 'bug';
-let stufe = 2;
 
 /**
  * Adresse für ein neues Issue: Titel, Labels und der ganze Bericht im Text (`body`). Bewusst ohne
  * Issue-Vorlage: mit Vorlagen zeigt GitHub am iPhone erst eine Auswahl, danach kommt der Text leer an
  * (#104, #105 aus v2.5.9). Das Repository hat darum keine Vorlagen mehr.
  */
-export function issueUrl(title, body, k = kind, st = stufe) {
-  const labels = KINDS[k].labels + (k === 'change' ? ',stufe-' + st : '');
+export function issueUrl(title, body, k = kind) {
   return (
     `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}` +
-    `&labels=${encodeURIComponent(labels)}&body=${encodeURIComponent(body)}`
+    `&labels=${encodeURIComponent(KINDS[k].labels)}&body=${encodeURIComponent(body)}`
   );
 }
 
@@ -176,7 +171,7 @@ export function reportPanel(h) {
   };
   const send = () => {
     if (!draft.trim()) {
-      note = 'Bitte beschreib kurz, was passiert ist.';
+      note = 'Bitte beschreib es kurz.';
       return h.refresh();
     }
     const save = packed || '(Spielstand noch nicht bereit)';
@@ -202,35 +197,22 @@ export function reportPanel(h) {
       'div',
       { class: 'rhead' },
       h.back ? el('button', { class: 'sec', onclick: h.back }, '← Zurück') : null,
-      el('h3', {}, 'Fehler melden'),
+      el('h3', {}, 'Melden'),
       // Version gut sichtbar im Meldefenster statt dauernd im Spiel (#77)
       el('span', { class: 'rver' }, `Version ${APP_VERSION}`),
     ),
-    // Art der Meldung (#98); bei Änderung dazu die Stufe
+    // Art der Meldung (#98, #133): Fehler rötlich, Verbesserung orange
     el(
       'div',
       { class: 'seg report-kind' },
       ...Object.entries(KINDS).map(([k, K]) =>
         el(
           'button',
-          { class: kind === k ? 'on' : '', onclick: () => ((kind = k), h.refresh()) },
+          { class: 'k-' + k + (kind === k ? ' on' : ''), onclick: () => ((kind = k), h.refresh()) },
           K.name,
         ),
       ),
     ),
-    kind === 'change'
-      ? el(
-          'div',
-          { class: 'seg report-kind' },
-          ...STUFEN.map((t, i) =>
-            el(
-              'button',
-              { class: stufe === i + 1 ? 'on' : '', onclick: () => ((stufe = i + 1), h.refresh()) },
-              t,
-            ),
-          ),
-        )
-      : null,
     // nur noch Senden; „Bericht kopieren“ brauchte niemand (#75)
     el(
       'div',

@@ -210,7 +210,11 @@ export function genSteam() {
   w.npcs = [
     { id: 'hedda', x: ENGINEER.x, y: ENGINEER.y, name: 'Hanna', col: '#6a4a2a', hair: '#c8642a' },
     { id: 'wache', x: 40.5, y: 28.6, name: 'Wachmann', col: '#2a2a4a', hair: '#3a2a1a' },
-    { id: 'emil', x: 24.5, y: 24.6, name: 'Emil', col: '#7a7a84', hair: '#9a9aa0' },
+    // Hannas Vater: bis zur Befreiung nur ein Automat ohne Namen
+    ...[
+      { name: 'Automat', until: 'steam_end' },
+      { name: 'Emil', after: 'steam_end' },
+    ].map((n) => ({ id: 'emil', x: 24.5, y: 24.6, col: '#7a7a84', hair: '#9a9aa0', ...n })),
     {
       id: 'auto1',
       x: 46.5,

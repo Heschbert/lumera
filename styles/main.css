@@ -1180,6 +1180,23 @@ textarea.devsave.report {
   padding: 6px;
   font-size: 13px;
 }
+/* Fehler rötlich, Verbesserung hellorange (#131, #133) */
+#menu .seg.report-kind button.k-bug {
+  background: rgba(201, 72, 60, 0.22);
+  color: #ffa79c;
+}
+#menu .seg.report-kind button.k-bug.on {
+  background: #c9483c;
+  color: #fff;
+}
+#menu .seg.report-kind button.k-better {
+  background: rgba(255, 179, 92, 0.16);
+  color: #ffc98a;
+}
+#menu .seg.report-kind button.k-better.on {
+  background: #ffb35c;
+  color: #2a1606;
+}
 
 /* Minispiele in der BEIZ */
 #mini {

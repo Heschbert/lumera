@@ -5,11 +5,11 @@
 | Titel / Label | Wer | Inhalt |
 |---|---|---|
 | `[Bug] …` | Spieler, meist über *Fehler melden* im Spiel (`?debug`) | Beschreibung, Ort, Version, Spielstand `lumera-save:1:…` |
-| `[Änderung] …` (`enhancement`) | Nutzer | Wunsch mit **Stufe** im Text: 1 Spielstopper · 2 Übersicht · 3 gehobener/runder · 4 BEIZ |
+| `[Verbesserung] …` (`enhancement`) | Nutzer | Wunsch, was besser werden soll (ältere Issues heißen `[Änderung]`) |
 | `gameplay` | Spielspaß-Sitzung | Vorschläge zu Spielfluss und Handling, erst nach Freigabe umsetzen |
 | `entscheidung` | – | braucht vor der Umsetzung eine Entscheidung des Nutzers |
 
-Reihenfolge: **`[Bug]` vor allem anderen**, dann `[Änderung]` nach Stufe 1 → 4.
+Reihenfolge: **`[Bug]` vor allem anderen**, dann `[Verbesserung]`.
 Zusammengehörige Issues werden in [`docs/PLAN.md`](docs/PLAN.md) zu einem Block gebündelt; ein Block = eine Version.
 Erledigte Issues werden mit Version und Commit geschlossen (z. B. „Erledigt in v1.54.0 (646bead)“).
 

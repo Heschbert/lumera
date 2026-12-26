@@ -26,7 +26,12 @@ const px = (n) => ({ x: n.x * TS, y: n.y * TS });
 function talker() {
   if (!dlg) return partner;
   const all = visibleNpcs(),
-    now = all.find(speaking);
+    far = (n) => Math.hypot(n.x * TS - game.P.x, n.y * TS - game.P.y),
+    to = all.includes(game.talkTo) ? game.talkTo : null;
+  // Namensvettern (#132): Es spricht, wen Lio angesprochen hat, sonst wer am nächsten steht
+  const now = to && speaking(to) ? to : all.filter(speaking).sort((a, b) => far(a) - far(b))[0];
+  // Im Gespräch mit jemandem läuft Lio nie quer durch die Stadt zu einem anderen
+  if (now && to && now !== to && far(now) > 8 * TS) return to;
   if (now) return now;
   if (partner && all.includes(partner)) return partner;
   for (const p of dlg.pages.slice(dlg.i)) {
@@ -71,7 +76,7 @@ function camFocus() {
   const P = game.P;
   if (!dlg && !(sceneOn() && (camAt.dlg || game.stageFocus))) {
     game.camFocus = null;
-    partner = page = null;
+    partner = page = game.talkTo = null;
     return { x: P.x, y: P.y, low: P.y, dlg: false };
   }
   if (dlg) gather();

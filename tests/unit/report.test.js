@@ -16,9 +16,9 @@ test('Fehlermeldung: Titel, Label und Bericht stehen im Link', () => {
   assert.ok(!existsSync(new URL('../../.github/ISSUE_TEMPLATE/', import.meta.url)));
 });
 
-test('Änderung: Labels mit Stufe', () => {
-  const q = new URL(issueUrl('[Änderung] y', 'Idee', 'change', 3)).searchParams;
-  assert.equal(q.get('labels'), 'enhancement,stufe-3');
+test('Verbesserung: ein Label, keine Stufen (#133)', () => {
+  const q = new URL(issueUrl('[Verbesserung] y', 'Idee', 'better')).searchParams;
+  assert.equal(q.get('labels'), 'enhancement');
 });
 
 test('Titel: erster Satz, an einer Wortgrenze gekürzt', () => {
@@ -31,5 +31,5 @@ test('Titel: erster Satz, an einer Wortgrenze gekürzt', () => {
     'bug',
   );
   assert.ok(t.length <= 6 + 62 && t.endsWith(' …'), t);
-  assert.equal(issueTitle('  ', 'change'), '[Änderung] Änderung im Spiel');
+  assert.equal(issueTitle('  ', 'better'), '[Verbesserung] Verbesserung im Spiel');
 });

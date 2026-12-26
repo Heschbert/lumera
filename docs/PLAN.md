@@ -89,6 +89,8 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
   Meisterstern für kurze Lösungen, Teilziele, erwachende Gegner, Lösungsmoment. Bärenhöhle: nur erwachende Gegner, keine Sterne.
 - #129 Aufgaben vor den Toren langweilig (Kisten, Karten, Listen) → v3.17.0 (erledigt): 13 Denkrätsel ohne Kampf an Fundorten und bei
   Kleon, Hanna, Ida und Robbi, mit Tipps und Belohnung. Offen: Moderne behält das Code-Terminal, Theos Hinweise bleiben Gespräche.
+- #132 Gespräch mit Emil führte zum anderen Automaten, #131/#133 Melden-Fenster (Fehler rot, Verbesserung orange, keine Stufen),
+  #134 Version im Intro, Antippen auch hochkant → v3.17.1 (erledigt). Alle Figuren aller Welten auf denselben Fehler geprüft (Ula verschwand mitten im Satz).
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

@@ -128,14 +128,19 @@ function talkUla() {
   const S = game.S,
     f = S.flags;
   if (!f.st_ula) {
-    f.st_ula = 1;
-    store();
-    return say([
-      'Ula|(Sie legt dir ein Fell um die Schultern und zeigt auf sich.) Ula.',
-      '|Sie zeigt auf dich und wartet. „Lio“, sagst du.',
-      'Ula|Li-o. (Sie lächelt und zeigt auf eine bemalte Felswand im Dorf. Dann auf ihren Mund. Dann auf dich.)',
-      '|Du verstehst: Dort kannst du lernen, wie man hier spricht.',
-    ]);
+    return say(
+      [
+        'Ula|(Sie legt dir ein Fell um die Schultern und zeigt auf sich.) Ula.',
+        '|Sie zeigt auf dich und wartet. „Lio“, sagst du.',
+        'Ula|Li-o. (Sie lächelt und zeigt auf eine bemalte Felswand im Dorf. Dann auf ihren Mund. Dann auf dich.)',
+        '|Du verstehst: Dort kannst du lernen, wie man hier spricht.',
+      ],
+      () => {
+        // erst danach geht sie ins Dorf vor (sonst verschwindet sie mitten im Satz)
+        f.st_ula = 1;
+        store();
+      },
+    );
   }
   S.hp = S.max;
   store();
