@@ -8,6 +8,8 @@ Live: https://heschbert.github.io/lumera/ (Debug: `?debug`). Antworten an den Nu
 - Ton düster, echte Verluste.
 - Ausnahme BEIZ (Lios Club in Lumera): bewusstes Kontrastprogramm, dort ist vorerst alles erlaubt –
   Drogen, Glücksspiel, Rotlicht, derber Ton. Sexuelles nur angedeutet, nie explizit.
+  Sie ist nur ein kleines Easter Egg für ein paar Freunde und wird zur Veröffentlichung entfernt (das dauert noch,
+  erst auf Ansage des Nutzers). Deshalb: in Reviews nicht bewerten, nicht ausbauen, nichts Wichtiges daran hängen.
   Vor dem richtigen Release wird das Spiel auf U18-Inhalte geprüft.
 - Das Spiel muss auf allen gängigen Smartphones laufen (der Nutzer spielt am iPhone): Browserprüfungen auf
   emuliertem iPhone zuerst, dazu Android (Pixel 7, Galaxy S9+), immer quer und mit Tippen.
