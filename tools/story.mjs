@@ -174,6 +174,19 @@ await page.evaluate(
       d.tp(x, y);
       return true;
     };
+    /** Vor eine Raumtür stellen und nach oben schauen. */
+    bot.knock = (x, y) => {
+      if (!bot.step(x, y + 1)) return false;
+      d.P.dir = 1;
+      d.P.ang = -Math.PI / 2;
+      return true;
+    };
+    /** Einen Raum durch den Ausgang verlassen. */
+    bot.out = () => {
+      const w = d.world,
+        k = w.t.indexOf(bot.T.EX);
+      return k >= 0 && bot.step(k % w.w, Math.floor(k / w.w));
+    };
     /** Im Dungeon: eine Truhe je Aufruf, danach in den Bossraum, danach zum Preis. */
     bot.dungeon = () => {
       const w = d.world,
@@ -248,6 +261,12 @@ while (!fail) {
       b = window.__bot,
       w = d.world;
     if (w.def) return b.dungeon();
+    // Begehbarer Raum: zu seinem Ziel, sonst zur Tür hinaus
+    if (w.id.startsWith('in:')) {
+      const r = w.goal?.(d.S);
+      if (r) return b.go(...r) ? 'A' : 'KEIN WEG';
+      return b.out() ? 'hinaus' : 'KEIN WEG';
+    }
     if (!g.at) return 'ohne Ort';
     let [x, y] = Array.isArray(g.at) ? g.at : [];
     if (g.at === 'vortex') return b.step(w.vortex.x, w.vortex.y) ? 'Strudel' : 'KEIN WEG';
@@ -256,6 +275,10 @@ while (!fail) {
       if (!e) return 'Eingang fehlt: ' + g.at;
       return b.step(e.x, e.y) ? 'Eingang' : 'KEIN WEG';
     }
+    const door = Object.keys(w.rooms || {})
+      .map((k) => k.split(',').map(Number))
+      .find(([a, c]) => Math.hypot(a + 0.5 - x, c + 1.6 - y) < 1.2);
+    if (door) return b.knock(...door) ? 'A' : 'KEIN WEG';
     if (w.vortex && Math.hypot(w.vortex.x + 0.5 - x, w.vortex.y + 0.5 - y) < 1.5)
       return b.step(w.vortex.x, w.vortex.y) ? 'Strudel' : 'KEIN WEG';
     // Das Ziel zeigt manchmal ein Feld neben die Figur

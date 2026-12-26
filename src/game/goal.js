@@ -34,10 +34,16 @@ export function goalSpot() {
 let cached = null,
   cachedAt = -1;
 
+/** Räume mit eigener Aufgabe (Museum, Archiv): Der Stern zeigt drinnen, wohin. */
+function roomSpot() {
+  const at = game.world.goal(game.S);
+  return at && { x: at[0], y: at[1], label: '', d: null, pinned: false };
+}
+
 /** Wie goalSpot(), aber höchstens viermal pro Sekunde neu berechnet (für jedes Bild). */
 export function goalSpotCached() {
   if (cachedAt < 0 || Math.abs(game.tm - cachedAt) > 0.25) {
-    cached = goalSpot();
+    cached = game.world?.goal ? roomSpot() : goalSpot();
     cachedAt = game.tm;
   }
   return cached;

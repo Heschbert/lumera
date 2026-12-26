@@ -162,12 +162,29 @@ export default async function ({ page, step, drain, talk, expect }) {
     );
     // Denkrätsel (#129) prüft die Gruppe „Systeme“
     await page.evaluate(() => (window.__dbg.S.flags.rz_caskets = 1));
-    for (const id of ['pythera', 'kleon']) {
-      await talk(id);
-      await drain();
-      await page.waitForTimeout(200);
-      await drain();
-    }
+    // Szenen mit Pausen: weitertippen, bis die Bedingung gilt
+    const until = async (fn) => {
+      for (let i = 0; i < 300; i++) {
+        if (!(await page.isVisible('#dlg')) && (await page.evaluate(fn))) return;
+        if (await page.isVisible('#dlg .ch button')) return;
+        if (await page.isVisible('#dlg')) await page.tap('#dlg');
+        // Pausen zwischen den Sätzen im Zeitraffer
+        else await page.evaluate(() => [1, 2, 3].forEach(() => window.__dbg.update(1 / 30)));
+        await page.waitForTimeout(60);
+      }
+    };
+    await talk('pythera');
+    await until(() => !!window.__dbg.S.flags.an_oracle && !window.__dbg.game.stageFocus);
+    await page.evaluate(async () => (await import('/src/game/flow.js')).enterHouse(40, 33));
+    await page.waitForFunction(() => window.__dbg.world.id === 'in:scrolls');
+    await page.waitForTimeout(700);
+    await talk('kleon');
+    await until(
+      () =>
+        !!window.__dbg.S.flags.an_sealed &&
+        window.__dbg.world.id === 'anti' &&
+        !window.__dbg.game.stageFocus,
+    );
     const mid = await page.evaluate(() => ({
       f: window.__dbg.S.flags,
       talia: !!window.__dbg.S.flags.ally_talia,
@@ -183,10 +200,10 @@ export default async function ({ page, step, drain, talk, expect }) {
     await drain();
     await page.evaluate(() => (window.__dbg.S.done.labyr = true));
     await talk('thea');
-    await drain();
+    await until(() => false);
     await page.tap('#dlg .ch button.tone-still');
     await page.waitForTimeout(200);
-    await drain();
+    await until(() => !window.__dbg.game.stageFocus);
     const r = await page.evaluate(() => ({
       done: window.__pyDone,
       f: window.__dbg.S.flags,

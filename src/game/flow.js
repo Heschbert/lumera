@@ -67,7 +67,7 @@ export function enterWorld(w, x, y, dir) {
       vortexNews();
     }
   } else if (w.inside) {
-    playSong(w.club ? 'club' : 'vil');
+    playSong(w.club ? 'club' : w.song || 'vil');
     showBanner(w.pal.name);
   } else {
     playSong('dun');
@@ -375,7 +375,7 @@ export function goHome() {
 
 /** Haustür an (tx, ty) betreten. Die BEIZ lässt nur der Türsteher rein. */
 export function enterHouse(tx, ty) {
-  const name = interiorAt(tx, ty);
+  const name = interiorAt(game.world, tx, ty);
   if (!name) {
     const lines = [
       '|Abgeschlossen. Drinnen schnarcht jemand.',

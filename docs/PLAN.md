@@ -105,14 +105,11 @@ Reihenfolge: S0 → S1–S4 (gehen zusammen live) → S5. Daneben zuerst die Rev
 
 ## Offen: Orte, die groß angekündigt werden und mager aussehen (Bestandsaufnahme 26.12.2026)
 Regel vom Nutzer: Was im Gespräch groß klingt, muss auch groß aussehen. Reihenfolge nach Wirkung in der Hauptgeschichte.
-1. Stadtmuseum (Moderne): Lios Reise hängt angeblich an den Wänden, es gibt nur ein Gespräch auf der Straße.
-2. Edda Volts Eröffnungsfeier: weder Bühne noch Gäste, nur Girlanden.
-3. Orakel Pythera: steht auf der Straße, kein Heiligtum.
-4. Volk auf der Agora: jubelt und wirft Steine, ist aber nicht zu sehen.
-5. Kommandobrücke/Atrium und Startanlage (Zukunft): offene, leere Platten.
-6. Schiffsfriedhof (Seefahrt): ein einziges kleines Wrack.
-7. Tempelarchiv (Antike): nur Text vor dem Tempel, kein Raum.
-8. Armenviertel und Armenfriedhof (Elektrizität): eine Hütte, wenige Kreuze.
+1. Edda Volts Eröffnungsfeier: weder Bühne noch Gäste, nur Girlanden.
+2. Kommandobrücke/Atrium und Startanlage (Zukunft): offene, leere Platten.
+3. Schiffsfriedhof (Seefahrt): ein einziges kleines Wrack.
+4. Armenviertel und Armenfriedhof (Elektrizität): eine Hütte, wenige Kreuze.
+Erledigt v3.22.0: Stadtmuseum als begehbare Halle mit Führung; Aurelia mit Heiligtum, Tempelarchiv, Bronzetor und sichtbarem Volk.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein

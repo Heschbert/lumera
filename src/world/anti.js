@@ -185,7 +185,6 @@ function plan() {
   rect(52, 4, 54, 6, (x, y) => gnd(x, y, G));
   w.npcs = [
     { id: 'thea', x: 31.8, y: 28.6, name: 'Thea', col: '#f2efe6', hair: '#c9c3b5' },
-    { id: 'kleon', x: 27.5, y: 27.4, name: 'Kleon', col: '#b8a888', hair: '#d8d8d8' },
     {
       id: 'kassos',
       x: 35.5,

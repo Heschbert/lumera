@@ -83,7 +83,11 @@ test('Nicht jeder hält Reden (#137): je Zeit höchstens vier Plaudertaschen, al
     );
     // Wer hier noch steht, ist eine Figur der Geschichte mit eigenem Gespräch
     const game = readFileSync(new URL(`../../src/game/${ep}.js`, import.meta.url), 'utf8');
+    // (eine Menge wie volk0, volk1 … hat gemeinsame Sprüche unter ihrem Namen ohne Zahl)
     for (const n of quiet)
-      assert.ok(game.includes(`'${n.id}'`), `${ep}: ${n.id} hat nichts zu sagen`);
+      assert.ok(
+        [n.id, n.id.replace(/\d+$/, '')].some((id) => game.includes(`'${id}'`)),
+        `${ep}: ${n.id} hat nichts zu sagen`,
+      );
   }
 });

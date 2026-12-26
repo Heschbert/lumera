@@ -1,5 +1,7 @@
 /** Prozedurale Kachel-Grafik (Boden, Objekte, Wahrzeichen). */
 import { drawArena } from './arena.js';
+import { drawScrolls, drawShrine } from './aurelia.js';
+import { drawMuseumFront, drawMuseumHall } from './museum.js';
 import { drawSubstation } from './substation.js';
 import { drawShip } from './ships.js';
 import { drawMetro } from './metro.js';
@@ -549,6 +551,7 @@ export function drawObj(w, g, t, x, y) {
     case LTR:
       return drawLadder(w, g, x, y);
     case PALI: {
+      if (w.id === 'anti') break; // Bronzetor: render/aurelia.js
       if (w.id === 'sea') {
         // Schlagbaum: rot-weiß gestreifter Balken auf zwei Pfosten
         sh();
@@ -1237,6 +1240,10 @@ export function drawLandmark(g, l) {
   if (drawShip(g, l) || drawMetro(g, l)) return;
   if (l.k === 'arena') return drawArena(g);
   if (l.k === 'substation') return drawSubstation(g);
+  if (l.k === 'shrine') return drawShrine(g);
+  if (l.k === 'in_scrolls') return drawScrolls(g);
+  if (l.k === 'museumfront') return drawMuseumFront(g);
+  if (l.k === 'in_museum') return drawMuseumHall(g);
   if (l.k === 'boat') return drawBoat(g, px, py);
   if (l.k === 'bench') return drawBench(g, px, py);
   if (l.k === 'temple') {
@@ -2561,8 +2568,17 @@ const ANTI = {
     g.fillRect(px + 8, py + 6, W - 16, H - 18);
     g.fillStyle = '#ffcf60';
     g.globalAlpha = 0.5;
-    g.fillRect(px + W / 2 - 4, py + 22, 8, 10);
+    g.fillRect(px + W / 2 - 4, py + 12, 8, 8);
     g.globalAlpha = 1;
+    // Tür zum Archiv
+    g.fillStyle = '#4a2c14';
+    g.fillRect(px + W / 2 - 9, py + 24, 18, H - 34);
+    g.fillStyle = '#8a5a2a';
+    g.fillRect(px + W / 2 - 8, py + 25, 7.4, H - 36);
+    g.fillRect(px + W / 2 + 0.6, py + 25, 7.4, H - 36);
+    g.fillStyle = '#e0b050';
+    for (const a of [-5, 4])
+      for (const b of [30, 38, 46]) g.fillRect(px + W / 2 + a, py + b, 1.6, 1.6);
     // Säulen
     for (let k = 0; k < 6; k++) {
       const x0 = px + 5 + k * ((W - 16) / 5);

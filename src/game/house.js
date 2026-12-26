@@ -15,6 +15,8 @@ import { openMinigame } from '../ui/minigames.js';
 import { stoneFire } from './stone.js';
 import { steamValve } from './steam.js';
 import { cityTerminal } from './city.js';
+import { museumPiece } from './museum.js';
+import { scrollsLook } from './aurelia.js';
 import { heal } from './progress.js';
 import { price } from './choices.js';
 import { gossip } from './gossip.js';
@@ -374,6 +376,8 @@ export function useProp(kind) {
   if (kind === 'fire') return stoneFire();
   if (kind === 'valve') return steamValve();
   if (kind === 'code') return cityTerminal();
+  if (kind.startsWith('scrolls:')) return (scrollsLook(kind.slice(8)), true);
+  if (kind.startsWith('museum:')) return (museumPiece(+kind.slice(7)), true);
   if (kind === 'bed') {
     S.hp = S.max;
     game.P.poison = 0;

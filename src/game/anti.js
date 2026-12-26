@@ -10,16 +10,14 @@ import { beat, glide } from './beat.js';
 import { store } from '../core/save.js';
 import { choose, consequence } from './choices.js';
 import { game } from '../core/state.js';
-import { riddle } from './riddles.js';
-import { setTile } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { ANTI_GATE } from '../world/anti.js';
 import { ARENA, DOORS, inArena } from '../world/arena.js';
-import { LM, MAR, SA } from '../world/tiles.js';
+import { LM, SA } from '../world/tiles.js';
+import { oracleRebless, talkPythera, truthChoice } from './aurelia.js';
 import { pick } from './house.js';
 import { gossip, gossipTurn, news } from './gossip.js';
-import { BLESSINGS, chooseBlessing, heal, reblessCost, stat } from './progress.js';
+import { heal, stat } from './progress.js';
 import { TS } from '../core/config.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { burst, hitEnemy } from '../entities/combat.js';
@@ -58,6 +56,15 @@ const LINES = {
   ],
 };
 
+/** Was die Wartenden auf der Agora murmeln. */
+const VOLK = [
+  'Was ist da oben passiert?',
+  'Mein Bruder sagt, sie ist geflohen.',
+  'Sag uns die Wahrheit, Fremder.',
+  'Die Flamme ist wieder golden!',
+  'Pst. Thea will sprechen.',
+];
+
 const WAVES = [
   ['knight', 'knight'],
   ['boar', 'knight', 'archer'],
@@ -73,7 +80,7 @@ export function talkAnti(n) {
   if (n.id === 'judge') return (talkJudge(), true);
   if (n.id === 'talia0') return (talkTalia(), true);
   if (n.id === 'pythera') return (talkPythera(), true);
-  if (n.id === 'kleon') return (talkKleon(), true);
+  if (n.id.startsWith('volk')) return (bark(n, pick('volk', VOLK), 2.6), true);
   // Nach Pytheras Weggang spielt Pimon Orakel – und kann tatsächlich einen Segen umkehren
   if (n.id === 'pimon' && f.an_sealed && Object.keys(S.bless).length)
     return (oracleRebless('Pimon'), true);
@@ -491,142 +498,6 @@ function morrhanArena() {
   );
 }
 
-/** Erste Begegnung mit Pythera: Sie kennt Lio, Lumera und Mira. */
-function talkPythera() {
-  const f = game.S.flags;
-  if (!f.an_council)
-    return say([
-      'Pythera|(Sie sieht durch dich hindurch.) Noch nicht. Erst muss der Sand sprechen.',
-    ]);
-  if (!f.an_oracle) {
-    f.an_oracle = 1;
-    store();
-    return say([
-      '|Eine Frau in weißem Gewand. Ihre Augen glimmen violett, wie Morrhans Augen in der Nacht der Leere.',
-      'Pythera|Lio. Ich sehe ein Mädchen mit Muscheln in der Hand. Mira. Ich sehe sie zweimal. Unter zwei Himmeln.',
-      'Pythera|Ich sehe jede Zukunft, gleichzeitig. Es ist so laut. Am Ende musst du geben, was du am meisten liebst – oder …',
-      '|Sie bricht ab, die Hände an den Schläfen. „Geh ins Archiv bei der Agora. Frag Kleon nach dem Orden der Glut.“',
-    ]);
-  }
-  if (Object.keys(game.S.bless).length) return oracleRebless('Pythera');
-  say([
-    pick('pyth_wait', [
-      'Pythera|Das Archiv. Kleon. Geh.',
-      'Pythera|Ich sehe dich im Archiv. Ich sehe dich nicht im Archiv. Beides ist wahr. Geh hin.',
-    ]),
-  ]);
-}
-
-/**
- * Das Orakel kehrt einen Flammensegen um (#100): statt des gewählten gilt der andere. Zur Wahl
- * stehen die drei zuletzt gewählten; „Nein“ steht vorn, damit schnelles Tippen nichts ändert (#46).
- */
-function oracleRebless(who) {
-  const S = game.S,
-    c = reblessCost();
-  const mine = BLESSINGS.filter((b) => S.bless[b.at] !== undefined).slice(-3);
-  const tx =
-    who === 'Pimon'
-      ? `Ich bin jetzt das Orakel! Ich kann einen Segen umdrehen. Kostet ${c} Funken. Für Honigkuchen.`
-      : `Ich sehe den Weg, den du nicht gewählt hast. Einen Segen kann ich umkehren, für ${c} Funken.`;
-  ask(
-    who,
-    tx,
-    ['Nein', ...mine.map((b) => `${b.opts[S.bless[b.at]].n} → ${b.opts[1 - S.bless[b.at]].n}`)],
-    (k) => {
-      if (!k) return say([`${who}|Dann bleibt es, wie es ist.`]);
-      if (S.sparks < c) return say([`${who}|Dafür brauchst du ${c} Funken.`]);
-      const b = mine[k - 1];
-      S.sparks -= c;
-      chooseBlessing(b.at, 1 - S.bless[b.at]);
-      store();
-      sfx.secret();
-      burst(game.P.x, game.P.y, '#cfe8ff', 24, 90);
-      say([
-        who === 'Pimon'
-          ? 'Pimon|Uuuund … umgedreht! Hat geklappt? Hat geklappt! Ich sag es keinem, wie.'
-          : 'Pythera|Es ist getan. Was du hattest, ist fort. Das andere gehört jetzt dir.',
-        `|Neuer Segen: ${b.opts[S.bless[b.at]].n}.`,
-      ]);
-    },
-  );
-}
-
-/** Kleon im Tempelarchiv: das Bild des Ordensgründers, dann versiegelt Pythera den Tempel. */
-function talkKleon() {
-  const S = game.S,
-    f = S.flags;
-  if (!f.an_oracle)
-    return say([
-      pick('kleon_early', [
-        'Kleon|Das Archiv der Stadt. Schriftrollen, Tafeln, Staub. Vor allem Staub.',
-        'Kleon|Ich hüte das Wissen von dreihundert Jahren. Gelesen hat es niemand.',
-      ]),
-    ]);
-  if (f.an_sealed)
-    return say([
-      pick('kleon_after', [
-        'Kleon|Der Orden der Glut. Gegründet hier, in Aurelia. Und dann verschwunden. Seltsame Leute.',
-        'Kleon|Das Bild? Es hängt seit Gründung des Archivs da. Niemand weiß, wer es gemalt hat.',
-      ]),
-    ]);
-  riddle('caskets', orderScroll);
-}
-
-/** Die Rolle des Ordens: Bricius, das Beben und die graue Flamme. */
-function orderScroll() {
-  say(
-    [
-      'Kleon|Hier. Bricius, sein Gründer. Er schwor, die Flammen zu hüten, durch alle Zeiten.',
-      '|Der Mann auf dem Bild trägt einen schwarzen Mantel. Und eine dunkle Brille, die es in dieser Zeit nicht geben kann. Du kennst diese Brille.',
-    ],
-    () => {
-      // der Blick geht wirklich auf den Berg (#106)
-      const at = game.over.lm.find((l) => l.k === 'labyrinth');
-      game.stageFocus = { x: (at.x + 4.5) * 16, y: at.y * 16, low: (at.y + 2) * 16 };
-      // Kamera fährt hin, dann das Beben, dann erst wird gesprochen
-      beat(1.3, () => {
-        game.oracleGrey = 1;
-        game.shake = 0.6;
-        sfx.bomb();
-        beat(1.1, () =>
-          say(['|Da bebt der Boden. Vom Berg her ein Donnern, dann Stille.'], () => {
-            game.stageFocus = null; // zurück zu Kleon
-            say(
-              ['Kleon|Die Orakelflamme … Hast du das gesehen? Oben auf dem Berg. Sie ist grau!'],
-              sealTemple,
-            );
-          }),
-        );
-      });
-    },
-  );
-}
-
-function sealTemple() {
-  const S = game.S,
-    f = S.flags;
-  f.an_sealed = 1;
-  for (const [x, y] of ANTI_GATE) setTile(game.over, x, y, MAR);
-  game.shake = 0.5;
-  sfx.flame();
-  store();
-  const lines = [
-    '|Pythera hat den Tempel versiegelt. Das Bronzetor zum Tempelberg steht offen – niemand bewacht es mehr.',
-  ];
-  if (f.kroh_saved && !f.an_path) {
-    f.an_path = 1;
-    S.shards += 1;
-    S.sparks = Math.min(9999, S.sparks + 40);
-    store();
-    lines.push(
-      '|Am Tor entdeckst du Zeichen im Fels: Bärenpfoten, tief eingeritzt. Krohs Zeichen – seine Nachfahren haben sie hinterlassen.',
-      '|Sie führen zu einer Nische hinter dem Tor. Darin: ein Lichtsplitter und 40 Funken. Und eine geritzte Flamme.',
-    );
-  }
-  say(lines);
-}
-
 /** Nach dem Bronzekoloss: Pythera und ihr Schattenkern. */
 export function pytheraScene(done) {
   const S = game.S;
@@ -706,85 +577,6 @@ export function pytheraScene(done) {
         ),
     );
   });
-}
-
-/** Zurück bei Thea: Sagt Lio dem Volk die Wahrheit über das Orakel? */
-function truthChoice() {
-  const S = game.S,
-    f = S.flags;
-  say(
-    [
-      'Thea|Die Orakelflamme brennt wieder. Das Volk jubelt. Aber sie wollen wissen, was mit Pythera geschehen ist.',
-      'Thea|Wenn sie erfahren, dass ihr Orakel einem Fremden in Schwarz gedient hat … dann glaubt niemand mehr an irgendetwas.',
-      'Thea|Du hast es gesehen, Lio. Du entscheidest, was sie hören.',
-    ],
-    () =>
-      ask(
-        'Thea',
-        'Was sagst du dem Volk auf der Agora?',
-        [
-          { t: 'Die Wahrheit über das Orakel', tone: 'ehrlich' },
-          { t: 'Schweigen und Frieden lassen', tone: 'still' },
-        ],
-        (k) => {
-          choose('an_truth', k, {
-            t: 'Das Volk von Aurelia wollte wissen, was mit dem Orakel geschehen war.',
-            k: k === 0 ? 'Du hast ihnen die Wahrheit gesagt.' : 'Du hast geschwiegen.',
-            tone: k === 0 ? 'ehrlich' : 'still',
-            light: k === 0 ? 1 : 0,
-            npc: 'thea',
-          });
-          if (k === 0) {
-            f.an_truth = f.talia_hurt = 1;
-            consequence(
-              'an_truth',
-              'Aufruhr auf der Agora. Talia hat dich mit ihrem Schild gedeckt und wurde schwer verletzt. Sie wird nie mehr ganz so stark sein.',
-            );
-          } else {
-            f.an_silent = 1;
-            consequence(
-              'an_truth',
-              f.pyth_saved
-                ? 'Frieden in Aurelia. Pythera wurde in aller Stille verbannt. Niemand hat erfahren, warum.'
-                : 'Frieden in Aurelia. Niemand hat erfahren, was das Orakel wirklich war.',
-            );
-          }
-          finish(k);
-        },
-      ),
-  );
-}
-
-function finish(k) {
-  const S = game.S,
-    f = S.flags;
-  f.ant_end = 1;
-  S.sparks = Math.min(9999, S.sparks + 80);
-  S.shards += 1;
-  sfx.secret();
-  store();
-  const story =
-    k === 0
-      ? [
-          '|Du stehst auf den Stufen des Tempels und erzählst alles. Vom Mann in Schwarz, vom Kern, von Pythera.',
-          '|Erst Stille. Dann Geschrei. Jemand wirft einen Stein, dann noch einer. Die Menge drängt die Stufen hinauf.',
-          '|Talia reißt den Schild hoch und stellt sich vor dich. Ein Speer trifft sie an der Schulter.',
-          'Talia|Geht … schon. Ist nur eine Schulter. Ich hab noch eine.',
-          '|Als die Wache die Agora räumt, lehnt Talia blass an einer Säule. Die Wunde wird heilen. Ganz verschwinden wird sie nie.',
-        ]
-      : [
-          '|Du sagst dem Volk, das Orakel sei erschöpft und ruhe sich aus. Die Menge jubelt und zieht weiter.',
-          f.pyth_saved
-            ? '|In der Nacht bringt die Wache Pythera aus der Stadt. Ein Karren, kein Abschied. Sie sieht sich nicht um.'
-            : '|Niemand fragt nach. Ein neues Orakel wird gewählt. Es sagt gutes Wetter voraus.',
-          'Talia|Lügen ist manchmal klüger als ehrlich sein. Mir gefällt es trotzdem nicht.',
-        ];
-  say([
-    ...story,
-    'Thea|Nimm diese 80 Funken und einen Lichtsplitter aus dem Tempelschatz. Mehr kann Aurelia dir nicht geben.',
-    'Thea|Der Strudel ruft dich weiter. Möge die Zeit freundlicher zu dir sein als zu uns.',
-    '|Kapitel 2 ist abgeschlossen. Der Zeitstrudel führt dich jetzt weiter zur Seefahrt.',
-  ]);
 }
 
 /** Mara: Markt mit Oliven, Tonbomben und Bronzepfeilen. */

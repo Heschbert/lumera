@@ -55,6 +55,7 @@ function drawInstrument(n) {
 
 /** Kleine Dinge der Szenen: Novas sieben Mondsteine, Miras halbe Muschelkette. */
 function drawProp(k, x, y) {
+  if (k === 'cart') return drawCart(x, y);
   if (k === 'chain') {
     // gerissene Schnur mit vier Muscheln
     cx.strokeStyle = '#6a3a2a';
@@ -85,6 +86,30 @@ function drawProp(k, x, y) {
     cx.fillRect(px - 1, py - 1, 2.8, 2.4);
     cx.fillStyle = '#fff';
     cx.fillRect(px - 0.6, py - 0.8, 1, 0.8);
+  }
+}
+
+/** Holzkarren mit Gittern, auf dem Pythera die Stadt verlässt. */
+function drawCart(x, y) {
+  const r = game.tm * 2;
+  cx.fillStyle = 'rgba(0,0,0,.35)';
+  cx.fillRect(x - 17, y + 9, 36, 4);
+  cx.fillStyle = '#5a3a20';
+  cx.fillRect(x - 17, y - 2, 34, 8);
+  cx.fillStyle = '#7a5230';
+  cx.fillRect(x - 17, y - 2, 34, 1.6);
+  cx.fillRect(x + 17, y + 2, 12, 1.6);
+  for (let k = 0; k < 6; k++) cx.fillRect(x - 17 + k * 6.4, y - 8, 1.6, 7);
+  for (const a of [-10, 10]) {
+    cx.strokeStyle = '#2a1a10';
+    cx.lineWidth = 2;
+    cx.beginPath();
+    cx.arc(x + a, y + 6, 5.4, 0, 7);
+    cx.moveTo(x + a + Math.cos(r) * 5, y + 6 + Math.sin(r) * 5);
+    cx.lineTo(x + a - Math.cos(r) * 5, y + 6 - Math.sin(r) * 5);
+    cx.moveTo(x + a - Math.sin(r) * 5, y + 6 + Math.cos(r) * 5);
+    cx.lineTo(x + a + Math.sin(r) * 5, y + 6 - Math.cos(r) * 5);
+    cx.stroke();
   }
 }
 
@@ -144,7 +169,9 @@ export function drawNPC(n) {
     ? -Math.abs(Math.sin(game.tm * 6.5 + n.x)) * 3
     : n.walk
       ? -Math.abs(Math.sin(game.tm * 11)) * 1.6
-      : Math.sin(game.tm * 2 + n.x) * 0.5;
+      : n.hop
+        ? -Math.abs(Math.sin(game.tm * 7 + n.x * 5 + n.y)) * n.hop * 5
+        : Math.sin(game.tm * 2 + n.x) * 0.5;
   cx.translate(0, b);
   if (n.cat) {
     drawSprite(!n.sleep && Math.floor(game.tm * 1.5 + n.x) % 4 === 0 ? 'cat_1' : 'cat_0', 0, 8);
@@ -242,6 +269,40 @@ export function drawNPC(n) {
       cx.fillStyle = '#7ac050';
       for (let k = -4; k <= 4; k += 4) cx.fillRect(k, -16 + Math.abs(k) * 0.35, 1.4, 1.2);
     }
+  }
+  if (n.hop) {
+    // Arme hoch: Jubel oder Wut
+    cx.fillStyle = '#e8b088';
+    const u = Math.sin(game.tm * 7 + n.x * 5) * 1.5;
+    cx.fillRect(-7, -13 + u, 2, 7);
+    cx.fillRect(5, -13 - u, 2, 7);
+  }
+  if (n.shield) {
+    // Schild hoch über dem Kopf, darunter der Bronzerand
+    cx.fillStyle = '#6a4a1a';
+    cx.beginPath();
+    cx.ellipse(1, -12, 11, 6.4, 0, 0, 7);
+    cx.fill();
+    cx.fillStyle = '#c89a48';
+    cx.beginPath();
+    cx.ellipse(1, -13, 10, 5.6, 0, 0, 7);
+    cx.fill();
+    cx.fillStyle = '#f0cf7a';
+    cx.beginPath();
+    cx.ellipse(-1, -14.4, 4, 1.8, 0, 0, 7);
+    cx.fill();
+  }
+  if (n.hurt) {
+    // Der Speer steckt in der Schulter
+    cx.strokeStyle = '#6a4a2a';
+    cx.lineWidth = 1.6;
+    cx.beginPath();
+    cx.moveTo(4, -5);
+    cx.lineTo(19, -16);
+    cx.stroke();
+    cx.fillStyle = '#a01c24';
+    cx.fillRect(2, -5, 4, 3);
+    cx.fillRect(3, -2, 1.6, 5);
   }
   if (n.arm === 'spear') {
     // Wache: Helm mit Kamm und Speer

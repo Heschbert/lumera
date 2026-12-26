@@ -24,8 +24,6 @@ const CITY_SAFE = { x0: 17, y0: 20, x1: 45, y1: 44 };
 const P_LINA = { x: 33.5, y: 28.8 };
 /** Das Terminal am Bauzaun. */
 const P_TERMINAL = { x: 32.5, y: 22.5 };
-/** Der Kurator vor dem Stadtmuseum. */
-const P_MUSEUM = { x: 40.5, y: 24.6 };
 /** Wo Brick am Zeitstrudel steht. */
 const P_BRICK = { x: 33.5, y: 41.4 };
 
@@ -98,7 +96,7 @@ function plan() {
   rect(17, 26, 47, 27, (x, y) => gnd(x, y, RD));
   // Gebäude
   lm('skyscraper', 19, 20, 4, 4);
-  lm('office', 37, 20, 6, 4);
+  // Stadtmuseum rechts daneben: gebaut in world/museum.js
   lm('car', 20, 26, 2, 1);
   lm('car', 41, 27, 2, 1);
   lm('trafficlight', 28, 24);
@@ -186,14 +184,6 @@ function plan() {
     { id: 'mia', x: 34.5, y: 32.6, name: 'Mia', col: '#e05a8a', hair: '#e0b050' },
     { id: 'erna', x: 22.5, y: 34.6, name: 'Erna', col: '#8a6a9a', hair: '#e8e8f0' },
     { id: 'jonas', x: 28.5, y: 35.2, name: 'Jonas', col: '#3a8a6a', hair: '#6b3d1c', kid: 1 },
-    {
-      id: 'kurator',
-      x: P_MUSEUM.x,
-      y: P_MUSEUM.y,
-      name: 'Kurator',
-      col: '#3a3a4a',
-      hair: '#c9c3b5',
-    },
     // Sie laufen mitten durch den grauen Straßenzug und merken es nicht
     { id: 'pass1', x: 41.5, y: 35.6, name: 'Passantin', col: '#5a6a8a', hair: '#3a2a1a' },
     { id: 'pass2', x: 40.5, y: 41.4, name: 'Passant', col: '#7a4a4a', hair: '#1a1a1a' },
@@ -204,13 +194,7 @@ function plan() {
     w.signs.push({ x, y, txt });
   };
   sign(28, 20, 'Baustelle|BETRETEN VERBOTEN. Zutritt zum Fernsehturm nur mit Zugangscode.');
-  sign(
-    37,
-    25,
-    'Lumen City|Willkommen! Freies WLAN in der ganzen Innenstadt. Bitte nicht nach oben schauen, da ist nur Himmel.',
-  );
   sign(16, 32, 'Stadtwald|Bitte keine Drohnen steigen lassen. Danke.');
-  sign(43, 24, 'Stadtmuseum|Sonderausstellung: „Der Junge mit dem Licht“. Eintritt frei.');
   sign(
     32,
     40,
@@ -249,5 +233,5 @@ export const cityAt = LAND.at;
 export const CITY_GATE = LAND.gate(P_CITY_GATE);
 export const LINA = LAND.pt(P_LINA);
 export const TERMINAL = LAND.pt(P_TERMINAL);
-export const MUSEUM = LAND.pt(P_MUSEUM);
+export { MUSEUM } from './museum.js';
 export const BRICK = LAND.pt(P_BRICK);

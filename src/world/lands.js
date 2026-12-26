@@ -6,6 +6,8 @@
  * `k.at(x, y)` macht aus einer Stelle des Grundrisses ein Feld der fertigen Welt.
  */
 import { paintArena } from './arena.js';
+import { paintAurelia } from './aurelia.js';
+import { paintMuseum } from './museum.js';
 import { paintSubstation } from './substation.js';
 import {
   AS,
@@ -201,6 +203,7 @@ export const LANDS = {
       k.chest('an:shell', 4, bottom - 1, SA);
       k.chest('an:o', ...k.at(8, 9), G);
       paintArena(k);
+      paintAurelia(k);
       k.foe('boar', a0 + 3, oy1 - 3);
       k.foe('boar', ...k.at(48, 9));
     },
@@ -467,6 +470,7 @@ export const LANDS = {
     ],
     road: CB,
     paint(k) {
+      paintMuseum(k);
       // Stadtpark: See mit Insel, Rundweg
       const [lx, ly] = k.at(55, 36);
       const cx = lx + 2;

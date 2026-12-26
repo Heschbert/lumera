@@ -134,7 +134,8 @@ export function interact() {
       return true;
     }
   }
-  if (t === DOOR && game.world.id === 'over')
+  const room = game.world.rooms?.[Math.floor(fx / TS) + ',' + Math.floor(fy / TS)];
+  if (room || (t === DOOR && game.world.id === 'over'))
     return enterHouse(Math.floor(fx / TS), Math.floor(fy / TS));
   if (game.world.acts) {
     const a = game.world.acts[Math.floor(fx / TS) + ',' + Math.floor(fy / TS)];

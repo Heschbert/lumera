@@ -18,6 +18,8 @@ import { talkSea } from './sea.js';
 import { talkSteam } from './steam.js';
 import { talkElec } from './elec.js';
 import { talkCity } from './city.js';
+import { scrollsTalk } from './aurelia.js';
+import { museumTalk } from './museum.js';
 import { talkSpace } from './space.js';
 import { talkStone } from './stone.js';
 import { talkPrologue, talkYsolde } from './prologue.js';
@@ -27,6 +29,8 @@ export function talk(n) {
   if (game.nightAct || game.nightAldren) return;
   if (game.world.id === 'tut') return tutTalk();
   if (game.world.id === 'arms') return armsTalk();
+  if (game.world.inside === 'museum') return museumTalk(n);
+  if (game.world.inside === 'scrolls') return scrollsTalk();
   if (talkCross(n)) return;
   if (game.world.id === 'stone' && talkStone(n)) return;
   if (game.world.id === 'anti' && talkAnti(n)) return;

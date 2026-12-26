@@ -29,6 +29,8 @@ import { darkness, drawTools } from './tools.js';
 import { visibleNpcs } from '../game/story.js';
 import { arenaFx, arenaGate } from './arena.js';
 import { substationFx, substationSky, substationTall } from './substation.js';
+import { aureliaFx, scrollsFx, thrownFx } from './aurelia.js';
+import { museumFx } from './museum.js';
 import { coastFx } from './coast.js';
 import { voltFx, voltOn } from './voltnight.js';
 import { drawOpeningScreen, drawOpeningWorld, openSea, openingLights } from './opening.js';
@@ -249,6 +251,7 @@ function drawWorld() {
       lights.push([tx, ty, 80]);
     }
     arenaFx(lights, drawFlameFx);
+    aureliaFx(lights);
     const lb = w.lm.find((l) => l.k === 'labyrinth');
     // Orakelflamme auf dem Berg: golden, nach Morrhans Besuch grau, bis Lio sie befreit (#106)
     const ash = (game.S.flags.an_sealed || game.oracleGrey) && !game.S.done.labyr;
@@ -615,6 +618,8 @@ function drawWorld() {
     // flames at shrine fronts handled above
   }
   if (w.club) drawClub(w);
+  if (w.inside === 'museum') museumFx(lights);
+  if (w.inside === 'scrolls') scrollsFx(lights, drawFlameFx);
   // entities sorted
   const list = [];
   for (let y = Math.max(0, ty0 - 1); y < Math.min(w.h, ty1 + 2); y++)
@@ -626,7 +631,7 @@ function drawWorld() {
     list.push([
       n.y * TS,
       () => {
-        cx.fillStyle = 'rgba(0,0,0,.28)';
+        cx.fillStyle = `rgba(0,0,0,${0.28 * (n.alpha || 1)})`;
         cx.beginPath();
         cx.ellipse(n.x * TS, n.y * TS + 7, 6, 2.2, 0, 0, 7);
         cx.fill();
@@ -786,6 +791,7 @@ function drawWorld() {
     voltFx(w, lights);
   }
   metroFx(game.world, lights);
+  thrownFx();
   drawBarks();
   // Dungeon: außerhalb des Raums abdunkeln. Nicht ganz schwarz, damit breite Telefone links und rechts
   // die Nachbarräume ahnen lassen, statt schwarzer Balken.

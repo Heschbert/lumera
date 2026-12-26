@@ -50,7 +50,6 @@ const LINES = {
 export function talkCity(n) {
   const f = game.S.flags;
   if (n.id === 'lina') return (talkLina(), true);
-  if (n.id === 'kurator') return (talkKurator(), true);
   if (n.id === 'brick') return (talkBrick(), true);
   if (n.id === 'kemal') return (talkKemal(), true);
   if (n.id === 'mia') return (talkMia(), true);
@@ -91,40 +90,6 @@ export function cityArrive() {
       ]);
     },
   );
-}
-
-/** Das Museum: Lios ganze Reise hängt hier an den Wänden. */
-function talkKurator() {
-  const S = game.S,
-    f = S.flags;
-  if (!f.ci_arr) return say(['Kurator|Das Museum öffnet erst wieder morgen früh.']);
-  if (f.ci_museum)
-    return say([
-      'Kurator|' +
-        pick('kur_hi', [
-          'Die Ausstellung heißt „Der Junge mit dem Licht“. Die meisten halten ihn für eine Legende.',
-          'Sie sehen ihm wirklich ähnlich. Sind Sie verwandt? Nein? Hm.',
-        ]),
-    ]);
-  const ex = [
-    'Kurator|Willkommen in der Sonderausstellung „Der Junge mit dem Licht“. Er taucht in jeder Epoche auf. Immer derselbe Junge.',
-    f.kroh_saved
-      ? '|Eine Höhlenmalerei: ein Junge und ein Jäger, Seite an Seite vor einem großen Feuer.'
-      : '|Eine Höhlenmalerei: ein Junge vor einem großen Feuer. Neben ihm ein durchgestrichener Jäger.',
-    '|Eine Marmorstatue aus Aurelia. Dein Gesicht. Darunter: „Der Fremde aus dem Wirbel“.',
-    f.stahl_freed
-      ? '|Ein vergilbtes Blatt mit vierzig Namen. Daneben ein Foto: Arbeiter, die in die Sonne blinzeln.'
-      : '|Ein Foto aus Rußheim: Automaten mit grauen Augen. Einer hat ein Herz auf dem Handgelenk.',
-    f.edda_saved
-      ? '|Eine Glühbirne aus Volthafen. „Von Edda Volt persönlich abgeschaltet“, steht auf dem Schild.'
-      : '|Eine zerbrochene Glühbirne aus Volthafen. „Der dunkle Winter“, steht darunter.',
-    '|Und ganz am Ende: ein Ölbild. Ein Mann in antiker Rüstung, mit einer schwarzen Sonnenbrille.',
-    'Kurator|Bricius, Gründer des Ordens der Glut. Etwa 500 vor unserer Zeit. Niemand weiß, woher er die Brille hatte. Experten halten sie für eine spätere Übermalung.',
-    'Kira|… Lio. Der Typ am Zeitstrudel. Der mit der Brille. Der sieht genauso aus.',
-  ];
-  f.ci_museum = 1;
-  store();
-  say(ex);
 }
 
 /** Bricks Geheimnis – und danach seine letzten Worte in Lumen City. */

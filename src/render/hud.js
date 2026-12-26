@@ -362,7 +362,12 @@ function drawGoalArrow(u) {
   const dt = Math.min(0.1, Math.max(0, game.tm - arrow.tm));
   arrow.tm = game.tm;
   const on =
-    settings.goal && settings.arrow && game.state === 'play' && !dlg && game.world.ow && !solemn();
+    settings.goal &&
+    settings.arrow &&
+    game.state === 'play' &&
+    !dlg &&
+    (game.world.ow || game.world.goal) &&
+    !solemn();
   const g = on ? goalSpotCached() : null;
   let wantArrow = 0,
     wantStar = 0,

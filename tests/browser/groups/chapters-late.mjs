@@ -80,7 +80,21 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     await drain();
     await page.waitForTimeout(200);
     await drain();
+    // Führung durch das Museum: hinein, alle Stücke ansehen, wieder hinaus
+    await page.evaluate(async () => (await import('/src/game/flow.js')).enterHouse(32, 29));
+    await page.waitForFunction(() => window.__dbg.world.id === 'in:museum');
+    await page.waitForTimeout(700);
     await talk('kurator');
+    for (let i = 0; i < 300; i++) {
+      if (await page.evaluate(() => !!window.__dbg.S.flags.ci_museum)) break;
+      if (await page.isVisible('#dlg')) await page.tap('#dlg');
+      await page.waitForTimeout(90);
+    }
+    await drain();
+    await page.waitForTimeout(400);
+    await drain();
+    await page.evaluate(() => window.__dbg.travel('city'));
+    await page.waitForTimeout(2600);
     await drain();
     await talk('brick');
     await drain();

@@ -603,10 +603,13 @@ export function update(dt) {
   }
   // gegen eine Haustür laufen: hineingehen
   game.doorCd = Math.max(0, (game.doorCd || 0) - dt);
-  if (!game.fadeDir && !dlg && game.world.id === 'over' && iy < -0.5 && !game.doorCd) {
+  if (!game.fadeDir && !dlg && game.world.ow && iy < -0.5 && !game.doorCd) {
     const tx = Math.floor(game.P.x / TS),
       ty = Math.floor((game.P.y - 9) / TS);
-    if (game.world.t[ty * game.world.w + tx] === DOOR && Math.abs(game.P.x - (tx + 0.5) * TS) < 7) {
+    const door =
+      game.world.rooms?.[tx + ',' + ty] ||
+      (game.world.id === 'over' && game.world.t[ty * game.world.w + tx] === DOOR);
+    if (door && Math.abs(game.P.x - (tx + 0.5) * TS) < 7) {
       game.doorCd = 1.5;
       enterHouse(tx, ty);
     }

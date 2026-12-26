@@ -8,6 +8,8 @@
  */
 import { DW, EX, FO, LM } from './tiles.js';
 import { mkWorld } from './world.js';
+import { SCROLLS_ROOM } from './aurelia.js';
+import { MUSEUM_ROOM } from './museum.js';
 
 /** Haustüren im Dorf (Kachel der Tür) → Innenraum. */
 const HOUSE_DOORS = {
@@ -31,6 +33,8 @@ const WOOD = {
 };
 
 const ROOMS = {
+  museum: MUSEUM_ROOM,
+  scrolls: SCROLLS_ROOM,
   brann: {
     name: 'Branns Haus',
     w: 16,
@@ -192,19 +196,22 @@ export function genInterior(name) {
   for (let y = 0; y < r.h; y++)
     for (let x = 0; x < r.w; x++)
       if (x === 0 || y === 0 || x === r.w - 1 || y === r.h - 1) set(x, y, DW);
-  const ex = Math.floor(r.w / 2);
+  const ex = r.ex ?? Math.floor(r.w / 2);
   set(ex, r.h - 1, EX);
   for (const [k, x, y, pw, ph, solid = 1] of r.props) {
     if (solid) for (let b = y; b < y + ph; b++) for (let a = x; a < x + pw; a++) set(a, b, LM);
-    w.lm.push({ k: 'in_' + k, x, y, pw, ph });
+    if (k) w.lm.push({ k: 'in_' + k, x, y, pw, ph });
   }
   w.acts = r.acts || {};
   w.npcs = r.npcs.map((n) => ({ ...n }));
+  w.song = r.song;
+  w.goal = r.goal;
   w.start = { x: ex + 0.5, y: r.h - 1.6 };
   w.ent = [];
   w.doors = [];
   return w;
 }
 
-/** Innenraum hinter der Tür an (tx, ty), oder null. */
-export const interiorAt = (tx, ty) => HOUSE_DOORS[tx + ',' + ty] || null;
+/** Innenraum hinter der Tür an (tx, ty) der Welt `w`, oder null. Außerhalb von Lumera stehen die Türen in `w.rooms`. */
+export const interiorAt = (w, tx, ty) =>
+  (w.id === 'over' ? HOUSE_DOORS : w.rooms || {})[tx + ',' + ty] || null;

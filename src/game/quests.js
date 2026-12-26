@@ -1,4 +1,5 @@
 import { JUDGE, antiAt } from '../world/anti.js';
+import { ARCHIVE_DOOR } from '../world/aurelia.js';
 import { CAPTAIN, MAP_PARTS, seaAt } from '../world/sea.js';
 import { ENGINEER, FORTY, LOCO, steamAt } from '../world/steam.js';
 import { NORA, RADIO, SUBSTATION, THEO, elecAt } from '../world/elec.js';
@@ -247,15 +248,15 @@ export const QUESTS = [
         done: (S) => S.flags.an_council,
       },
       {
-        text: 'Geh zum Orakel Pythera an der Prachtstraße im Norden.',
+        text: 'Geh zum Heiligtum des Orakels Pythera an der Prachtstraße im Norden.',
         short: 'Zum Orakel Pythera',
         at: antiAt(31.5, 19.6),
         done: (S) => S.flags.an_oracle,
       },
       {
-        text: 'Frag Archivar Kleon beim Tempel nach dem Orden der Glut und öffne die drei Siegel.',
+        text: 'Frag Archivar Kleon im Archiv des Tempels nach dem Orden der Glut und öffne die drei Siegel.',
         short: 'Ins Tempelarchiv',
-        at: antiAt(27.5, 27.4),
+        at: [ARCHIVE_DOOR.x, ARCHIVE_DOOR.y],
         done: (S) => S.flags.an_sealed,
       },
       {

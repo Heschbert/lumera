@@ -146,7 +146,6 @@ export const SOLO = {
       'Regeln sind einfach: Wer steht, hat recht.',
       ['an_arena', 'Dreißig Jahre Richter. So einen Kampf sieht man einmal.'],
     ],
-    kleon: ['Pssst. Die Rollen schlafen.', 'Wer hat hier Honig auf Homer gekleckert?'],
     thea: [
       'Sieben Räte, neun Meinungen.',
       'Man wählt mich jedes Jahr. Ich frage mich auch, warum.',
@@ -418,7 +417,6 @@ export const PAIRS = {
       'lia',
       'Dann verkauf langsamer.',
     ],
-    ['thea', 'Kleon, was sagt das Archiv?', 'kleon', 'Hatschi.', 'thea', 'Das sagt es immer.'],
   ],
   sea: [
     ['sabia', 'Was baust du da?', 'leona', 'Kommt drauf an, ob es fliegt.'],

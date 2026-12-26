@@ -145,6 +145,12 @@ veränderliche Daten gehören in `game` oder `view`.
   vorgezeichnet, Publikum (`game.crowd` 0–1), Wimpel, Feuerschalen, Torbau und Fallgitter (`world.bars`, `gateTick`) live.
 - `world/substation.js` + `render/substation.js`: Umspannwerk (`YARD`, `MASTS`), Uhr, Lichtbogen, Tor (`world.arcs`, `arcGate` in
   `game/elec.js`). `render/sheet.js`: vorgezeichnete Bilder für große Bauwerke.
+- **Begehbare Räume in den Epochen:** `w.rooms = {'tx,ty': 'raum'}` macht eine Kachel zur Tür (hineinlaufen oder A → `enterHouse`). Raum in
+  `ROOMS` (`world/interiors.js`): `ex` Ausgangsspalte, `song`, `goal(S)` Ziel im Raum (Pfeil, Stern), Einträge mit leerem Namen sperren nur.
+  `game.stageFocus.head` hält in Szenen die Bildoberkante fest (Bilder an der Wand bleiben über der Dialogbox sichtbar).
+- `world|game|render/museum.js`: Stadtmuseum (Fassade `FRONT`, Halle `HALL`, sieben Stücke `PIECES`, Führung `tour`).
+- `world|game|render/aurelia.js`: Heiligtum der Pythera (Gesichte `game.vision`), Tempelarchiv (Raum `scrolls`, Tuch `game.unveil`),
+  Bronzetor (`game.gateT`), Volk auf der Agora (`CROWD`, `hop` = Jubel/Wut), Wurf und Flucht (`game.thrown`, `disperse`).
 - `render/coast.js`: Klippe, Leiter, Boot, Aldrens Bank (nach `c0_night` sein Grab), Wassertiefe (`isSea`), dazu
   bewegt (`coastFx` aus `scene.js`): Brandung, Muscheln, Möwen (nur vor der Nacht oder im besten Ende) und graue Flecken
   (2 plus je Heiligtum einer, nach der Nacht sechs, mit `void_gone` keine). Texte an Boot und Bank über `w.acts` →
