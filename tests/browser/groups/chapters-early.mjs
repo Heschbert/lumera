@@ -51,7 +51,8 @@ export default async function ({ page, step, drain, talk, expect }) {
       pr.nightOfVoid();
     });
     // spielbar (#81): Lio bleibt stehen (der Staub erreicht Mira: Wahl 2) und geht dann zu Aldren
-    for (let i = 0; i < 120; i++) {
+    // nach Zeit statt nach Versuchen: der CI-Rechner spielt langsamer
+    for (const end = Date.now() + 75000; Date.now() < end;) {
       const w = await page.evaluate(() => {
         const d = window.__dbg;
         if (d.game.nightAldren) d.tp(33, 63);

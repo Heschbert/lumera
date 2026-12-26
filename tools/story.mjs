@@ -37,15 +37,17 @@ while (await page.isVisible('#nx')) await page.tap('#nx');
 await page.waitForFunction(() => !!window.__dbg.P);
 
 await page.evaluate(async (PICK) => {
-  const [quests, combat, items] = await Promise.all(
-    ['game/quests', 'entities/combat', 'game/items'].map((m) => import(`/src/${m}.js`)),
+  const [quests, combat, items, dialog] = await Promise.all(
+    ['game/quests', 'entities/combat', 'game/items', 'ui/dialog'].map(
+      (m) => import(`/src/${m}.js`),
+    ),
   );
   const d = window.__dbg,
     asked = {};
   // Der Testmodus schenkt alle Werkzeuge; hier zählt nur, was die Geschichte gibt
   d.S.items = (await import('/src/core/save.js')).newSave().items;
   const bot = (window.__bot = { log: [], talk: [] });
-  const vis = (e) => e && e.offsetParent !== null;
+  const vis = (e) => !!e && e.getClientRects().length > 0;
 
   /** Dialoge weitertippen, Fragen beantworten, Kämpfe gewinnen, Lio am Leben halten. */
   bot.timer = setInterval(() => {
@@ -55,23 +57,35 @@ await page.evaluate(async (PICK) => {
     g.S.hp = g.S.max;
     if (vis(dlg)) {
       const ch = [...dlg.querySelectorAll('.ch button')].filter(vis);
-      if (!ch.length)
-        return (dlg.click(), dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })));
+      if (!ch.length) {
+        for (let i = 0; i < 2; i++) d.update(1 / 30);
+        return dialog.dlgAdvance();
+      }
       const q = dlg.innerText.replace(/\s+/g, ' ');
+      // Antworten sind kurz gesperrt (#69): erst lesen, dann tippen
+      if (bot.q !== q) return void ((bot.q = q), (bot.at = performance.now()));
+      if (performance.now() - bot.at < 700) return;
+      bot.q = '';
       asked[q] = (asked[q] || 0) + 1;
       const tone = ch.some((b) => /tone-/.test(b.className));
-      // Haltung je nach Lauf; Angebote annehmen, nach dem zweiten Mal ablehnen
-      const b = tone
-        ? PICK === 'last'
-          ? ch[ch.length - 1]
-          : ch[0]
-        : ch[asked[q] > 2 ? ch.length - 1 : 0];
+      // Haltung je nach Lauf; sonst zuerst zusagen, bei derselben Frage die nächste Antwort probieren
+      const skip = ch.find((o) => /Ich weiß, wie es geht/.test(o.innerText)); // Übungshof
+      const b = skip
+        ? skip
+        : tone
+          ? PICK === 'last'
+            ? ch[ch.length - 1]
+            : ch[0]
+          : ch[(asked[q] - 1) % ch.length];
       bot.log.push('» ' + b.innerText.replace(/\s+/g, ' '));
-      return b.click();
+      return b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
     }
     if (g.nightAldren) d.tp(33, 63);
-    for (const e of [...g.ents])
-      if (e.hp > 0 && !e.intro) combat.hitEnemy(e, 9999, g.P.x, g.P.y, 'sword', 0);
+    // Zeitraffer: die Spielzeit läuft etwa dreimal so schnell
+    for (let i = 0; i < 4; i++) d.update(1 / 30);
+    // Draußen keine Zufallsgegner; Kämpfe der Geschichte gewinnt Lio sofort
+    if (!d.world.def && !g.arena && !g.shade && !g.mor && !g.sink) return void (g.ents.length = 0);
+    for (const e of [...g.ents]) if (e.hp > 0) combat.hitEnemy(e, 9999, g.P.x, g.P.y, 'sword', 0);
   }, 60);
 
   bot.busy = () => {
@@ -145,7 +159,8 @@ await page.evaluate(async (PICK) => {
     const w = d.world,
       c = w.chests.find((q) => !d.S.opened[q.id]);
     if (c) return (items.openChest(c), 'Truhe');
-    const prize = d.game.pick.find((p) => !p.got);
+    const open = d.game.pick.filter((p) => !p.got && (p.main || p.boss)),
+      prize = open[(bot.n = (bot.n || 0) + 1) % (open.length || 1)];
     if (prize) return ((d.P.x = prize.x), (d.P.y = prize.y), 'Beute');
     const k = Object.keys(w.def.rooms).find((r) => w.def.rooms[r].boss);
     const [x, y] = k.split(',').map(Number);
@@ -213,7 +228,15 @@ while (!fail) {
       return b.step(w.vortex.x, w.vortex.y) ? 'Strudel' : 'KEIN WEG';
     return b.go(x, y) ? 'A' : 'KEIN WEG';
   }, g);
-  if (VERBOSE) console.log('   ', did, JSON.stringify(await page.evaluate(() => [window.__dbg.world.id, Math.floor(window.__dbg.P.x / 16), Math.floor(window.__dbg.P.y / 16), window.__dbg.game.state])));
+  if (VERBOSE && did !== 'Truhe')
+    console.log(
+      '   ',
+      did,
+      await page.evaluate(() => {
+        const { P, world, game } = window.__dbg;
+        return [world.id, Math.floor(P.x / 16), Math.floor(P.y / 16), game.ents.length].join(' ');
+      }),
+    );
   if (did === 'KEIN WEG' && tries > 5)
     fail = `kein Weg zu „${g.short}“ (Kapitel ${g.ch}, Welt ${g.world})`;
   if (did === 'A') await page.keyboard.press('KeyJ');
