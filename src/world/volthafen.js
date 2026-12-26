@@ -64,13 +64,13 @@ export const GUESTS = [
 
 /** Armenviertel: Hütten [Art, x, y, Breite, Höhe], Fass mit Feuer, Wäscheleinen und Bewohner. */
 const HUTS = [
-  ['hut', 4, 38, 3, 2, 0],
-  ['hut', 7, 38, 2, 2, 1],
-  ['hut', 14, 38, 2, 2, 2],
-  ['hut', 3, 44, 2, 2, 3],
-  ['hut', 6, 44, 3, 2, 4],
-  ['hut', 10, 44, 2, 2, 5],
-  ['hut', 13, 44, 3, 2, 6],
+  ['slumhut', 4, 38, 3, 2, 0],
+  ['slumhut', 7, 38, 2, 2, 1],
+  ['slumhut', 14, 38, 2, 2, 2],
+  ['slumhut', 3, 44, 2, 2, 3],
+  ['slumhut', 6, 44, 3, 2, 4],
+  ['slumhut', 10, 44, 2, 2, 5],
+  ['slumhut', 13, 44, 3, 2, 6],
 ];
 export const BARREL = { x: 9, y: 42 };
 export const LINES = [

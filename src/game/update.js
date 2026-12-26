@@ -155,6 +155,10 @@ function drift(dt) {
   game.parts = game.parts.filter((p) => p.life > 0);
   if (game.parts.length > 500) game.parts.splice(0, game.parts.length - 500);
   for (const f of game.floats) {
+    if (f.wait > 0) {
+      f.wait -= dt;
+      continue;
+    }
     f.life -= dt;
     f.y -= 20 * dt;
   }
@@ -214,7 +218,6 @@ export function update(dt) {
     if (game.state === 'play' && !dlg) {
       game.state = 'map';
       openMenu();
-      if (game.tut) game.tut.menu = 1;
       return;
     } else if (game.state === 'map') {
       game.state = 'play';

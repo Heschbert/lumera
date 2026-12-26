@@ -239,8 +239,8 @@ veränderliche Daten gehören in `game` oder `view`.
   `banner`, `torch`, `well` in `INTERIOR`), Morgenlicht, Staub und Fackelschein in `drawTutWorld`.
   Geführt über Phasen `game.tut.ph`: `hello` → je Station `walk` (Aldren geht hin) → `task`
   (Ansage, Zähler `need`, Versuch = steigende Flanke von `hit`) → `praise` (Lob, 1,8 s Pause) →
-  `end` → `free` (freies Üben; Stein und Bomben kommen nach). Stationen in `STEPS`; Strohpuppen
-  (`dummy` in `ED`). Kraftreif und Bomben nur geliehen; `store()` speichert nicht, solange `game.tut`
+  `end` → `free` (freies Üben). Vier Stationen in `STEPS`: Laufen, Kombo, Rundumschlag, Rolle; Strohpuppen
+  (`dummy` in `ED`). `store()` speichert nicht, solange `game.tut`
   läuft. Aldren ansprechen: abbrechen bzw. im freien Üben gehen. Flaggen `tut_done`, `tut_skip`.
 - Waffenübungsplatz (`game/arms.js`, Welt `arms`, bei jedem Betreten neu): Zugang über das Tor
   des Waffenplatzes im Dorf (Tür 26,56 → `HOUSE_DOORS` 'arms', `enterHouse` braucht das Schwert). `enterArms` leiht alle `ITEM_NAMES`,
@@ -336,7 +336,7 @@ veränderliche Daten gehören in `game` oder `view`.
   `TALENTS` (die Tabelle bleibt die Wirkungsliste); `S.bless[at]` = 0 oder 1, `S.talents` wird daraus
   abgeleitet (`blessedTalents`, gleiche Talente addieren sich bis `max`). `chooseBlessing`, `openBlessings`.
   `game/blessing.js` (seit v3.7) fragt **nie von selbst**: Der Menüknopf trägt einen Punkt (`#bM.news`), gewählt wird im Menü unter
-  Held → Segen (`takeBlessing`), einmalig kommt ein Tipp. Der Neonsegen wartet, bis Lio die BEIZ betritt (`bless_tv`). Pythera bzw. nach `an_sealed` Pimon kehren gegen Funken
+  Kräfte (`takeBlessing`), einmalig kommt ein Tipp. Der Neonsegen wartet, bis Lio die BEIZ betritt (`bless_tv`). Pythera bzw. nach `an_sealed` Pimon kehren gegen Funken
   einen der drei zuletzt gewählten Segen um (`oracleRebless` in `game/anti.js`, `reblessCost`).
   Sichtbare Wirkungen stehen in `game/gifts.js` (Sandklingen als `shots` mit `k: 'blade'`, Staubwolke, Flutring, Schutzlicht
   `P.ward`, Blitz, Brand `e.burn`, zweites Aufstehen `game.riseAt`); sie lösen keine Rätsel aus. Artikel: `withThe`, `ofThe`.

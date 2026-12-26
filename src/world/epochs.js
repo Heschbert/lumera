@@ -50,8 +50,12 @@ export function greyLevel(S) {
   return Math.max(0, 0.8 - flamesSaved(S) * 0.1 - fires * 0.05);
 }
 
+/** Nacht der Leere: Nur sie sind draußen, das Dorf schläft. */
+const NIGHT_CAST = new Set(['aldren', 'mira', 'mirag', 'morrhan']);
+
 /** Steht ein Bewohner gerade in der Welt? (`after`/`until`: Flaggen der Geschichte) */
 export function npcShown(n, S) {
+  if (S.flags.c0_stranger && !S.flags.c0_night && !NIGHT_CAST.has(n.id)) return false;
   if (n.hidden || (n.comp && S.comp.have[n.comp])) return false;
   // Brick ist im Fernsehturm gestorben und fehlt danach in allen Welten
   if (n.id === 'brick' && S.flags.brick_dead) return false;

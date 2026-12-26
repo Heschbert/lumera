@@ -59,11 +59,13 @@ export function fallStart() {
 }
 
 /** Tafel „Gefallen…“ nach der Todesszene (game/death.js). */
-export function fallScreen(boss, onUp) {
+/** `blessing`: Ein Segen ist noch nicht gewählt; die Tafel erinnert daran, ohne etwas zu öffnen. */
+export function fallScreen(boss, onUp, blessing = false) {
   screen(
     el('h1', { class: 'big fall' }, 'Gefallen…'),
     el('p', { class: 'fall' }, FALL_LINES[boss ? 'boss' : 'normal']),
     el('p', { class: 'fall' }, 'Das Licht in dir glimmt noch. Steh wieder auf, Lio.'),
+    blessing && el('p', { class: 'fall wait' }, 'Ein Segen wartet noch auf dich: Menü → Kräfte.'),
     el('button', { id: 'cont', class: 'fall', onclick: onUp }, 'Weiter'),
   );
 }
@@ -423,7 +425,7 @@ function helpScreen(back = title) {
         el(
           'li',
           {},
-          'Gegner lassen Ausrüstung fallen: weiß ist normal, blau magisch, gelb selten, orange einzigartig. Besseres legst du sofort an, das alte Teil bleibt als Ersatz (Menü → Held). Einzigartige Stücke gehen nie verloren.',
+          'Gegner lassen Ausrüstung fallen: weiß ist normal, blau magisch, gelb selten, orange einzigartig. Besseres legst du sofort an, das alte Teil bleibt als Ersatz (Menü → Ausrüstung). Einzigartige Stücke gehen nie verloren.',
         ),
         el(
           'li',

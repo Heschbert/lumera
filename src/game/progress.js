@@ -576,12 +576,21 @@ export const defense = (S = game.S) =>
  * Schaden eines Treffers in Lebenspunkten. `dmg` ist die Grundstärke des
  * Angreifers (1–3); sie wächst mit der Gebietsstufe und sinkt durch Abwehr.
  */
-export function damageTaken(dmg, roll = Math.random()) {
+/**
+ * Endgegner treffen mindestens mit diesem Anteil des Lebens je Schadenspunkt (Berührung 1,6 Punkte: gut ein Zehntel).
+ * Sonst wüchse Lios Leben schneller als ihr Schaden: Umbra kostete je Treffer nur 5 %, der Moosgolem 14 %.
+ */
+export const BOSS_BITE = 0.075;
+
+/** @param {boolean} [boss] Kampf gegen einen Endgegner */
+export function damageTaken(dmg, roll = Math.random(), boss = false) {
   const S = game.S;
   if (dmg <= 0) return 0;
   if (roll < dodgeChance(S)) return 0;
   const L = areaLevel();
-  let pts = dmg * 6 * (1 + (L - 1) * 0.1) * DIFFICULTIES[settings.diff].dmg;
+  let pts = dmg * 6 * (1 + (L - 1) * 0.1);
+  if (boss) pts = Math.max(pts, dmg * BOSS_BITE * S.max);
+  pts *= DIFFICULTIES[settings.diff].dmg;
   // Abwehr wirkt relativ zur Gebietsstufe: in späten Zeiten braucht man mehr davon
   const def = defense(S);
   pts *= 1 - def / (def + 50 + 10 * L);

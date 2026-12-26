@@ -1244,9 +1244,9 @@ export function drawLandmark(g, l) {
   if (drawShip(g, l) || drawMetro(g, l)) return;
   if (l.k === 'arena') return drawArena(g);
   if (l.k === 'substation') return drawSubstation(g);
-  if (l.k === 'shrine') return drawShrine(g);
+  if (l.k === 'aurshrine') return drawShrine(g);
   if (l.k === 'tribune') return drawTribune(g);
-  if (l.k === 'hut') return drawHut(g, l);
+  if (l.k === 'slumhut') return drawHut(g, l);
   if (l.k === 'pump' || l.k === 'junk' || l.k === 'puddle') return drawSlum(g, l);
   if (l.k === 'barrel') return; // Feuer im Fass: live in render/volthafen.js
   if (l.k === 'in_scrolls') return drawScrolls(g);
@@ -2330,20 +2330,21 @@ const STONE = {
       g.fillStyle = c;
       g.beginPath();
       g.moveTo(px + 2 + inset, py + H - 3);
-      g.quadraticCurveTo(px + W / 2, py - 10 + inset * 2, px + W - 2 - inset, py + H - 3);
+      g.quadraticCurveTo(px + W / 2, py - 40 + inset * 2, px + W - 2 - inset, py + H - 3);
       g.closePath();
       g.fill();
     };
     dome('#6a4426', 0);
     dome('#8a5a32', 3);
     dome('#a8743e', 9);
-    // Fellflecken und Nähte
+    // Fellflecken und Nähte, nur auf der Kuppel
     g.fillStyle = 'rgba(60,34,16,.55)';
     for (let k = 0; k < 7; k++) {
       const a = hash(px + k, py),
-        b = hash(py + k, px);
+        b = hash(py + k, px),
+        half = 3 + b * 14; // unten ist die Hütte breiter
       g.beginPath();
-      g.ellipse(px + 8 + a * (W - 16), py + 12 + b * (H - 22), 2.5, 1.6, a * 3, 0, 7);
+      g.ellipse(px + W / 2 + (a * 2 - 1) * half, py + 10 + b * 26, 2.5, 1.6, a * 3, 0, 7);
       g.fill();
     }
     // Stangen ragen oben heraus

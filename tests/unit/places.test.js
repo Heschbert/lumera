@@ -52,7 +52,7 @@ test('Volthafen: Festbühne, Gäste und Armenviertel sind zu Fuß erreichbar', (
   assert.ok(at(FRONT_ROW.x, FRONT_ROW.y));
   assert.ok(at(BARREL.x, BARREL.y + 1));
   assert.ok(w.lm.some((l) => l.k === 'tribune'));
-  assert.ok(w.lm.filter((l) => l.k === 'hut' || l.k === 'shack').length >= 8);
+  assert.ok(w.lm.filter((l) => l.k === 'slumhut' || l.k === 'shack').length >= 8);
   for (const n of w.npcs.filter((m) => /^(gast|slum|nora|theo|hanne|lotte|paula|emil)/.test(m.id)))
     assert.ok(at(n.x, n.y), n.id);
   assert.ok(GUESTS.length >= 15);

@@ -109,6 +109,18 @@ Erledigt v3.22.0: Stadtmuseum als begehbare Halle mit Führung; Aurelia mit Heil
 Erledigt v3.23.0: Eddas Eröffnungsfeier (dunkle Stadt, Festbühne, Gäste, Lichtwelle), Armenviertel, Armenfriedhof mit vierzig Kreuzen.
 Erledigt v3.24.0: Mondstation (Atrium mit Erde aus Licht, begehbare Kommandobrücke, Startanlage), Schiffsfriedhof mit Steg.
 
+## Kritik v3.24.0 (26.12.2026, Note 6,5): Plan in vier Schritten
+Leitgedanke: kein neuer Inhalt, bis das Vorhandene wirkt. Nach jedem Schritt spielt der Nutzer und entscheidet.
+Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel, Arena, Menü.
+1. **Schnelle Korrekturen – ERLEDIGT in v3.25.0:** Hütten der Steinzeit und Gezeitenschrein (doppelte Bauwerksnamen,
+   Test in `epochs.test.js`), Nacht der Leere ohne Dorf und Hühner, Zuruf unten im Bild, Meldungen nacheinander,
+   Hinweis auf wartende Segen beim Fallen, Übungshof mit vier Stationen, Endgegner treffen mit rund 10 % des Lebens.
+2. **Zeigen, was der Text sagt – offen:** Bossräume ausstatten (Svens Bildschirmwand, Eddas Schaltpult, Reaktorherz …),
+   Moosforst erst bleich, dann kehrt die Farbe zurück, Urfeuer lodert groß und das Dorf reagiert.
+3. **Musterkapitel Seefahrt – offen:** zwei Gesprächsziele als Spielszenen, ein Denkrätsel mit dem Sturmhorn in der Welt,
+   ein Gegner mit eigenem Verhalten, ein großer Raum, der sich verändert. Dialog und Szenen unter die Hälfte (jetzt 68 %).
+4. **Übertragen – offen:** nur was in der Seefahrt trägt, Kapitel für Kapitel.
+
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 Bestandsaufnahme (v1.52.1): 120 Module / 36 500 Zeilen in `src/`; Unit-Tests 65 s, davon 64 s ein
 Schieberätsel-Löser (5 Räume); Browser-Rauchtest 3 min 40 s, 42 Schritte nacheinander in einer Seite,

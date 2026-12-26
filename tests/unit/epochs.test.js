@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newSave, sanitizeSave } from '../../src/core/save.js';
 import { ANTI_GATE, JUDGE, genAnti } from '../../src/world/anti.js';
-import { EPOCHS, applyEpochState, epochOpen } from '../../src/world/epochs.js';
+import { EPOCHS, applyEpochState, epochOpen, npcShown } from '../../src/world/epochs.js';
 import { CAPTAIN, HARBOR, SEA_GATE, genSea, MAP_PARTS } from '../../src/world/sea.js';
 import { genOver } from '../../src/world/overworld.js';
 import { CITY_GATE, LINA, TERMINAL, genCity } from '../../src/world/city.js';
@@ -398,4 +398,29 @@ test('Zeiten haben Platz und einen eigenen Schnitt (#137)', () => {
       for (const q of all.slice(i + 1))
         assert.ok(Math.hypot(p[1] - q[1], p[2] - q[2]) > 0.04, `Truhe ${id}: ${p[0]} wie ${q[0]}`);
   }
+});
+
+test('Jedes Bauwerk hat einen eigenen Namen: keine Zeit zeichnet das Haus einer anderen', () => {
+  // gewollt in mehreren Zeiten gleich gezeichnet
+  const shared = new Set(['fountain', 'lamp', 'stall']);
+  const seen = {};
+  for (const id in EPOCHS)
+    for (const l of EPOCHS[id].gen().lm || []) (seen[l.k] ||= new Set()).add(id);
+  const twice = Object.keys(seen).filter((k) => seen[k].size > 1 && !shared.has(k));
+  assert.deepEqual(twice, []);
+});
+
+test('Nacht der Leere: Nur Aldren, Mira und der Fremde sind draußen', () => {
+  const S = newSave(),
+    out = () =>
+      genOver()
+        .npcs.filter((n) => npcShown(n, S))
+        .map((n) => n.id)
+        .sort();
+  const day = out().length;
+  S.flags.c0_stranger = 1;
+  assert.deepEqual(out(), ['aldren', 'mira', 'morrhan']);
+  delete S.flags.c0_stranger;
+  S.flags.c0_night = 1;
+  assert.ok(out().length > day / 2, 'danach ist das Dorf wieder da');
 });

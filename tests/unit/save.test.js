@@ -329,3 +329,8 @@ test('v17 → v18: Größere Zeiten verwerfen alte Kacheln, Karte und Standort, 
   const home = sanitizeSave({ ...newSave(), v: 17, pos: { x: 50, y: 60 } });
   assert.deepEqual(home.pos, { x: 50, y: 60 }, 'in Lumera bleibt der Standort');
 });
+
+test('In der Nacht der Leere geladen: Das Dorf ist wieder wach, nach der Nacht bleibt alles', () => {
+  const s = sanitizeSave({ ...newSave(), flags: { c0_stranger: 1, c0_meet: 1 } });
+  assert.ok(!s.flags.c0_stranger && s.flags.c0_meet);
+});

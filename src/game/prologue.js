@@ -394,14 +394,7 @@ export const NIGHT_DUST_T = 6.5;
 function startNightAct() {
   const [x, y] = NIGHT_AT.stranger;
   game.nightAct = { t: 0, x: x * TS, y: y * TS, cry: 0.6 };
-  // kein Hinweisfenster: es läge genau über Mira und dem Fremden
-  game.floats.push({
-    x: game.P.x,
-    y: game.P.y + 26,
-    t: 'Zu Mira! Oder auf ihn los!',
-    c: '#ffe9a8',
-    life: 2.4,
-  });
+  // kein Hinweisfenster (es läge über Mira und dem Fremden): Der Zuruf steht unten im Bild, render/hud.js
 }
 
 /** Gang zum sterbenden Aldren (#81): erst wenn Lio bei ihm ist, spricht er. */

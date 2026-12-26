@@ -319,6 +319,10 @@ body {
 #screen button.fall {
   animation-delay: 1.1s;
 }
+#screen p.fall.wait {
+  color: #ffd77a;
+  animation-delay: 0.9s;
+}
 #screen .small {
   font-size: 13px;
   color: #9aa6c4;

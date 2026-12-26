@@ -750,6 +750,7 @@ function drawWorld() {
   }
   cx.globalAlpha = 1;
   for (const f of game.floats) {
+    if (f.wait > 0) continue;
     cx.globalAlpha = Math.min(1, f.life * 2);
     cx.font = 'bold 7px "Pixelify Sans"';
     cx.textAlign = 'center';

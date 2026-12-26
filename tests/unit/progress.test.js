@@ -142,6 +142,20 @@ test('Schaden wächst mit der Gebietsstufe und sinkt durch Rüstung und Schwieri
   assert.equal(damageTaken(0, 1), 0);
 });
 
+test('Endgegner bleiben gefährlich: Ein Treffer kostet auch mit viel Leben rund ein Zehntel', () => {
+  fresh();
+  game.world = { id: 'reactor' };
+  game.S.lv = 18;
+  game.S.max = 500;
+  assert.ok(damageTaken(1.6, 1) < 35, 'normale Gegner wie bisher');
+  const b = damageTaken(1.6, 1, true) / 500;
+  assert.ok(b >= 0.1 && b <= 0.13, 'Boss: ' + b);
+  // am Anfang ändert sich nichts
+  fresh();
+  game.world = { id: 'moss' };
+  assert.equal(damageTaken(1.6, 1, true), damageTaken(1.6, 1));
+});
+
 test('Erfahrung und Stufenaufstieg: Leben und Schaden wachsen fest (#100)', () => {
   fresh();
   assert.equal(game.S.max, 40);

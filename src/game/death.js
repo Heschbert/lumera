@@ -3,6 +3,7 @@ import { playScene, playSong, sfx } from '../audio/audio.js';
 import { game } from '../core/state.js';
 import { DEATH_T } from '../render/death.js';
 import { fallScreen, fallStart, hideScreen } from '../ui/screens.js';
+import { waitingBlessings } from './blessing.js';
 import { enterWorld } from './flow.js';
 import { genDungeonFull } from './rooms.js';
 
@@ -19,7 +20,7 @@ export function die() {
   playScene(null);
   playSong(null);
   sfx.die();
-  setTimeout(() => fallScreen(boss, revive), DEATH_T * 1000);
+  setTimeout(() => fallScreen(boss, revive, waitingBlessings().length > 0), DEATH_T * 1000);
 }
 
 /** „Weiter“: zurück an den Anfang des Dungeons oder ins Dorf, immer mit vollem Leben (#95). */

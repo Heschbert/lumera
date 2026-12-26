@@ -2,7 +2,7 @@
  * Licht-Fähigkeiten auf der blauen Lichtkugel: Lichtschlag, Heilung und Laterne.
  * Licht (`S.lp`) fließt von selbst nach; wie viel es gibt und kostet, steht in
  * game/progress.js. Gewirkt wird mit dem Knopf `bL` (Tastatur: F), die Fähigkeit
- * auf der Kugel (`S.skill`) wählt man im Menü unter Held → Segen.
+ * auf der Kugel (`S.skill`) wählt man im Menü unter Kräfte.
  */
 import { noise, tone } from '../audio/audio.js';
 import { game } from '../core/state.js';

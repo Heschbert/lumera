@@ -111,6 +111,7 @@ function drawHen(h) {
 
 /** Hühner aktualisieren und zum Zeichnen in die Y-sortierte Liste der Szene legen. */
 export function addHens(list) {
+  if (game.night && !game.S.flags.c0_night) return; // in der Nacht der Leere im Stall
   if (game.world.id !== 'over' || (game.opening && game.opening.id !== 'morning')) return;
   if (!hens)
     hens = START.map(([x, y], i) => ({

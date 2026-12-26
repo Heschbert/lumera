@@ -582,6 +582,8 @@ export function sanitizeSave(input) {
   out.cleared = cleanMap(s.cleared, flagValue);
   out.flags = cleanMap(s.flags, flagValue);
   // Ältere Spielstände: wer schon weiter war, hat die neuen Szenen hinter sich
+  // Mitten in der Nacht der Leere geladen: Sie beginnt neu bei Aldren, das Dorf ist noch wach
+  delete out.flags.c0_stranger;
   if (out.flags.ep_stone && !out.flags.c0_night) out.flags.c0_night = out.flags.c0_grey = 1;
   if (out.flags.ant_met && !out.flags.an_spy)
     for (const k of ['an_spy', 'an_arena', 'an_council', 'an_talia', 'an_oracle']) out.flags[k] = 1;

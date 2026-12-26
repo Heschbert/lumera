@@ -167,8 +167,30 @@ function drawStatusEdge() {
   if (game.hurtFx > 0) edge('rgba(220,20,30,', game.hurtFx * 0.6, 0.22);
 }
 
+/** Zuruf in der Nacht der Leere: groß und umrandet unten im Bild, neben den Tasten, nicht auf den Figuren. */
+function drawNightCall() {
+  const a = game.nightAct;
+  if (!a || dlg) return;
+  const u = cv.height / 390;
+  cx.save();
+  cx.globalAlpha = Math.min(1, a.t * 3);
+  cx.font = `700 ${Math.round(24 * u)}px "Pixelify Sans"`;
+  cx.textAlign = 'center';
+  cx.textBaseline = 'middle';
+  cx.lineJoin = 'round';
+  cx.lineWidth = 6 * u;
+  cx.strokeStyle = 'rgba(4,4,12,.9)';
+  cx.fillStyle = '#ffe9a8';
+  const x = cv.width * 0.45,
+    y = cv.height - 38 * u;
+  cx.strokeText('Zu Mira! Oder auf ihn los!', x, y);
+  cx.fillText('Zu Mira! Oder auf ihn los!', x, y);
+  cx.restore();
+}
+
 export function drawHUD() {
   if (game.state === 'title' || game.state === 'end') return;
+  drawNightCall();
   drawStatusEdge();
   // Statusfeld: auf niedrigen Bildschirmen (Safari mit Leisten) kleiner, damit es weniger Spielfläche deckt
   const u = DPR * Math.max(0.8, Math.min(1.3, innerHeight / 430));

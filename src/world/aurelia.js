@@ -61,7 +61,7 @@ export function paintAurelia(k) {
     [36, 28],
   ])
     k.set(x, y, LM);
-  w.lm.push({ k: 'shrine', x: 27, y: 18 });
+  w.lm.push({ k: 'aurshrine', x: 27, y: 18 });
   k.lm('cypress', 26, 24);
   k.lm('cypress', 26, 28);
   k.npc('pythera', ORACLE.x, ORACLE.y);

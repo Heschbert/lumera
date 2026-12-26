@@ -1,6 +1,6 @@
 /**
  * Flammensegen anbieten (#100, seit v3.7 ohne Unterbrechung): Für jede befreite Flamme wartet ein Segen, bis
- * Lio ihn von sich aus wählt – im Menü unter Held → Segen (`blessPanel` in ui/menu.js). Das Spiel fragt nie
+ * Lio ihn von sich aus wählt – im Menü unter Kräfte (`ui/menu-powers.js`). Das Spiel fragt nie
  * von selbst; der Menüknopf trägt nur einen Punkt, und einmalig erklärt ein kleiner Tipp, wo der Segen liegt.
  */
 import { game } from '../core/state.js';
@@ -43,7 +43,7 @@ export function blessTick(dt) {
   quiet = calm ? quiet + dt : 0;
   if (quiet < 4 || !waitingBlessings(S).length) return;
   S.flags.bless_hint = 1;
-  showHint('Ein Segen wartet auf dich: Menü → Held → Segen. Er läuft nicht weg.');
+  showHint('Ein Segen wartet auf dich: Menü → Kräfte. Er läuft nicht weg.');
 }
 
 /** Lio wählt im Menü Segen `k` der Flamme `at`. */

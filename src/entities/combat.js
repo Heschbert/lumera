@@ -35,8 +35,30 @@ export function burst(x, y, col, n = 10, sp = 60, life = 0.5, sz = 2, gr = 0) {
   }
 }
 
+/** So lange wartet eine Meldung auf die vorige am selben Ort, höchstens `FLOAT_MAX` Sekunden. */
+const FLOAT_GAP = 0.6,
+  FLOAT_MAX = 2.4;
+
+/**
+ * Schwebender Text. Zahlen erscheinen sofort; Meldungen mit Wörtern warten, bis die vorige am selben Ort
+ * nach oben gezogen ist, sonst lägen nach einem Boss Erfahrung, Stufe und Beute unlesbar übereinander.
+ */
 export function floatTxt(x, y, t, c) {
-  game.floats.push({ x, y, t, c, life: 1 });
+  let wait = 0;
+  if (/\p{L}{2}/u.test(t))
+    for (const f of game.floats)
+      if (f.word && Math.abs(f.x - x) < 70 && Math.abs(f.y0 - y) < 26)
+        wait = Math.max(wait, (f.wait || 0) + FLOAT_GAP - (1 - Math.max(0, f.life)));
+  game.floats.push({
+    x,
+    y,
+    y0: y,
+    t,
+    c,
+    life: 1,
+    word: /\p{L}{2}/u.test(t),
+    wait: Math.min(FLOAT_MAX, wait),
+  });
 }
 
 /** Gegner, deren Biss oder Stich vergiftet (#52): Sekunden Gift. */
@@ -52,7 +74,8 @@ export function hurtPlayer(dmg, fx, fy, poison = 0) {
   game.P.spin = 0;
   game.P.charge = 0;
   game.P.queue = false;
-  const taken = damageTaken(dmg);
+  const boss = game.ents.some((e) => e.hp > 0 && !e.arena && (e.boss || e.t === 'morrhan'));
+  const taken = damageTaken(dmg, undefined, boss);
   game.S.hp -= taken;
   game.P.inv = 1.1;
   // Bildschirmrand blitzt rot, stärker je größer der Treffer

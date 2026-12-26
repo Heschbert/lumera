@@ -3,8 +3,8 @@
  * der Übergabe der Klinge durch den alten Hof der Wärter hinter dem Leuchtturm – Sand,
  * Palisade, Strohpuppen, Morgenlicht. Jede Station läuft geführt ab: Aldren geht hin,
  * erklärt, Lio übt (mit Zähler), Aldren lobt, kurze Pause. Danach freies Üben, bis Lio
- * Aldren anspricht. Kraftreif und Übungsbomben sind nur geliehen; während der Übung wird
- * nicht gespeichert (`store` in core/save.js).
+ * Aldren anspricht. Geübt wird nur, was Lio gleich braucht; Heben und Werkzeuge erklären sich
+ * beim Fund. Während der Übung wird nicht gespeichert (`store` in core/save.js).
  * Fortschritt: Flagge `tut_done` (beendet oder abgebrochen), `tut_skip` (abgelehnt/abgebrochen).
  */
 import { sfx } from '../audio/audio.js';
@@ -13,16 +13,18 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst, floatTxt } from '../entities/combat.js';
 import { mkEnemy } from '../entities/enemies.js';
-import { buildLayer, setTile } from '../render/chunks.js';
+import { buildLayer } from '../render/chunks.js';
 import { ask, dlg, say } from '../ui/dialog.js';
-import { CR, DW, FO, LM, RK } from '../world/tiles.js';
+import { DW, FO, LM } from '../world/tiles.js';
 import { mkWorld } from '../world/world.js';
 import { enterWorld, transition } from './flow.js';
 
 const W = 24,
   H = 12;
 /** Ziele im Hof (Kachelmitten). */
-const SPOT = { mark: [7, 3], d1: [11, 5], d2: [12, 8], rock: [16, 3], crack: [19, 6] };
+const SPOT = { mark: [7, 3], d1: [11, 5], d2: [12, 8] };
+/** Alte Mauer quer durch den Hof (Spalte). */
+const WALL = 19;
 
 /** Warmer Sand, dunkles Holz: ein Ort, an dem schon viele geübt haben. */
 const PAL = {
@@ -113,66 +115,20 @@ const STEPS = [
     hit: () => game.P.roll > 0,
     praise: 'Gut. Bleib in Bewegung.',
   },
-  {
-    id: 'lift',
-    name: 'Heben',
-    at: [14.4, 5],
-    say: [
-      'Aldren|Mein alter Kraftreif. Nur geliehen. Heb den Stein mit A – und wirf ihn mit A wieder.',
-    ],
-    tip: 'A vor dem Stein: heben · A: werfen',
-    ring: 'rock',
-    loan: (S) => (S.items.glove = true),
-    hit: () => game.tut.thrown,
-    praise: 'Kräftig. Für dein Alter.',
-  },
-  {
-    id: 'bomb',
-    name: 'Werkzeug',
-    at: [17, 8.6],
-    say: [
-      'Aldren|Zwei Übungsbomben. Was du in der Hand hältst, liegt auf B.',
-      'Aldren|Leg eine an die rissige Mauer und geh zurück. Weit zurück.',
-    ],
-    tip: 'B: Werkzeug benutzen · ⇄: Werkzeug wechseln',
-    ring: 'crack',
-    loan: (S) => {
-      S.items.bombs = true;
-      S.bombs = 2;
-      S.sel = 'bombs';
-    },
-    hit: () => game.world.t[SPOT.crack[1] * W + SPOT.crack[0]] !== CR,
-    praise: 'Die Mauer stand vierzig Jahre. Na ja.',
-  },
-  {
-    id: 'menu',
-    name: 'Menü',
-    at: [12.5, 6.6],
-    say: [
-      'Aldren|Zuletzt: Oben rechts ist das Menü. Dein Held, deine Reise, die Karte.',
-      'Aldren|Jede Flamme, die du befreist, schenkt dir einen Segen. Öffne das Menü einmal und schließ es wieder.',
-    ],
-    tip: '„Menü“ oben rechts: öffnen und schließen',
-    hit: () => game.tut.menu && game.state === 'play',
-    praise: 'Gut.',
-  },
 ];
 
 /** Wo Aldren im freien Üben wartet. */
 const REST = [3.5, 4.6];
 
-/** Welt des Übungshofs: Sandplatz, Palisade, alte Mauer mit Riss, ein schwerer Stein. */
+/** Welt des Übungshofs: Sandplatz, Palisade, alte Mauer. */
 function genTutorial() {
   const w = mkWorld('tut', W, H, FO);
   w.inside = 'tut';
-  w.yard = { stone: (x) => x === SPOT.crack[0] };
+  w.yard = { stone: (x) => x === WALL };
   w.pal = { ...PAL };
   for (let y = 0; y < H; y++)
     for (let x = 0; x < W; x++)
-      if (x === 0 || y === 0 || x === W - 1 || y === H - 1 || x === SPOT.crack[0])
-        w.t[y * W + x] = DW;
-  w.t[SPOT.crack[1] * W + SPOT.crack[0]] = CR;
-  w.t[SPOT.rock[1] * W + SPOT.rock[0]] = RK;
+      if (x === 0 || y === 0 || x === W - 1 || y === H - 1 || x === WALL) w.t[y * W + x] = DW;
   for (const [k, x, y, pw, ph, solid] of PROPS) {
     if (solid)
       for (let b = y; b < y + ph; b++) for (let a = x; a < x + pw; a++) w.t[b * W + a] = LM;
@@ -192,7 +148,6 @@ function genTutorial() {
 
 /**
  * Übung beginnen. `done` läuft nach der Rückkehr an den Leuchtturm.
- * Leihgaben werden gemerkt und beim Verlassen zurückgegeben.
  */
 export function startTutorial(done) {
   const S = game.S;
@@ -204,17 +159,9 @@ export function startTutorial(done) {
     pt: 0,
     cnt: 0,
     prev: 0,
-    menu: 0,
-    thrown: 0,
     done,
     back: { x: game.P.x / TS, y: game.P.y / TS },
-    keep: {
-      bombs: S.bombs,
-      ib: S.items.bombs,
-      glove: S.items.glove,
-      sel: S.sel,
-      hp: S.hp,
-    },
+    hp: S.hp,
   };
   transition(() => {
     const w = genTutorial();
@@ -246,26 +193,11 @@ function walkTo(dt, [tx, ty]) {
   return false;
 }
 
-/** Stein und Bomben kommen nach, damit man frei weiterüben kann. */
-function restock(T, dt) {
-  const [rx, ry] = SPOT.rock,
-    w = game.world;
-  if (w.t[ry * W + rx] !== RK && !game.P.carry && !near(SPOT.rock, 14)) {
-    T.rk = (T.rk || 0) + dt;
-    if (T.rk > 2) {
-      T.rk = 0;
-      setTile(w, rx, ry, RK, true);
-      burst(...at(SPOT.rock), '#c9ad80', 8, 30);
-    }
-  }
-  if (T.ph === 'free' && game.S.items.bombs && game.S.bombs === 0) game.S.bombs = 2;
-}
-
 /** Jedes Bild im Übungshof: Aldren führen, Versuche zählen, loben, Pause, weiter. */
 export function tutTick(dt) {
   const T = game.tut;
   if (!T || game.fadeDir) return;
-  // Hof verlassen, ohne fertig zu werden (z. B. gefallen): Leihgaben trotzdem zurück
+  // Hof verlassen, ohne fertig zu werden (z. B. gefallen): Übung sauber beenden
   if (game.world.id !== 'tut') {
     if (T.told >= 0 || T.ph !== 'hello') finishTutorial(true);
     return;
@@ -273,9 +205,6 @@ export function tutTick(dt) {
   if (dlg) return;
   T.t += dt;
   T.pt += dt;
-  if (game.P.carry) T.carried = 1;
-  else if (T.carried) ((T.carried = 0), (T.thrown = 1));
-  restock(T, dt);
   const st = STEPS[T.step];
   const go = (ph) => ((T.ph = ph), (T.pt = 0));
   switch (T.ph) {
@@ -291,11 +220,8 @@ export function tutTick(dt) {
       if (walkTo(dt, st.at) || T.pt > 4) {
         aldren().walk = 0;
         T.told = T.step;
-        if (st.loan) st.loan(game.S);
         T.cnt = 0;
         T.prev = 1; // was vor der Ansage schon galt, zählt nicht
-        T.thrown = 0;
-        T.menu = 0;
         go('task');
         say(st.say);
       }
@@ -304,7 +230,6 @@ export function tutTick(dt) {
       const v = !!st.hit();
       if (v && !T.prev) {
         T.cnt++;
-        T.thrown = 0;
         const need = st.need || 1;
         if (T.cnt >= need) {
           sfx.secret();
@@ -331,7 +256,7 @@ export function tutTick(dt) {
       go('free');
       return say([
         'Aldren|Das war alles, was ich dir in einem Morgen zeigen kann.',
-        'Aldren|Üb, so lange du willst. Die Puppen halten was aus, der Stein kommt wieder.',
+        'Aldren|Üb, so lange du willst. Die Puppen halten was aus.',
         'Aldren|Wenn du gehen willst, sprich mich an.',
       ]);
   }
@@ -349,18 +274,14 @@ export function tutTalk() {
   });
 }
 
-/** Zurück an den Leuchtturm, Leihgaben zurück, Spielstand sichern. */
+/** Zurück an den Leuchtturm, Spielstand sichern. */
 function finishTutorial(skipped) {
   const T = game.tut;
   if (!T || T.leaving) return;
   T.leaving = 1;
   const S = game.S;
   const end = () => {
-    S.bombs = T.keep.bombs;
-    S.items.bombs = T.keep.ib;
-    S.items.glove = T.keep.glove;
-    S.sel = T.keep.sel;
-    S.hp = Math.max(T.keep.hp, S.hp);
+    S.hp = Math.max(T.hp, S.hp);
     delete S.tiles.tut;
     S.flags.tut_done = 1;
     if (skipped) S.flags.tut_skip = 1;
@@ -376,7 +297,7 @@ function finishTutorial(skipped) {
   say(
     [
       'Aldren|Gut. Du hältst die Klinge fast richtig. Fast.',
-      'Aldren|Den Reif und die Bomben behalte ich. Die musst du dir selbst verdienen.',
+      'Aldren|Der Rest kommt draußen. Dort zeigt dir keiner, wie es geht.',
     ],
     end,
   );
