@@ -9,7 +9,8 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { endTrip, startTrip, tripKind } from '../render/fx.js';
 import { ask, say } from '../ui/dialog.js';
-import { openMinigame } from '../ui/minigames.js';
+import { openMinigame, openQuiz } from '../ui/minigames.js';
+import { shuffle } from '../ui/games/quiz.js';
 import { pick } from './house.js';
 import { addMarks } from './prizes.js';
 import { heal } from './progress.js';
@@ -227,15 +228,6 @@ export function quizRound(S = game.S) {
   return shuffle([...shuffle(KSC).slice(0, 2), ...shuffle(own).slice(0, 2), shuffle(QUIZ)[0]]);
 }
 
-function shuffle(a) {
-  const b = [...a];
-  for (let i = b.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [b[i], b[j]] = [b[j], b[i]];
-  }
-  return b;
-}
-
 /** Funken zahlen, sonst Absage. @returns {boolean} */
 function pay(who, cost) {
   if (game.S.sparks < cost) {
@@ -262,7 +254,14 @@ function bet(who, id, cost, win, marks, lost) {
       game.S.sparks += win;
       addMarks(marks);
       store();
-      say([`|${win} Funken.`, marksLine(marks)]);
+      ask(
+        who,
+        `Da. ${win} Funken und ${marks} Bierdeckel für die Vitrine. Noch eine Runde?`,
+        [`Nochmal! (${cost} Funken)`, 'Reicht'],
+        (k) => {
+          if (k === 0) bet(who, id, cost, win, marks, lost);
+        },
+      );
     },
     () =>
       ask(who, lost, [`Nochmal! (${cost} Funken)`, 'Reicht'], (k) => {
@@ -287,37 +286,26 @@ function talkMunti(nextTrack) {
       if (k === 1) return nextTrack();
       if (k !== 0 || !pay('Dr. Munti', 10)) return;
       const qs = quizRound();
-      let right = 0;
-      const step = (i) => {
-        if (i >= qs.length) {
-          const win = right * 8 + (right === 5 ? 30 : 0);
-          const marks = right === 5 ? 3 : right >= 3 ? 1 : 0;
-          game.S.sparks += win;
-          addMarks(marks);
-          store();
-          if (right === 5) sfx.secret();
-          return say([
-            `Dr. Munti|${right} von 5. ` +
-              (right === 5
-                ? `Perfekt! ${win} Funken. Du darfst mich ab jetzt Kollege nennen.`
-                : right >= 3
-                  ? `Solide. ${win} Funken für dich.`
-                  : right
-                    ? `Hm. ${win} Funken. Lies mal was. Ein Buch. Oder ein Schild.`
-                    : 'Null. Respekt, das muss man erst mal schaffen.'),
-            ...(marks ? [marksLine(marks)] : []),
-          ]);
-        }
-        const [q, a, ...wrong] = qs[i];
-        const opts = shuffle([a, ...wrong]);
-        ask('Dr. Munti', `Frage ${i + 1}: ${q}`, opts, (j) => {
-          const ok = opts[j] === a;
-          if (ok) right++;
-          (ok ? sfx.pick : sfx.hurt)();
-          say([`Dr. Munti|${ok ? 'Richtig!' : `Falsch. Es ist ${a}.`}`], () => step(i + 1));
-        });
-      };
-      step(0);
+      store();
+      openQuiz(qs, (right) => {
+        const win = right * 8 + (right === 5 ? 30 : 0);
+        const marks = right === 5 ? 3 : right >= 3 ? 1 : 0;
+        game.S.sparks += win;
+        addMarks(marks);
+        store();
+        if (right === 5) sfx.secret();
+        say([
+          `Dr. Munti|${right} von 5. ` +
+            (right === 5
+              ? `Perfekt! ${win} Funken. Du darfst mich ab jetzt Kollege nennen.`
+              : right >= 3
+                ? `Solide. ${win} Funken für dich.`
+                : right
+                  ? `Hm. ${win} Funken. Lies mal was. Ein Buch. Oder ein Schild.`
+                  : 'Null. Respekt, das muss man erst mal schaffen.'),
+          ...(marks ? [marksLine(marks)] : []),
+        ]);
+      });
     },
   );
 }

@@ -601,7 +601,10 @@ veränderliche Daten gehören in `game` oder `view`.
   `ep`-Feld in `game/quests.js`; `prev` nennt die Epoche, in der der Pfeil schon zur nächsten
   zeigt, sobald deren Aufgabe erledigt ist. Minispiele `fire`, `disc`, `stars`, `valve`, `switch`, `code` und `lander` (Mondlandung, Schub halten) in `ui/minigames.js`.
   Seit v1.47.0 sind alle Geschicklichkeitsspiele Wischszenen in `ui/games/` (#58); `openMinigame` verteilt nur noch.
-  Automat und Höher/Tiefer (BEIZ) bleiben Fenster mit Knöpfen.
+  - BEIZ-Spiele (`smoke`, `punch`, `dance`, `slots`, `cards`, `quiz`) stehen auf der Bühne `ui/games/club.js` (`clubScene`): Clubwand,
+    `sc.who(id, …)` und `sc.lio(…)` zeichnen die echten Figuren groß (Lio in seiner Kleidung aus der Vitrine), `buttons()` sind tippbare
+    Flächen, `sc.burst` Funkenregen. Alles Wichtige liegt zwischen x = 2 und 158 (iPhone SE zeigt nicht mehr). Das Quiz öffnet `openQuiz`.
+  - `flick(dx, dy, tempo)` meldet einen Wisch sofort, `swipe` erst beim Loslassen: für alles im Takt `flick` nehmen.
   - Gerüst `ui/games/scene.js` (`openScene`): Leinwand `#drill` über dem abgedunkelten Spiel, Raster 160×90,
     ganzzahlig vergrößert; `px`, `text`, `glow`, `sprite`, Gesten (`down/move/up/tap/swipe`, `sc.held`),
     Tasten (`key(e, down)`), `#drillQuit`. Rundenende: `sc.win(text)` (Stempel, Melodie, schließen, `onWin`)

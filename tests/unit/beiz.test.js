@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newSave, sanitizeSave } from '../../src/core/save.js';
 import { quizRound } from '../../src/game/beiz.js';
+import { slotWin } from '../../src/ui/games/slots.js';
 import { PRIZES, addMarks, buyPrize, ownedTracks, wear, worn } from '../../src/game/prizes.js';
 
 test('Quiz (#120): fünf Fragen mit vier verschiedenen Antworten, nur Erlebtes', () => {
@@ -51,4 +52,11 @@ test('Vitrine (#119): kaufen, tragen, je Träger nur ein Stück, übersteht das 
   const b = sanitizeSave(JSON.parse(JSON.stringify(S)));
   assert.equal(b.marks, S.marks);
   assert.equal(worn('doggo', b), 'shades');
+});
+
+test('Funkelautomat: Sieben zahlt den Jackpot, drei Gleiche 40, ein Paar 8', () => {
+  assert.equal(slotWin([4, 4, 4]), 100);
+  assert.equal(slotWin([1, 1, 1]), 40);
+  assert.equal(slotWin([2, 5, 2]), 8);
+  assert.equal(slotWin([0, 1, 2]), 0);
 });

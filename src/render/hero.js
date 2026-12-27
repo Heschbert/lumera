@@ -226,7 +226,7 @@ export function drawHero() {
 }
 
 /** Kleidung aus der BEIZ-Vitrine (#119). */
-const PRIZE_LOOK = {
+export const PRIZE_LOOK = {
   neon: {
     t: '#ff4ad0',
     T: '#a82a90',

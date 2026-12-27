@@ -36,4 +36,4 @@ Vorschläge für eigene Lumera-Skills, die Regeln und Werkzeuge des Projekts ken
 
 - 27.12.2026 **Testspieler** (Skill `testspieler`, `tools/tester.mjs`): vom Nutzer behalten, spielt Kapitel 0 und 1; 2–7 brauchen noch ihre Szenen.
 - 27.12.2026 **Vorführung im Flugzeug**: Start ohne Netz und bei stummem WLAN (`sw.js`, `ui/offline.js`), Lis Zeichen als Felsbilder,
-  Symbole in der Menüleiste. Fertig auf dem Branch, wartet auf das Ja zum Veröffentlichen.
+  Symbole in der Menüleiste, BEIZ-Spiele neu. Behalten, live in v3.39.0.

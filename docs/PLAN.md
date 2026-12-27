@@ -304,3 +304,9 @@ Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L
   Ablauf `game/prologue.js` (Kapitel 0/1) und `game/story.js` (Kapitel 2).
 - Tagebuchseiten: `game/diary.js`; Texte und Entscheidungen: `game/choices.js`.
 - Statische Dateien: `assets/` (Icons, Schriften), `styles/`, Doku in `docs/` (auch `docs/ARCHITECTURE.md`).
+
+## Block v3.39.0 (27.12.2026): Vorführung im Flugzeug
+
+ERLEDIGT: Start ohne Netz und bei stummem WLAN mit Anzeige auf dem Startbildschirm, Lis Felsbilder, Symbole im Menü, BEIZ-Spiele auf
+gemeinsamer Clubbühne. Offen aus dem Testspieler: lange Lesestrecke nach dem Moostempel, kurze Bosskämpfe in Kapitel 0 und 1,
+Testspieler für Kapitel 2–7.

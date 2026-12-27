@@ -35,6 +35,41 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     expect(!(await page.isVisible('#drill')), 'Szene bleibt offen');
   });
 
+  await step('BEIZ: Karten kassieren und Quiz zu Ende spielen', async () => {
+    await page.evaluate(async () => {
+      const m = await import('/src/ui/minigames.js');
+      window.__dbg.game.S.sparks = 50;
+      m.openMinigame('cards');
+      // erst eine Zwei, danach immer ein König
+      let n = 0;
+      window.__rnd = Math.random;
+      Math.random = () => (n++ < 2 ? 0.1 : 0.95);
+    });
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(900);
+    await page.keyboard.press('ArrowUp');
+    await page.waitForTimeout(900);
+    await page.keyboard.press('Space');
+    const sparks = await page.evaluate(() => {
+      Math.random = window.__rnd;
+      return window.__dbg.game.S.sparks;
+    });
+    expect(sparks === 60, 'Kassiert: ' + sparks);
+    await page.tap('#drillQuit');
+    await page.evaluate(async () => {
+      const { quizRound } = await import('/src/game/beiz.js');
+      const m = await import('/src/ui/minigames.js');
+      window.__quiz = -1;
+      m.openQuiz(quizRound().slice(0, 2), (n) => (window.__quiz = n));
+    });
+    for (let i = 0; i < 2; i++) {
+      await page.keyboard.press('1');
+      await page.waitForTimeout(2300);
+    }
+    await page.waitForFunction(() => window.__quiz >= 0, null, { timeout: 5000 });
+    expect(!(await page.isVisible('#drill')), 'Quiz bleibt offen');
+  });
+
   await step('Alle Minispiele als Wischszene: öffnen, laufen, Aufhören (#58)', async () => {
     for (const k of [
       'disc',
@@ -46,6 +81,8 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
       'smoke',
       'punch',
       'dance',
+      'slots',
+      'cards',
     ]) {
       await page.evaluate(async (k) => {
         (await import('/src/ui/minigames.js')).openMinigame(k, () => {});

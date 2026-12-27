@@ -187,6 +187,9 @@ const ROOMS = {
   },
 };
 
+/** Figur `id` aus dem Raum `name` (Farben und Haare für Szenen, die sie groß zeigen). */
+export const roomFolk = (name, id) => ROOMS[name].npcs.find((n) => n.id === id);
+
 /** Baut den Innenraum `name`. `door` ist die Kachel der Haustür im Dorf. */
 export function genInterior(name) {
   const r = ROOMS[name];

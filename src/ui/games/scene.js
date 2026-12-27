@@ -19,7 +19,7 @@ const fanfare = (base = 392, type = 'triangle') =>
 
 /**
  * Öffnet eine Szene. `o`: title, label, onWin, draw(sc), tick(dt, sc), down(x, y), move(x, y, dx, dy),
- * up(x, y), tap(x, y), swipe(dx, dy, dt), key(e) → true wenn verarbeitet, onEnd() beim Schließen, dim (Abdunklung 0–1).
+ * up(x, y), tap(x, y), swipe(dx, dy, dt), flick(dx, dy, tempo) sofort beim Wischen statt erst beim Loslassen, key(e) → true wenn verarbeitet, onEnd() beim Schließen, dim (Abdunklung 0–1).
  * Koordinaten der Gesten im Raster. Gibt das Szenenobjekt `sc` zurück.
  */
 export function openScene(o) {
@@ -58,8 +58,14 @@ export function openScene(o) {
         Math.max(0, Math.round(h)) * sc.s,
       );
     },
-    text(t, x, y, size, col, align = 'center') {
+    /** Schrift mit Schatten; passt sie nicht in `max` Rasterpunkte, wird sie kleiner. */
+    text(t, x, y, size, col, align = 'center', max = 0) {
       g.font = `700 ${size * sc.s}px "Pixelify Sans",sans-serif`;
+      const w = max && g.measureText(t).width / sc.s;
+      if (w > max) {
+        size *= max / w;
+        g.font = `700 ${size * sc.s}px "Pixelify Sans",sans-serif`;
+      }
       g.textAlign = align;
       g.fillStyle = 'rgba(0,0,0,.65)';
       const o = Math.max(1, Math.round((size * sc.s) / 12));
@@ -151,7 +157,7 @@ export function openScene(o) {
   cv.addEventListener('pointerdown', (e) => {
     cv.setPointerCapture?.(e.pointerId);
     const [x, y] = grid(e);
-    start = { x, y, t: performance.now() };
+    start = { x, y, t: performance.now(), flicked: false };
     prev = [x, y];
     sc.held = !sc.locked;
     if (!sc.locked) o.down?.(x, y);
@@ -159,7 +165,16 @@ export function openScene(o) {
   cv.addEventListener('pointermove', (e) => {
     if (!start) return;
     const [x, y] = grid(e);
-    if (!sc.locked) o.move?.(x, y, x - prev[0], y - prev[1]);
+    if (!sc.locked) {
+      o.move?.(x, y, x - prev[0], y - prev[1]);
+      const dx = x - start.x,
+        dy = y - start.y,
+        way = Math.hypot(dx, dy);
+      if (o.flick && !start.flicked && way > 7) {
+        start.flicked = true;
+        o.flick(dx, dy, way / Math.max(0.03, (performance.now() - start.t) / 1000));
+      }
+    }
     prev = [x, y];
   });
   const up = (e) => {
@@ -168,11 +183,13 @@ export function openScene(o) {
     const dx = x - start.x,
       dy = y - start.y,
       dt = (performance.now() - start.t) / 1000;
+    const flicked = start.flicked;
     start = null;
     const was = sc.held;
     sc.held = false;
     if (sc.locked || !was) return;
     o.up?.(x, y);
+    if (flicked) return;
     if (Math.hypot(dx, dy) > 6) o.swipe?.(dx, dy, dt);
     else o.tap?.(x, y);
   };
@@ -232,8 +249,10 @@ export function openScene(o) {
     o.draw(sc);
     g.setTransform(1, 0, 0, 1, 0, 0);
     sc.text(o.title, W / 2, 9, 7, '#ffd77a');
-    if (sc.info) sc.text(sc.info, W / 2, 17, 5, '#f4ead2');
-    if (sc.msg) sc.text(sc.msg, W / 2, 87, 5, '#f4ead2');
+    // breite Handys zeigen seitlich mehr als das Raster
+    const wide = cv.width / sc.s - 8;
+    if (sc.info) sc.text(sc.info, W / 2, 17, 5, '#f4ead2', 'center', wide);
+    if (sc.msg) sc.text(sc.msg, W / 2, 87, 5, '#f4ead2', 'center', wide);
     if (sc.stampTx) {
       g.save();
       g.translate(sc.ox + (W / 2) * sc.s, sc.oy + 44 * sc.s);
