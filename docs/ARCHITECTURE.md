@@ -236,6 +236,9 @@ veränderliche Daten gehören in `game` oder `view`.
   zeigen in der Warnzeit einen roten Zielring (`drawHazard`).
 - Gespräche (#31): `speaking(n)`/`pageState()` in `ui/dialog.js`. Wer spricht, steht im warmen Licht,
   wippt beim Tippen, hüpft bei „!“ und lehnt sich zu Lio (`drawNPC`); Lio dreht sich zum Sprecher.
+- Kleine Dinge in Dungeon-Räumen (`render/decor.js`, #147): je Stil (`pal`) Wand- und Bodenstücke in `THEMES`, fest in die Bodenebene
+  gemalt (`chunks.js`), nie an Türen, Truhen oder Rätselteilen; dort auch die hellen Schwellen offener Durchgänge (`doorway`).
+  Kulissen der acht Lumera-Bossräume in `render/lairs-lumera.js`, Pinselstriche in `render/ink.js`.
 - Kulissen der Bossräume (`render/lairs.js`): je Epochen-Dungeon `paint` (einmal vorgezeichnet) und `live` (folgt den
   Flaggen, z. B. `sven_dead`: Bildschirme schwarz, `edda_dead`/`edda_saved`: Stadtlichter gehen aus). Nur Zeichnung an der
   Nordwand und flach am Boden, keine Kollision. `bossStage` und `castFinale` setzen `stageFocus.head`, damit die Wand über

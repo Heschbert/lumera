@@ -8,48 +8,14 @@
 import { RH, RW, TS } from '../core/config.js';
 import { rng } from '../core/rng.js';
 import { game } from '../core/state.js';
+import { box, glow, line, oval, poly, ring } from './ink.js';
+import { LUMERA_LAIRS } from './lairs-lumera.js';
 import { sheet } from './sheet.js';
 import { cx } from './view.js';
 
 const W = RW * TS,
   H = RH * TS,
   MID = W / 2;
-
-const box = (g, c, x, y, w, h) => ((g.fillStyle = c), g.fillRect(x, y, w, h));
-const oval = (g, c, x, y, a, b = a) => {
-  g.fillStyle = c;
-  g.beginPath();
-  g.ellipse(x, y, Math.max(0, a), Math.max(0, b), 0, 0, 7);
-  g.fill();
-};
-const ring = (g, c, lw, x, y, a, b = a, from = 0, to = 7) => {
-  g.strokeStyle = c;
-  g.lineWidth = lw;
-  g.beginPath();
-  g.ellipse(x, y, a, b, 0, from, to);
-  g.stroke();
-};
-const line = (g, c, lw, ...p) => {
-  g.strokeStyle = c;
-  g.lineWidth = lw;
-  g.beginPath();
-  p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.stroke();
-};
-const poly = (g, c, ...p) => {
-  g.fillStyle = c;
-  g.beginPath();
-  p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
-  g.fill();
-};
-/** Weicher Schein, live gezeichnet. */
-const glow = (c, x, y, r) => {
-  const g = cx.createRadialGradient(x, y, 0, x, y, r);
-  g.addColorStop(0, c);
-  g.addColorStop(1, 'rgba(0,0,0,0)');
-  cx.fillStyle = g;
-  cx.fillRect(x - r, y - r, r * 2, r * 2);
-};
 
 /** Zahnrad mit `n` Zähnen, um `a` gedreht. */
 function cog(g, x, y, r, a, n = 10, c = '#6a5a4a') {
@@ -118,6 +84,7 @@ const CITY = [];
 }
 
 const LAIRS = {
+  ...LUMERA_LAIRS,
   // ---------- Bärenhöhle: Krohs Lager ----------
   mammoth: {
     paint(g, r) {

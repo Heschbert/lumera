@@ -327,3 +327,9 @@ Testspieler für Kapitel 2–7.
 - Schattenbär: gut doppeltes Leben, löscht zur zweiten Hälfte das Licht, „Der Bär brüllt!“ statt Mammut.
 - Testspieler Normal: Golem 11–18 → 22–50 s, Bär 11 → 26–36 s. „Heldenhaft“: vorher 3 von 4 Läufen am Golem festgehangen, jetzt keiner.
 - Danach: Lesen nach dem Urfeuer kürzen, Generalprobe Kapitel 0 und 1.
+
+## Block Räume mit Charakter (27.12.2026): #146, #147, Bomben – auf dem Branch, noch nicht live
+
+- #147: Kleine Dinge in allen Dungeon-Räumen, eigene Kulissen für die acht Endgegner in Lumera, offene Durchgänge gut sichtbar.
+- #146: Nur noch die Version steht auf dem Startbildschirm, grün (läuft ohne Netz) oder rot.
+- Moostempel: Bomben jetzt beim großen Schlüssel (vorher leicht zu übersehen); der Panzer-Tipp nennt nur Werkzeug, das Lio hat.

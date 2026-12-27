@@ -93,9 +93,13 @@ const TOOL_TXT = {
 /** Gilt der Panzer gerade? (offen nach Werkzeugtreffer oder wenn der Boss ohnehin benommen ist) */
 export const armored = (e) => !!WEAK[e.t] && e.boss && !(e.open > 0) && e.st !== 'stun';
 
-/** Hinweis, womit sich der Panzer dieses Bosses öffnen lässt. */
+/** Werkzeug zu einer Quelle, soweit es am Boss gebraucht wird; ohne Eintrag hat Lio es immer. */
+const TOOL_OF = { bomb: 'bombs', arrow: 'bow', hook: 'hook', boom: 'boomerang' };
+/** Hinweis, womit sich der Panzer dieses Bosses öffnen lässt; nichts, was Lio (noch) nicht hat. */
 export const weakTip = (t) =>
-  WEAK[t] && `Panzer! ${TOOL_TXT[WEAK[t][0]]} legt die Schwachstelle frei.`;
+  WEAK[t] &&
+  (!TOOL_OF[WEAK[t][0]] || game.S.items[TOOL_OF[WEAK[t][0]]]) &&
+  `Panzer! ${TOOL_TXT[WEAK[t][0]]} legt die Schwachstelle frei.`;
 
 /** Schaden eines Treffers am Boss nach Panzer und Schwachstelle (aus `hitEnemy`). */
 export function bossArmor(e, src, dmg) {

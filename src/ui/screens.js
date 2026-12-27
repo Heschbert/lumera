@@ -1,7 +1,7 @@
 /** Vollbild-Bildschirme: Titel, Prolog, Ende und Titel-Hintergrund. */
 import { audio, playSong } from '../audio/audio.js';
 import { DEBUG, debugKit } from '../core/debug.js';
-import { APP_VERSION, TS } from '../core/config.js';
+import { TS } from '../core/config.js';
 import {
   SLOTS,
   cleanName,
@@ -254,7 +254,7 @@ export function title() {
       ),
       msg,
     ),
-    el('p', { id: 'ver', class: 'ver' }, offlineBadge(), ` Version ${APP_VERSION}`),
+    el('p', { id: 'ver', class: 'ver' }, offlineBadge()),
     el('div', { class: 'titleR slots' }, el('h3', {}, 'Spielstände'), ...rows),
   );
   scr.classList.add('title');

@@ -233,7 +233,7 @@ export function hintTick(dt) {
   if (game.boss && game.boss.hp > 0) {
     bossT += dt;
     // Panzer (#83): nach ein paar abgeprallten Hieben sagen, welches Werkzeug hilft
-    if ((game.boss.clank || 0) >= 4) hint('weak', weakTip(game.boss.t));
+    if ((game.boss.clank || 0) >= 4 && weakTip(game.boss.t)) hint('weak', weakTip(game.boss.t));
     if (
       game.S.hp < hurtSeen - game.S.max * 0.3 ||
       bossT > (game.boss.t === 'golem' ? 8 : BOSS_WAIT)

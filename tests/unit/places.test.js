@@ -79,10 +79,10 @@ test('Mondstation: Leute, Startknopf und Rakete sind erreichbar; Schiffsfriedhof
   assert.ok(sea.lm.filter((l) => l.k.startsWith('wreck')).length >= 5);
 });
 
-test('Kulissen: Jeder Bossraum einer Zeit hat eine, und in der Nordwand steht keine Tür im Weg', async () => {
+test('Kulissen: Jeder Bossraum hat eine, und in der Nordwand steht keine Tür im Weg', async () => {
   const { LAIR_IDS } = await import('../../src/render/lairs.js');
   const { DUN } = await import('../../src/world/dungeons.js');
-  const epoch = Object.keys(DUN).filter((id) => DUN[id].epoch && DUN[id].boss);
+  const epoch = Object.keys(DUN).filter((id) => DUN[id].boss);
   assert.deepEqual([...LAIR_IDS].sort(), epoch.sort());
   for (const id of epoch) {
     const k = Object.keys(DUN[id].rooms).find((r) => DUN[id].rooms[r].boss),
@@ -93,4 +93,38 @@ test('Kulissen: Jeder Bossraum einer Zeit hat eine, und in der Nordwand steht ke
       id,
     );
   }
+});
+
+test('Kleine Dinge in Dungeons (#147): jeder Stil hat welche, nie an Türen, Truhen oder Rätselteilen', async () => {
+  const { decorOf, DECOR_PALS } = await import('../../src/render/decor.js');
+  const { DUN, genDungeon } = await import('../../src/world/dungeons.js');
+  const { DW, FO } = await import('../../src/world/tiles.js');
+  for (const id of Object.keys(DUN)) {
+    assert.ok(DECOR_PALS.includes(DUN[id].pal), id);
+    const w = genDungeon(id),
+      list = decorOf(w);
+    assert.ok(list.length >= Object.keys(DUN[id].rooms).length, `${id}: nur ${list.length}`);
+    for (const [x, y, , , tile, kind] of list) {
+      assert.equal(tile, kind === 'wall' ? DW : FO);
+      if (kind === 'wall') continue;
+      for (const c of w.chests)
+        assert.ok(Math.abs(Math.floor(c.x) - x) > 1 || Math.abs(Math.floor(c.y) - y) > 1, id);
+      for (const d of w.doors)
+        for (const [a, b] of d.tiles)
+          if (w.t[b * w.w + a] !== DW)
+            assert.ok(Math.abs(a - x) + Math.abs(b - y) > 1, id + ' Tür');
+    }
+  }
+});
+
+test('Moostempel: Die Bomben stehen im Raum des großen Schlüssels, durch den jeder muss', async () => {
+  const { DUN } = await import('../../src/world/dungeons.js');
+  const { weakTip } = await import('../../src/entities/bosscore.js');
+  const r = Object.values(DUN.moss.rooms).find((q) => q.clear === 'bkey');
+  assert.equal(r.chest, 'bombs');
+  const { game } = await import('../../src/core/state.js');
+  game.S = { items: {} };
+  assert.ok(!weakTip('golem'), 'Tipp nennt ein Werkzeug, das fehlt');
+  game.S.items.bombs = true;
+  assert.match(weakTip('golem'), /Bombe/);
 });

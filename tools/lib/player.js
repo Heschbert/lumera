@@ -262,7 +262,10 @@ function fightFrame(foe) {
 /** Gegner in der Nähe zuerst. Kommt einer nicht näher (Wand dazwischen), geht der Spieler weiter. */
 const fights = function* (near = 62) {
   const t0 = D.game.tm;
-  let foe;
+  let foe,
+    at = [D.P.x, D.P.y],
+    since = t0,
+    turn = 1;
   while (
     D.game.tm - t0 < 90 &&
     (foe = alive()
@@ -278,6 +281,15 @@ const fights = function* (near = 62) {
         continue;
       }
       yield toward(way);
+      continue;
+    }
+    // Truhe oder Säule im Weg: Wer nicht vom Fleck kommt, geht einen Bogen
+    if (Math.hypot(D.P.x - at[0], D.P.y - at[1]) > 5 || dist(foe) < foe.r + 19)
+      ((at = [D.P.x, D.P.y]), (since = D.game.tm));
+    if (D.game.tm - since > 0.8) {
+      const a = Math.atan2(foe.y - D.P.y, foe.x - D.P.x) + turn * 1.7;
+      for (let t = 0; t < 0.55; t += DT) yield [Math.cos(a), Math.sin(a)];
+      ((at = [D.P.x, D.P.y]), (since = D.game.tm), (turn = -turn));
       continue;
     }
     yield fightFrame(foe);

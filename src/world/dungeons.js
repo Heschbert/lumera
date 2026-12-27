@@ -139,9 +139,26 @@ export const DUN = {
       // Herzkammer: große Halle, in der Lio Farben trägt (world/halls.js)
       '1,1': { pz: 'halle', span: 2 },
       '2,1': { of: '1,1' },
-      '0,1': { e: ['grau'], chest: 'bombs', shut: 1, l: 'pillars' },
+      '0,1': { e: ['grau'], chest: 's30', shut: 1, l: 'pillars' },
       '0,0': { e: ['grau', 'slime'], chest: 'heart', l: 'statues' },
-      '2,0': { e: ['grau', 'grau'], clear: 'bkey', shut: 1, l: 'pillars' },
+      // Bomben beim großen Schlüssel: Hier kommt jeder vorbei, der zum Golem will
+      '2,0': {
+        e: ['grau', 'grau'],
+        chest: 'bombs',
+        clear: 'bkey',
+        shut: 1,
+        m: [
+          '.............',
+          '......$......',
+          '..S.......S..',
+          '.............',
+          '.............',
+          '.............',
+          '..S.......S..',
+          '.............',
+          '.............',
+        ],
+      },
       '1,0': { boss: 'golem', l: 'torches' },
     },
     doors: [

@@ -1,23 +1,25 @@
 /**
- * Spielen ohne Netz: meldet den Service Worker (`sw.js`) an und zeigt auf dem Startbildschirm, ob alle Dateien auf dem
- * Gerät liegen. Fehlt etwas, holt der Service Worker es bei der Nachfrage nach.
+ * Spielen ohne Netz: meldet den Service Worker (`sw.js`) an. Die Farbe der Version auf dem Startbildschirm sagt, ob alle
+ * Dateien auf dem Gerät liegen (#146: grün ja, rot nein). Fehlt etwas, holt der Service Worker es bei der Nachfrage nach.
  */
+import { APP_VERSION } from '../core/config.js';
 import { el } from './dom.js';
 
 const TEXT = {
   load: 'Lädt für ohne Netz …',
-  yes: '✓ Läuft auch ohne Netz',
+  yes: 'Läuft auch ohne Netz',
   no: 'Ohne Netz noch nicht bereit',
 };
 let state = '';
-const badge = el('span', { id: 'offline' });
+const badge = el('span', { id: 'offline' }, `Version ${APP_VERSION}`);
 
 function set(s) {
   state = s;
-  badge.textContent = TEXT[s] || '';
+  // Für Vorleseprogramme bleibt der Satz erhalten
+  badge.setAttribute('aria-label', `${badge.textContent}. ${TEXT[s] || ''}`);
   badge.className = s;
 }
-/** Zeile für den Startbildschirm; bleibt leer, wo es keinen Service Worker gibt. */
+/** Versionszeile für den Startbildschirm; ohne Service Worker in der gewöhnlichen Farbe. */
 export const offlineBadge = () => badge;
 
 async function check() {
