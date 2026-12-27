@@ -1249,14 +1249,14 @@ const CABLES = [
  */
 DUN.plant = {
   gw: 3,
-  gh: 3,
+  gh: 4,
   st: '1,2',
   pal: 'plant',
   item: 'Funkenflamme',
   boss: 'dynamo',
   epoch: 'elec',
   strom: 1,
-  main: ['2,2', '2,0', '0,0'],
+  main: ['2,2', '2,0', '0,0', '0,3'],
   rooms: {
     // Start: ein einziger Zug schließt die Lücke
     '1,2': {
@@ -1274,7 +1274,11 @@ DUN.plant = {
         '.............',
       ],
     },
-    '0,2': { e: ['spark', 'spark', 'bot'], clear: 'magnet', shut: 1, m: COILS },
+    '0,2': { e: ['dusk', 'spark'], clear: 'ore', shut: 1, l: 'empty' },
+    // Generatorhalle (world/halls.js)
+    '0,3': { pz: 'halle', pzNeed: 'magnet', pzChest: 's50', span: 2, m: CHEST_AT(8, 0) },
+    '1,3': { of: '0,3' },
+    '2,3': { e: ['dusk', 'dusk'], chest: 's30', l: 'empty' },
     // Leitung 1: Eisen, das den Lichtbogen speist, muss weg
     '2,2': {
       e: ['rat'],
@@ -1312,7 +1316,7 @@ DUN.plant = {
         '%............',
       ],
     },
-    '1,0': { chest: 'hp', e: ['bot', 'spark'], l: 'pillars' },
+    '1,0': { chest: 'hp', e: ['dusk', 'spark'], l: 'pillars' },
     // Leitung 3: erst die Lampe vom Netz, dann das Relais dran
     '0,0': {
       pz: 'strom',
@@ -1348,6 +1352,9 @@ DUN.plant = {
     },
   },
   doors: [
+    '0,2>0,3:o',
+    '1,3>2,3:q',
+    '2,3>2,2:o',
     '1,2>0,2:o',
     '1,2>2,2:q',
     '1,2>1,1:h',

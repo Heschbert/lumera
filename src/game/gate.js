@@ -12,13 +12,13 @@ const GATES = {
     flag: 'pl_in',
     room: '1,2',
     first: () => [
-      '|Ein Stahltor, darüber drei Lampen. Alle drei brennen.',
+      '|Ein Stahltor, darüber vier Lampen. Alle vier brennen.',
       ally('ida')
-        ? 'Ida|Drei Hauptleitungen halten das Tor zu. Dahinter steht der Dynamo. Wir kommen nur rein, wenn wir ihren Strom umlenken.'
-        : '|Drei dicke Kabel laufen von dort in die Wände. Wer das Tor öffnen will, muss den Strom umlenken.',
+        ? 'Ida|Vier Hauptleitungen halten das Tor zu. Dahinter steht der Dynamo. Wir kommen nur rein, wenn wir ihren Strom umlenken.'
+        : '|Vier dicke Kabel laufen von dort in die Wände. Wer das Tor öffnen will, muss den Strom umlenken.',
     ],
     look: (n, all) =>
-      `${n ? `${n} von ${all} Lampen sind dunkel.` : 'Drei Lampen brennen darüber.'} Es hält, solange Strom in den Hauptleitungen fließt.`,
+      `${n ? `${n} von ${all} Lampen sind dunkel.` : 'Vier Lampen brennen darüber.'} Es hält, solange Strom in den Hauptleitungen fließt.`,
     step: 'Leitung',
   },
   mine: {

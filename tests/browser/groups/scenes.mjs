@@ -26,7 +26,9 @@ export default async function ({ page, step, drain, expect }) {
     );
   const tool = async () => {
     await page.waitForFunction(
-      () => !(window.__dbg.P.kitCd > 0 || window.__dbg.P.jetCd > 0) && !window.__dbg.game.floatTo,
+      () =>
+        !(window.__dbg.P.kitCd > 0 || window.__dbg.P.jetCd > 0 || window.__dbg.P.magCd > 0) &&
+        !window.__dbg.game.floatTo,
     );
     await page.tap('#bB');
     await page.waitForTimeout(80);
@@ -82,28 +84,43 @@ export default async function ({ page, step, drain, expect }) {
       s = solveHall(H, from, to),
       at = (i, dir) => put(hx * 15 + 1 + (i % HW), hy * 11 + 1 + Math.floor(i / HW), dir);
     await page.evaluate(
-      ([id, done]) => {
+      ([id, done, tool]) => {
         const d = window.__dbg;
+        d.S.max = d.S.hp = 300;
+        d.S.items[tool] = true;
+        d.S.sel = tool;
         d.enterDun(id);
         delete d.S.cleared[`${id}:${done}:pz`];
       },
-      [id, H.done],
+      [id, H.done, H.tool],
     );
     await page.waitForTimeout(900);
     await drain();
     await at(from);
     await until(() => !!window.__dbg.game.hall);
+    // Der Takt läuft nur, wenn der Weg ihn braucht (sonst überholt er den Test auf langsamen Rechnern)
+    await page.evaluate(() => {
+      window.__beat = 0;
+      window.__clock = setInterval(() => {
+        const h = window.__dbg.game.hall;
+        if (h && !h.next) h.tm = window.__beat ? 99 : 0;
+      }, 10);
+    });
     for (const m of s.path) {
       await until(() => !window.__dbg.game.hall.next);
       const was = await page.evaluate(() => JSON.stringify(window.__dbg.game.hall.st));
-      if (m?.length === 1) await at(m[0]);
+      if (m?.length === 1 || m?.[1] === 'wait') await at(m[0]);
       else if (m) {
         await at(m[0], look(m[0], m[1], HW));
         if (H.tool && H.tool !== 'any') await tool();
         else await page.tap('#bA');
       }
+      if (!m || m[1] === 'wait') await page.evaluate(() => (window.__beat = 1));
       await until((was) => JSON.stringify(window.__dbg.game.hall.st) !== was, was);
+      await page.evaluate(() => (window.__beat = 0));
+      await until(() => !window.__dbg.game.hall.ride);
     }
+    await page.evaluate(() => clearInterval(window.__clock));
     const key = `${id}:${H.done}:pz`;
     await until((key) => !!window.__dbg.S.cleared[key], key);
   };
@@ -262,5 +279,50 @@ export default async function ({ page, step, drain, expect }) {
     expect(f.steam_lore && f.steam_m_2, 'Kumpel nicht gerettet');
   });
   await step('Zeche: Presswerk verriegeln', () => hall('mine'));
+  await step('Elektrizität: Schaltkreis, über die Dächer vor der Dunkelheit her', async () => {
+    const R = await import('../../../src/world/roofs.js'),
+      { ELEC_GATE } = await import('../../../src/world/elec.js');
+    await go('elec', ['el_arr', 'el_ida'], ['el_shade', 'el_roofs'], 'magnet');
+    await page.evaluate(() => {
+      window.__dbg.S.done.plant = false;
+      delete window.__dbg.S.cleared['elec:netz:pz'];
+    });
+    await field('elec', 'netz');
+    await page.evaluate(() => (window.__dbg.S.flags.el_shade = 1));
+    await put(ELEC_GATE[1][0], ELEC_GATE[1][1] + 2);
+    await running('roofs');
+    await drain();
+    // In der Dunkelheit verliert er sich und fängt am letzten Halt neu an
+    await page.evaluate(() => {
+      const r = window.__dbg.game.run;
+      Object.assign(r, { front: 0, fear: 0.9 });
+      for (const s of r.signs) s.left = 0;
+    });
+    await until(() => window.__dbg.game.run.falls === 1 && !window.__dbg.game.run.over);
+    // Der Test nimmt sich Zeit: Die Dunkelheit wartet so lange
+    await page.evaluate(() => {
+      window.__hold = setInterval(() => {
+        const r = window.__dbg.game.run;
+        if (!r) return clearInterval(window.__hold);
+        r.front = 99999;
+        r.fear = 0;
+        for (const p of r.lost) if (p.st === 2) p.st = 0;
+      }, 10);
+    });
+    for (const l of R.LIFTS) {
+      await put(l.x - 0.5, l.y + 1.6, 1);
+      await tool();
+      await until((c) => !!window.__dbg.game.run.lifts.find((q) => q.c === c).on, l.c);
+    }
+    for (const p of R.LOST) {
+      await put(p.x - 0.5, p.y - 0.5);
+      await until((y) => window.__dbg.game.run.lost.find((q) => q.y === y).st === 1, p.y);
+    }
+    await put(R.ROOF_END.x - 0.5, R.ROOF_END.y - 0.5);
+    await landed('elec');
+    const f = await page.evaluate(() => window.__dbg.S.flags);
+    expect(f.el_roofs && f.el_r_0 && f.el_r_1 && f.el_r_2, 'Dächer nicht geschafft');
+  });
+  await step('Kraftwerk: Lichtinseln in der Generatorhalle', () => hall('plant'));
   await step('Tempelberg: Tempelsaal mit der Sonnenuhr drehen', () => hall('labyr'));
 }

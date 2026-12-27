@@ -8,6 +8,7 @@ In Volthafen soll heute Nacht zum ersten Mal die ganze Stadt elektrisch leuchten
 - Wer zu lange unter den neuen Lampen steht, vergisst: erst Kleinigkeiten, dann Namen.
 - Die Funkerin **Ida** fängt seltsame Signale auf: Stimmen aus der Zukunft. Eine davon ruft „Papa?“.
 - **Schatten-Mission, Teil 2:** Der dunkle Lio lauert im Umspannwerk. Gespräch und Kampf (siehe eigenen Abschnitt).
+- Edda lässt die Stadt Viertel für Viertel dunkel werden. Lio flieht **über die Dächer**; wen er dort nicht erreicht, bevor das Licht ausgeht, an den erinnert sich niemand mehr.
 - Lio dringt ins Kraftwerk ein (Verlies) und schaltet Netz für Netz ab.
   Seit v3.3: Drei Hauptleitungen halten das Tor zum Dynamo. Mit dem **Volt-Magneten** schiebt Lio Eisen in die Lücken der
   Kabel, lenkt den Strom um und löscht dabei Eddas Lampen.

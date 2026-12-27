@@ -117,4 +117,31 @@ export function paintVolthafen(k) {
   k.decor('puddle', 13, 43);
   k.decor('puddle', 9, 40);
   w.npcs.push(...POOR.map((n) => ({ ...n })));
+  // Wen Lio von den Dächern mitgebracht hat (game/roofs.js)
+  w.npcs.push(
+    ...[
+      { name: 'Anton', x: 37.4, y: 23.6, col: '#2a2a34', hair: '#1c1c24' },
+      { name: 'Grete', x: 43.6, y: 23.4, col: '#8a5a6a', hair: '#c8a06a' },
+      { name: 'Willi', x: 43.2, y: 25.6, col: '#5a7a5a', hair: '#7a4a2a', kid: 1 },
+    ].map((n, i) => ({ ...n, id: 'dach' + i, after: 'el_r_' + i })),
+  );
+  // Schaltkreis am Südrand: Edda hat das Viertel abgeklemmt (Feld `netz`)
+  k.rect(7, 45, 11, 48, (x, y) => k.tile(x, y) !== LM && k.gnd(x, y, PA));
+  k.field(
+    3,
+    49,
+    [
+      '.............',
+      '.#.....Z53...',
+      '......38-8-Q.',
+      '....Z49|.#...',
+      '......||.....',
+      '....X-2Z.....',
+      '........#....',
+      '.............',
+      '.............',
+    ],
+    PA,
+    { k: 'netz', id: 'pipes', tool: 'magnet', look: 'wire', start: [6, 0] },
+  );
 }

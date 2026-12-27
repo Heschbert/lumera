@@ -2,7 +2,7 @@ import { JUDGE, antiAt } from '../world/anti.js';
 import { ARCHIVE_DOOR, HATCH } from '../world/aurelia.js';
 import { CAPTAIN, MAP_PARTS, seaAt } from '../world/sea.js';
 import { ENGINEER, FORTY, LOCO, steamAt } from '../world/steam.js';
-import { NORA, RADIO, SUBSTATION, THEO, elecAt } from '../world/elec.js';
+import { ELEC_GATE, NETZ, NORA, RADIO, SUBSTATION, THEO, elecAt } from '../world/elec.js';
 import { BRICK, LINA, MUSEUM, TERMINAL } from '../world/city.js';
 import { ELIAS, PILOT, SOLA, spaceAt } from '../world/space.js';
 import { FLINTS, STONE_GATE, stoneAt } from '../world/stone.js';
@@ -461,10 +461,22 @@ export const QUESTS = [
         done: (S) => S.flags.el_ida,
       },
       {
+        text: 'Edda hat das Armenviertel im Westen abgeklemmt. Schließ dort mit dem Magneten den Schaltkreis; die rote Sicherung darf keinen Strom bekommen.',
+        short: 'Schaltkreis im Armenviertel',
+        at: [NETZ.x, NETZ.y],
+        done: (S) => S.cleared['elec:netz:pz'],
+      },
+      {
         text: 'Um Mitternacht im Umspannwerk zwischen den Strommasten: Stell dich deinem Schatten.',
         short: 'Ins Umspannwerk',
         at: [SUBSTATION.x, SUBSTATION.y],
         done: (S) => S.flags.el_shade,
+      },
+      {
+        text: 'Edda lässt die Stadt dunkel werden, Viertel für Viertel. Auf der Straße kommst du nicht durch. Geh zur Schranke im Norden und nimm den Weg über die Dächer.',
+        short: 'Über die Dächer',
+        at: [ELEC_GATE[1][0] + 0.5, ELEC_GATE[1][1] + 2],
+        done: (S) => S.flags.el_roofs || S.done.plant,
       },
       {
         text: 'Schalte Eddas Netz ab: Lenke im Kraftwerk den Strom um und besiege den Dynamo (Norden, hinter der Schranke).',

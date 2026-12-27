@@ -202,6 +202,7 @@ export function useJet() {
   if (P.jetCd > 0) return;
   P.jetCd = COOL;
   const [dx, dy] = DIRV[P.dir];
+  if (game.run?.R.use) return game.run.R.use(game.run);
   if (turnPipe('jet') || hallUse(P.x + dx * TS, P.y + dy * TS, 'jet'))
     return noise(0.3, 0.08, 1800);
   let reach = 0;

@@ -459,6 +459,11 @@ veränderliche Daten gehören in `game` oder `view`.
   Lorenfahrt (`world|game|render/lore.js`, `steam_lore`): `drive` ersetzt Lios Bewegung, `TRACK` = Hindernisse je Gleis, `run.look` lässt
   die Kamera vorausschauen, Gerettete `steam_m_<n>`. Presswerk `HALLS.mine` mit Takt (`beat`/`next`), Räder verriegeln eine Presse.
   Kesselwächter `kessel`: unter Dampf unverwundbar, offen nach drei Stößen oder durch `steam` (Dampfstoß).
+- Elektrizität als Spielszenen (v3.32): Ida gibt den Volt-Magneten am Funkturm (Migration v23). Feld `netz` im Armenviertel (`pipes` mit
+  `look: 'wire'`, eine Sicherung `X` muss dunkel bleiben) schaltet das Umspannwerk frei (`shadeTick`). Nach dem Duell über die Dächer
+  (`world|game|render/roofs.js`, `el_roofs`): `r.front` = Grenze der Dunkelheit, `r.fear` steigt darin, Reklamen halten `GLIMMER` Sekunden,
+  Gondeln per `use`; wer von `LOST` nicht erreicht wird, ist vergessen (`el_r_<n>` = gerettet). Generatorhalle `HALLS.plant`: Lichtinseln auf
+  `rails`, `carry` nimmt Lio mit (`h.ride`). Dämmerer `dusk`: nur in den Lichtkreisen `pools()` zu treffen.
 - Kapitel 4 „Das Glutherz“ in `game/steam.js` (Rußheim): `steamArrive` (Wachmann, Hanna versteckt
   Lio, `steam_hid`, Kessel kommt mit), drei Zeugen (`WITNESS`, `steam_w_<id>` → `steam_wit`, erster Teil
   der Schatten-Mission), danach Lok und Eisentor wie bisher. Nebenaufgabe „Liste der Vierzig“: drei

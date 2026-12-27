@@ -245,8 +245,9 @@ export default async function ({ page, step, drain, expect, shot = async () => {
     await page.waitForTimeout(700);
     await drain();
     await page.evaluate(async () => {
-      const c = window.__dbg.world.chests.find((q) => q.it === 'magnet');
-      (await import('/src/game/items.js')).openChest(c);
+      // Ida gibt ihn schon in der Stadt; die Generatorhalle spielt scenes.mjs
+      (await import('/src/game/items.js')).giveItem('magnet');
+      window.__dbg.S.cleared['plant:0,3:pz'] = 1;
     });
     await page.waitForTimeout(200);
     await drain();

@@ -15,6 +15,8 @@ import { setTile } from '../render/chunks.js';
 import { REACH, flow, magnetMove, touches } from '../world/strom.js';
 import { ARC, EIS, FO, KAB, PIT, SOLID, WA } from '../world/tiles.js';
 import { gateStep } from './gate.js';
+import { hallUse } from './hall.js';
+import { turnPipe } from './kits.js';
 import { DIRV, nearDoor, solveRoom } from './tools.js';
 
 /** Gegner aus Metall: Der Magnet reißt sie heran. */
@@ -92,6 +94,9 @@ export function useMagnet() {
   if (game.slide || P.magCd > 0) return;
   P.magCd = COOL;
   const [dx, dy] = DIRV[P.dir];
+  if (game.run?.R.use) return game.run.R.use(game.run);
+  if (turnPipe('magnet') || hallUse(P.x + dx * TS, P.y + dy * TS, 'magnet'))
+    return tone(420, 0.16, 'sine', 0.03, -200);
   let reach = 0;
   while (
     reach < REACH &&

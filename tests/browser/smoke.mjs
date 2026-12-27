@@ -3,7 +3,7 @@
  * Chromium und spielt die wichtigsten Abläufe an. Schlägt fehl bei JS-Fehlern,
  * CSP-Verstößen oder fehlenden Dateien.
  *
- * Aufruf: npm run test:browser [-- Gruppenname]
+ * Aufruf: npm run test:browser [-- Gruppenname [Schritt]]
  * Sechs Gruppen laufen parallel, jede in einem eigenen emulierten Smartphone (quer, Touch, Web-App-Vollbild)
  * mit eigenem Spielstand: fünf auf dem iPhone 13 (844×390), die Grundlagen zusätzlich auf dem Pixel 7 (915×412).
  * Gruppen bauen nicht aufeinander auf. Schritte stehen in `groups/*.mjs`; neue Gruppe: Datei anlegen,
@@ -66,6 +66,7 @@ async function runGroup([name, fn, dev = 'ip', only], first) {
   let inGroup = false;
   const step = async (title, body) => {
     if (inGroup && only && !only(title)) return;
+    if (inGroup && process.argv[3] && !title.includes(process.argv[3])) return;
     const t0 = Date.now();
     try {
       await body();

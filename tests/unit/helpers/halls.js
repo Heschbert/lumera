@@ -91,7 +91,12 @@ export function solveHall(H, from, goals) {
           add(s, [i], c, [i, n]);
         }
       }
-    if (H.next) add(H.next(o.s), [...o.r], '·', null);
+    if (H.next) {
+      const s = H.next(o.s);
+      if (!H.carry) add(s, [...o.r], '·', null);
+      // Plattformen nehmen mit: von jedem Feld aus, das woanders landet, nur einmal
+      else for (const i of o.r) add(s, [H.carry(o.s, s, i)], '·', [i, 'wait']);
+    }
   }
   // Sackgassen
   const good = new Set([...states].filter(([, v]) => v.win).map(([k]) => k));

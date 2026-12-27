@@ -333,6 +333,20 @@ while (!fail) {
       if (!e) return 'Eingang fehlt: ' + g.at;
       return b.step(e.x, e.y) ? 'Eingang' : 'KEIN WEG';
     }
+    // Ziel ist ein Rätselfeld in der Stadt: hingehen genügt (gelöst wird es in tests/browser, Gruppe „Spielszenen“)
+    const field = (w.fields || []).find(
+      (q) =>
+        x > q.ox - 3 &&
+        x < q.ox + 15 &&
+        y > q.oy - 3 &&
+        y < q.oy + 11 &&
+        !d.S.cleared[`${w.id}:${q.k}:pz`],
+    );
+    if (field) {
+      if (!b.go(x, y)) return 'KEIN WEG';
+      d.S.cleared[`${w.id}:${field.k}:pz`] = 1;
+      return 'Rätselfeld';
+    }
     const door = Object.keys(w.rooms || {})
       .map((k) => k.split(',').map(Number))
       .find(([a, c]) => Math.hypot(a + 0.5 - x, c + 1.6 - y) < 1.2);

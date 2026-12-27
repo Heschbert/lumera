@@ -68,7 +68,175 @@ const SHADE = [
 /** Pressenfarben im Presswerk. */
 const PRESS = ['255,150,60', '90,210,240', '200,130,250'];
 
+const ISLE = ['255,214,120', '120,226,255'];
+
 const DRAW = {
+  plant: {
+    paint(g, h) {
+      const { H, st } = h,
+        all = st.lit.length === 3;
+      for (let i = 0; i < HW * HH; i++) {
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          c = at(H, i),
+          r = rnd(i, 13),
+          deep = c === '~' && !all;
+        if (deep) {
+          // Schacht mit Kabeln, tief unten glimmt die Turbine
+          box(g, r < 0.5 ? '#0c1020' : '#0e1326', x, y, TS, TS);
+          if (r > 0.8)
+            line(g, 'rgba(90,120,180,.3)', 1.4, [x, y + 4], [x + 8, y + 9], [x + 16, y + 6]);
+          if (r < 0.12) oval(g, 'rgba(255,140,60,.2)', x + 8, y + 8, 5, 3);
+          const up = i >= HW ? at(H, i - HW) : '#';
+          if (up !== '~') {
+            box(g, '#39405e', x, y, TS, 7);
+            box(g, 'rgba(0,0,0,.35)', x, y + 5, TS, 4);
+          }
+          continue;
+        }
+        // Schachbrettfliesen, Messingleisten am Rand der Inseln
+        const b = (Math.floor(i / HW) + (i % HW)) % 2;
+        box(g, c === '~' ? (b ? '#8c86a0' : '#77718c') : b ? '#6d7390' : '#5a607c', x, y, TS, TS);
+        box(g, 'rgba(255,255,255,.12)', x, y, TS, 1);
+        box(g, 'rgba(0,0,0,.25)', x, y + 15, TS, 1);
+        if (!all && c !== '#') {
+          const by = Math.floor(i / HW) % 3,
+            bx = (i % HW) % 3;
+          if (by === 0) box(g, '#c8a24a', x, y, TS, 1.6);
+          if (by === 2) box(g, '#c8a24a', x, y + 14.4, TS, 1.6);
+          if (bx === 0) box(g, '#c8a24a', x, y, 1.6, TS);
+          if (bx === 2) box(g, '#c8a24a', x + 14.4, y, 1.6, TS);
+        }
+        if (c === '#' || (c === 'Z' && !all)) {
+          box(g, '#2c3148', x, y - 12, TS, 28);
+          box(g, '#4a5274', x, y - 12, TS, 6);
+          box(g, '#7680a8', x, y - 12, TS, 1.6);
+          if (c === 'Z') {
+            box(g, '#8a6a2a', x + 1, y - 9, 14, 24);
+            poly(
+              g,
+              '#ffe28a',
+              [x + 9, y - 6],
+              [x + 4, y + 4],
+              [x + 8, y + 4],
+              [x + 6, y + 12],
+              [x + 12, y + 1],
+              [x + 8, y + 1],
+            );
+          }
+        }
+      }
+      // Fahrweg der Inseln: dünne Schienen im Schacht
+      if (!all)
+        H.rails.forEach((r, k) => {
+          g.setLineDash([3, 4]);
+          const mid = (b) => [((b % 9) * 3 + 1.5) * TS, (Math.floor(b / 9) * 3 + 1.5) * TS];
+          line(g, `rgba(${ISLE[k]},.5)`, 1.4, ...r.map(mid), mid(r[0]));
+          g.setLineDash([]);
+        });
+    },
+    live(h, L) {
+      const { H, st } = h,
+        T = game.tm,
+        all = st.lit.length === 3,
+        q = Math.min(1, (T - (h.at || 0)) / 0.5),
+        s = q * q * (3 - 2 * q);
+      if (!all)
+        H.rails.forEach((r, k) => {
+          const b = r[st.p[k]],
+            a = h.was?.p && h.was.lit.length < 3 ? r[h.was.p[k]] : b,
+            X = ((a % 9) + ((b % 9) - (a % 9)) * s) * 3 * TS,
+            Y = (Math.floor(a / 9) + (Math.floor(b / 9) - Math.floor(a / 9)) * s) * 3 * TS,
+            on = st.on[k];
+          // eine Scheibe aus Licht: gläsern, heller Rand, darunter der Strahl
+          glowAt(X + 24, Y + 24, 52, ISLE[k], 0.5);
+          box(cx, `rgba(${ISLE[k]},.38)`, X, Y, 48, 48);
+          for (let n = 0; n < 9; n++)
+            box(
+              cx,
+              `rgba(255,255,255,${0.1 + 0.08 * Math.sin(T * 3 + n)})`,
+              X + (n % 3) * 16 + 1,
+              Y + Math.floor(n / 3) * 16 + 1,
+              14,
+              14,
+            );
+          cx.strokeStyle = `rgba(${ISLE[k]},1)`;
+          cx.lineWidth = 2;
+          cx.strokeRect(X + 1, Y + 1, 46, 46);
+          if (!on) {
+            box(cx, 'rgba(12,16,32,.7)', X + 17, Y + 17, 14, 14);
+            box(cx, '#ffe680', X + 20, Y + 20, 3, 8);
+            box(cx, '#ffe680', X + 25, Y + 20, 3, 8);
+          } else {
+            // Pfeil: wohin sie als Nächstes fährt
+            const n = r[(st.p[k] + 1) % r.length],
+              dx = (n % 9) - (b % 9),
+              dy = Math.floor(n / 9) - Math.floor(b / 9),
+              u = 24 + 13 + Math.sin(T * 5) * 2;
+            const ax = X + 24 + dx * (u - 14),
+              ay = Y + 24 + dy * (u - 14);
+            poly(
+              cx,
+              'rgba(255,255,255,.85)',
+              [ax + dx * 7, ay + dy * 7],
+              [ax + dy * 5 - dx * 2, ay + dx * 5 - dy * 2],
+              [ax - dy * 5 - dx * 2, ay - dx * 5 - dy * 2],
+            );
+          }
+          L(X + 24, Y + 24, 64);
+        });
+      for (let i = 0; i < HW * HH; i++) {
+        const c = at(H, i),
+          x = (i % HW) * TS + 8,
+          y = Math.floor(i / HW) * TS + 8,
+          k = 'ST'.indexOf(c);
+        if (k >= 0) {
+          oval(cx, 'rgba(0,0,0,.4)', x, y + 7, 9, 3);
+          box(cx, '#2c3148', x - 6, y - 8, 12, 16);
+          box(cx, `rgb(${ISLE[k]})`, x - 6, y - 8, 12, 2.4);
+          const up = st.on[k] ? -1 : 1;
+          line(cx, '#c8ccd8', 2.4, [x, y], [x, y + up * 7]);
+          oval(cx, `rgb(${ISLE[k]})`, x, y + up * 7, 3);
+          L(x, y - 2, 34);
+        }
+        if ('xyz'.includes(c)) {
+          const on = st.lit.includes(c);
+          oval(cx, 'rgba(0,0,0,.4)', x, y + 7, 8, 3);
+          box(cx, '#3a2c22', x - 6, y - 10, 12, 18);
+          if (!on) {
+            box(cx, '#e8ecf4', x - 2.6, y - 7, 5.2, 11);
+            box(cx, '#c8a24a', x - 3.4, y - 8, 6.8, 2.4);
+            box(cx, '#c8a24a', x - 3.4, y + 3, 6.8, 2.4);
+            box(cx, `rgba(255,120,60,${0.5 + Math.sin(T * 8 + i) * 0.4})`, x - 0.8, y - 5, 1.6, 7);
+          } else box(cx, '#5fe08a', x - 2, y - 4, 4, 4);
+          L(x, y - 2, on ? 30 : 38);
+        }
+      }
+      // Generatoren an der Rückwand: Räder und Lichtbögen
+      for (const X of [150, 300]) {
+        const y = -8;
+        oval(cx, '#1c2138', X, y, 22, 14);
+        for (let n = 0; n < 6; n++) {
+          const a = (all ? 0 : T * 5) + n * 1.047;
+          line(cx, '#8a94b8', 2, [X, y], [X + Math.cos(a) * 19, y + Math.sin(a) * 12]);
+        }
+        oval(cx, '#c8a24a', X, y, 5, 3.6);
+        if (!all && Math.sin(T * 9 + X) > 0.55)
+          line(
+            cx,
+            'rgba(170,236,255,.95)',
+            1.4,
+            [X - 18, y],
+            [X - 6 + Math.random() * 6, y - 14],
+            [X + 8, y - 8 - Math.random() * 6],
+            [X + 19, y],
+          );
+        L(X, 4, 70);
+      }
+      if (all) for (const X of [80, 220, 360]) L(X, 70, 120);
+    },
+    warn: '200,240,255',
+  },
   mine: {
     paint(g, h) {
       const { H, st } = h,
@@ -543,7 +711,7 @@ export function hallFx(lights) {
   cx.save();
   cx.translate(X, Y);
   D.live?.(h, (x, y, r) => lights.push([X + x, Y + y, r]));
-  if (h.next) {
+  if (h.next && !h.H.rails) {
     // gleich ändert sich hier etwas
     const a = 0.25 + 0.3 * Math.abs(Math.sin(game.tm * 12));
     for (const [i, t] of h.list)

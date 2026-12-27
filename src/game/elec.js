@@ -81,7 +81,9 @@ function talkIda() {
   if (!f.el_arr) return say(['Ida|Psst. Ich höre gerade zu.']);
   if (f.el_ida)
     return say([
-      'Ida|Er steht da drin, am Mast. Er sieht aus wie du. Geh. Ich bin gleich hinter dir.',
+      !game.S.cleared['elec:netz:pz']
+        ? 'Ida|Der Schaltkreis liegt am Südrand des Armenviertels. Stell dich vor ein Kabelstück, B dreht es. Die rote Sicherung darf keinen Strom kriegen.'
+        : 'Ida|Er steht da drin, am Mast. Er sieht aus wie du. Geh. Ich bin gleich hinter dir.',
     ]);
   riddle('morse', idaMessage);
 }
@@ -91,17 +93,19 @@ function idaMessage() {
   const f = game.S.flags;
   say(
     [
-      '|Rauschen, ein Alarm. Dann ein Kind: „Papa? Es ist so dunkel hier.“ Und um sich Mut zu machen, summt es. ♪ ♪ ♪ ♪',
-      '|Du kennst dieses Lied. Du kennst es seit Jahren.',
+      '|Rauschen, ein Alarm. Dann ein Kind: „Papa? Es ist so dunkel hier.“ Es summt, um sich Mut zu machen. ♪ ♪ ♪ ♪',
+      '|Du kennst dieses Lied seit Jahren.',
       '|Dann deine eigene Stimme, nur kälter: „Mitternacht. Umspannwerk. Komm allein, Lio.“',
       'Ida|Allein gehst du da nicht hin. Ich komme mit. Und merk dir: Je heller die Stadt, desto mehr Leute vergessen Namen.',
     ],
     () => {
       f.el_ida = 1;
+      game.S.items.magnet = true;
+      game.S.sel = 'magnet';
       joinCompanion('ida');
       store();
       say([
-        '|Das Umspannwerk liegt im Osten der Stadt, das Tor auf der Südseite. Es ist fast Mitternacht.',
+        'Ida|Das Umspannwerk hat keinen Strom, Edda hat das Armenviertel abgeklemmt. Nimm meinen Magneten und schließ den Schaltkreis dort.',
       ]);
     },
   );
@@ -168,7 +172,14 @@ function arcGate() {
 export function shadeTick() {
   const S = game.S;
   if (game.world?.id === 'elec') arcGate();
-  if (!game.world || game.world.id !== 'elec' || !S || !S.flags.el_ida || S.flags.el_shade) {
+  if (
+    !game.world ||
+    game.world.id !== 'elec' ||
+    !S ||
+    !S.flags.el_ida ||
+    S.flags.el_shade ||
+    !S.cleared['elec:netz:pz']
+  ) {
     if (game.shade) endFight();
     return;
   }
@@ -233,9 +244,7 @@ function shadeTalk(shade) {
   const f = game.S.flags;
   game.camFocus = { x: shade.x * TS, y: shade.y * TS };
   say(
-    [
-      '|Jemand lehnt an einem der Masten. Deine Jacke. Deine Haare. Dein Gesicht. Nur die Augen sind schwarz, ganz und gar.',
-    ],
+    ['|Deine Jacke. Deine Haare. Dein Gesicht. Nur die Augen sind schwarz, ganz und gar.'],
     () => {
       game.camFocus = null;
       game.P.dir = 3;
@@ -469,10 +478,10 @@ export function eddaScene(done) {
   bossStage([{ id: 'nora', x: 1, core: 1 }, ...(ida ? [{ id: 'ida', x: -3 }] : [])], (act) => {
     say(
       [
-        '|Der Dynamo dreht aus. Funken regnen von der Decke. Am Schaltpult steht Edda Volt.',
+        '|Der Dynamo dreht aus. Am Schaltpult steht Edda Volt.',
         '|In ihrer Brust pocht ein schwarzer Kern im Takt der Turbinen.',
         'Edda Volt|Du verstehst das nicht. Jedes Licht, das brennt, ist ein Kind, das sich nicht verirrt.',
-        'Edda Volt|Und wenn die Leute dafür ein paar Erinnerungen hergeben? Was ist eine Erinnerung gegen ein Kind?',
+        'Edda Volt|Was ist eine Erinnerung gegen ein Kind?',
       ],
       () =>
         askIf(
@@ -516,12 +525,12 @@ export function eddaScene(done) {
                     'Edda Volt|… Theo … es ist so dunkel …',
                   ]
                 : [
-                    '|Ida dreht an ihrem Funkgerät. Rauschen. Dann die Kinderstimme: „Papa? Papa, bist du da? Es ist so dunkel hier.“',
-                    'Ida|Das ist ein Kind. In der Zukunft. Und es verirrt sich im Dunkeln, weil ein Mann in Schwarz alles Licht verschlingt.',
+                    '|Ida dreht an ihrem Funkgerät. Rauschen. Dann: „Papa, bist du da? Es ist so dunkel hier.“',
+                    'Ida|Ein Kind, in der Zukunft. Es verirrt sich, weil ein Mann in Schwarz alles Licht verschlingt.',
                     'Ida|Du machst dasselbe, Edda. Nur in die andere Richtung.',
                     '|Edda hört lange zu. Dann legt sie die Hand auf den Hauptschalter.',
                     'Edda Volt|Theo hatte genau so eine Stimme.',
-                    '|Sie zieht den Schalter. Der Kern in ihrer Brust flackert und erlischt. Draußen werden die Lichter dunkel, aber die Menschen erinnern sich wieder.',
+                    '|Sie zieht den Schalter. Der Kern erlischt. Draußen wird es dunkel, aber die Menschen erinnern sich wieder.',
                     ...(f.el_bro
                       ? [
                           '|„Edda“, sagst du. „Theo lebt. Im Armenviertel am Park.“ Sie sieht dich an, als hättest du die Sonne angezündet.',
@@ -555,10 +564,10 @@ function elecFinale() {
   sfx.secret();
   store();
   say([
-    'Kurt|Da bist du ja. Die Stadt ist dunkel. Und weißt du was? Die Leute sitzen draußen und erzählen sich Geschichten.',
+    'Kurt|Die Stadt ist dunkel. Und weißt du was? Die Leute sitzen draußen und erzählen sich Geschichten.',
     ...(f.edda_saved
       ? [
-          'Kurt|Edda war hier. Sie hat sich bei jedem Einzelnen entschuldigt. Dann hat sie sich mit einer neuen Zeichnung hingesetzt. Ein Turm, so hoch wie der Himmel.',
+          'Kurt|Edda hat sich bei jedem Einzelnen entschuldigt. Dann hat sie einen Turm gezeichnet, so hoch wie der Himmel.',
           ...(f.el_bro
             ? [
                 'Kurt|Und ein alter Mann hat neben ihr gesessen und ihre Hand gehalten. Die ganze Zeit.',

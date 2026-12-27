@@ -55,6 +55,7 @@ const FOE_NAME = {
   wolf: 'Winterwolf',
   hoplit: 'Schildträger',
   kessel: 'Kesselwächter',
+  dusk: 'Dämmerer',
   rat: 'Ratte',
   bot: 'Blechknecht',
   spark: 'Funke',

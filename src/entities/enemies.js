@@ -9,6 +9,7 @@ import { POISON, burst, floatTxt, hurtPlayer } from './combat.js';
 import { mistAI, mistWard } from './mist.js';
 import { move } from './physics.js';
 import { vargaAI, vargaWard } from './varga.js';
+import { duskAI, duskWard } from './dusk.js';
 import { kesselAI, kesselWard } from './kessel.js';
 import { hoplitAI, hoplitWard } from './hoplit.js';
 import { wolfAI, wolfWard } from './wolf.js';
@@ -47,6 +48,7 @@ export const ED = {
   // Steinzeit
   wolf: { hp: 3, sp: 58, dmg: 2, r: 6 },
   hoplit: { hp: 5, sp: 30, dmg: 2, r: 7 },
+  dusk: { hp: 4, sp: 46, dmg: 2, r: 6 },
   kessel: { hp: 8, sp: 20, dmg: 2, r: 9 },
   saber: { hp: 3, sp: 44, dmg: 2, r: 6, ai: 'scorp' },
   mammoth: { hp: 16, sp: 32, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Der Schattenbär' },
@@ -118,6 +120,7 @@ export const BOSS_TIER = {
 
 /** Abwehr je Art: wahr, wenn ein Treffer nichts ausrichtet (`hitEnemy`). */
 const WARD = {
+  dusk: duskWard,
   mist: mistWard,
   varga: vargaWard,
   wolf: wolfWard,
@@ -125,7 +128,14 @@ const WARD = {
   kessel: kesselWard,
 };
 /** Eigenes Verhalten je Art, sonst die Muster unten. */
-const OWN_AI = { mist: mistAI, varga: vargaAI, wolf: wolfAI, hoplit: hoplitAI, kessel: kesselAI };
+const OWN_AI = {
+  dusk: duskAI,
+  mist: mistAI,
+  varga: vargaAI,
+  wolf: wolfAI,
+  hoplit: hoplitAI,
+  kessel: kesselAI,
+};
 
 export function mkEnemy(t, x, y) {
   const d = ED[t];

@@ -10,6 +10,7 @@
  *   use(c, st, i)   Lio benutzt ein Zeichen vor sich (A oder das Zeitwerkzeug `tool`): neuer Zustand oder null
  *   step(c, st, i)  Lio betritt ein Feld: neuer Zustand oder derselbe
  *   beat, next(st)  Takt in Sekunden: Der Raum verändert sich von selbst, `WARN` Sekunden vorher angekündigt
+ *   carry(st, neu, i)  wohin ein Feld fährt, auf dem Lio steht, wenn der Takt schlägt (Plattformen)
  *   won(st)
  */
 export const HW = 28,
@@ -136,6 +137,62 @@ export const HALLS = {
     },
     next: (st) => ({ ...st, ph: 1 - st.ph }),
     end: () => ({ ph: 0, lk: ['', '', ''], lit: ['x', 'y', 'z'] }),
+    won: (st) => st.lit.length === 3,
+  },
+  /**
+   * Generatorhalle (Elektrizität): Zwei Lichtinseln (3 × 3 Felder) wandern im Takt über den Abgrund, jede auf ihrem Weg
+   * (`rails`, Blöcke eines 9 × 3-Rasters), und nehmen Lio mit. Der Magnet hält eine Insel an ihrem Schalter an (S, T) oder
+   * lässt sie weiterfahren. Drei Sicherungen (x, y, z) ziehen, dann geht das Licht überall an.
+   */
+  plant: {
+    k: '0,3',
+    east: '1,3',
+    done: '0,3',
+    tool: 'magnet',
+    beat: 1.1,
+    rails: [
+      [4, 3, 12, 11, 12, 3],
+      [22, 13, 14, 5, 6, 5, 14, 13],
+    ],
+    m: [
+      '~~~~~~...~~~~~~~~~~~~......#',
+      '~~~~~~...~~~~~~~~~~~~.z....#',
+      '~~~~~~...~~~~~~~~~~~~......#',
+      '......~~~~~~~~~~~~~~~~~~...#',
+      '.S..y.~~~~~~~~~~~~~~~~~~...Z',
+      '......~~~~~~~~~~~~~~~~~~...#',
+      '~~~...~~~~~~~~~...~~~~~~~~~#',
+      '~~~.T.~~~~~~~~~.x.~~~~~~~~~#',
+      '~~~...~~~~~~~~~...~~~~~~~~~#',
+    ],
+    init: () => ({ p: [0, 0], on: [1, 1], lit: [] }),
+    /** Insel auf diesem Feld, oder -1. */
+    raft(st, i) {
+      const b = Math.floor(Math.floor(i / HW) / 3) * 9 + Math.floor((i % HW) / 3);
+      return i % HW > 26 ? -1 : this.rails.findIndex((r, k) => r[st.p[k]] === b);
+    },
+    tile(c, st, i) {
+      if ('#STxyz'.includes(c)) return '#';
+      if (st.lit.length === 3) return '.';
+      if (c === 'Z') return '#';
+      return c === '~' && this.raft(st, i) < 0 ? '~' : '.';
+    },
+    use(c, st) {
+      const k = 'ST'.indexOf(c);
+      if (k >= 0) return { ...st, on: st.on.map((v, i) => (i === k ? 1 - v : v)) };
+      return 'xyz'.includes(c) && !st.lit.includes(c) ? { ...st, lit: add(st.lit, c) } : null;
+    },
+    next(st) {
+      return { ...st, p: st.p.map((v, k) => (st.on[k] ? (v + 1) % this.rails[k].length : v)) };
+    },
+    carry(st, to, i) {
+      const k = this.raft(st, i);
+      if (k < 0 || st.p[k] === to.p[k]) return i;
+      const a = this.rails[k][st.p[k]],
+        b = this.rails[k][to.p[k]];
+      return i + ((b % 9) - (a % 9)) * 3 + (Math.floor(b / 9) - Math.floor(a / 9)) * 3 * HW;
+    },
+    end: () => ({ p: [0, 0], on: [0, 0], lit: ['x', 'y', 'z'] }),
     won: (st) => st.lit.length === 3,
   },
 };

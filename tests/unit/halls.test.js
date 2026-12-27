@@ -8,13 +8,14 @@ import { HALLS, HH, HW, at } from '../../src/world/halls.js';
 import { KITS, solvable } from '../../src/world/kits.js';
 import * as cata from '../../src/world/cata.js';
 import * as lore from '../../src/world/lore.js';
+import * as roofs from '../../src/world/roofs.js';
 import * as storm from '../../src/world/storm.js';
 import { SOLID } from '../../src/world/tiles.js';
 import { hallDoors, solveHall } from './helpers/halls.js';
 import { solveKit } from './helpers/kits.js';
 
 /** Kürzeste Lösung je Halle (Handgriffe). */
-const HALL_STEPS = { mammoth: 8, labyr: 9, mine: 10 };
+const HALL_STEPS = { mammoth: 8, labyr: 9, mine: 10, plant: 17 };
 for (const [id, want] of Object.entries(HALL_STEPS))
   test(`Halle ${id}: lösbar, ohne Sackgasse, der Ausgang ist danach frei`, () => {
     const H = HALLS[id];
@@ -82,6 +83,30 @@ test('Lorenfahrt: ein Weg ohne Kratzer mit allen Verschütteten, auch von jedem 
   };
   for (const s of lore.STOPS) run(s, false);
   run(0, true);
+});
+
+test('Dächer: Mit den Gondeln sind alle Reklamen, Menschen und der Ausstieg erreichbar, ohne sie nicht', () => {
+  const w = roofs.genRoofs(),
+    open = new Set(),
+    r = walk(w, roofs.ROOF_START);
+  assert.ok(!r.has(roofs.ROOF_END));
+  // Jeder Haken liegt an einem Dach, das man ohne ihn erreicht
+  for (const l of roofs.LIFTS) {
+    const now = walk(w, roofs.ROOF_START, open);
+    assert.ok(now.has({ x: l.x, y: l.y + roofs.CELL }), 'Haken ' + l.c);
+    for (const q of l.all)
+      for (const [a, b] of [
+        [-1, -1],
+        [0, -1],
+        [-1, 0],
+        [0, 0],
+      ])
+        open.add((q.y + b) * w.w + q.x + a);
+  }
+  const all = walk(w, roofs.ROOF_START, open);
+  for (const p of [...roofs.SIGNS, ...roofs.LOST, roofs.ROOF_END])
+    assert.ok(all.has(p), p.x + ',' + p.y);
+  assert.equal(roofs.LOST.length, 3);
 });
 
 test('Katakomben: Käfige, Schächte und Winde sind erreichbar, die Treppe erst hinter dem Gitter', () => {

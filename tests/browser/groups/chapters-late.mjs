@@ -42,6 +42,11 @@ export default async function ({ page, step, introDone, drain, talk, expect }) {
     await drain();
     await page.waitForTimeout(200);
     await drain();
+    // Schaltkreis und Dächer spielt scenes.mjs
+    await page.evaluate(() => {
+      window.__dbg.S.cleared['elec:netz:pz'] = 1;
+      window.__dbg.S.flags.el_roofs = 1;
+    });
     await page.evaluate(async () => {
       const g = window.__dbg.game,
         { SUBSTATION: s } = await import('/src/world/elec.js');

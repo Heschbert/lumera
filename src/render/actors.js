@@ -3,6 +3,7 @@ import { openHoplit } from '../entities/hoplit.js';
 import { cold } from '../entities/kessel.js';
 import { hoplitFigure } from './cata.js';
 import { kesselFigure } from './lore.js';
+import { duskFigure } from './roofs.js';
 import { chestWaits } from '../world/epochs.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
@@ -983,6 +984,9 @@ export function drawEnemy(e) {
     e.st === 'lunge' || e.st === 'wind' ? (e.la ?? e.dir) : Math.atan2(P.y - e.y, P.x - e.x),
   );
   switch (e.ai) {
+    case 'dusk':
+      duskFigure(e, flash);
+      break;
     case 'kessel':
       kesselFigure(e, cold(e), flash);
       break;

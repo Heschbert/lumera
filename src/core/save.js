@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 22;
+export const SAVE_VERSION = 23;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -622,6 +622,13 @@ export function sanitizeSave(input) {
       out.flags.steam_lore = 1;
       out.cleared['steam:rohre:pz'] = 1;
     }
+  }
+  // v22 → v23: Ida gibt den Magneten schon in der Stadt; wer weiter war, hat Schaltkreis und Dächer hinter sich
+  if (!(s.v >= 23)) {
+    if (out.flags.el_ida) out.items.magnet = true;
+    if (out.flags.el_shade || out.done.plant) out.cleared['elec:netz:pz'] = 1;
+    if (Object.keys(isObj(s.visited) ? s.visited : {}).some((k) => k.startsWith('plant:')))
+      out.flags.el_roofs = 1;
   }
   if ((out.flags.steam_valve || out.done.mine) && !out.flags.steam_wit)
     out.flags.steam_hid = out.flags.steam_wit = 1;

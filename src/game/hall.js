@@ -32,6 +32,8 @@ export const hallMid = (H, i) => {
   return [(ox + (i % HW) + 0.5) * TS, (oy + Math.floor(i / HW) + 0.5) * TS];
 };
 const lioCell = (H) => hallCell(H, Math.floor(game.P.x / TS), Math.floor(game.P.y / TS));
+/** So lange dauert die Fahrt einer Lichtinsel. */
+export const RIDE = 0.5;
 const TILE = { '.': FO, '#': KSO, '~': PIT };
 
 /** Kacheln stellen. */
@@ -87,10 +89,19 @@ function plan(h, st, quick) {
 }
 
 function settle(h, st) {
+  const { H } = h,
+    i = lioCell(H),
+    j = H.carry && i >= 0 && st.lit.length === h.st.lit.length ? H.carry(h.st, st, i) : i;
+  // Lio fährt mit: erst rutscht er mit der Insel hinüber, dann darf er wieder laufen
+  h.ride =
+    j !== i
+      ? { dx: ((j % HW) - (i % HW)) * TS, dy: (Math.floor(j / HW) - Math.floor(i / HW)) * TS, t: 0 }
+      : null;
+  h.was = h.st;
   h.st = st;
   h.next = h.list = null;
   lay(h);
-  shove(h);
+  if (!h.ride) shove(h);
   h.at = game.tm;
   EXTRA[h.id]?.changed?.(h);
   if (!h.solved && h.H.won(st)) win(h);
@@ -142,6 +153,16 @@ export function hallTick(dt) {
     if (!solved) showBanner(EXTRA[w.id]?.start || '', true);
   }
   h.t += dt;
+  if (h.ride) {
+    const q = h.ride,
+      s = Math.min(1, q.t + dt / RIDE) - q.t;
+    q.t += s;
+    game.P.x += q.dx * s;
+    game.P.y += q.dy * s;
+    game.P.hold = { t: 0.05 };
+    if (q.t < 1) return;
+    h.ride = null;
+  }
   if (h.next) {
     if ((h.warn -= dt) <= 0) settle(h, h.next);
   } else if (H.beat && !h.solved && !EXTRA[h.id]?.hold?.(h)) {
@@ -209,6 +230,31 @@ const EXTRA = {
       burst(x, y, '#ffe9a0', 30, 90, 0.9, 3, -30);
       tone([392, 494, 587][n - 1] || 587, 0.5, 'sine', 0.05);
       floatTxt(x, y - 20, `Siegel ${n} von 3`, '#ffe680');
+    },
+  },
+  plant: {
+    start: 'Die Generatorhalle. Wo das Licht steht, trägt der Boden.',
+    end: 'Alle Sicherungen sind gezogen. Das Licht steht still.',
+    need: 'Das bewegt nur der Magnet (B)',
+    used(h, i, st) {
+      const [x, y] = hallMid(h.H, i),
+        k = 'ST'.indexOf(at(h.H, i));
+      burst(x, y - 6, '#9fe8ff', 24, 80, 0.7, 2.4);
+      if (k >= 0) {
+        floatTxt(
+          x,
+          y - 22,
+          st.on[k] ? 'Insel fährt' : 'Insel hält',
+          st.on[k] ? '#cfe8ff' : '#ffe680',
+        );
+        tone(st.on[k] ? 330 : 180, 0.25, 'square', 0.03, st.on[k] ? 90 : -60);
+      } else {
+        floatTxt(x, y - 22, `Sicherung ${st.lit.length} von 3`, '#ffe680');
+        tone([294, 370, 440][st.lit.length - 1], 0.5, 'sine', 0.05);
+      }
+    },
+    changed(h) {
+      if (!h.solved) tone(196, 0.3, 'sine', 0.03, 40);
     },
   },
   mine: {

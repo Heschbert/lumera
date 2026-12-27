@@ -266,6 +266,15 @@ export const SOLO = {
     ],
   },
   elec: {
+    dach0: [
+      'Anton. Ich heiße Anton. Ich sage es mir vor.',
+      'Dreißig Jahre Schornsteine. So dunkel war es nie.',
+    ],
+    dach1: [
+      'Meine Wäsche hängt noch oben. Soll sie.',
+      'Frag mich was. Irgendwas. Ich will wissen, ob ich es noch weiß.',
+    ],
+    dach2: ['Ich hab gar nicht geweint!', 'Mama sagt, du heißt Lio. Ich merk mir das.'],
     max: [
       'Letzte Reihe, bester Platz. Da sieht keiner, dass du weinst.',
       'Heute mit Klavier! Der Pianist hat die Noten vergessen. Alle.',

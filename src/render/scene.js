@@ -43,6 +43,7 @@ import { drawMemory, drawRift, drawVoid } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
 import { boatsFx, tideFx } from './drift.js';
 import { hallFx } from './halls.js';
+import { duskPools } from './roofs.js';
 import { runGround, runTop } from './runs.js';
 import { voyageFog, voyageSea } from './voyage.js';
 import { kitFx, kitGround } from './kits.js';
@@ -177,6 +178,7 @@ function drawWorld() {
   tideFx(lights);
   hallFx(lights);
   runGround(lights);
+  duskPools(lights);
   boatsFx(lights);
   voyageSea();
   // water shimmer + torches + entrances

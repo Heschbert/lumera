@@ -259,6 +259,8 @@ const LAND = enlarge(plan, LANDS.elec);
 export const genElec = LAND.gen;
 /** Stelle des Grundrisses in der fertigen Welt. */
 export const elecAt = LAND.at;
+/** Vor dem Schaltkreis im Armenviertel (Feld `netz` in world/volthafen.js). */
+export const NETZ = { x: 9.5, y: 48.5 };
 export const ELEC_GATE = LAND.gate(P_ELEC_GATE);
 export const NORA = LAND.pt(P_NORA);
 export const OPERATOR = LAND.pt(P_OPERATOR);
