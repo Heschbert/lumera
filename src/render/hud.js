@@ -184,7 +184,7 @@ function drawCall(c) {
     [c.sub, 17, 30, '#ffd76a'],
   ]) {
     if (!t) continue;
-    cx.font = `700 ${Math.round(size * u)}px "Pixelify Sans"`;
+    cx.font = `800 ${Math.round(size * u)}px Nunito`;
     cx.lineWidth = 5.5 * u;
     cx.fillStyle = col;
     cx.strokeText(t, x, cv.height - y * u);
@@ -214,7 +214,7 @@ function drawNightCall() {
   const u = cv.height / 390;
   cx.save();
   cx.globalAlpha = Math.min(1, a.t * 3);
-  cx.font = `700 ${Math.round(24 * u)}px "Pixelify Sans"`;
+  cx.font = `800 ${Math.round(24 * u)}px Nunito`;
   cx.textAlign = 'center';
   cx.textBaseline = 'middle';
   cx.lineJoin = 'round';

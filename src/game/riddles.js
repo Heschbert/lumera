@@ -7,6 +7,7 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
 import { openRiddle } from '../ui/minigames.js';
+import { showBanner } from './flow.js';
 
 /** Funken für ein Rätsel ohne Tipp. */
 const PRIZE = 25;
@@ -129,13 +130,12 @@ export function riddle(id, done) {
   say(lines, () =>
     openRiddle(id, (tips) => {
       f['rz_' + id] = 1;
-      const out = [t.post];
       if (!tips) {
         game.S.sparks = Math.min(9999, game.S.sparks + PRIZE);
-        out.push(`|Ohne einen einzigen Tipp gelöst: ${PRIZE} Funken.`);
+        showBanner(`Ohne Tipp gelöst · ${PRIZE} Funken`, true);
       }
       store();
-      say(out, done);
+      say([t.post], done);
     }),
   );
 }

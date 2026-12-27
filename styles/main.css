@@ -171,18 +171,18 @@ body {
   display: none;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
 }
+/* Gesprochenes in der Menüschrift: In der Pixelschrift sehen B, G und 8 am Handy gleich aus („Bruk“) */
 #dlg .who {
   font:
-    700 15px 'Pixelify Sans',
+    800 15px Nunito,
     sans-serif;
   color: #ffd77a;
   margin-bottom: 4px;
 }
 #dlg .tx {
   font:
-    400 18px/1.45 'Pixelify Sans',
+    600 18px/1.4 Nunito,
     sans-serif;
-  letter-spacing: 0.2px;
   min-height: 48px;
   color: #f4ead2;
 }
@@ -219,7 +219,7 @@ body {
 }
 #dlg .ch button {
   font:
-    500 16px 'Pixelify Sans',
+    700 16px/1.25 Nunito,
     sans-serif;
   color: #1b1b2b;
   background: #ffd77a;
@@ -240,6 +240,17 @@ body {
 }
 #dlg .ch.one button.exit {
   grid-column: 1;
+}
+/* Kleine Handys (iPhone SE): lange Fragen mit vier Antworten passen sonst nicht ins Bild */
+@media (max-height: 340px) {
+  #dlg .tx {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  #dlg .ch button {
+    padding: 7px 12px;
+    font-size: 15px;
+  }
 }
 @keyframes bl {
   50% {
@@ -534,7 +545,7 @@ body[data-btn='l'] .btn {
   border-radius: 6px;
   padding: 4px 10px;
   font:
-    400 14px/1.35 'Pixelify Sans',
+    600 14px/1.35 Nunito,
     sans-serif;
   color: #eaf6ee;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);

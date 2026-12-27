@@ -1,6 +1,6 @@
 /**
  * Rätselbuch (#129): die Aufgaben an den Fundorten vor den Toren. Regeln je `kind` in `riddles.js`,
- * Worte davor und danach in `game/riddles.js`. `rule` erklärt die Regel ohne die Lösung („So geht’s“, höchstens drei Sätze). `tests/unit/riddles.test.js` beweist Lösbarkeit und Eindeutigkeit.
+ * Worte davor und danach in `game/riddles.js`. `rule` erklärt die Regel ohne die Lösung („So geht’s“, höchstens drei Sätze), `tipAt` zieht den ersten Tipp vor (s). `tests/unit/riddles.test.js` beweist Lösbarkeit und Eindeutigkeit.
  */
 const dist = (a, b) => Math.abs(a - b);
 const MORSE_LETTERS = 'FUNKARSO';
@@ -9,6 +9,7 @@ export const RIDDLES = {
   // ---------- Steinzeit: was das Urfeuer braucht ----------
   stones: {
     kind: 'lights',
+    tipAt: 15,
     title: 'Der Steinkreis',
     info: 'Jeder Stein bewegt seine Nachbarn mit.',
     msg: 'Antippen kippt. Alle neun müssen stehen.',
@@ -21,6 +22,7 @@ export const RIDDLES = {
   },
   bundles: {
     kind: 'scale',
+    tipAt: 15,
     title: 'Neun Bündel Zunder',
     info: 'Nur eins ist trocken. Trocken ist leichter.',
     msg: 'Einmal antippen: links. Zweimal: rechts.',
@@ -33,6 +35,7 @@ export const RIDDLES = {
   },
   logjam: {
     kind: 'logs',
+    tipAt: 15,
     title: 'Verkeilte Stämme',
     info: 'Zieh den hellen Stamm rechts hinaus.',
     msg: 'Stämme rutschen nur der Länge nach.',

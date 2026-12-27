@@ -346,3 +346,13 @@ Testspieler für Kapitel 2–7.
 
 - #148 Die Meldung „Neue Nebenaufgabe“ blieb in Gesprächen und Spielen stehen, weil ihre Uhr nur beim Laufen lief → `cardTick`.
 - #149 Brick bleibt Brick (Entscheidung des Nutzers); nur an der Tür der BEIZ 18 neue Sprüche mit schwäbischem Einschlag.
+
+## Block Review v3.42.2 (27.12.2026, Note 7 von 10): kleine Punkte vor dem Flug – umgesetzt für v3.43.0
+
+- Gesprochenes, Antworten, Tipps und Zurufe in Nunito statt Pixelschrift (B, G und 8 waren kaum zu unterscheiden). Namen von Orten,
+  Knöpfe und Überschriften bleiben in der Pixelschrift.
+- Funken und „Ohne Tipp gelöst“ nur noch als kurze Einblendung, „Für das Urfeuer: 1/3“ steht auf der Fundseite.
+- Erster Tipp in den drei Denkrätseln der Steinzeit nach 15 s (`tipAt`), Herzkammer ohne Zeile über dem Wächtertor.
+- Nicht übernommen: „Läuft auch ohne Netz“ ausschreiben (widerspricht #146).
+- Nach dem Flug: ein Denkrätsel in Kapitel 1 durch eine Gefahr ersetzen, Orakel-Strecke in Kapitel 2 spielbar machen, neue Begriffe im
+  Moostempel strecken, leere Räume der Bärenhöhle füllen, Kollegen fragen, wo sie aufgehört haben.

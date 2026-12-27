@@ -100,10 +100,10 @@ const ITEM = {
     'Klein, gerippt, mit einem Schimmer wie Perlmutt. Wie kommt eine Muschel hierher? Mira wollte sieben für ihre Kette.',
   ],
   wood: ['Trockenholz', 'Das einzige trockene Holz weit und breit. Es knackt, wenn man es biegt.'],
-  s100: ['100 Funken', 'Eine Schatztruhe voller Funken!'],
-  s20: ['20 Funken', 'Funken sind die Währung von Lumera.'],
-  s30: ['30 Funken', 'Funken sind die Währung von Lumera.'],
-  s50: ['50 Funken', 'Ein ganzer Beutel voller Funken!'],
+  s100: ['100 Funken', ''],
+  s20: ['20 Funken', ''],
+  s30: ['30 Funken', ''],
+  s50: ['50 Funken', ''],
 };
 
 /** Was ein Werkzeug kann (Menü); das Schwert liegt in keiner Truhe. */
@@ -157,20 +157,21 @@ export function giveItem(it, done) {
     if (it !== 'glove') game.S.sel = it;
   }
   if (it === 'lens') extra = [`|Linsen: ${game.S.lenses}/4`];
-  if (['flint', 'tinder', 'wood'].includes(it)) extra = [`|Für das Urfeuer: ${flints(game.S)}/3`];
+  let count = '';
+  if (['flint', 'tinder', 'wood'].includes(it)) count = ` Für das Urfeuer: ${flints(game.S)}/3.`;
   if (/^list\d$/.test(it)) extra = [`|Blätter der Liste: ${fortyFound(game.S)}/3`];
   if (it === 'shell') extra = [`|Muscheln für Miras Kette: ${shellsFound(game.S)}/7`];
   if (/^map\d$/.test(it)) extra = [`|Teile der Ordenskarte: ${mapParts(game.S)}/3`];
   // Erster Fund: Dialog mit Erklärung (#30). Danach nur kurz einblenden, ohne Bestätigen (#56).
-  // Kartenteile sind Fundstücke einer Suche: kurze Einblendung statt drei Seiten
-  const first = !game.S.flags['seen_' + it] && !/^map\d$/.test(it);
+  // Kartenteile und Funken erklären sich selbst: kurze Einblendung statt Seiten zum Wegtippen
+  const first = !game.S.flags['seen_' + it] && !/^(map|s)\d+$/.test(it);
   game.S.flags['seen_' + it] = 1;
   game.P.hold = { it, t: first ? 1.4 : 0.7 };
   if (!first) {
     showBanner([n, ...extra.map((l) => l.slice(1))].join(' · '), true);
     return done && done();
   }
-  say(['|Du erhältst: ' + n + '!', '|' + d, ...extra], done);
+  say(['|Du erhältst: ' + n + '!' + count, '|' + d, ...extra], done);
 }
 
 export function openChest(c) {

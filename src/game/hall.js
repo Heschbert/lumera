@@ -165,7 +165,8 @@ export function hallTick(dt) {
     const solved = !!game.S.cleared[w.id + ':' + H.done + ':pz'];
     h = game.hall = { id: w.id, w, H, st: solved ? H.end() : H.init(), t: 0, solved, tm: 0 };
     lay(h);
-    if (!solved) showBanner(EXTRA[w.id]?.start || '', true);
+    // Herzkammer ohne Zeile oben: Sie läge auf dem Wächtertor, unten steht schon die Aufgabe
+    if (!solved && EXTRA[w.id]?.start) showBanner(EXTRA[w.id].start, true);
   }
   h.t += dt;
   if (h.ride) {
@@ -225,7 +226,6 @@ const CARRY = {
 const HUE = { y: '#ffd84a', b: '#5ab4ff', by: '#7be06a' };
 const EXTRA = {
   moss: {
-    start: 'Ein Herz aus Moos, grau wie Asche. Die Blüten haben noch Farbe.',
     end: 'Das Herz schlägt. Grün läuft durch die Wurzeln.',
     /** Unten im Bild steht immer, was Lio trägt, was es bewirkt und was als Nächstes fehlt. */
     tick(h, dt) {
