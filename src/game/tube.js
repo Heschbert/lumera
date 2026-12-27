@@ -146,7 +146,7 @@ export const tube = {
         ? kira() +
           'Rico, Frau Adler, Joon. Alle drei oben. Glitch hat heute Abend drei Gesichter weniger.'
         : n
-          ? `|Auf der Videowand am Turm flackert ein neues Gesicht. ${n === 2 ? 'Es hat' : 'Zwei haben'} eben noch auf einer Bank geschlafen.`
+          ? `|Auf der Videowand am Turm ${n === 2 ? 'flackert ein neues Gesicht. Es hat' : 'flackern zwei neue Gesichter. Sie haben'} eben noch auf einer Bank geschlafen.`
           : '|Auf der Videowand am Turm laufen drei neue Gesichter. Sie lächeln. Eben haben sie noch geschlafen.',
     ]);
   },

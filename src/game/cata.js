@@ -102,9 +102,9 @@ export const cata = {
     const s = r.shafts.find((q) => near(q, 25));
     if (s && r.boss) {
       if (s.off > 0) return floatTxt(P.x, P.y - 20, 'Der Schacht ist verschüttet', '#c8b898');
-      s.off = SHAFT_CD;
       if (Math.hypot(r.boss.x - P.x, r.boss.y - P.y) > 230)
         return floatTxt(P.x, P.y - 20, 'Zu weit weg', '#c8b898');
+      s.off = SHAFT_CD;
       r.boss.stun = DAZZLE;
       game.kitFx = {
         k: 'ray',

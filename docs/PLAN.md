@@ -150,6 +150,11 @@ Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel,
    | 6 Moderne      | Verfolgung durch Drohnen in der U-Bahn                                                | Kameras mit dem Hologramm täuschen            | Kopie, die Lios Schritte nachmacht                     | Sendesaal, der sich in Bildstörungen verschiebt             | v3.33                    |
    | 7 Zukunft      | Außenbordgang ohne Schwerkraft                                                        | Energiezellen in der Schwebe                  | Splitter, der von Licht angezogen wird                 | Reaktor, dessen Schwerkraft kippt                           | v3.34                    |
 
+## Korrekturen aus dem Review v3.35.1 – ERLEDIGT in v3.35.2 und v3.35.3
+
+- v3.35.2: Halt nach einem Rückschlag nie in der Mauer (Käfige der Katakomben), Schnee und Böen über der Dunkelheit.
+- v3.35.3: „Zu weit weg“ verbraucht den Lichtschacht nicht mehr; U-Bahn: Text passt zur Zahl der neuen Gesichter.
+
 ## Denkrätsel verständlicher und Text gleich Bild – ERLEDIGT in v3.28.0
 
 - Alle zwölf Denkrätsel: „So geht’s“ (erklärt beim ersten Mal von selbst), „Von vorn“, auf „Entspannt“ Tipps sofort (`diff().tip`).
