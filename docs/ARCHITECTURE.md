@@ -815,6 +815,8 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   Jede Gruppe startet ein neues Spiel; Schritte setzen ihre Flaggen selbst. Schritte in `tests/browser/groups/`
   (basics, chapters-early, chapters-late, systems); `smoke.mjs` ist nur der Läufer mit `drain`, `talk`, `introDone`, `expect`.
 - `tools/lib/browser.mjs`: statischer Server und Smartphone-Kontext (`phonePage`) für Rauchtest und `tools/play.mjs`.
+- `tools/tester.mjs` + `tools/lib/player.js`: Testspieler. Rechnet das Spiel mit eigener Uhr schneller als Echtzeit, bedient es
+  aber nur über Joystick und Tasten; Protokoll je Aufgabe. Auswertung: Skill `.claude/skills/testspieler`.
 - Leistung älterer Smartphones: `node tools/play.mjs --cpu 4 --do 'dun:sky wait:1200 perf:3000'` drosselt die CPU
   (CDP) und misst die Bildrate (Mittel, 95 %-Wert, Anteil über 33 ms, Render-Auflösung `dprCap`).
 - `tools/fight.mjs`: Kampf-Bot als Balance-Messlatte, `node tools/fight.mjs [--dodge] [--why] [--diff easy|normal|hard]

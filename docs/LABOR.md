@@ -31,3 +31,7 @@ Vorschläge für eigene Lumera-Skills, die Regeln und Werkzeuge des Projekts ken
 3. **Szene inszenieren:** Bild, Übergang, Ton und Satz zusammen denken (Beispiel: Winterszene in v3.38.2).
 4. **Texte im Ton von Lumera:** andeuten statt feststellen, kurz, düster.
 5. **Testspieler:** spielt mit `tools/play.mjs` und berichtet, wo es hakt.
+
+## Versuche
+
+- 27.12.2026 **Testspieler** (Skill `testspieler`, `tools/tester.mjs`): Kapitel 1 gemessen, wartet auf die Entscheidung des Nutzers.
