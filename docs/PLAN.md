@@ -139,6 +139,9 @@ Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel,
 - Knopf „Von vorn“ in allen Denkrätseln (`ui/games/riddle.js`): Der Zwischenstand bleibt nach „Aufhören“, zurück zum Anfang
   geht es heute nur durch Neuladen.
 - Steinkreis (`stones`): dazusagen, dass nur die Nachbarn oben, unten, links und rechts mitkippen, nicht die schrägen.
+- Kompassschloss (`compass`): sagen oder zeigen, welcher Ring welchen mitzieht. Einer zieht rückwärts, einer doppelt so weit; das
+  muss man heute durch Probieren herausfinden.
+- Offene Frage: Denkrätsel richten sich nicht nach der Schwierigkeit. Denkbar: auf „Entspannt“ Tipps sofort.
 - Zunder (`bundles`): Nach einem falschen Griff ist es ein neuer Versuch mit neuen Bündeln, frühere Wiegungen zählen nicht mehr.
   Das steht nur kurz in „Neue Bündel“ und wirkte wie ein Logikfehler. Klarer sagen, auch dass man mehrere zugleich wiegen darf.
 
