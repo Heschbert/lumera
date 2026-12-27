@@ -1,17 +1,18 @@
 /**
  * Denkrätsel (#129) als Wischszene: zeichnet und bedient alle Arten aus `world/riddles.js`. Nichts läuft ab, nichts
- * kostet Leben. Nach einer Weile hilft „Tipp“ mit einem sicheren Schritt; wer aufhört, macht später dort weiter.
+ * kostet Leben. „So geht’s“ erklärt die Regel (beim ersten Mal von selbst), „Von vorn“ stellt den Anfang wieder her. Nach
+ * einer Weile (`diff().tip`) hilft „Tipp“ mit einem sicheren Schritt; wer aufhört, macht später dort weiter.
  */
 import { tone } from '../../audio/audio.js';
+import { diff } from '../../core/settings.js';
 import { KINDS } from '../../world/riddles.js';
 import { RIDDLES } from '../../world/riddlebook.js';
 import { el } from '../dom.js';
 import { openScene } from './scene.js';
 
+const START_MSG = 'Zwei antippen tauscht sie, dann PRÜFEN.';
 /** Angefangene Rätsel dieser Sitzung: Id → { s, tips }. */
 const saved = new Map();
-const TIP_FIRST = 40,
-  TIP_NEXT = 12;
 
 const tick = () => tone(210, 0.07, 'sine', 0.05),
   thud = () => tone(120, 0.12, 'sine', 0.06, -30),
@@ -44,11 +45,15 @@ const VIEW = {
       if (i !== null) (thud(), q.set(KINDS.lights.act(q.r, q.s, i)));
     },
     draw({ sc, s }) {
+      const from = this.from ?? null,
+        near = (i) =>
+          Math.abs((i % 3) - (from % 3)) + Math.abs(Math.floor(i / 3) - Math.floor(from / 3)) < 2;
       sc.px(38, 20, 84, 62, '#1c2a1a');
       sc.glow(80, 50, 60, '255,190,90', 0.08 + 0.02 * s.filter(Boolean).length);
       s.forEach((on, i) => {
         const x = 56 + (i % 3) * 24,
           y = 38 + Math.floor(i / 3) * 20;
+        if (from !== null && near(i)) sc.glow(x, y - 5, 16, '255,200,110', 0.75);
         sc.px(x - 9, y - 1, 18, 3, '#0e150d');
         if (on) {
           sc.px(x - 5, y - 15, 10, 15, '#8a8478');
@@ -168,6 +173,16 @@ const VIEW = {
         sc.px(x - 11, 41, 22, 22, '#3a2c16');
         sc.text(t, x, 57, 14, '#ffe08a');
       }
+      // was dieser Ring mitzieht, für eine Drehung nach rechts
+      const me = ui.i || 0;
+      sc.text(`Ring ${me + 1} zieht`, 134, 70, 4, '#d8ccb0');
+      r.link[me].forEach((d, k) => {
+        if (k === me || !d) return;
+        const how = d < 0 ? 'zurück' : d > 1 ? 'doppelt' : 'mit';
+        sc.text(`Ring ${k + 1} ${how}`, 134, 76, 4, '#ffe08a');
+      });
+      for (let i = 0; i < r.link.length; i++)
+        sc.text(String(i + 1), 80 + 5 + (i + 0.5) * w, 53, 3, '#fff0c8');
     },
   },
   pour: {
@@ -417,7 +432,10 @@ const VIEW = {
         ui.sel = null;
         if (t) return q.set(t);
         q.keep(KINDS.scale.init(r));
-        return sc.lose('Feucht!', () => (sc.msg = `Bündel ${n} war es nicht sicher. Neue Bündel.`));
+        return sc.lose(
+          'Feucht!',
+          () => (sc.msg = `${n} war nicht sicher. Neuer Versuch, andere Bündel.`),
+        );
       }
       const t = KINDS.scale.act(r, s);
       if (!t) {
@@ -532,9 +550,21 @@ export function riddleGame(id, onWin, opt = {}) {
     K = KINDS[r.kind],
     V = VIEW[r.kind],
     old = saved.get(id);
+  const fresh = JSON.stringify(K.init(r));
   const q = { r, s: old?.s || K.init(r), ui: {}, tips: old?.tips || 0 };
-  let wait = opt.tipAfter ?? (old?.tips ? TIP_NEXT : TIP_FIRST);
-  const tipBtn = el('button', { id: 'drillTip' }, 'Tipp');
+  const [first, next] = diff().tip;
+  let wait = opt.tipAfter ?? (old?.tips ? next : first);
+  const tipBtn = el('button', { id: 'drillTip' }, 'Tipp'),
+    newBtn = el('button', { id: 'drillNew' }, 'Von vorn'),
+    ruleBtn = el('button', { id: 'drillRule' }, 'So geht’s'),
+    card = el(
+      'div',
+      { id: 'ruleCard', class: 'hide' },
+      el('b', {}, 'So geht’s'),
+      ...r.rule.map((t) => el('p', {}, t)),
+      el('i', {}, 'Tippen zum Schließen'),
+    );
+  const extra = [tipBtn, newBtn, ruleBtn, card];
   /** Zustand merken, ohne zu prüfen (Reihenfolge, Waage). */
   q.keep = (s) => {
     q.s = s;
@@ -567,22 +597,35 @@ export function riddleGame(id, onWin, opt = {}) {
       const tx = wait > 0 ? `Tipp in ${Math.ceil(wait)}` : 'Tipp';
       if (tipBtn.textContent !== tx) tipBtn.textContent = tx;
       tipBtn.disabled = wait > 0 || sc.locked;
+      newBtn.disabled = sc.locked || JSON.stringify(q.s) === fresh;
     },
     draw: () => V.draw(q),
-    onEnd: () => tipBtn.remove(),
+    onEnd: () => extra.forEach((b) => b.remove()),
   });
   q.sc = sc;
   sc.info = r.info || '';
-  sc.msg = r.msg || 'Zwei antippen tauscht sie, dann PRÜFEN.';
+  sc.msg = r.msg || START_MSG;
   tipBtn.addEventListener('click', () => {
     if (wait > 0 || sc.locked) return;
     const t = K.tip(r, q.s);
     if (!t) return;
     q.tips++;
-    wait = opt.tipAfter ?? TIP_NEXT;
+    wait = opt.tipAfter ?? next;
     q.ui.sel = null;
     tone(392, 0.25, 'sine', 0.04);
     q.set(t);
   });
-  document.body.append(tipBtn);
+  newBtn.addEventListener('click', () => {
+    if (sc.locked) return;
+    q.ui = {};
+    q.keep(K.init(r));
+    sc.msg = r.msg || START_MSG;
+    thud();
+  });
+  const show = (on) => card.classList.toggle('hide', !on);
+  ruleBtn.addEventListener('click', () => show(card.classList.contains('hide')));
+  card.addEventListener('click', () => show(false));
+  document.body.append(...extra);
+  // Die Regel steht einmal von selbst da, danach auf Wunsch
+  if (!old && !opt.quiet) show(true);
 }

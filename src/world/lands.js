@@ -75,6 +75,9 @@ export const LANDS = {
       const [vx, vy] = k.at(30, 41),
         cx = vx + 7,
         cy = vy + 2;
+      // Ula beugt sich über ihn, Brick wartet mit Abstand (#140)
+      k.npc('ula0', cx - 1.2, cy + 0.6);
+      k.npc('brick', cx + 6.2, cy - 2.6);
       k.ell(cx, cy, 6, 4.4, (x, y) => k.tile(x, y) !== LM && k.gnd(x, y, G));
       k.ell(cx, cy, 3.4, 2.4, PA);
       k.road(

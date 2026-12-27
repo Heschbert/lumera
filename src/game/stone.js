@@ -10,6 +10,7 @@ import { store } from '../core/save.js';
 import { choose, chosen, consequence, price } from './choices.js';
 import { diaryPage } from './diary.js';
 import { payPrice, showMemory } from './memory.js';
+import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -250,13 +251,20 @@ function talkBruk() {
       () => {
         // Hinweis auf Mira: das Kind mit dem Stern (Story S4)
         showMemory('star');
+        // Li ist oben an der Felswand: Der Blick geht zu ihr
+        const li = game.world.npcs.find((n) => n.id === 'li');
+        if (li) game.camFocus = { x: li.x * TS, y: li.y * TS };
         say(
           [
             '|Li malt an der Felswand. Den Mann in Schwarz, so wie Kroh ihn beschrieben hat. Und daneben ein Kind mit einem Stern.',
             'Li|Kroh sagt: Mann in Schwarz sucht Kind. Mann in Schwarz weint, wenn er denkt, keiner sieht.',
-            '|Das erste Feuer ist gerettet. Der Zeitstrudel führt dich weiter in die Antike. Von dort kommst du jederzeit nach Hause, zu Mira.',
           ],
-          () => (game.memFx = null),
+          () => {
+            game.memFx = null;
+            say([
+              '|Das erste Feuer ist gerettet. Der Zeitstrudel führt dich weiter in die Antike. Von dort kommst du jederzeit nach Hause, zu Mira.',
+            ]);
+          },
         );
       },
     );

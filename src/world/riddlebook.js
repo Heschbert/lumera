@@ -1,6 +1,6 @@
 /**
  * Rätselbuch (#129): die Aufgaben an den Fundorten vor den Toren. Regeln je `kind` in `riddles.js`,
- * Worte davor und danach in `game/riddles.js`. `tests/unit/riddles.test.js` beweist Lösbarkeit und Eindeutigkeit.
+ * Worte davor und danach in `game/riddles.js`. `rule` erklärt die Regel ohne die Lösung („So geht’s“, höchstens drei Sätze). `tests/unit/riddles.test.js` beweist Lösbarkeit und Eindeutigkeit.
  */
 const dist = (a, b) => Math.abs(a - b);
 const MORSE_LETTERS = 'FUNKARSO';
@@ -12,13 +12,23 @@ export const RIDDLES = {
     title: 'Der Steinkreis',
     info: 'Jeder Stein bewegt seine Nachbarn mit.',
     msg: 'Antippen kippt. Alle neun müssen stehen.',
+    rule: [
+      'Ein Stein kippt immer zusammen mit seinen Nachbarn oben, unten, links und rechts.',
+      'Schräge Nachbarn bleiben, wie sie sind.',
+      'Halte einen Stein gedrückt: Es leuchten alle, die mitkippen.',
+    ],
     start: [1, 0, 1, 0, 1, 0, 1, 0, 0],
   },
   bundles: {
     kind: 'scale',
     title: 'Neun Bündel Zunder',
     info: 'Nur eins ist trocken. Trocken ist leichter.',
-    msg: 'Antippen: links, rechts, Boden. Zweimal wiegen.',
+    msg: 'Einmal antippen: links. Zweimal: rechts.',
+    rule: [
+      'Du darfst zweimal wiegen, dann musst du ein Bündel nehmen.',
+      'Lege mehrere Bündel zugleich auf, auf beide Seiten gleich viele.',
+      'Greifst du daneben, sind es neue Bündel: Was du vorher gewogen hast, gilt nicht mehr.',
+    ],
     tries: 2,
   },
   logjam: {
@@ -26,6 +36,10 @@ export const RIDDLES = {
     title: 'Verkeilte Stämme',
     info: 'Zieh den hellen Stamm rechts hinaus.',
     msg: 'Stämme rutschen nur der Länge nach.',
+    rule: [
+      'Zieh einen Stamm mit dem Finger. Er rutscht nur in seine Richtung und nie über einen anderen.',
+      'Der helle Stamm muss zum Pfeil rechts. Räum ihm den Weg frei, oft erst einen anderen dafür.',
+    ],
     logs: [
       [1, 2, 2, 'h'],
       [3, 2, 2, 'v'],
@@ -44,6 +58,11 @@ export const RIDDLES = {
     kind: 'lies',
     title: 'Die drei Schatullen',
     msg: 'Wähle eine Schatulle, dann ÖFFNEN.',
+    rule: [
+      'Die Rolle liegt in genau einer Schatulle. Oben steht, wie viele Inschriften wahr sind.',
+      'Nimm an, sie läge in der Bronze, und zähle die wahren Sätze. Stimmt die Zahl nicht, versuch Ton, dann Holz.',
+      'Öffnest du eine leere, beginnen die drei Siegel von vorn.',
+    ],
     rounds: [
       [
         1,
@@ -74,6 +93,11 @@ export const RIDDLES = {
     title: 'Das Kompassschloss',
     info: 'Alle Kerben nach oben. Die Ringe ziehen einander mit.',
     msg: 'Ring antippen, dann mit den Pfeilen drehen.',
+    rule: [
+      'Jeder Ring zieht einen anderen mit. Unter dem rechten Pfeil steht, welchen und wie: mit, zurück oder doppelt.',
+      'Eine Kerbe wird golden, sobald sie oben steht.',
+      'Die Reihenfolge ist egal. Es zählt nur, wie oft du jeden Ring drehst.',
+    ],
     n: 8,
     link: [
       [1, -1, 0, 0],
@@ -88,6 +112,11 @@ export const RIDDLES = {
     title: 'Die Riesenmuschel',
     info: 'Sie öffnet sich bei genau 5 Maß Meerwasser.',
     msg: 'Erst das volle Gefäß antippen, dann das Ziel.',
+    rule: [
+      'Du gießt immer so viel um, bis das eine Gefäß leer oder das andere voll ist.',
+      'In irgendeinem der drei müssen am Ende genau 5 Maß stehen.',
+      'Merk dir, was im großen Krug übrig bleibt, wenn du die kleinen füllst.',
+    ],
     caps: [10, 7, 3],
     start: [10, 0, 0],
     goal: 5,
@@ -97,6 +126,11 @@ export const RIDDLES = {
     kind: 'order',
     title: 'Die Nacht des Brandstifters',
     info: 'Was geschah zuerst, was zuletzt?',
+    rule: [
+      'Links steht, was zuerst geschah, rechts, was zuletzt geschah. Alle fünf Aussagen stimmen.',
+      'Tippe zwei Karten an, dann tauschen sie die Plätze. PRÜFEN sagt, wie viele Aussagen noch nicht passen.',
+      'Such zuerst eine Aussage, die einen festen Platz verrät.',
+    ],
     items: [
       'Kohlenhof|brennt',
       'Webstühle|zerstört',
@@ -123,6 +157,10 @@ export const RIDDLES = {
     title: 'Das zerrissene Extrablatt',
     info: 'Neun Schnipsel, eine Schlagzeile.',
     msg: 'Antippen dreht, Ziehen tauscht.',
+    rule: [
+      'Antippen dreht einen Schnipsel, Ziehen auf einen anderen tauscht beide.',
+      'Oben steht der Name der Zeitung, unten die Schlagzeile. Schnipsel mit Rand gehören nach außen.',
+    ],
     at: [4, 7, 0, 8, 2, 6, 1, 5, 3],
     rot: [1, 2, 3, 0, 1, 3, 2, 1, 2],
   },
@@ -130,6 +168,11 @@ export const RIDDLES = {
     kind: 'order',
     title: 'Kreuze ohne Namen',
     info: 'Wer liegt wo? Der Totengräber hat es notiert.',
+    rule: [
+      'Alle fünf Sätze stimmen. Tippe zwei Namen an, dann tauschen sie die Plätze.',
+      'PRÜFEN sagt, wie viele Sätze noch nicht passen.',
+      'Beginne mit dem Satz, der am wenigsten Plätze erlaubt.',
+    ],
     items: ['August|Brenner', 'Liesel|Krause', 'Johann|Weber', 'Martha|Kohl', 'Georg|Lenz'],
     ends: ['links', 'rechts'],
     clues: [
@@ -147,6 +190,11 @@ export const RIDDLES = {
     title: 'Das Schloss der Gewerkschaft',
     info: 'Vier Buchstaben. Der Baron liest mit.',
     msg: 'Räder oben oder unten antippen.',
+    rule: [
+      'Rechts steht das Wort in Geheimschrift. Jeder Buchstabe ist im ABC verschoben, und jeder anders.',
+      'Die Notiz sagt, um wie viele Schritte. Ein Schritt zurück macht aus B ein A.',
+      'Am Ende steht ein Wort, das zum Orden passt.',
+    ],
     word: 'GLUT',
     note: [
       'H N X X',
@@ -164,6 +212,11 @@ export const RIDDLES = {
     title: 'Der Funkspruch',
     info: 'Dieselben vier Buchstaben, immer wieder.',
     msg: 'Lampe lesen, Räder oben oder unten antippen.',
+    rule: [
+      'Kurzes Licht ist ein Punkt, langes ein Strich. Nach jedem Buchstaben bleibt die Lampe länger dunkel.',
+      'Nach dem vierten Buchstaben kommt eine lange Pause, dann beginnt es von vorn.',
+      'Die Tafel unter der Lampe zeigt, welches Zeichen zu welchem Buchstaben gehört.',
+    ],
     word: 'FUNK',
     morse: { F: '··−·', U: '··−', N: '−·', K: '−·−', A: '·−', R: '·−·', S: '···', O: '−−−' },
     wheels: ['A', 'S', 'O', 'R'].map((c) => {
@@ -177,6 +230,11 @@ export const RIDDLES = {
     title: 'Robbis Speicherringe',
     info: 'Alle Marken nach oben. Die Ringe ziehen einander mit.',
     msg: 'Ring antippen, dann mit den Pfeilen drehen.',
+    rule: [
+      'Jeder Ring zieht einen anderen mit. Unter dem rechten Pfeil steht, welchen und wie: mit, zurück oder doppelt.',
+      'Eine Marke leuchtet blau, sobald sie oben steht.',
+      'Die Reihenfolge ist egal. Es zählt nur, wie oft du jeden Ring drehst.',
+    ],
     look: 'data',
     n: 8,
     link: [

@@ -380,6 +380,7 @@ veränderliche Daten gehören in `game` oder `view`.
     `CREW` (`sea_s_<id>`). Lio stirbt dort nicht. Danach `gotEpochFire` mit eigenem Text, `applyEpochState` versenkt das
     Flaggschiff, Gerettete stehen am Kai, die Tafel (`missingBoard`) nennt die Toten. Alte Spielstände ohne `sea_lost` bleiben, wie sie sind.
   - `game.stageFocus` lenkt die Kamera auf Seiten ohne sichtbaren Sprecher.
+  - `game/guests.js`: Spricht ein Gefährte, der nirgends in der Welt steht, tritt er bis zum Ende des Gesprächs neben Lio (`LOOK`).
   - Nach dem besten Ende steht Mira nur mit voller Kette am Strand (`mirah` in `npcShown`), sonst ist er leer.
 - Wegkreuzungen (#87, v1.60, `game/crossroads.js`): je Epoche eine kurze Begegnung mit Wahl und sichtbarer Folge
   (`CROSS`: Figuren mit Wunschplatz relativ zum Zeitstrudel, `addCrossNpcs` in `epochWorld` sucht ein freies Feld;
@@ -732,7 +733,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
   `pick(key, liste)` wiederholt ebenfalls erst, wenn alles dran war.
 - Denkrätsel vor den Toren (#129, v3.17): Regeln je Art in `world/riddles.js` (`KINDS`: init, act, won, tip; `solve` = Breitensuche),
   Aufgaben in `world/riddlebook.js`, Worte/Belohnung in `game/riddles.js` (`riddle(id, done)`, Flagge `rz_<id>`), Szene in
-  `ui/games/riddle.js` (`VIEW` je Art, Tipp nach 40 s, Zwischenstand je Sitzung). Fundorte: Truhe mit Feld `rz`, Bild in
+  `ui/games/riddle.js` (`VIEW` je Art, Tipps nach `diff().tip`, Zwischenstand je Sitzung, „Von vorn“, Regelkarte aus `rule`). Fundorte: Truhe mit Feld `rz`, Bild in
   `render/riddles.js`. Steinzeit stones/bundles/logjam, Antike caskets (Kleon), Seefahrt compass/clam (das dritte Teil holt das Floß), Industrie night (Hanna),
   headline/graves/cipher, Strom morse (Ida), Zukunft memory (Robbi). Neues Rätsel: Eintrag im Buch, Worte, Bild; Tests prüfen es mit.
 - Zeitdruck (#86, v2.1): `ask(who, tx, opts, cb, { timer, def })` zeigt einen schrumpfenden Balken; läuft er ab,

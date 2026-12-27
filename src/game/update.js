@@ -72,6 +72,7 @@ import { nightTick } from './prologue.js';
 import { vistaTick } from './vistas.js';
 import { sinkTick } from './sinking.js';
 import { boatsTick } from './drift.js';
+import { guestTick } from './guests.js';
 import { tideTick } from './tide.js';
 import { duelTick, talkVarga } from './varga.js';
 import { sailTick } from './voyage.js';
@@ -253,6 +254,7 @@ export function update(dt) {
     }
   }
   if (!dlg) stopStroll();
+  guestTick();
   if (game.state === 'play') glideTick(dt);
   if (dlg) {
     dlgTick(dt);

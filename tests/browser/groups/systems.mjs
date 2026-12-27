@@ -118,6 +118,7 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
         await page.waitForTimeout(150);
         await drain();
         await page.waitForSelector('#drill', { timeout: 3000 });
+        if (await page.isVisible('#ruleCard')) await page.tap('#ruleCard');
       };
       const steps = solve(RIDDLES.stones);
       let prev = KINDS.lights.init(RIDDLES.stones);
@@ -137,6 +138,10 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
       await page.evaluate(() => (window.__dbg.S.flags.st_met = 1));
       await visit();
       expect(await page.isDisabled('#drillTip'), 'Tipp ist sofort frei');
+      expect(await page.isDisabled('#drillNew'), '„Von vorn“ vor dem ersten Zug');
+      await press(steps[0]);
+      await page.tap('#drillNew');
+      prev = KINDS.lights.init(RIDDLES.stones);
       await press(steps[0]);
       await page.tap('#drillQuit');
       expect(!(await page.isVisible('#drillTip')), 'Tipp-Knopf bleibt stehen');
@@ -155,6 +160,7 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
       // Waage: 1 2 3 gegen 4 5 6, dann 7 gegen 8, übrig bleibt 9 oder eine Seite
       await open('bundles');
       await page.waitForSelector('#drill');
+      await page.tap('#ruleCard');
       const b = (i) => [9 + i * 12, 70];
       let sc = KINDS.scale.init(RIDDLES.bundles);
       while (sc.cand.length > 1) {

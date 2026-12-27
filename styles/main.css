@@ -1312,7 +1312,9 @@ body.reporting #rot {
   padding: 8px 14px;
   min-height: 40px;
 }
-#drillTip {
+#drillTip,
+#drillNew,
+#drillRule {
   position: fixed;
   z-index: 31;
   top: calc(58px + env(safe-area-inset-top));
@@ -1327,6 +1329,47 @@ body.reporting #rot {
   padding: 8px 14px;
   min-height: 40px;
 }
+#drillNew {
+  top: calc(106px + env(safe-area-inset-top));
+}
+#drillRule {
+  top: calc(154px + env(safe-area-inset-top));
+}
+#ruleCard {
+  position: fixed;
+  z-index: 32;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(560px, 78vw);
+  max-height: 88vh;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 14px 22px;
+  background: rgba(28, 18, 40, 0.97);
+  border: 3px solid #e8b85a;
+  border-radius: 14px;
+  color: #f4ead2;
+  font:
+    500 16px/1.4 'Pixelify Sans',
+    sans-serif;
+}
+#ruleCard.hide {
+  display: none;
+}
+#ruleCard b {
+  color: #ffe08a;
+  font-size: 20px;
+}
+#ruleCard p {
+  margin: 8px 0;
+}
+#ruleCard i {
+  color: #8a8498;
+  font-size: 13px;
+  font-style: normal;
+}
+#drillNew:disabled,
 #drillTip:disabled {
   color: #8a8498;
   background: rgba(20, 14, 30, 0.7);

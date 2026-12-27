@@ -99,6 +99,7 @@ export const NPC_BODY = {
   elias: 'npc_plain',
   mira: 'npc_long',
   talia0: 'npc_long',
+  kira: 'npc_long',
   marena: 'npc_long',
   varga: 'npc_long',
   nerea: 'npc_long',

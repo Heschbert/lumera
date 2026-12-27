@@ -314,9 +314,6 @@ function freeSister(how) {
 function seaFinale() {
   const S = game.S,
     f = S.flags;
-  f.sea_end = 1;
-  S.sparks = Math.min(9999, S.sparks + 100);
-  S.shards += 1;
   const saved = CREW.filter((c) => f['sea_s_' + c.id]).length;
   const lines = f.sea_lost
     ? [
@@ -337,7 +334,6 @@ function seaFinale() {
         : 'Maren|Die du aus dem Nebel geholt hast, haben heute Nacht geschlafen. Die anderen höre ich noch rufen.',
     );
   if (f.varga_dead) {
-    f.jonte_gone = 1;
     lines.push(
       '|Am Steg steht Jonte mit einem Seesack. Er hat es erfahren. Von wem, sagt er nicht.',
       'Jonte|Sie hat mich gesucht. Zehn Jahre. Und ich hab mich versteckt, und du hast geschwiegen.',
@@ -364,6 +360,11 @@ function seaFinale() {
     '|Kapitel 3 ist abgeschlossen. Der Zeitstrudel führt dich jetzt weiter – in die Zeit von Dampf und Maschinen.',
   );
   say(lines, () => {
+    // erst jetzt, sonst verschwänden Maren und Jonte mitten im Gespräch
+    f.sea_end = 1;
+    if (f.varga_dead) f.jonte_gone = 1;
+    S.sparks = Math.min(9999, S.sparks + 100);
+    S.shards += 1;
     joinCompanion('maren');
     if (leaving) {
       leaveCompanion('talia');

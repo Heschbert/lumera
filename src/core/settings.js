@@ -6,7 +6,7 @@ const SETTINGS_KEY = 'lumera-settings';
 
 /**
  * Schwierigkeitsgrade. dmg: Schaden an Lio · hp: Lebenskraft aller Gegner · sp: Tempo der Gegner ·
- * heart: Herzen als Beute · xp: Erfahrung.
+ * heart: Herzen als Beute · xp: Erfahrung · tip: Sekunden bis zum ersten und zu jedem weiteren Tipp in Rätseln.
  */
 export const DIFFICULTIES = {
   easy: {
@@ -16,7 +16,8 @@ export const DIFFICULTIES = {
     sp: 0.85,
     heart: 1.6,
     xp: 1,
-    desc: 'Für die Geschichte: Gegner sind schwächer und langsamer, es gibt mehr Herzen.',
+    tip: [0, 2],
+    desc: 'Für die Geschichte: Gegner sind schwächer und langsamer, mehr Herzen, Tipps in Rätseln sofort.',
   },
   normal: {
     name: 'Normal',
@@ -25,6 +26,7 @@ export const DIFFICULTIES = {
     sp: 1,
     heart: 1,
     xp: 1,
+    tip: [40, 12],
     desc: 'Wie gedacht: Kämpfe fordern dich, Herzen und Tränke reichen, wenn du aufpasst.',
   },
   hard: {
@@ -34,6 +36,7 @@ export const DIFFICULTIES = {
     sp: 1.15,
     heart: 0.5,
     xp: 1.25,
+    tip: [40, 12],
     desc: 'Für Mutige: Gegner treffen härter, halten mehr aus und sind schneller. Kaum Herzen – dafür mehr Erfahrung.',
   },
 };

@@ -523,12 +523,15 @@ function drawWorld() {
     const lh = game.over.lm.find((l) => l.k === 'lighthouse'),
       lx0 = lh.x * TS,
       ly0 = lh.y * TS - 104;
-    const lit = game.opening ? 1 : game.S.flames / 3; // im Vorspann brennt es hell
+    // Solange Aldren wacht, brennt es hell (auch im Vorspann); danach nur so weit, wie Lio Flammen geholt hat
+    const lit = game.opening || !game.S.flags.c0_grey ? 1 : game.S.flames / 3;
     cx.fillStyle = `rgba(255,${200 + lit * 40},120,${0.15 + lit * 0.6})`;
     cx.beginPath();
     cx.arc(lx0, ly0, 4 + lit * 3, 0, 7);
     cx.fill();
     if (lit > 0) {
+      drawFlameFx(lx0, ly0 + 5, 0.8 + lit * 0.9, '#ffb24a');
+      lights.push([lx0, ly0, 40 + lit * 40]);
       cx.save();
       cx.globalCompositeOperation = 'lighter';
       const ba = game.tm * 0.8;

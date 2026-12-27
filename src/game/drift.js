@@ -32,6 +32,9 @@ const near = (q) => {
   return x > q.ox - NEAR && x < q.ox + 13 + NEAR && y > q.oy - NEAR && y < q.oy + q.h + NEAR;
 };
 
+/** Steht Lio so nah, dass sein Horn die Boote erreicht? */
+export const nearBoats = () => !!game.boats && game.boats.w === game.world && near(game.boats);
+
 /** Ein Stoß ins Horn (aus `kits.js`), Richtung `d` wie `P.dir`. */
 export function blowBoats(d) {
   const q = game.boats;

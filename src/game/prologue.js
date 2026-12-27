@@ -352,13 +352,21 @@ export function nightOfVoid() {
 }
 
 function nightTalk() {
-  // #97: die Kamera schwenkt zum Fremden, damit man sieht, von wem Mira spricht
-  const [sx, sy] = NIGHT_AT.stranger;
-  game.camFocus = { x: sx * TS, y: sy * TS };
+  // Erst das Feuer oben im Turm (#138), dann der Fremde (#97): Man sieht, wovon die Rede ist
+  game.stageFocus = { ...LAMP };
+  say(
+    ['|Die Nacht ist still. Zu still. Oben im Leuchtturm knistert das Feuer, sonst nichts.'],
+    () => {
+      game.stageFocus = { ...NIGHT_VIEW };
+      beat(1.1, nightCall);
+    },
+  );
+}
+
+function nightCall() {
   // #81: kurze Blöcke, dazwischen Bild und Ton; die Wahl ist eine Handlung (nightAct)
   say(
     [
-      '|Die Nacht ist still. Zu still. Über dir knistert das Leuchtfeuer, sonst nichts.',
       'Mira|Lio … Lio, wach auf. Da oben auf der Klippe steht jemand.',
       'Aldren|Bleibt hinter mir, ihr beiden. – Wer bist du? Was willst du an meinem Leuchtturm?',
     ],
@@ -375,7 +383,10 @@ function nightTalk() {
               ]),
           '|Er hebt die Hand. Grauer Staub kriecht über den Boden – direkt auf Mira zu.',
         ],
-        startNightAct,
+        () => {
+          game.stageFocus = null;
+          startNightAct();
+        },
       );
     },
   );
@@ -383,6 +394,9 @@ function nightTalk() {
 
 /** Wo der Fremde, Mira und Aldren in der Nacht stehen (Kacheln). */
 const LIO_NIGHT = [34.6, 63.7];
+/** Blick hinauf zur Lampe und auf alle vier: Fremder, Aldren, Mira, Lio (#139). */
+const LAMP = { x: 32.5 * TS, y: 55 * TS, low: 57 * TS, head: 50.4 * TS, zoom: 1 };
+const NIGHT_VIEW = { x: 33.2 * TS, y: 62 * TS, low: 63.9 * TS, head: 58.2 * TS, zoom: 1 };
 const NIGHT_AT = { stranger: [30.5, 60.5], mira: [35.8, 62.6], aldren: [33.5, 62.5] };
 /** Sekunden, bis der Staub Mira erreicht (dann hat Lio gezögert und nach Aldren gerufen). */
 export const NIGHT_DUST_T = 6.5;
@@ -487,8 +501,8 @@ function nightChoice(k) {
     light: p.light || 0,
     shadow: p.shadow || 0,
   });
-  // Aldren, Mira und Lio zusammen im Bild, bis die Kälte Lio fortschleudert
-  game.stageFocus = { x: 34.6 * TS, y: 63 * TS, low: 63.9 * TS };
+  // Alle vier zusammen im Bild, bis die Kälte Lio fortschleudert
+  game.stageFocus = { ...NIGHT_VIEW };
   say([p.line, 'Aldren|Weg von den Kindern!'], () => {
     game.flash = 0.6;
     game.shake = 0.6;

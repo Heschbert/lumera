@@ -127,23 +127,35 @@ Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel,
    Hinweis auf wartende Segen beim Fallen, Übungshof mit vier Stationen, Endgegner treffen mit rund 10 % des Lebens.
 2. **Zeigen, was der Text sagt – ERLEDIGT in v3.26.0:** Kulissen in allen sieben Bossräumen, die auf die Geschichte
    reagieren (`render/lairs.js`), Moosforst mit Farbwelle und grauem Fleck, großes Urfeuer mit jubelndem Stamm.
-3. **Musterkapitel Seefahrt – gebaut in v3.27.0, wartet auf das Urteil des Nutzers:**
+3. **Musterkapitel Seefahrt – ERLEDIGT in v3.27, Urteil des Nutzers (27.12.2026): „gefällt mir sehr gut“, so für alle Welten,
+   „aber qualitativ und optisch geht das besser, mit mehr Spannung und Rätseln“.**
    Überfahrt am Ruder der „Morgenstern“ (Nebel, Klippen, Geisterschiffe, Schiffbrüchige), Duell mit Varga vor der
    Entscheidung, Floß im Schiffsfriedhof statt des Tauwerk-Rätsels, Nebelgänger, Flutkammer in der Nebelgrotte. Texte des
    Kapitels gekürzt. Anteil von Dialog und Szenen, mit demselben Testspieler gemessen: 68 % → 55 % (mit Flutkammer 51 %;
    übrige Dungeonräume und Denkrätsel zählt die Messung nicht mit). v3.27.1: auf See nur Steuer und Horn, Kombo reißt nicht mehr ab. Technik: `docs/ARCHITECTURE.md`, „Seefahrt als Spielszenen“.
-4. **Übertragen – offen, erst nach Schritt 3 und auf Ansage:** nur was in der Seefahrt trägt, Kapitel für Kapitel.
+4. **Übertragen – freigegeben, ein Kapitel je Version, in der Reihenfolge der Geschichte.** Maßstab über der Seefahrt:
+   - **Spannung:** jede Spielszene hat eine Bedrohung, die man kommen sieht und hört, einen Wendepunkt und einen möglichen Verlust.
+   - **Rätsel:** je Kapitel mindestens zwei neue in der Welt oder im großen Raum, mit dem Zeitwerkzeug, ohne Sackgasse, Regel sichtbar.
+   - **Bild:** eigene Kulisse mit Vorder- und Hintergrund, Licht und Wetter, Bewegung in der Umgebung; kein leerer Boden.
+   - Je Kapitel: große Spielszene, Rätsel in der Welt, Gegner mit eigener Regel, großer Raum, der sich verändert, Texte kürzen,
+     Dialoganteil messen, `--audit` ohne Fund, iPhone, Pixel 7 und Galaxy S9+.
 
-## Vorgemerkt: Denkrätsel verständlicher (vom Nutzer am 26.12.2026 beim Spielen gemeldet, umsetzen auf Ansage)
+   | Kapitel | Spielszene | Rätsel in der Welt | Gegner | Raum, der sich verändert | Stand |
+   | --- | --- | --- | --- | --- | --- |
+   | 1 Steinzeit | Nachts mit dem Urfeuer durch den Schneesturm: Fackel am Leben halten, Augen im Dunkel | Feuerkette: Schalen in Windschatten entzünden | Rudel, das nur das Licht fürchtet | Eishöhle, die unter dem Feuer schmilzt und neue Wege öffnet | offen |
+   | 2 Antike | Flucht durch die Katakomben unter der Arena | Sonnenspiegel auf der Agora | Schildträger, nur von hinten oder geblendet zu treffen | Tempelsaal, dessen Wände sich mit dem Sonnenstand drehen | offen |
+   | 3 Seefahrt | Überfahrt, Duell | Floß | Nebelgänger | Flutkammer | v3.27; Feinschliff in Bild und Spannung zum Schluss |
+   | 4 Industrie | Fahrt auf der Lore durch den brennenden Stollen | Druckrohre in der Stadt | Kesselwächter, der Dampf braucht | Presswerk, das den Raum umbaut | offen |
+   | 5 Elektrizität | Über die Dächer, während die Stadt stückweise dunkel wird | Schaltkreis im Armenviertel | Schatten, der nur im Dunkeln da ist | Generatorhalle mit wandernden Lichtinseln | offen |
+   | 6 Moderne | Verfolgung durch Drohnen in der U-Bahn | Kameras mit dem Hologramm täuschen | Kopie, die Lios Schritte nachmacht | Sendesaal, der sich in Bildstörungen verschiebt | offen |
+   | 7 Zukunft | Außenbordgang ohne Schwerkraft | Energiezellen in der Schwebe | Splitter, der von Licht angezogen wird | Reaktor, dessen Schwerkraft kippt | offen |
 
-- Knopf „Von vorn“ in allen Denkrätseln (`ui/games/riddle.js`): Der Zwischenstand bleibt nach „Aufhören“, zurück zum Anfang
-  geht es heute nur durch Neuladen.
-- Steinkreis (`stones`): dazusagen, dass nur die Nachbarn oben, unten, links und rechts mitkippen, nicht die schrägen.
-- Kompassschloss (`compass`): sagen oder zeigen, welcher Ring welchen mitzieht. Einer zieht rückwärts, einer doppelt so weit; das
-  muss man heute durch Probieren herausfinden.
-- Offene Frage: Denkrätsel richten sich nicht nach der Schwierigkeit. Denkbar: auf „Entspannt“ Tipps sofort.
-- Zunder (`bundles`): Nach einem falschen Griff ist es ein neuer Versuch mit neuen Bündeln, frühere Wiegungen zählen nicht mehr.
-  Das steht nur kurz in „Neue Bündel“ und wirkte wie ein Logikfehler. Klarer sagen, auch dass man mehrere zugleich wiegen darf.
+## Denkrätsel verständlicher und Text gleich Bild – ERLEDIGT in v3.28.0
+
+- Alle zwölf Denkrätsel: „So geht’s“ (erklärt beim ersten Mal von selbst), „Von vorn“, auf „Entspannt“ Tipps sofort (`diff().tip`).
+  Kompassschloss und Speicherringe zeigen, welcher Ring welchen mitzieht. Steinkreis: gedrückt halten zeigt, was mitkippt.
+- #138–#140: Leuchtfeuer sichtbar, alle vier in der Nacht im Bild, Ula neben Lio. Gefährten, die sprechen, treten neben Lio
+  (`game/guests.js`). Prüfung für die Zukunft: `node tools/story.mjs --audit [--from stand] [--to kapitel]`.
 
 ## Block L – Qualität und Wartbarkeit (ab v1.53, kein neuer Inhalt, Verhalten bleibt gleich)
 

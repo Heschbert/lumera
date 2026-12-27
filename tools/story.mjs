@@ -1,9 +1,10 @@
 /**
  * Automatischer Durchlauf der ganzen Hauptgeschichte (#136), vom ersten Gespräch bis zum Abspann.
  *
- *   node tools/story.mjs [--pick first|last] [--verbose] [--dump ordner] [--from datei]
+ *   node tools/story.mjs [--pick first|last] [--verbose] [--dump ordner] [--from datei] [--to kapitel] [--audit]
  *
  * `--dump` legt zu Beginn jedes Kapitels den Spielstand ab, `--from` steigt dort wieder ein.
+ * `--audit` prüft bei jeder Dialogseite, ob die sprechende Figur im Bild steht (#139), und listet die Ausnahmen.
  * Folgt nur den Zielen aus dem Aufgabenbuch und setzt keine einzige Flagge. Jeder Ort muss mit den Werkzeugen
  * erreichbar sein, die Lio zu diesem Zeitpunkt wirklich hat (Wegsuche über die Kacheln), sonst ist es ein Stopper.
  * Abgekürzt wird nur, was eigene Tests hat: Kämpfe gewinnt Lio sofort, Minispiele und Denkrätsel gelten als gelöst,
@@ -17,6 +18,8 @@ const arg = (k) =>
 const PICK = arg('pick') || 'first',
   DUMP = arg('dump'),
   FROM = arg('from'),
+  TO = +(arg('to') || 99),
+  AUDIT = process.argv.includes('--audit'),
   VERBOSE = process.argv.includes('--verbose');
 const server = await serve();
 const browser = await launch();
@@ -52,7 +55,7 @@ while (await page.isVisible('#nx')) await page.tap('#nx');
 await page.waitForFunction(() => !!window.__dbg.P);
 
 await page.evaluate(
-  async ([PICK, FROM]) => {
+  async ([PICK, FROM, AUDIT]) => {
     const [quests, combat, items, dialog, voyage] = await Promise.all(
       ['game/quests', 'entities/combat', 'game/items', 'ui/dialog', 'game/voyage'].map(
         (m) => import(`/src/${m}.js`),
@@ -64,6 +67,42 @@ await page.evaluate(
     const save = await import('/src/core/save.js');
     d.S.items = FROM ? (await save.importText(FROM)).items : save.newSave().items;
     const bot = (window.__bot = { log: [], talk: [] });
+    if (AUDIT) {
+      const [{ camAt }, view, { visibleNpcs }] = await Promise.all(
+        ['game/camera', 'render/view', 'game/story'].map((m) => import(`/src/${m}.js`)),
+      );
+      const seen = new Set();
+      let page = null,
+        wait = 0;
+      bot.off = [];
+      bot.pages = 0;
+      /** Lässt der Kamera Zeit und merkt Seiten, auf denen der Sprecher nicht zu sehen ist; wahr = noch warten. */
+      bot.look = () => {
+        const p = dialog.dlg?.pages[dialog.dlg.i];
+        if (!p) return false;
+        if (p !== page) ((page = p), (wait = 3));
+        for (let i = 0; i < 6; i++) d.update(1 / 30);
+        if (wait-- > 0) return true;
+        if (!p.who || seen.has(p.tx)) return false;
+        seen.add(p.tx);
+        bot.pages++;
+        const top = camAt.y - view.VH / 2,
+          same = (n) =>
+            n.name === p.who || n.name?.split(' ').includes(p.who) || p.who.includes(n.name);
+        const all = visibleNpcs().filter((n) => n.name && same(n));
+        const inside = all.some(
+          (n) =>
+            Math.abs(n.x * 16 - camAt.x) < view.VW / 2 - 6 &&
+            n.y * 16 > top + 14 &&
+            n.y * 16 < top + view.VH * 0.66,
+        );
+        if (!inside)
+          bot.off.push(
+            `${d.world.id} · ${p.who} ${all.length ? 'außerhalb' : 'fehlt'}: ${p.tx.slice(0, 70)}`,
+          );
+        return false;
+      };
+    }
     const vis = (e) => !!e && e.getClientRects().length > 0;
 
     /** Dialoge weitertippen, Fragen beantworten, Kämpfe gewinnen, Lio am Leben halten. */
@@ -73,6 +112,7 @@ await page.evaluate(
       if (!g.S || !g.P) return;
       g.S.hp = g.S.max;
       if (vis(dlg)) {
+        if (bot.look?.()) return;
         const ch = [...dlg.querySelectorAll('.ch button')].filter(vis);
         if (!ch.length) {
           for (let i = 0; i < 2; i++) d.update(1 / 30);
@@ -209,7 +249,7 @@ await page.evaluate(
     bot.T = await import('/src/world/tiles.js');
     const { RW, RH } = await import('/src/core/config.js');
   },
-  [PICK, FROM && (await readFile(FROM, 'utf8'))],
+  [PICK, FROM && (await readFile(FROM, 'utf8')), AUDIT],
 );
 
 const idle = async (ms = 25000) => {
@@ -241,7 +281,7 @@ while (!fail) {
     break;
   }
   const g = await page.evaluate(() => window.__bot.goal());
-  if (!g) break;
+  if (!g || g.ch > TO) break;
   const key = g.ch + ':' + g.done + ' ' + g.short;
   if (key !== last) {
     if (DUMP && g.ch !== +last.split(':')[0])
@@ -316,9 +356,15 @@ const end = await page.evaluate(() => {
     picks: window.__bot.log.length,
     items: Object.keys(S.items).filter((k) => S.items[k]),
     end: S.flags.space_end,
+    pages: window.__bot.pages,
+    off: window.__bot.off,
   };
 });
-if (!fail && !end.end) fail = 'Aufgaben fertig, aber der Epilog fehlt';
+if (AUDIT)
+  console.log(
+    `${end.pages} Seiten mit Sprecher, nicht im Bild: ${end.off.length}\n  ${end.off.join('\n  ')}`,
+  );
+if (!fail && !end.end && TO === 99) fail = 'Aufgaben fertig, aber der Epilog fehlt';
 console.log(
   `${steps} Ziele, ${end.picks} Antworten, ${Math.round((Date.now() - t0) / 1000)} s · Werkzeuge: ${end.items.join(', ')}`,
 );

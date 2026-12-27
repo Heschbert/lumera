@@ -34,6 +34,7 @@ Regel vom Nutzer: Segen, Talente und Ähnliches unterbrechen das Spiel nie von s
 - Gerätelauf: `node tools/play.mjs --dev ip|se|pixel|galaxy|hoch --flags '{"st_end":1}' --world stone --do 'talk:ula choose:tone-mit' --watch 'st_*' [--lines] [--shot name]`
   (Screenshots nur bei neuer Grafik, Pixeldichte 1). Gemeinsame Browser-Hilfen: `tools/lib/browser.mjs`.
 - Ganze Geschichte durchspielen (nach Änderungen an Karten, Aufgaben oder Kapiteln, im Hintergrund, ~4 min): `node tools/story.mjs --pick first|last --verbose`.
+  Mit `--audit` meldet es Dialogseiten, deren Sprecher nicht im Bild steht (nach neuen Szenen laufen lassen).
 - Release: Nachricht in eine Datei schreiben (mit den Attributionszeilen der Sitzung), dann
   `tools/release.sh 1.53.0 /pfad/nachricht.txt` (Version `-` = unverändert, `--fast` ohne Browsertests; CI prüft trotzdem alles).
   Gibt Commit, CI-Ergebnis und die geänderten Spieldateien aus.

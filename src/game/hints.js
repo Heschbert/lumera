@@ -3,16 +3,17 @@
  * Jeder Tipp kommt höchstens einmal pro Raumbesuch; in den Optionen abschaltbar.
  * Nichts davon wird gespeichert.
  */
-import { settings } from '../core/settings.js';
+import { diff, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { showHint } from '../ui/toast.js';
 import { currentGoal } from './quests.js';
 import { puzzleSolved } from './tools.js';
+import { nearBoats } from './drift.js';
 import { TS } from '../core/config.js';
 import { weakTip } from '../entities/bosscore.js';
 import { PIT, RK } from '../world/tiles.js';
 
-/** Sekunden in einem ungelösten Rätselraum, bis ein Tipp kommt. */
+/** Sekunden in einem ungelösten Rätselraum, bis ein Tipp kommt (auf „Entspannt“ nach vier). */
 const PUZZLE_WAIT = 40;
 /** Sekunden im Bosskampf, bis der Tipp zum Boss kommt. */
 const BOSS_WAIT = 25;
@@ -49,6 +50,7 @@ let goalShown = '';
 let bossT = 0;
 let nearT = 0;
 let hurtSeen = 0;
+let raftT = 0;
 
 /** Sekunden, bis der Tipp kommt, wenn für das Rätsel ein Werkzeug fehlt. */
 const TOOL_WAIT = 6;
@@ -197,6 +199,14 @@ export function hintTick(dt) {
   }
   // Hindernis, für das noch ein Werkzeug fehlt (#39)
   obstacleTip(dt, w);
+  // Floß im Schiffsfriedhof (game/drift.js)
+  const raft = game.boats?.raft && !game.boats.done && game.S.items.horn && nearBoats();
+  raftT = raft ? raftT + dt : 0;
+  if (raftT > Math.min(20, diff().tip[0] + 4))
+    hint(
+      'raft',
+      'Blas ins Horn: Das Floß treibt in deine Blickrichtung, bis es anstößt. Es muss zum gelben Rahmen am Steg.',
+    );
   // Rätselraum
   const def = w.def && game.room && w.def.rooms[game.room.k];
   if (
@@ -205,7 +215,8 @@ export function hintTick(dt) {
     !game.S.cleared[w.id + ':' + game.room.k + ':pz'] &&
     !puzzleSolved(game.room.k)
   ) {
-    if (roomT > (toolTip(def) ? TOOL_WAIT : PUZZLE_WAIT)) hint('pz', puzzleTip(def));
+    if (roomT > (toolTip(def) ? TOOL_WAIT : Math.min(PUZZLE_WAIT, diff().tip[0] + 4)))
+      hint('pz', puzzleTip(def));
     if (game.kit?.dead) hint('dead', 'So geht es nicht mehr auf. „Raum neu“ stellt alles zurück.');
     if (def.pz === 'plates' && game.P.pushFail >= 3)
       hint('stuck', 'Block steckt fest? Tippe auf „Raum neu“.');

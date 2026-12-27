@@ -81,5 +81,10 @@ export function gateTick() {
   S.flags[g.flag] = 1;
   const d = game.world.doors.find((q) => q.ty === 'h');
   if (d) game.camFocus = { x: (d.tiles[1][0] + 0.5) * TS, y: (d.tiles[1][1] + 1.5) * TS };
-  say(g.first());
+  // erst der Blick zum Tor, dann zurück zu Lio und dem, der neben ihm spricht
+  const [look, ...rest] = g.first();
+  say([look], () => {
+    game.camFocus = null;
+    say(rest);
+  });
 }
