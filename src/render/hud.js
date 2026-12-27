@@ -8,6 +8,7 @@ import { TS } from '../core/config.js';
 import { settings } from '../core/settings.js';
 import { goalSpotCached } from '../game/goal.js';
 import { visibleNpcs } from '../game/story.js';
+import { SPOTS } from '../game/evening.js';
 import { solemn } from '../game/solemn.js';
 import { dlg } from '../ui/dialog.js';
 import { DPR, SC, cv, cx, hudL, hudR, hudT } from './view.js';
@@ -196,14 +197,20 @@ function drawCall(c) {
 function drawNightCall() {
   const told = game.run?.call || game.hall?.call;
   if (told && !dlg) return drawCall(told);
-  const a = game.nightAct || (game.flee?.t < 5 || game.flee?.lost ? game.flee : null);
+  const ev = game.evening;
+  const a =
+    (ev && SPOTS[ev.i] ? ev : null) ||
+    game.nightAct ||
+    (game.flee?.t < 5 || game.flee?.lost ? game.flee : null);
   if (!a || dlg) return;
   const tx =
-    a === game.nightAct
-      ? 'Zu Mira! Oder auf ihn los!'
-      : !a.hand
-        ? 'Nimm Miras Hand!'
-        : 'Lauf nach Osten!';
+    a === ev
+      ? SPOTS[ev.i].call
+      : a === game.nightAct
+        ? 'Zu Mira! Oder auf ihn los!'
+        : !a.hand
+          ? 'Nimm Miras Hand!'
+          : 'Lauf nach Osten!';
   const u = cv.height / 390;
   cx.save();
   cx.globalAlpha = Math.min(1, a.t * 3);

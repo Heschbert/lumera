@@ -17,6 +17,7 @@ import { KITS, next } from '/src/world/kits.js';
 import { mainProgress } from '/src/game/quests.js';
 import { npcShown } from '/src/world/epochs.js';
 import { RIDDLES } from '/src/world/riddlebook.js';
+import { SPOTS } from '/src/game/evening.js';
 import { sceneOn } from '/src/game/beat.js';
 import { sheltered } from '/src/world/storm.js';
 import { wallBetween } from '/src/entities/physics.js';
@@ -662,6 +663,25 @@ const goalNow = () => {
   const at = typeof m.cur.at === 'function' ? m.cur.at(D.S) : m.cur.at;
   return { ch: m.ch, short: m.cur.short, at };
 };
+const nightOn = () => !!(D.game.evening || D.game.nightAct || D.game.flee || D.game.nightAldren);
+/** Der letzte Abend und die Nacht der Leere: mit Mira gehen, zu ihr, mit ihr fliehen, zu Aldren. */
+function nightWay() {
+  const g = D.game,
+    f = g.flee,
+    n = (id) => D.world.npcs.find((q) => q.id === id),
+    to = (x, y) => [x * TS - D.P.x, y * TS - D.P.y];
+  if (g.evening) {
+    if (g.evening.i !== g.evening.pic) ((g.evening.pic = g.evening.i), want('abend'));
+    const s = SPOTS[g.evening.i];
+    if (!s) return [0, 0];
+    // erst zur Leiter, dann durch die Lücke in der Klippe
+    return D.P.y < 61.3 * TS && Math.abs(D.P.x - 27.5 * TS) > 5 ? to(27.5, 60.6) : to(s.x, s.y);
+  }
+  if (f && !f.pic && f.t > 3) ((f.pic = 1), want('flucht'));
+  if (f) return f.hand ? [1, (62 * TS - D.P.y) / 40] : f.hold > 0 ? [0, 0] : to(f.mira.x, f.mira.y);
+  const m = n(g.nightAct ? 'mira' : 'aldren');
+  return to(m.x, m.y);
+}
 const think = function* () {
   let miss = 0,
     last = '';
@@ -676,6 +696,10 @@ const think = function* () {
       continue;
     }
     if (D.game.fadeDir || D.game.state !== 'play' || !g) continue;
+    if (nightOn()) {
+      while (nightOn() && D.game.state === 'play') yield nightWay();
+      continue;
+    }
     if (g.ch > opt.to) return void (finished = true);
     if (g.short !== last) ((last = g.short), (miss = 0));
     if (w.def) {

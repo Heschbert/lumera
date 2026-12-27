@@ -67,7 +67,8 @@ await page.evaluate(
     const d = window.__dbg,
       asked = {};
     // Der Testmodus schenkt alle Werkzeuge; hier zählt nur, was die Geschichte gibt
-    const save = await import('/src/core/save.js');
+    const save = await import('/src/core/save.js'),
+      evening = await import('/src/game/evening.js');
     d.S.items = FROM ? (await save.importText(FROM)).items : save.newSave().items;
     const bot = (window.__bot = { log: [], talk: [] });
     if (AUDIT) {
@@ -144,6 +145,10 @@ await page.evaluate(
         );
       }
       if (g.nightAldren) d.tp(33, 63);
+      if (g.evening) {
+        const s = evening.SPOTS[g.evening.i];
+        if (s) [g.P.x, g.P.y] = [s.x * 16, s.y * 16];
+      }
       // Floß und Überfahrt gelten wie Denkrätsel als gelöst (eigene Tests)
       if (g.boats?.raft && !g.boats.done && d.S.flags.sea_met)
         ((g.boats.done = true), g.boats.won());

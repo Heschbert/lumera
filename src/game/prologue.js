@@ -26,6 +26,7 @@ import { shellsFound } from './quests.js';
 import { burst, floatTxt } from '../entities/combat.js';
 import { TS } from '../core/config.js';
 import { startTutorial } from './tutorial.js';
+import { eveningTick, startEvening } from './evening.js';
 import { fleeTick, startFlee } from './nightrun.js';
 
 /** Der Moostempel ist erkundet: Am selben Abend bricht die Nacht herein (Review 3). */
@@ -106,7 +107,7 @@ function talkAldren() {
     const stay = () =>
       ask(
         'Aldren',
-        'Grauer Staub im Tempel, graue Flecken im Meer. Das ist kein Zufall. Bleib heute Nacht hier am Leuchtturm, ja?',
+        'Grauer Staub im Tempel, graue Flecken im Meer. Das ist kein Zufall. Bleib heute Nacht hier, ja?',
         ['Ich bleibe', 'Später'],
         (k) => {
           if (k === 0) ladderEvening();
@@ -118,8 +119,7 @@ function talkAldren() {
     S.flags.c0_told = 1;
     return say(
       [
-        'Aldren|Ein Mann aus Staub? Der das Amulett gesehen hat?',
-        'Aldren|… Trag es unter dem Hemd. Und sag es niemandem, nicht einmal Mira.',
+        'Aldren|Ein Mann aus Staub, und er hat das Amulett gesehen? Trag es unter dem Hemd. Und kein Wort zu Mira.',
       ],
       stay,
     );
@@ -275,12 +275,11 @@ function giveShells(S) {
 }
 
 /**
- * Der Abend an der Leiter (Story S1): Mira zählt auf, was sie nie vergessen will. Genau diese sechs Dinge
- * stehen später auf dem Spiel (`MEMORIES` in game/memory.js).
+ * Der letzte Abend (Story S1): Mira zählt auf, was sie nie vergessen will. Genau diese sechs Dinge stehen später auf
+ * dem Spiel (`MEMORIES` in game/memory.js). Drei zeigt sie Lio unterwegs an der Hand (game/evening.js).
  */
 export function ladderEvening() {
-  const f = game.S.flags;
-  if (f.c0_ladder) return nightOfVoid();
+  if (game.S.flags.c0_ladder) return nightOfVoid();
   stage(
     {
       x: 28.3,
@@ -290,50 +289,54 @@ export function ladderEvening() {
       night: 0.25,
       song: 'home',
       keep: ['mira'],
-      move: { mira: [26.4, 60.4] },
+      move: { mira: [26.9, 60.4] },
     },
     (end) =>
       say(
         [
-          '|Abends am Leuchtturm. Mira sitzt oben an der Leiter und lässt die Beine über die Klippe baumeln.',
-          'Mira|Dich hat Aldren aus dem Boot gezogen, mich vom Strand. Wir sind beide Strandgut. Gutes Strandgut.',
-          'Mira|Wenn ich alt bin, vergesse ich bestimmt alles. Also merk ich mir jetzt schon das Wichtigste.',
-          'Mira|Die Leiter. Aldrens Stimme. Das Meer. Die Muscheln. Dass ich einen Bruder hab. Und dein doofes Gesicht.',
+          'Mira|Wenn ich alt bin, vergesse ich bestimmt alles. Also merk ich mir jetzt schon das Wichtigste. Komm!',
         ],
-        () =>
-          ask(
-            'Mira',
-            'Hab ich was vergessen?',
-            [
-              { t: '„Deinen Namen.“', tone: 'ehrlich' },
-              { t: '„Mein Gesicht ist nicht doof.“', tone: 'mit' },
-            ],
-            (k) => {
-              f.c0_ladder = 1;
-              choose('c0_ladder', k, {
-                t: 'Am letzten Abend zählte Mira an der Leiter auf, was sie nie vergessen will.',
-                k:
-                  k === 0
-                    ? 'Du hast sie an ihren Namen erinnert.'
-                    : 'Du hast dein Gesicht verteidigt.',
-                tone: k === 0 ? 'ehrlich' : 'mit',
-                light: 1,
-                npc: 'mira',
-              });
-              store();
-              say(
-                [
-                  k === 0
-                    ? 'Mira|Den vergisst man doch nicht! … Ist ja auch nur geliehen. Aldren hat ihn mir gegeben.'
-                    : 'Mira|Doch. Aber es ist das beste doofe Gesicht, das ich kenne.',
-                  '|Sie schaut aufs Meer und summt vor sich hin. ♪ ♪ ♪ ♪',
-                  'Mira|Das? Weiß nicht. Das war schon in meinem Kopf, als ich hier angekommen bin.',
-                ],
-                () => end(nightOfVoid, true),
-              );
-            },
-          ),
+        () => {
+          game.stageFocus = null;
+          startEvening(npc('mira'), () => eveningEnd(end));
+        },
       ),
+  );
+}
+
+/** Am Wasser: der Rest ihrer Liste, die Frage und das Lied. */
+function eveningEnd(end) {
+  const f = game.S.flags,
+    m = npc('mira'),
+    y = Math.max(m.y * TS, game.P.y);
+  game.stageFocus = { x: (m.x * TS + game.P.x) / 2, y, low: y, zoom: 1.14 };
+  ask(
+    'Mira',
+    'Und Aldrens Stimme. Dass ich einen Bruder hab. Und dein doofes Gesicht. … Hab ich was vergessen?',
+    [
+      { t: '„Deinen Namen.“', tone: 'ehrlich' },
+      { t: '„Mein Gesicht ist nicht doof.“', tone: 'mit' },
+    ],
+    (k) => {
+      f.c0_ladder = 1;
+      choose('c0_ladder', k, {
+        t: 'Am letzten Abend zeigte dir Mira am Strand, was sie nie vergessen will.',
+        k: k === 0 ? 'Du hast sie an ihren Namen erinnert.' : 'Du hast dein Gesicht verteidigt.',
+        tone: k === 0 ? 'ehrlich' : 'mit',
+        light: 1,
+        npc: 'mira',
+      });
+      store();
+      say(
+        [
+          k === 0
+            ? 'Mira|Den vergisst man doch nicht! … Ist ja auch nur geliehen. Aldren hat ihn mir gegeben.'
+            : 'Mira|Doch. Aber es ist das beste doofe Gesicht, das ich kenne.',
+          '|Sie summt. ♪ ♪ ♪ ♪ Das Lied war schon in ihrem Kopf, als Aldren sie hier am Strand fand.',
+        ],
+        () => end(nightOfVoid, true),
+      );
+    },
   );
 }
 
@@ -356,34 +359,27 @@ export function nightOfVoid() {
 function nightTalk() {
   // Erst das Feuer oben im Turm (#138), dann der Fremde (#97): Man sieht, wovon die Rede ist
   game.stageFocus = { ...LAMP };
-  say(
-    ['|Die Nacht ist still. Zu still. Oben im Leuchtturm knistert das Feuer, sonst nichts.'],
-    () => {
-      game.stageFocus = { ...NIGHT_VIEW };
-      beat(1.1, nightCall);
-    },
-  );
+  beat(1.8, () => {
+    game.stageFocus = { ...NIGHT_VIEW };
+    beat(1.1, nightCall);
+  });
 }
 
 function nightCall() {
   // #81: kurze Blöcke, dazwischen Bild und Ton; die Wahl ist eine Handlung (nightAct)
   say(
     [
-      'Mira|Lio … Lio, wach auf. Da oben auf der Klippe steht jemand.',
-      'Aldren|Bleibt hinter mir, ihr beiden. – Wer bist du? Was willst du an meinem Leuchtturm?',
+      'Mira|Lio, wach auf! Da oben auf der Klippe steht jemand.',
+      'Aldren|Bleibt hinter mir. – Was willst du an meinem Leuchtturm?',
     ],
     () => {
       burst(30.5 * 16, 60.5 * 16, '#6a6478', 24, 50, 1.2, 2.5);
       say(
         [
-          'Fremder|Dein Feuer. Ihr klammert euch an eure kleinen Flammen, als könnten sie die Nacht aufhalten.',
-          // #94: Wer ihm am Waldpfad begegnet ist, wird wiedererkannt
-          ...(game.S.flags.c0_meet
-            ? ['Fremder|Da ist es ja wieder, das kleine Licht. Hell genug inzwischen.']
-            : [
-                'Fremder|… Dieses Amulett. Der Orden der Glut. Ich dachte, ihr wärt längst ausgestorben.',
-              ]),
-          '|Er hebt die Hand. Grauer Staub kriecht über den Boden – direkt auf Mira zu.',
+          // #94: Wer ihm am Waldpfad begegnet ist, wird wiedererkannt. Den Staub sieht man, er braucht keinen Satz
+          game.S.flags.c0_meet
+            ? 'Fremder|Dein Feuer. … Und da ist es ja wieder, das kleine Licht. Hell genug inzwischen.'
+            : 'Fremder|Dein Feuer. … Und dieses Amulett. Der Orden der Glut? Ich dachte, ihr wärt ausgestorben.',
         ],
         () => {
           game.stageFocus = null;
@@ -430,9 +426,7 @@ function startAldrenWalk() {
     playScene('grief');
     beat(1, () =>
       say(
-        [
-          '|Als die Kälte nachlässt, bist du zurückgelaufen. Der Fremde ist fort. Mira ist dir gefolgt und weiß nicht, warum.',
-        ],
+        ['|Es ist still. Der Fremde ist fort. Mira ist dir zurück gefolgt und weiß nicht, warum.'],
         () => (game.nightAldren = { t: 0, call: 0.4 }),
       ),
     );
@@ -472,6 +466,7 @@ export function nightTick(dt) {
     }
     return;
   }
+  if (game.evening) return eveningTick(dt);
   const w = game.nightAldren;
   if (w) {
     w.t += dt;
@@ -491,12 +486,12 @@ export function nightTick(dt) {
 const NIGHT_PICK = [
   {
     k: 'Du hast versucht, Mira wegzuziehen.',
-    line: '|Du packst Miras Hand und ziehst. Für einen Herzschlag glaubst du, du hättest es geschafft.',
+    line: '|Du packst Miras Hand und ziehst. Einen Herzschlag lang glaubst du, es reicht.',
     light: 1,
   },
   {
     k: 'Du bist auf den Fremden losgegangen.',
-    line: '|Du rennst los, die Klinge erhoben. Der Fremde sieht dich nicht einmal an. Eine Welle aus Kälte wirft dich zu Boden.',
+    line: '|Der Fremde sieht dich nicht einmal an. Eine Welle aus Kälte wirft dich zu Boden.',
     shadow: 1,
   },
   {
@@ -516,23 +511,17 @@ function nightChoice(k) {
   });
   // Alle vier zusammen im Bild, bis die Kälte Lio fortschleudert
   game.stageFocus = { ...NIGHT_VIEW };
-  say([p.line, 'Aldren|Weg von den Kindern!'], () => {
+  say([p.line], () => {
     game.flash = 0.6;
     game.shake = 0.6;
     sfx.flame();
     burst(30.5 * 16, 60.5 * 16, '#6a6478', 30, 70, 1.2, 2.5);
     // Erst sehen, dann lesen
     beat(0.9, () =>
-      say(
-        [
-          '|Aldren reißt die Laterne hoch. Ihr Licht schneidet durch den Staub wie ein Messer.',
-          'Aldren|Lio! Nimm Mira an die Hand. Lauft!',
-        ],
-        () => {
-          game.stageFocus = null;
-          startFlee(npc('mira'), fleeEnd);
-        },
-      ),
+      say(['Aldren|Weg von den Kindern! Lio, nimm Mira an die Hand. Lauft!'], () => {
+        game.stageFocus = null;
+        startFlee(npc('mira'), fleeEnd);
+      }),
     );
   });
 }
@@ -550,25 +539,22 @@ function fleeEnd(far) {
   say(
     [
       far
-        ? '|Felsbrocken, höher als du. Hier geht es nicht weiter. Mira hält deine Hand, so fest sie kann.'
+        ? '|Felsen. Hier geht es nicht weiter. Mira hält deine Hand, so fest sie kann.'
         : '|Der Staub ist da. Er geht durch dich hindurch wie kalter Atem. Mira lässt er nicht los.',
     ],
     () => {
       // zurück zum Leuchtturm schauen, wo die Laterne ausgeht
       game.stageFocus = { ...NIGHT_VIEW };
       beat(1, () =>
-        say(['Fremder|Mutig. Aber Licht ist genau das, wovon sie sich nährt.'], () => {
+        say(['Fremder|Mutig. Aber Licht ist genau das, wovon die Leere sich nährt.'], () => {
           game.aldrenDown = 1;
           burst(33.5 * 16, 62.5 * 16, '#9a9aa4', 40, 40, 1.4, 2.5, -20);
           sfx.boss();
           beat(1.2, () =>
-            say(
-              ['|Der Staub schließt sich um Aldren. Die Laterne flackert … und erlischt.'],
-              () => {
-                game.stageFocus = null;
-                beat(0.8, miraGrey);
-              },
-            ),
+            say(['|Aldrens Laterne flackert … und erlischt.'], () => {
+              game.stageFocus = null;
+              beat(0.8, miraGrey);
+            }),
           );
         }),
       );
@@ -583,10 +569,7 @@ function miraGrey() {
   sfx.boss();
   beat(1.5, () =>
     say(
-      [
-        '|Ihre Hand wird kalt. Ihre Haare, ihr Kleid, ihre Augen – alles wird grau. Dann lässt sie dich los.',
-        'Mira|Lio …? Ich … wie … wie heiße ich?',
-      ],
+      ['|Miras Hand wird kalt. Dann lässt sie dich los.', 'Mira|Lio …? Ich … wie heiße ich?'],
       startAldrenWalk,
     ),
   );
@@ -595,13 +578,12 @@ function miraGrey() {
 function aldrenLast() {
   say(
     [
-      'Aldren|Lio. Hör zu. Das Amulett … es ist älter als dieses Dorf. Er wird zu den anderen Feuern gehen. Bis zum allerersten.',
+      'Aldren|Lio. Er geht zu den anderen Feuern. Bis zum allerersten. Das Amulett … ist älter als dieses Dorf.',
       ...(game.S.flags.c0_far
         ? ['Aldren|Du hast ihre Hand gehalten. Bis zum Schluss. Das war richtig.']
         : []),
       'Aldren|Halt es fest. Und lauf nicht weg … vor dem, was kommt.',
-      '|Aldrens Hand wird schwer in deiner. Das Amulett an deinem Hals wird glühend heiß.',
-      '|Die Luft reißt auf wie Stoff. Ein Strudel aus Licht und Schwärze öffnet sich – und zieht dich hinein.',
+      '|Seine Hand wird schwer in deiner. Das Amulett glüht, und die Luft reißt auf wie Stoff.',
     ],
     endNight,
   );

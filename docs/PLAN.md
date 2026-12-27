@@ -310,3 +310,8 @@ Seit v1.53.0 (21.12.2026) stehen Ordner und Dateinamen; weitere Umbauten (L2–L
 ERLEDIGT: Start ohne Netz und bei stummem WLAN mit Anzeige auf dem Startbildschirm, Lis Felsbilder, Symbole im Menü, BEIZ-Spiele auf
 gemeinsamer Clubbühne. Offen aus dem Testspieler: lange Lesestrecke nach dem Moostempel, kurze Bosskämpfe in Kapitel 0 und 1,
 Testspieler für Kapitel 2–7.
+
+## Block Letzter Abend (27.12.2026): weniger Lesen nach dem Moostempel – GEBAUT, wartet auf das Urteil des Nutzers
+
+- Der Abend an der Leiter ist spielbar: mit Mira an der Hand zu Leiter, Muscheln und Meer (`game/evening.js`).
+- Begegnung am Waldpfad, Nacht, Flucht und Aldrens Abschied gekürzt; alle sechs Erinnerungen bleiben.

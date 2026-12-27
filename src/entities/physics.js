@@ -42,6 +42,8 @@ function blocked(e, x, y) {
     for (const n of visibleNpcs().concat(
       game.world.chests.filter((c) => !c.hidden || game.S.cleared[game.world.id + ':' + c.hidden]),
     )) {
+      // Mira an Lios Hand weicht aus, sonst versperrt sie ihm die Leiter
+      if (n === game.evening?.mira || (game.flee?.hand && n === game.flee.mira)) continue;
       const nx = n.x * TS,
         ny = n.y * TS;
       // Steckt Lio schon darin (z. B. eine Truhe erscheint genau auf ihm), darf er hinauslaufen.

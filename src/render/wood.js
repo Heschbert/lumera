@@ -1,6 +1,8 @@
 /** Kapitel 0: Reh, Graulinge, Licht und Grau auf dem Waldpfad (Wald selbst: `forest.js`), Staub der Nacht der Leere. */
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
+import { SPOTS } from '../game/evening.js';
+import { drawSprite } from './sprites.js';
 import { BANDS, OAK, onWay } from '../world/wood.js';
 import { forest } from './forest.js';
 import { glowAt, line, oval, poly, rnd } from './halls.js';
@@ -540,6 +542,28 @@ export function deerAtTemple() {
     if (!f.c0_night && seen(x, y)) deerFigure(x, y, { left: true, head: game.tm % 9 > 4 ? 2 : 0 });
   } else if (f.c0_deer_lost && seen(16.4 * TS, 24.9 * TS))
     deerFigure(16.4 * TS, 24.9 * TS, { grey: 1 });
+}
+
+/** Der letzte Abend: Mira an Lios Hand. */
+export function eveningHands() {
+  const f = game.evening;
+  if (!f) return;
+  const m = f.mira;
+  line(cx, '#e8b48c', 1.8, [game.P.x, game.P.y + 2], [m.x * TS, m.y * TS + 2]);
+}
+/** Der letzte Abend: Schein und Stern an der nächsten Station. */
+export function eveningStar() {
+  const s = SPOTS[game.evening?.i];
+  if (!s) return;
+  const x = s.x * TS,
+    y = s.y * TS,
+    b = Math.sin(game.tm * 3) * 0.5 + 0.5,
+    g = cx.createRadialGradient(x, y, 1, x, y, 17 + b * 3);
+  g.addColorStop(0, `rgba(255,226,140,${0.4 + b * 0.2})`);
+  g.addColorStop(1, 'rgba(255,226,140,0)');
+  cx.fillStyle = g;
+  cx.fillRect(x - 22, y - 22, 44, 44);
+  drawSprite('tab_quests', x, y - 8 - b * 3);
 }
 
 /** Nacht der Leere: Die Staubwand rollt durchs Dorf, dahinter ist nichts mehr zu erkennen. */

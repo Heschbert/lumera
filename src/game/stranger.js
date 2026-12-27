@@ -11,6 +11,7 @@ import { TS } from '../core/config.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { burst, floatTxt } from '../entities/combat.js';
+import { bark } from '../render/barks.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { ask, dlg, say } from '../ui/dialog.js';
 import { choose } from './choices.js';
@@ -114,24 +115,19 @@ export function meetTick(dt) {
   if (e.hits >= MEET_HITS || m.t > MEET_T || game.S.hp < game.S.max * 0.3) {
     m.end = true;
     game.shots = game.shots.filter((s) => s.k !== 'orb');
-    meetEnd(e.hits >= MEET_HITS);
+    meetEnd();
   }
 }
 
-function meetEnd(struck) {
+function meetEnd() {
   say(
     [
-      struck
-        ? '|Deine Klinge fährt durch ihn hindurch. Kein Widerstand, nur kalter Rauch.'
-        : '|Der Staub legt sich. Er hat dich nicht einmal ernst genommen.',
-      'Fremder|… Dieses Licht an deinem Hals.',
-      'Fremder|Behalt es noch ein wenig. Es wird mir mehr nützen, wenn es heller brennt.',
-      '|Er zerfällt zu grauem Staub. Der Wind trägt ihn nach Süden – dorthin, wo der Leuchtturm steht.',
+      'Fremder|… Dieses Licht an deinem Hals. Behalt es noch. Wenn es heller brennt, nützt es mir mehr.',
     ],
     () =>
       ask(
         '',
-        'Der Staub ist fort. Das Moos bleibt grau.',
+        'Er zerfällt zu Staub. Der Wind trägt ihn nach Süden, zum Leuchtturm.',
         [
           { t: '„Wer bist du?!“ rufen', tone: 'ehrlich' },
           { t: 'Die Klinge fester greifen', tone: 'still' },
@@ -143,14 +139,14 @@ function meetEnd(struck) {
             tone: ['ehrlich', 'still'][k],
           });
           endMeet(false);
-          say([
-            k === 0
-              ? '|Nur das Echo antwortet. Aldren sollte davon wissen.'
-              : '|Deine Hand zittert erst, als er weg ist. Aldren sollte davon wissen.',
-          ]);
+          bark(
+            { px: game.P.x, py: game.P.y },
+            k === 0 ? 'Nur das Echo antwortet.' : 'Erst jetzt zittert deine Hand.',
+            3,
+          );
           store();
         },
-        { timer: 6, def: 1 },
+        { timer: 7, def: 1 },
       ),
   );
 }

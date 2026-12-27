@@ -37,3 +37,5 @@ Vorschläge für eigene Lumera-Skills, die Regeln und Werkzeuge des Projekts ken
 - 27.12.2026 **Testspieler** (Skill `testspieler`, `tools/tester.mjs`): vom Nutzer behalten, spielt Kapitel 0 und 1; 2–7 brauchen noch ihre Szenen.
 - 27.12.2026 **Vorführung im Flugzeug**: Start ohne Netz und bei stummem WLAN (`sw.js`, `ui/offline.js`), Lis Zeichen als Felsbilder,
   Symbole in der Menüleiste, BEIZ-Spiele neu. Behalten, live in v3.39.0.
+- 27.12.2026 **Letzter Abend an der Hand** (`game/evening.js`): Lesestrecke nach dem Moostempel von gut 3 auf knapp 2 Min. gekürzt, die
+  Szene an der Leiter ist spielbar. Der Testspieler kann jetzt Abend, Nacht und Flucht. Wartet auf das Urteil des Nutzers.

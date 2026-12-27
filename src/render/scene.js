@@ -44,6 +44,7 @@ import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
 import { boatsFx, tideFx } from './drift.js';
 import { hallFx } from './halls.js';
 import { duskPools } from './roofs.js';
+import { eveningStar } from './wood.js';
 import { runGround, runSky, runTop } from './runs.js';
 import { voyageFog, voyageSea } from './voyage.js';
 import { kitFx, kitGround } from './kits.js';
@@ -805,7 +806,7 @@ function drawWorld() {
   if (w.id === 'space') lumenSky(lights);
   metroFx(game.world, lights);
   thrownFx();
-  drawBarks();
+  if (!game.dusk) drawBarks();
   // Dungeon: außerhalb des Raums abdunkeln. Nicht ganz schwarz, damit breite Telefone links und rechts
   // die Nachbarräume ahnen lassen, statt schwarzer Balken.
   if (game.room && game.world.id !== 'over') {
@@ -1100,6 +1101,13 @@ export function render() {
   drawDeath(camX, camY);
   drawFxScreen();
   drawMemory();
+  if (game.dusk) {
+    // Stern und Sprechblasen über dem Abendlicht, sonst sind sie kaum zu lesen
+    cx.setTransform(SC, 0, 0, SC, -camX * SC, -camY * SC);
+    eveningStar();
+    drawBarks();
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+  }
   // vignette
   if (!view.vigC) {
     view.vigC = document.createElement('canvas');

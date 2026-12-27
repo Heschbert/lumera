@@ -128,8 +128,9 @@ export function drawBarks() {
       y = py + b.dy;
     taken.push([x - w / 2, y - h, x + w / 2, y]);
     const fade = Math.min(1, b.life * 1.8, (b.max - b.life) * 3.5);
-    cx.globalAlpha = 0.82 * fade;
-    cx.fillStyle = 'rgba(16,14,24,.5)';
+    const clear = game.evening || game.flee; // hier trägt die Blase die Geschichte
+    cx.globalAlpha = (clear ? 1 : 0.82) * fade;
+    cx.fillStyle = clear ? 'rgba(16,14,24,.82)' : 'rgba(16,14,24,.5)';
     cx.beginPath();
     cx.roundRect(x - w / 2, y - h, w, h, 3.4);
     cx.fill();

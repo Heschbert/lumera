@@ -676,7 +676,15 @@ export function update(dt) {
   }
   // gegen eine Haustür laufen: hineingehen
   game.doorCd = Math.max(0, (game.doorCd || 0) - dt);
-  if (!game.fadeDir && !dlg && !game.flee && game.world.ow && iy < -0.5 && !game.doorCd) {
+  if (
+    !game.fadeDir &&
+    !dlg &&
+    !game.flee &&
+    !game.evening &&
+    game.world.ow &&
+    iy < -0.5 &&
+    !game.doorCd
+  ) {
     const tx = Math.floor(game.P.x / TS),
       ty = Math.floor((game.P.y - 9) / TS);
     const door =

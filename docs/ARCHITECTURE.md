@@ -372,6 +372,8 @@ veränderliche Daten gehören in `game` oder `view`.
   - `render/memory.js`: Erinnerungsbilder (`game.memFx`), Abendlicht (`game.dusk`), Riss im Reaktor (`game.rift`).
   - `game/stage.js`: `stage(o, play)` blendet um, stellt Gäste auf, versteckt Bewohner, räumt mit `end()` auf.
   - Die vier Töne: `hum()` in `audio.js`; `♪ ♪ ♪ ♪` im Dialogtext lässt sie erklingen, `– – ♪ ♪` nur die letzten beiden.
+  - Letzter Abend (`game/evening.js`, `game.evening`, aus `nightTick`): spielbar zwischen zwei Seiten von `ladderEvening`. Lio geht an
+    Miras Hand zu `SPOTS`, dort Sprechblase statt Dialog. Mira ist dabei nicht fest (`physics.js`), ebenso in der Flucht.
   - Szenen: Leiter (`ladderEvening`), Morrhan in der Arena (`morrhanArena`, `an_mor`), nach dem Kraken (`tooLate`), Angebot vor
     dem Fernsehturm (`morrhanOffer`, `ci_offer`, angenommen: `ci_deal`), Stille nach Bricks Tod (`game.quiet`, Neonsegen erst in der BEIZ),
     Nova im Atrium (`novaTick`, `sp_nova`), Flammenfalle (`trapSprung`, `amu_taken`), Enden mit sichtbaren Figuren (`castFinale`).

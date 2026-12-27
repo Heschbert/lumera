@@ -42,6 +42,35 @@ export default async function ({ page, step, drain, talk, expect }) {
     expect(r.f && r.ch === 0 && !r.left, 'Begegnung nicht sauber beendet: ' + JSON.stringify(r));
   });
 
+  await step('Kapitel 0: Der letzte Abend, an Miras Hand über den Strand', async () => {
+    await page.evaluate(async () => {
+      const d = window.__dbg;
+      if (d.world.id !== 'over') d.travel('over');
+      await new Promise((r) => setTimeout(r, 1200));
+      (await import('/src/game/prologue.js')).ladderEvening();
+    });
+    await page.waitForSelector('#dlg', { state: 'visible', timeout: 8000 });
+    await drain();
+    await page.waitForFunction(() => window.__dbg.game.evening, null, { timeout: 4000 });
+    for (let i = 0; i < 3; i++) {
+      await page.waitForFunction((i) => window.__dbg.game.evening?.i === i, i, { timeout: 4000 });
+      await page.evaluate(async (i) => {
+        const { SPOTS } = await import('/src/game/evening.js'),
+          { evening: e, P } = window.__dbg.game;
+        [e.mira.x, e.mira.y] = [SPOTS[i].x + 0.8, SPOTS[i].y];
+        [P.x, P.y] = [SPOTS[i].x * 16, SPOTS[i].y * 16];
+      }, i);
+    }
+    await page.waitForSelector('#dlg .ch button', { state: 'visible', timeout: 9000 });
+    await page.waitForTimeout(600);
+    await page.tap('#dlg .ch button >> nth=0');
+    await page.waitForFunction(() => window.__dbg.S.flags.c0_ladder, null, { timeout: 4000 });
+    await drain();
+    // danach beginnt die Nacht; der nächste Schritt spielt sie von vorn
+    await page.waitForFunction(() => window.__dbg.game.night === 1, null, { timeout: 8000 });
+    expect(await page.evaluate(() => !window.__dbg.game.dusk), 'Abendlicht bleibt an');
+  });
+
   await step('Kapitel 0: Die Nacht der Leere führt in die Steinzeit', async () => {
     await page.evaluate(async () => {
       const d = window.__dbg;
