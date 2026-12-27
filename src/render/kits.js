@@ -209,27 +209,38 @@ function still(id, r, done) {
 /** Boden und Bauten unter den Figuren. */
 export function kitGround(sx, sy, ex, ey, L) {
   const w = game.world,
-    id = w.def?.kit;
-  if (!id) return;
-  const q = game.kit?.w === w ? game.kit : null,
-    chars = KITS[id].chars;
-  for (let y = Math.max(0, Math.floor(sy / TS)); y <= Math.min(w.h - 1, Math.floor(ey / TS)); y++)
-    for (
-      let x = Math.max(0, Math.floor(sx / TS));
-      x <= Math.min(w.w - 1, Math.floor(ex / TS));
-      x++
-    ) {
-      const k = Math.floor(x / RW) + ',' + Math.floor(y / RH),
-        r = w.def.rooms[k],
-        a = (x % RW) - 1,
-        b = (y % RH) - 1,
-        c = r?.m?.[b]?.[a];
-      if (!c || !(c in chars) || c === 'O') continue;
-      const here = q && q.k === k;
-      const s = here ? q.s : still(id, r, !!game.S.cleared[w.id + ':' + k + ':pz']);
-      if (c === 'L') DRAW.w(x * TS, y * TS);
-      else DRAW[KEY[c] || c](x * TS, y * TS, b * 13 + a, s, L, r.m, c);
-    }
+    id = w.def?.kit,
+    q = game.kit?.w === w ? game.kit : null;
+  const cell = (kit, x, y, i, m, s) => {
+    const c = m[Math.floor(i / 13)][i % 13];
+    if (!(c in KITS[kit].chars) || c === 'O') return;
+    if (c === 'L') DRAW.w(x * TS, y * TS);
+    else DRAW[KEY[c] || c](x * TS, y * TS, i, s, L, m, c);
+  };
+  // Rätselfelder draußen
+  for (const f of w.fields || []) {
+    if ((f.ox + 14) * TS < sx || f.ox * TS > ex || (f.oy + 10) * TS < sy || f.oy * TS > ey)
+      continue;
+    const s =
+      q?.field && q.k === f.k ? q.s : still(f.id, f, !!game.S.cleared[w.id + ':' + f.k + ':pz']);
+    for (let i = 0; i < 117; i++) cell(f.id, f.ox + (i % 13), f.oy + Math.floor(i / 13), i, f.m, s);
+  }
+  if (!id && !q) return;
+  if (id)
+    for (let y = Math.max(0, Math.floor(sy / TS)); y <= Math.min(w.h - 1, Math.floor(ey / TS)); y++)
+      for (
+        let x = Math.max(0, Math.floor(sx / TS));
+        x <= Math.min(w.w - 1, Math.floor(ex / TS));
+        x++
+      ) {
+        const k = Math.floor(x / RW) + ',' + Math.floor(y / RH),
+          r = w.def.rooms[k],
+          a = (x % RW) - 1,
+          b = (y % RH) - 1;
+        if (!r?.m?.[b]?.[a]) continue;
+        const s = q && q.k === k ? q.s : still(id, r, !!game.S.cleared[w.id + ':' + k + ':pz']);
+        cell(id, x, y, b * 13 + a, r.m, s);
+      }
   if (!q) return;
   if (q.b)
     q.b.forEach((b) => {
@@ -281,7 +292,10 @@ export function kitFx() {
     box('rgba(120,240,255,.5)', h.x - 7, h.y + 7, 14, 1.5);
   }
   if (S.sel === 'fire' && S.items.fire && game.state === 'play') {
-    const left = !q || q.id !== 'fire' || q.endless ? 1 : q.s.fl / (game.world.def.glut || GLUT);
+    const left =
+      !q || q.id !== 'fire' || q.endless
+        ? 1
+        : q.s.fl / (q.def.glut || game.world.def?.glut || GLUT);
     const x = P.x + (P.dir === 2 ? -7 : 7),
       y = P.y - 6;
     box('#6a4426', x - 1, y, 2, 8);

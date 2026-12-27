@@ -42,6 +42,8 @@ import { mossPale, paleTree } from './moss.js';
 import { drawMemory, drawRift, drawVoid } from './memory.js';
 import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
 import { boatsFx, tideFx } from './drift.js';
+import { hallFx } from './halls.js';
+import { runGround, runTop } from './runs.js';
 import { voyageFog, voyageSea } from './voyage.js';
 import { kitFx, kitGround } from './kits.js';
 import { bandFx, bandGround } from './band.js';
@@ -173,6 +175,8 @@ function drawWorld() {
   drawOpeningWorld();
   sinkFx();
   tideFx(lights);
+  hallFx(lights);
+  runGround(lights);
   boatsFx(lights);
   voyageSea();
   // water shimmer + torches + entrances
@@ -787,6 +791,7 @@ function drawWorld() {
   if (w.id === 'sea') wrecksFx(lights);
   fogFx(game.world);
   voyageFog();
+  runTop(lights);
   sinkTop();
   if (w.id === 'elec') {
     substationSky(lights);

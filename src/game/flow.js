@@ -71,7 +71,7 @@ export function enterWorld(w, x, y, dir) {
     }
   } else if (w.inside) {
     playSong(w.club ? 'club' : w.song || 'vil');
-    showBanner(w.pal.name);
+    showBanner(w.pal?.name || w.name);
   } else {
     playSong('dun');
     updRoom(true);

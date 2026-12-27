@@ -51,6 +51,7 @@ let bossT = 0;
 let nearT = 0;
 let hurtSeen = 0;
 let raftT = 0;
+let fieldT = 0;
 
 /** Sekunden, bis der Tipp kommt, wenn für das Rätsel ein Werkzeug fehlt. */
 const TOOL_WAIT = 6;
@@ -207,6 +208,11 @@ export function hintTick(dt) {
       'raft',
       'Blas ins Horn: Das Floß treibt in deine Blickrichtung, bis es anstößt. Es muss zum gelben Rahmen am Steg.',
     );
+  // Rätselfeld draußen (game/kits.js)
+  const q = game.kit?.field && !game.kit.solved ? game.kit : null;
+  fieldT = q ? fieldT + dt : 0;
+  if (q && fieldT > Math.min(PUZZLE_WAIT, diff().tip[0] + 4)) hint('feld' + q.k, KIT_TIP[q.id]);
+  if (q?.dead) hint('dead', 'So geht es nicht mehr auf. „Raum neu“ stellt alles zurück.');
   // Rätselraum
   const def = w.def && game.room && w.def.rooms[game.room.k];
   if (

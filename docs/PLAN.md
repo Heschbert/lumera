@@ -142,7 +142,7 @@ Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel,
 
    | Kapitel | Spielszene | Rätsel in der Welt | Gegner | Raum, der sich verändert | Stand |
    | --- | --- | --- | --- | --- | --- |
-   | 1 Steinzeit | Nachts mit dem Urfeuer durch den Schneesturm: Fackel am Leben halten, Augen im Dunkel | Feuerkette: Schalen in Windschatten entzünden | Rudel, das nur das Licht fürchtet | Eishöhle, die unter dem Feuer schmilzt und neue Wege öffnet | offen |
+   | 1 Steinzeit | Nachts mit dem Urfeuer durch den Schneesturm: Fackel am Leben halten, Augen im Dunkel | Feuerkette: Schalen in Windschatten entzünden | Rudel, das nur das Licht fürchtet | Eishöhle, die unter dem Feuer schmilzt und neue Wege öffnet | v3.29 |
    | 2 Antike | Flucht durch die Katakomben unter der Arena | Sonnenspiegel auf der Agora | Schildträger, nur von hinten oder geblendet zu treffen | Tempelsaal, dessen Wände sich mit dem Sonnenstand drehen | offen |
    | 3 Seefahrt | Überfahrt, Duell | Floß | Nebelgänger | Flutkammer | v3.27; Feinschliff in Bild und Spannung zum Schluss |
    | 4 Industrie | Fahrt auf der Lore durch den brennenden Stollen | Druckrohre in der Stadt | Kesselwächter, der Dampf braucht | Presswerk, das den Raum umbaut | offen |

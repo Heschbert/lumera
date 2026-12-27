@@ -5,10 +5,16 @@ import { DEATH_T } from '../render/death.js';
 import { fallScreen, fallStart, hideScreen } from '../ui/screens.js';
 import { waitingBlessings } from './blessing.js';
 import { enterWorld } from './flow.js';
+import { failRun } from './run.js';
 import { genDungeonFull } from './rooms.js';
 
 /** Aus `hurtPlayer`, wenn das Leben auf 0 fällt. */
 export function die() {
+  // In den großen Spielszenen geht es am letzten Halt weiter (game/run.js)
+  if (game.run) {
+    game.S.hp = 1;
+    return failRun('Noch einmal.');
+  }
   game.state = 'dead';
   game.P.poison = 0;
   game.S.deaths++;

@@ -14,6 +14,7 @@ import { phonePage, launch, serve } from '../../tools/lib/browser.mjs';
 import basics from './groups/basics.mjs';
 import chaptersEarly from './groups/chapters-early.mjs';
 import chaptersLate from './groups/chapters-late.mjs';
+import scenes from './groups/scenes.mjs';
 import systems from './groups/systems.mjs';
 import tools from './groups/tools.mjs';
 
@@ -50,6 +51,7 @@ const GROUPS = [
   ['Kapitel 7 und Epilog', chaptersLate, 'ip', (t) => !/^Kapitel [56]:/.test(t)],
   ['Systeme und Menüs', systems],
   ['Zeitwerkzeuge', tools],
+  ['Spielszenen', scenes],
 ];
 
 /**

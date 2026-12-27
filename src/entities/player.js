@@ -5,6 +5,7 @@ import { useMagnet } from '../game/magnet.js';
 import { useJet } from '../game/steamjet.js';
 import { isKit, useKit } from '../game/kits.js';
 import { rollGift, swingGift } from '../game/gifts.js';
+import { hallUse } from '../game/hall.js';
 import { doorFx } from '../game/rooms.js';
 import { rank, stat } from '../game/progress.js';
 import { sfx } from '../audio/audio.js';
@@ -150,6 +151,7 @@ export function interact() {
     !game.ents.some((e) => e.hp > 0 && Math.hypot(e.x - game.P.x, e.y - game.P.y) < 60)
   )
     return petCompanion();
+  if (hallUse(fx, fy)) return true;
   if (tryLift(fx, fy) || tryLockDoor(fx, fy) || tryPush()) return true;
   if (t === BEA && useBeacon(Math.floor(fx / TS), Math.floor(fy / TS))) return true;
   if (t === LK) {

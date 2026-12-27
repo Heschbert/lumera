@@ -13,7 +13,26 @@
  * rechnet eine Stelle des Grundrisses in die fertige Welt um (Ziele, Kamerafahrten, Szenen).
  */
 import { rng } from '../core/rng.js';
-import { BO, BU, CV, DG, EN, FL, G, LM, MN, PALI, RO, SA, SG, SOLID, TR, VOR } from './tiles.js';
+import { KITS } from './kits.js';
+import {
+  BO,
+  BU,
+  CV,
+  DG,
+  EN,
+  FL,
+  G,
+  KSO,
+  LM,
+  MN,
+  PALI,
+  RO,
+  SA,
+  SG,
+  SOLID,
+  TR,
+  VOR,
+} from './tiles.js';
 import { mkWorld } from './world.js';
 
 const NATURE = new Set([G, FL, DG, SA, MN, TR]);
@@ -98,6 +117,20 @@ function brushes(w, at, R) {
     lm(name, x, y, fw = 1, fh = 1, more) {
       k.rect(x, y, x + fw - 1, y + fh - 1, (a, b) => k.set(a, b, LM));
       w.lm.push({ k: name, x, y, fw, fh, ...more });
+    },
+    /**
+     * Rätselfeld eines Zeitwerkzeugs (`game/kits.js`): 13 × 9 Zeichen ab Feld (x, y), `g` = Boden. `more`: k, id, glut …
+     * Beim Spiegeln der Karte wird es mitgedreht (`turn`).
+     */
+    field(x, y, m, g, more) {
+      m.forEach((row, b) =>
+        [...row].forEach((c, a) => {
+          k.gnd(x + a, y + b, g);
+          if (c === '#') k.set(x + a, y + b, RO);
+          else if (KITS[more.id].chars[c] === 'solid') k.set(x + a, y + b, KSO);
+        }),
+      );
+      (w.fields ||= []).push({ ox: x, oy: y, m, ...more });
     },
     /** Deko, über die man läuft. */
     decor: (name, x, y) => w.lm.push({ k: name, x, y }),
@@ -306,6 +339,17 @@ export function enlarge(build, cfg) {
     for (const s of w.spawns) s[1] = W - 1 - s[1];
     w.vortex.x = W - 1 - w.vortex.x;
     if (w.crossAt) w.crossAt.x = W - 1 - w.crossAt.x;
+    const other = { '/': '\\', '\\': '/', '<': '>', '>': '<' };
+    w.fields = w.fields?.map((f) => ({
+      ...f,
+      ox: W - f.ox - 13,
+      m: f.m.map((r) =>
+        [...r]
+          .reverse()
+          .map((c) => other[c] || c)
+          .join(''),
+      ),
+    }));
     w.acts = Object.fromEntries(
       Object.entries(w.acts).map(([key, v]) => {
         const [x, y] = key.split(',').map(Number);

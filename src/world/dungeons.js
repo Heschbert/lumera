@@ -672,6 +672,12 @@ export const DUN = {
   },
 };
 
+/** Leere Raumkarte, nur mit dem Platz der Rätseltruhe (Spalte, Zeile). */
+const CHEST_AT = (x, y) =>
+  Array.from({ length: 9 }, (_, b) =>
+    b === y ? '.'.repeat(x) + '%' + '.'.repeat(12 - x) : '.............',
+  );
+
 /** Epoche Steinzeit: die Mammuthöhle (Eingang in der Steinzeit-Oberwelt). */
 /**
  * Bärenhöhle (Zeitwerkzeug „Glutfackel“): Die Fackel brennt nur eine Strecke weit; Feuerstellen und entzündete
@@ -679,7 +685,7 @@ export const DUN = {
  */
 DUN.mammoth = {
   gw: 5,
-  gh: 2,
+  gh: 3,
   st: '3,1',
   pal: 'mammoth',
   item: 'Urfeuer',
@@ -702,7 +708,7 @@ DUN.mammoth = {
         '.............',
       ],
     },
-    '3,0': { e: ['saber', 'saber'], clear: 'fire', shut: 1, l: 'statues' },
+    '3,0': { e: ['wolf', 'wolf'], clear: 'ore', shut: 1, l: 'statues' },
     '2,1': {
       e: ['bat'],
       pz: 'fire',
@@ -720,7 +726,7 @@ DUN.mammoth = {
         '%............',
       ],
     },
-    '2,0': { e: ['slime', 'bat', 'slime'], l: 'pool' },
+    '2,0': { e: ['wolf', 'bat', 'wolf'], l: 'pool' },
     '1,0': {
       pz: 'fire',
       pzNeed: 'fire',
@@ -737,7 +743,10 @@ DUN.mammoth = {
         '%....#.......',
       ],
     },
-    '0,0': { e: ['bat', 'bat', 'saber'], chest: 's30', shut: 1, l: 'statues' },
+    '0,0': { e: ['wolf', 'bat', 'wolf'], chest: 's30', shut: 1, l: 'statues' },
+    // Eishöhle: große Halle, die unter dem Feuer schmilzt (world/halls.js)
+    '0,2': { pz: 'halle', pzNeed: 'fire', pzChest: 's50', span: 2, m: CHEST_AT(2, 4) },
+    '1,2': { of: '0,2' },
     '1,1': {
       wake: ['bat', 'bat'],
       pz: 'fire',
@@ -770,7 +779,9 @@ DUN.mammoth = {
     '2,0>1,0:o',
     '1,0>0,0:q',
     '1,0>1,1:q',
-    '1,1>0,1:q',
+    '1,1>1,2:q',
+    '0,2>1,2:o',
+    '0,2>0,1:q',
     '2,1>1,1:z',
   ],
 };

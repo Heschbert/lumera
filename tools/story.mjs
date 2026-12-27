@@ -56,8 +56,8 @@ await page.waitForFunction(() => !!window.__dbg.P);
 
 await page.evaluate(
   async ([PICK, FROM, AUDIT]) => {
-    const [quests, combat, items, dialog, voyage] = await Promise.all(
-      ['game/quests', 'entities/combat', 'game/items', 'ui/dialog', 'game/voyage'].map(
+    const [quests, combat, items, dialog, voyage, run] = await Promise.all(
+      ['game/quests', 'entities/combat', 'game/items', 'ui/dialog', 'game/voyage', 'game/run'].map(
         (m) => import(`/src/${m}.js`),
       ),
     );
@@ -76,11 +76,12 @@ await page.evaluate(
         wait = 0;
       bot.off = [];
       bot.pages = 0;
+      bot.chars = 0;
       /** Lässt der Kamera Zeit und merkt Seiten, auf denen der Sprecher nicht zu sehen ist; wahr = noch warten. */
       bot.look = () => {
         const p = dialog.dlg?.pages[dialog.dlg.i];
         if (!p) return false;
-        if (p !== page) ((page = p), (wait = 3));
+        if (p !== page) ((page = p), (wait = 3), (bot.chars += p.tx.length));
         for (let i = 0; i < 6; i++) d.update(1 / 30);
         if (wait-- > 0) return true;
         if (!p.who || seen.has(p.tx)) return false;
@@ -144,10 +145,11 @@ await page.evaluate(
       if (g.boats?.raft && !g.boats.done && d.S.flags.sea_met)
         ((g.boats.done = true), g.boats.won());
       if (g.sail && !g.sail.done) voyage.landVoyage();
+      if (g.run && !g.run.over) run.endRun();
       // Zeitraffer: die Spielzeit läuft etwa dreimal so schnell
       for (let i = 0; i < 4; i++) d.update(1 / 30);
       // Draußen keine Zufallsgegner; Kämpfe der Geschichte gewinnt Lio sofort
-      if (!d.world.def && !g.arena && !g.shade && !g.mor && !g.sink && !g.duel)
+      if (!d.world.def && !g.arena && !g.shade && !g.mor && !g.sink && !g.duel && !g.run)
         return void (g.ents.length = 0);
       for (const e of [...g.ents]) if (e.hp > 0) combat.hitEnemy(e, 9999, g.P.x, g.P.y, 'sword', 0);
     }, 60);
@@ -157,7 +159,17 @@ await page.evaluate(
       return (
         vis(document.querySelector('#dlg')) ||
         g.state !== 'play' ||
-        !!(g.arena || g.sink || g.night || g.epilog || g.shade || g.mor || g.sail || g.duel)
+        !!(
+          g.arena ||
+          g.sink ||
+          g.night ||
+          g.epilog ||
+          g.shade ||
+          g.mor ||
+          g.sail ||
+          g.duel ||
+          g.run
+        )
       );
     };
     bot.goal = () => {
@@ -315,6 +327,8 @@ while (!fail) {
     let [x, y] = Array.isArray(g.at) ? g.at : [];
     if (g.at === 'vortex') return b.step(w.vortex.x, w.vortex.y) ? 'Strudel' : 'KEIN WEG';
     if (typeof g.at === 'string') {
+      // Rätselfelder vor dem Eingang gelten wie Denkrätsel als gelöst (tests/unit/halls.test.js)
+      for (const q of w.fields || []) d.S.cleared[`${w.id}:${q.k}:pz`] = 1;
       const e = w.ent.find((n) => n.d === g.at);
       if (!e) return 'Eingang fehlt: ' + g.at;
       return b.step(e.x, e.y) ? 'Eingang' : 'KEIN WEG';
@@ -357,12 +371,13 @@ const end = await page.evaluate(() => {
     items: Object.keys(S.items).filter((k) => S.items[k]),
     end: S.flags.space_end,
     pages: window.__bot.pages,
+    chars: window.__bot.chars,
     off: window.__bot.off,
   };
 });
 if (AUDIT)
   console.log(
-    `${end.pages} Seiten mit Sprecher, nicht im Bild: ${end.off.length}\n  ${end.off.join('\n  ')}`,
+    `${end.pages} Seiten mit Sprecher, nicht im Bild: ${end.off.length}, ${end.chars} Zeichen Text\n  ${end.off.join('\n  ')}`,
   );
 if (!fail && !end.end && TO === 99) fail = 'Aufgaben fertig, aber der Epilog fehlt';
 console.log(

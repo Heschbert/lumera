@@ -1,0 +1,14 @@
+/** Bilder der großen Spielszenen (`game/run.js`): `ground` unter den Figuren, `top` darüber. */
+import { game } from '../core/state.js';
+import { stormGround, stormTop } from './storm.js';
+
+const DRAW = { storm: [stormGround, stormTop] };
+
+export function runGround(lights) {
+  const r = game.run;
+  if (r && r.w === game.world) DRAW[r.id]?.[0]?.(r, lights);
+}
+export function runTop(lights) {
+  const r = game.run;
+  if (r && r.w === game.world) DRAW[r.id]?.[1]?.(r, lights);
+}

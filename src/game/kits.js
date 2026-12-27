@@ -18,6 +18,7 @@ import { gateStep } from './gate.js';
 import { store } from '../core/save.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { blowBoats } from './drift.js';
+import { hallUse } from './hall.js';
 import { moment } from '../render/fx.js';
 import { DIRV, fireAt, nearDoor, solveRoom } from './tools.js';
 
@@ -30,19 +31,39 @@ const at = (x, y) => {
   return x < 0 || y < 0 || x >= w.w || y >= w.h ? -1 : w.t[y * w.w + x];
 };
 const tileOf = () => [Math.floor(game.P.x / TS), Math.floor(game.P.y / TS)];
+/**
+ * Wo gerade gerätselt wird: im Raum eines Dungeons (`def.kit`) oder auf einem Feld draußen (`w.fields`, gesetzt mit
+ * `k.field` in world/grow.js). `ox`, `oy` = Kachel des ersten Felds.
+ */
+function place() {
+  const w = game.world,
+    r = game.room;
+  if (w.def)
+    return w.def.kit && r
+      ? {
+          k: r.k,
+          id: w.def.kit,
+          ox: r.x * RW + 1,
+          oy: r.y * RH + 1,
+          m: r.def.m,
+          pz: r.def.pz === w.def.kit,
+          def: r.def,
+        }
+      : null;
+  const [x, y] = tileOf(),
+    f = w.fields?.find((q) => x > q.ox - 3 && y > q.oy - 3 && x < q.ox + 15 && y < q.oy + 11);
+  return f ? { ...f, pz: true, field: 1, def: f } : null;
+}
+let org = { ox: 0, oy: 0 };
 /** Feld (0…116) einer Weltkachel im aktuellen Raum, oder -1. */
 const toCell = (x, y) => {
-  const r = game.room;
-  if (!r) return -1;
-  const a = x - r.x * RW - 1,
-    b = y - r.y * RH - 1;
+  if (!org) return -1;
+  const a = x - org.ox,
+    b = y - org.oy;
   return a < 0 || b < 0 || a > 12 || b > 8 ? -1 : b * 13 + a;
 };
 /** Weltkachel eines Felds. */
-export const toTile = (i) => [
-  game.room.x * RW + 1 + (i % 13),
-  game.room.y * RH + 1 + Math.floor(i / 13),
-];
+export const toTile = (i) => [org.ox + (i % 13), org.oy + Math.floor(i / 13)];
 const mid = (i) => toTile(i).map((v) => (v + 0.5) * TS);
 const lioOn = (x, y) =>
   Math.abs(game.P.x - (x + 0.5) * TS) < 12.5 && Math.abs(game.P.y - (y + 0.5) * TS) < 12.5;
@@ -54,23 +75,37 @@ const roomId = (k) => game.world.id + ':' + k;
 export const starKey = (w, k) => 'mz_' + w + '_' + k.replace(',', '_');
 
 function setup() {
-  const def = game.world.def,
-    r = game.room,
+  const r = place(),
     old = game.kit;
   game.kit = null;
-  if (!def?.kit || !r) return;
-  const m = r.def.m || Array(9).fill('.............'),
-    K = KITS[def.kit],
-    pz = r.def.pz === def.kit,
+  org = r;
+  if (!r) return;
+  const m = r.m || Array(9).fill('.............'),
+    K = KITS[r.id],
+    pz = r.pz,
     replay = again === roomId(r.k),
     solved = pz && !replay && !!game.S.cleared[roomId(r.k) + ':pz'];
   again = '';
   const s = solved ? K.done(m) : K.init(m);
-  if (def.kit === 'fire' && old?.w === game.world) s.fl = old.s.fl;
-  game.kit = { id: def.kit, k: r.k, w: game.world, m, s, pz, solved, replay, n: 0, i: -1 };
+  if (r.id === 'fire' && old?.w === game.world && !r.field) s.fl = old.s.fl;
+  game.kit = {
+    id: r.id,
+    k: r.k,
+    field: r.field,
+    def: r.def,
+    w: game.world,
+    m,
+    s,
+    pz,
+    solved,
+    replay,
+    n: 0,
+    i: -1,
+    from: [game.P.x, game.P.y],
+  };
   if (pz && r.def.par) game.kit.star = starAt(r.def.par);
   // ohne Feuerstelle im Raum brennt die Fackel weiter
-  game.kit.endless = def.kit === 'fire' && !m.join('').includes('f');
+  game.kit.endless = r.id === 'fire' && !m.join('').includes('f');
   boats(true);
   sync();
 }
@@ -86,7 +121,8 @@ function sync() {
       if (!kind || kind === 'pit') return;
       const i = y * 13 + x,
         [tx, ty] = toTile(i),
-        want = kind === 'solid' && K.solid(q.m, q.s, i, lio) ? KSO : KFL;
+        free = q.field ? game.world.g[ty * game.world.w + tx] : KFL,
+        want = kind === 'solid' && K.solid(q.m, q.s, i, lio) ? KSO : free;
       if (at(tx, ty) === want || (want === KSO && lioOn(tx, ty))) return;
       setTile(game.world, tx, ty, want);
     }),
@@ -110,12 +146,26 @@ function apply(s, move = true) {
   }
   q.dead = false;
   q.solved = true;
-  solveRoom(q.k);
+  if (q.field) solveField(q);
+  else solveRoom(q.k);
   finish(q);
   if (q.id === 'holo') sync();
-  const tx = gateStep(q.k);
+  const tx = !q.field && gateStep(q.k);
   if (tx) floatTxt(game.P.x, game.P.y - 34, tx, '#ffe680');
 }
+
+/** Rätselfeld draußen gelöst: merken, Truhe zeigen (`hidden: '<feld>:pz'`). */
+function solveField(q) {
+  game.S.cleared[roomId(q.k) + ':pz'] = 1;
+  const c = game.world.chests.find((n) => n.hidden === q.k + ':pz');
+  if (c) burst(c.x * TS, c.y * TS, '#ffe78a', 20, 60);
+  sfx.secret();
+  moment('solve');
+  game.shake = 0.15;
+  store();
+}
+/** Ist das Rätselfeld `k` der aktuellen Welt gelöst? */
+export const fieldDone = (k) => !!game.S.cleared[roomId(k) + ':pz'];
 
 const SCALE = [294, 349, 392, 440, 523, 587];
 /** Ein Teilziel ist geschafft: Klang steigt mit jedem Schritt, Licht am Ziel; auf halbem Weg kann etwas erwachen. */
@@ -130,7 +180,7 @@ function progress(q, had) {
     if (now.length < all) floatTxt(x, y - 12, `${now.length} von ${all}`, '#ffe680');
   }
   tone(SCALE[Math.min(now.length, 6) - 1], 0.35, 'sine', 0.045);
-  const wake = game.room.def.wake;
+  const wake = q.def.wake;
   if (!wake || woke === roomId(q.k) || now.length < all / 2 || now.length >= all) return;
   woke = roomId(q.k);
   // Das Licht weckt, was hier geschlafen hat: weit weg von Lio, auf freiem Boden
@@ -247,10 +297,13 @@ const USE = {
         ice = cell(q.m, s.hit) === 'e';
       burst(x, y, ice ? '#d8f4ff' : '#ffb24a', 24, 70, 0.7, 2.6, ice ? 0 : -50);
       tone(ice ? 600 : 360, 0.25, 'sine', 0.04, ice ? -330 : 240);
-      return apply({ ...s, fl: ice ? s.fl : q.m.length && (game.world.def.glut || GLUT) });
+      return apply({
+        ...s,
+        fl: ice ? s.fl : q.m.length && (q.def.glut || game.world.def?.glut || GLUT),
+      });
     }
     const [tx, ty] = tileOf();
-    fireAt(tx + dx, ty + dy);
+    if (!hallUse((tx + dx + 0.5) * TS, (ty + dy + 0.5) * TS, 'fire')) fireAt(tx + dx, ty + dy);
   },
   beam(q, i, d) {
     const P = game.P,
@@ -432,6 +485,16 @@ function floatTick(dt) {
   }
 }
 
+/** Rätselfeld draußen von vorn: alles zurück, Lio an seinen Rand. */
+export function resetField() {
+  const q = game.kit;
+  if (!q?.field || q.solved) return;
+  game.P.x = q.from[0];
+  game.P.y = q.from[1];
+  q.k = '';
+  sfx.secret();
+}
+
 /** Raum neu beginnen (Menü). */
 export const resetKit = () => {
   if (game.kit) game.kit.k = '';
@@ -446,9 +509,9 @@ export function kitTick(dt) {
   const h = game.holo;
   if (h && (h.w !== game.world || h.k !== game.room?.k || Math.hypot(h.x - P.x, h.y - P.y) > 260))
     game.holo = null;
-  const def = game.world.def;
-  if (!def?.kit) return (game.kit = null);
-  if (!game.kit || game.kit.k !== game.room?.k || game.kit.w !== game.world) {
+  const now = place();
+  if (!now) return (game.kit = null);
+  if (!game.kit || game.kit.k !== now.k || game.kit.w !== game.world) {
     game.holo = null;
     setup();
   }
@@ -463,7 +526,7 @@ export function kitTick(dt) {
   const i = toCell(...tileOf());
   if (i === q.i || i < 0) return;
   q.i = i;
-  const s = KITS[q.id].step(q.m, q.s, i, def.glut);
+  const s = KITS[q.id].step(q.m, q.s, i, q.def.glut || game.world.def?.glut);
   if (s !== q.s) {
     const more = q.id !== 'fire';
     if (q.id === 'fire' && !s.fl && q.s.fl && !q.endless) {

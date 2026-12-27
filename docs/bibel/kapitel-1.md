@@ -8,7 +8,8 @@ Lio landet in einem eisigen Tal, in dem es noch kein Feuer gibt. Er muss es dem 
 - Niemand versteht Lio. Über Zeichen und Gesten lernt er die Sprache des Stammes (Rätsel mit Höhlenmalereien).
 - Lio sucht Feuerstein, Zunder und trockenes Holz in drei Gebieten und entfacht das **Urfeuer** (Minispiel).
 - In der Nacht erlischt das Feuer: Sabotage. Spuren führen zum Jäger **Kroh**.
-- Kroh flieht in die Bärenhöhle (Verlies). Dort hat Morrhan einen Schattenkern in einen Höhlenbären gepflanzt.
+- Ula rettet eine letzte Glut aus der Asche. Lio trägt sie durch den **Schneesturm**, an Krohs Kinderspeer vorbei, bedrängt vom Winterrudel.
+- Kroh flieht in die Bärenhöhle (Verlies), deren Eingang zugefroren ist. Dort hat Morrhan einen Schattenkern in einen Höhlenbären gepflanzt.
 
 ### Schattenträger: Kroh, der Jäger
 

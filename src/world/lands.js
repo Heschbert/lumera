@@ -32,6 +32,7 @@ import {
   SA,
   TR,
   WA,
+  SN,
 } from './tiles.js';
 
 export const LANDS = {
@@ -101,6 +102,32 @@ export const LANDS = {
       ])
         k.lm('menhir', cx + a, cy + b);
       k.vortex(cx, cy, PA);
+      // Vor der Bärenhöhle: vier Schalen im Schnee, das Eis vor dem Eingang taut erst, wenn alle brennen
+      const den = k.w.ent.find((e) => e.d === 'mammoth');
+      k.ell(
+        den.x,
+        den.y + 5,
+        11,
+        6.4,
+        (x, y) => [G, DG, FL, PA, TR].includes(k.tile(x, y)) && k.gnd(x, y, SN),
+      );
+      k.field(
+        den.x - 6,
+        den.y + 1,
+        [
+          '.............',
+          '..#..#..f..#.',
+          '..z..#..#....',
+          '....z.#...#..',
+          '.#z..#.......',
+          '.z..kk##...k.',
+          '..#.#...#e.#.',
+          '...#.e.k.....',
+          '.............',
+        ],
+        SN,
+        { k: 'eis', id: 'fire', glut: 11 },
+      );
       // Herdensteppe: offenes Gras und Sand, Knochen am großen Wasserloch
       const [ex, ey] = k.at(57, 30);
       for (const [a, b] of [

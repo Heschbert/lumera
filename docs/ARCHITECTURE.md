@@ -437,6 +437,17 @@ veränderliche Daten gehören in `game` oder `view`.
     `e.soak` = Anteil des Schadens, der durchkommt (Varga: ganz nur, wenn sie offen steht).
   - Flutkammer (`world/tide.js`, `game/tide.js`, `game.tide.ph`: ebb, rise, flood, drain, dry): Raum über zwei Rasterfelder.
     Allgemein: erstes Feld `span: 2`, zweites `of: '<erstes>'`; `game.room.w` ist die Breite, Kamera, Rand und Gegnergrenzen folgen ihr.
+- Bausteine für die Spielszenen aller Kapitel (ab v3.29):
+  - Spielszene (`game/run.js`, `RUNS`, `game.run`): eigenes Modul je Szene mit `gen`, `init`, `begin`, `tick`, `reset`, `land`, `flag`, optional
+    `drive` (Fahrzeug). Rückschlag `failRun` → letzter Halt (`halt`), Ende `endRun`. Beginn: `runGates` in `update.js`. Bild: `render/runs.js`.
+  - Halle, die sich verändert (`world/halls.js` Regeln, `game/hall.js` Ablauf, `render/halls.js` Bild): 28 × 9 Felder über zwei Rasterräume. Jede
+    Änderung wird `WARN` Sekunden angekündigt. Löser `tests/unit/helpers/halls.js` (`solveHall`): lösbar, ohne Sackgasse, Ausgang frei.
+  - Rätselfeld draußen: `k.field(x, y, karte, boden, {k, id})` in `LANDS.<epoche>.paint`, dieselben Regeln wie im Dungeon (`game/kits.js`),
+    gelöst = `cleared['<welt>:<k>:pz']` (`fieldDone(k)`).
+  - Tests: Gruppe „Spielszenen“ (`tests/browser/groups/scenes.mjs`) spielt Szenen, Felder und Hallen mit den Wegen der Löser.
+- Steinzeit als Spielszenen (v3.29): Ula gibt die Glutfackel nach der Sabotage. Tor → Schneesturm (`game/storm.js`, `st_storm`: Glut, Böen,
+  Windschatten, drei Feuer gegen das Rudel) → vier Schalen vor der Höhle (Feld `eis`, sperrt den Eingang) → Eishalle (`HALLS.mammoth`).
+  Winterwolf `wolf` (`entities/wolf.js`): fürchtet Licht, greift aus dem Dunkel und von hinten an.
 - Kapitel 4 „Das Glutherz“ in `game/steam.js` (Rußheim): `steamArrive` (Wachmann, Hanna versteckt
   Lio, `steam_hid`, Kessel kommt mit), drei Zeugen (`WITNESS`, `steam_w_<id>` → `steam_wit`, erster Teil
   der Schatten-Mission), danach Lok und Eisentor wie bisher. Nebenaufgabe „Liste der Vierzig“: drei

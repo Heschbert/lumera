@@ -5,7 +5,7 @@ import { ENGINEER, FORTY, LOCO, steamAt } from '../world/steam.js';
 import { NORA, RADIO, SUBSTATION, THEO, elecAt } from '../world/elec.js';
 import { BRICK, LINA, MUSEUM, TERMINAL } from '../world/city.js';
 import { ELIAS, PILOT, SOLA, spaceAt } from '../world/space.js';
-import { FLINTS, stoneAt } from '../world/stone.js';
+import { FLINTS, STONE_GATE, stoneAt } from '../world/stone.js';
 import { EPOCHS, EPOCH_ENDS } from '../world/epochs.js';
 
 /** Gefundene Feuersteine (Steinzeit). */
@@ -209,7 +209,13 @@ export const QUESTS = [
         done: (S) => S.flags.st_sab || S.done.mammoth,
       },
       {
-        text: 'Folge Krohs Spuren in die Bärenhöhle (Norden, hinter der Palisade).',
+        text: 'Folge Krohs Spuren durch die offene Palisade in den Schneesturm. Ula hat dir die letzte Glut gegeben.',
+        short: 'In den Schneesturm',
+        at: [STONE_GATE[1][0] + 0.5, STONE_GATE[1][1] + 0.5],
+        done: (S) => S.flags.st_storm || S.done.mammoth,
+      },
+      {
+        text: 'Entzünde die vier Schalen vor der Bärenhöhle, dann taut der Eingang auf. Kroh ist irgendwo da drin.',
         short: 'Kroh in der Bärenhöhle',
         at: 'mammoth',
         done: (S) => S.done.mammoth,

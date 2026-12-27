@@ -979,6 +979,23 @@ export function drawEnemy(e) {
     e.st === 'lunge' || e.st === 'wind' ? (e.la ?? e.dir) : Math.atan2(P.y - e.y, P.x - e.x),
   );
   switch (e.ai) {
+    case 'wolf': {
+      const left = Math.cos(e.st === 'lunge' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) < 0;
+      if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 50)), 1.5);
+      cx.scale(1.25, 1.25);
+      drawSprite(
+        Math.floor(a * (e.st === 'lunge' || e.flee > 0 ? 13 : 5)) % 2 ? 'wolf_1' : 'wolf_0',
+        0,
+        6,
+        {
+          flash,
+          flip: left !== e.flee > 0,
+          swap: { g: '#7d8798', G: '#4b5464', w: '#d8e2ee', e: '#ffd23a', n: '#1a1e28' },
+          swapKey: 'winter',
+        },
+      );
+      break;
+    }
     case 'mist':
       drawMist(e, faceDir, flash);
       break;

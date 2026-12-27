@@ -6,6 +6,13 @@
  * · rock: [oben, unten] · fruit: Farbe der Früchte am dritten Baum (null = keine).
  */
 export const LOOK = {
+  storm: {
+    g: ['#dbe6f0', '#d3dfeb'],
+    blade: ['rgba(120,150,180,.4)', 'rgba(255,255,255,.6)'],
+    tree: ['#2a4a52', '#3a626a', '#a8c8d4', '#152a32'],
+    rock: ['#c6d4e2', '#5d7088'],
+    fruit: null,
+  },
   stone: {
     g: ['#4fb544', '#49ac40'],
     blade: ['rgba(20,80,25,.5)', 'rgba(190,240,140,.5)'],

@@ -4,7 +4,7 @@
  */
 import { game } from '../core/state.js';
 import { sceneOn } from '../game/beat.js';
-import { replayKit, starOpen } from '../game/kits.js';
+import { replayKit, resetField, starOpen } from '../game/kits.js';
 import { restartRoom } from '../game/rooms.js';
 import { puzzleSolved } from '../game/tools.js';
 import { dlg } from './dialog.js';
@@ -20,6 +20,7 @@ const btn = el(
     class: 'hide',
     onclick: () => {
       if (game.state !== 'play' || dlg) return;
+      if (game.kit?.field) return resetField();
       if (game.kit?.pz && (game.kit.solved || game.kit.replay)) replayKit();
       restartRoom();
     },
@@ -41,16 +42,17 @@ function label() {
 
 /** Jedes Bild: schreibt nur bei Änderung ins DOM. */
 export function roomBtnTick() {
-  const def = game.world?.def && game.room?.def;
+  const def = game.world?.def && game.room?.def,
+    field = game.kit?.field && !game.kit.solved;
   const v = !!(
-    def &&
-    RESET.includes(def.pz) &&
+    (field || (def && RESET.includes(def.pz))) &&
     game.state === 'play' &&
     !dlg &&
     !sceneOn() &&
     !game.boss &&
     !wheelOpen() &&
-    (starOpen() ||
+    (field ||
+      starOpen() ||
       ((game.kit?.replay || !game.S.cleared[game.world.id + ':' + game.room.k + ':pz']) &&
         !puzzleSolved(game.room.k)))
   );

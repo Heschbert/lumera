@@ -1,0 +1,192 @@
+/**
+ * Hallen, die sich verändern (`world/halls.js`): stellt die Kacheln nach dem Zustand, kündigt jede Änderung an und
+ * schiebt Lio heraus, wo der Boden verschwindet. Zustand: `game.hall` = { w, H, st, t, next, warn, solved }.
+ * Verlässt Lio die Halle, beginnt sie von vorn; gelöst bleibt gelöst. Was nur eine Halle kann, steht in `EXTRA`.
+ */
+import { noise, sfx, tone } from '../audio/audio.js';
+import { RH, RW, TS } from '../core/config.js';
+import { game } from '../core/state.js';
+import { burst, floatTxt, hurtPlayer } from '../entities/combat.js';
+import { mkEnemy } from '../entities/enemies.js';
+import { setTile } from '../render/chunks.js';
+import { HALLS, HH, HW, WARN, at, findIn } from '../world/halls.js';
+import { FO, KSO, PIT } from '../world/tiles.js';
+import { showBanner } from './flow.js';
+import { solveRoom } from './tools.js';
+
+const origin = (H) => {
+  const [x, y] = H.k.split(',').map(Number);
+  return [x * RW + 1, y * RH + 1];
+};
+/** Feld (0…251) einer Weltkachel, oder -1. */
+export const hallCell = (H, x, y) => {
+  const [ox, oy] = origin(H),
+    a = x - ox,
+    b = y - oy;
+  return a < 0 || b < 0 || a >= HW || b >= HH ? -1 : b * HW + a;
+};
+/** Mitte eines Felds in Pixeln. */
+export const hallMid = (H, i) => {
+  const [ox, oy] = origin(H);
+  return [(ox + (i % HW) + 0.5) * TS, (oy + Math.floor(i / HW) + 0.5) * TS];
+};
+const lioCell = (H) => hallCell(H, Math.floor(game.P.x / TS), Math.floor(game.P.y / TS));
+const TILE = { '.': FO, '#': KSO, '~': PIT };
+
+/** Kacheln stellen. */
+function lay(h) {
+  const { H, st, w } = h,
+    [ox, oy] = origin(H);
+  for (let i = 0; i < HW * HH; i++) {
+    const t = TILE[H.tile(at(H, i), st, i)],
+      x = ox + (i % HW),
+      y = oy + Math.floor(i / HW);
+    if (w.t[y * w.w + x] !== t) setTile(w, x, y, t);
+  }
+}
+
+/** Lio steht auf einem Feld, das es gleich nicht mehr gibt: ans nächste freie, mit einem Treffer. */
+function shove(h) {
+  const { H, st } = h,
+    i = lioCell(H);
+  if (i < 0 || H.tile(at(H, i), st, i) === '.') return;
+  let best = -1,
+    bd = 1e9;
+  for (let j = 0; j < HW * HH; j++) {
+    if (H.tile(at(H, j), st, j) !== '.') continue;
+    const d = Math.hypot((j % HW) - (i % HW), Math.floor(j / HW) - Math.floor(i / HW));
+    if (d < bd) ((bd = d), (best = j));
+  }
+  if (best < 0) return;
+  hurtPlayer(1, game.P.x, game.P.y);
+  [game.P.x, game.P.y] = hallMid(H, best);
+  game.P.roll = game.P.kt = game.P.vx = game.P.vy = 0;
+  burst(game.P.x, game.P.y, '#dfe8f4', 18, 70);
+}
+
+/** Welche Felder ändern sich zwischen zwei Zuständen? Liste [Feld, neue Art]. */
+export function changes(H, a, b) {
+  const out = [];
+  for (let i = 0; i < HW * HH; i++) {
+    const c = at(H, i),
+      t = H.tile(c, b, i);
+    if (H.tile(c, a, i) !== t) out.push([i, t]);
+  }
+  return out;
+}
+
+/** Neuen Zustand ankündigen; nach `WARN` Sekunden gilt er. */
+function plan(h, st, quick) {
+  const list = changes(h.H, h.st, st);
+  if (!list.length) return settle(h, st);
+  h.next = st;
+  h.list = list;
+  h.warn = h.wmax = quick ? 0.7 : WARN;
+  noise(0.5, 0.05, 260);
+}
+
+function settle(h, st) {
+  h.st = st;
+  h.next = h.list = null;
+  lay(h);
+  shove(h);
+  h.at = game.tm;
+  EXTRA[h.id]?.changed?.(h);
+  if (!h.solved && h.H.won(st)) win(h);
+}
+
+function win(h) {
+  h.solved = true;
+  solveRoom(h.H.done);
+  tone(294, 0.5, 'sine', 0.05);
+  tone(440, 0.6, 'sine', 0.05, 0, 0.18);
+  showBanner(EXTRA[h.id]?.end || 'Der Weg ist frei.', true);
+}
+
+/** Lio benutzt etwas vor sich (A, oder ein Zeitwerkzeug mit Namen `tool`). Wahr, wenn hier etwas war. */
+export function hallUse(fx, fy, tool) {
+  const h = game.hall;
+  if (!h || h.w !== game.world || h.solved) return false;
+  const i = hallCell(h.H, Math.floor(fx / TS), Math.floor(fy / TS));
+  if (i < 0) return false;
+  const st = h.H.use?.(at(h.H, i), h.st, i);
+  if (!st) return false;
+  if (h.next) return true; // es ändert sich gerade schon etwas
+  if (h.H.tool && !tool && h.H.tool !== 'any') {
+    floatTxt(game.P.x, game.P.y - 18, EXTRA[h.id]?.need || 'Womit?', '#d8d0c0');
+    return true;
+  }
+  EXTRA[h.id]?.used?.(h, i, st);
+  plan(h, st, true);
+  return true;
+}
+
+/** Jedes Bild. */
+export function hallTick(dt) {
+  const w = game.world,
+    H = HALLS[w?.id];
+  if (!H || game.room?.k !== H.k) {
+    const h = game.hall;
+    if (h && h.w === w && !h.solved) ((h.st = h.H.init()), lay(h));
+    if (h) game.hall = null;
+    return;
+  }
+  let h = game.hall;
+  if (!h || h.w !== w) {
+    const solved = !!game.S.cleared[w.id + ':' + H.done + ':pz'];
+    h = game.hall = { id: w.id, w, H, st: solved ? H.end() : H.init(), t: 0, solved, tm: 0 };
+    lay(h);
+    if (!solved) showBanner(EXTRA[w.id]?.start || '', true);
+  }
+  h.t += dt;
+  if (h.next) {
+    if ((h.warn -= dt) <= 0) settle(h, h.next);
+  } else if (H.beat && !h.solved && !EXTRA[h.id]?.hold?.(h)) {
+    h.tm += dt;
+    if (h.tm >= H.beat) {
+      h.tm = 0;
+      plan(h, H.next(h.st));
+    }
+  }
+  const i = lioCell(H);
+  if (i >= 0 && i !== h.i) {
+    h.i = i;
+    const st = H.step?.(at(H, i), h.st, i);
+    if (st && st !== h.st && !h.solved) {
+      sfx.pick();
+      EXTRA[h.id]?.stepped?.(h, i);
+      if (h.next) h.next = H.step(at(H, i), h.next, i);
+      settle(h, st);
+    }
+  }
+  EXTRA[h.id]?.tick?.(h, dt);
+}
+
+const wake = (h, cs, t) => {
+  for (const i of findIn(h.H, cs)) {
+    const [x, y] = hallMid(h.H, i),
+      e = mkEnemy(t, x, y);
+    game.ents.push(e);
+    burst(x, y, '#dff4ff', 26, 90, 0.8, 3);
+  }
+};
+
+const EXTRA = {
+  mammoth: {
+    start: 'Vier kalte Schalen. Im Eis steht etwas und sieht dich an.',
+    end: 'Das Eis vor der Bärenhöhle bricht.',
+    need: 'Dafür brauchst du die Glutfackel',
+    used(h, i, st) {
+      const [x, y] = hallMid(h.H, i),
+        on = st.lit.length > h.st.lit.length;
+      burst(x, y - 4, on ? '#ffb24a' : '#e8f4ff', 26, 70, 0.8, 2.6, on ? -50 : 30);
+      if (on) sfx.flame();
+      else noise(0.4, 0.06, 2400);
+      // beim dritten Feuer tauen die Wölfe auf, die im Eis standen
+      if (on && st.lit.length === 3 && !h.woke) {
+        h.woke = 1;
+        wake(h, 'W', 'wolf');
+      }
+    },
+  },
+};

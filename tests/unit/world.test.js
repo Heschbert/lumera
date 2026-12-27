@@ -191,7 +191,7 @@ const ITEMS_BEFORE = {
   bog: ['sword', 'bombs', 'fins', 'hook'],
   ruin: ['sword', 'bombs', 'fins', 'hook', 'lantern'],
   sky: ['sword', 'bombs', 'fins', 'hook', 'lantern', 'glove'],
-  mammoth: ['sword', 'bombs'],
+  mammoth: ['sword', 'bombs', 'fire'],
   labyr: ['sword', 'bombs'],
   nebel: ['sword', 'bombs', 'horn'],
   mine: ['sword', 'bombs'],

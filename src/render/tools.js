@@ -34,6 +34,7 @@ function darkBase() {
     const n = Math.max(nightFactor() * 0.5, game.night * 0.72, ALWAYS_NIGHT[w.id] || 0);
     return { a: n, r: lantern ? 96 : 70 };
   }
+  if (game.run?.light) return { a: game.run.dark, r: game.run.light };
   // Der Schattenbär zieht das Dunkel zu; nur die Feuerstellen halten es ab
   if (game.boss?.sg?.dark && game.boss.hp > 0) return { a: 0.9, r: 44 };
   if (game.room && game.room.def.dark) return { a: 0.95, r: lantern ? 82 : 30 };

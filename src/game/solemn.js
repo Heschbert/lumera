@@ -11,6 +11,7 @@ export const solemn = () =>
     game.flight ||
     game.sink ||
     game.sail ||
+    game.run ||
     game.duel ||
     game.meet ||
     game.mor ||

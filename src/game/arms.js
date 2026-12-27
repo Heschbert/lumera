@@ -52,6 +52,7 @@ const FOE_NAME = {
   crab: 'Krabbe',
   pirate: 'Pirat',
   mist: 'Nebelgänger',
+  wolf: 'Winterwolf',
   rat: 'Ratte',
   bot: 'Blechknecht',
   spark: 'Funke',

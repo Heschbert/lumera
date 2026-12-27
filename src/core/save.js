@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 19;
+export const SAVE_VERSION = 20;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -597,6 +597,14 @@ export function sanitizeSave(input) {
   if (!(s.v >= 19)) {
     if (out.flags.sea_map) out.flags.sea_sail = 1;
     if (out.flags.sea_met) out.items.horn = true;
+  }
+  // v19 → v20: Die Glutfackel gibt Ula schon nach der Sabotage; wer schon in der Höhle war, hat den Sturm hinter sich
+  if (!(s.v >= 20)) {
+    if (out.flags.st_sab) out.items.fire = true;
+    if (Object.keys(isObj(s.visited) ? s.visited : {}).some((k) => k.startsWith('mammoth:'))) {
+      out.flags.st_storm = 1;
+      out.cleared['stone:eis:pz'] = 1;
+    }
   }
   if ((out.flags.steam_valve || out.done.mine) && !out.flags.steam_wit)
     out.flags.steam_hid = out.flags.steam_wit = 1;

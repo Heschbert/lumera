@@ -9,6 +9,7 @@ import { POISON, burst, floatTxt, hurtPlayer } from './combat.js';
 import { mistAI, mistWard } from './mist.js';
 import { move } from './physics.js';
 import { vargaAI, vargaWard } from './varga.js';
+import { wolfAI, wolfWard } from './wolf.js';
 import { areaLevel, enemyHpMul } from '../game/progress.js';
 import { VW } from '../render/view.js';
 
@@ -42,6 +43,7 @@ export const ED = {
   },
   stormwyrm: { hp: 16, sp: 85, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Sturmwurm Vael' },
   // Steinzeit
+  wolf: { hp: 3, sp: 58, dmg: 2, r: 6 },
   saber: { hp: 3, sp: 44, dmg: 2, r: 6, ai: 'scorp' },
   mammoth: { hp: 16, sp: 32, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Der Schattenbär' },
   // Antike
@@ -111,7 +113,9 @@ export const BOSS_TIER = {
 };
 
 /** Abwehr je Art: wahr, wenn ein Treffer nichts ausrichtet (`hitEnemy`). */
-const WARD = { mist: mistWard, varga: vargaWard };
+const WARD = { mist: mistWard, varga: vargaWard, wolf: wolfWard };
+/** Eigenes Verhalten je Art, sonst die Muster unten. */
+const OWN_AI = { mist: mistAI, varga: vargaAI, wolf: wolfAI };
 
 export function mkEnemy(t, x, y) {
   const d = ED[t];
@@ -240,8 +244,7 @@ function updEnemyInner(e, dt) {
   if (dist < e.r + 5 && !e.hide && !harmless && e.kt <= 0)
     hurtPlayer(e.dmg, e.x, e.y, POISON[e.t] || 0);
   if (e.ai === 'morrhan') return morrhanAI(e, dt, { dist, ang });
-  if (e.ai === 'mist') return mistAI(e, dt, { dist, ang });
-  if (e.ai === 'varga') return vargaAI(e, dt, { dist, ang });
+  if (OWN_AI[e.ai]) return OWN_AI[e.ai](e, dt, { dist, ang });
   if (BOSS_AI[e.ai]) return BOSS_AI[e.ai](e, dt, { dist, ang });
   switch (e.ai) {
     case 'slime': {
