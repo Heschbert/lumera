@@ -460,7 +460,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Winterwolf `wolf` (`entities/wolf.js`): fürchtet Licht, greift aus dem Dunkel und von hinten an.
 - Antike als Spielszenen (v3.30): nach dem Orakel sperren Wachen das Archiv (`enterHouse`), Weg über die Luke `HATCH` (`world/aurelia.js`).
   Katakomben (`world|game|render/cata.js`, `an_cata`): Wachen mit Lampenkegel (`r.eye` füllt sich, Nischen sind Halte), dann `breach`: Der Koloss
-  (`r.boss`) folgt Lio durch Wände, Schacht + Spiegel (`use`) hält ihn `DAZZLE` Sekunden auf. Käfige → `an_cell_<n>`, Gerettete stehen an der Luke.
+  (`r.boss`) folgt Lio durch Wände, Schacht + Spiegel (`use`) hält ihn `DAZZLE` Sekunden auf. Er holt mit `HASTE` auf `NECK` Pixel auf und ist dort mit `STOMP` langsamer als Lio; die Winde (`WIND_UP`) schafft man nur, wenn er vorher geblendet ist. Käfige → `an_cell_<n>`, Gerettete stehen an der Luke.
   Den Bronzespiegel gibt Talia dort (Migration v21). Sonnenplatz: Feld `sonne` sperrt `labyr` (`SEALED` in `update.js`). Tempelsaal
   `HALLS.labyr`: Sonnenstand 0–3 öffnet Wände A–D und trägt Brücken 0–3, drei Siegel betreten. Er zählt als vierter Hauptraum.
   Schildträger `hoplit` (`entities/hoplit.js`): von vorn unverwundbar, dreht sich langsam, `beam` senkt den Schild.

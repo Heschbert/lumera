@@ -6,6 +6,7 @@
  */
 import { noise, playScene, sfx, tone } from '../audio/audio.js';
 import { TS } from '../core/config.js';
+import { settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { burst, floatTxt, hurtPlayer } from '../entities/combat.js';
 import { bark } from '../render/barks.js';
@@ -33,9 +34,10 @@ import { endRun, failRun, halt } from './run.js';
 export const CONE = 92,
   WIDE = 0.44;
 const WALK = 27,
-  /** Tempo des Kolosses; weit hinten holt er auf. */
-  STOMP = 50,
-  HASTE = 96,
+  /** Tempo des Kolosses: Er holt auf, bis er Lio im Nacken sitzt, dort ist er langsamer als Lio. Zögern reicht ihm. */
+  STOMP = { easy: 52, normal: 62, hard: 68 },
+  HASTE = 104,
+  NECK = 118,
   DAZZLE = 4.2,
   SHAFT_CD = 7,
   WIND_UP = 2.4,
@@ -228,7 +230,10 @@ function breach(r) {
   beat(1.1, () =>
     say(['|Die Mauer gibt nach. Bronze schiebt sich durch den Staub, höher als die Decke.'], () => {
       game.camFocus = null;
-      say([talia() + 'Der Wächter des Tempelbergs! Er erträgt kein Sonnenlicht. Lauf!']);
+      say([
+        talia() +
+          'Der Wächter des Tempelbergs! Lauf! Er erträgt kein Sonnenlicht: Stell dich in einen Strahl und heb den Spiegel.',
+      ]);
     }),
   );
 }
@@ -241,7 +246,7 @@ function hunted(r, dt) {
     d = Math.hypot(dx, dy) || 1;
   if (b.stun > 0) b.stun -= dt;
   else {
-    const v = d > 250 ? HASTE : STOMP;
+    const v = d > NECK ? HASTE : STOMP[settings.diff] || STOMP.normal;
     b.x += (dx / d) * v * dt;
     b.y += (dy / d) * v * dt;
     b.left = dx < 0;
@@ -256,7 +261,12 @@ function hunted(r, dt) {
     }
     if (d < 25) {
       hurtPlayer(2, b.x, b.y);
-      return failRun('Bronze auf Stein. Du kommst hoch, bevor er sich umdreht.', 0.6);
+      return failRun(
+        near(WINCH, 40) && !r.opened
+          ? 'Die Winde braucht Zeit. Blende ihn vorher im letzten Lichtstrahl.'
+          : 'Bronze auf Stein. Du kommst hoch, bevor er sich umdreht.',
+        0.6,
+      );
     }
   }
   // Steine von der Decke, dort, wohin Lio läuft

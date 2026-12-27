@@ -158,6 +158,11 @@ Der Anfang war der älteste Teil. Vorgaben: nicht länger, kein „drei Leute re
 - Moostempel: acht statt elf Räume, 10 statt 23 Gegner, Herzkammer mit Farben zum Tragen, Grauling als Gegner.
 - Nacht der Leere: Lio flieht mit Mira an der Hand durchs Dorf, sie vergisst im Laufen. Das Ende bleibt gleich.
 
+## Bronzekoloss gefährlicher – ERLEDIGT in v3.38.3
+
+- Verfolgung in den Katakomben: Er bleibt sechs bis sieben Felder hinter Lio (vorher im Schnitt dreizehn). Ohne Spiegel holt er ihn an
+  der Winde ein, mit dem letzten Lichtschacht reicht die Zeit. Tempo je Schwierigkeit. Talia sagt, wie der Spiegel hilft.
+
 ## #143 Vorspann – ERLEDIGT in v3.38.2
 
 - Alle Sätze neu, gleiche Länge (vom Nutzer freigegeben). Winterszene neu: Blitz wird zu Schnee, dasselbe Boot eingeschneit,
