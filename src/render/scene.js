@@ -48,7 +48,8 @@ import { runGround, runSky, runTop } from './runs.js';
 import { voyageFog, voyageSea } from './voyage.js';
 import { kitFx, kitGround } from './kits.js';
 import { bandFx, bandGround } from './band.js';
-import { gateLamps, magnetFx, stromGround } from './strom.js';
+import { magnetFx, stromGround } from './strom.js';
+import { drawBossGate } from './bossgate.js';
 import { metroFx, metroGround } from './metro.js';
 import { fireBurns, greyLevel } from '../world/epochs.js';
 import { spaceAt } from '../world/space.js';
@@ -187,7 +188,7 @@ function drawWorld() {
     ty0 = Math.floor(sy / TS),
     tx1 = Math.ceil(ex / TS),
     ty1 = Math.ceil(ey / TS);
-  gateLamps(lights);
+  drawBossGate(lights);
   stromGround(sx, sy, ex, ey, lights);
   bandGround(sx, sy, ex, ey, lights);
   kitGround(sx, sy, ex, ey, lights);

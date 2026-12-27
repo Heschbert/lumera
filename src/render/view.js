@@ -82,10 +82,18 @@ let sizeW = 0,
  * meldet iOS im Hochformat eine um die Statusleiste kleinere Fensterhöhe – unten bliebe ein
  * schwarzer Balken. Dann gilt die echte Bildschirmhöhe.
  */
-let fullH = 0;
+let fullH = 0,
+  seeH = 0;
 function syncFullHeight() {
   const portrait = innerHeight > innerWidth;
   const h = navigator.standalone && portrait ? Math.max(innerHeight, screen.height) : innerHeight;
+  // Sichtbare Höhe über der Tastatur (Meldefenster, #142); ohne Tastatur die volle
+  const v = window.visualViewport?.height || h,
+    see = v < innerHeight * 0.85 ? Math.round(v) : h;
+  if (see !== seeH) {
+    seeH = see;
+    document.documentElement.style.setProperty('--seeh', see + 'px');
+  }
   if (h === fullH) return;
   fullH = h;
   document.documentElement.style.setProperty('--fullh', h + 'px');

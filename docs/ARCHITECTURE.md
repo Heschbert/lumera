@@ -620,6 +620,8 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Debug-Version und Fehlerberichte
 
+- Wächtertor (`render/bossgate.js`, v3.38): ein Bild vor jedem Endgegner, unabhängig von der Türart (`k`, `h`, `q`, `e`); `bossGate(w)` findet
+  Tür und Blickrichtung, `amuletParts` die Stücke (`def.main`). Alles Wichtige liegt in der vorderen Kachel, darüber endet das Bild.
 - Testmodus, „Zu einer Aufgabe springen“ (`ui/jump.js`, v3.37): `assets/stands.json` hat je Aufgabe der Hauptgeschichte einen echten
   Spielstand. Neu erzeugen, wenn sich Aufgaben ändern: `node tools/story.mjs --stands assets/stands.json` (~4 min); `jump.test.js` prüft sie.
 - `?debug` in der Adresse (`core/debug.js`, `DEBUG`): Testmodus in den Optionen ist an, der Held

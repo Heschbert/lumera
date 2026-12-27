@@ -2,7 +2,8 @@
  * Kurze Intro-Animation beim Öffnen der App (gut drei Sekunden, Antippen springt ans Ende):
  * In der Mitte wächst eine Flamme (ohne Aufstieg, ohne Funkenregen – #79), acht Flammen in den Farben
  * der Epochen entzünden sich im Kreis, dann leuchtet der Name auf und alles blendet in
- * den Titel über – erst nach Antippen (#70). Läuft immer zuerst und ganz, auch im Hochformat; der Drehhinweis
+ * den Titel über – erst nach Antippen (#70): Dann ziehen die acht Flammen in die große (#142).
+ * Ein feiner Ring läuft von Flamme zu Flamme, über den Namen gleitet einmal ein Licht. Läuft immer zuerst und ganz, auch im Hochformat; der Drehhinweis
  * folgt dort ebenfalls erst nach dem Antippen (#134). Unter der Aufforderung steht dezent die Version. Nur die große Flamme hat einen (kleinen) Schein, der Name keinen.
  * Eigenes Canvas über dem Titelbildschirm, keine Abhängigkeit vom Spiel. In automatisierten Tests entfällt sie.
  */
@@ -19,18 +20,20 @@ const FLAMES = [
   '#ff4ab0',
   '#bfe8ff',
 ];
-const DUR = 3.6,
-  HOLD = DUR - 0.5;
+/** Ruhebild ab `HOLD`, bis angetippt wird; danach sammeln sich die Flammen (`GATHER`) und alles blendet aus. */
+const HOLD = 3.1,
+  GATHER = 0.55,
+  DUR = HOLD + 0.95;
 
 const ease = (x) => 1 - (1 - Math.min(1, Math.max(0, x))) ** 3;
 const span = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
 
 /**
- * Eine flackernde Flamme aus drei Schichten. `halo`: Radius des Lichthofs in Flammengrößen
+ * Eine flackernde Flamme aus zwei weichen Schichten. `halo`: Radius des Lichthofs in Flammengrößen
  * (0 = keiner; nur die große Flamme in der Mitte hat einen kleinen Schein).
  */
 function flame(g, x, y, s, col, t, seed, halo = 0) {
-  const f = (k) => 1 + Math.sin(t * (9 + k) + seed * 3.1 + k) * 0.12;
+  const f = (k) => 1 + Math.sin(t * (9 + k) + seed * 3.1 + k) * 0.07;
   g.save();
   g.translate(x, y);
   if (halo > 0) {
@@ -41,18 +44,23 @@ function flame(g, x, y, s, col, t, seed, halo = 0) {
     g.fillStyle = glow;
     g.fillRect(-r, -s * 0.8 - r, r * 2, r * 2);
   }
-  const layer = (w, h, c) => {
+  // weich geschwungen, die Spitze wiegt sich; von der Glut unten in die Farbe oben
+  const sway = Math.sin(t * 1.9 + seed * 2.3) * s * 0.16 + Math.sin(t * 4.3 + seed) * s * 0.05;
+  const layer = (w, h, lo, hi) => {
+    const c = g.createLinearGradient(0, 0, 0, -h);
+    c.addColorStop(0, lo);
+    c.addColorStop(seed ? 0.42 : 0.75, hi);
     g.fillStyle = c;
+    const q = sway * (h / (s * 2.2));
     g.beginPath();
-    g.moveTo(0, -h);
-    g.quadraticCurveTo(w, -h * 0.35, w * 0.55, 0);
-    g.lineTo(-w * 0.55, 0);
-    g.quadraticCurveTo(-w, -h * 0.35, 0, -h);
+    g.moveTo(q, -h);
+    g.bezierCurveTo(q * 0.6 + w * 0.22, -h * 0.72, w * 0.92, -h * 0.5, w * 0.72, -h * 0.16);
+    g.bezierCurveTo(w * 0.56, h * 0.06, -w * 0.56, h * 0.06, -w * 0.72, -h * 0.16);
+    g.bezierCurveTo(-w * 0.92, -h * 0.5, q * 0.6 - w * 0.22, -h * 0.72, q, -h);
     g.fill();
   };
-  layer(s * 0.9 * f(0), s * 2.2 * f(1), col);
-  layer(s * 0.6 * f(2), s * 1.55 * f(3), '#fff2c0');
-  layer(s * 0.3, s * 0.8 * f(4), '#ffffff');
+  layer(s * 0.86 * f(0), s * 2.2 * f(1), '#fff0b8', col);
+  layer(s * 0.55 * f(2), s * 1.45 * f(3), '#ffffff', '#ffeeb0');
   g.restore();
 }
 
@@ -122,7 +130,8 @@ export function playIntro(done = () => {}, force = false) {
     // tatsächliche Größe der Leinwand (bis unter die Home-Leiste, #79)
     const W = cv.clientWidth || innerWidth,
       H = cv.clientHeight || innerHeight;
-    if (cv.width !== Math.round(W * dpr)) {
+    // Breite und Höhe: Beim Drehen ändern sie sich auf dem iPhone nacheinander (#142)
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
     }
@@ -152,8 +161,25 @@ export function playIntro(done = () => {}, force = false) {
     // die große Flamme entsteht an Ort und Stelle, ohne aufsteigende Spur (#79)
     const fy = cy;
     const grow = ease(span(t, 0.2, 1.4));
-    const pulse = 1 + Math.sin(raw * 2.2) * 0.04;
+    // nach dem Antippen: Die acht ziehen in die Mitte, die große lodert einmal auf
+    const pull =
+        go === null
+          ? 0
+          : span(t, HOLD, HOLD + GATHER) ** 2 * (3 - 2 * span(t, HOLD, HOLD + GATHER)),
+      flare = go === null ? 0 : Math.sin(span(t, HOLD + GATHER * 0.7, DUR) * Math.PI);
+    const pulse = 1 + Math.sin(raw * 2.2) * 0.03 + flare * 0.4;
     const mainS = (5 + grow * 25) * u * pulse;
+    // Feiner Ring: läuft mit, während sich die Flammen entzünden
+    const turn = span(t, 1.3, 2.35);
+    if (turn > 0 && pull < 1) {
+      g.globalAlpha = fade * 0.3 * (1 - pull);
+      g.strokeStyle = '#ffd77a';
+      g.lineWidth = Math.max(1, 1.1 * u);
+      g.beginPath();
+      g.arc(cx, cy, R * (1 - pull), -Math.PI / 2, -Math.PI / 2 + turn * Math.PI * 2);
+      g.stroke();
+      g.globalAlpha = fade;
+    }
     // Fußpunkt so, dass die Mitte der großen Flamme genau in der Kreismitte liegt (#79)
     flame(g, cx, fy + mainS, mainS, '#ffb84a', raw, 0, 1.6);
     // 2) Acht Flammen entzünden sich auf einem echten Kreis, gleich weit auseinander (1.3 – 2.3 s)
@@ -162,15 +188,11 @@ export function playIntro(done = () => {}, force = false) {
       if (on <= 0) return;
       const a = -Math.PI / 2 + (i / 8) * Math.PI * 2;
       // Fußpunkt so gesetzt, dass die Mitte der kleinen Flamme auf dem Kreis liegt
-      flame(
-        g,
-        cx + Math.cos(a) * R,
-        cy + Math.sin(a) * R + 10 * u * on,
-        10 * u * on,
-        col,
-        raw,
-        i + 1,
-      );
+      const k = R * (1 - pull),
+        z = 10 * u * on * (1 - pull * 0.6);
+      g.globalAlpha = fade * (1 - pull ** 3);
+      flame(g, cx + Math.cos(a) * k, cy + Math.sin(a) * k + z, z, col, raw, i + 1);
+      g.globalAlpha = fade;
     });
     // 3) Name (2.1 – 2.8 s)
     const name = ease(span(t, 2.1, 2.8));
@@ -188,6 +210,18 @@ export function playIntro(done = () => {}, force = false) {
       // ohne Schein: Safari zeichnet Canvas-Schatten ungeskaliert, der gelbe Schweif lief über den Text
       g.fillStyle = gold;
       g.fillText('LUMERA', cx, ny);
+      // Einmal gleitet Licht über die Buchstaben, danach alle paar Sekunden wieder
+      const run = go === null ? ((raw - 2.9) % 6) / 1.1 : 2;
+      if (raw > 2.9 && run < 1) {
+        const w = 150 * u,
+          x = cx - w + run * w * 2,
+          shine = g.createLinearGradient(x - 26 * u, ny - 10 * u, x + 26 * u, ny + 10 * u);
+        shine.addColorStop(0, 'rgba(255,255,255,0)');
+        shine.addColorStop(0.5, 'rgba(255,255,255,.85)');
+        shine.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = shine;
+        g.fillText('LUMERA', cx, ny);
+      }
       g.fillStyle = '#bfe6ff';
       g.font = `700 ${Math.round(16 * u)}px "Pixelify Sans", sans-serif`;
       if ('letterSpacing' in g) g.letterSpacing = `${Math.round(3 * u)}px`;

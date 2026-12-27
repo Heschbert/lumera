@@ -6,6 +6,7 @@
  */
 import { RH, RW } from '../core/config.js';
 import { game } from '../core/state.js';
+import { mainDone } from '../game/gate.js';
 import { goalSpot } from '../game/goal.js';
 import { curProgress } from '../game/quests.js';
 import { chestWaits, visKey } from '../world/epochs.js';
@@ -258,7 +259,9 @@ function drawDungeon(g, W, H) {
   const total = Object.keys(d.rooms).length;
   const amulet = w.chests.some((c) => c.it === 'bkey')
     ? ` · Amulett ${S.bkeys[w.id] ? '✓' : 'fehlt'}`
-    : '';
+    : w.def.main
+      ? ` · Amulett ${mainDone(w)}/${w.def.main.length}`
+      : '';
   label(g, `Schlüssel ${S.keys[w.id] || 0}${amulet} · Räume ${seenN}/${total}`, W / 2, 50, 13);
 }
 

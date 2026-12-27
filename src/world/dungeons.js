@@ -168,7 +168,7 @@ export const DUN = {
       '2,2': { e: ['archer', 'slime', 'slime'], chest: 's20', l: 'pillars' },
       '1,1': { e: ['bat', 'bat', 'bat'], l: 'water' },
       '2,1': { e: ['knight', 'archer'], chest: 'fins', shut: 1, l: 'pillars' },
-      '0,1': { e: ['scorp', 'scorp'], chest: 'key', l: 'statues' },
+      '0,1': { e: ['scorp', 'scorp'], chest: 'bkey', l: 'statues' },
       // Schiebe-Rätsel: im Dünengewölbe hat Lio noch kein Fernwerkzeug
       '0,0': {
         chest: 'ore',
@@ -196,7 +196,7 @@ export const DUN = {
       '2,1>1,1:o',
       '1,1>0,1:b',
       '0,1>0,0:o',
-      '1,1>1,0:l',
+      '1,1>1,0:k',
     ],
   },
   tide: {

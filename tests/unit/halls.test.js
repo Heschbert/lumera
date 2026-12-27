@@ -221,3 +221,14 @@ test('Grauling: Lio sieht, was vor ihm steht, nie zwei Gegner auf beiden Seiten'
     assert.ok(!looksAt({ ...P, dir }, -at[0], -at[1]));
   }
 });
+
+test('Wächtertor: vor jedem Endgegner steht eins, nie öffnet es ein gewöhnlicher Schlüssel (#141)', async () => {
+  const { bossGate } = await import('../../src/render/bossgate.js'),
+    { genDungeon } = await import('../../src/world/dungeons.js');
+  for (const id of Object.keys(DUN)) {
+    if (!DUN[id].boss || id === 'ash') continue; // Aschenturm: Schattensiegel
+    const g = bossGate(genDungeon(id));
+    assert.ok(g, id);
+    assert.ok(g.d.ty !== 'l' && g.d.ty !== 'o', `${id}: ${g.d.ty}`);
+  }
+});

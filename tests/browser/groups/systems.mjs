@@ -743,6 +743,37 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     expect(await page.evaluate(() => window.__dbg === undefined), '__dbg sichtbar');
   });
 
+  await step(
+    'Intro bleibt beim Drehen heil, auch wenn die Größe in zwei Schritten kommt (#142)',
+    async () => {
+      const old = page.viewportSize();
+      await page.evaluate(async () => {
+        (await import('/src/ui/intro.js')).playIntro(() => {}, true);
+      });
+      for (const [width, height] of [
+        [390, 844],
+        [844, 844],
+        [844, 390],
+        [390, 390],
+        [390, 844],
+      ]) {
+        await page.setViewportSize({ width, height });
+        await page.waitForFunction(
+          () => {
+            const c = document.querySelector('#intro');
+            return c.width === c.clientWidth && c.height === c.clientHeight;
+          },
+          null,
+          { timeout: 8000 },
+        );
+      }
+      await page.setViewportSize(old);
+      await page.evaluate(() => {
+        document.querySelector('#intro').remove();
+        document.body.classList.remove('introrun');
+      });
+    },
+  );
   await step('Testmodus: zu einer Aufgabe springen und zurück zum eigenen Stand', async () => {
     // eigenständig: Andere Schritte enden im Titel oder auf einer Seite ohne Testzugang
     await page.goto(base + '?debug');

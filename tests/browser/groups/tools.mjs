@@ -145,7 +145,7 @@ export default async function ({ page, step, drain, expect, shot = async () => {
       expect(open, 'Der Boss bleibt gepanzert');
     });
 
-  await step('Zeche: Dampfstoß holen, vier Bandrätsel lösen, Stahltor geht auf', async () => {
+  await step('Zeche: Dampfstoß holen, vier Bandrätsel lösen, Wächtertor geht auf', async () => {
     const go = (k, x, y, dir) =>
       page.evaluate(
         ([k, x, y, dir]) => {
@@ -221,7 +221,7 @@ export default async function ({ page, step, drain, expect, shot = async () => {
     await page.waitForTimeout(200);
   });
 
-  await step('Kraftwerk: Magnet holen, vier Stromrätsel lösen, Stahltor geht auf', async () => {
+  await step('Kraftwerk: Magnet holen, vier Stromrätsel lösen, Wächtertor geht auf', async () => {
     const go = (k, x, y, dir) =>
       page.evaluate(
         ([k, x, y, dir]) => {

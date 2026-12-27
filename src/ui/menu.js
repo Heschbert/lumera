@@ -115,6 +115,10 @@ export function initMenu(h) {
   document.body.append(root);
 }
 
+/** Ist gerade der Meldebildschirm offen? */
+export const isReporting = () =>
+  root.classList.contains('reporting') && !root.classList.contains('hide');
+
 /** Öffnet das Menü, ohne Angabe immer mit der Karte. `pick`: Eintrag auf der Seite. */
 export function openMenu(tab = 'map', pick) {
   if (pick) chosen[tab] = pick;

@@ -1,5 +1,6 @@
 /** Anzeige: Herzen, Vorräte, Flammen, Bossleiste; Kartenbild für ui/mapview.js. */
 import { game } from '../core/state.js';
+import { mainDone } from '../game/gate.js';
 import { ED } from '../entities/enemies.js';
 import { drawItemIcon } from './hero.js';
 import { xpNext } from '../game/progress.js';
@@ -266,7 +267,9 @@ export function drawHUD() {
   if (game.S.items.bow) item('bow', String(game.S.arrows));
   if (game.world && game.world.def) {
     item('key', String(game.S.keys[game.world.id] || 0));
-    if (game.S.bkeys[game.world.id]) item('bkey', '');
+    const parts = game.world.def.main;
+    if (parts) item('bkey', `${mainDone()}/${parts.length}`);
+    else if (game.S.bkeys[game.world.id]) item('bkey', '');
   }
   cx.restore();
   // Die drei Flammen-Lichter oben sind entfernt (#32): sie verdeckten Risse in Wänden.

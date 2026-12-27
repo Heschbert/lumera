@@ -158,6 +158,13 @@ Der Anfang war der älteste Teil. Vorgaben: nicht länger, kein „drei Leute re
 - Moostempel: acht statt elf Räume, 10 statt 23 Gegner, Herzkammer mit Farben zum Tragen, Grauling als Gegner.
 - Nacht der Leere: Lio flieht mit Mira an der Hand durchs Dorf, sie vergisst im Laufen. Das Ende bleibt gleich.
 
+## #142 Drehen und Intro, #141 Wächtertore – ERLEDIGT in v3.38.0
+
+- #142: Intro prüft Breite und Höhe (vorher nur Breite: „zwei Hälften“), Meldefenster passt quer, hoch und über der Tastatur. Intro dezent
+  feiner: geschwungene Flammen, Ring, Licht über dem Namen, die acht ziehen beim Start in die große.
+- #141: Vor jedem Endgegner dasselbe Wächtertor mit Mulde fürs Wächteramulett (`render/bossgate.js`); vier Haupträume bringen je ein Viertel.
+  Dünengewölbe: Amulett statt Schlüssel. Ausnahme: das Schattensiegel im Aschenturm.
+
 ## Waldpfad runder, Sprungliste im Testmodus – ERLEDIGT in v3.37.0
 
 Nutzer: Kampf- und Bewegungsübung am Anfang ist richtig, muss aber flüssiger und schöner sein. Außerdem gezielt zu Aufgaben springen.

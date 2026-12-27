@@ -41,7 +41,7 @@ import { inp, isPortrait, jv, keyAxis } from '../input/input.js';
 import { setTile } from '../render/chunks.js';
 import { VH, VW } from '../render/view.js';
 import { dlg, dlgAdvance, dlgTick, say, speaking } from '../ui/dialog.js';
-import { close as closeMenu, openMenu } from '../ui/menu.js';
+import { close as closeMenu, isReporting, openMenu } from '../ui/menu.js';
 import {
   AS,
   CV,
@@ -84,7 +84,9 @@ import { ambientTick } from './ambient.js';
 import { barkTick } from '../render/barks.js';
 import { questWatch } from './questfx.js';
 
-let wasPortrait = false;
+let wasPortrait = false,
+  /** Das Drehen hat den Meldebildschirm geöffnet. */
+  turned = false;
 
 /** Geworfener Stein zerbricht in Splitter. */
 function shatter(s) {
@@ -229,19 +231,23 @@ export function update(dt) {
   const portrait = isPortrait();
   if (!portrait) {
     // zurück ins Querformat: der hochkant geöffnete Meldebildschirm schließt sich, es geht weiter
-    if (wasPortrait && game.state === 'map') {
+    // (quer selbst geöffnet, bleibt er offen, #142)
+    if (turned && game.state === 'map') {
       game.state = 'play';
       closeMenu();
     }
-    wasPortrait = false;
+    wasPortrait = turned = false;
   } else if (
     !wasPortrait &&
     (game.state === 'play' || game.state === 'map') &&
     (settings.dev || DEBUG)
   ) {
     wasPortrait = true;
-    game.state = 'map';
-    openMenu('report');
+    if (!isReporting()) {
+      turned = true;
+      game.state = 'map';
+      openMenu('report');
+    }
   }
   if (inp.mp) {
     inp.mp = 0;

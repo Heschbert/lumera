@@ -491,7 +491,12 @@
 .maplegend .lg.sq::before {
   border-radius: 2px;
 }
-/* Melden (#77, #131, #133): ganze Fläche, auch hochkant */
+/* Melden (#77, #131, #133): ganze Fläche, auch hochkant; endet über der Tastatur (#142) */
+#menu.reporting {
+  inset: 0 0 auto 0;
+  height: var(--seeh, 100%);
+  box-sizing: border-box;
+}
 #menu.reporting .tabs {
   display: none;
 }
@@ -542,6 +547,25 @@
 #menu .report-kind .k-better.on {
   background: #ffb35c;
   color: #2a1606;
+}
+/* quer ist wenig Höhe: Kopf, Art und Senden in einer Zeile, der Rest gehört dem Text (#142) */
+@media (orientation: landscape) {
+  #menu.reporting .panel {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 0 12px;
+    align-items: center;
+  }
+  #menu.reporting .panel > .hint,
+  #menu.reporting textarea.report {
+    grid-column: 1 / -1;
+  }
+  #menu.reporting textarea.report {
+    grid-row: 3;
+    align-self: stretch;
+    min-height: 0;
+  }
 }
 /* hochkant gibt es aus dem Meldebildschirm nur einen Weg zurück: quer drehen */
 @media (orientation: portrait) and (pointer: coarse) {

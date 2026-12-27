@@ -1,5 +1,6 @@
 /**
- * Stahltore (`h`-Türen) der Zeitwerkzeug-Dungeons: Sie öffnen sich, wenn alle Räume in `def.main` gelöst sind
+ * Wächtertore (`h`-Türen) der Zeitwerkzeug-Dungeons: Jeder Hauptraum bringt ein Viertel des Wächteramuletts (Bild:
+ * `render/bossgate.js`). Sie öffnen sich, wenn alle Räume in `def.main` gelöst sind
  * (`solveRoom` in tools.js). Hier stehen die Worte dazu und die Einführung beim ersten Anblick.
  */
 import { TS } from '../core/config.js';
@@ -7,63 +8,58 @@ import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
 import { ally } from './companions.js';
 
+const PARTS = (n, all) =>
+  n
+    ? `In der Mulde sitzen ${n} von ${all} Vierteln des Amuletts.`
+    : 'Die runde Mulde für das Amulett ist leer.';
+
 const GATES = {
   plant: {
     flag: 'pl_in',
     room: '1,2',
     first: () => [
-      '|Ein Stahltor, darüber vier Lampen. Alle vier brennen.',
+      '|Ein Wächtertor mit einer runden, leeren Mulde. Sein Amulett ist in vier Teile zerbrochen.',
       ally('ida')
-        ? 'Ida|Vier Hauptleitungen halten das Tor zu. Dahinter steht der Dynamo. Wir kommen nur rein, wenn wir ihren Strom umlenken.'
-        : '|Vier dicke Kabel laufen von dort in die Wände. Wer das Tor öffnen will, muss den Strom umlenken.',
+        ? 'Ida|Vier Hauptleitungen halten das Tor zu. Dahinter steht der Dynamo. Wenn wir ihren Strom umlenken, gibt jede ihr Viertel her.'
+        : '|Vier dicke Kabel laufen von dort in die Wände. Wer den Strom umlenkt, bekommt je ein Viertel.',
     ],
-    look: (n, all) =>
-      `${n ? `${n} von ${all} Lampen sind dunkel.` : 'Vier Lampen brennen darüber.'} Es hält, solange Strom in den Hauptleitungen fließt.`,
-    step: 'Leitung',
+    look: (n, all) => `${PARTS(n, all)} Jede umgelenkte Hauptleitung bringt ein Viertel.`,
   },
   mine: {
     flag: 'mi_in',
     room: '1,1',
     first: () => [
-      '|Das Kesselhaus. Ein Stahltor, darüber vier dunkle Lampen.',
+      '|Das Kesselhaus. Ein Wächtertor mit einer runden, leeren Mulde, geteilt in vier Viertel.',
       '|An der Wand ein Schild, in Stahls Handschrift: „Drei Öfen und das Presswerk, dann öffnet der Druck das Tor. Kein Mensch betritt den Hochofen.“',
     ],
-    look: (n, all) =>
-      `${n ? `${n} von ${all} Lampen brennen.` : 'Vier dunkle Lampen darüber.'} Es öffnet sich erst, wenn alle drei Öfen brennen und das Presswerk steht.`,
-    step: 'Druck',
+    look: (n, all) => `${PARTS(n, all)} Drei Öfen und das Presswerk halten die Viertel fest.`,
   },
   labyr: {
     flag: 'an_in',
     room: '0,1',
     first: () => [
-      '|Ein Bronzetor, darüber vier Sonnenscheiben. Dahinter scharrt etwas Großes.',
+      '|Ein Wächtertor aus Bronze, in der Mitte eine runde Mulde, geteilt in vier Viertel. Dahinter scharrt etwas Großes.',
       '|In den Stein gemeißelt: „Vier Hallen, vier Sonnen. Was im Dunkeln steht, bleibt im Dunkeln.“',
     ],
-    look: (n, all) =>
-      `${n ? `${n} von ${all} Scheiben leuchten.` : 'Vier dunkle Scheiben darüber.'} Es öffnet sich, wenn in allen vier Hallen die Sonne scheint.`,
-    step: 'Sonne',
+    look: (n, all) => `${PARTS(n, all)} Jede Halle, in der die Sonne scheint, bringt ein Viertel.`,
   },
   tv: {
     flag: 'tv_in',
     room: '0,0',
     first: () => [
-      '|Eine Studiotür aus Stahl. Vier rote Lampen darüber, wie bei einer Aufnahme.',
+      '|Ein Wächtertor mitten im Studio. In der runden Mulde fehlen vier Viertel.',
       '|Auf dem Schild steht: „Ruhe, wir senden.“ Dahinter lacht jemand, immer dieselben zwei Sekunden.',
     ],
-    look: (n, all) =>
-      `${n ? `${n} von ${all} Lampen sind aus.` : 'Vier rote Lampen darüber.'} Sie öffnet sich, wenn keine Leitung mehr sendet.`,
-    step: 'Sender',
+    look: (n, all) => `${PARTS(n, all)} Jeder Sender, der schweigt, bringt ein Viertel.`,
   },
   reactor: {
     flag: 'sp_in',
     room: '1,2',
     first: () => [
-      '|Das Schott zum Kern. Vier Anzeigen darüber.',
+      '|Das Schott zum Kern: ein Wächtertor. In der runden Mulde fehlen vier Viertel.',
       '|Auf dem Schild steht: „Zugang nur mit vier geladenen Kammern. Kinder verboten.“ Jemand hat eine kleine Sonne daneben gemalt.',
     ],
-    look: (n, all) =>
-      `${n ? `${n} von ${all} Kammern sind geladen.` : 'Vier leere Anzeigen darüber.'} Es öffnet sich, wenn alle Energiezellen eingesammelt sind und die Kerne sitzen.`,
-    step: 'Kammer',
+    look: (n, all) => `${PARTS(n, all)} Jede geladene Kammer bringt ein Viertel.`,
   },
 };
 
@@ -74,13 +70,17 @@ export const mainDone = (w = game.world) =>
 /** Lio untersucht das Tor. */
 export function gateTalk() {
   const g = GATES[game.world.id];
-  say(['|Ein Stahltor. ' + g.look(mainDone(), game.world.def.main.length)]);
+  say(['|Ein Wächtertor. ' + g.look(mainDone(), game.world.def.main.length)]);
 }
 
 /** Meldung nach einem gelösten Hauptraum, oder ''. */
 export function gateStep(k) {
   const main = game.world.def.main || [];
-  return main.includes(k) ? `${GATES[game.world.id].step} ${mainDone()} von ${main.length}` : '';
+  if (!main.includes(k)) return '';
+  const n = mainDone();
+  return n < main.length
+    ? `Ein Viertel des Wächteramuletts: ${n} von ${main.length}`
+    : 'Das Wächteramulett ist ganz!';
 }
 
 /** Beim ersten Betreten des Raums mit dem Tor: Blick hinauf und zwei Sätze. */
