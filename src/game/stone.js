@@ -294,11 +294,9 @@ function sabotage() {
     beat(0.8, () =>
       say(
         [
-          '|Mitten in der Nacht weckt dich die Kälte. In der Asche liegt nasser Schnee. „Nicht Wind“, sagt Ula. „Hand.“',
-          '|Spuren führen nach Norden. Große Füße, ein nachgeschleifter Speer. Kroh.',
-          'Ula|Kroh hat Sohn verloren. Seitdem Kroh redet mit Mann in Schwarz.',
-          'Bruk|Du hast Feuer gemacht. Du holst Feuer zurück.',
-          'Ula|(Sie gräbt etwas Rotes aus der Asche und legt es in ein Horn.) Letzte Glut. Halte sie am Leben, Li-o.',
+          '|Kälte weckt dich. In der Asche liegt nasser Schnee. Große Fußspuren führen nach Norden, daneben schleift ein Speer.',
+          'Ula|Kroh. Hat Sohn verloren. Seitdem Kroh redet mit Mann in Schwarz.',
+          'Ula|(Sie legt etwas Rotes in ein Horn.) Letzte Glut. Halte sie am Leben, Li-o. Hol Feuer zurück.',
         ],
         () => {
           S.flags.st_sab = 1;
@@ -543,9 +541,7 @@ function tribeToFire(home) {
 function fireTalk() {
   say(
     [
-      '|Ein Funke springt über – das Holz fängt Feuer!',
-      'Bruk|FEUER! UUUGH! Du hast Feuer gemacht! Stamm ist gerettet!',
-      'Bruk|Heute Nacht alle schlafen warm!',
+      'Bruk|FEUER! UUUGH! Du hast Feuer gemacht! Heute Nacht alle schlafen warm!',
       '|Nur einer bleibt im Dunkeln stehen und sieht in die Flammen: Kroh, der Jäger.',
       'Bruk|Morgen Bruk öffnet Palisade im Norden. Jetzt schlaf, Fremder.',
     ],

@@ -335,3 +335,9 @@ Testspieler für Kapitel 2–7.
 - Moostempel: Bomben jetzt beim großen Schlüssel (vorher leicht zu übersehen); der Panzer-Tipp nennt nur Werkzeug, das Lio hat.
 - iPhone mit Kerbe: In Hallen rückt das Bild am Rand weiter (`hallMid` in `game/camera.js`), Türen liegen nicht mehr unter Kerbe oder Knöpfen.
   Emuliertes iPhone als Web-App hat jetzt Kerbenränder (`tools/lib/browser.mjs`).
+
+## Block Urfeuer und Generalprobe (27.12.2026) – ERLEDIGT in v3.42.1
+
+- Lesen nach dem Urfeuer: zehn Seiten → sechs (`fireTalk`, `sabotage` in `game/stone.js`).
+- Generalprobe Kapitel 0 (iPhone, Pixel 7) und 1 (iPhone, Galaxy S9+) als neuer Spieler ohne Sturz und ohne Hänger; Start, Dungeons und
+  Spielstand ohne Netz geprüft.
