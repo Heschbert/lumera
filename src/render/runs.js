@@ -1,4 +1,5 @@
-/** Bilder der großen Spielszenen (`game/run.js`): `ground` unter den Figuren, `top` darüber. */
+/** Bilder der großen Spielszenen (`game/run.js`): `ground` unter den Figuren, `top` darüber,
+ * `sky` erst nach der Dunkelheit (Wetter, das man auch im Dunkeln sieht). */
 import { game } from '../core/state.js';
 import { cataGround, cataTop } from './cata.js';
 import { evaGround, evaTop } from './eva.js';
@@ -8,7 +9,7 @@ import { tubeDoor, tubeGround, tubeTop } from './tube.js';
 import { stormGround, stormTop } from './storm.js';
 
 const DRAW = {
-  storm: [stormGround, stormTop],
+  storm: [stormGround, null, stormTop],
   tube: [tubeGround, tubeTop],
   eva: [evaGround, evaTop],
   cata: [cataGround, cataTop],
@@ -24,4 +25,8 @@ export function runGround(lights) {
 export function runTop(lights) {
   const r = game.run;
   if (r && r.w === game.world) DRAW[r.id]?.[1]?.(r, lights);
+}
+export function runSky() {
+  const r = game.run;
+  if (r && r.w === game.world) DRAW[r.id]?.[2]?.(r);
 }

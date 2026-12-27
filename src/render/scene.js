@@ -44,7 +44,7 @@ import { fogFx, lanternOut, sinkFx, sinkTop } from './ships.js';
 import { boatsFx, tideFx } from './drift.js';
 import { hallFx } from './halls.js';
 import { duskPools } from './roofs.js';
-import { runGround, runTop } from './runs.js';
+import { runGround, runSky, runTop } from './runs.js';
 import { voyageFog, voyageSea } from './voyage.js';
 import { kitFx, kitGround } from './kits.js';
 import { bandFx, bandGround } from './band.js';
@@ -1064,6 +1064,15 @@ export function render() {
     cx.imageSmoothingEnabled = true;
     cx.drawImage(lightC, 0, 0, lightC.width * LIGHT_DIV, lightC.height * LIGHT_DIV);
     cx.imageSmoothingEnabled = smooth;
+  }
+  if (game.run) {
+    game.cam.x = camX;
+    game.cam.y = camY;
+    cx.setTransform(SC, 0, 0, SC, -camX * SC, -camY * SC);
+    runSky();
+    cx.setTransform(1, 0, 0, 1, 0, 0);
+    game.cam.x = savedCam.x;
+    game.cam.y = savedCam.y;
   }
   if (game.flash > 0) {
     game.flash -= 1 / 60;

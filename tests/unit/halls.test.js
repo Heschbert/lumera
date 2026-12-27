@@ -180,3 +180,15 @@ test('Schneesturm: vom Lager zu allen Feuern und zur Höhle; Schutz liegt auf de
   for (const k of seen) if (storm.sheltered(w, k % w.w, Math.floor(k / w.w))) lee++;
   assert.ok(lee / seen.size > 0.12, 'Windschatten: ' + lee / seen.size);
 });
+
+test('Halt nach einem Rückschlag liegt nie in einer Wand, auch vor den Käfigen der Katakomben', async () => {
+  const { halt } = await import('../../src/game/run.js'),
+    w = cata.genVault(),
+    ok = walk(w, cata.VAULT_START);
+  for (const c of cata.CELLS)
+    for (const d of [-1.4, 0, 1.4]) {
+      const r = { w, at: null };
+      halt(r, c.x, c.y + d);
+      assert.ok(ok.has(r.at), `${c.x},${c.y + d} → ${r.at.x},${r.at.y}`);
+    }
+});

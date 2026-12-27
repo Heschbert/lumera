@@ -18,6 +18,7 @@ import { game } from '../core/state.js';
 import { bark } from '../render/barks.js';
 import { buildLayer } from '../render/chunks.js';
 import { dlg } from '../ui/dialog.js';
+import { DW, SOLID } from '../world/tiles.js';
 import { clampCam } from './camera.js';
 import { enterWorld, transition } from './flow.js';
 import { cata } from './cata.js';
@@ -53,8 +54,27 @@ export function runTick(dt) {
   r.R.tick?.(r, dt);
 }
 
-/** Neuer Halt (Felder). */
-export const halt = (r, x, y) => (r.at = { x, y });
+/** Passt Lio an diese Stelle (Felder), ohne in einer Wand zu stecken? */
+const fits = (w, x, y) =>
+  [-0.4, 0.4].every((a) =>
+    [-0.4, 0.4].every((b) => !SOLID.has(w.t[Math.floor(y + b) * w.w + Math.floor(x + a)] ?? DW)),
+  );
+/** Neuer Halt (Felder). Läge er in einer Wand, gilt die nächste freie Feldmitte. */
+export function halt(r, x, y) {
+  if (!fits(r.w, x, y)) {
+    let best = null;
+    for (let b = -5; b <= 5; b++)
+      for (let a = -5; a <= 5; a++) {
+        const px = Math.floor(x) + a + 0.5,
+          py = Math.floor(y) + b + 0.5,
+          d = Math.hypot(px - x, py - y);
+        if ((!best || d < best.d) && fits(r.w, px, py)) best = { x: px, y: py, d };
+      }
+    if (!best) return;
+    ({ x, y } = best);
+  }
+  r.at = { x, y };
+}
 
 /** Rückschlag: abblenden, zurück zum letzten Halt. */
 export function failRun(line, heal = 0.6) {

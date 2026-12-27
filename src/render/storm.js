@@ -118,9 +118,9 @@ export function stormTop(r) {
   const g = r.gale;
   // drei Schichten Schnee, je näher, desto schneller; der Wind kommt von Osten
   for (const [n, size, v, a] of [
-    [50, 1.1, 60, 0.5],
-    [38, 1.7, 110, 0.7],
-    [16, 2.8, 190, 0.55],
+    [50, 1.1, 60, 0.26],
+    [38, 1.7, 110, 0.4],
+    [16, 2.8, 190, 0.34],
   ])
     for (let k = 0; k < n; k++) {
       const w = VW + 40,

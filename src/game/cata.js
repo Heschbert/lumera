@@ -286,7 +286,8 @@ function hunted(r, dt) {
     burst(c.x * TS, c.y * TS, '#ffe0a0', 18, 70);
     const n = r.cells.filter((q) => q.open).length;
     floatTxt(c.x * TS, c.y * TS - 22, `Frei! ${n} von ${r.cells.length}`, '#9fe8a0');
-    halt(r, c.x, c.y < 8 ? c.y + 1.4 : c.y - 1.4);
+    // dort, wo er steht: vor den Käfigen ist nicht überall Platz
+    halt(r, game.P.x / TS, game.P.y / TS);
   });
   for (const s of r.shafts) if (near(s, 26) && s.x > r.at.x + 2) halt(r, s.x, s.y);
   // Winde: Lio dreht, solange er daneben steht
