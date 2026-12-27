@@ -347,7 +347,7 @@ Testspieler für Kapitel 2–7.
 - #148 Die Meldung „Neue Nebenaufgabe“ blieb in Gesprächen und Spielen stehen, weil ihre Uhr nur beim Laufen lief → `cardTick`.
 - #149 Brick bleibt Brick (Entscheidung des Nutzers); nur an der Tür der BEIZ 18 neue Sprüche mit schwäbischem Einschlag.
 
-## Block Review v3.42.2 (27.12.2026, Note 7 von 10): kleine Punkte vor dem Flug – umgesetzt für v3.43.0
+## Block Review v3.42.2 (27.12.2026, Note 7 von 10): kleine Punkte vor dem Flug – ERLEDIGT in v3.43.0
 
 - Gesprochenes, Antworten, Tipps und Zurufe in Nunito statt Pixelschrift (B, G und 8 waren kaum zu unterscheiden). Namen von Orten,
   Knöpfe und Überschriften bleiben in der Pixelschrift.
