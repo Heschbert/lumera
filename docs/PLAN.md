@@ -345,3 +345,4 @@ Testspieler für Kapitel 2–7.
 ## Block Aufgaben-Band (27.12.2026) – ERLEDIGT in v3.42.2
 
 - #148 Die Meldung „Neue Nebenaufgabe“ blieb in Gesprächen und Spielen stehen, weil ihre Uhr nur beim Laufen lief → `cardTick`.
+- #149 Brick bleibt Brick (Entscheidung des Nutzers); nur an der Tür der BEIZ 18 neue Sprüche mit schwäbischem Einschlag.

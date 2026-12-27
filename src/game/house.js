@@ -52,12 +52,30 @@ const BOUNCER_NO = [
   'Mein Chef sagt, ich soll lächeln. *lächelt* So. Trotzdem nein.',
   'Hast du einen Termin? Nein? Termine gibt’s erst in sechshundert Jahren.',
   'Psst. Hinter dieser Tür ist die Zukunft. Und die hat einen Dresscode.',
+  'Halt. Du kommsch hier net rein. Warum? Weil ich hier steh. So einfach isch des.',
+  'Personalausweis? „Auserwählter“ isch kein Geburtsdatum, Kerle.',
+  'Isch des Schwert echt? Dann bleibt’s draußen. Isch’s net echt, bleibsch du draußen.',
+  'Guck mich net so an. Ich guck zurück. Und ich hab die dunklere Brille.',
+  'Die Welt geht unter? Dann stell dich hinten an. Die Schlange isch da drüben.',
+  'Ich hab nix gegen dich. Ich hab bloß au nix für dich.',
+  'Zehn Jahr steh ich an der Tür. Weisch, was ich gelernt hab? Stehen.',
+  'Prophezeiung? Zeig her. … Da steht nix von „plus eins“.',
+  'Ganz ruhig bleiben. Ich bin au ruhig. Des hier isch mein ruhiges Gsicht.',
+  'Mit dem Umhang bleibsch mir an der Discokugel hängen. Alles schon erlebt.',
 ];
 const BOUNCER_YES = [
   'Du schon wieder. Rein mit dir, bevor ich’s mir anders überlege.',
   'VIP. Very Important Pilzsammler. Geh durch.',
   'Bändchen sitzt? Dann ab auf die Tanzfläche.',
   'Kein Ärger da drin, klar? Und nicht an meine Sonnenbrille fassen.',
+  'Ah, der Kleine mit der Laterne. Nei mit dir, aber Füß abputzen!',
+  'Heut mit Schwert? Von mir aus. Aber getanzt wird ohne.',
+  'Du stehsch auf der Liste. Ganz oben. Isch au sonst keiner drauf.',
+  'Wenn einer fragt: Du warsch nie hier, und ich hab dich nie gsehen.',
+  'Drin isch’s laut, dunkel und teuer. Also alles, wie’s ghört.',
+  'Heut schon die Welt gerettet? Na also. Dann hasch dir a Limo verdient.',
+  'Geh nei. Aber wenn der Tarik singt, kommsch wieder raus. Zu deinem Schutz.',
+  'Der Letzte, der hier gestolpert isch, war ein König. Hab ich au net aufgehoben.',
 ];
 
 /** Brick, der Türsteher vor der BEIZ – viel zu modern für diese Zeit. */
