@@ -10,6 +10,7 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { moment } from '../render/fx.js';
 import { say } from '../ui/dialog.js';
+import { hideHint } from '../ui/toast.js';
 
 /** saved: Flagge der Rettung · shell: Truhe der Muschel · see: was Lio aufleuchten sieht. */
 export const MEMORIES = [
@@ -93,9 +94,10 @@ export function priceHint(id, S = game.S) {
     : ` Retten kostet Mira: „${m.name}“. Du hast keine Muschel aus dieser Zeit.`;
 }
 
-/** Bild einer Erinnerung zeigen (render/memory.js). `fade`: verblasst am Ende. */
-export function showMemory(k, fade = false, dur = 7) {
-  game.memFx = { k, t: 0, dur, fade };
+/** Bild einer Erinnerung zeigen (render/memory.js). `fade`: verblasst am Ende, `fit`: über einer Frage. */
+export function showMemory(k, fade = false, fit = false) {
+  hideHint();
+  game.memFx = { k, t: 0, fade, fit };
 }
 
 /** Der Preis einer Rettung: Das Bild leuchtet auf und verlischt, oder die Muschel hält es. */

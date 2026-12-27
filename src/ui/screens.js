@@ -34,6 +34,7 @@ import { SC, VH, VW, cv, cx, readLayout } from '../render/view.js';
 import { say } from './dialog.js';
 import { el } from './dom.js';
 import { genOver } from '../world/overworld.js';
+import { offlineBadge } from './offline.js';
 import { applySaved } from '../world/world.js';
 import { EPOCHS } from '../world/epochs.js';
 import { COMPANIONS } from '../game/companions.js';
@@ -215,7 +216,7 @@ export function title() {
       ),
       msg,
     ),
-    el('p', { id: 'ver', class: 'ver' }, `Version ${APP_VERSION}`),
+    el('p', { id: 'ver', class: 'ver' }, offlineBadge(), ` Version ${APP_VERSION}`),
     el('div', { class: 'titleR slots' }, el('h3', {}, 'Spielstände'), ...rows),
   );
   scr.classList.add('title');

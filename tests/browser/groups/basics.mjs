@@ -552,4 +552,22 @@ export default async function ({ page, step, drain, expect, base }) {
     });
     expect(ok, 'Entscheidung nicht gespeichert');
   });
+
+  await step('Ohne Netz: Das Spiel startet nach dem ersten Besuch vom Gerät', async () => {
+    const ctx = await page.context().browser().newContext();
+    // Der Service Worker meldet sich in Tests sonst nicht an
+    await ctx.addInitScript(() =>
+      Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }),
+    );
+    const p = await ctx.newPage();
+    await p.goto(base);
+    await p.waitForSelector('#offline.yes', { state: 'attached', timeout: 20000 });
+    await ctx.setOffline(true);
+    // auch mit Zusatz in der Adresse, wie ihn manche Apps beim Teilen anhängen
+    for (const url of ['', '?von=chat']) {
+      await p.goto(base + url);
+      await p.waitForSelector('#slot1', { state: 'attached', timeout: 10000 });
+    }
+    await ctx.close();
+  });
 }

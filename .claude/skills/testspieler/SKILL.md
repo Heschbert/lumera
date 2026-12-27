@@ -37,7 +37,7 @@ Was er nicht kann, gehört als Einschränkung in den Bericht:
 - Er kämpft ordentlich, nicht gut. Vergleiche (vorher/nachher, normal/schwer) sind verlässlicher als einzelne Werte.
 - Fragen mit falscher Antwort beantwortet er der Reihe nach, liest sie also öfter als nötig.
 - Ob es Spaß macht und wie es klingt, beurteilt nur der Nutzer.
-- Geprüft ist er für Kapitel 1. Andere Kapitel haben eigene Szenen und Raumrätsel: zuerst einen Lauf ansehen und
+- Geprüft ist er für Kapitel 0 und 1. Andere Kapitel haben eigene Szenen und Raumrätsel: zuerst einen Lauf ansehen und
   `RUN` und die Rätsel in `tools/lib/player.js` ergänzen.
 
 ## Bericht

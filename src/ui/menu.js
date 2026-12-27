@@ -11,7 +11,7 @@ import { el } from './dom.js';
 import { mapView } from './mapview.js';
 import { diaryPage } from './menu-diary.js';
 import { heldPage } from './menu-held.js';
-import { chosen, onRedraw } from './menu-kit.js';
+import { chosen, icon, onRedraw } from './menu-kit.js';
 import { applySettings, optionsPage } from './menu-options.js';
 import { powersPage } from './menu-powers.js';
 import { questsPage } from './menu-quests.js';
@@ -19,6 +19,7 @@ import { reportPanel } from './report.js';
 
 export { applySettings };
 
+/** Reihenfolge in Paaren: Wohin? (Karte, Aufgaben) · Wer bin ich? (Ausrüstung, Kräfte) · Rückblick und Technik. */
 const TABS = [
   ['map', 'Karte'],
   ['quests', 'Aufgaben'],
@@ -103,7 +104,8 @@ export function initMenu(h) {
       el(
         'button',
         { data: { tab: id }, onclick: () => show(id) },
-        name,
+        icon('tab_' + id),
+        el('span', {}, name),
         id === 'powers' ? newBless : null,
       ),
     ),

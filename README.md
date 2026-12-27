@@ -90,10 +90,10 @@ Dann startet Lumera im Vollbild und im Querformat. Der Spielstand bleibt auf dem
 
 ### Offline spielen (z. B. im Flugzeug)
 
-1. **Einmal mit Netz öffnen** und kurz warten, bis das Spiel läuft. Dabei lädt Lumera alle Dateien
-   auf das Gerät (rund ein paar Megabyte).
-2. Zum Home-Bildschirm hinzufügen (siehe oben), dann immer über dieses Symbol starten.
-3. Ab jetzt läuft das Spiel auch ohne Netz, Spielstände liegen sowieso auf dem Gerät.
+1. **Mit Netz** im Browser öffnen und zum Home-Bildschirm hinzufügen (siehe oben).
+2. Noch mit Netz einmal **über das neue Symbol starten** und warten, bis auf dem Startbildschirm unten rechts
+   **„✓ Läuft auch ohne Netz“** steht. Dann liegen alle Dateien auf dem Gerät.
+3. Ab jetzt läuft das Spiel im Flugmodus und auch in einem Bord-WLAN ohne Internet. Spielstände liegen sowieso auf dem Gerät.
 4. Vor dem Flug einmal mit Netz öffnen: so kommen auch neue Versionen aufs Gerät.
 
 Bitte nicht den Safari-Verlauf oder die Website-Daten löschen – dann sind auch Spielstand und

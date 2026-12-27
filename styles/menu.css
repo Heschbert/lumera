@@ -89,12 +89,26 @@
 #menu .tabs button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 8px;
   flex: 0 1 44px;
   min-height: 32px;
   padding: 2px 12px;
   background: rgba(30, 35, 55, 0.92);
   color: #dfe6f5;
+}
+#menu .tabs .icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+#menu .tabs .dot {
+  margin-left: auto;
+}
+/* Paare rücken zusammen: Weg, Held, Rückblick */
+#menu .tabs [data-tab='held'],
+#menu .tabs [data-tab='diary'] {
+  margin-top: 6px;
 }
 #menu .tabs button.on {
   background: var(--gold);
@@ -581,6 +595,14 @@
     --s: 12px;
     padding-top: calc(6px + env(safe-area-inset-top));
     padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  #menu .tabs button {
+    gap: 6px;
+    padding: 2px 8px;
+  }
+  #menu .tabs .icon {
+    width: 18px;
+    height: 18px;
   }
   #menu .tabs {
     width: 112px;

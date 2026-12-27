@@ -492,6 +492,7 @@ const puzzleHall = function* () {
 // ---------- Dungeon ----------
 const dungeon = function* () {
   const w = D.world,
+    H = HALLS[w.id],
     bad = new Set();
   let idle = 0,
     halls = 0;
@@ -523,6 +524,12 @@ const dungeon = function* () {
       }
       continue;
     }
+    // Halle: erst ein Bild später ist sie aufgebaut
+    if (H && !D.game.hall && (k === H.k || k === H.east)) {
+      yield* rest(0.1);
+      if (!D.game.hall && ++idle > 20) return fail(`Halle ${w.id} baut sich nicht auf`);
+      continue;
+    }
     if (D.game.hall && !D.game.hall.solved && !bad.has(k)) {
       const h = D.game.hall,
         done = yield* puzzleHall();
@@ -543,7 +550,9 @@ const dungeon = function* () {
         ix = a - x * RW,
         iy = b - y * RH;
       // nach einem Fall noch einmal zum Boss
-      const open = r && (r.boss ? !S.done[w.id] : !S.visited[`${w.id}:${x},${y}`]);
+      const seen = S.visited[`${w.id}:${x},${y}`],
+        hall = H && x + ',' + y === H.k && !S.cleared[`${w.id}:${H.done}:pz`] && !bad.has(H.k);
+      const open = r && (r.boss ? !S.done[w.id] : !seen || hall);
       return open && ix > 1 && iy > 1 && ix < RW - 2 && iy < RH - 2;
     };
     const boss = (a, b) => w.def.rooms[Math.floor(a / RW) + ',' + Math.floor(b / RH)]?.boss;
@@ -625,7 +634,26 @@ const RUN = {
     }
   },
 };
-const await_ = { storm: await import('/src/world/storm.js') };
+/** Waldpfad: dem Reh nach, durch die Schwaden rollen, Graulinge ansehen und schlagen, auf der Lichtung das Reh schützen. */
+RUN.wood = function* (r) {
+  const { BANDS, nearWay, onWay } = await_.wood;
+  while (D.game.run === r && !r.ending) {
+    const s = nearWay(D.P.x, D.P.y).s,
+      toDeer = (e) => (e.prey ? Math.hypot(e.x - r.deer.x, e.y - r.deer.y) : dist(e)),
+      foe = r.foes.filter((e) => e.hp > 0).sort((a, b) => toDeer(a) - toDeer(b))[0];
+    if (foe) {
+      yield fightFrame(foe);
+      continue;
+    }
+    if (BANDS.some((b) => b > s && b - s < 34)) inp.rp = 1;
+    const p = onWay(s + 26);
+    yield [p.x - D.P.x, p.y - D.P.y];
+  }
+};
+const await_ = {
+  wood: await import('/src/world/wood.js'),
+  storm: await import('/src/world/storm.js'),
+};
 
 // ---------- Der Kopf: Ziel lesen, hingehen ----------
 const goalNow = () => {
@@ -666,6 +694,8 @@ const think = function* () {
         ok = yield* walk((a, b) => a === e[0] && b === e[1], { goal: e });
       }
     } else if (typeof g.at === 'string') {
+      if (g.at !== 'vortex' && !w.ent?.some((n) => n.d === g.at))
+        return fail(`„${g.short}“: kein Eingang ${g.at} in ${w.id}`);
       const e = g.at === 'vortex' ? w.vortex : w.ent.find((n) => n.d === g.at),
         f = (w.fields || []).find(
           (q) =>
@@ -808,7 +838,14 @@ function readPage() {
   }
   const n = (asked[p.tx] = (asked[p.tx] || 0) + 1),
     tones = ch.some((b) => /tone-/.test(b.className)),
-    b = tones ? (opt.pick === 'last' ? ch[ch.length - 1] : ch[0]) : ch[(n - 1) % ch.length];
+    // Übungshof ablehnen: Er ist freiwillig und hat eine eigene Steuerungsschule
+    b = /Zeig mir im Hof/.test(p.tx)
+      ? ch[ch.length - 1]
+      : tones
+        ? opt.pick === 'last'
+          ? ch[ch.length - 1]
+          : ch[0]
+        : ch[(n - 1) % ch.length];
   now += 600;
   log.text.push('    » ' + b.innerText.replace(/\s+/g, ' '));
   b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
@@ -978,7 +1015,8 @@ export function advance(n) {
   shot = null;
   for (let i = 0; i < n && !shot && !finished; i++) step();
   if (shot) {
-    // einmal wirklich zeichnen
+    // einmal wirklich zeichnen; eingeblendete Bilder stehen dabei schon ganz da
+    if (D.game.memFx) D.game.memFx.t += 1;
     runFrames();
     runFrames();
   }

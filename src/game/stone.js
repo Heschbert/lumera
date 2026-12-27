@@ -148,20 +148,23 @@ function talkUla() {
   say([line, '|Ula versorgt deine Wunden. Dein Leben ist wieder voll. Gespeichert.']);
 }
 
-/** Bilderrätsel an der Felswand: Lio lernt die Zeichen des Stammes. */
+/** Bilderrätsel an der Felswand: Lio lernt die Zeichen des Stammes. `pic`: Bild in render/memory.js. */
 const SIGNS = [
   {
-    tx: 'Li zeigt auf ein Bild: eine rote Flamme. Sie hält die Hand darüber und zieht sie schnell weg. „Feu-ra!“',
+    pic: 'fire',
+    tx: 'Li hält die Hand vor das Bild und zieht sie schnell weg. „Feu-ra!“',
     opts: ['Feuer – heiß', 'Wasser – nass', 'Sonne – hell'],
     ok: 0,
   },
   {
-    tx: 'Ein großes Tier mit Hörnern, um es herum viele kleine Gestalten mit Speeren. Li hebt den Arm wie zum Wurf. „Ugh-ugh!“',
+    pic: 'hunt',
+    tx: 'Li hebt den Arm wie zum Wurf. „Ugh-ugh!“',
     opts: ['Tanz – Feier', 'Jagd – alle zusammen', 'Schlaf – Nacht'],
     ok: 1,
   },
   {
-    tx: 'Ganz neu an der Wand: eine Gestalt in Schwarz. Um sie herum ist der Fels grau abgekratzt. Li flüstert: „Kra. Kra-tuk.“',
+    pic: 'black',
+    tx: 'Dieses Bild ist ganz neu. Li flüstert: „Kra. Kra-tuk.“',
     opts: ['Freund – gut', 'Häuptling – stark', 'Gefahr – böse'],
     ok: 2,
   },
@@ -170,6 +173,7 @@ const SIGNS = [
 function signPuzzle(i = 0) {
   const S = game.S;
   if (i >= SIGNS.length) {
+    game.memFx = null;
     S.flags.st_lang = 1;
     store();
     sfx.secret();
@@ -180,6 +184,7 @@ function signPuzzle(i = 0) {
     ]);
   }
   const q = SIGNS[i];
+  if (game.memFx?.k !== q.pic) showMemory(q.pic, false, true);
   ask('Li', q.tx, q.opts, (k) => {
     if (k === q.ok) {
       sfx.pick();

@@ -22,6 +22,7 @@ import { sceneOn } from './game/beat.js';
 import { renderTitle, startJump, title } from './ui/screens.js';
 import { pendingJump } from './ui/jump.js';
 import { applySettings, close as closeMenu, initMenu } from './ui/menu.js';
+import { initOffline } from './ui/offline.js';
 import { playIntro } from './ui/intro.js';
 import { loadSettings } from './core/settings.js';
 import { initGoal } from './ui/goal.js';
@@ -104,11 +105,7 @@ else playIntro();
 requestAnimationFrame(frame);
 
 // Frische Dateien nach Updates und Start ohne Netz (nicht in Tests/eingebettet).
-if ('serviceWorker' in navigator && !navigator.webdriver && window.top === window) {
-  navigator.serviceWorker.register('sw.js').catch(() => {
-    /* ohne Service Worker weiter */
-  });
-}
+if ('serviceWorker' in navigator && !navigator.webdriver && window.top === window) initOffline();
 
 // Test- und Entwicklerzugang, nur mit ?debug in der Adresse.
 if (new URLSearchParams(location.search).has('debug')) {

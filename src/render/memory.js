@@ -33,6 +33,66 @@ const sky = (a, b) => {
   cx.fillRect(-60, -60, 120, 120);
 };
 
+// Höhlenmalerei: Fels, Ocker und Holzkohle, gemeinsam für alle Bilder von Li
+const OCHRE = '#a8402a',
+  CHAR = '#1e1614';
+function rock() {
+  R('#a8866a', -60, -60, 120, 120);
+  O('rgba(214,178,140,.35)', -6, -10, 34);
+  for (let k = 0; k < 14; k++)
+    R('rgba(70,40,24,.18)', -40 + ((k * 37) % 80), -40 + ((k * 23) % 80), 14, 1.4);
+}
+/** Gefüllte Form und Strich aus Punkten [x, y, x, y, …], weich verbunden. */
+const S = (c, p) => {
+  cx.fillStyle = c;
+  cx.beginPath();
+  for (let k = 0; k < p.length; k += 2) cx.lineTo(p[k], p[k + 1]);
+  cx.fill();
+  cx.strokeStyle = c;
+  cx.lineWidth = 2;
+  cx.lineJoin = 'round';
+  cx.closePath();
+  cx.stroke();
+};
+const L = (c, w, p) => {
+  cx.strokeStyle = c;
+  cx.lineWidth = w;
+  cx.lineCap = cx.lineJoin = 'round';
+  cx.beginPath();
+  for (let k = 0; k < p.length; k += 2) cx.lineTo(p[k], p[k + 1]);
+  cx.stroke();
+};
+/** Der Mann in Schwarz: auf jedem Bild dieselbe Gestalt, Kapuze, zerfetzter Umhang, eine Hand ausgestreckt. */
+function dark(x, y, s = 1) {
+  cx.save();
+  cx.translate(x, y);
+  cx.scale(s, s);
+  // Umhang mit gezacktem Saum
+  S(
+    CHAR,
+    [
+      -4, -17, 4, -17, 8, -9, 9, 4, 12, 19, 8, 15, 5, 20, 1, 16, -3, 21, -6, 16, -11, 20, -9, 4, -8,
+      -9,
+    ],
+  );
+  // Kapuze, leicht nach vorn geneigt
+  S(CHAR, [-5, -15, -6, -23, -1, -29, 6, -26, 8, -20, 4, -15]);
+  // Arm und lange Finger
+  L(CHAR, 3.4, [5, -11, 14, -9, 21, -11]);
+  for (const k of [-5, -1, 3]) L(CHAR, 1.4, [21, -11, 27, -11 + k]);
+  // Im Gesicht ist der Fels stehen geblieben: zwei helle Kratzer
+  L('#d8c8b0', 1.3, [1, -22, 2.4, -21.4]);
+  L('#d8c8b0', 1.3, [4.4, -21.6, 5.8, -22.2]);
+  cx.restore();
+}
+function hand(x, y) {
+  O('#e8d2b0', x, y, 4.5);
+  for (let k = 0; k < 5; k++) {
+    const a = -2.5 + k * 0.45;
+    L('#e8d2b0', 2, [x, y, x + Math.cos(a) * 9, y + Math.sin(a) * 9]);
+  }
+}
+
 /** Bilder im Koordinatenraum −40…40. */
 const PICS = {
   kroh(t) {
@@ -120,15 +180,11 @@ const PICS = {
   },
   /** Lis Bild an der Felswand: der Mann in Schwarz und ein Kind mit einem Stern. */
   star(t) {
-    R('#a8866a', -60, -60, 120, 120);
-    for (let k = 0; k < 14; k++)
-      R('rgba(70,40,24,.18)', -40 + ((k * 37) % 80), -40 + ((k * 23) % 80), 14, 1.4);
-    R('#1e1614', -18, -14, 11, 34);
-    O('#1e1614', -12.5, -20, 7);
-    R('#1e1614', -8, -4, 14, 3);
-    R('#a8402a', 11, 6, 7, 14);
-    O('#a8402a', 14.5, 1, 5);
-    R('#a8402a', 14, -8, 2, 12);
+    rock();
+    dark(-15, 3, 0.95);
+    R(OCHRE, 11, 6, 7, 14);
+    O(OCHRE, 14.5, 1, 5);
+    R(OCHRE, 14, -8, 2, 12);
     const p = 5 + Math.sin(t * 3);
     cx.fillStyle = '#f0c040';
     cx.beginPath();
@@ -138,6 +194,77 @@ const PICS = {
       cx.lineTo(15 + Math.cos(a) * r, -15 + Math.sin(a) * r);
     }
     cx.fill();
+  },
+  /** Lis Zeichen (Bilderrätsel): eine Flamme, davor ihre Hand. */
+  fire(t) {
+    rock();
+    const f = Math.sin(t * 5) * 1.2;
+    S('#8e2f1c', [
+      -20,
+      22,
+      -17,
+      0,
+      -9,
+      7,
+      -5,
+      -14 - f,
+      1,
+      -28 + f,
+      7,
+      -9,
+      12,
+      -2 + f,
+      17,
+      7,
+      19,
+      22,
+    ]);
+    S('#d0592a', [-12, 22, -9, 9, -4, 11, 0, -10 + f, 6, 6, 11, 10, 12, 22]);
+    S('#f0b040', [-5, 22, -3, 13, 0, 4 - f, 4, 13, 6, 22]);
+    for (const k of [-1, 1]) L(CHAR, 4, [-19 * k, 30, 19 * k, 21]);
+    // Hand: Abdruck am Rand, wie auf echten Höhlenwänden
+    hand(26, -14);
+  },
+  /** Lis Zeichen: ein großes Tier mit Hörnern, Jäger mit Speeren im Kreis. */
+  hunt(t) {
+    rock();
+    S(
+      '#6e2c1c',
+      [-19, -2, -17, -12, -8, -17, 2, -13, 12, -12, 17, -5, 16, 5, 10, 6, -8, 6, -15, 5],
+    );
+    for (const x of [-13, -8, 7, 12]) L('#6e2c1c', 3, [x, 3, x + 1, 14]);
+    O('#6e2c1c', -20, -3, 6);
+    L(CHAR, 2, [-22, -8, -29, -12, -30, -19]);
+    L(CHAR, 2, [-18, -9, -21, -16, -18, -21]);
+    L('#6e2c1c', 1.6, [16, -6, 21, 2]);
+    const w = Math.sin(t * 4) * 1.5;
+    for (const [x, y, d] of [
+      [-31, 18, 1],
+      [-15, 25, 1],
+      [4, 27, -1],
+      [21, 22, -1],
+      [30, 6, -1],
+    ]) {
+      O(OCHRE, x, y - 7, 2.6);
+      L(OCHRE, 2.2, [x, y - 5, x, y + 1]);
+      L(OCHRE, 1.8, [x - 3, y + 7, x, y + 1, x + 3, y + 7]);
+      L(CHAR, 1.3, [x - 4 * d, y - w * 0.4, x + 8 * d, y - 13 - w]);
+    }
+  },
+  /** Lis Zeichen: der Mann in Schwarz, ringsum ist der Fels grau abgekratzt. */
+  black() {
+    rock();
+    cx.save();
+    cx.globalAlpha *= 0.9;
+    for (let k = 0; k < 64; k++) {
+      const a = k * 2.4,
+        r = 15 + ((k * 7) % 17);
+      const x = Math.cos(a) * r,
+        y = Math.sin(a) * r * 1.25;
+      L(k % 3 ? '#8f8c88' : '#b4b0aa', 1.6, [x - 5, y + 4, x + 5, y - 4]);
+    }
+    cx.restore();
+    dark(-3, 4, 1.2);
   },
   /** Rußschrift an der Mauer in Rußheim. */
   wall() {
@@ -169,7 +296,10 @@ export function drawMemory() {
   if (!m) return;
   m.t += Math.max(0, Math.min(0.1, game.tm - (m.last ?? game.tm)));
   m.last = game.tm;
-  const u = cv.height / 200,
+  // Steht darunter eine Frage mit hohem Kasten, passt sich das Bild in den Platz darüber ein
+  const top = m.fit && document.getElementById('dlg').offsetTop / innerHeight,
+    size = top ? Math.min(0.23, (top - 0.03) / 2) : 0.23,
+    u = (cv.height * size) / 46,
     r = 40,
     a = Math.min(1, m.t / 0.6),
     // Verblassen: beginnt, wenn die Szene weitergeht (Zeit), und lässt nur Grau zurück
@@ -178,7 +308,7 @@ export function drawMemory() {
   cx.setTransform(1, 0, 0, 1, 0, 0);
   cx.fillStyle = `rgba(6,6,14,${0.55 * a})`;
   cx.fillRect(0, 0, cv.width, cv.height);
-  cx.translate(cv.width * 0.42, cv.height * 0.29);
+  cx.translate(cv.width * 0.42, cv.height * (top ? top / 2 : 0.29));
   cx.scale(u * 1.15, u * 1.15);
   const g = cx.createRadialGradient(0, 0, r * 0.8, 0, 0, r * 1.5);
   g.addColorStop(0, `rgba(255,232,170,${0.6 * a * (1 - gone)})`);
