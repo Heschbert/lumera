@@ -128,3 +128,17 @@ test('Moostempel: Die Bomben stehen im Raum des großen Schlüssels, durch den j
   game.S.items.bombs = true;
   assert.match(weakTip('golem'), /Bombe/);
 });
+
+test('Halle: An beiden Enden liegt die Tür neben der Kerbe und den Knöpfen, nicht darunter', async () => {
+  const { hallMid } = await import('../../src/game/camera.js');
+  const VW = 415, // iPhone 12 Pro quer, in Spielpixeln
+    W = 480,
+    notch = 26,
+    keys = 57,
+    mid = W / 2,
+    at = (x) => hallMid(mid, (W - VW) / 2, x, notch, keys) - VW / 2;
+  assert.ok(-at(24) >= 23, 'linke Mauer unter der Kerbe');
+  assert.ok(W - at(W - 24) <= VW - keys, 'rechte Tür unter den Knöpfen');
+  assert.equal(at(mid), mid - VW / 2);
+  assert.equal(hallMid(mid, -10, 0, notch, keys), mid);
+});

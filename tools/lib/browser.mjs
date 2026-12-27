@@ -55,7 +55,7 @@ export function launch() {
 
 /**
  * Neue Seite auf einem emulierten Smartphone (Pixeldichte 1, schneller als 3).
- * `app`: als Web-App vom Home-Bildschirm (Vollbild ohne Browserleisten, z. B. iPhone 13: 844×390).
+ * `app`: als Web-App vom Home-Bildschirm (Vollbild ohne Browserleisten, z. B. iPhone 13: 844×390 mit Kerbe).
  * `problems` sammelt JS-Fehler, Konsolenfehler und fehlende Dateien.
  */
 export async function phonePage(browser, { dev = 'ip', dpr = 1, app = false } = {}) {
@@ -68,6 +68,13 @@ export async function phonePage(browser, { dev = 'ip', dpr = 1, app = false } = 
     deviceScaleFactor: dpr,
   });
   const page = await ctx.newPage();
+  // Kerbe: Vollbild quer verdeckt sie links 47 Punkte (iPhone 12 bis 14), rechts lässt iOS ebenso viel frei
+  if (app && dev === 'ip') {
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', {
+      insets: { left: 47, right: 47, bottom: 21 },
+    });
+  }
   const problems = [];
   page.on('pageerror', (e) => problems.push('JS-Fehler: ' + e.message));
   page.on('console', (m) => m.type() === 'error' && problems.push('Konsole: ' + m.text()));

@@ -5,7 +5,7 @@
  */
 import { RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
-import { DPR, SC, VH, VW, setZoom } from '../render/view.js';
+import { DPR, SC, VH, VW, hudL, hudR, setZoom } from '../render/view.js';
 import { route, walkable } from '../world/path.js';
 import { dlg, speaking } from '../ui/dialog.js';
 import { gliding, sceneOn, stroll } from './beat.js';
@@ -123,6 +123,13 @@ function wantZoom(f) {
   return f.see?.length === 2 && !game.world.inside && dlg?.pages.length >= 3 ? 1.1 : camAt.z;
 }
 
+/**
+ * Bildmitte einer Halle (Mitte `mid`, halbe Überbreite `slack`), wenn Lio bei `x` steht. An den Enden rückt sie weiter,
+ * als die Halle reicht: `left` und `right` sind dort verdeckt (Kerbe des iPhones, Knöpfe), sonst lägen Türen darunter.
+ */
+export const hallMid = (mid, slack, x, left, right) =>
+  slack > 0 ? mid + Math.max(-slack - left, Math.min(slack + right, x - mid)) : mid;
+
 export function clampCam(snap, dt = 1 / 60) {
   // neuer Ort: Ein Gespräch von vorher zählt nicht mehr
   if (snap && !dlg) camAt.dlg = false;
@@ -136,7 +143,8 @@ export function clampCam(snap, dt = 1 / 60) {
     mx = game.roomCam.x;
     // Halle über zwei Felder: Das Bild läuft mit, soweit sie breiter ist als der Bildschirm
     const slack = ((game.room.w || 1) * RW * TS - VW) / 2;
-    if (game.room.w > 1 && slack > 0) mx += Math.max(-slack, Math.min(slack, f.x - mx));
+    if (game.room.w > 1)
+      mx = hallMid(mx, slack, f.x, ((hudL + 6) * DPR) / SC, ((hudR + 70) * DPR) / SC);
     my = game.roomCam.y + 6;
     // Bühne im Bossraum: Figuren über die Dialogbox heben, bei einer Frage noch höher
     if (f.dlg && game.stageFocus)
