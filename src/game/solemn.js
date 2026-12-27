@@ -8,6 +8,7 @@ export const solemn = () =>
   !!(
     game.nightAct ||
     game.nightAldren ||
+    game.flee ||
     game.flight ||
     game.sink ||
     game.sail ||

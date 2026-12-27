@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 25;
+export const SAVE_VERSION = 26;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -404,6 +404,27 @@ function migrate(s) {
   const ver = typeof s.v === 'number' ? s.v : 0;
   if (ver < 13)
     s = rebuilt(s, 'plant', { 'plant:2,2:pz': 'plant:2,2:pz', 'plant:2,0': 'plant:1,0' });
+  // v25 → v26: Der Moostempel ist kleiner und hat eine Herzkammer. Wer schon dort war, hat den Waldpfad hinter sich
+  if (ver < 26) {
+    const been =
+        (isObj(s.done) && s.done.moss) ||
+        Object.keys(isObj(s.visited) ? s.visited : {}).some((k) => k.startsWith('moss:')),
+      won = isObj(s.done) && s.done.moss;
+    s = rebuilt(s, 'moss', {
+      'moss:2,2': 'moss:2,2',
+      'moss:2,2:pz': 'moss:2,2:pz',
+      'moss:0,1': 'moss:0,1',
+      'moss:2,0': 'moss:0,0',
+    });
+    const keys = { ...(isObj(s.keys) ? s.keys : {}) },
+      bkeys = { ...(isObj(s.bkeys) ? s.bkeys : {}) },
+      cleared = { ...(isObj(s.cleared) ? s.cleared : {}) };
+    delete keys.moss;
+    delete bkeys.moss;
+    if (won) ((keys.moss = 1), (bkeys.moss = 1), (cleared['moss:1,1:pz'] = 1));
+    s = { ...s, keys, bkeys, cleared };
+    if (been) s.flags = { ...(isObj(s.flags) ? s.flags : {}), c0_wood: 1 };
+  }
   if (ver < 14) s = rebuilt(s, 'mine', { 'mine:1,2:pz': 'mine:2,2:pz', 'mine:0,1': 'mine:0,0' });
   // v14 → v15: die übrigen fünf Epochen-Dungeons (world/kits.js)
   if (ver < 15) {

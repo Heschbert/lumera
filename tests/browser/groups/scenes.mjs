@@ -98,7 +98,7 @@ export default async function ({ page, step, drain, expect }) {
         d.enterDun(id);
         delete d.S.cleared[`${id}:${done}:pz`];
       },
-      [id, H.done, H.tool],
+      [id, H.done, H.tool || 'bombs'],
     );
     await page.waitForTimeout(900);
     await drain();
@@ -151,6 +151,48 @@ export default async function ({ page, step, drain, expect }) {
     const key = `${id}:${H.done}:pz`;
     await until((key) => !!window.__dbg.S.cleared[key], key);
   };
+
+  await step('Mittelalter: Waldpfad mit dem Reh, Graulinge, Ankunft am Moostempel', async () => {
+    const { GLADE, WOOD_END } = await import('../../../src/world/wood.js');
+    await go('over', ['amulet'], ['c0_wood', 'c0_deer', 'c0_deer_lost', 'c0_night'], 'bombs');
+    await page.evaluate(() => {
+      const { S } = window.__dbg;
+      S.done.moss = false;
+      S.items.sword = true;
+    });
+    await put(19, 27);
+    await running('wood');
+    await drain();
+    // Angesehen steht der Grauling still, sonst kommt er näher
+    const moved = await page.evaluate(async () => {
+      const d = window.__dbg,
+        { P, game: g } = d,
+        way = (dir) => {
+          const e = d.mkEnemy('grau', P.x + 90, P.y);
+          Object.assign(e, { thru: 1, cool: 0 });
+          P.dir = dir;
+          g.ents = [e];
+          for (let i = 0; i < 20; i++) d.update(1 / 60);
+          return P.x + 90 - e.x;
+        };
+      return [way(3), way(2)];
+    });
+    expect(moved[0] === 0 && moved[1] > 5, 'Grauling: ' + moved);
+    // Auf der Lichtung: beide zerschlagen, bevor sie beim Reh sind
+    await page.evaluate(
+      ({ x, y }) => Object.assign(window.__dbg.game.run.deer, { x, y, i: 8 }),
+      GLADE,
+    );
+    await put(GLADE.x - 4, GLADE.y);
+    await until(() => !!window.__dbg.game.run.glade);
+    await page.evaluate(() => window.__dbg.game.run.pair.forEach((e) => (e.hp = 0)));
+    await until(() => !!window.__dbg.game.run.free);
+    await put(WOOD_END.x - 0.5, WOOD_END.y - 0.5);
+    await landed('over');
+    const f = await page.evaluate(() => window.__dbg.S.flags);
+    expect(f.c0_wood && f.c0_deer && !f.c0_deer_lost, 'Waldpfad nicht geschafft');
+  });
+  await step('Moostempel: Farben durch die Herzkammer tragen', () => hall('moss'));
 
   await step(
     'Steinzeit: durch das Tor in den Schneesturm, drei Feuer, Eis vor der Höhle',

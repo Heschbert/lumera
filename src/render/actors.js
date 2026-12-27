@@ -6,6 +6,7 @@ import { hoplitFigure } from './cata.js';
 import { kesselFigure } from './lore.js';
 import { shardFigure } from './eva.js';
 import { duskFigure } from './roofs.js';
+import { grauFigure } from './wood.js';
 import { chestWaits } from '../world/epochs.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
@@ -1036,6 +1037,9 @@ export function drawEnemy(e) {
       if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 50)), 0);
       if (flash) cx.globalAlpha *= 0.55;
       hoplitFigure(e.face ?? 1.57, a * (e.st === 'lunge' ? 9 : 4), openHoplit(e));
+      break;
+    case 'grau':
+      grauFigure(e, flash);
       break;
     case 'wolf': {
       const left = Math.cos(e.st === 'lunge' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) < 0;

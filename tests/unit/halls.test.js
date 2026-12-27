@@ -12,12 +12,14 @@ import * as lore from '../../src/world/lore.js';
 import * as roofs from '../../src/world/roofs.js';
 import * as storm from '../../src/world/storm.js';
 import * as tube from '../../src/world/tube.js';
+import * as wood from '../../src/world/wood.js';
+import { looksAt } from '../../src/entities/grau.js';
 import { SOLID } from '../../src/world/tiles.js';
 import { hallDoors, solveHall } from './helpers/halls.js';
 import { solveKit } from './helpers/kits.js';
 
 /** Kürzeste Lösung je Halle (Handgriffe). */
-const HALL_STEPS = { mammoth: 8, labyr: 9, mine: 10, plant: 17, tv: 16, reactor: 10 };
+const HALL_STEPS = { moss: 6, mammoth: 8, labyr: 9, mine: 10, plant: 17, tv: 16, reactor: 10 };
 for (const [id, want] of Object.entries(HALL_STEPS))
   test(`Halle ${id}: lösbar, ohne Sackgasse, der Ausgang ist danach frei`, () => {
     const H = HALLS[id];
@@ -191,4 +193,31 @@ test('Halt nach einem Rückschlag liegt nie in einer Wand, auch vor den Käfigen
       halt(r, c.x, c.y + d);
       assert.ok(ok.has(r.at), `${c.x},${c.y + d} → ${r.at.x},${r.at.y}`);
     }
+});
+
+test('Waldpfad: Weg, Lichtung und Ausgang sind frei; das Reh läuft nie durch einen Baum', () => {
+  const w = wood.genWood(),
+    r = walk(w, wood.WOOD_START);
+  for (const [x, y] of wood.WAY) assert.ok(r.has({ x, y }), x + ',' + y);
+  assert.ok(r.has(wood.GLADE) && r.has(wood.WOOD_END));
+  for (let i = 1; i < wood.WAY.length; i++)
+    for (let k = 0; k <= 1; k += 0.02) {
+      const x = wood.WAY[i - 1][0] + (wood.WAY[i][0] - wood.WAY[i - 1][0]) * k,
+        y = wood.WAY[i - 1][1] + (wood.WAY[i][1] - wood.WAY[i - 1][1]) * k;
+      assert.ok(r.has({ x, y }), `Baum auf dem Weg: ${x},${y}`);
+    }
+});
+
+test('Grauling: Lio sieht, was vor ihm steht, nie zwei Gegner auf beiden Seiten', () => {
+  const P = { x: 0, y: 0 };
+  for (let dir = 0; dir < 4; dir++) {
+    const at = [
+      [0, 60],
+      [0, -60],
+      [-60, 0],
+      [60, 0],
+    ][dir];
+    assert.ok(looksAt({ ...P, dir }, ...at));
+    assert.ok(!looksAt({ ...P, dir }, -at[0], -at[1]));
+  }
 });

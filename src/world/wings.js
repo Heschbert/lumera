@@ -1,5 +1,5 @@
 /**
- * Ostflügel: Moostempel und die vier Hallen der Linsen (Düne und Gezeiten nicht mehr, Review 3) bekommen eine zusätzliche Spalte
+ * Ostflügel: Die vier Hallen der Linsen (Düne und Gezeiten nicht mehr, Review 3; Moostempel nicht mehr seit v3.36) bekommen eine zusätzliche Spalte
  * (x = 3) mit einem Rätselraum und einem Kampfraum, in dem der große Schlüssel
  * liegt. Die Bosstür braucht dafür den großen Schlüssel; wo der bisher lag,
  * gibt es jetzt einen kleinen Schlüssel, der die Tür zum Flügel öffnet.
@@ -8,28 +8,6 @@
  * `items` tauscht den Inhalt eines Raums (chest/clear/pzChest).
  */
 const WINGS = {
-  moss: {
-    doors: ['2,1>3,1:l', '3,1>3,0:q'],
-    patch: { doors: { '1,1>1,0:l': '1,1>1,0:k' } },
-    rooms: {
-      '3,1': {
-        e: ['slime', 'bat'],
-        pz: 'plates',
-        m: [
-          '.............',
-          '.............',
-          '..B.......B..',
-          '.....S.S.....',
-          '.............',
-          '.S.........S.',
-          '...._...._...',
-          '.............',
-          '.............',
-        ],
-      },
-      '3,0': { e: ['knight', 'slime', 'slime'], clear: 'bkey', shut: 1, l: 'pillars' },
-    },
-  },
   frost: {
     doors: ['2,1>3,1:l', '3,1>3,0:q'],
     patch: { items: { '0,0': 'key' } },

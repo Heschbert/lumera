@@ -70,7 +70,192 @@ const PRESS = ['255,150,60', '90,210,240', '200,130,250'];
 
 const ISLE = ['255,214,120', '120,226,255'];
 
+/** Farben der Herzkammer; das Zeichen (Punkt, Raute, beide) hilft allen, die Farben schlecht unterscheiden. */
+const HUE = { y: '255,214,70', b: '90,176,255', by: '120,224,100' };
+const NEED = { Y: 'y', B: 'b', G: 'by' };
+function sign(g, c, x, y, s = 1) {
+  const n = c.length;
+  [...c].forEach((q, k) => {
+    const X = x + (n > 1 ? (k ? 4 : -4) : 0) * s,
+      col = `rgb(${HUE[q]})`;
+    oval(g, 'rgba(10,20,10,.75)', X, y, 4.2 * s, 4.2 * s);
+    if (q === 'y') oval(g, col, X, y, 2.7 * s);
+    else poly(g, col, [X, y - 3.4 * s], [X + 3 * s, y], [X, y + 3.4 * s], [X - 3 * s, y]);
+  });
+}
+
 const DRAW = {
+  moss: {
+    paint(g, h) {
+      const { H, st } = h,
+        won = st.done;
+      for (let i = 0; i < HW * HH; i++) {
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          c = at(H, i),
+          r = rnd(i, 41);
+        // Erde und Steinplatten; grau, bis das Herz schlägt
+        box(
+          g,
+          won ? (r < 0.5 ? '#4f7a42' : '#48723c') : r < 0.5 ? '#66705f' : '#5e6858',
+          x,
+          y,
+          TS,
+          TS,
+        );
+        if (r > 0.62) box(g, won ? '#5f8f4c' : '#747e6c', x + 1, y + 1, 13, 13);
+        if (r < 0.3)
+          for (const a of [-1, 0, 1])
+            line(g, won ? '#8ccf62' : '#8a9280', 1, [x + 8, y + 13], [x + 8 + a * 4, y + 7]);
+        if (won && r > 0.86) {
+          oval(g, r > 0.93 ? '#ffe27a' : '#9ad0ff', x + 8, y + 8, 2.2);
+          oval(g, '#fff', x + 8, y + 8, 0.9);
+        }
+        if (NEED[c] && H.tile(c, st, i) === '.') box(g, `rgba(${HUE[NEED[c]]},.28)`, x, y, TS, TS);
+      }
+      for (let i = 0; i < HW * HH; i++) {
+        const c = at(H, i),
+          x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          k = rnd(i, 43);
+        if (H.tile(c, st, i) !== '#' || 'ybwH'.includes(c)) continue;
+        if (c === '#') {
+          box(g, 'rgba(0,0,0,.3)', x + 1, y + 13, 16, 4);
+          box(g, won ? '#34543a' : '#434b42', x, y - 11, TS, 27);
+          box(g, won ? '#5a8a4c' : '#78826f', x, y - 11, TS, 7);
+          box(g, won ? '#86c468' : '#98a28c', x, y - 11, TS, 2);
+          if (k > 0.5) oval(g, won ? '#6fae52' : '#8a9480', x + 4 + k * 8, y - 3, 4, 5);
+          continue;
+        }
+        // Wurzeln, in der Farbe ihrer Knospen
+        const q = NEED[c] || 'by';
+        box(g, 'rgba(0,0,0,.35)', x, y + 11, TS, 5);
+        for (let n = 0; n < 4; n++) {
+          const a = x + 2 + n * 4;
+          line(
+            g,
+            n % 2 ? '#5a4632' : '#6e573e',
+            3.4,
+            [a, y + 14],
+            [a + (n % 2 ? 4 : -3), y + 3],
+            [a + (n % 2 ? -1 : 3), y - 10],
+          );
+        }
+        for (const [a, b] of [
+          [3, 9],
+          [13, 1],
+          [4, -7],
+        ])
+          oval(g, `rgb(${HUE[q]})`, x + a, y + b, 1.7);
+      }
+      if (won) return;
+      // ein Zeichen je Wurzeltor, in der Mitte
+      const mids = { Y: [], B: [], G: [] };
+      for (let i = 0; i < HW * HH; i++) if (NEED[at(H, i)]) mids[at(H, i)].push(i);
+      for (const [c, l] of Object.entries(mids)) {
+        if (H.tile(c, st, l[0]) === '.') continue;
+        for (const i of l) {
+          if (l.includes(i - 1) || l.includes(i - HW)) continue;
+          const wide = l.includes(i + 1);
+          sign(
+            g,
+            NEED[c],
+            ((i % HW) + (wide ? 1 : 0.5)) * TS,
+            (Math.floor(i / HW) + (wide ? 0.2 : 0.8)) * TS,
+            1.35,
+          );
+        }
+      }
+    },
+    live(h, L) {
+      const { H, st } = h,
+        T = game.tm,
+        X0 = game.P.x,
+        won = st.done;
+      for (let i = 0; i < HW * HH; i++) {
+        const c = at(H, i),
+          x = (i % HW) * TS + 8,
+          y = Math.floor(i / HW) * TS + 8;
+        if (c === 'y' || c === 'b') {
+          const a = Math.sin(T * 1.6 + i) * 0.12;
+          oval(cx, 'rgba(0,0,0,.35)', x, y + 7, 8, 3);
+          line(cx, '#4f7a42', 2.4, [x, y + 7], [x + a * 20, y - 4]);
+          glowAt(x, y - 6, 30, HUE[c], 0.35);
+          for (let n = 0; n < 7; n++) {
+            const q = n * 0.898 + a;
+            oval(cx, `rgb(${HUE[c]})`, x + Math.cos(q) * 6, y - 7 + Math.sin(q) * 4.4, 3.6, 3);
+          }
+          sign(cx, c, x, y - 7, 1.1);
+          L(x, y - 6, 52);
+        } else if (c === 'w') {
+          oval(cx, '#4a5048', x, y + 2, 9.4, 6.6);
+          oval(cx, '#b4bcc4', x, y + 1, 7.4, 4.8);
+          cx.strokeStyle = 'rgba(255,255,255,.6)';
+          cx.lineWidth = 1;
+          cx.beginPath();
+          cx.ellipse(x, y + 1, 2 + ((T * 4) % 5), 1.4 + ((T * 2.6) % 3), 0, 0, 7);
+          cx.stroke();
+          L(x, y, 36);
+        } else if (c === 'H') {
+          // das Herz: ein Knoten aus Moos und Wurzeln, der schlägt
+          const b = 1 + (won ? 0.1 : 0.035) * Math.max(0, Math.sin(T * (won ? 5 : 2.2))) ** 3,
+            m = won ? '#6cc452' : '#8d948a';
+          oval(cx, 'rgba(0,0,0,.4)', x, y + 8, 14, 4);
+          for (const s of [-1, 1])
+            for (const k of [6, 12])
+              line(
+                cx,
+                won ? '#5a4632' : '#5c5c5a',
+                2.6,
+                [x, y],
+                [x + s * k, y + 3],
+                [x + s * (k + 5), y + 9],
+              );
+          oval(cx, m, x - 4.6 * b, y - 7, 7 * b, 7 * b);
+          oval(cx, m, x + 4.6 * b, y - 7, 7 * b, 7 * b);
+          poly(cx, m, [x - 11 * b, y - 5], [x + 11 * b, y - 5], [x, y + 8 * b]);
+          oval(cx, won ? 'rgba(220,255,180,.7)' : 'rgba(214,218,210,.4)', x - 5, y - 10, 3, 2.4);
+          if (won) glowAt(x, y - 4, 90, HUE.by, 0.5);
+          else sign(cx, 'by', x, y - 20 + Math.sin(T * 2) * 1.2, 1.5);
+          L(x, y - 4, won ? 150 : 58);
+        }
+      }
+      // Lio trägt die Farbe: ein Ring um die Füße, das Zeichen über dem Kopf
+      const [rx, ry] = H.k.split(',').map(Number),
+        px = X0 - (rx * RW + 1) * TS,
+        py = game.P.y - (ry * RH + 1) * TS;
+      if (st.c) {
+        glowAt(px, py + 4, 34, HUE[st.c], 0.55);
+        cx.strokeStyle = `rgb(${HUE[st.c]})`;
+        cx.lineWidth = 2;
+        cx.beginPath();
+        cx.ellipse(px, py + 7, 11 + Math.sin(T * 4), 4.6, 0, 0, 7);
+        cx.stroke();
+        sign(cx, st.c, px, py - 23, 1.35);
+        for (let k = 0; k < 5; k++) {
+          const q = (T * 0.7 + k * 0.2) % 1;
+          oval(
+            cx,
+            `rgba(${HUE[st.c]},${1 - q})`,
+            px + Math.sin(k * 2.4 + T) * 9,
+            py + 6 - q * 24,
+            1.6,
+          );
+        }
+      }
+      for (const x of [72, 216, 368]) L(x, 72, 112);
+      for (let k = 0; k < 20; k++)
+        box(
+          cx,
+          won ? 'rgba(200,255,150,.6)' : 'rgba(214,214,220,.35)',
+          (k * 67 + T * (3 + (k % 4))) % (HW * TS),
+          (((k * 41 - T * (won ? 9 : -5)) % (HH * TS)) + HH * TS) % (HH * TS),
+          1.4,
+          1.4,
+        );
+    },
+    warn: '200,255,160',
+  },
   reactor: {
     paint(g, h) {
       const { H, st } = h,

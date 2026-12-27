@@ -54,7 +54,12 @@ export default async function ({ page, step, drain, talk, expect }) {
     // nach Zeit statt nach Versuchen: der CI-Rechner spielt langsamer
     for (const end = Date.now() + 75000; Date.now() < end;) {
       const w = await page.evaluate(() => {
-        const d = window.__dbg;
+        const d = window.__dbg,
+          f = d.game.flee;
+        // Flucht: Miras Hand nehmen und nach Osten laufen
+        if (f) d.P.x = f.mira.x * 16 + (f.hand ? 24 : 4);
+        if (f) d.P.y = f.mira.y * 16;
+        if (f) window.__fled = 1;
         if (d.game.nightAldren) d.tp(33, 63);
         return d.world.id;
       });
@@ -65,9 +70,16 @@ export default async function ({ page, step, drain, talk, expect }) {
     }
     const r = await page.evaluate(() => {
       const d = window.__dbg;
-      return { w: d.world.id, f: d.S.flags, ch: d.S.story.ch.c0_night, night: d.game.night };
+      return {
+        w: d.world.id,
+        f: d.S.flags,
+        ch: d.S.story.ch.c0_night,
+        night: d.game.night,
+        fled: window.__fled,
+      };
     });
     expect(r.w === 'stone', 'nicht in der Steinzeit: ' + r.w);
+    expect(r.fled, 'keine Flucht mit Mira');
     expect(r.f.c0_night && r.f.c0_grey && r.ch === 2 && !r.night, 'Nacht nicht sauber beendet');
   });
 

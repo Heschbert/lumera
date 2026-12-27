@@ -14,6 +14,7 @@ import { shardAI, shardWard } from './shard.js';
 import { duskAI, duskWard } from './dusk.js';
 import { kesselAI, kesselWard } from './kessel.js';
 import { hoplitAI, hoplitWard } from './hoplit.js';
+import { grauAI, grauWard } from './grau.js';
 import { wolfAI, wolfWard } from './wolf.js';
 import { areaLevel, enemyHpMul } from '../game/progress.js';
 import { VW } from '../render/view.js';
@@ -26,6 +27,8 @@ export const ED = {
   scorp: { hp: 3, sp: 40, dmg: 2, r: 6 },
   // Strohpuppe im Übungshof (#41): steht still, tut nichts, hält viel aus
   dummy: { hp: 999, sp: 0, dmg: 0, r: 7 },
+  // Kapitel 0: bewegt sich nur, solange Lio wegsieht (entities/grau.js)
+  grau: { hp: 3, sp: 60, dmg: 1, r: 7 },
   golem: { hp: 12, sp: 30, dmg: 2, r: 13, boss: 1, name: 'Moosgolem' },
   wyrm: { hp: 10, sp: 70, dmg: 2, r: 12, boss: 1, name: 'Sandwurm Ruhn' },
   hydra: { hp: 15, sp: 30, dmg: 2, r: 14, boss: 1, name: 'Gezeitenhydra' },
@@ -129,6 +132,7 @@ const WARD = {
   dusk: duskWard,
   mist: mistWard,
   varga: vargaWard,
+  grau: grauWard,
   wolf: wolfWard,
   hoplit: hoplitWard,
   kessel: kesselWard,
@@ -140,6 +144,7 @@ const OWN_AI = {
   dusk: duskAI,
   mist: mistAI,
   varga: vargaAI,
+  grau: grauAI,
   wolf: wolfAI,
   hoplit: hoplitAI,
   kessel: kesselAI,

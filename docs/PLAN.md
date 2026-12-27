@@ -150,6 +150,14 @@ Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel,
    | 6 Moderne      | Verfolgung durch Drohnen in der U-Bahn                                                | Kameras mit dem Hologramm täuschen            | Kopie, die Lios Schritte nachmacht                     | Sendesaal, der sich in Bildstörungen verschiebt             | v3.33                    |
    | 7 Zukunft      | Außenbordgang ohne Schwerkraft                                                        | Energiezellen in der Schwebe                  | Splitter, der von Licht angezogen wird                 | Reaktor, dessen Schwerkraft kippt                           | v3.34                    |
 
+## Mittelalter aufwerten – ERLEDIGT in v3.36.0, Urteil des Nutzers steht aus
+
+Der Anfang war der älteste Teil. Vorgaben: nicht länger, kein „drei Leute retten“, ruhig und nachvollziehbar.
+
+- Waldpfad als Spielszene: Ein Reh führt, der Wald verliert die Farbe, Graulinge kommen nur näher, solange Lio wegsieht. Das Reh kann verloren gehen.
+- Moostempel: acht statt elf Räume, 10 statt 23 Gegner, Herzkammer mit Farben zum Tragen, Grauling als Gegner.
+- Nacht der Leere: Lio flieht mit Mira an der Hand durchs Dorf, sie vergisst im Laufen. Das Ende bleibt gleich.
+
 ## Korrekturen aus dem Review v3.35.1 – ERLEDIGT in v3.35.2 und v3.35.3
 
 - v3.35.2: Halt nach einem Rückschlag nie in der Mauer (Käfige der Katakomben), Schnee und Böen über der Dunkelheit.

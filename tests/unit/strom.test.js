@@ -59,12 +59,12 @@ test('Kraftwerk: Blöcke und Stahltor stehen, alter Spielstand beginnt es frisch
   const old = newSave();
   Object.assign(old, {
     v: 12,
-    tiles: { plant: { 5: 13 }, moss: { 7: 2 } },
-    opened: { 'plant:0,0': 1, 'plant:2,2:pz': 1, 'plant:2,0': 1, 'moss:0,1': 1 },
-    cleared: { 'plant:0,2': 1, 'moss:1,1': 1 },
+    tiles: { plant: { 5: 13 }, ash: { 7: 2 } },
+    opened: { 'plant:0,0': 1, 'plant:2,2:pz': 1, 'plant:2,0': 1, 'ash:0,1': 1 },
+    cleared: { 'plant:0,2': 1, 'ash:1,1': 1 },
   });
   const s = sanitizeSave(JSON.parse(JSON.stringify(old)));
-  assert.ok(!s.tiles.plant && s.tiles.moss);
-  assert.deepEqual(Object.keys(s.opened).sort(), ['moss:0,1', 'plant:1,0', 'plant:2,2:pz']);
-  assert.deepEqual(Object.keys(s.cleared), ['moss:1,1']);
+  assert.ok(!s.tiles.plant && s.tiles.ash);
+  assert.deepEqual(Object.keys(s.opened).sort(), ['ash:0,1', 'plant:1,0', 'plant:2,2:pz']);
+  assert.deepEqual(Object.keys(s.cleared), ['ash:1,1']);
 });

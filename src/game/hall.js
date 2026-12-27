@@ -211,7 +211,29 @@ const wake = (h, cs, t) => {
   }
 };
 
+const HUE = { y: '#ffd84a', b: '#5ab4ff', by: '#7be06a' };
 const EXTRA = {
+  moss: {
+    start: 'Ein Herz aus Moos, grau wie Asche. Die Blüten haben noch Farbe.',
+    end: 'Das Herz schlägt. Grün läuft durch die Wurzeln.',
+    used(h, i, st) {
+      const [x, y] = hallMid(h.H, i);
+      if (st.done) {
+        burst(x, y - 6, '#7be06a', 60, 120, 1.4, 3.4, -20);
+        tone(196, 1.2, 'sine', 0.07, 100);
+        game.shake = Math.max(game.shake, 0.25);
+        return;
+      }
+      burst(x, y - 6, HUE[st.c] || '#c8c8d2', 26, 70, 0.8, 2.6, -20);
+      tone({ y: 392, b: 494, by: 587 }[st.c] || 220, 0.4, 'sine', 0.05, st.c ? 40 : -80);
+      floatTxt(
+        x,
+        y - 24,
+        { y: 'Gelb', b: 'Blau', by: 'Gelb und Blau: Grün!' }[st.c] || 'Abgewaschen',
+        HUE[st.c] || '#d8d8e4',
+      );
+    },
+  },
   mammoth: {
     start: 'Vier kalte Schalen. Im Eis steht etwas und sieht dich an.',
     end: 'Das Eis vor der Bärenhöhle bricht.',

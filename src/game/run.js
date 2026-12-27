@@ -27,8 +27,9 @@ import { lore } from './lore.js';
 import { roofs } from './roofs.js';
 import { storm } from './storm.js';
 import { tube } from './tube.js';
+import { wood } from './wood.js';
 
-export const RUNS = { storm, cata, lore, roofs, tube, eva };
+export const RUNS = { wood, storm, cata, lore, roofs, tube, eva };
 
 export function startRun(id) {
   const R = RUNS[id];

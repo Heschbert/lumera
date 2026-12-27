@@ -1050,7 +1050,9 @@ export function render() {
       lx.fill();
     };
     L(game.P.x, game.P.y, dk.r + Math.sin(game.tm * 8) * 2);
-    lights.forEach((l) => L(l[0], l[1], l[2] + Math.sin(game.tm * 9 + l[0]) * 3));
+    // In der Nacht der Leere gehen die Lichter hinter der Staubwand aus
+    const lit = game.flee ? lights.filter((l) => l[0] > game.flee.front) : lights;
+    lit.forEach((l) => L(l[0], l[1], l[2] + Math.sin(game.tm * 9 + l[0]) * 3));
     game.shots.forEach((s) => {
       if (s.k === 'orb') L(s.x, s.y, 24);
       else if (s.k === 'puddle' || s.k === 'glob') L(s.x, s.y, 18);
@@ -1065,7 +1067,7 @@ export function render() {
     cx.drawImage(lightC, 0, 0, lightC.width * LIGHT_DIV, lightC.height * LIGHT_DIV);
     cx.imageSmoothingEnabled = smooth;
   }
-  if (game.run) {
+  if (game.run || game.flee) {
     game.cam.x = camX;
     game.cam.y = camY;
     cx.setTransform(SC, 0, 0, SC, -camX * SC, -camY * SC);

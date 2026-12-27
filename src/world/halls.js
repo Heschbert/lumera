@@ -42,6 +42,42 @@ const beside = (i, g) => {
 
 export const HALLS = {
   /**
+   * Herzkammer (Moostempel): Lio trägt Farbe. Blüten (y Gelb, b Blau) geben ihm ihre, beide zusammen sind Grün; der
+   * graue Quell (w) wäscht ihn ab. Wurzeln weichen genau der Farbe, die er trägt (Y, B, G). Das graue Herz (H) braucht Grün.
+   */
+  moss: {
+    k: '1,1',
+    east: '2,1',
+    done: '1,1',
+    m: [
+      '.........#........#.ZZZ.....',
+      '.........Y..H.....B.....b...',
+      '.........Y.....y..B.......w.',
+      '.........#........#.........',
+      '.........####YY########GG###',
+      '.........#........#.........',
+      '...y.....Y........Y.........',
+      '.........Y........Y......b..',
+      '.........#........#.........',
+    ],
+    init: () => ({ c: '', done: 0 }),
+    tile(c, st) {
+      if ('#ybwH'.includes(c)) return '#';
+      if (st.done || c === '.') return '.';
+      return { Y: 'y', B: 'b', G: 'by' }[c] === st.c ? '.' : '#';
+    },
+    use(c, st) {
+      if (st.done) return null;
+      if (c === 'H') return st.c === 'by' ? { c: '', done: 1 } : null;
+      if (c === 'w') return st.c ? { ...st, c: '' } : null;
+      return 'yb'.includes(c) && !st.c.includes(c)
+        ? { ...st, c: [...st.c, c].sort().join('') }
+        : null;
+    },
+    end: () => ({ c: '', done: 1 }),
+    won: (st) => !!st.done,
+  },
+  /**
    * Eishöhle (Steinzeit): Vier Feuerschalen. Brennt eine, schmilzt ihre Eiswand (Großbuchstabe) und ihr dünnes Eis am
    * Boden bricht (Ziffer). Noch einmal: Lio löscht sie mit Schnee, und alles friert wieder zu. Brennen alle vier,
    * schmilzt das Tor zum Bären (D).

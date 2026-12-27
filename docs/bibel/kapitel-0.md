@@ -7,7 +7,7 @@ Lumera ist Lios Zuhause, Lernort und am Ende der Ort, der zeigt, was die Reise g
 - **Alltag:** Lio lernt bei Meister Aldren Schwertkampf, Laterne und Leuchtturmdienst. Mira folgt ihm überall hin. Das Dorf, der Markt, der Schmied und die Taverne werden vorgestellt (Tutorial).
 - **Erste Zeichen:** Fischer melden graue Flecken im Meer. Im Wald verblassen Bäume. Lio erkundet den Moostempel, um die Ursache zu finden. Noch am selben Abend kommt die Nacht; Dünengewölbe und Gezeitenschrein besucht er erst im ergrauten Lumera.
 - **Der Fremde:** Ein Mann mit Kapuze, Morrhan, steht nachts auf den Klippen. Aldren erkennt ihn nicht, aber er erkennt das Amulett an Lios Hals.
-- **Die Nacht der Leere:** Morrhan greift das Leuchtfeuer an. Aldren stellt sich ihm und stirbt. Mira berührt den Staub und wird grau.
+- **Die Nacht der Leere:** Morrhan greift das Leuchtfeuer an. Aldren stellt sich ihm und stirbt. Lio flieht mit Mira an der Hand durchs Dorf; sie vergisst im Laufen ein Ding nach dem anderen und wird grau.
 - **Der Riss:** Mit Aldrens letztem Atem entfacht das Amulett ein Tor, den Zeitstrudel. Er reißt Lio an den Anfang der Zeit.
 
 ### Nach dem Prolog

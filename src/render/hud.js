@@ -169,8 +169,14 @@ function drawStatusEdge() {
 
 /** Zuruf in der Nacht der Leere: groß und umrandet unten im Bild, neben den Tasten, nicht auf den Figuren. */
 function drawNightCall() {
-  const a = game.nightAct;
+  const a = game.nightAct || (game.flee?.t < 5 || game.flee?.lost ? game.flee : null);
   if (!a || dlg) return;
+  const tx =
+    a === game.nightAct
+      ? 'Zu Mira! Oder auf ihn los!'
+      : !a.hand
+        ? 'Nimm Miras Hand!'
+        : 'Lauf nach Osten!';
   const u = cv.height / 390;
   cx.save();
   cx.globalAlpha = Math.min(1, a.t * 3);
@@ -183,8 +189,8 @@ function drawNightCall() {
   cx.fillStyle = '#ffe9a8';
   const x = cv.width * 0.45,
     y = cv.height - 38 * u;
-  cx.strokeText('Zu Mira! Oder auf ihn los!', x, y);
-  cx.fillText('Zu Mira! Oder auf ihn los!', x, y);
+  cx.strokeText(tx, x, y);
+  cx.fillText(tx, x, y);
   cx.restore();
 }
 

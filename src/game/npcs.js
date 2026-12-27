@@ -27,7 +27,7 @@ import { talkPrologue, talkYsolde } from './prologue.js';
 
 export function talk(n) {
   // spielbare Augenblicke der Nacht der Leere (#81): kein Gespräch dazwischen
-  if (game.nightAct || game.nightAldren) return;
+  if (game.nightAct || game.nightAldren || game.flee) return;
   if (game.world.id === 'tut') return tutTalk();
   if (game.world.id === 'arms') return armsTalk();
   if (game.world.inside === 'museum') return museumTalk(n);

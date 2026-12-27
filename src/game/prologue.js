@@ -9,7 +9,7 @@
  */
 import { giveGlutklinge } from './loot.js';
 import { playScene, sfx } from '../audio/audio.js';
-import { beat, glide, stopGlide } from './beat.js';
+import { beat } from './beat.js';
 import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { ask, dlg, say } from '../ui/dialog.js';
@@ -26,6 +26,7 @@ import { shellsFound } from './quests.js';
 import { burst, floatTxt } from '../entities/combat.js';
 import { TS } from '../core/config.js';
 import { startTutorial } from './tutorial.js';
+import { fleeTick, startFlee } from './nightrun.js';
 
 /** Der Moostempel ist erkundet: Am selben Abend bricht die Nacht herein (Review 3). */
 const shrineDone = (S) => S.done.moss;
@@ -345,6 +346,7 @@ export function nightOfVoid() {
     // Lio steht von Anfang an dort, wo er gleich handeln muss: kein Sprung mitten in der Szene
     [game.P.x, game.P.y] = [LIO_NIGHT[0] * TS, LIO_NIGHT[1] * TS];
     game.P.dir = 1;
+    npc('morrhan').x = NIGHT_AT.stranger[0];
     playScene('dread');
     clampCam(true);
     beat(1, nightTalk);
@@ -397,6 +399,7 @@ const LIO_NIGHT = [34.6, 63.7];
 /** Blick hinauf zur Lampe und auf alle vier: Fremder, Aldren, Mira, Lio (#139). */
 const LAMP = { x: 32.5 * TS, y: 55 * TS, low: 57 * TS, head: 50.4 * TS, zoom: 1 };
 const NIGHT_VIEW = { x: 33.2 * TS, y: 62 * TS, low: 63.9 * TS, head: 58.2 * TS, zoom: 1 };
+const MIRA_HOME = { x: 35.8, y: 62.6, walk: 0 };
 const NIGHT_AT = { stranger: [30.5, 60.5], mira: [35.8, 62.6], aldren: [33.5, 62.5] };
 /** Sekunden, bis der Staub Mira erreicht (dann hat Lio gezögert und nach Aldren gerufen). */
 export const NIGHT_DUST_T = 6.5;
@@ -413,22 +416,33 @@ function startNightAct() {
 
 /** Gang zum sterbenden Aldren (#81): erst wenn Lio bei ihm ist, spricht er. */
 function startAldrenWalk() {
-  // Die Kälte schleudert Lio sichtbar fort, dann ist es still, dann ruft Aldren
+  // Die Kälte wirft Lio um. Als er wieder sieht, liegt er vor dem Leuchtturm, und es ist still
   sfx.bomb();
   game.shake = 0.5;
   burst(game.P.x, game.P.y, '#c8d4e8', 24, 90, 0.9, 2.5);
   game.stageFocus = null;
-  glide(game.P, 37.5, 66.5, 0.7);
-  playScene('grief');
-  beat(1.7, () => {
-    stopGlide(game.P);
-    game.nightAldren = { t: 0, call: 0.4 };
-  });
+  transition(() => {
+    [game.P.x, game.P.y] = [37.5 * TS, 66.5 * TS];
+    Object.assign(npc('mirag'), MIRA_HOME);
+    Object.assign(npc('mira'), MIRA_HOME);
+    npc('morrhan').x = -20;
+    clampCam(true);
+    playScene('grief');
+    beat(1, () =>
+      say(
+        [
+          '|Als die Kälte nachlässt, bist du zurückgelaufen. Der Fremde ist fort. Mira ist dir gefolgt und weiß nicht, warum.',
+        ],
+        () => (game.nightAldren = { t: 0, call: 0.4 }),
+      ),
+    );
+  }, 1);
 }
 
-/** Jedes Bild (aus update.js): die beiden spielbaren Teile der Nacht. */
+/** Jedes Bild (aus update.js): die spielbaren Teile der Nacht. */
 export function nightTick(dt) {
   if (game.state !== 'play' || dlg) return;
+  if (game.flee) return fleeTick(dt);
   const P = game.P,
     near = ([x, y], r) => Math.hypot(P.x - x * TS, P.y - y * TS) < r;
   const a = game.nightAct;
@@ -492,8 +506,7 @@ const NIGHT_PICK = [
 ];
 
 function nightChoice(k) {
-  const S = game.S,
-    p = NIGHT_PICK[k];
+  const p = NIGHT_PICK[k];
   choose('c0_night', k, {
     t: 'In der Nacht der Leere stand ein Fremder am Leuchtturm. Der Staub kroch auf Mira zu.',
     k: p.k,
@@ -513,40 +526,79 @@ function nightChoice(k) {
       say(
         [
           '|Aldren reißt die Laterne hoch. Ihr Licht schneidet durch den Staub wie ein Messer.',
-          'Fremder|Mutig. Aber Licht ist genau das, wovon sie sich nährt.',
-          '|Der Staub schließt sich um Aldren. Die Laterne flackert … und erlischt.',
+          'Aldren|Lio! Nimm Mira an die Hand. Lauft!',
         ],
         () => {
-          S.flags.c0_grey = 1;
-          game.aldrenDown = 1;
-          // Grauer Staub über Aldren und Mira
-          for (const [x, y] of [
-            [33.5, 62.5],
-            [35.8, 62.6],
-          ])
-            burst(x * 16, y * 16, '#9a9aa4', 40, 40, 1.4, 2.5, -20);
-          sfx.boss();
-          beat(1.5, () =>
-            say(
-              [
-                '|Hinter dir ein leiser Laut. Mira steht ganz still. Ihre Haare, ihre Hände, ihr Kleid – alles wird grau.',
-                'Mira|Lio …? Ich … wie … wie heiße ich?',
-                'Fremder|Eine Flamme weniger.',
-                '|Dann ist er fort. Eine Welle aus Kälte wirft dich zu Boden. Aldren liegt am Fuß des Leuchtturms.',
-              ],
-              startAldrenWalk,
-            ),
-          );
+          game.stageFocus = null;
+          startFlee(npc('mira'), fleeEnd);
         },
       ),
     );
   });
 }
 
+const npc = (id) => game.over.npcs.find((n) => n.id === id);
+
+/** Die Flucht ist zu Ende; `far`: Lio und Mira haben es bis zu den Felsen geschafft. */
+function fleeEnd(far) {
+  const S = game.S,
+    m = npc('mira'),
+    g = npc('mirag');
+  if (far) S.flags.c0_far = 1;
+  Object.assign(g, { x: m.x, y: m.y });
+  playScene('dread');
+  say(
+    [
+      far
+        ? '|Felsbrocken, höher als du. Hier geht es nicht weiter. Mira hält deine Hand, so fest sie kann.'
+        : '|Der Staub ist da. Er geht durch dich hindurch wie kalter Atem. Mira lässt er nicht los.',
+    ],
+    () => {
+      // zurück zum Leuchtturm schauen, wo die Laterne ausgeht
+      game.stageFocus = { ...NIGHT_VIEW };
+      beat(1, () =>
+        say(['Fremder|Mutig. Aber Licht ist genau das, wovon sie sich nährt.'], () => {
+          game.aldrenDown = 1;
+          burst(33.5 * 16, 62.5 * 16, '#9a9aa4', 40, 40, 1.4, 2.5, -20);
+          sfx.boss();
+          beat(1.2, () =>
+            say(
+              ['|Der Staub schließt sich um Aldren. Die Laterne flackert … und erlischt.'],
+              () => {
+                game.stageFocus = null;
+                beat(0.8, miraGrey);
+              },
+            ),
+          );
+        }),
+      );
+    },
+  );
+}
+
+function miraGrey() {
+  const g = npc('mirag');
+  game.S.flags.c0_grey = 1;
+  burst(g.x * 16, g.y * 16, '#9a9aa4', 40, 40, 1.4, 2.5, -20);
+  sfx.boss();
+  beat(1.5, () =>
+    say(
+      [
+        '|Ihre Hand wird kalt. Ihre Haare, ihr Kleid, ihre Augen – alles wird grau. Dann lässt sie dich los.',
+        'Mira|Lio …? Ich … wie … wie heiße ich?',
+      ],
+      startAldrenWalk,
+    ),
+  );
+}
+
 function aldrenLast() {
   say(
     [
       'Aldren|Lio. Hör zu. Das Amulett … es ist älter als dieses Dorf. Er wird zu den anderen Feuern gehen. Bis zum allerersten.',
+      ...(game.S.flags.c0_far
+        ? ['Aldren|Du hast ihre Hand gehalten. Bis zum Schluss. Das war richtig.']
+        : []),
       'Aldren|Halt es fest. Und lauf nicht weg … vor dem, was kommt.',
       '|Aldrens Hand wird schwer in deiner. Das Amulett an deinem Hals wird glühend heiß.',
       '|Die Luft reißt auf wie Stoff. Ein Strudel aus Licht und Schwärze öffnet sich – und zieht dich hinein.',

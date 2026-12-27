@@ -6,9 +6,11 @@ import { evaGround, evaTop } from './eva.js';
 import { loreGround, loreTop } from './lore.js';
 import { roofsGround, roofsTop } from './roofs.js';
 import { tubeDoor, tubeGround, tubeTop } from './tube.js';
+import { deerAtTemple, nightDust, woodGround, woodTop } from './wood.js';
 import { stormGround, stormTop } from './storm.js';
 
 const DRAW = {
+  wood: [woodGround, woodTop],
   storm: [stormGround, null, stormTop],
   tube: [tubeGround, tubeTop],
   eva: [evaGround, evaTop],
@@ -20,6 +22,7 @@ const DRAW = {
 export function runGround(lights) {
   const r = game.run;
   if (!r && game.world.id === 'city') tubeDoor(lights);
+  if (!r) deerAtTemple();
   if (r && r.w === game.world) DRAW[r.id]?.[0]?.(r, lights);
 }
 export function runTop(lights) {
@@ -27,6 +30,7 @@ export function runTop(lights) {
   if (r && r.w === game.world) DRAW[r.id]?.[1]?.(r, lights);
 }
 export function runSky() {
+  nightDust();
   const r = game.run;
   if (r && r.w === game.world) DRAW[r.id]?.[2]?.(r);
 }
