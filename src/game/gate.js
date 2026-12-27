@@ -43,6 +43,17 @@ const GATES = {
       `${n ? `${n} von ${all} Scheiben leuchten.` : 'Vier dunkle Scheiben darüber.'} Es öffnet sich, wenn in allen vier Hallen die Sonne scheint.`,
     step: 'Sonne',
   },
+  tv: {
+    flag: 'tv_in',
+    room: '0,0',
+    first: () => [
+      '|Eine Studiotür aus Stahl. Vier rote Lampen darüber, wie bei einer Aufnahme.',
+      '|Auf dem Schild steht: „Ruhe, wir senden.“ Dahinter lacht jemand, immer dieselben zwei Sekunden.',
+    ],
+    look: (n, all) =>
+      `${n ? `${n} von ${all} Lampen sind aus.` : 'Vier rote Lampen darüber.'} Sie öffnet sich, wenn keine Leitung mehr sendet.`,
+    step: 'Sender',
+  },
   reactor: {
     flag: 'sp_in',
     room: '1,2',

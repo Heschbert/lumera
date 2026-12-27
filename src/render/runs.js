@@ -3,10 +3,12 @@ import { game } from '../core/state.js';
 import { cataGround, cataTop } from './cata.js';
 import { loreGround, loreTop } from './lore.js';
 import { roofsGround, roofsTop } from './roofs.js';
+import { tubeDoor, tubeGround, tubeTop } from './tube.js';
 import { stormGround, stormTop } from './storm.js';
 
 const DRAW = {
   storm: [stormGround, stormTop],
+  tube: [tubeGround, tubeTop],
   cata: [cataGround, cataTop],
   lore: [loreGround, loreTop],
   roofs: [roofsGround, roofsTop],
@@ -14,6 +16,7 @@ const DRAW = {
 
 export function runGround(lights) {
   const r = game.run;
+  if (!r && game.world.id === 'city') tubeDoor(lights);
   if (r && r.w === game.world) DRAW[r.id]?.[0]?.(r, lights);
 }
 export function runTop(lights) {

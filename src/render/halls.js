@@ -71,6 +71,165 @@ const PRESS = ['255,150,60', '90,210,240', '200,130,250'];
 const ISLE = ['255,214,120', '120,226,255'];
 
 const DRAW = {
+  tv: {
+    key: (h) => (h.st.h >= 0 ? 'h' : ''),
+    paint(g, h) {
+      const { H, st } = h,
+        done = st.lit.length === 3;
+      for (let i = 0; i < HW * HH; i++) {
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          c = at(H, i),
+          r = rnd(i, 17),
+          mark = c === 'A' ? '90,220,255' : c === 'a' ? '255,90,184' : null;
+        // Studioboden: dunkle LED-Fliesen mit farbigem Schimmer
+        box(g, r < 0.5 ? '#23243a' : '#1f2034', x, y, TS, TS);
+        box(
+          g,
+          `rgba(${done ? '150,255,200' : st.ch ? '255,90,184' : '90,220,255'},${0.05 + r * 0.09})`,
+          x + 1,
+          y + 1,
+          14,
+          14,
+        );
+        box(g, 'rgba(255,255,255,.06)', x, y, TS, 1);
+        if (r > 0.93)
+          line(g, 'rgba(10,10,18,.8)', 1.6, [x, y + 6], [x + 7, y + 10], [x + 16, y + 8]); // Kabel
+        if (mark) {
+          box(g, `rgba(${mark},.22)`, x + 1, y + 1, 14, 14);
+          for (const [a, b] of [
+            [1, 1],
+            [11, 1],
+            [1, 11],
+            [11, 11],
+          ])
+            box(g, `rgba(${mark},.9)`, x + a, y + b, 4, 4);
+        }
+      }
+      for (let i = 0; i < HW * HH; i++) {
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          c = at(H, i);
+        if (H.tile(c, st, i) !== '#') continue;
+        if (c === 'A' || c === 'a') {
+          // Wand aus Bildröhren
+          const col = c === 'A' ? '90,220,255' : '255,90,184';
+          box(g, '#0e0f18', x, y - 11, TS, 27);
+          for (let n = 0; n < 2; n++) {
+            box(g, '#34364e', x + 1, y - 10 + n * 13, 14, 12);
+            box(g, `rgba(${col},.85)`, x + 3, y - 8 + n * 13, 10, 8);
+            for (let k = 0; k < 3; k++)
+              box(g, 'rgba(10,10,20,.4)', x + 3, y - 7 + n * 13 + k * 3, 10, 1);
+            box(g, 'rgba(255,255,255,.55)', x + 4, y - 7 + n * 13, 3, 2);
+          }
+        } else {
+          box(g, '#191a2a', x, y - 12, TS, 28);
+          box(g, '#4a4c6a', x, y - 12, TS, 5);
+          box(g, '#7476a0', x, y - 12, TS, 1.6);
+          const k = rnd(i, 23);
+          if (c === 'Z') {
+            box(g, '#a82a3a', x + 1, y - 7, 14, 21);
+            box(g, '#ffb0b8', x + 4, y + 1, 8, 2.4);
+          } else if (k < 0.2) {
+            // Scheinwerfer
+            box(g, '#0e0f18', x + 3, y - 5, 10, 9);
+            oval(g, '#fff2c8', x + 8, y - 0.5, 3.4);
+          } else if (k > 0.72) {
+            // Kunststoffpaneel
+            for (let n = 0; n < 3; n++)
+              box(g, `rgba(150,156,220,${0.16 + n * 0.06})`, x + 2 + n * 4, y - 4, 3, 17);
+          }
+        }
+      }
+    },
+    live(h, L) {
+      const { H, st } = h,
+        T = game.tm,
+        done = st.lit.length === 3,
+        near = h.next && h.warn < 0.5;
+      // kurz vor dem Umschalten reißt das Bild
+      if (!done)
+        for (let k = 0; k < (near ? 9 : 3); k++) {
+          const y = ((k * 37 + T * (near ? 190 : 22)) % (HH * TS)) | 0;
+          box(
+            cx,
+            `rgba(${k % 2 ? '255,90,184' : '90,220,255'},${near ? 0.3 : 0.08})`,
+            0,
+            y,
+            HW * TS,
+            near ? 3 : 1.4,
+          );
+        }
+      if (st.h >= 0 && !done) {
+        // was das Abbild festhält: ein ruhiges Fenster im flimmernden Saal
+        const hx = (st.h % HW) * TS,
+          hy = Math.floor(st.h / HW) * TS,
+          a = Math.max(0, hx - 32),
+          b = Math.max(0, hy - 32),
+          w = Math.min(HW * TS, hx + 48) - a,
+          t = Math.min(HH * TS, hy + 48) - b;
+        box(cx, `rgba(${st.hc ? '255,90,184' : '90,220,255'},.13)`, a, b, w, t);
+        cx.setLineDash([5, 3]);
+        cx.lineDashOffset = -T * 9;
+        cx.strokeStyle = `rgba(200,250,255,${0.8 + Math.sin(T * 5) * 0.2})`;
+        cx.lineWidth = 1.6;
+        cx.strokeRect(a + 1, b + 1, w - 2, t - 2);
+        cx.setLineDash([]);
+        const x = hx + 8,
+          y = hy + 8;
+        glowAt(x, y, 30, '122,240,255', 0.45);
+        for (let k = 0; k < 7; k++)
+          box(
+            cx,
+            'rgba(122,240,255,.62)',
+            x - 5 + Math.sin(T * 13 + k * 2),
+            y - 14 + k * 3.2,
+            10,
+            2.4,
+          );
+        oval(cx, 'rgba(200,250,255,.75)', x, y - 14, 5);
+        L(x, y, 52);
+      }
+      for (let i = 0; i < HW * HH; i++) {
+        const c = at(H, i);
+        if (!'xyz'.includes(c)) continue;
+        const x = (i % HW) * TS + 8,
+          y = Math.floor(i / HW) * TS + 8,
+          on = st.lit.includes(c);
+        oval(cx, on ? '#7af0a0' : '#4a4c6a', x, y + 2, 7.6, 6);
+        oval(cx, on ? '#eafff0' : '#23243a', x, y + 2, 4.6, 3.6);
+        if (!on)
+          for (let k = 0; k < 2; k++) {
+            const q = (T * 0.8 + k * 0.5) % 1;
+            cx.strokeStyle = `rgba(255,120,130,${1 - q})`;
+            cx.lineWidth = 1.2;
+            cx.beginPath();
+            cx.ellipse(x, y + 2, 5 + q * 11, 4 + q * 8, 0, 0, 7);
+            cx.stroke();
+          }
+        L(x, y, on ? 46 : 34);
+      }
+      // Kanalanzeige: welches Bild gerade läuft und wann es springt
+      if (!done) {
+        const p = h.next ? 1 : Math.min(1, (h.tm || 0) / H.beat),
+          col = st.ch ? '255,90,184' : '90,220,255',
+          X = HW * TS * 0.5;
+        for (const x of [X - 110, X + 110]) {
+          box(cx, '#0e0f18', x - 22, -14, 44, 10);
+          box(cx, `rgba(${col},.95)`, x - 20, -12, 40 * (1 - p), 6);
+          L(x, -4, 50);
+        }
+      }
+      for (const [x, y] of [
+        [60, 70],
+        [170, 40],
+        [280, 100],
+        [390, 60],
+      ])
+        L(x, y, done ? 110 : 74);
+    },
+    warn: '240,240,255',
+  },
   plant: {
     paint(g, h) {
       const { H, st } = h,

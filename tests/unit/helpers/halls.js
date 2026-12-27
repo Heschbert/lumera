@@ -53,7 +53,7 @@ export function solveHall(H, from, goals) {
   const start = region(H.init(), from);
   const q = [{ s: start[0], r: start[1], d: 0, p: '', path: start[2] }];
   let win = null;
-  const id = (o) => key(o.s, Math.min(...o.r));
+  const id = (o) => key(H.sig ? H.sig(o.s) : o.s, Math.min(...o.r));
   states.set(id(q[0]), { o: q[0], next: [] });
   for (let k = 0; k < q.length; k++) {
     const o = q[k];
@@ -91,6 +91,17 @@ export function solveHall(H, from, goals) {
           add(s, [i], c, [i, n]);
         }
       }
+    if (H.self) {
+      // Werkzeug am eigenen Platz (Hologramm): je Wirkung ein Feld genügt
+      const sig = new Set();
+      for (const i of o.r) {
+        const s = H.self(o.s, i),
+          k = s && H.sig(s);
+        if (!s || sig.has(k)) continue;
+        sig.add(k);
+        add(s, [i], 'H', [i, 'self']);
+      }
+    }
     if (H.next) {
       const s = H.next(o.s);
       if (!H.carry) add(s, [...o.r], '·', null);

@@ -8,6 +8,7 @@ In Lumen City ist die Leere nicht mehr zu übersehen: Ganze Straßenzüge sind g
 - Die Netze der Stadt sind von **Glitch** befallen, einem Programm, das Menschen aus Fotos, Daten und Erinnerungen löscht.
 - Im Museum: Lios eigene Statue aus der Antike, die Höhlenmalerei aus der Steinzeit, Lios Stummfilm. Die ganze Reise ist hier ausgestellt.
 - **Bricks Geheimnis:** Er ist **Bricius**, der Gründer des Ordens der Glut. Ein Splitter der Orakelflamme hält ihn seit 2500 Jahren am Leben. Alles, was er tat, diente dazu, Lio hierher zu bringen.
+- Der Bauzaun bleibt zu. Lio und Kira nehmen die gesperrte **U-Bahn**: Drohnen, Züge ohne Fahrer, drei Schlafende, die Glitch sonst sendet.
 - Im Fernsehturm (Verlies) bricht die Leere ganz durch. Brick gibt Lio seinen Splitter und hält die Leere zurück, bis Lio entkommt. Brick stirbt.
 
 ### Schattenträger: Sven Kahl

@@ -3,7 +3,7 @@ import { ARCHIVE_DOOR, HATCH } from '../world/aurelia.js';
 import { CAPTAIN, MAP_PARTS, seaAt } from '../world/sea.js';
 import { ENGINEER, FORTY, LOCO, steamAt } from '../world/steam.js';
 import { ELEC_GATE, NETZ, NORA, RADIO, SUBSTATION, THEO, elecAt } from '../world/elec.js';
-import { BRICK, LINA, MUSEUM, TERMINAL } from '../world/city.js';
+import { BRICK, CAMS, LINA, METRO, MUSEUM, TERMINAL } from '../world/city.js';
 import { ELIAS, PILOT, SOLA, spaceAt } from '../world/space.js';
 import { FLINTS, STONE_GATE, stoneAt } from '../world/stone.js';
 import { EPOCHS, EPOCH_ENDS } from '../world/epochs.js';
@@ -532,10 +532,22 @@ export const QUESTS = [
         done: (S) => S.flags.ci_brick,
       },
       {
+        text: 'Auf dem Platz westlich der Videowand überwachen Kameras das Terminal. Schalte alle drei Schränke aus; dein Abbild hält die Laserschranken offen.',
+        short: 'Kameras täuschen',
+        at: [CAMS.x, CAMS.y],
+        done: (S) => S.cleared['city:kameras:pz'] || S.flags.city_code,
+      },
+      {
         text: 'Knacke mit Kira den Zugangscode am Terminal vor dem Bauzaun.',
         short: 'Zugangscode knacken',
         at: [TERMINAL.x, TERMINAL.y],
         done: (S) => S.flags.city_code,
+      },
+      {
+        text: 'Der Bauzaun bleibt zu, aber der Rollladen der gesperrten U-Bahn ist offen. Der Abgang liegt an der Hauptstraße, neben dem Terminal.',
+        short: 'Durch die U-Bahn',
+        at: [METRO.x, METRO.y],
+        done: (S) => S.flags.ci_metro || S.done.tv,
       },
       {
         text: 'Stell dich Glitch im Fernsehturm (Norden, hinter dem Bauzaun).',

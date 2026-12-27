@@ -231,6 +231,9 @@ export const genCity = LAND.gen;
 /** Stelle des Grundrisses in der fertigen Welt. */
 export const cityAt = LAND.at;
 export const CITY_GATE = LAND.gate(P_CITY_GATE);
+/** Abgang zur gesperrten U-Bahn (game/tube.js) und das Kamerafeld davor (Feld `kameras`). */
+export const METRO = { x: 47.5, y: 23.5 };
+export const CAMS = { x: 30.5, y: 40.5 };
 export const LINA = LAND.pt(P_LINA);
 export const TERMINAL = LAND.pt(P_TERMINAL);
 export { MUSEUM } from './museum.js';

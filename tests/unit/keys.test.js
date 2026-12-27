@@ -75,7 +75,8 @@ function stuck(id) {
           }
       }
     }
-    const all = Object.keys(d.rooms);
+    // die Osthälfte einer Halle ist mit der Westhälfte betreten
+    const all = Object.keys(d.rooms).filter((k) => !rooms.has(d.rooms[k].of));
     if (all.every((k) => rooms.has(k))) return null;
     const key = [...open].sort().join();
     if (seen.has(key)) return null;

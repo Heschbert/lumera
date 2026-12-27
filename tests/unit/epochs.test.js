@@ -288,7 +288,7 @@ test('Moderne: deterministisch, Zeitstrudel, Bauzaun und Fernsehturm', () => {
   assert.equal(a.acts[Math.floor(TERMINAL.x) + ',' + Math.floor(TERMINAL.y)], 'code');
 });
 
-test('Moderne: Stadt und Bewohner erreichbar, Turm erst mit dem Code', () => {
+test('Moderne: Stadt und Bewohner erreichbar, Turm erst nach Code und U-Bahn', () => {
   const w = genCity();
   const can = { sword: true, bombs: true };
   const r = reachable(w, w.start, can);
@@ -307,10 +307,10 @@ test('Moderne: Stadt und Bewohner erreichbar, Turm erst mit dem Code', () => {
     'Felsnische braucht Bomben',
   );
   const S = newSave();
-  S.flags.city_code = 1;
+  S.flags.city_code = S.flags.ci_metro = 1; // der Bauzaun geht erst nach der U-Bahn auf (game/tube.js)
   applyEpochState(w, S);
   const r2 = reachable(w, w.start, can);
-  assert.ok(near(r2, w, tower), 'Turm nach dem Code erreichbar');
+  assert.ok(near(r2, w, tower), 'Turm nach der U-Bahn erreichbar');
   for (const c of w.chests) assert.ok(near(r2, w, c), `Truhe ${c.id} erreichbar`);
   const S2 = newSave();
   S2.flags.elec_end = 1;

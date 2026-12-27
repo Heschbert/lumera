@@ -18,7 +18,7 @@ import { gateStep } from './gate.js';
 import { store } from '../core/save.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { blowBoats } from './drift.js';
-import { hallUse } from './hall.js';
+import { hallSelf, hallUse } from './hall.js';
 import { moment } from '../render/fx.js';
 import { DIRV, fireAt, nearDoor, solveRoom } from './tools.js';
 
@@ -365,6 +365,7 @@ const USE = {
     if (q.s.b.filter((v) => v < 0).length > old) tone(660, 0.25, 'sine', 0.05, 220, 0.25);
   },
   holo(q, i) {
+    if (hallSelf('holo')) return;
     const P = game.P,
       shock = (x, y) => {
         burst(x, y, '#7af0ff', 22, 90, 0.5, 2.4);
@@ -523,8 +524,10 @@ export function kitTick(dt) {
   if (P.kitCd > 0) P.kitCd -= dt;
   if (game.kitFx && (game.kitFx.t -= dt) <= 0) game.kitFx = null;
   if (game.floatTo) floatTick(dt);
-  const h = game.holo;
-  if (h && (h.w !== game.world || h.k !== game.room?.k || Math.hypot(h.x - P.x, h.y - P.y) > 260))
+  const h = game.holo,
+    // im Rätsel zählt es zum Zustand (draußen: das Feld), sonst verschwindet es, wenn Lio weit weg ist
+    far = h && !game.kit?.pz && Math.hypot(h.x - P.x, h.y - P.y) > 260;
+  if (h && (h.w !== game.world || h.k !== (game.kit?.field ? game.kit.k : game.room?.k) || far))
     game.holo = null;
   const now = place();
   if (!now) return (game.kit = null);

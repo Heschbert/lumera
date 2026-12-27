@@ -24,8 +24,9 @@ import { cata } from './cata.js';
 import { lore } from './lore.js';
 import { roofs } from './roofs.js';
 import { storm } from './storm.js';
+import { tube } from './tube.js';
 
-export const RUNS = { storm, cata, lore, roofs };
+export const RUNS = { storm, cata, lore, roofs, tube };
 
 export function startRun(id) {
   const R = RUNS[id];

@@ -9,6 +9,7 @@ import { POISON, burst, floatTxt, hurtPlayer } from './combat.js';
 import { mistAI, mistWard } from './mist.js';
 import { move } from './physics.js';
 import { vargaAI, vargaWard } from './varga.js';
+import { echoAI, echoWard } from './echo.js';
 import { duskAI, duskWard } from './dusk.js';
 import { kesselAI, kesselWard } from './kessel.js';
 import { hoplitAI, hoplitWard } from './hoplit.js';
@@ -48,6 +49,7 @@ export const ED = {
   // Steinzeit
   wolf: { hp: 3, sp: 58, dmg: 2, r: 6 },
   hoplit: { hp: 5, sp: 30, dmg: 2, r: 7 },
+  echo: { hp: 5, sp: 80, dmg: 2, r: 6 },
   dusk: { hp: 4, sp: 46, dmg: 2, r: 6 },
   kessel: { hp: 8, sp: 20, dmg: 2, r: 9 },
   saber: { hp: 3, sp: 44, dmg: 2, r: 6, ai: 'scorp' },
@@ -120,6 +122,7 @@ export const BOSS_TIER = {
 
 /** Abwehr je Art: wahr, wenn ein Treffer nichts ausrichtet (`hitEnemy`). */
 const WARD = {
+  echo: echoWard,
   dusk: duskWard,
   mist: mistWard,
   varga: vargaWard,
@@ -129,6 +132,7 @@ const WARD = {
 };
 /** Eigenes Verhalten je Art, sonst die Muster unten. */
 const OWN_AI = {
+  echo: echoAI,
   dusk: duskAI,
   mist: mistAI,
   varga: vargaAI,

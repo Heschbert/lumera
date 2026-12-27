@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 23;
+export const SAVE_VERSION = 24;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -629,6 +629,14 @@ export function sanitizeSave(input) {
     if (out.flags.el_shade || out.done.plant) out.cleared['elec:netz:pz'] = 1;
     if (Object.keys(isObj(s.visited) ? s.visited : {}).some((k) => k.startsWith('plant:')))
       out.flags.el_roofs = 1;
+  }
+  // v23 → v24: Kira gibt das Hologramm schon in der Stadt; war der Bauzaun offen, bleiben Kameras und U-Bahn erledigt
+  if (!(s.v >= 24)) {
+    if (out.flags.ci_brick) out.items.holo = true;
+    if (out.flags.city_code || out.done.tv) {
+      out.cleared['city:kameras:pz'] = 1;
+      out.flags.ci_metro = 1;
+    }
   }
   if ((out.flags.steam_valve || out.done.mine) && !out.flags.steam_wit)
     out.flags.steam_hid = out.flags.steam_wit = 1;

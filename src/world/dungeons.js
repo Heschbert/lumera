@@ -1396,13 +1396,14 @@ const SHAFT2 = [
  */
 DUN.tv = {
   gw: 2,
-  gh: 5,
+  gh: 6,
   st: '0,4',
   pal: 'tv',
   item: 'Neonflamme',
   boss: 'glitch',
   epoch: 'city',
   kit: 'holo',
+  main: ['0,3', '0,1', '0,0', '0,5'],
   rooms: {
     '0,4': {
       pz: 'holo',
@@ -1419,7 +1420,10 @@ DUN.tv = {
         '.............',
       ],
     },
-    '1,4': { e: ['drone', 'drone', 'bot'], clear: 'holo', shut: 1, m: SERVERS },
+    '1,4': { e: ['drone', 'echo'], clear: 'ore', shut: 1, m: SERVERS },
+    // Sendesaal (world/halls.js)
+    '0,5': { pz: 'halle', pzNeed: 'holo', pzChest: 's50', span: 2, m: CHEST_AT(3, 2) },
+    '1,5': { of: '0,5' },
     '0,3': {
       pz: 'holo',
       pzNeed: 'holo',
@@ -1438,8 +1442,8 @@ DUN.tv = {
       ],
     },
     '1,3': { e: ['bot', 'rat', 'drone'], chest: 's30', shut: 1, m: SERVERS },
-    '1,2': { chest: 'hp', e: ['drone', 'bot'], l: 'pillars' },
-    '0,2': { e: ['rat', 'drone', 'drone'], m: SHAFT2 },
+    '1,2': { chest: 'hp', e: ['drone', 'echo'], l: 'pillars' },
+    '0,2': { e: ['echo', 'drone', 'drone'], m: SHAFT2 },
     '0,1': {
       pz: 'holo',
       pzNeed: 'holo',
@@ -1478,6 +1482,7 @@ DUN.tv = {
     '1,0': { boss: 'glitch', l: 'empty' },
   },
   doors: [
+    '0,4>0,5:o',
     '0,4>1,4:o',
     '0,4>0,3:q',
     '0,3>1,3:q',
@@ -1485,7 +1490,7 @@ DUN.tv = {
     '0,3>0,2:q',
     '0,2>0,1:o',
     '0,1>0,0:q',
-    '0,0>1,0:q',
+    '0,0>1,0:h',
     '1,4>1,3:z',
   ],
 };

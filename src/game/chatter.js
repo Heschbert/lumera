@@ -317,6 +317,15 @@ export const SOLO = {
     frieda: ['Verbinde … verbinde … mit wem noch gleich?'],
   },
   city: {
+    gleis0: [
+      'Ich hab geträumt, mein Gesicht gehört jemand anderem.',
+      'Bin wach. Bleib wach. Ganz einfach.',
+    ],
+    gleis1: [
+      'Der Achtuhrzug kommt nicht mehr, junger Mann.',
+      'Zweimal umgestiegen und trotzdem nie angekommen.',
+    ],
+    gleis2: ['Du warst zweimal da. Zweimal gleichzeitig.', 'Ich winke jetzt in keine Kamera mehr.'],
     ben: [
       'Bauzaun? Nur mit Code. Den hat der Computer. Der Computer spinnt.',
       'Fertigstellung: Frühjahr. Welches Frühjahr, steht da nicht.',

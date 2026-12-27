@@ -14,8 +14,8 @@ import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
 import { openMinigame } from '../ui/minigames.js';
-import { CITY_GATE, cityAt } from '../world/city.js';
-import { CB, FO } from '../world/tiles.js';
+import { cityAt } from '../world/city.js';
+import { FO } from '../world/tiles.js';
 import { pick } from './house.js';
 import { gossip, news } from './gossip.js';
 import { heal, stat } from './progress.js';
@@ -109,12 +109,14 @@ function talkBrick() {
     return gossip('brick', LINES.brick);
   }
   f.ci_brick = 1;
+  game.S.items.holo = true;
+  game.S.sel = 'holo';
   store();
   say([
-    'Brick|Du warst im Museum. Ja, das bin ich. Bricius. Ich habe den Orden der Glut gegründet, vor zweitausendfünfhundert Jahren.',
-    'Brick|Ein Splitter der Orakelflamme lässt mich nicht sterben. Kaiser, Kriege, Pest, Discomusik. Und Pythera hat mir einen Jungen gezeigt, der die Flammen rettet. Dich.',
+    'Brick|Ja, das bin ich. Bricius. Ich habe den Orden der Glut gegründet, vor zweitausendfünfhundert Jahren.',
+    'Brick|Ein Splitter der Orakelflamme lässt mich nicht sterben. Und Pythera hat mir einen Jungen gezeigt, der die Flammen rettet. Dich.',
     'Brick|Benutzt habe ich dich? Ja. Und ich hab dich gern gehabt. Beides ist wahr.',
-    'Brick|Heute Nacht bricht die Leere im Fernsehturm durch. Kira knackt das Terminal am Bauzaun. Ich komme nach. Versprochen.',
+    'Brick|Heute Nacht bricht die Leere im Fernsehturm durch. Kira kennt den Weg. Ich komme nach. Versprochen.',
   ]);
 }
 
@@ -167,6 +169,10 @@ export function cityTerminal() {
     return say([
       '|Ein Terminal mit Tastenfeld. Auf dem Bildschirm blinkt: „CODE EINGEBEN“. Kira tippt dagegen. „Noch nicht. Erst will ich wissen, mit wem wir da reingehen.“',
     ]);
+  if (!game.S.cleared['city:kameras:pz'])
+    return say([
+      'Kira|Halt! Drei Kameras zeigen genau hierher. Die Schränke dafür stehen auf dem Platz westlich der Videowand. Nimm mein Hologramm.',
+    ]);
   ask(
     'Terminal',
     'ZUGANGSCODE ERFORDERLICH. Kira hat die Abfrage auf drei Ziffern von 1 bis 6 heruntergehackt. Knacken?',
@@ -181,12 +187,11 @@ export function cityTerminal() {
 function codeDone() {
   const S = game.S;
   S.flags.city_code = 1;
-  for (const [x, y] of CITY_GATE) setTile(game.over, x, y, CB);
   sfx.flame();
   game.shake = 0.2;
   store();
   say([
-    '|Piep! Das Terminal leuchtet grün. Mit einem Surren fährt der Bauzaun im Norden zur Seite.',
+    '|Piep! Der Bauzaun rührt sich nicht. Dafür rattert neben dir ein Rollladen hoch: die gesperrte U-Bahn.',
     'Kira|Zu einfach. Glitch will, dass wir kommen. Egal. Wir gehen trotzdem.',
   ]);
 }

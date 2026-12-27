@@ -72,6 +72,12 @@ export default async function ({ page, step, drain, expect }) {
       await until((i) => window.__dbg.game.kit?.i === i, m.i);
       if (m.act) await tool();
     }
+    // Terminale und Zellen am Weg nimmt der Löser im Vorbeigehen mit: übrige ablaufen
+    for (let i = 0; i < 117; i++) {
+      if (!'m*'.includes(f.m[Math.floor(i / 13)][i % 13])) continue;
+      await put(f.ox + (i % 13), f.oy + Math.floor(i / 13));
+      await until((i) => window.__dbg.game.kit?.i === i, i);
+    }
     const id = `${world}:${k}:pz`;
     await until((id) => !!window.__dbg.S.cleared[id], id);
   };
@@ -110,7 +116,10 @@ export default async function ({ page, step, drain, expect }) {
       await until(() => !window.__dbg.game.hall.next);
       const was = await page.evaluate(() => JSON.stringify(window.__dbg.game.hall.st));
       if (m?.length === 1 || m?.[1] === 'wait') await at(m[0]);
-      else if (m) {
+      else if (m?.[1] === 'self') {
+        await at(m[0]);
+        await tool();
+      } else if (m) {
         await at(m[0], look(m[0], m[1], HW));
         if (H.tool && H.tool !== 'any') await tool();
         else await page.tap('#bA');
@@ -324,5 +333,60 @@ export default async function ({ page, step, drain, expect }) {
     expect(f.el_roofs && f.el_r_0 && f.el_r_1 && f.el_r_2, 'Dächer nicht geschafft');
   });
   await step('Kraftwerk: Lichtinseln in der Generatorhalle', () => hall('plant'));
+  await step('Moderne: Kameras, U-Bahn mit Zügen, Alarm und Schwarm', async () => {
+    const U = await import('../../../src/world/tube.js'),
+      { METRO } = await import('../../../src/world/city.js');
+    await go('city', ['ci_museum', 'ci_brick'], ['city_code', 'ci_metro'], 'holo');
+    await page.evaluate(() => {
+      window.__dbg.S.done.tv = false;
+      delete window.__dbg.S.cleared['city:kameras:pz'];
+    });
+    await field('city', 'kameras');
+    await page.evaluate(() => (window.__dbg.S.flags.city_code = 1));
+    await put(METRO.x - 0.5, METRO.y - 0.5);
+    await running('tube');
+    await drain();
+    // Suchlicht: gesehen werden wirft zurück, das Abbild lockt die Drohne weg
+    await page.evaluate(() => {
+      const { game: g, P } = window.__dbg,
+        d = g.run.drones[0];
+      P.x = d.px;
+      P.y = d.py;
+      g.run.eye = 0.97;
+    });
+    await until(() => window.__dbg.game.run.falls === 1 && !window.__dbg.game.run.over);
+    // Ruhe für den Test: Drohnen blind, Züge im Depot; der Schwarm kommt später dran
+    await page.evaluate(() => {
+      window.__calm = setInterval(() => {
+        const r = window.__dbg.game.run;
+        if (!r) return clearInterval(window.__calm);
+        r.eye = 0;
+        r.t = 0;
+        if (r.alarm && !window.__swarm) r.swarm = -400;
+      }, 10);
+    });
+    await tool();
+    expect(await page.evaluate(() => !!window.__dbg.game.run.holo), 'Kein Abbild');
+    for (const f of U.SLEEPERS) {
+      await put(f.x - 0.5, f.y - 0.5);
+      await until((x) => window.__dbg.game.run.folk.find((q) => q.x === x).st === 1, f.x);
+    }
+    expect(await page.evaluate(() => !!window.__dbg.game.run.alarm), 'Kein Alarm');
+    // Der Schwarm bleibt am Abbild hängen
+    await page.evaluate(() => (window.__dbg.game.run.holo = null));
+    await tool();
+    await page.evaluate(() => {
+      window.__swarm = 1;
+      const { game: g, P } = window.__dbg;
+      g.run.swarm = g.run.holo.x - 20;
+      P.x += 90;
+    });
+    await until(() => window.__dbg.game.run.hold > 0);
+    await put(U.TUBE_END.x - 0.5, U.TUBE_END.y - 0.5);
+    await landed('city');
+    const f = await page.evaluate(() => window.__dbg.S.flags);
+    expect(f.ci_metro && f.ci_z_0 && f.ci_z_1 && f.ci_z_2, 'U-Bahn nicht geschafft');
+  });
+  await step('Fernsehturm: Sendesaal mit dem Hologramm festhalten', () => hall('tv'));
   await step('Tempelberg: Tempelsaal mit der Sonnenuhr drehen', () => hall('labyr'));
 }

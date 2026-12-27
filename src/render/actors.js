@@ -1,4 +1,5 @@
 /** Zeichnen von Figuren und Objekten: Bewohner, Gegner, Truhen, Geschosse, Aufsammelbares. */
+import { torn } from '../entities/echo.js';
 import { openHoplit } from '../entities/hoplit.js';
 import { cold } from '../entities/kessel.js';
 import { hoplitFigure } from './cata.js';
@@ -833,6 +834,40 @@ const VARGA_LOOK = {
 };
 
 /** Nebelgänger: im Nebel nur zwei matte Lichter; ohne Nebel ein ertrunkener Matrose. */
+/** Echo: Lio aus Bildstörungen, in Streifen gegeneinander verschoben; nach dem Schlag zerrissen. */
+function drawEcho(e, flash) {
+  const T = game.tm,
+    open = torn(e),
+    spr = facingSprite('hero', e.face ?? 0, e.walks && !open ? Math.floor(e.anim * 6) : null),
+    look = { t: '#ff5ab8', T: '#a82a78', u: '#ffc0e8', o: '#ffe8f8', p: '#6a2a9a', f: '#3a1a5a' };
+  if (e.st === 'wind') cx.translate(Math.round(Math.sin(T * 60)), 0);
+  for (let k = 0; k < 6; k++) {
+    const off =
+      (open ? 5 : 1.4) * Math.sin(T * (open ? 21 : 6) + k * 2.3) * (rndStep(T, k) > 0.45 ? 1 : 0);
+    cx.save();
+    cx.beginPath();
+    cx.rect(-16, -20 + k * 5, 32, 5);
+    cx.clip();
+    drawSprite(spr.name, off, 8, { flip: spr.flip, flash, swap: look, swapKey: 'echo' });
+    cx.restore();
+  }
+  cx.fillStyle = 'rgba(122,240,255,.35)';
+  for (let k = 0; k < 4; k++) cx.fillRect(-8, -14 + ((T * 26 + k * 7) % 24), 16, 1);
+  if (e.slash > 0) {
+    e.slash -= 1 / 60;
+    const a = [Math.PI / 2, -Math.PI / 2, Math.PI, 0][e.face];
+    cx.strokeStyle = '#7af0ff';
+    cx.lineWidth = 2.4;
+    cx.beginPath();
+    cx.arc(0, 0, 17, a - 0.9, a + 0.9);
+    cx.stroke();
+  }
+}
+const rndStep = (t, k) => {
+  const s = Math.sin(Math.floor(t * 9) * 12.9 + k * 78.2) * 43758.5;
+  return s - Math.floor(s);
+};
+
 function drawMist(e, faceDir, flash) {
   const T = game.tm,
     solid = !veiled(e);
@@ -984,6 +1019,9 @@ export function drawEnemy(e) {
     e.st === 'lunge' || e.st === 'wind' ? (e.la ?? e.dir) : Math.atan2(P.y - e.y, P.x - e.x),
   );
   switch (e.ai) {
+    case 'echo':
+      drawEcho(e, flash);
+      break;
     case 'dusk':
       duskFigure(e, flash);
       break;

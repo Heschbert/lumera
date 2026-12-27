@@ -135,6 +135,21 @@ export function hallUse(fx, fy, tool) {
   return true;
 }
 
+/** Werkzeug, das am eigenen Platz wirkt (Hologramm). Wahr, wenn die Halle es kennt. */
+export function hallSelf(tool) {
+  const h = game.hall;
+  if (!h || h.w !== game.world || h.solved || !h.H.self || h.H.tool !== tool) return false;
+  const i = lioCell(h.H),
+    st = i >= 0 && h.H.self(h.st, i);
+  if (!st) return false;
+  const soon = h.next && h.H.self(h.next, i, h.st.ch);
+  EXTRA[h.id]?.used?.(h, i, st);
+  settle(h, st);
+  // der angekündigte Wechsel kommt trotzdem, nur ohne das, was das Abbild jetzt hält
+  if (soon) ((h.next = soon), (h.list = changes(h.H, st, soon)));
+  return true;
+}
+
 /** Jedes Bild. */
 export function hallTick(dt) {
   const w = game.world,
@@ -179,8 +194,9 @@ export function hallTick(dt) {
     if (st && st !== h.st && !h.solved) {
       sfx.pick();
       EXTRA[h.id]?.stepped?.(h, i);
-      if (h.next) h.next = H.step(at(H, i), h.next, i);
+      const soon = h.next && H.step(at(H, i), h.next, i);
       settle(h, st);
+      if (soon && !h.solved) ((h.next = soon), (h.list = changes(H, st, soon)));
     }
   }
   EXTRA[h.id]?.tick?.(h, dt);
@@ -230,6 +246,29 @@ const EXTRA = {
       burst(x, y, '#ffe9a0', 30, 90, 0.9, 3, -30);
       tone([392, 494, 587][n - 1] || 587, 0.5, 'sine', 0.05);
       floatTxt(x, y - 20, `Siegel ${n} von 3`, '#ffe680');
+    },
+  },
+  tv: {
+    start: 'Der Sendesaal. Das Bild springt, und die Wände springen mit.',
+    end: 'Das Bild steht. Zum ersten Mal seit Jahren.',
+    used(h, i, st) {
+      const [x, y] = hallMid(h.H, i),
+        on = st.h >= 0;
+      burst(x, y - 4, '#7af0ff', 20, 70, 0.5, 2.2);
+      tone(on ? 700 : 400, 0.15, 'square', 0.03, on ? 300 : -200);
+      floatTxt(x, y - 24, on ? 'Das Bild hält hier' : 'Abbild zurück', '#a8f4ff');
+    },
+    changed(h) {
+      if (h.solved) return;
+      noise(0.18, 0.03, 3000);
+      tone(h.st.ch ? 620 : 470, 0.08, 'square', 0.015);
+    },
+    stepped(h, i) {
+      const [x, y] = hallMid(h.H, i),
+        n = h.st.lit.length + 1;
+      burst(x, y, '#a8f4ff', 26, 80, 0.8, 2.6);
+      tone([392, 494, 587][n - 1] || 587, 0.4, 'square', 0.025);
+      floatTxt(x, y - 20, `Sender ${n} von 3`, '#ffe680');
     },
   },
   plant: {

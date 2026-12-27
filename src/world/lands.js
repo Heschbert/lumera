@@ -543,6 +543,31 @@ export const LANDS = {
     road: CB,
     paint(k) {
       paintMuseum(k);
+      // Kameraplatz westlich der Videowand (Feld `kameras`) und Leute aus der U-Bahn (game/tube.js)
+      k.field(
+        24,
+        36,
+        [
+          '....#m..#...m',
+          '..m.#...#....',
+          '....#.c.#....',
+          '....B...#....',
+          '###A###C###B#',
+          '..b..........',
+          '..a..........',
+          '..........#..',
+          '.............',
+        ],
+        CB,
+        { k: 'kameras', id: 'holo' },
+      );
+      k.w.npcs.push(
+        ...[
+          { name: 'Rico', x: 43.5, y: 24.4, col: '#4a7a6a', hair: '#2a1a14' },
+          { name: 'Frau Adler', x: 45, y: 22.4, col: '#8a4a6a', hair: '#c8c4bc' },
+          { name: 'Joon', x: 49.6, y: 24.6, col: '#5a5a9a', hair: '#1c1c24' },
+        ].map((n, i) => ({ ...n, id: 'gleis' + i, after: 'ci_z_' + i })),
+      );
       // Stadtpark: See mit Insel, Rundweg
       const [lx, ly] = k.at(55, 36);
       const cx = lx + 2;

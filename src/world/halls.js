@@ -10,6 +10,7 @@
  *   use(c, st, i)   Lio benutzt ein Zeichen vor sich (A oder das Zeitwerkzeug `tool`): neuer Zustand oder null
  *   step(c, st, i)  Lio betritt ein Feld: neuer Zustand oder derselbe
  *   beat, next(st)  Takt in Sekunden: Der Raum verändert sich von selbst, `WARN` Sekunden vorher angekündigt
+ *   self(st, i)     das Werkzeug wirkt dort, wo Lio steht (Hologramm); sig(st) fasst gleichwertige Zustände zusammen
  *   carry(st, neu, i)  wohin ein Feld fährt, auf dem Lio steht, wenn der Takt schlägt (Plattformen)
  *   won(st)
  */
@@ -193,6 +194,54 @@ export const HALLS = {
       return i + ((b % 9) - (a % 9)) * 3 + (Math.floor(b / 9) - Math.floor(a / 9)) * 3 * HW;
     },
     end: () => ({ p: [0, 0], on: [0, 0], lit: ['x', 'y', 'z'] }),
+    won: (st) => st.lit.length === 3,
+  },
+  /**
+   * Sendesaal (Moderne): Zwei Bilder wechseln sich im Takt ab. Im ersten ist A offen, im zweiten a. Das Hologramm hält das
+   * Bild in seinem Umkreis (zwei Felder) so fest, wie es beim Aufstellen war; noch einmal B holt es von überall zurück.
+   * Drei Sender (x, y, z) betreten, dann steht das Bild.
+   */
+  tv: {
+    k: '0,5',
+    east: '1,5',
+    done: '0,5',
+    tool: 'holo',
+    beat: 2.2,
+    m: [
+      '.......##.....#......#......',
+      '.......aA...x.##.....A......',
+      '.......aA.....Aa.....A......',
+      '.#AA#..##.....Aa.....#......',
+      '##aa#############aa#######ZZ',
+      '.......##.....#......#......',
+      '.......aA.....#......#......',
+      '.......aAy....#.z....#......',
+      '.......##.....#......#......',
+    ],
+    init: () => ({ ch: 0, h: -1, hc: 0, lit: [] }),
+    /** Hält das Hologramm das Bild auf Feld i fest? */
+    held: (st, i) =>
+      st.h >= 0 &&
+      Math.abs((st.h % HW) - (i % HW)) <= 2 &&
+      Math.abs(Math.floor(st.h / HW) - Math.floor(i / HW)) <= 2,
+    tile(c, st, i) {
+      if (c === '#') return '#';
+      if (st.lit.length === 3) return '.';
+      if (c === 'Z') return '#';
+      if (c !== 'A' && c !== 'a') return '.';
+      return (this.held(st, i) ? st.hc : st.ch) === (c === 'A' ? 0 : 1) ? '.' : '#';
+    },
+    /** Werkzeug am eigenen Platz: aufstellen oder zurückholen. */
+    self: (st, i, ch = st.ch) =>
+      st.lit.length === 3 ? null : st.h >= 0 ? { ...st, h: -1, hc: 0 } : { ...st, h: i, hc: ch },
+    /** Was am Zustand zählt: welche Wände gerade festgehalten werden (für den Löser). */
+    sig(st) {
+      const hold = st.h < 0 ? [] : findIn(this, 'Aa').filter((i) => this.held(st, i));
+      return JSON.stringify([st.ch, hold.length ? st.hc : 0, hold, st.h >= 0, st.lit]);
+    },
+    step: (c, st) => ('xyz'.includes(c) ? { ...st, lit: add(st.lit, c) } : st),
+    next: (st) => ({ ...st, ch: 1 - st.ch }),
+    end: () => ({ ch: 0, h: -1, hc: 0, lit: ['x', 'y', 'z'] }),
     won: (st) => st.lit.length === 3,
   },
 };

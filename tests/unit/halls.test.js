@@ -10,12 +10,13 @@ import * as cata from '../../src/world/cata.js';
 import * as lore from '../../src/world/lore.js';
 import * as roofs from '../../src/world/roofs.js';
 import * as storm from '../../src/world/storm.js';
+import * as tube from '../../src/world/tube.js';
 import { SOLID } from '../../src/world/tiles.js';
 import { hallDoors, solveHall } from './helpers/halls.js';
 import { solveKit } from './helpers/kits.js';
 
 /** Kürzeste Lösung je Halle (Handgriffe). */
-const HALL_STEPS = { mammoth: 8, labyr: 9, mine: 10, plant: 17 };
+const HALL_STEPS = { mammoth: 8, labyr: 9, mine: 10, plant: 17, tv: 16 };
 for (const [id, want] of Object.entries(HALL_STEPS))
   test(`Halle ${id}: lösbar, ohne Sackgasse, der Ausgang ist danach frei`, () => {
     const H = HALLS[id];
@@ -107,6 +108,19 @@ test('Dächer: Mit den Gondeln sind alle Reklamen, Menschen und der Ausstieg err
   for (const p of [...roofs.SIGNS, ...roofs.LOST, roofs.ROOF_END])
     assert.ok(all.has(p), p.x + ',' + p.y);
   assert.equal(roofs.LOST.length, 3);
+});
+
+test('U-Bahn: Ausgang, Schlafende und beide Seiten jedes Gleises sind erreichbar; die Suchlichter lassen Lücken', () => {
+  const w = tube.genTube(),
+    r = walk(w, tube.TUBE_START);
+  for (const p of [...tube.SLEEPERS, tube.TUBE_END]) assert.ok(r.has(p), p.x + ',' + p.y);
+  assert.equal(tube.SLEEPERS.length, 3);
+  for (const x of tube.TRACKS) {
+    assert.ok(r.has({ x: x - 2.5, y: 9 }) || r.has({ x: x - 2.5, y: 5 }), 'vor Gleis ' + x);
+    assert.ok(r.has({ x: x + 2.5, y: 9 }) || r.has({ x: x + 2.5, y: 5 }), 'hinter Gleis ' + x);
+  }
+  // Am Startplatz sucht nie eine Drohne
+  for (const d of tube.PATROL) assert.ok(d.x - d.rx - 2.2 > tube.TUBE_START.x, 'Drohne am Start');
 });
 
 test('Katakomben: Käfige, Schächte und Winde sind erreichbar, die Treppe erst hinter dem Gitter', () => {

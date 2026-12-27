@@ -464,6 +464,11 @@ veränderliche Daten gehören in `game` oder `view`.
   (`world|game|render/roofs.js`, `el_roofs`): `r.front` = Grenze der Dunkelheit, `r.fear` steigt darin, Reklamen halten `GLIMMER` Sekunden,
   Gondeln per `use`; wer von `LOST` nicht erreicht wird, ist vergessen (`el_r_<n>` = gerettet). Generatorhalle `HALLS.plant`: Lichtinseln auf
   `rails`, `carry` nimmt Lio mit (`h.ride`). Dämmerer `dusk`: nur in den Lichtkreisen `pools()` zu treffen.
+- Moderne als Spielszenen (v3.33): Kira gibt das Hologramm nach dem Gespräch mit Brick (Migration v24). Feld `kameras` vor dem Terminal, der Code
+  öffnet den Abgang `METRO` (`tubeDoor`), der Bauzaun geht erst mit `ci_metro` auf (`applyEpochState`). U-Bahn (`world|game|render/tube.js`):
+  `r.drones` mit Suchlicht (`r.eye`), `train(r, i)` = Fahrplan, `r.holo` lockt und tauscht, ab `ALARM_X` schiebt sich `r.swarm` nach.
+  Sendesaal `HALLS.tv`: `self` = Werkzeug am eigenen Platz, das Abbild hält zwei Felder ringsum fest (`held`). Das Tor zu Glitch ist jetzt eine
+  `h`-Tür mit vier Haupträumen. Echo `echo`: läuft Lios Schritte mit 1,1 s Verzug nach, offen nur nach seinem eigenen Schlag oder durch `holo`.
 - Kapitel 4 „Das Glutherz“ in `game/steam.js` (Rußheim): `steamArrive` (Wachmann, Hanna versteckt
   Lio, `steam_hid`, Kessel kommt mit), drei Zeugen (`WITNESS`, `steam_w_<id>` → `steam_wit`, erster Teil
   der Schatten-Mission), danach Lok und Eisentor wie bisher. Nebenaufgabe „Liste der Vierzig“: drei

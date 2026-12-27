@@ -62,7 +62,7 @@ export const VISTAS = [
     below: cityAt(30.5, 14.5)[1],
     until: (S) => S.done.tv,
     at: cityAt(30.5, 4),
-    tx: 'Kira|Da oben sitzt er. Glitch. Von da sendet er in jeden Bildschirm der Stadt.',
+    tx: '|Der Fernsehturm. Von dort oben sendet Glitch in jeden Bildschirm der Stadt.',
   },
   {
     id: 'sea',
