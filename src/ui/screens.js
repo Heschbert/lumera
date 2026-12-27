@@ -19,6 +19,8 @@ import { balance } from '../game/choices.js';
 import { CHAPTERS, mainProgress } from '../game/quests.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
 import { game } from '../core/state.js';
+import { clampCam } from '../game/camera.js';
+import { placeBefore } from './jump.js';
 import { newPlayer } from '../entities/player.js';
 import { enterWorld, epochWorld, showBanner } from '../game/flow.js';
 import { landSpot } from '../world/path.js';
@@ -104,6 +106,16 @@ function detailText(info) {
 
 /** Kurzform für „Weiterspielen“. */
 const whereText = (info) => `${placeText(info)} · ${detailText(info)}`;
+
+/** Testmodus: nach dem Neustart gleich in den Stand, vor das Ziel (`ui/jump.js`). */
+export function startJump({ slot, at }) {
+  document.body.classList.remove('introrun'); // sonst räumt das Intro diese Decke weg
+  game.slot = slot;
+  game.S = load(slot);
+  startGame(true);
+  placeBefore(at);
+  clampCam(true);
+}
 
 /** Spielstand starten: laden oder neu beginnen. */
 function playSlot(n) {

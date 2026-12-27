@@ -445,9 +445,12 @@ veränderliche Daten gehören in `game` oder `view`.
   - Rätselfeld draußen: `k.field(x, y, karte, boden, {k, id})` in `LANDS.<epoche>.paint`, dieselben Regeln wie im Dungeon (`game/kits.js`),
     gelöst = `cleared['<welt>:<k>:pz']` (`fieldDone(k)`).
   - Tests: Gruppe „Spielszenen“ (`tests/browser/groups/scenes.mjs`) spielt Szenen, Felder und Hallen mit den Wegen der Löser.
-- Mittelalter als Spielszenen (v3.36): Vor dem Moosforst (`gate` in `game/wood.js`) beginnt der Waldpfad (`world|game|render/wood.js`,
-  `c0_wood`): `WAY` = Weg und Route des Rehs (`r.deer`), das Grau folgt (`r.edge`), an der Eiche kippt der Wald (`r.turn`, `r.pale`), auf
-  der Lichtung (`r.glade`) wollen zwei Graulinge das Reh: `c0_deer` gerettet, `c0_deer_lost` steht grau am Weg (`deerAtTemple`).
+- Mittelalter als Spielszenen (v3.36, Waldpfad neu in v3.37): Vor dem Moosforst (`gate` in `game/wood.js`) beginnt der Waldpfad, die erste
+  Übung (`c0_wood`). `world/wood.js`: `PTS` = geschwungener Weg, Ort = Strecke `s` (`onWay`, `nearWay`), darauf Schwaden `BANDS` und Ereignisse
+  (`FIRST`, `SECOND`, `TURN`, `GLADE_S`). `script` in `game/wood.js` löst jedes einmal aus und setzt davor den Halt; Anweisungen stehen als
+  Zuruf unten im Bild (`r.call`, `drawCall` in `render/hud.js`), nichts hält das Spiel an. `render/forest.js` zeichnet Boden und Wald einmal
+  vor (`back`, `front`), `render/wood.js` das Bewegte; `fade` = Maske, die Farbe entzieht, mit Löchern um Lio, Reh und `r.pools`.
+  Reh: `c0_deer` gerettet, `c0_deer_lost` steht grau am Weg (`deerAtTemple`).
   Grauling `grau` (`entities/grau.js`): bewegt sich nur, solange Lio wegsieht (`looksAt`), und ist nur angesehen zu treffen; `e.thru` geht
   durch Bäume, `e.prey` = Ziel statt Lio. Moostempel: acht statt elf Räume (Migration v26), Herzkammer `HALLS.moss`: Lio trägt die Farbe
   `st.c` ('y', 'b', 'by'), Wurzeln Y, B, G weichen genau ihr, das Herz H braucht Grün. Nacht der Leere: nach der Wahl die Flucht mit Mira
@@ -617,6 +620,8 @@ veränderliche Daten gehören in `game` oder `view`.
 
 ## Debug-Version und Fehlerberichte
 
+- Testmodus, „Zu einer Aufgabe springen“ (`ui/jump.js`, v3.37): `assets/stands.json` hat je Aufgabe der Hauptgeschichte einen echten
+  Spielstand. Neu erzeugen, wenn sich Aufgaben ändern: `node tools/story.mjs --stands assets/stands.json` (~4 min); `jump.test.js` prüft sie.
 - `?debug` in der Adresse (`core/debug.js`, `DEBUG`): Testmodus in den Optionen ist an, der Held
   bekommt beim Laden alle Werkzeuge außer der Klinge (die übergibt Aldren; danach auch sie) und volle
   Bomben und Pfeile (`debugKit`), und `window.__dbg` steht bereit.

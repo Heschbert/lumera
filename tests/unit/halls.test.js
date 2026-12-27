@@ -195,17 +195,17 @@ test('Halt nach einem Rückschlag liegt nie in einer Wand, auch vor den Käfigen
     }
 });
 
-test('Waldpfad: Weg, Lichtung und Ausgang sind frei; das Reh läuft nie durch einen Baum', () => {
+test('Waldpfad: Der ganze Weg, Lichtung und Ausgang sind frei; Schwaden und Ereignisse liegen in Reihe', () => {
   const w = wood.genWood(),
     r = walk(w, wood.WOOD_START);
-  for (const [x, y] of wood.WAY) assert.ok(r.has({ x, y }), x + ',' + y);
+  for (const p of wood.PTS)
+    for (const o of [-20, 0, 20])
+      assert.ok(r.has({ x: Math.max(1, p.x / 16), y: (p.y + o) / 16 }), `${p.x},${p.y + o}`);
   assert.ok(r.has(wood.GLADE) && r.has(wood.WOOD_END));
-  for (let i = 1; i < wood.WAY.length; i++)
-    for (let k = 0; k <= 1; k += 0.02) {
-      const x = wood.WAY[i - 1][0] + (wood.WAY[i][0] - wood.WAY[i - 1][0]) * k,
-        y = wood.WAY[i - 1][1] + (wood.WAY[i][1] - wood.WAY[i - 1][1]) * k;
-      assert.ok(r.has({ x, y }), `Baum auf dem Weg: ${x},${y}`);
-    }
+  const row = [wood.BANDS[0], wood.FIRST, wood.SECOND, wood.TURN, wood.BANDS[1], wood.GLADE_S];
+  for (let i = 1; i < row.length; i++) assert.ok(row[i] - row[i - 1] > 90, 'zu dicht: ' + row);
+  // Eine Rolle (61 Pixel) trägt durch jeden Schwaden
+  assert.ok(wood.BAND_R * 2 < 40);
 });
 
 test('Grauling: Lio sieht, was vor ihm steht, nie zwei Gegner auf beiden Seiten', () => {

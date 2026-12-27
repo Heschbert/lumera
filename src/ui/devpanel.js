@@ -18,8 +18,21 @@ import { setTile } from '../render/chunks.js';
 import { PLACE } from '../render/hud.js';
 import { BKD, CR, FO, GT, LK, QD } from '../world/tiles.js';
 import { el } from './dom.js';
+import { hasBack, jumpBack, jumpTo, stands } from './jump.js';
+import { mainProgress } from '../game/quests.js';
+import { RH, RW, TS } from '../core/config.js';
 import { unpackSave } from '../core/pack.js';
 
+/** Sprungliste (ui/jump.js), sobald sie geladen ist, und das aufgeklappte Kapitel. */
+let jumps = null,
+  openCh = -1;
+/** Was sich hinter einer Aufgabe verbirgt, wenn der Titel es nicht verrät. */
+const SCENE = {
+  '0Moostempel erkunden': 'Waldpfad mit dem Reh',
+  '0Zurück zu Aldren': 'Fremder, Nacht der Leere',
+  '3Zur Nebelgrotte': 'Admiralin Varga',
+  '4Zum Hochofen': 'Lorenfahrt',
+};
 let note = '';
 let armed = '';
 let saveText = '';
@@ -52,6 +65,104 @@ export function devPanel(h) {
   const row = (title, ...btns) =>
     el('div', { class: 'opt dev' }, el('span', {}, title), el('div', { class: 'seg' }, ...btns));
 
+  if (!jumps)
+    stands().then(
+      (l) => ((jumps = l), h.refresh()),
+      () => (jumps = []),
+    );
+  if (openCh < 0) openCh = mainProgress(S).ch ?? 0;
+  /** Vor jede Aufgabe der Hauptgeschichte springen. */
+  const jumpRows = () => [
+    el('h3', {}, 'Zu einer Aufgabe springen'),
+    el(
+      'p',
+      { class: 'hint' },
+      'Du stehst direkt davor, mit allem, was Lio dann hätte. Dein eigener Spielstand wird aufgehoben.',
+    ),
+    hasBack()
+      ? row(
+          'Aufgehoben',
+          act('Zurück zu meinem Spielstand', () => (jumpBack() ? false : 'Kein Stand aufgehoben')),
+        )
+      : null,
+    el(
+      'div',
+      { class: 'opt dev' },
+      el('span', {}, 'Zeit'),
+      el(
+        'div',
+        { class: 'seg wrap' },
+        ...Object.values(EPOCHS).map(({ name }, ch) => {
+          const b = act(name, () => {
+            openCh = ch;
+            return false;
+          });
+          if (ch === openCh) b.className = 'on';
+          return b;
+        }),
+      ),
+    ),
+    el(
+      'div',
+      { class: 'opt dev' },
+      el('span', {}, 'Aufgabe'),
+      el(
+        'div',
+        { class: 'seg wrap', id: 'jumps' },
+        ...(jumps || [])
+          .filter((j) => j.ch === openCh)
+          .map((j) =>
+            act(SCENE[j.ch + j.t] ? `${j.t} (${SCENE[j.ch + j.t]})` : j.t, () =>
+              jumpTo(j) ? false : 'Der Stand ist nicht lesbar',
+            ),
+          ),
+      ),
+    ),
+  ];
+  /** Drinnen: in jeden Raum springen. */
+  const roomRow = () =>
+    el(
+      'div',
+      { class: 'opt dev' },
+      el('span', {}, 'In einen Raum springen'),
+      el(
+        'div',
+        { class: 'seg wrap' },
+        ...Object.entries(w.def.rooms)
+          .filter(([, r]) => !r.of)
+          .map(([key, r]) =>
+            act(
+              (r.boss
+                ? 'Boss'
+                : r.span
+                  ? 'Große Halle'
+                  : r.pz
+                    ? 'Rätsel'
+                    : r.e
+                      ? 'Kampf'
+                      : 'Raum') +
+                ' ' +
+                key.replace(',', '|'),
+              () => {
+                const [x, y] = key.split(',').map(Number);
+                let best = null;
+                for (let b = 1; b < RH - 1; b++)
+                  for (let a = 1; a < RW - 1; a++) {
+                    const t = w.t[(y * RH + b) * w.w + x * RW + a],
+                      d = Math.hypot(a - 7, b - 8);
+                    if (t === FO && (!best || d < best.d)) best = { a, b, d };
+                  }
+                if (!best) return 'In diesem Raum ist kein Platz';
+                game.P.x = (x * RW + best.a + 0.5) * TS;
+                game.P.y = (y * RH + best.b + 0.5) * TS;
+                h.close();
+                return false;
+              },
+            ),
+          ),
+      ),
+    );
+
   const dunName = inDun ? PLACE[w.id] || w.id : '';
   const k = game.room && game.room.k;
 
@@ -66,6 +177,8 @@ export function devPanel(h) {
   return [
     el('h3', {}, 'Testmodus'),
     note ? el('p', { class: 'hint' }, note) : null,
+    ...jumpRows(),
+    inDun ? roomRow() : null,
     row(
       inDun ? `Dungeon: ${dunName}` : 'Dungeon (nur drinnen)',
       act('+1 Schlüssel', () => void (S.keys[w.id] = (S.keys[w.id] || 0) + 1), inDun),

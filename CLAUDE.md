@@ -35,6 +35,7 @@ Regel vom Nutzer: Segen, Talente und Ähnliches unterbrechen das Spiel nie von s
   (Screenshots nur bei neuer Grafik, Pixeldichte 1). Gemeinsame Browser-Hilfen: `tools/lib/browser.mjs`.
 - Ganze Geschichte durchspielen (nach Änderungen an Karten, Aufgaben oder Kapiteln, im Hintergrund, ~4 min): `node tools/story.mjs --pick first|last --verbose`.
   Mit `--audit` meldet es Dialogseiten, deren Sprecher nicht im Bild steht (nach neuen Szenen laufen lassen).
+- Sprungliste des Testmodus (`assets/stands.json`) nach Änderungen an Aufgaben neu erzeugen: `node tools/story.mjs --stands assets/stands.json`.
 - Release: Nachricht in eine Datei schreiben (mit den Attributionszeilen der Sitzung), dann
   `tools/release.sh 1.53.0 /pfad/nachricht.txt` (Version `-` = unverändert, `--fast` ohne Browsertests; CI prüft trotzdem alles).
   Gibt Commit, CI-Ergebnis und die geänderten Spieldateien aus.

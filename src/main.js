@@ -19,7 +19,8 @@ import { render } from './render/scene.js';
 import { resize, syncViewport, view } from './render/view.js';
 import { dlg } from './ui/dialog.js';
 import { sceneOn } from './game/beat.js';
-import { renderTitle, title } from './ui/screens.js';
+import { renderTitle, startJump, title } from './ui/screens.js';
+import { pendingJump } from './ui/jump.js';
 import { applySettings, close as closeMenu, initMenu } from './ui/menu.js';
 import { playIntro } from './ui/intro.js';
 import { loadSettings } from './core/settings.js';
@@ -97,7 +98,9 @@ initGoal();
 applySettings();
 resize();
 title();
-playIntro();
+const jump = pendingJump();
+if (jump) startJump(jump);
+else playIntro();
 requestAnimationFrame(frame);
 
 // Frische Dateien nach Updates und Start ohne Netz (nicht in Tests/eingebettet).

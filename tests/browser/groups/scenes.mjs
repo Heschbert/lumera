@@ -153,7 +153,7 @@ export default async function ({ page, step, drain, expect }) {
   };
 
   await step('Mittelalter: Waldpfad mit dem Reh, Graulinge, Ankunft am Moostempel', async () => {
-    const { GLADE, WOOD_END } = await import('../../../src/world/wood.js');
+    const { GLADE, GLADE_S, WOOD_END } = await import('../../../src/world/wood.js');
     await go('over', ['amulet'], ['c0_wood', 'c0_deer', 'c0_deer_lost', 'c0_night'], 'bombs');
     await page.evaluate(() => {
       const { S } = window.__dbg;
@@ -179,12 +179,9 @@ export default async function ({ page, step, drain, expect }) {
     });
     expect(moved[0] === 0 && moved[1] > 5, 'Grauling: ' + moved);
     // Auf der Lichtung: beide zerschlagen, bevor sie beim Reh sind
-    await page.evaluate(
-      ({ x, y }) => Object.assign(window.__dbg.game.run.deer, { x, y, i: 8 }),
-      GLADE,
-    );
+    await page.evaluate((s) => (window.__dbg.game.run.deer.s = s), GLADE_S);
     await put(GLADE.x - 4, GLADE.y);
-    await until(() => !!window.__dbg.game.run.glade);
+    await until(() => !!window.__dbg.game.run.pair);
     await page.evaluate(() => window.__dbg.game.run.pair.forEach((e) => (e.hp = 0)));
     await until(() => !!window.__dbg.game.run.free);
     await put(WOOD_END.x - 0.5, WOOD_END.y - 0.5);

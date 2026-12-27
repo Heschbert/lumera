@@ -167,8 +167,33 @@ function drawStatusEdge() {
   if (game.hurtFx > 0) edge('rgba(220,20,30,', game.hurtFx * 0.6, 0.22);
 }
 
+/** Zuruf einer Spielszene (`r.call`): Satz und kleiner darunter, was zu tun ist; hält das Spiel nie an. */
+function drawCall(c) {
+  const u = cv.height / 390,
+    x = cv.width * 0.43;
+  cx.save();
+  cx.globalAlpha = Math.max(0, Math.min(1, c.t * 4, (c.life - c.t) * 2.5));
+  cx.textAlign = 'center';
+  cx.textBaseline = 'middle';
+  cx.lineJoin = 'round';
+  cx.strokeStyle = 'rgba(4,4,12,.88)';
+  for (const [t, size, y, col] of [
+    [c.tx, 21, c.sub ? 58 : 36, '#f4ecd8'],
+    [c.sub, 17, 30, '#ffd76a'],
+  ]) {
+    if (!t) continue;
+    cx.font = `700 ${Math.round(size * u)}px "Pixelify Sans"`;
+    cx.lineWidth = 5.5 * u;
+    cx.fillStyle = col;
+    cx.strokeText(t, x, cv.height - y * u);
+    cx.fillText(t, x, cv.height - y * u);
+  }
+  cx.restore();
+}
+
 /** Zuruf in der Nacht der Leere: groß und umrandet unten im Bild, neben den Tasten, nicht auf den Figuren. */
 function drawNightCall() {
+  if (game.run?.call && !dlg) return drawCall(game.run.call);
   const a = game.nightAct || (game.flee?.t < 5 || game.flee?.lost ? game.flee : null);
   if (!a || dlg) return;
   const tx =

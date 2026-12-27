@@ -2,8 +2,10 @@
  * Automatischer Durchlauf der ganzen Hauptgeschichte (#136), vom ersten Gespräch bis zum Abspann.
  *
  *   node tools/story.mjs [--pick first|last] [--verbose] [--dump ordner] [--from datei] [--to kapitel] [--audit]
+ *                        [--stands assets/stands.json]
  *
  * `--dump` legt zu Beginn jedes Kapitels den Spielstand ab, `--from` steigt dort wieder ein.
+ * `--stands` legt vor jeder Aufgabe den Spielstand ab: die Sprungliste im Testmodus (`ui/devpanel.js`, `ui/jump.js`).
  * `--audit` prüft bei jeder Dialogseite, ob die sprechende Figur im Bild steht (#139), und listet die Ausnahmen.
  * Folgt nur den Zielen aus dem Aufgabenbuch und setzt keine einzige Flagge. Jeder Ort muss mit den Werkzeugen
  * erreichbar sein, die Lio zu diesem Zeitpunkt wirklich hat (Wegsuche über die Kacheln), sonst ist es ein Stopper.
@@ -17,6 +19,7 @@ const arg = (k) =>
   process.argv.includes('--' + k) && process.argv[process.argv.indexOf('--' + k) + 1];
 const PICK = arg('pick') || 'first',
   DUMP = arg('dump'),
+  STANDS = arg('stands'),
   FROM = arg('from'),
   TO = +(arg('to') || 99),
   AUDIT = process.argv.includes('--audit'),
@@ -276,8 +279,9 @@ const idle = async (ms = 25000) => {
 
 let fail = '',
   last = '',
-  tries = 0,
-  steps = 0;
+  tries = 0;
+const stands = [];
+let steps = 0;
 const t0 = Date.now();
 while (!fail) {
   if (!(await idle(60000))) {
@@ -303,6 +307,13 @@ while (!fail) {
           (await import('/src/core/save.js')).exportText(window.__dbg.S),
         ),
       );
+    if (STANDS && !stands.some((q) => q.ch === g.ch && q.t === g.short))
+      stands.push({
+        ch: g.ch,
+        t: g.short,
+        at: g.at ?? null,
+        s: await page.evaluate(() => JSON.parse(JSON.stringify(window.__dbg.S))),
+      });
     if (VERBOSE || g.ch !== +last.split(':')[0]) console.log(`Kapitel ${g.ch}: ${g.short}`);
     last = key;
     tries = 0;
@@ -377,6 +388,7 @@ while (!fail) {
   if (did === 'A') await page.keyboard.press('KeyJ');
   await page.waitForTimeout(150);
 }
+if (STANDS && !fail) await writeFile(STANDS, JSON.stringify(stands));
 const end = await page.evaluate(() => {
   clearInterval(window.__bot.timer);
   const { S } = window.__dbg;

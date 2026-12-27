@@ -1,235 +1,531 @@
-/** Kapitel 0: Waldpfad mit Reh und Graulingen, das Grau, das nachrollt, und der Staub in der Nacht der Leere. */
+/** Kapitel 0: Reh, Graulinge, Licht und Grau auf dem Waldpfad (Wald selbst: `forest.js`), Staub der Nacht der Leere. */
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
-import { GLADE, OAK, WOOD_END, WOOD_W } from '../world/wood.js';
+import { BANDS, OAK, onWay } from '../world/wood.js';
+import { forest } from './forest.js';
 import { glowAt, line, oval, poly, rnd } from './halls.js';
 import { VH, VW, cx } from './view.js';
 
-/** Ein Reh; `k` = Sprung (0 = steht), `grey` = erstarrt. */
-export function deerFigure(x, y, left, k, grey) {
+const FUR = {
+  live: ['#b8703a', '#8a4d22', '#d99a5e', '#f1dcb6', '#2a1a10', '#fff6e4'],
+  grey: ['#9c9ca4', '#76767f', '#b4b4bb', '#c6c6cc', '#4c4c55', '#d4d4da'],
+};
+/**
+ * Ein Reh, Hufe auf (x, y). `o`: left, v (Tempo), gait (Schrittphase), up (Sprunghöhe), head (0 aufrecht, 0.5 Lauf,
+ * 2 äsen), back (sieht zurück), fear (zittert), grey (erstarrt).
+ */
+export function deerFigure(x, y, o = {}) {
   const T = game.tm,
-    [fur, dark, belly] = grey
-      ? ['#9a9aa2', '#74747e', '#b8b8c0']
-      : ['#b9763a', '#84501f', '#ecd2a4'],
-    up = k ? Math.abs(Math.sin(k)) * 5 : 0,
-    s = k ? Math.sin(k) * 5 : 0,
-    ear = grey ? 0 : Math.sin(T * 2.3) > 0.8 ? 1.4 : 0;
-  oval(cx, 'rgba(0,0,0,.28)', x, y + 7, 9, 2.6);
+    [fur, dark, light, belly, hoof, white] = o.grey ? FUR.grey : FUR.live,
+    run = Math.min(1, (o.v || 0) / 70),
+    g = o.gait || 0,
+    up = o.up || 0,
+    air = Math.min(1, up / 8),
+    bob = run * Math.abs(Math.sin(g)) * 3 + (o.grey ? 0 : Math.sin(T * 2) * 0.25 * (1 - run)),
+    tilt = run * Math.sin(g * 2) * 0.09 - (up && (o.rise ?? 1)) * 0.1 * air,
+    shake = o.fear ? Math.sin(T * 42) * 0.5 : 0;
+  oval(cx, `rgba(0,0,0,${0.3 - air * 0.12})`, x, y + 1, 12 - air * 3, 3);
   cx.save();
-  cx.translate(x, y - up);
-  if (left) cx.scale(-1, 1);
-  for (const [a, d] of [
-    [-6, -s],
-    [-3.6, s],
-    [3.4, -s * 0.8],
-    [5.8, s * 0.8],
+  cx.translate(x + shake, y - up);
+  if (o.left) cx.scale(-1, 1);
+  const leg = (hx, ph, fore, far) => {
+    // Hüfte, Knie, Huf; im Sprung vorn angezogen, hinten gestreckt
+    const sw = air ? (fore ? 0.95 : -0.95) * air : Math.sin(g + ph) * 0.72 * run,
+      bend = air ? 0.9 * air : Math.max(0, Math.cos(g + ph)) * 1.15 * run,
+      kx = hx + Math.sin(sw) * 6.4,
+      ky = -12 - bob + Math.cos(sw) * 6.4,
+      a2 = sw + (fore ? -bend : bend * -0.8) + (fore ? 0 : 0.14 * (1 - run)),
+      fx = kx + Math.sin(a2) * 6.6,
+      fy = Math.min(0, ky + Math.cos(a2) * 6.6);
+    line(cx, far ? dark : fur, 2.7, [hx, -13 - bob], [kx, ky]);
+    line(cx, far ? dark : fur, 1.7, [kx, ky], [fx, fy]);
+    oval(cx, hoof, fx + 0.4, fy - 0.3, 1.3, 1);
+  };
+  cx.lineCap = 'round';
+  leg(-6.4, 2.7, false, true);
+  leg(6.2, 0.5, true, true);
+  cx.save();
+  cx.translate(0, -15 - bob);
+  cx.rotate(tilt);
+  // Spiegel und Wedel
+  oval(cx, white, -10.4, -0.6, 2.8, 3.6);
+  oval(
+    cx,
+    fur,
+    -10.6,
+    -3.4 - run * 1.6 + (o.grey ? 0 : Math.max(0, Math.sin(T * 5.3)) * -1),
+    1.6,
+    2.2,
+  );
+  // Rumpf: Keule, Rippen, Brust; heller Bauch, dunkler Aalstrich
+  oval(cx, fur, -5.6, -0.6, 6.4, 5.6);
+  oval(cx, fur, 0, 0, 8.4, 4.7);
+  oval(cx, fur, 5.4, 0.2, 5.2, 5.3);
+  oval(cx, belly, 0.6, 3.4, 6.4, 1.7);
+  cx.strokeStyle = dark;
+  cx.lineWidth = 1.5;
+  cx.beginPath();
+  cx.moveTo(-10, -4);
+  cx.quadraticCurveTo(-1, -6.4, 7, -4.8);
+  cx.stroke();
+  oval(cx, light, -5.4, -2.6, 3.4, 1.8);
+  oval(cx, light, 5, -2.2, 2.6, 1.6);
+  for (const [a, b] of [
+    [-7, -1.6],
+    [-4, -3],
+    [-4.6, 0.2],
+    [-1.4, -2],
+    [1.4, -3],
+    [0.6, -0.2],
+    [3.6, -1.4],
   ])
-    line(cx, dark, 1.8, [a, -1], [a + d * 0.7, 7 + (k ? -1.5 : 0)]);
-  oval(cx, fur, 0, -3.4, 8.6, 4.4);
-  oval(cx, belly, 0, -1.2, 5.6, 1.8);
-  oval(cx, belly, -8.4, -4.4, 1.9, 2.3);
-  poly(cx, fur, [4.4, -5], [8.6, -14], [12, -12.6], [8.6, -2]);
-  oval(cx, fur, 11.4, -14, 4, 2.8);
-  oval(cx, dark, 15, -13.2, 1.2, 1);
-  poly(cx, fur, [8.6, -15.4], [6 - ear, -20], [10.6, -16.6]);
-  poly(cx, fur, [10.4, -16], [10.6, -21], [12.6, -16]);
-  oval(cx, grey ? '#5a5a64' : '#1c120a', 12.2, -14.4, 0.95);
-  if (!grey)
-    for (const [a, b] of [
-      [-3, -5.6],
-      [0, -6.4],
-      [3, -5.4],
-      [-1, -4],
-    ])
-      oval(cx, '#f4e2be', a, b, 0.8);
+    oval(cx, white, a, b, 0.75, 0.65);
+  // Hals und Kopf
+  const h = o.head || 0,
+    na = h > 1 ? -1.05 + (h - 1) * 1.75 : -1.05 + h * 0.5,
+    nl = 10.5,
+    hx = 7.4 + Math.cos(na) * nl,
+    hy = -2 + Math.sin(na) * nl;
+  cx.strokeStyle = fur;
+  cx.lineCap = 'round';
+  for (const [lw, k] of [
+    [6.4, 0.35],
+    [4.8, 0.7],
+    [3.8, 1],
+  ]) {
+    cx.lineWidth = lw;
+    cx.beginPath();
+    cx.moveTo(6.6, -1.4);
+    cx.lineTo(6.6 + (hx - 6.6) * k, -1.4 + (hy + 1.4) * k);
+    cx.stroke();
+  }
+  oval(cx, belly, 6.6 + (hx - 6.6) * 0.5 + 1.4, -1.4 + (hy + 1.4) * 0.5 + 1.2, 1.3, 2.6);
+  cx.translate(hx, hy);
+  if (o.back) cx.scale(-1, 1);
+  cx.rotate(h > 1 ? (h - 1) * 0.9 : -tilt);
+  const ear = o.grey ? 0 : Math.sin(T * 1.7) > 0.86 ? 0.5 : o.fear ? -0.5 : 0;
+  for (const [s, c] of [
+    [-1, dark],
+    [1, fur],
+  ]) {
+    cx.save();
+    cx.translate(-1.6 + s * 0.9, -2);
+    cx.rotate(-0.75 + s * 0.42 - ear * s);
+    oval(cx, c, 0, -3.8, 1.5, 4.1);
+    oval(cx, belly, 0.2, -3.6, 0.7, 2.7);
+    cx.restore();
+  }
+  oval(cx, fur, 0, -0.4, 3.5, 3);
+  oval(cx, fur, 3.4, 0.9, 3.3, 1.9);
+  oval(cx, belly, 3.6, 2, 2.4, 0.9);
+  oval(cx, hoof, 6.3, 0.3, 1.1, 0.9);
+  oval(cx, hoof, 1.1, -0.8, 1.05, 1.2);
+  if (!o.grey) oval(cx, '#fff', 1.4, -1.2, 0.4);
+  cx.restore();
+  leg(-4.6, 0, false, false);
+  leg(7.4, 3.4, true, false);
   cx.restore();
 }
 
-/** Ein Grauling: hager, aus Staub und Reisig. Angesehen steht er da wie Stein, sonst zerfasert er beim Gehen. */
+/**
+ * Ein Grauling: hager, aus Staub, Rinde und Reisig. Angesehen steht er da wie gesprungener Stein, sonst zerfasert er
+ * beim Gehen. `e.born`: er wächst gerade aus dem Boden.
+ */
 export function grauFigure(e, flash) {
   const T = game.tm,
-    still = e.still,
+    age = e.born === undefined ? 9 : T - e.born,
+    up = Math.min(1, age / 0.8),
+    still = e.still && up >= 1,
     j = still ? 0 : 1,
-    w = (k) => j * Math.sin(T * 13 + k * 2.4) * 1.3,
-    c = flash ? '#fff' : still ? '#b4b4be' : '#6c6a78',
-    d = flash ? '#fff' : still ? '#80808c' : '#4a4856',
-    grab = e.st === 'wind' ? 5 : 0;
-  if (!still)
-    for (let k = 0; k < 6; k++)
+    w = (k, m = 1.4) => j * Math.sin(T * 9 + k * 2.4) * m,
+    [c0, c1, c2] = flash
+      ? ['#fff', '#fff', '#fff']
+      : still
+        ? ['#6e6e7a', '#a2a2ae', '#cfcfd8']
+        : ['#25232e', '#454250', '#6d6a7a'],
+    grab = e.st === 'wind' ? Math.min(6, 6 - (e.tt || 0) * 5) : 0,
+    lean = still ? 0 : Math.sin(T * 4.4) * 1.6;
+  if (!still && !flash)
+    for (let k = 0; k < 9; k++) {
+      const q = (T * 0.8 + k * 0.111) % 1;
       oval(
         cx,
-        `rgba(150,150,164,${0.24 - k * 0.03})`,
-        Math.sin(T * 3 + k) * 5,
-        7 - k * 4 - ((T * 9 + k * 3) % 5),
-        5 - k * 0.4,
-        3,
+        `rgba(120,118,136,${0.3 * (1 - q)})`,
+        Math.sin(k * 2.2 + T) * (5 + q * 7),
+        8 - q * 26,
+        3 + q * 5,
+        2 + q * 3,
       );
-  // Beine wie Wurzeln
-  line(cx, d, 2, [-2, 0], [-4 + w(1), 8]);
-  line(cx, d, 2, [2, 0], [4 + w(2), 8]);
-  poly(cx, c, [-4 + w(3), 2], [-5, -12], [0, -18 + w(4)], [5, -12], [4 + w(5), 2]);
-  poly(cx, d, [0, -17], [5, -12], [4, 2], [1, 2]);
-  // lange Arme, nach vorn gestreckt
-  line(cx, c, 1.9, [-4, -10], [-9 - grab * 0.4 + w(6), -5 - grab], [-10 - grab, 1 - grab * 1.6]);
-  line(cx, c, 1.9, [4, -10], [9 + grab * 0.4 + w(7), -5 - grab], [10 + grab, 1 - grab * 1.6]);
-  for (const s of [-1, 1])
-    for (const a of [-2, 0, 2])
-      line(cx, d, 0.9, [s * (10 + grab), 1 - grab * 1.6], [s * (11 + grab) + a, 5 - grab * 1.6]);
-  // Kopf mit Astgeweih und leeren Augen
-  oval(cx, c, 0, -19, 4.6, 5);
-  line(cx, d, 1.2, [-2, -23], [-5, -28], [-8, -29]);
-  line(cx, d, 1.2, [-4, -26.6], [-4.4, -31]);
-  line(cx, d, 1.2, [2, -23], [5, -28], [8, -29]);
-  line(cx, d, 1.2, [4, -26.6], [4.6, -31]);
-  const eye = still ? '#2c2c36' : '#f2f2ff';
-  oval(cx, eye, -1.9, -19.4, 1.2, 1.7);
-  oval(cx, eye, 1.9, -19.4, 1.2, 1.7);
-  oval(cx, still ? '#2c2c36' : '#1c1a26', 0, -15.6, 1.1, still ? 1 : 1.8);
-  if (still && !flash) {
-    line(cx, 'rgba(50,50,62,.7)', 0.8, [-3, -11], [0, -7], [-1, -2]);
-    line(cx, 'rgba(50,50,62,.7)', 0.8, [2, -13], [3, -9]);
+    }
+  // Risse im Boden, aus denen er kommt
+  if (up < 1)
+    for (let k = 0; k < 7; k++) {
+      const a = k * 0.9;
+      line(cx, 'rgba(20,18,26,.8)', 1.4, [0, 9], [Math.cos(a) * 13 * up, 9 + Math.sin(a) * 5 * up]);
+    }
+  cx.save();
+  cx.beginPath();
+  cx.rect(-40, -60, 80, 69.5);
+  cx.clip();
+  cx.translate(0, (1 - up) * 38);
+  cx.scale(1.18, 1.18);
+  // Beine und Fetzen: Wurzeln, die nachschleifen
+  for (const [a, b, k] of [
+    [-3, -6, 1],
+    [3, 6, 2],
+    [0, -1.5, 3],
+    [1.5, 3, 4],
+  ])
+    line(
+      cx,
+      k < 3 ? c1 : c0,
+      k < 3 ? 2.6 : 1.8,
+      [a, -2],
+      [(a + b) / 2 + w(k), 3],
+      [b + w(k, 2), 8],
+    );
+  // Leib: schmale Rinde mit Höhlung
+  poly(
+    cx,
+    c0,
+    [-5, 1],
+    [-6.4 + lean, -13],
+    [-3 + lean, -18],
+    [3.4 + lean, -18],
+    [6.4 + lean, -13],
+    [5, 1],
+    [2, 4 + w(5)],
+    [0, 1],
+    [-2, 4 + w(6)],
+  );
+  poly(cx, c1, [-4, 0], [-5.4 + lean, -12.6], [-2.6 + lean, -17], [1 + lean, -17], [0.6, -4]);
+  for (let k = 0; k < 4; k++)
+    line(cx, c0, 0.9, [-4 + lean * 0.6, -5 - k * 2.8], [0.8 + lean * 0.6, -4.2 - k * 2.8]);
+  line(cx, c2, 0.9, [-4.6, -1], [-5.7 + lean, -12.4], [-2.8 + lean, -17.2]);
+  // Arme bis zum Boden, beim Zugreifen erhoben
+  for (const s of [-1, 1]) {
+    const sx = s * 5 + lean,
+      ex = s * (10.5 + grab * 0.5) + w(s + 7),
+      ey = -7 - grab * 1.6,
+      hx = s * (10 + grab * 1.2) + w(s + 9),
+      hy = 2 - grab * 3.4;
+    line(cx, c1, 2.3, [sx, -14], [ex, ey], [hx, hy]);
+    line(cx, c2, 0.8, [sx, -14.8], [ex + s * 0.8, ey]);
+    for (const a of [-2.6, -0.4, 1.8]) line(cx, c1, 1, [hx, hy], [hx + a + s, hy + 5 - grab * 0.4]);
   }
+  // Schädel mit Astgeweih, leicht schief
+  cx.translate(lean * 1.2, -21);
+  cx.rotate(still ? 0.12 : Math.sin(T * 2.1) * 0.16);
+  for (const s of [-1, 1]) {
+    line(cx, c1, 1.7, [s * 2, -3], [s * 5.4, -8], [s * 5, -13.5]);
+    line(cx, c1, 1.2, [s * 5.2, -8.4], [s * 9.6, -11], [s * 10.4, -14]);
+    line(cx, c1, 1, [s * 5.1, -11], [s * 2.6, -14.6]);
+  }
+  poly(
+    cx,
+    c1,
+    [-4.4, -2.6],
+    [-2.6, -5],
+    [2.6, -5],
+    [4.4, -2.6],
+    [3, 2.6],
+    [1, 6.4],
+    [-1, 6.4],
+    [-3, 2.6],
+  );
+  poly(cx, c2, [-4, -2.6], [-2.4, -4.6], [1, -4.6], [-0.6, 0], [-2, 2]);
+  for (const s of [-1, 1]) {
+    oval(cx, '#0c0b12', s * 1.9, -0.9, 1.5, 2);
+    if (!still) {
+      glowAt(s * 1.9, -0.9, 6, '220,226,255', 0.55);
+      oval(cx, '#f4f6ff', s * 1.9, -0.7, 0.8, 1);
+    }
+  }
+  line(cx, '#0c0b12', 0.9, [0, 1.6], [0, 5]);
+  if (still && !flash) {
+    line(cx, 'rgba(40,40,52,.8)', 0.7, [-3, -4], [-1, -1], [-2, 2]);
+    line(cx, 'rgba(255,255,255,.35)', 0.7, [2.6, -4.4], [3.8, -1.6]);
+  }
+  cx.restore();
 }
 
 const seen = (x, y, m = 60) =>
   x > game.cam.x - m && x < game.cam.x + VW + m && y > game.cam.y - m && y < game.cam.y + VH + m;
 
+/** Ausschnitt des vorgezeichneten Walds; `top`: erst ab diesem Anteil der Bildhöhe. */
+const paste = (img, A, top = 0) => {
+  const x = Math.max(0, Math.floor(game.cam.x) - 6),
+    y = Math.max(0, Math.floor(game.cam.y + VH * top) - 6),
+    w = Math.min(A.W - x, Math.ceil(VW) + 14),
+    h = Math.min(A.H - y, Math.ceil(VH * (1 - top)) + 14);
+  if (w > 0 && h > 0) cx.drawImage(img, x * 2, y * 2, w * 2, h * 2, x, y, w, h);
+};
+
+let crown = null;
+/** Laubbüschel der Eiche um (x, y); `q`: Anteil, der schon gefallen ist. */
+function tufts(g, x, y, q) {
+  for (let k = 0; k < 44; k++) {
+    if ((k * 0.618) % 1 < q) continue;
+    const a = k * 2.4,
+      m = Math.sqrt(k / 44),
+      X = x + Math.cos(a) * m * 66,
+      Y = y + Math.sin(a) * m * 23;
+    oval(g, '#234d2c', X + 1, Y + 3, 14, 10);
+    oval(g, k % 3 ? '#377a3a' : '#4b8f45', X, Y, 12.5, 8.6);
+    oval(g, '#86bd5c', X - 4, Y - 4, 4.6, 2);
+  }
+}
+
+/** Die alte Eiche: Am Wendepunkt lösen sich ihre Blätter und fallen als Asche. */
 function oak(r) {
   const x = OAK.x * TS,
     y = OAK.y * TS,
     q = r.turn ? Math.min(1, (game.tm - r.turnAt) / 2.6) : 0;
   if (!seen(x, y, 130)) return;
-  oval(cx, 'rgba(0,0,0,.3)', x, y + 12, 34, 9);
-  poly(cx, '#4a3424', [x - 15, y + 13], [x - 9, y - 40], [x + 9, y - 40], [x + 17, y + 13]);
-  poly(cx, '#5f4530', [x - 11, y + 12], [x - 6, y - 40], [x + 1, y - 40], [x + 2, y + 13]);
-  oval(cx, '#241811', x + 3, y - 12, 4, 6);
+  oval(cx, 'rgba(0,0,0,.35)', x + 6, y + 3, 36, 9);
+  poly(
+    cx,
+    '#2f221a',
+    [x - 30, y + 7],
+    [x - 13, y - 6],
+    [x - 12, y - 40],
+    [x + 12, y - 40],
+    [x + 13, y - 6],
+    [x + 32, y + 6],
+    [x + 12, y + 3],
+    [x + 3, y + 9],
+    [x - 10, y + 3],
+  );
+  poly(
+    cx,
+    '#574030',
+    [x - 22, y + 5],
+    [x - 10, y - 8],
+    [x - 9, y - 40],
+    [x + 2, y - 40],
+    [x + 1, y - 5],
+    [x - 4, y + 5],
+  );
+  for (let k = 0; k < 6; k++)
+    line(
+      cx,
+      '#241811',
+      1,
+      [x - 7 + k * 3, y - 38],
+      [x - 8 + k * 3.4, y - 22],
+      [x - 7 + k * 3, y - 6],
+    );
+  oval(cx, '#150d09', x + 4, y - 20, 4.4, 6.4);
   for (const [a, b] of [
-    [-44, -66],
-    [-24, -86],
-    [6, -92],
-    [30, -80],
-    [46, -60],
+    [-58, -52],
+    [-34, -72],
+    [2, -80],
+    [36, -70],
+    [58, -50],
   ])
-    line(cx, '#4a3424', 5, [x, y - 36], [x + a * 0.5, y + b * 0.75], [x + a, y + b]);
-  // Krone: löst sich beim Wendepunkt Büschel für Büschel
-  for (let k = 0; k < 26; k++) {
-    if (k / 26 < q) continue;
-    const a = rnd(k, 3) * 6.28,
-      m = Math.sqrt(rnd(k, 5)),
-      X = x + Math.cos(a) * m * 56,
-      Y = y - 72 + Math.sin(a) * m * 28 + Math.sin(game.tm + k) * 1;
-    oval(cx, k % 3 ? '#3f7a38' : '#57984a', X, Y, 15, 12);
-    oval(cx, 'rgba(190,230,130,.25)', X - 4, Y - 5, 6, 3.6);
+    line(cx, '#3a2a20', 5, [x, y - 34], [x + a * 0.5, y - 34 + (b + 34) * 0.6], [x + a, y + b]);
+  // Krone: steht sie still, reicht ein Bild; beim Wendepunkt lösen sich die Büschel einzeln
+  if (!r.turn) {
+    if (!crown) {
+      crown = document.createElement('canvas');
+      crown.width = 340;
+      crown.height = 170;
+      const g = crown.getContext('2d');
+      g.scale(2, 2);
+      tufts(g, 85, 42, 0);
+    }
+    cx.drawImage(crown, x - 85, y - 102, 170, 85);
+  } else if (q < 1) tufts(cx, x, y - 60, q);
+}
+
+const rays = document.createElement('canvas');
+/** Lichtbahnen und Dunst: klein vorgezeichnet und einmal über das Bild gelegt (jede einzeln groß zu malen, bremst Handys). */
+function lightRays(r) {
+  const a = 1 - r.pale,
+    { x, y } = game.cam;
+  if (a > 0.02) {
+    const R = 4,
+      w = Math.ceil(VW / R) + 2,
+      h = Math.ceil(VH / R) + 2;
+    if (rays.width !== w || rays.height !== h) ((rays.width = w), (rays.height = h));
+    const g = rays.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.globalCompositeOperation = 'source-over';
+    g.clearRect(0, 0, w, h);
+    for (let k = Math.floor((x - 120) / 74); k < (x + VW + 60) / 74; k++) {
+      const X = (k * 74 + rnd(k, 3) * 40 - x) / R,
+        b = (12 + rnd(k, 4) * 22) / R,
+        s = a * (0.12 + 0.07 * Math.sin(game.tm * 0.7 + k * 1.7));
+      poly(g, `rgba(255,236,170,${s})`, [X, 0], [X + b, 0], [X + b + 86 / R, h], [X + 56 / R, h]);
+    }
+    // nach unten auslaufen
+    const f = g.createLinearGradient(0, 0, 0, h);
+    f.addColorStop(0, 'rgba(0,0,0,0)');
+    f.addColorStop(1, 'rgba(0,0,0,1)');
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = f;
+    g.fillRect(0, 0, w, h);
+    const smooth = cx.imageSmoothingEnabled;
+    cx.imageSmoothingEnabled = true;
+    cx.drawImage(rays, x, y, w * R, h * R);
+    cx.imageSmoothingEnabled = smooth;
   }
-  if (r.turn && game.tm - r.turnAt < 7)
-    for (let k = 0; k < 46; k++) {
-      const t = (game.tm - r.turnAt) * (0.5 + rnd(k, 8) * 0.6) - rnd(k, 1) * 1.4;
-      if (t < 0 || t > 2.6) continue;
+  // Blütenstaub im Licht, nach dem Kippen Asche
+  for (let k = 0; k < 34; k++) {
+    const ash = r.pale > (k % 10) / 10,
+      v = ash ? 13 + (k % 4) * 5 : -3 - (k % 3) * 2,
+      w = VW + 30,
+      h = VH + 30,
+      X = x - 15 + ((((k * 91.7 + Math.sin(game.tm * 0.6 + k) * 12 - x * 0.5) % w) + w) % w),
+      Y = y - 15 + ((((k * 57.3 + game.tm * v - y * 0.5) % h) + h) % h);
+    if (ash) oval(cx, `rgba(206,206,216,${0.4 + (k % 3) * 0.14})`, X, Y, 1.5, 0.9);
+    else
       oval(
         cx,
-        k % 2 ? '#a8a8b0' : '#7e8a72',
-        x - 60 + rnd(k, 2) * 120 + Math.sin(t * 4 + k) * 9,
-        y - 86 + t * 44,
-        2.4,
-        1.4,
+        `rgba(255,240,170,${0.35 + 0.3 * Math.sin(game.tm * 2 + k)})`,
+        X,
+        Y,
+        0.9 + (k % 3) * 0.3,
+      );
+  }
+}
+
+const mask = document.createElement('canvas'),
+  M = 3;
+/** Entzieht der Welt die Farbe, außer dort, wo noch Leben ist: um Lio, um das Reh, wo ein Grauling zersprang. */
+function fade(r) {
+  const { x, y } = game.cam,
+    w = Math.ceil(VW / M) + 4,
+    h = Math.ceil(VH / M) + 4,
+    P = game.P,
+    D = r.deer;
+  if (mask.width !== w || mask.height !== h) ((mask.width = w), (mask.height = h));
+  const g = mask.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-over';
+  g.clearRect(0, 0, w, h);
+  g.setTransform(1 / M, 0, 0, 1 / M, -x / M + 2, -y / M + 2);
+  const e = g.createLinearGradient(r.edge - 50, 0, r.edge + 80, 0);
+  e.addColorStop(0, 'rgba(118,122,134,1)');
+  e.addColorStop(1, 'rgba(118,122,134,0)');
+  g.fillStyle = e;
+  g.fillRect(x - 9, y - 9, VW + 18, VH + 18);
+  if (r.pale > 0) {
+    g.fillStyle = `rgba(118,122,134,${r.pale})`;
+    g.fillRect(x - 9, y - 9, VW + 18, VH + 18);
+  }
+  g.globalCompositeOperation = 'destination-out';
+  const hole = (X, Y, R, a = 1, core = 0.45) => {
+    const q = g.createRadialGradient(X, Y, 0, X, Y, R);
+    q.addColorStop(0, `rgba(0,0,0,${a})`);
+    q.addColorStop(core, `rgba(0,0,0,${a * 0.92})`);
+    q.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = q;
+    g.fillRect(X - R, Y - R, R * 2, R * 2);
+  };
+  hole(P.x, P.y, 62 + Math.sin(game.tm * 2) * 3);
+  if (D.st !== 2) hole(D.x, D.y - 10, 42, 1, 0.6);
+  for (const p of r.pools) {
+    const k = 1 - (1 - Math.min(1, p.t / 0.9)) ** 3;
+    if (seen(p.x, p.y, p.r)) hole(p.x, p.y, Math.max(4, p.r * k), 1, 0.7);
+  }
+  // Solange nur der Saum von links nachrollt, reicht der linke Streifen
+  const W = r.pale > 0 ? w : Math.min(w, Math.ceil((r.edge + 84 - x) / M) + 2);
+  if (W <= 0) return;
+  cx.save();
+  cx.imageSmoothingEnabled = true;
+  cx.globalCompositeOperation = 'saturation';
+  cx.drawImage(mask, 0, 0, W, h, x - 2 * M, y - 2 * M, W * M, h * M);
+  cx.globalCompositeOperation = 'source-over';
+  cx.globalAlpha = 0.2;
+  cx.drawImage(mask, 0, 0, W, h, x - 2 * M, y - 2 * M, W * M, h * M);
+  cx.restore();
+  // heller Saum der zurückkehrenden Farbe
+  for (const p of r.pools) {
+    if (p.t > 0.9) continue;
+    const k = 1 - (1 - p.t / 0.9) ** 3;
+    cx.strokeStyle = `rgba(214,255,160,${0.75 * (1 - k)})`;
+    cx.lineWidth = 3;
+    cx.beginPath();
+    cx.ellipse(p.x, p.y, p.r * k * 0.8, p.r * k * 0.62, 0, 0, 7);
+    cx.stroke();
+  }
+}
+
+/** Staubschwaden: eine dichte, ziehende Bahn quer über den Weg. */
+function bands() {
+  for (const s of BANDS) {
+    const p = onWay(s);
+    if (!seen(p.x, p.y, 90)) continue;
+    const nx = -p.dy,
+      ny = p.dx;
+    for (let k = 0; k < 30; k++) {
+      const u = ((k / 30 + game.tm * 0.05) % 1) * 2 - 1,
+        o = Math.sin(game.tm * 1.3 + k * 2.3) * 6,
+        X = p.x + nx * u * 52 + p.dx * o,
+        Y = p.y + ny * u * 52 + p.dy * o,
+        a = 1 - Math.abs(u) ** 3;
+      oval(
+        cx,
+        k % 3 ? `rgba(116,114,130,${0.42 * a})` : `rgba(190,190,206,${0.34 * a})`,
+        X,
+        Y,
+        11 + (k % 4) * 2,
+        8 + (k % 3) * 2,
       );
     }
+  }
 }
-
-/** Entzieht einem Stück der Welt die Farbe (Weltpixel, `fill` = Verlauf oder Grau). */
-function drain(fill, x, y, w, h) {
-  cx.save();
-  cx.globalCompositeOperation = 'saturation';
-  cx.fillStyle = fill;
-  cx.fillRect(x, y, w, h);
-  cx.restore();
-}
-const GREY = (a) => `rgba(128,128,128,${a})`;
-
-const deerOnWay = ({ deer: d }) => deerFigure(d.x * TS, d.y * TS, d.left, d.hop, d.st === 2);
 
 export function woodGround(r) {
-  // Farn und Pilze am Weg
-  for (let gy = Math.floor(game.cam.y / 40); gy < (game.cam.y + VH) / 40 + 1; gy++)
-    for (let gx = Math.floor(game.cam.x / 52); gx < (game.cam.x + VW) / 52 + 1; gx++) {
-      const k = rnd(gx, gy),
-        x = gx * 52 + k * 34,
-        y = gy * 40 + rnd(gy, gx) * 26;
-      if (game.world.t[Math.floor(y / TS) * WOOD_W + Math.floor(x / TS)] !== 20) continue;
-      if (k > 0.55)
-        for (const a of [-1.1, -0.5, 0, 0.5, 1.1])
-          line(
-            cx,
-            '#5b9a4c',
-            1.5,
-            [x, y],
-            [x + a * 6, y - 5 + Math.abs(a)],
-            [x + a * 9, y - 3 + Math.abs(a) * 3],
-          );
-      else if (k < 0.22) {
-        oval(cx, '#efe4cf', x, y, 1.4, 2.6);
-        oval(cx, '#c8503a', x, y - 2.6, 3.6, 2.2);
-      }
-    }
-  // Tempelbogen am Ende des Wegs
-  const ex = (WOOD_END.x + 2) * TS,
-    ey = WOOD_END.y * TS;
-  if (seen(ex, ey)) {
-    for (const s of [-1, 1]) {
-      poly(
-        cx,
-        '#6e7a66',
-        [ex - 6, ey + s * 26 + 10],
-        [ex - 5, ey + s * 26 - 34],
-        [ex + 9, ey + s * 26 - 34],
-        [ex + 10, ey + s * 26 + 10],
-      );
-      oval(cx, '#4f8a44', ex + 2, ey + s * 26 - 34, 9, 4);
-    }
-    glowAt(ex, ey, 40, '190,240,150', 0.22);
-  }
-  if (!r.turn || r.deer.st === 2) deerOnWay(r);
+  const A = forest(),
+    D = r.deer;
+  paste(A.back, A);
+  oak(r);
+  if (seen(D.x, D.y))
+    deerFigure(D.x, D.y + 6, {
+      left: D.left,
+      v: D.st === 2 ? 0 : D.v,
+      gait: D.gait,
+      up: D.up,
+      head: D.st === 2 ? 0 : D.head,
+      back: D.st !== 2 && D.back,
+      fear: D.fear,
+      grey: D.st === 2,
+    });
 }
 
 export function woodTop(r) {
-  oak(r);
-  const P = game.P,
-    { x, y } = game.cam,
-    X = x - 4,
-    Y = y - 4,
-    W = VW + 8,
-    H = VH + 8;
-  // Das Grau rollt von Westen nach; Lios Amulett hält um ihn herum Farbe
-  if (!r.turn || r.pale < 1) {
-    const g = cx.createLinearGradient(r.edge - 40, 0, r.edge + 70, 0);
-    g.addColorStop(0, GREY(1));
-    g.addColorStop(1, GREY(0));
-    drain(g, X, Y, W, H);
+  bands();
+  paste(forest().front, forest(), 0.32);
+  // fallendes Laub der Eiche über dem ganzen Bild
+  if (r.turn && game.tm - r.turnAt < 6) {
+    const t0 = game.tm - r.turnAt;
+    for (let k = 0; k < 60; k++) {
+      const t = t0 * (0.7 + rnd(k, 8) * 0.5) - rnd(k, 1) * 2;
+      if (t < 0 || t > 3) continue;
+      cx.save();
+      cx.translate(
+        OAK.x * TS - 110 + rnd(k, 2) * 220 + Math.sin(t * 3 + k) * 12,
+        OAK.y * TS - 78 + t * 48,
+      );
+      cx.rotate(t * 3 + k);
+      oval(cx, t < 0.8 ? '#7fae58' : '#a9a9b2', 0, 0, 2.8, 1.4);
+      cx.restore();
+    }
   }
-  if (r.turn) {
-    const R = 96 + Math.sin(game.tm * 2) * 4,
-      g = cx.createRadialGradient(P.x, P.y, 26, P.x, P.y, R);
-    g.addColorStop(0, GREY(0));
-    g.addColorStop(1, GREY(r.pale));
-    drain(g, X, Y, W, H);
-    // Das Reh ist das Letzte, was hier noch Farbe hat
-    if (r.deer.st !== 2) deerOnWay(r);
-    glowAt(P.x, P.y - 4, 46, '255,200,110', 0.16 * r.pale);
-  }
-  // Nebelfetzen zwischen den Stämmen
-  for (let k = 0; k < 7; k++) {
-    const fx =
-        x + ((((k * 113 + game.tm * (5 + k) - x * 0.4) % (VW + 160)) + VW + 160) % (VW + 160)) - 80,
-      fy = y + ((k * 47) % VH);
-    oval(cx, `rgba(206,212,216,${0.05 + r.pale * 0.05})`, fx, fy, 62, 12);
-  }
-  if (r.glade && !r.free) {
-    const q = 0.4 + Math.sin(game.tm * 6) * 0.2;
-    cx.strokeStyle = `rgba(255,220,150,${q})`;
-    cx.lineWidth = 1.4;
-    cx.beginPath();
-    cx.ellipse(GLADE.x * TS, GLADE.y * TS + 6, 17, 7, 0, 0, 7);
-    cx.stroke();
+  if (r.edge > game.cam.x - 90 || r.pale > 0) fade(r);
+  lightRays(r);
+  // Splitter der Graulinge
+  for (const b of r.bits) {
+    cx.save();
+    cx.globalAlpha = Math.min(1, (1.5 - b.t) * 2.4);
+    oval(cx, 'rgba(0,0,0,.25)', b.x, b.y + 5, b.sz, b.sz * 0.4);
+    cx.translate(b.x, b.y - b.z + 4);
+    cx.rotate(b.a);
+    poly(cx, '#b8b8c4', [-b.sz, b.sz * 0.6], [0, -b.sz], [b.sz, b.sz * 0.3]);
+    poly(cx, '#7c7c8a', [-b.sz, b.sz * 0.6], [b.sz, b.sz * 0.3], [0, b.sz]);
+    cx.restore();
   }
 }
 
@@ -238,9 +534,10 @@ export function deerAtTemple() {
   const f = game.S?.flags;
   if (!f?.c0_wood || game.world.id !== 'over' || game.opening || game.S.done.reactor) return;
   if (f.c0_deer) {
-    if (!f.c0_night && seen(23.5 * TS, 31.5 * TS)) deerFigure(23.5 * TS, 31.5 * TS, true, 0, false);
-  } else if (f.c0_deer_lost && seen(16.4 * TS, 24.5 * TS))
-    deerFigure(16.4 * TS, 24.5 * TS, false, 0, true);
+    const [x, y] = [23.5 * TS, 31.9 * TS];
+    if (!f.c0_night && seen(x, y)) deerFigure(x, y, { left: true, head: game.tm % 9 > 4 ? 2 : 0 });
+  } else if (f.c0_deer_lost && seen(16.4 * TS, 24.9 * TS))
+    deerFigure(16.4 * TS, 24.9 * TS, { grey: 1 });
 }
 
 /** Nacht der Leere: Die Staubwand rollt durchs Dorf, dahinter ist nichts mehr zu erkennen. */

@@ -742,4 +742,38 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     await page.waitForSelector('#slot1');
     expect(await page.evaluate(() => window.__dbg === undefined), '__dbg sichtbar');
   });
+
+  await step('Testmodus: zu einer Aufgabe springen und zurück zum eigenen Stand', async () => {
+    // eigenständig: Andere Schritte enden im Titel oder auf einer Seite ohne Testzugang
+    await page.goto(base + '?debug');
+    await page.waitForSelector('#slot1');
+    await page.tap('#slot1');
+    for (let i = 0; i < 8 && (await page.isVisible('#nx')); i++) await page.tap('#nx');
+    await page.waitForFunction(() => window.__dbg?.P && window.__dbg.game.state === 'play');
+    await drain();
+    const own = await page.evaluate(async () => {
+      const d = window.__dbg,
+        { store } = await import('/src/core/save.js');
+      d.S.sparks = 4321;
+      store();
+      return d.game.slot || 1;
+    });
+    const again = async (f) => {
+      await Promise.all([page.waitForEvent('load'), page.evaluate(f)]);
+      await page.waitForFunction(() => window.__dbg?.P && window.__dbg.game.state === 'play');
+    };
+    await again(async () => {
+      const j = await import('/src/ui/jump.js'),
+        l = await j.stands();
+      window.setTimeout(() => j.jumpTo(l.find((q) => q.ch === 0 && q.at === 'moss')), 50);
+    });
+    // Der Sprung landet auf dem Waldpfad; ein paar Schritte, und die Szene beginnt
+    await page.waitForFunction(() => window.__dbg.game.run?.id === 'wood');
+    await again(async () => {
+      const j = await import('/src/ui/jump.js');
+      window.setTimeout(() => j.jumpBack(), 50);
+    });
+    const r = await page.evaluate(() => [window.__dbg.S.sparks, window.__dbg.game.slot]);
+    expect(r[0] === 4321 && r[1] === own, 'eigener Stand verloren: ' + r);
+  });
 }

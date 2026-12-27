@@ -158,6 +158,14 @@ Der Anfang war der älteste Teil. Vorgaben: nicht länger, kein „drei Leute re
 - Moostempel: acht statt elf Räume, 10 statt 23 Gegner, Herzkammer mit Farben zum Tragen, Grauling als Gegner.
 - Nacht der Leere: Lio flieht mit Mira an der Hand durchs Dorf, sie vergisst im Laufen. Das Ende bleibt gleich.
 
+## Waldpfad runder, Sprungliste im Testmodus – ERLEDIGT in v3.37.0
+
+Nutzer: Kampf- und Bewegungsübung am Anfang ist richtig, muss aber flüssiger und schöner sein. Außerdem gezielt zu Aufgaben springen.
+
+- Waldpfad als eine durchgehende Bewegung: folgen, rollen, zuschlagen, umdrehen, beides zugleich, Lichtung. Keine Dialogfenster unterwegs.
+- Neues Bild: geschwungener Weg, Baumreihen, Lichtstrahlen, neues Reh, neue Graulinge; ein zersprungener Grauling gibt die Farbe zurück.
+- Testmodus: vor jede Aufgabe springen, in jeden Dungeonraum springen, zurück zum eigenen Spielstand.
+
 ## Korrekturen aus dem Review v3.35.1 – ERLEDIGT in v3.35.2 und v3.35.3
 
 - v3.35.2: Halt nach einem Rückschlag nie in der Mauer (Käfige der Katakomben), Schnee und Böen über der Dunkelheit.

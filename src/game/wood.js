@@ -1,28 +1,44 @@
 /**
- * Kapitel 0: der Waldpfad zum Moostempel (`world/wood.js`). Ein Reh kennt den Weg und läuft voraus. Hinter Lio verliert
- * der Wald seine Farbe, und darin geht etwas: Graulinge (`entities/grau.js`) kommen nur näher, solange Lio wegsieht.
- * Unter der alten Eiche kippt der ganze Wald, dann sind es zwei. Auf der Lichtung vor dem Tempel wollen sie das Reh.
- * Erreicht es einer, steht es für immer grau am Weg (`c0_deer` gerettet, `c0_deer_lost` verloren).
+ * Kapitel 0: der Waldpfad zum Moostempel (`world/wood.js`), zugleich die erste Übung. Ein Reh läuft vor Lio her, und
+ * jeder Abschnitt bringt genau eines bei, ohne das Spiel anzuhalten (Zuruf unten im Bild, `r.call`):
+ *   folgen → durch einen Staubschwaden rollen → ein Grauling vor ihm: zuschlagen → einer hinter ihm: umdrehen
+ *   → unter der Eiche kippt der Wald, einer vorn, einer hinten → Lichtung: zwei wollen das Reh.
+ * Ein zerschlagener Grauling gibt seiner Umgebung die Farbe zurück (`r.pools`). Erreicht einer das Reh, steht es für
+ * immer grau am Weg (`c0_deer` gerettet, `c0_deer_lost` verloren).
  */
 import { noise, playScene, sfx, tone } from '../audio/audio.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
-import { burst, floatTxt } from '../entities/combat.js';
+import { burst } from '../entities/combat.js';
 import { mkEnemy } from '../entities/enemies.js';
 import { say } from '../ui/dialog.js';
-import { GLADE, TURN_X, WAY, WOOD_END, genWood } from '../world/wood.js';
+import {
+  BANDS,
+  BAND_R,
+  FIRST,
+  GLADE_S,
+  LONG,
+  SECOND,
+  TURN,
+  genWood,
+  nearWay,
+  onWay,
+} from '../world/wood.js';
 import { enterWorld } from './flow.js';
 import { endRun, halt } from './run.js';
 
-/** Tempo der Graulinge auf dem Weg: etwas schneller als Lio, einholen dauert viele Sekunden. */
-const CREEP = 120,
-  /** auf das Reh zu: langsam, Lio hat Zeit für beide. */
-  STALK = 21,
-  BEHIND = 16,
-  /** Pause, bis der nächste aus dem Grau tritt. */
-  AGAIN = 4,
-  RUN = 128;
-const near = (o, r) => Math.hypot(o.x * TS - game.P.x, o.y * TS - game.P.y) < r;
+/** Tempo der Graulinge: von hinten etwas schneller als Lio, auf das Reh zu langsam. */
+const CREEP = 112,
+  STALK = 19,
+  /** So weit läuft das Reh voraus. */
+  LEAD = 92,
+  /** Sekunden, in denen ein Grauling aus dem Boden wächst. */
+  RISE = 0.8;
+const ease = (a, b, k) => a + (b - a) * Math.min(1, k);
+
+/** Zuruf unten im Bild; `sub` kleiner darunter. */
+const call = (r, tx, sub = '', life = 4) => (r.call = { tx, sub, t: 0, life });
+const quiet = (r) => r.call && (r.call.life = Math.min(r.call.life, r.call.t + 0.4));
 
 export const wood = {
   flag: 'c0_wood',
@@ -38,42 +54,45 @@ export const wood = {
     y > 15 &&
     y < 29,
   init: () => ({
+    s: 0,
+    look: 0,
     pale: 0,
-    edge: -6 * TS,
-    hist: [],
-    wait: 0,
-    met: 0,
-    deer: { x: WAY[1][0], y: WAY[1][1], i: 1, st: 0, hop: 0 },
+    edge: -8 * TS,
+    pools: [],
+    bits: [],
+    foes: [],
+    done: {},
+    bump: [],
+    deer: { s: 70, x: 0, y: 0, v: 0, gait: 0, up: 0, head: 0, left: false, idle: 0, st: 0, off: 0 },
   }),
-  begin() {
-    say([
-      '|Der Waldpfad. Zwischen den Stämmen steht ein Reh und sieht dich an. Es kennt den Weg.',
-      '|Hinter dir wird der Wald grau. Und etwas darin geht, wenn du gehst.',
-    ]);
+  begin(r) {
+    call(r, 'Ein Reh. Es kennt den Weg.', 'Folge ihm', 5);
   },
   tick(r, dt) {
-    const P = game.P,
-      last = r.hist[r.hist.length - 1];
-    if (!last || Math.hypot(P.x - last.x, P.y - last.y) > 8) r.hist.push({ x: P.x, y: P.y });
-    // Das Grau folgt ihm; nach der Eiche ist es überall
-    r.edge = Math.max(r.edge, P.x - 130);
-    if (r.turn) r.pale = Math.min(1, r.pale + dt / 3);
-    else if (P.x > TURN_X * TS) turn(r);
+    const P = game.P;
+    r.s = nearWay(P.x, P.y).s;
+    // Die Kamera schaut dorthin, wohin es geht
+    r.look = ease(r.look, r.pair && !r.free ? 0 : 34, dt * 0.9);
+    if (r.call && (r.call.t += dt) > r.call.life) r.call = null;
+    // Das Grau rollt nach; nach der Eiche ist es überall
+    r.edge = Math.max(r.edge, P.x - 150);
+    if (r.turn) r.pale = Math.min(1, r.pale + dt / 3.4);
+    for (const p of r.pools) p.t += dt;
+    bits(r, dt);
     deer(r, dt);
-    if (r.glade) glade(r);
-    else follow(r, dt);
-    // Halte: jede Biegung
-    for (const [x, y] of WAY) if (x > r.at.x + 1 && near({ x, y }, 40)) halt(r, x, y);
-    if (r.free && near(WOOD_END, 34)) endRun();
+    bands(r);
+    for (const e of [...r.foes]) if (e.hp <= 0) shatter(r, e);
+    script(r);
+    if (r.free && r.s > LONG - 26) endRun();
   },
   reset(r) {
-    r.wait = 3;
-    r.hist = [];
-    if (r.glade && !r.free) {
-      // Die Lichtung beginnt von vorn, solange das Reh noch lebt
-      r.glade = 0;
-      r.deer.near = 0;
-    }
+    // Zurück am Halt: Was danach kommt, beginnt von vorn
+    r.foes = [];
+    r.pair = null;
+    for (const k of Object.keys(r.done))
+      if (r.done[k] >= nearWay(r.at.x * TS, r.at.y * TS).s - 4) delete r.done[k];
+    if (r.deer.st !== 2)
+      Object.assign(r.deer, { s: nearWay(r.at.x * TS, r.at.y * TS).s + 60, v: 0 });
   },
   land(r) {
     game.S.flags[r.deer.st === 1 ? 'c0_deer' : 'c0_deer_lost'] = 1;
@@ -90,107 +109,203 @@ export const wood = {
   },
 };
 
-/** Ein Grauling tritt dort aus dem Staub, wo Lio eben noch war. */
-function spawn(r, back) {
-  const h = r.hist[Math.max(0, r.hist.length - back)];
-  if (!h) return null;
-  const e = Object.assign(mkEnemy('grau', h.x, h.y), { thru: 1, sp: CREEP, cool: 0.5 });
+/** Einmalige Ereignisse nach Strecke; jedes setzt vorher einen Halt. */
+function at(r, id, s) {
+  if (r.done[id] !== undefined || r.s < s) return false;
+  r.done[id] = s;
+  const p = onWay(Math.max(0, s - 6));
+  halt(r, p.x / TS, p.y / TS);
+  return true;
+}
+
+function script(r) {
+  if (at(r, 'roll', BANDS[0] - 96)) call(r, 'Staub liegt über dem Weg.', 'Roll hindurch: Rolle', 9);
+  if (at(r, 'one', FIRST)) {
+    rise(r, r.s + 74, 1);
+    call(r, 'Ein Grauling. Angesehen steht er still.', 'Geh hin und schlag zu: A', 9);
+  }
+  if (r.done.one !== undefined && !r.foes.length && at(r, 'two', SECOND)) {
+    rise(r, r.s - 92, 0);
+    call(r, 'Hinter dir!', 'Dreh dich um, bevor er da ist', 6);
+  }
+  if (at(r, 'turn', TURN)) {
+    turn(r);
+    call(r, 'Der ganze Wald …', '', 3.2);
+  }
+  if (r.turn && r.pale > 0.75 && r.s < BANDS[1] - 60 && at(r, 'both', TURN)) {
+    rise(r, r.s + 82, 1);
+    rise(r, r.s - 96, 0);
+    call(r, 'Einer vor dir, einer hinter dir.', '', 4);
+  }
+  if (at(r, 'roll2', BANDS[1] - 80)) call(r, 'Noch ein Schwaden.', '', 2.6);
+  if (r.done.glade === undefined && r.deer.s > GLADE_S - 6 && at(r, 'glade', GLADE_S - 118))
+    glade(r);
+  if (r.pair && !r.free) gladeTick(r);
+}
+
+/** Ein Grauling wächst aus dem Boden, bei Strecke `s`; `front`: Lio sieht ihn kommen. */
+function rise(r, s, front, o = {}) {
+  const p = o.x === undefined ? onWay(Math.max(8, s)) : o,
+    e = mkEnemy('grau', p.x, p.y);
+  Object.assign(e, {
+    thru: 1,
+    sp: o.prey ? STALK : CREEP,
+    cool: RISE + (front ? 0 : 0.35),
+    born: game.tm,
+  });
+  if (o.prey) e.prey = o.prey;
   e.hp = e.max = Math.min(e.max, 1);
   game.ents.push(e);
-  burst(h.x, h.y, '#9a9aa4', 26, 50, 1.1, 2.8);
-  noise(0.7, 0.06, 320);
+  r.foes.push(e);
+  burst(p.x, p.y + 6, '#8a8a96', 22, 46, 1, 2.6);
+  noise(0.8, front ? 0.05 : 0.08, 280);
+  tone(110, 0.8, 'sine', 0.045, -40);
   return e;
 }
 
-function follow(r, dt) {
-  const n = game.ents.filter((e) => e.hp > 0).length;
-  if (n >= (r.turn ? 2 : 1) || r.free) return;
-  if ((r.wait -= dt) > 0 || r.hist.length < BEHIND || r.deer.near) return;
-  const e = spawn(r, BEHIND + n * 9);
-  if (!e) return;
-  r.wait = AGAIN;
-  if (!r.met) {
-    r.met = 1;
-    floatTxt(game.P.x, game.P.y - 30, 'Hinter dir!', '#ffd0a0');
+/** Er zerspringt, und wo er stand, kehrt die Farbe zurück. */
+function shatter(r, e) {
+  r.foes = r.foes.filter((f) => f !== e);
+  if (e.gone) return;
+  quiet(r);
+  r.pools.push({ x: e.x, y: e.y, t: 0, r: 64 });
+  for (let k = 0; k < 16; k++) {
+    const a = (k / 16) * 6.28 + Math.random() * 0.4,
+      v = 40 + Math.random() * 90;
+    r.bits.push({
+      x: e.x,
+      y: e.y - 4 - Math.random() * 18,
+      z: 0,
+      vx: Math.cos(a) * v,
+      vy: Math.sin(a) * v * 0.6,
+      vz: 60 + Math.random() * 90,
+      a: Math.random() * 6,
+      w: (Math.random() - 0.5) * 14,
+      sz: 1.6 + Math.random() * 3,
+      t: 0,
+    });
   }
+  noise(0.3, 0.1, 1900);
+  tone(520, 0.5, 'triangle', 0.05, 180);
+  tone(780, 0.6, 'sine', 0.035, 120, 0.08);
+}
+function bits(r, dt) {
+  for (const b of r.bits) {
+    b.t += dt;
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.z += b.vz * dt;
+    b.vz -= 420 * dt;
+    b.a += b.w * dt;
+    if (b.z < 0) ((b.z = 0), (b.vz *= -0.3), (b.vx *= 0.5), (b.vy *= 0.5), (b.w *= 0.4));
+  }
+  r.bits = r.bits.filter((b) => b.t < 1.5);
 }
 
 /** Wendepunkt: Die Eiche verliert ihre Blätter, und mit ihr der ganze Wald die Farbe. */
 function turn(r) {
   r.turn = 1;
   r.turnAt = game.tm;
-  r.wait = Math.min(r.wait, 2.5);
-  game.shake = 0.35;
-  tone(72, 2, 'sine', 0.07, -20);
-  noise(1.8, 0.09, 520);
+  game.shake = 0.3;
+  tone(72, 2.4, 'sine', 0.07, -20);
+  noise(2.2, 0.09, 520);
   playScene('dread');
-  floatTxt(game.P.x, game.P.y - 34, 'Der ganze Wald …', '#d8d8e4');
 }
 
-/** Das Reh: wartet, bis Lio da ist, dann springt es zur nächsten Biegung. */
-function deer(r, dt) {
-  const D = r.deer;
-  if (D.st === 2) return;
-  const goal = D.st === 1 ? [WOOD_END.x + 6, WOOD_END.y - 9] : WAY[D.i],
-    dx = goal[0] - D.x,
-    dy = goal[1] - D.y,
-    d = Math.hypot(dx, dy);
-  if (d > 0.15) {
-    const v = Math.min(d, (RUN / TS) * dt);
-    D.x += (dx / d) * v;
-    D.y += (dy / d) * v;
-    D.left = dx < 0;
-    D.hop += dt * 9;
-    return;
-  }
-  D.hop = 0;
-  D.left = game.P.x < D.x * TS;
-  if (D.st) return;
-  if (D.x >= GLADE.x - 0.5) {
-    D.near = 1;
-    if (!r.glade && near(D, 104)) startGlade(r);
-  } else if (near(D, 74)) D.i++;
-}
-
-function startGlade(r) {
-  const D = r.deer;
-  r.glade = 1;
-  game.ents = [];
-  // links unten und rechts oben: Lio kann immer nur einen ansehen
-  r.pair = [
-    [-6, 3.4],
-    [6, -3.6],
-  ].map(([a, b]) => {
-    const e = mkEnemy('grau', (D.x + a) * TS, (D.y + b) * TS);
-    Object.assign(e, { thru: 1, cool: 0.8, sp: STALK, prey: { x: D.x * TS, y: D.y * TS } });
-    e.hp = e.max = Math.min(e.max, 1);
-    game.ents.push(e);
-    burst(e.x, e.y, '#9a9aa4', 30, 60, 1.1, 2.8);
-    return e;
+/** Staubschwaden: Wer hineinläuft, wird zurückgeschoben; wer rollt, ist hindurch. */
+function bands(r) {
+  const P = game.P;
+  BANDS.forEach((s, i) => {
+    const d = r.s - s;
+    if (Math.abs(d) > BAND_R || P.kt > 0) return;
+    if (r.bump[i] > 4) return;
+    if (P.roll > 0) {
+      if (!r.done['past' + i]) {
+        r.done['past' + i] = s;
+        quiet(r);
+        tone(440, 0.3, 'sine', 0.04, 160);
+        burst(P.x, P.y, '#d8d8e0', 14, 60, 0.6, 2);
+      }
+      return;
+    }
+    // Er schiebt nur zurück, ohne Schaden; nach vier Versuchen lässt er Lio durch
+    const n = (r.bump[i] = (r.bump[i] || 0) + 1);
+    if (n > 4) return;
+    const q = onWay(r.s),
+      k = d < 0 ? -1 : 1;
+    Object.assign(P, { kx: q.dx * 150 * k, ky: q.dy * 150 * k, kt: 0.2 });
+    burst(P.x, P.y, '#a4a4b2', 12, 50, 0.7, 2.4);
+    noise(0.3, 0.06, 400);
+    if (n < 4) call(r, 'Zu dicht zum Laufen.', 'Roll hindurch: Rolle', 5);
   });
-  tone(330, 1.2, 'sine', 0.05, -120);
-  noise(0.9, 0.08, 300);
-  floatTxt(D.x * TS, D.y * TS - 28, 'Sie wollen das Reh!', '#ffd0a0');
 }
 
+/** Das Reh läuft auf der Kurve voraus: Tempo nach Lios Abstand, mit Anlauf und Auslauf, Sprung über die Schwaden. */
+function deer(r, dt) {
+  const D = r.deer,
+    P = game.P;
+  if (D.st === 2) return;
+  const scared = r.foes.some((e) => !e.prey && Math.abs(nearWay(e.x, e.y).s - D.s) < 70),
+    end = D.st === 1 ? LONG + 60 : GLADE_S,
+    want = D.st === 1 ? end : Math.min(end, Math.max(D.s, r.s + LEAD + (scared ? 46 : 0))),
+    v = Math.max(0, Math.min(D.st === 1 ? 190 : 150, (want - D.s) * 2.4));
+  D.v = ease(D.v, v < 5 ? 0 : v, dt * (v > D.v ? 5 : 3.2));
+  D.s += D.v * dt;
+  D.gait += dt * (D.v > 4 ? 5 + D.v * 0.055 : 0);
+  const p = onWay(Math.min(D.s, LONG)),
+    // es läuft nicht wie auf Schienen
+    side = Math.sin(D.s * 0.021) * 9 * Math.min(1, Math.abs(D.s - GLADE_S) / 60);
+  D.x = p.x - p.dy * side + (D.s > LONG ? D.s - LONG : 0);
+  D.y = p.y + p.dx * side;
+  // Sprung über jeden Schwaden
+  D.up = 0;
+  for (const s of BANDS) {
+    const k = (D.s - s + 34) / 68;
+    if (k > 0 && k < 1) D.up = Math.sin(k * Math.PI) * 20;
+  }
+  D.idle = D.v < 8 ? D.idle + dt : 0;
+  D.left = D.v > 8 ? p.dx < 0 : D.left;
+  // im Stehen sieht es sich nach Lio um, dann äst es kurz; bei Gefahr bleibt der Kopf oben
+  D.back = D.idle > 0.25 && P.x < D.x;
+  D.head = ease(
+    D.head,
+    D.v > 30 ? 0.5 : !r.foes.length && !r.turn && D.idle % 5 > 3 ? 2 : 0,
+    dt * 6,
+  );
+  D.fear = r.pair && !r.free ? 1 : 0;
+}
+
+/** Lichtung: Das Reh ist vor Angst erstarrt, zwei Graulinge kommen von beiden Seiten. */
 function glade(r) {
-  if (r.free) return;
+  const D = r.deer;
+  r.foes.forEach((e) => ((e.gone = 1), (e.hp = 0)));
+  r.pair = [
+    [-86, 42],
+    [92, -46],
+  ].map(([a, b]) => rise(r, 0, 1, { x: D.x + a, y: D.y + b, prey: { x: D.x, y: D.y } }));
+  call(r, 'Sie wollen das Reh!', 'Du kannst immer nur einen ansehen', 7);
+}
+
+function gladeTick(r) {
   const D = r.deer,
     left = r.pair.filter((e) => e.hp > 0);
-  if (left.some((e) => Math.hypot(e.x - D.x * TS, e.y - D.y * TS) < 15)) {
+  if (left.some((e) => Math.hypot(e.x - D.x, e.y - D.y) < 15)) {
     D.st = 2;
     r.free = 1;
-    for (const e of left) e.hp = 0;
-    burst(D.x * TS, D.y * TS, '#9a9aa4', 50, 60, 1.6, 3, -20);
-    tone(220, 1.6, 'sine', 0.06, -160);
+    r.lostAt = game.tm;
+    r.call = null;
+    for (const e of left) ((e.gone = 1), (e.hp = 0));
+    burst(D.x, D.y - 8, '#9a9aa4', 50, 60, 1.6, 3, -20);
+    tone(220, 1.8, 'sine', 0.06, -170);
     sfx.door();
     game.grief = 3;
-    floatTxt(D.x * TS, D.y * TS - 28, '…', '#c8c8d2');
   } else if (!left.length) {
     D.st = 1;
+    D.v = 40;
     r.free = 1;
+    r.pools.push({ x: D.x, y: D.y, t: 0, r: 190 });
     sfx.secret();
-    burst(D.x * TS, D.y * TS - 6, '#ffe9a0', 24, 70);
-    floatTxt(D.x * TS, D.y * TS - 28, 'Lauf!', '#9fe8a0');
+    burst(D.x, D.y - 10, '#ffe9a0', 24, 70);
+    call(r, 'Lauf!', '', 2);
   }
 }

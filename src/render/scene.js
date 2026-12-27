@@ -163,7 +163,8 @@ function drawWorld() {
     sy = Math.max(0, game.cam.y),
     ex = Math.min(w.w * TS, game.cam.x + VW),
     ey = Math.min(w.h * TS, game.cam.y + VH);
-  if (ex > sx && ey > sy) {
+  // der Waldpfad ist ganz gemalt (render/forest.js)
+  if (ex > sx && ey > sy && w.id !== 'wood') {
     drawLayer(w, sx, sy, ex, ey);
     prewarmLayer(w, sx, sy, ex, ey);
   }
