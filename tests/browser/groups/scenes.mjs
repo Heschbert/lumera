@@ -358,6 +358,11 @@ export default async function ({ page, step, drain, expect }) {
     await put(ELEC_GATE[1][0], ELEC_GATE[1][1] + 2);
     await running('roofs');
     await drain();
+    // Vor der ersten Gondel wartet die Dunkelheit
+    const front = () => page.evaluate(() => window.__dbg.game.run.front),
+      f0 = await front();
+    await page.waitForTimeout(500);
+    expect((await front()) === f0, 'Dunkelheit läuft schon vor der ersten Gondel');
     // In der Dunkelheit verliert er sich und fängt am letzten Halt neu an
     await page.evaluate(() => {
       const r = window.__dbg.game.run;

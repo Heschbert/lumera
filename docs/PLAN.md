@@ -158,6 +158,14 @@ Der Anfang war der älteste Teil. Vorgaben: nicht länger, kein „drei Leute re
 - Moostempel: acht statt elf Räume, 10 statt 23 Gegner, Herzkammer mit Farben zum Tragen, Grauling als Gegner.
 - Nacht der Leere: Lio flieht mit Mira an der Hand durchs Dorf, sie vergisst im Laufen. Das Ende bleibt gleich.
 
+## #143 Texte im Vorspann – OFFEN
+
+- `SHOTS` in `src/game/opening.js`: gleiche Länge, weniger plump. Sätze erst dem Nutzer zeigen, nach seinem Ja einbauen.
+
+## Dächer fairer – ERLEDIGT in v3.38.1
+
+- Die Dunkelheit steht still, bis die erste Gondel geholt ist (vorher Rückschlag nach etwa 9 Sekunden beim Suchen des Hakens).
+
 ## #142 Drehen und Intro, #141 Wächtertore – ERLEDIGT in v3.38.0
 
 - #142: Intro prüft Breite und Höhe (vorher nur Breite: „zwei Hälften“), Meldefenster passt quer, hoch und über der Tastatur. Intro dezent

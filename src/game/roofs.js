@@ -2,7 +2,7 @@
  * Kapitel 5: über die Dächer, während Volthafen Viertel für Viertel dunkel wird (`world/roofs.js`). Die Dunkelheit
  * (`r.front`, Pixel) kommt von Süden. Wer darin steht, den vergisst die Stadt: `r.fear` steigt. Leuchtreklamen halten sie
  * noch ein paar Sekunden ab. Der Magnet holt Gondeln heran. Auf drei Dächern sitzt noch jemand; wen Lio nicht erreicht,
- * bevor das Licht geht, an den erinnert sich danach niemand mehr.
+ * bevor das Licht geht, an den erinnert sich danach niemand mehr. Bis zur ersten Gondel wartet die Dunkelheit (`r.woke`).
  */
 import { noise, playScene, sfx, tone } from '../audio/audio.js';
 import { TS } from '../core/config.js';
@@ -56,7 +56,7 @@ export const roofs = {
     say([
       '|Unten ist die Straße schwarz. Dort bewegt sich etwas, das kein Mensch ist.',
       ida() + 'Edda zieht den Strom aus der Stadt. Viertel für Viertel. Bleib vor der Dunkelheit!',
-      ida() + 'Mit dem Magneten holst du die Gondeln heran.',
+      ida() + 'Mit dem Magneten holst du die Gondeln heran. Die Haken dafür leuchten blau.',
     ]);
   },
   tick(r, dt) {
@@ -71,7 +71,7 @@ export const roofs = {
       playScene('escape');
       floatTxt(P.x, P.y - 34, 'Das ganze Viertel ist weg!', '#ffb0a0');
     }
-    r.front = Math.min(r.front - (r.turn ? FAST : SLOW) * dt, P.y + LEASH);
+    if (r.woke) r.front = Math.min(r.front - (r.turn ? FAST : SLOW) * dt, P.y + LEASH);
     // Klack: wieder ein Häuserblock
     const n = Math.floor(r.front / 64);
     if (n !== r.klack) {
@@ -135,6 +135,12 @@ export const roofs = {
       ])
         setTile(r.w, q.x + a, q.y + b, FO);
     game.shake = Math.max(game.shake, 0.12);
+    if (r.woke) return;
+    // Erst jetzt kommt die Dunkelheit: Wer noch den Haken sucht, soll nicht daran scheitern
+    r.woke = 1;
+    tone(90, 1.4, 'sawtooth', 0.05, -50);
+    noise(0.7, 0.07, 200);
+    floatTxt(P.x, P.y - 34, 'Hinter dir gehen die Lichter aus!', '#ffb0a0');
   },
   reset(r) {
     r.fear = 0;

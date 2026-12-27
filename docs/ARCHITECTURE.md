@@ -471,7 +471,7 @@ veränderliche Daten gehören in `game` oder `view`.
   Kesselwächter `kessel`: unter Dampf unverwundbar, offen nach drei Stößen oder durch `steam` (Dampfstoß).
 - Elektrizität als Spielszenen (v3.32): Ida gibt den Volt-Magneten am Funkturm (Migration v23). Feld `netz` im Armenviertel (`pipes` mit
   `look: 'wire'`, eine Sicherung `X` muss dunkel bleiben) schaltet das Umspannwerk frei (`shadeTick`). Nach dem Duell über die Dächer
-  (`world|game|render/roofs.js`, `el_roofs`): `r.front` = Grenze der Dunkelheit, `r.fear` steigt darin, Reklamen halten `GLIMMER` Sekunden,
+  (`world|game|render/roofs.js`, `el_roofs`): `r.front` = Grenze der Dunkelheit (steht still bis zur ersten Gondel, `r.woke`), `r.fear` steigt darin, Reklamen halten `GLIMMER` Sekunden,
   Gondeln per `use`; wer von `LOST` nicht erreicht wird, ist vergessen (`el_r_<n>` = gerettet). Generatorhalle `HALLS.plant`: Lichtinseln auf
   `rails`, `carry` nimmt Lio mit (`h.ride`). Dämmerer `dusk`: nur in den Lichtkreisen `pools()` zu treffen.
 - Moderne als Spielszenen (v3.33): Kira gibt das Hologramm nach dem Gespräch mit Brick (Migration v24). Feld `kameras` vor dem Terminal, der Code
