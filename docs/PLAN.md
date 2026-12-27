@@ -311,7 +311,7 @@ ERLEDIGT: Start ohne Netz und bei stummem WLAN mit Anzeige auf dem Startbildschi
 gemeinsamer Clubbühne. Offen aus dem Testspieler: lange Lesestrecke nach dem Moostempel, kurze Bosskämpfe in Kapitel 0 und 1,
 Testspieler für Kapitel 2–7.
 
-## Block Letzter Abend (27.12.2026): weniger Lesen nach dem Moostempel – GEBAUT, wartet auf das Urteil des Nutzers
+## Block Letzter Abend (27.12.2026): weniger Lesen nach dem Moostempel – ERLEDIGT in v3.40.0
 
 - Der Abend an der Leiter ist spielbar: mit Mira an der Hand zu Leiter, Muscheln und Meer (`game/evening.js`).
 - Begegnung am Waldpfad, Nacht, Flucht und Aldrens Abschied gekürzt; alle sechs Erinnerungen bleiben.
