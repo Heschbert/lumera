@@ -315,3 +315,8 @@ Testspieler für Kapitel 2–7.
 
 - Der Abend an der Leiter ist spielbar: mit Mira an der Hand zu Leiter, Muscheln und Meer (`game/evening.js`).
 - Begegnung am Waldpfad, Nacht, Flucht und Aldrens Abschied gekürzt; alle sechs Erinnerungen bleiben.
+
+## Block Arena-Ausgang und Schwierigkeit (27.12.2026) – GEBAUT, noch nicht veröffentlicht
+
+- #144: Aldren auf dem Übungsplatz ist aus jeder Richtung ansprechbar (Strohpuppen sperren Gespräche nicht mehr).
+- #145: Schwierigkeit wird vor einem neuen Spiel gewählt, gehört zum Spielstand (`S.diff`) und steht auf der Titelseite.

@@ -7,6 +7,7 @@
  * und Wertebereich. Unbekannte Felder fallen weg.
  */
 import { game } from './state.js';
+import { DIFFICULTIES, settings } from './settings.js';
 import { unpackSave } from './pack.js';
 import { BLESSINGS, TALENTS, blessedTalents, maxLife } from '../game/progress.js';
 import {
@@ -75,6 +76,8 @@ export const OVER_W = 150;
 export function newSave() {
   return {
     v: SAVE_VERSION,
+    /** Schwierigkeit dieses Spielstands (#145); null bei alten Ständen: es gilt die zuletzt eingestellte. */
+    diff: null,
     hp: 40,
     max: 40, // abgeleitet: maxLife() aus Stufe, Ausdauer und Lebenskristallen
     sparks: 0,
@@ -137,6 +140,7 @@ export function store() {
   if (game.tut || game.arms) return;
   try {
     game.S.saved = Date.now();
+    game.S.diff = settings.diff;
     localStorage.setItem(slotKey(game.slot || 1), JSON.stringify(game.S));
   } catch {
     /* Speicher voll oder privat-Modus: Spiel läuft ohne Speichern weiter. */
@@ -539,6 +543,7 @@ export function sanitizeSave(input) {
   out.time = num(s.time, 0, 1e8, 0);
   out.saved = num(s.saved, 0, 1e14, 0);
   out.name = cleanName(s.name);
+  out.diff = Object.hasOwn(DIFFICULTIES, s.diff) ? s.diff : null;
   for (const it of ITEM_NAMES) out.items[it] = s.items[it] === true;
   out.sel = USABLE.includes(s.sel) ? s.sel : 'bombs';
   out.ore = int(s.ore, 0, 99, 0);

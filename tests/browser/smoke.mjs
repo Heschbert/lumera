@@ -32,6 +32,7 @@ async function startGame(page) {
   await page.goto(base + '?debug');
   await page.waitForSelector('#slot1');
   await page.tap('#slot1');
+  if (await page.isVisible('#diff-normal')) await page.tap('#diff-normal');
   // Erzähltafeln weitertippen, bis keine mehr kommt (Anzahl prüft tests/unit/dialog.test.js)
   while (await page.isVisible('#nx')) await page.tap('#nx');
   await page.waitForTimeout(1200);

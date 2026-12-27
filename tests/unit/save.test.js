@@ -353,3 +353,9 @@ test('v25 → v26: Der neue Moostempel beginnt frisch, geholte Truhen bleiben; w
   assert.ok(won.keys.moss && won.bkeys.moss && won.cleared['moss:1,1:pz'] && won.flags.c0_wood);
   assert.ok(!sanitizeSave({ ...newSave(), v: 25 }).flags.c0_wood);
 });
+
+test('Schwierigkeit gehört zum Spielstand, Unbekanntes wird verworfen (#145)', () => {
+  assert.equal(sanitizeSave({ ...newSave(), diff: 'hard' }).diff, 'hard');
+  assert.equal(sanitizeSave({ ...newSave(), diff: 'toString' }).diff, null);
+  assert.equal(sanitizeSave({ items: {} }).diff, null);
+});

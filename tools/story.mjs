@@ -54,6 +54,7 @@ if (FROM) {
   await page.waitForSelector('#slot1');
 }
 await page.tap('#slot1');
+if (await page.isVisible('#diff-normal')) await page.tap('#diff-normal');
 while (await page.isVisible('#nx')) await page.tap('#nx');
 await page.waitForFunction(() => !!window.__dbg.P);
 

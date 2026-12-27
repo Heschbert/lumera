@@ -38,6 +38,7 @@ async function fresh() {
   await r.page.reload();
   await r.page.waitForSelector('#slot1');
   await r.page.tap('#slot1');
+  if (await r.page.isVisible('#diff-normal')) await r.page.tap('#diff-normal');
   for (let i = 0; i < 5; i++) await r.page.tap('#nx', { timeout: 800 }).catch(() => {});
   await r.page.waitForTimeout(1200);
   return r;

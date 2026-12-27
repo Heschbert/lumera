@@ -91,7 +91,10 @@ export function optionsPage(h) {
             'Schwierigkeit',
             Object.fromEntries(Object.entries(DIFFICULTIES).map(([k, d]) => [k, d.name])),
             settings.diff,
-            (k) => (settings.diff = k),
+            (k) => {
+              settings.diff = k;
+              store(); // gehört zum Spielstand (#145)
+            },
           ),
           note(diff().desc),
           toggle('Zeitdruck', 'timed'),

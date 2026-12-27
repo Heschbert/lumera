@@ -1499,3 +1499,33 @@ body.cine #goal,
 body.cine #roomNew {
   display: none;
 }
+/* Neues Spiel: Schwierigkeit wählen (#145) */
+#screen .diffs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(760px, 100%);
+}
+#screen .diffs button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px 14px;
+  text-align: left;
+}
+#screen .diffs button b {
+  font-size: 18px;
+}
+#screen .diffs button small {
+  font:
+    600 13px/1.35 Nunito,
+    sans-serif;
+  opacity: 0.9;
+  white-space: normal;
+}
+@media (orientation: portrait) {
+  #screen .diffs {
+    grid-template-columns: 1fr;
+  }
+}

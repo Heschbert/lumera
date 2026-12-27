@@ -18,6 +18,7 @@ export default async function ({ page, step, drain, expect, base }) {
 
   await step('Prolog und Spielstart', async () => {
     await page.tap('#slot1');
+    if (await page.isVisible('#diff-normal')) await page.tap('#diff-normal');
     // Vorspann: läuft in der Welt, Tippen geht zur nächsten Einstellung
     await page.waitForSelector('#cine');
     await page.waitForTimeout(500);

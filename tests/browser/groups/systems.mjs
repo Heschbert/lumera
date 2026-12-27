@@ -536,6 +536,30 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
           hook: S.items.hook,
           bosses: arms.beatenBosses().map((b) => b.t),
         };
+        // Aldren hört von allen Seiten zu, auch neben den Strohpuppen und mit dem Rücken zu ihm (#144)
+        const { interact } = await import('/src/entities/player.js');
+        const deaf = [];
+        for (const [x, y] of [
+          [2.4, 4.6],
+          [4.7, 4.6],
+          [3.5, 5.8],
+          [4.4, 5.5],
+          [2.6, 5.5],
+          [3.5, 3.4],
+        ])
+          for (let dir = 0; dir < 4; dir++) {
+            Object.assign(d.game.P, { x: x * 16, y: y * 16, dir });
+            const old = dm.dlg;
+            interact();
+            if (dm.dlg === old || dm.dlg?.pages[0].tx !== 'Was willst du?') deaf.push([x, y, dir]);
+          }
+        for (let i = 0; i < 30 && dm.dlg; i++) {
+          const b = [...document.querySelectorAll('#dlg .ch button')].pop();
+          if (b)
+            b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
+          else dm.dlgAdvance();
+          await sl(120);
+        }
         // Bosskampf ohne Lohn
         const boss = { t: 'golem', lv: 1 };
         const e = (await import('/src/entities/enemies.js')).mkEnemy(boss.t, 37 * 16, 64);
@@ -551,12 +575,14 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
         return {
           before,
           inside,
+          deaf,
           fight,
           out: { w: d.world.id, hook: S.items.hook, arms: !!d.game.arms },
         };
       });
       expect(
         r.inside.w === 'arms' &&
+          !r.deaf.length &&
           r.inside.hook &&
           r.inside.bosses.includes('golem') &&
           !r.inside.bosses.includes('umbra') &&
@@ -728,6 +754,31 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     expect((await page.textContent('#slot2')).includes('Neues Spiel'), 'Kopie nicht gelöscht');
   });
 
+  await step(
+    'Neues Spiel fragt nach der Schwierigkeit, der Spielstand zeigt sie (#145)',
+    async () => {
+      await page.tap('#slot3');
+      await page.waitForSelector('#diff-hard');
+      await page.tap('#diffBack');
+      await page.waitForSelector('#slot3');
+      await page.evaluate(async () => {
+        const m = await import('/src/core/save.js');
+        m.writeSlot(3, { ...m.newSave(), diff: 'hard' });
+        m.writeSlot(2, { ...m.newSave(), diff: 'easy' });
+      });
+      await page.reload();
+      await page.waitForSelector('#slot3');
+      const t = (await page.textContent('#slot3')) + '|' + (await page.textContent('#slot2'));
+      expect(/Heldenhaft.*\|.*Entspannt/s.test(t), t);
+      await page.evaluate(async () => {
+        const m = await import('/src/core/save.js');
+        for (const n of [2, 3]) localStorage.removeItem(m.slotKey(n));
+      });
+      await page.reload();
+      await page.waitForSelector('#slot1');
+    },
+  );
+
   await step('Kaputter Spielstand bricht den Titel nicht', async () => {
     await page.evaluate(() => localStorage.setItem('lumera-v1', '{"items":1,"__proto__":{}}'));
     await page.reload();
@@ -816,6 +867,7 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
     await page.goto(base + '?debug');
     await page.waitForSelector('#slot1');
     await page.tap('#slot1');
+    if (await page.isVisible('#diff-normal')) await page.tap('#diff-normal');
     for (let i = 0; i < 8 && (await page.isVisible('#nx')); i++) await page.tap('#nx');
     await page.waitForFunction(() => window.__dbg?.P && window.__dbg.game.state === 'play');
     await drain();

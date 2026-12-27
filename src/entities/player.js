@@ -106,12 +106,17 @@ export function interact() {
     game.flee ||
     game.evening ||
     game.nightAct || // Nacht der Leere: A schlägt nach dem Fremden, Gespräche sind gesperrt
-    game.ents.some((e) => e.hp > 0 && Math.hypot(e.x - game.P.x, e.y - game.P.y) < 56)
+    // Strohpuppen sind keine Gefahr: Neben ihnen muss Aldren ansprechbar bleiben (#144)
+    game.ents.some(
+      (e) => e.hp > 0 && e.t !== 'dummy' && Math.hypot(e.x - game.P.x, e.y - game.P.y) < 56,
+    )
   )
     return false;
   for (const n of visibleNpcs()) {
     // hinter Theke oder Pult reicht das Gespräch etwas weiter
-    if (Math.hypot(n.x * TS - fx, n.y * TS - fy) < (game.world.inside ? 24 : 14)) {
+    // auf dem Übungsplatz führt nur Aldren wieder hinaus: Er hört aus jeder Richtung zu (#144)
+    const beside = game.arms && Math.hypot(n.x * TS - game.P.x, n.y * TS - game.P.y) < 30;
+    if (beside || Math.hypot(n.x * TS - fx, n.y * TS - fy) < (game.world.inside ? 24 : 14)) {
       n.face = Math.atan2(game.P.y - n.y * TS, game.P.x - n.x * TS);
       game.talkTo = n;
       talk(n);

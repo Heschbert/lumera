@@ -76,6 +76,7 @@ try {
   await p.reload();
   await p.waitForSelector('#slot1');
   await p.tap('#slot1');
+  if (await p.isVisible('#diff-normal')) await p.tap('#diff-normal');
   for (let i = 0; i < 5; i++) await p.tap('#nx', { timeout: 800 }).catch(() => {});
   await p.waitForTimeout(1200);
   await drain();

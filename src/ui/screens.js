@@ -15,6 +15,7 @@ import {
   store,
   writeSlot,
 } from '../core/save.js';
+import { DIFFICULTIES, saveSettings, settings } from '../core/settings.js';
 import { balance } from '../game/choices.js';
 import { CHAPTERS, mainProgress } from '../game/quests.js';
 import { hasSprite, spriteCanvas } from '../render/sprites.js';
@@ -99,10 +100,11 @@ function placeText(info) {
   return info.ep === 'over' || !EPOCHS[info.ep] ? 'Lumera' : ep.name;
 }
 
-/** Stufe und Begleiter: „Stufe 7 · mit Doggo“. */
+/** Stufe, Schwierigkeit und Begleiter: „Stufe 7 · Normal · mit Doggo“. */
 function detailText(info) {
   const c = COMPANIONS[info.comp];
-  return `Stufe ${info.lv}` + (c ? ` · mit ${c.name}` : '');
+  const d = DIFFICULTIES[info.S.diff || settings.diff].name;
+  return `Stufe ${info.lv} · ${d}` + (c ? ` · mit ${c.name}` : '');
 }
 
 /** Kurzform für „Weiterspielen“. */
@@ -113,6 +115,7 @@ export function startJump({ slot, at }) {
   document.body.classList.remove('introrun'); // sonst räumt das Intro diese Decke weg
   game.slot = slot;
   game.S = load(slot);
+  useDiff();
   startGame(true);
   placeBefore(at);
   clampCam(true);
@@ -125,13 +128,48 @@ function playSlot(n) {
   const info = slotInfo(n);
   if (info) {
     game.S = load(n);
+    useDiff();
     if (DEBUG) debugKit(game.S);
     startGame(true);
-  } else {
-    game.S = newSave();
-    if (DEBUG) debugKit(game.S);
-    startGame(false);
-  }
+  } else diffScreen();
+}
+
+/** Die Schwierigkeit des Spielstands gilt für das Spiel; im Menü lässt sie sich jederzeit ändern. */
+function useDiff() {
+  if (!game.S.diff || game.S.diff === settings.diff) return;
+  settings.diff = game.S.diff;
+  saveSettings();
+}
+
+/** Neues Spiel: zuerst die Schwierigkeit wählen (#145). */
+function diffScreen() {
+  screen(
+    el('h2', { class: 'chapter' }, 'Wie schwer soll es werden?'),
+    el(
+      'div',
+      { class: 'diffs' },
+      ...Object.entries(DIFFICULTIES).map(([k, d]) =>
+        el(
+          'button',
+          {
+            id: 'diff-' + k,
+            class: k === 'normal' ? '' : 'sec',
+            onclick: () => {
+              game.S = newSave();
+              game.S.diff = k;
+              useDiff();
+              if (DEBUG) debugKit(game.S);
+              startGame(false);
+            },
+          },
+          el('b', {}, d.name),
+          el('small', {}, d.desc),
+        ),
+      ),
+    ),
+    el('p', { class: 'hint' }, 'Im Spiel jederzeit änderbar: Menü → Optionen → Spiel.'),
+    el('button', { id: 'diffBack', class: 'sec mini', onclick: () => title() }, '← Zurück'),
+  );
 }
 
 export function title() {
