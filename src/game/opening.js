@@ -17,6 +17,9 @@ const ALDREN = { id: 'aldren', col: '#2f4a6e', hair: '#e6e6e6' };
 const MIRA = { id: 'miraO', col: '#c8566a', hair: '#8a4a22', kid: 1 };
 const LIO = { id: 'lioO', col: '#2a9a8a', hair: '#7a4a22', kid: 1 };
 
+/** Hier liegt Mira im Schnee (Felder), ab Sekunde `at`: Eben war dort nur Schnee. Keine Spur führt hin, die Flocken steigen über ihr auf. */
+export const SNOW_GIRL = { x: 33, y: 66.6, at: 5.4 };
+
 /**
  * dur: Sekunden · song: Musik (audio/songs.js) · cam: Blickmitte von → nach (Felder) · night, dusk: Licht · weather: rain | snow
  * text: [ab Sekunde, Satz] · cast: Figuren mit `path` [ab, bis, x0, y0, x1, y1] · at: [Sekunde, Ereignis]
@@ -30,32 +33,40 @@ export const SHOTS = [
     night: 1.15,
     weather: 'rain',
     text: [
-      [0.8, 'Vor fünfzehn Jahren trieb in einer Sturmnacht ein Boot in die Bucht von Lumera.'],
-      [6.8, 'Darin lag ein Junge. Kein Name. Kein Brief.'],
+      [0.8, 'Vor fünfzehn Jahren gab der Sturm ein Boot her, das in keinem Hafen fehlte.'],
+      [6.8, 'Darin schlief ein Junge, als wäre es still.'],
     ],
     cast: [{ ...ALDREN, path: [5.5, 11.2, 37, 67.6, 30.4, 68.4] }],
     at: [
       [2.2, () => bolt()],
       [2.8, () => noise(1.8, 0.14, 160)],
+      // der letzte Blitz: Sein Weiß wird zum Schnee der nächsten Einstellung
+      [12.1, () => noise(2.4, 0.16, 140)],
     ],
   },
   {
     id: 'winter',
     dur: 11.5,
     song: 'snow',
-    cam: [27.5, 65, 30.5, 67],
-    night: 0.42,
+    // beginnt am selben Fleck wie der Sturm endet; das Boot liegt noch da, eingeschneit
+    cam: [24, 67.5, 33, 67.4],
+    night: 0.95,
     weather: 'snow',
     text: [
-      [1, 'Im vorletzten Winter lag ein Mädchen am Strand.'],
-      [5.8, 'Keine Spur im Schnee. Nur ein Lied, das niemand kannte.'],
+      [1.2, 'Dreizehn Winter gab das Meer nichts mehr her.'],
+      [5.8, 'Dann lag sie da, mitten im unberührten Schnee, und summte.'],
     ],
     cast: [
-      { ...MIRA, x: 29.6, y: 67.9, pose: 'lie' },
-      { ...ALDREN, path: [0.8, 7, 37, 65.6, 31.2, 67.4] },
-      { ...LIO, path: [1.4, 7.8, 38.4, 66.4, 32.6, 68] },
+      { ...MIRA, x: -20, y: SNOW_GIRL.y, pose: 'lie' },
+      { ...ALDREN, path: [5.9, 10.6, 42, 65.4, 36.8, 65.9] },
+      { ...LIO, path: [5.7, 9.4, 41, 66.8, 34.7, 66.7] },
     ],
-    at: [[7, () => hum(4, 0.05)]],
+    at: [
+      [4.4, () => tone(880, 1.4, 'sine', 0.03, 440)],
+      [SNOW_GIRL.at, () => (game.world.npcs.find((n) => n.id === 'miraO').x = SNOW_GIRL.x)],
+      [5.8, () => hum(4.6, 0.05)],
+      [9.5, () => (game.world.npcs.find((n) => n.id === 'lioO').pose = 'kneel')],
+    ],
   },
   {
     id: 'light',
@@ -65,8 +76,8 @@ export const SHOTS = [
     night: 0.62,
     dusk: 1,
     text: [
-      [1.2, 'Meister Aldren gab ihnen ein Dach und zwei Namen. Lio. Mira.'],
-      [6, 'Und ein Versprechen: Solange das Feuer brennt, kommt nichts aus dem Dunkel.'],
+      [1.2, 'Meister Aldren fragte nicht. Er gab ihnen Namen: Lio und Mira.'],
+      [6, '„Solange hier oben Feuer brennt“, sagte er, „findet euch das Dunkel nicht.“'],
     ],
     cast: [
       { ...ALDREN, x: 34, y: 61 },
@@ -82,8 +93,8 @@ export const SHOTS = [
     cam: [25, 64.5, 18, 66.5],
     night: 0.2,
     text: [
-      [1.2, 'Seit einer Woche hat das Meer graue Flecken.'],
-      [5, 'Wo sie treiben, vergessen die Fischer, wonach sie gefischt haben.'],
+      [1.2, 'Seit einer Woche treibt Grau auf dem Meer.'],
+      [5, 'Wer hindurchfährt, kommt heim und weiß nicht mehr, zu wem.'],
     ],
     cast: [],
     at: [

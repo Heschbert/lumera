@@ -1,7 +1,7 @@
 /** Bild zum Vorspann (`game/opening.js`): Boot im Sturm, Schnee, graue Flut, Kinobalken, Sätze und Titel. */
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
-import { SHOTS, boatAt } from '../game/opening.js';
+import { SHOTS, SNOW_GIRL, boatAt } from '../game/opening.js';
 import { WA } from '../world/tiles.js';
 import { drawBoat } from './coast.js';
 import { SC, VH, VW, cv, cx } from './view.js';
@@ -51,9 +51,10 @@ export function drawOpeningWorld() {
     for (let y = y0; y <= y0 + VH / TS + 1; y++)
       for (let x = x0; x <= x0 + VW / TS + 1; x++) {
         const sea = w.t[y * w.w + x] === WA;
-        cx.fillStyle = sea ? 'rgba(30,50,80,.35)' : 'rgba(236,243,255,.88)';
-        cx.fillRect(x * TS, y * TS, TS, TS);
+        cx.fillStyle = sea ? 'rgba(20,34,64,.45)' : '#c6d8fa';
+        cx.fillRect(x * TS, y * TS, TS + 0.3, TS + 0.3);
       }
+    drawSnow(o, w, x0, y0);
   }
   if (o.id === 'boat') {
     const b = boatAt(o.t);
@@ -115,13 +116,109 @@ export function drawOpeningWorld() {
   }
 }
 
+/** Winterstrand: Wehen, das eingeschneite Boot, die Spuren der beiden – und der Kreis um Mira, in dem es aufwärts schneit. */
+function drawSnow(o, w, x0, y0) {
+  const T = game.tm;
+  for (let y = y0; y <= y0 + VH / TS + 1; y++)
+    for (let x = x0; x <= x0 + VW / TS + 1; x++) {
+      const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5,
+        k = (h - Math.floor(h)) * 60;
+      if (
+        k > 9 ||
+        Math.hypot(x - 27, y - 67.6) < 3 ||
+        w.t[y * w.w + x] === WA ||
+        w.t[y * w.w + x + 1] === WA
+      )
+        continue;
+      // Wehe: heller Kamm, blauer Schatten darunter
+      const X = x * TS + k,
+        Y = y * TS + 3 + k;
+      cx.fillStyle = 'rgba(120,146,196,.34)';
+      cx.beginPath();
+      cx.ellipse(X + 8, Y + 2, 13 + k, 2.6, 0, 0, 7);
+      cx.fill();
+      cx.fillStyle = '#dde9ff';
+      cx.beginPath();
+      cx.ellipse(X + 7, Y, 13 + k, 2.4, 0, 0, 7);
+      cx.fill();
+    }
+  // dasselbe Boot am selben Fleck, dreizehn Winter später
+  const b = boatAt(99);
+  cx.save();
+  cx.translate(b.x, 68.4 * TS);
+  cx.rotate(0.1);
+  drawBoat(cx, -16, -8);
+  cx.fillStyle = '#eef4ff';
+  cx.beginPath();
+  cx.moveTo(-18, -5);
+  cx.quadraticCurveTo(-8, -14, 2, -10);
+  cx.quadraticCurveTo(12, -14, 18, -7);
+  cx.quadraticCurveTo(4, -1, -18, -5);
+  cx.fill();
+  // angewehter Schnee auf der Landseite
+  cx.fillStyle = '#dde9ff';
+  cx.beginPath();
+  cx.moveTo(4, 7);
+  cx.quadraticCurveTo(13, -4, 30, 1);
+  cx.quadraticCurveTo(30, 8, 4, 7);
+  cx.fill();
+  cx.restore();
+  // Spuren: nur hinter Aldren und Lio, sonst ist der Schnee unberührt
+  cx.fillStyle = 'rgba(96,120,170,.6)';
+  for (const n of w.npcs) {
+    if (!n.path) continue;
+    const [, , px, py, qx, qy] = n.path;
+    for (let x = px, i = 0; x > n.x + 0.3; x -= 0.42, i++) {
+      const y = py + ((qy - py) * (px - x)) / (px - qx);
+      cx.fillRect(x * TS, y * TS + 7 + (i % 2) * 4, 3.4, 2);
+    }
+  }
+  // Der Kreis um Mira: Der Schnee leuchtet, und über ihr steigen die Flocken
+  const on = clamp((o.t - SNOW_GIRL.at + 1) / 1),
+    burst = Math.max(0, 1 - Math.abs(o.t - SNOW_GIRL.at) / 0.7);
+  if (on <= 0) return;
+  const gx = SNOW_GIRL.x * TS,
+    gy = SNOW_GIRL.y * TS + 3,
+    pulse = on * (0.8 + Math.sin(T * 1.7) * 0.2),
+    R = 34 + burst * 26,
+    glow = cx.createRadialGradient(0, 0, 0, 0, 0, R);
+  glow.addColorStop(0, `rgba(150,226,255,${0.75 * pulse})`);
+  glow.addColorStop(0.6, `rgba(150,214,255,${0.3 * pulse})`);
+  glow.addColorStop(1, 'rgba(150,214,255,0)');
+  cx.save();
+  cx.translate(gx, gy);
+  cx.scale(1, 0.6);
+  cx.fillStyle = glow;
+  cx.fillRect(-R, -R, R * 2, R * 2);
+  cx.restore();
+}
+
+/** Über der Dunkelheit: Flocken, die über Mira aufwärts treiben. */
+function risingSnow(o) {
+  const T = game.tm,
+    on = clamp((o.t - SNOW_GIRL.at + 1) / 1);
+  for (let i = 0; i < 22; i++) {
+    const p = (T * (0.13 + (i % 4) * 0.025) + i * 0.37) % 1,
+      a = i * 2.4 + T * 0.5,
+      x = SNOW_GIRL.x * TS + Math.cos(a) * (8 + (i % 5) * 4),
+      y = SNOW_GIRL.y * TS + 6 + Math.sin(a) * 6 - p * 62;
+    cx.fillStyle = `rgba(205,244,255,${Math.sin(p * Math.PI) * 0.95 * on})`;
+    cx.fillRect((x - game.cam.x) * SC, (y - game.cam.y) * SC, 1.7 * SC, 1.7 * SC);
+  }
+}
+
 /** Zusätzliche Lichter der Einstellung (Aldrens Laterne, Leuchtfeuer). */
 export function openingLights(lights) {
   const o = game.opening;
   if (!o) return;
   for (const n of game.world.npcs)
     if (n.id === 'aldren') lights.push([n.x * TS + 6, n.y * TS - 6, o.id === 'boat' ? 52 : 70]);
-  if (o.id === 'winter') lights.push([29.6 * TS, 67.9 * TS, 60]);
+  if (o.id === 'winter') {
+    // Mondlicht auf dem Boot; der Schein im Schnee kommt erst mit Mira
+    lights.push([27.4 * TS, 68 * TS, 74]);
+    const on = clamp(o.t - SNOW_GIRL.at + 1);
+    if (on > 0) lights.push([SNOW_GIRL.x * TS, SNOW_GIRL.y * TS, 84 * on]);
+  }
   if (o.id === 'light') lights.push([31.5 * TS, 53 * TS, 150], [32.2 * TS, 61 * TS, 90]);
   if (o.id === 'boat' && o.bolt > 0) lights.push([18 * TS, 66 * TS, 30 + 420 * o.bolt]);
 }
@@ -171,6 +268,7 @@ export function drawOpeningScreen() {
       cx.fillRect(x, y, r * 2, r * 2);
     }
   }
+  if (o.id === 'winter') risingSnow(o);
   if (o.id === 'grey') {
     // Die Farbe läuft aus dem Bild
     cx.globalCompositeOperation = 'saturation';
@@ -205,7 +303,16 @@ export function drawOpeningScreen() {
     cx.globalAlpha = 1;
   }
   // Blende zwischen den Einstellungen; der Morgen löst den Titel sanft ab
-  const dark = s.live ? 1 - o.t / 0.8 : Math.max(1 - o.t / FADE, 1 - left / FADE, 0);
+  // Sturm → Winter: kein Schwarz, das Weiß des Blitzes wird zum Schnee
+  const white =
+    o.id === 'boat' ? 1 - left / 0.4 : o.id === 'winter' ? (1 - clamp(o.t / 1.9)) ** 1.6 : 0;
+  if (white > 0) {
+    cx.fillStyle = `rgba(228,237,252,${white})`;
+    cx.fillRect(0, 0, W, H);
+  }
+  const dark = s.live
+    ? 1 - o.t / 0.8
+    : Math.max(o.id === 'winter' ? 0 : 1 - o.t / FADE, o.id === 'boat' ? 0 : 1 - left / FADE, 0);
   if (dark > 0 && o.id !== 'title') {
     cx.fillStyle = `rgba(0,0,0,${dark})`;
     cx.fillRect(0, 0, W, H);
@@ -238,5 +345,4 @@ export function drawOpeningScreen() {
     });
   }
   cx.restore();
-  void SC;
 }

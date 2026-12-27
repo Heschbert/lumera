@@ -158,9 +158,10 @@ Der Anfang war der älteste Teil. Vorgaben: nicht länger, kein „drei Leute re
 - Moostempel: acht statt elf Räume, 10 statt 23 Gegner, Herzkammer mit Farben zum Tragen, Grauling als Gegner.
 - Nacht der Leere: Lio flieht mit Mira an der Hand durchs Dorf, sie vergisst im Laufen. Das Ende bleibt gleich.
 
-## #143 Texte im Vorspann – OFFEN
+## #143 Vorspann – ERLEDIGT in v3.38.2
 
-- `SHOTS` in `src/game/opening.js`: gleiche Länge, weniger plump. Sätze erst dem Nutzer zeigen, nach seinem Ja einbauen.
+- Alle Sätze neu, gleiche Länge (vom Nutzer freigegeben). Winterszene neu: Blitz wird zu Schnee, dasselbe Boot eingeschneit,
+  Mira erscheint im unberührten Schnee (`SNOW_GIRL`), Flocken steigen über ihr auf, Spuren nur hinter Aldren und Lio.
 
 ## Dächer fairer – ERLEDIGT in v3.38.1
 
