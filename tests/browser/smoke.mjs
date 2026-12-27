@@ -67,35 +67,52 @@ const GROUPS = [
  * Ausgabe gesammelt je Gruppe, damit sie lesbar bleibt.
  */
 let failed = 0;
+/** So lange darf ein Schritt höchstens dauern (der längste braucht lokal gut eine Minute). */
+const STEP_MAX = +process.env.STEP_MAX || 180_000;
 async function runGroup([name, fn, dev = 'ip', only], first) {
   const { ctx, page, problems } = await phonePage(browser, { dev, app: true });
   const log = ['== ' + name];
   let inGroup = false;
+  let dead = false;
+  const later = (ms) => new Promise((ok) => setTimeout(() => ok('Seite antwortet nicht'), ms));
+  const look = () =>
+    page
+      .evaluate(() => {
+        const d = window.__dbg;
+        const dlg = document.querySelector('#dlg');
+        return JSON.stringify({
+          body: document.body.className,
+          state: d?.game.state,
+          world: d?.world.id,
+          hp: d && [d.S.hp, d.S.max, d.S.lv],
+          dlg: dlg && !dlg.classList.contains('hide') ? dlg.innerText.slice(0, 120) : '',
+        });
+      })
+      .catch(() => '');
   const step = async (title, body) => {
-    if (inGroup && only && !only(title)) return;
+    if (dead || (inGroup && only && !only(title))) return;
     if (inGroup && process.argv[3] && !title.includes(process.argv[3])) return;
     const t0 = Date.now();
+    let bell;
     try {
-      await body();
+      await Promise.race([
+        body(),
+        new Promise((_, no) => {
+          bell = setTimeout(() => {
+            dead = true;
+            no(new Error(`hängt seit ${STEP_MAX / 1000} s, Rest der Gruppe entfällt`));
+          }, STEP_MAX);
+        }),
+      ]);
       log.push(`ok   ${title} (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
     } catch (e) {
       failed++;
       log.push('FAIL ' + title + '\n     ' + e.message);
       // Zustand zur Fehlersuche (z. B. auf langsamen CI-Rechnern)
-      const info = await page
-        .evaluate(() => {
-          const d = window.__dbg;
-          const dlg = document.querySelector('#dlg');
-          return JSON.stringify({
-            body: document.body.className,
-            state: d?.game.state,
-            world: d?.world.id,
-            hp: d && [d.S.hp, d.S.max, d.S.lv],
-            dlg: dlg && !dlg.classList.contains('hide') ? dlg.innerText.slice(0, 120) : '',
-          });
-        })
-        .catch(() => '');
+      const info = await (dead ? Promise.race([look(), later(3000)]) : look());
       if (info) log.push('     Zustand: ' + info);
+    } finally {
+      clearTimeout(bell);
     }
   };
   /** Dialog weitertippen (wie am iPhone), bis er zu ist oder eine Auswahl wartet; Atempausen und Blenden abwarten. */
@@ -141,7 +158,9 @@ async function runGroup([name, fn, dev = 'ip', only], first) {
       expect(problems.length === 0, problems.join('\n     '));
     });
   } finally {
-    await ctx.close();
+    // eine hängende Seite schließt nicht mehr: nicht darauf warten
+    if (dead) ctx.close().catch(() => {});
+    else await ctx.close();
   }
   return log.join('\n');
 }
