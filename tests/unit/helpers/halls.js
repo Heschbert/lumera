@@ -67,6 +67,7 @@ export function solveHall(H, from, goals) {
     const add = (s, froms, p, move) => {
       const done = new Set();
       for (const f of froms) {
+        if (f < 0) continue;
         if (H.tile(at(H, f), s, f) !== '.' || done.has(f)) continue;
         const [a, b, on] = region(s, f);
         b.forEach((v) => done.add(v));
@@ -88,7 +89,7 @@ export function solveHall(H, from, goals) {
         const u = c + n + '';
         if (!seen.has(u + i)) {
           seen.add(u + i);
-          add(s, [i], c, [i, n]);
+          add(s, [H.carry ? H.carry(o.s, s, i) : i], c, [i, n]);
         }
       }
     if (H.self) {

@@ -595,8 +595,9 @@ export const QUESTS = [
         done: (S) => S.flags.sp_sola,
       },
       {
-        text: 'Halte Morrhan im Sternenreaktor auf (Norden, hinter der Luftschleuse).',
-        short: 'Morrhan im Reaktor',
+        text: 'Sammle vor dem Sternenreaktor (Norden) mit dem Schwebegurt vier Energiezellen ein, dann öffnet die Schleuse. Halte Morrhan auf.',
+        short: (S) =>
+          S.cleared['space:zellen:pz'] ? 'Morrhan im Reaktor' : 'Energiezellen für die Schleuse',
         at: 'reactor',
         done: (S) => S.done.reactor,
       },

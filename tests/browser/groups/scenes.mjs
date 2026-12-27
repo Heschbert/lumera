@@ -116,13 +116,24 @@ export default async function ({ page, step, drain, expect }) {
       await until(() => !window.__dbg.game.hall.next);
       const was = await page.evaluate(() => JSON.stringify(window.__dbg.game.hall.st));
       if (m?.length === 1 || m?.[1] === 'wait') await at(m[0]);
-      else if (m?.[1] === 'self') {
-        await at(m[0]);
-        await tool();
-      } else if (m) {
-        await at(m[0], look(m[0], m[1], HW));
-        if (H.tool && H.tool !== 'any') await tool();
-        else await page.tap('#bA');
+      else if (m) {
+        // Geht ein Druck unter (Atempause, Fahrt), drückt ein Mensch noch einmal
+        for (let n = 0; n < 5; n++) {
+          await at(m[0], m[1] === 'self' ? undefined : look(m[0], m[1], HW));
+          if (H.tool && H.tool !== 'any') await tool();
+          else await page.tap('#bA');
+          const took = await page
+            .waitForFunction(
+              (was) => {
+                const h = window.__dbg.game.hall;
+                return !!h.next || JSON.stringify(h.st) !== was;
+              },
+              was,
+              { timeout: 2500 },
+            )
+            .catch(() => null);
+          if (took) break;
+        }
       }
       if (!m || m[1] === 'wait') await page.evaluate(() => (window.__beat = 1));
       await until((was) => JSON.stringify(window.__dbg.game.hall.st) !== was, was);
@@ -388,5 +399,51 @@ export default async function ({ page, step, drain, expect }) {
     expect(f.ci_metro && f.ci_z_0 && f.ci_z_1 && f.ci_z_2, 'U-Bahn nicht geschafft');
   });
   await step('Fernsehturm: Sendesaal mit dem Hologramm festhalten', () => hall('tv'));
+  await step('Zukunft: Energiezellen, außenbords mit Riss, Tanks und Kapseln', async () => {
+    const V = await import('../../../src/world/eva.js');
+    await go('space', ['sp_elias', 'sp_robbi', 'sp_sola'], ['sp_eva'], 'grav');
+    await page.evaluate(() => {
+      window.__dbg.S.done.reactor = false;
+      delete window.__dbg.S.cleared['space:zellen:pz'];
+    });
+    const core = EPOCHS.space.gen().ent.find((e) => e.d === 'reactor');
+    await put(core.x, core.y);
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.__dbg.world.id === 'space'), 'Schleuse war offen');
+    await drain();
+    await field('space', 'zellen');
+    await put(core.x, core.y + 0.6);
+    await running('eva');
+    await drain();
+    // Der Riss verschluckt, die Boje holt zurück
+    await put(V.RIFTS[0].x - 0.5, V.RIFTS[0].y - 0.5);
+    await until(() => window.__dbg.game.run.falls === 1 && !window.__dbg.game.run.over);
+    // Schub mit dem Gurt
+    const x = await page.evaluate(() => window.__dbg.P.x);
+    await page.evaluate(() => (window.__dbg.P.dir = 3));
+    await page.tap('#bB');
+    await until((x) => window.__dbg.P.x > x + 20, x);
+    await page.evaluate(() => {
+      window.__calm = setInterval(() => {
+        const r = window.__dbg.game.run;
+        if (!r) return clearInterval(window.__calm);
+        r.air = 1;
+        r.hurt = 1;
+      }, 10);
+    });
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate((i) => {
+        const { game: g, P } = window.__dbg,
+          p = g.run.pods[i];
+        Object.assign(P, { x: p.x * 16, y: p.y * 16, vx: 0, vy: 0 });
+      }, i);
+      await until((i) => window.__dbg.game.run.pods[i].st === 1, i);
+    }
+    await put(V.HATCH_EVA.x - 0.5, V.HATCH_EVA.y - 0.5);
+    await landed('reactor');
+    const f = await page.evaluate(() => window.__dbg.S.flags);
+    expect(f.sp_eva && f.sp_p_0 && f.sp_p_1 && f.sp_p_2, 'Außenbordgang nicht geschafft');
+  });
+  await step('Reaktor: Kerne mit kippender Schwerkraft', () => hall('reactor'));
   await step('Tempelberg: Tempelsaal mit der Sonnenuhr drehen', () => hall('labyr'));
 }

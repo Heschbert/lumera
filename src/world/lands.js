@@ -689,6 +689,32 @@ export const LANDS = {
       k.chest('sp:s', a1 - 1, b1 - 2, DG);
       const dome = k.w.lm.find((l) => l.k === 'glassdome');
       Object.assign(dome, { x: a0, y: b0 - 1, gw: a1 - a0 + 2, gh: b1 - b0 + 3 });
+      // Krater vor dem Reaktor: Energiezellen über dem Abgrund (Feld `zellen`), dazu die Geretteten (game/eva.js)
+      const core = k.w.ent.find((e) => e.d === 'reactor');
+      k.field(
+        core.x - 6,
+        core.y + 2,
+        [
+          'OOOOO...O#O*O',
+          'OOOOOOOOOOOOO',
+          'O+O+OOOOOOO+O',
+          'OOOOOOOOOOO#O',
+          'OOOOOOOOOOOOO',
+          'O+O#O#O+OOO#+',
+          'OOO*OO*OO#OO*',
+          'OOOO+#OOOOOOO',
+          '.............',
+        ],
+        MN,
+        { k: 'zellen', id: 'grav' },
+      );
+      k.w.npcs.push(
+        ...[
+          { name: 'Technikerin Oda', x: 53.6, y: 36.6, col: '#d8803a', hair: '#2a1a14' },
+          { name: 'Der Koch', x: 49.6, y: 42.6, col: '#e8e8f0', hair: '#6a4a2a' },
+          { name: 'Leutnant Beck', x: 55.4, y: 40.6, col: '#3a5a9a', hair: '#c8c4bc' },
+        ].map((n, i) => ({ ...n, id: 'kapsel' + i, after: 'sp_p_' + i })),
+      );
       k.foe('drone', mx + 10, my + 2);
       k.foe('spark', mx, my + 14);
       paintLumen(k);

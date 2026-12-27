@@ -7,6 +7,7 @@ import { EPOCHS } from '../../src/world/epochs.js';
 import { HALLS, HH, HW, at } from '../../src/world/halls.js';
 import { KITS, solvable } from '../../src/world/kits.js';
 import * as cata from '../../src/world/cata.js';
+import * as eva from '../../src/world/eva.js';
 import * as lore from '../../src/world/lore.js';
 import * as roofs from '../../src/world/roofs.js';
 import * as storm from '../../src/world/storm.js';
@@ -16,7 +17,7 @@ import { hallDoors, solveHall } from './helpers/halls.js';
 import { solveKit } from './helpers/kits.js';
 
 /** Kürzeste Lösung je Halle (Handgriffe). */
-const HALL_STEPS = { mammoth: 8, labyr: 9, mine: 10, plant: 17, tv: 16 };
+const HALL_STEPS = { mammoth: 8, labyr: 9, mine: 10, plant: 17, tv: 16, reactor: 10 };
 for (const [id, want] of Object.entries(HALL_STEPS))
   test(`Halle ${id}: lösbar, ohne Sackgasse, der Ausgang ist danach frei`, () => {
     const H = HALLS[id];
@@ -121,6 +122,24 @@ test('U-Bahn: Ausgang, Schlafende und beide Seiten jedes Gleises sind erreichbar
   }
   // Am Startplatz sucht nie eine Drohne
   for (const d of tube.PATROL) assert.ok(d.x - d.rx - 2.2 > tube.TUBE_START.x, 'Drohne am Start');
+});
+
+test('Außenbords: Bojen, Tanks, Kapseln und Schleuse liegen im Freien, die Risse nicht auf dem Weg', () => {
+  const w = eva.genEva(),
+    r = walk(w, w.start);
+  for (const p of [...eva.BUOYS, ...eva.TANKS, ...eva.PODS, ...eva.RIFTS, eva.HATCH_EVA])
+    assert.ok(r.has(p), p.x + ',' + p.y);
+  for (const q of eva.RIFTS) {
+    for (const b of eva.BUOYS) assert.ok(Math.hypot(q.x - b.x, q.y - b.y) > 7, 'Boje am Riss');
+    // Mindestens ein Weg am Riss vorbei, außerhalb des Sogs
+    const free = Array.from({ length: eva.EVA_H }, (_, y) => y + 0.5).filter(
+      (y) => Math.abs(y - q.y) > 6.6 && !SOLID.has(w.t[Math.floor(y) * w.w + q.x]),
+    );
+    assert.ok(free.length >= 3, 'kein Weg am Riss vorbei');
+  }
+  // Mit den Tanks reicht die Luft auch bei gemächlichem Tempo
+  const secs = ((eva.HATCH_EVA.x - eva.BUOYS[0].x) * 16) / 62;
+  assert.ok(secs * 1.25 < 46 * (1 + 0.4 * eva.TANKS.length), 'Luft zu knapp');
 });
 
 test('Katakomben: Käfige, Schächte und Winde sind erreichbar, die Treppe erst hinter dem Gitter', () => {

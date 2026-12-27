@@ -1496,17 +1496,6 @@ DUN.tv = {
 };
 
 // Sternenreaktor (Zukunft): Gravitationskammern mit Energieschächten
-const PODS = [
-  '.............',
-  '..S.......S..',
-  '....OO.OO....',
-  '....O...O....',
-  '......$......',
-  '....O...O....',
-  '....OO.OO....',
-  '..S.......S..',
-  '.............',
-];
 const RINGS = [
   '.............',
   '.OOO.....OOO.',
@@ -1524,14 +1513,14 @@ const RINGS = [
  */
 DUN.reactor = {
   gw: 4,
-  gh: 3,
+  gh: 4,
   st: '3,2',
   pal: 'reactor',
   item: 'Sternenflamme',
   boss: 'umbra',
   epoch: 'space',
   kit: 'grav',
-  main: ['3,1', '2,0', '1,2'],
+  main: ['3,1', '2,0', '1,2', '2,3'],
   rooms: {
     '3,2': {
       pz: 'grav',
@@ -1548,7 +1537,10 @@ DUN.reactor = {
         '.............',
       ],
     },
-    '2,2': { e: ['drone', 'spark', 'bot'], clear: 'grav', shut: 1, m: PODS },
+    '2,2': { e: ['shard', 'spark'], clear: 'ore', shut: 1, l: 'pillars' },
+    // Reaktorkammer (world/halls.js)
+    '2,3': { pz: 'halle', pzNeed: 'grav', pzChest: 's50', span: 2, m: CHEST_AT(2, 2) },
+    '3,3': { of: '2,3' },
     // Von Hand entworfen (Review 3): eine Plattform in der Mitte, von der alles ausgeht
     '3,1': {
       pz: 'grav',
@@ -1566,7 +1558,7 @@ DUN.reactor = {
         '%............',
       ],
     },
-    '3,0': { e: ['bot', 'drone', 'spark'], m: RINGS },
+    '3,0': { e: ['shard', 'drone', 'spark'], m: RINGS },
     '2,0': {
       pz: 'grav',
       pzNeed: 'grav',
@@ -1585,7 +1577,7 @@ DUN.reactor = {
       ],
     },
     '1,0': { e: ['spark', 'drone', 'bot'], chest: 's30', shut: 1, l: 'statues' },
-    '0,0': { chest: 'hp', e: ['bot', 'drone'], l: 'pillars' },
+    '0,0': { chest: 'hp', e: ['shard', 'shard'], l: 'pillars' },
     '0,1': { chest: 's50', l: 'pillars', quiet: 1 },
     '0,2': { e: ['slime', 'spark'], l: 'pool' },
     '1,2': {
@@ -1609,6 +1601,7 @@ DUN.reactor = {
     '1,1': { boss: 'umbra', l: 'empty' },
   },
   doors: [
+    '2,2>2,3:o',
     '3,2>2,2:o',
     '3,2>3,1:q',
     '3,1>3,0:q',

@@ -197,7 +197,7 @@ const ITEMS_BEFORE = {
   mine: ['sword', 'bombs', 'jet'],
   plant: ['magnet', 'sword', 'bombs'],
   tv: ['sword', 'bombs', 'holo'],
-  reactor: ['sword', 'bombs'],
+  reactor: ['sword', 'bombs', 'grav'],
 };
 /** Alle Werkzeuge (für Höhlen, die man zu jeder Zeit wieder besuchen kann). */
 const ALL_TOOLS = [

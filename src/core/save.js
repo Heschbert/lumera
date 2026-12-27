@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 24;
+export const SAVE_VERSION = 25;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -636,6 +636,14 @@ export function sanitizeSave(input) {
     if (out.flags.city_code || out.done.tv) {
       out.cleared['city:kameras:pz'] = 1;
       out.flags.ci_metro = 1;
+    }
+  }
+  // v24 → v25: Sola gibt den Schwebegurt; wer schon im Reaktor war, hat Krater und Außenbordgang hinter sich
+  if (!(s.v >= 25)) {
+    if (out.flags.sp_sola) out.items.grav = true;
+    if (Object.keys(isObj(s.visited) ? s.visited : {}).some((k) => k.startsWith('reactor:'))) {
+      out.flags.sp_eva = 1;
+      out.cleared['space:zellen:pz'] = 1;
     }
   }
   if ((out.flags.steam_valve || out.done.mine) && !out.flags.steam_wit)

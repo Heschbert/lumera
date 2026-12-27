@@ -57,6 +57,7 @@ const FOE_NAME = {
   kessel: 'Kesselwächter',
   dusk: 'Dämmerer',
   echo: 'Echo',
+  shard: 'Lichtsplitter',
   rat: 'Ratte',
   bot: 'Blechknecht',
   spark: 'Funke',

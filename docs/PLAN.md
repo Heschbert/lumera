@@ -148,7 +148,7 @@ Nicht anfassen: Miras Geschichte, Preis des Rettens, Fackel- und Spiegelrätsel,
    | 4 Industrie    | Fahrt auf der Lore durch den brennenden Stollen                                       | Druckrohre in der Stadt                       | Kesselwächter, der Dampf braucht                       | Presswerk, das den Raum umbaut                              | v3.31 |
    | 5 Elektrizität | Über die Dächer, während die Stadt stückweise dunkel wird                             | Schaltkreis im Armenviertel                   | Schatten, der nur im Dunkeln da ist                    | Generatorhalle mit wandernden Lichtinseln                   | v3.32 |
    | 6 Moderne      | Verfolgung durch Drohnen in der U-Bahn                                                | Kameras mit dem Hologramm täuschen            | Kopie, die Lios Schritte nachmacht                     | Sendesaal, der sich in Bildstörungen verschiebt             | v3.33 |
-   | 7 Zukunft      | Außenbordgang ohne Schwerkraft                                                        | Energiezellen in der Schwebe                  | Splitter, der von Licht angezogen wird                 | Reaktor, dessen Schwerkraft kippt                           | offen                                               |
+   | 7 Zukunft      | Außenbordgang ohne Schwerkraft                                                        | Energiezellen in der Schwebe                  | Splitter, der von Licht angezogen wird                 | Reaktor, dessen Schwerkraft kippt                           | v3.34 |
 
 ## Denkrätsel verständlicher und Text gleich Bild – ERLEDIGT in v3.28.0
 

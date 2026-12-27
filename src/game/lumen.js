@@ -175,13 +175,20 @@ export function bridgeScene() {
       game.shake = 0.4;
       beat(1.8, () => {
         sola.dir = 0;
-        say(['Sola|Geh. Halt ihn auf.'], leave);
+        say(
+          [
+            'Sola|Nimm meinen Schwebegurt. Die Schleuse braucht vier Energiezellen aus dem Krater. Geh. Halt ihn auf.',
+          ],
+          leave,
+        );
       });
     });
   }
 
   function leave() {
     f.sp_sola = 1;
+    game.S.items.grav = true;
+    game.S.sel = 'grav';
     transition(() => {
       game.bridge = null;
       game.stageFocus = null;

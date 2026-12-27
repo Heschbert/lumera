@@ -26,6 +26,20 @@ export const findIn = (H, cs) => {
 const flip = (a, v) => (a.includes(v) ? a.filter((x) => x !== v) : [...a, v].sort());
 const add = (a, v) => (a.includes(v) ? a : [...a, v].sort());
 
+/** Richtungen der Schwerkraft: unten, links, oben, rechts. */
+const DOWN = [
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+  [1, 0],
+];
+/** Nachbarfeld in Richtung g, oder -1. */
+const beside = (i, g) => {
+  const x = (i % HW) + DOWN[g][0],
+    y = Math.floor(i / HW) + DOWN[g][1];
+  return x < 0 || y < 0 || x >= HW || y >= HH ? -1 : y * HW + x;
+};
+
 export const HALLS = {
   /**
    * Eishöhle (Steinzeit): Vier Feuerschalen. Brennt eine, schmilzt ihre Eiswand (Großbuchstabe) und ihr dünnes Eis am
@@ -243,5 +257,64 @@ export const HALLS = {
     next: (st) => ({ ...st, ch: 1 - st.ch }),
     end: () => ({ ch: 0, h: -1, hc: 0, lit: ['x', 'y', 'z'] }),
     won: (st) => st.lit.length === 3,
+  },
+  /**
+   * Reaktorkammer (Zukunft): Die Schwerkraft zeigt in eine von vier Richtungen (`g`: unten, links, oben, rechts). Schalter S
+   * dreht sie im Uhrzeigersinn, R zurück. Die Kerne (`k`, Start K) rutschen, bis etwas sie aufhält, und rasten in D ein;
+   * Lio rutscht mit (`carry`). Sitzen beide Kerne, steht der Reaktor.
+   */
+  reactor: {
+    k: '2,3',
+    east: '3,3',
+    done: '2,3',
+    tool: 'grav',
+    m: [
+      '................#...##......',
+      '.......#..S..#..............',
+      '.......#.#...D...#..........',
+      '.......#....S....#.....#...#',
+      '.......#..........##.....#..',
+      '...#............KK.........#',
+      '.....#R.#.........#...#..#..',
+      '.D............#.#.##........',
+      '..........##.......#........',
+    ],
+    init() {
+      return { g: 0, k: findIn(this, 'K') };
+    },
+    tile: (c, st, i) => ('#SR'.includes(c) || st.k.includes(i) ? '#' : '.'),
+    use(c, st) {
+      if ((c !== 'S' && c !== 'R') || this.won(st)) return null;
+      const g = (st.g + (c === 'S' ? 1 : 3)) % 4;
+      return { g, k: this.slide(st, g) };
+    },
+    /** Kerne in Richtung `g` rutschen lassen, die vordersten zuerst. */
+    slide(st, g) {
+      const k = [...st.k],
+        [dx, dy] = DOWN[g],
+        key = (j) => (k[j] % HW) * dx + Math.floor(k[j] / HW) * dy;
+      for (const j of k.map((_, n) => n).sort((a, b) => key(b) - key(a))) {
+        while (at(this, k[j]) !== 'D') {
+          const n = beside(k[j], g);
+          if (n < 0 || '#SR'.includes(at(this, n)) || k.includes(n)) break;
+          k[j] = n;
+        }
+      }
+      return k;
+    },
+    carry(st, to, i) {
+      if (st.g === to.g) return i;
+      const open = (n) => n >= 0 && this.tile(at(this, n), to, n) === '.';
+      // Kommt ein Kern dort zu liegen, wo Lio steht, schiebt er ihn vor sich her
+      while (i >= 0 && !open(i)) i = beside(i, (to.g + 2) % 4);
+      while (i >= 0 && open(beside(i, to.g))) i = beside(i, to.g);
+      return i;
+    },
+    end() {
+      return { g: 0, k: findIn(this, 'D') };
+    },
+    won(st) {
+      return findIn(this, 'D').every((i) => st.k.includes(i));
+    },
   },
 };

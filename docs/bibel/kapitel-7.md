@@ -9,6 +9,7 @@ Lio kommt auf der Mondstation Lumen an, **bevor** der Unfall passiert. Nova lebt
 - Robbi, der Serviceroboter, wird zu Lios Verbündetem (mit Glitchs Persönlichkeit, wenn Sven gerettet wurde).
 - Lio muss Sola beweisen, dass der Reaktorstart morgen eine Katastrophe wird. Beweise: Elias' Tagebuchseiten aus allen Epochen.
 - Der alte Morrhan sabotiert den Start, damit sich alles wiederholt. Er glaubt, nur so finde er Nova.
+- Die Schleuse führt nur nach draußen: Lio schwebt **außenbords** durch Trümmer und Risse der Leere. Drei Rettungskapseln treiben auf die Risse zu.
 - Endkampf im Sternenreaktor (Verlies): erst Umbra, das Herz der Leere, dann Morrhan selbst.
 
 ### Schattenträger: Morrhan

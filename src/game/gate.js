@@ -58,11 +58,11 @@ const GATES = {
     flag: 'sp_in',
     room: '1,2',
     first: () => [
-      '|Das Schott zum Kern. Drei Anzeigen darüber.',
-      '|Auf dem Schild steht: „Zugang nur mit drei geladenen Kammern. Kinder verboten.“ Jemand hat eine kleine Sonne daneben gemalt.',
+      '|Das Schott zum Kern. Vier Anzeigen darüber.',
+      '|Auf dem Schild steht: „Zugang nur mit vier geladenen Kammern. Kinder verboten.“ Jemand hat eine kleine Sonne daneben gemalt.',
     ],
     look: (n, all) =>
-      `${n ? `${n} von ${all} Kammern sind geladen.` : 'Drei leere Anzeigen darüber.'} Es öffnet sich, wenn alle Energiezellen eingesammelt sind.`,
+      `${n ? `${n} von ${all} Kammern sind geladen.` : 'Vier leere Anzeigen darüber.'} Es öffnet sich, wenn alle Energiezellen eingesammelt sind und die Kerne sitzen.`,
     step: 'Kammer',
   },
 };

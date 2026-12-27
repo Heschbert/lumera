@@ -469,6 +469,10 @@ veränderliche Daten gehören in `game` oder `view`.
   `r.drones` mit Suchlicht (`r.eye`), `train(r, i)` = Fahrplan, `r.holo` lockt und tauscht, ab `ALARM_X` schiebt sich `r.swarm` nach.
   Sendesaal `HALLS.tv`: `self` = Werkzeug am eigenen Platz, das Abbild hält zwei Felder ringsum fest (`held`). Das Tor zu Glitch ist jetzt eine
   `h`-Tür mit vier Haupträumen. Echo `echo`: läuft Lios Schritte mit 1,1 s Verzug nach, offen nur nach seinem eigenen Schlag oder durch `holo`.
+- Zukunft als Spielszenen (v3.34): Sola gibt den Schwebegurt (Migration v25). Feld `zellen` vor dem Reaktor (Abgrund `O` ist `PIT`), danach
+  außenbords (`world|game|render/eva.js`, `sp_eva`): `drive` mit Trägheit, `r.air`, Risse `RIFTS` ziehen, Kapseln `PODS` treiben auf ihren Riss
+  zu (`sp_p_<n>` = gerettet), ab x 96 reißt das Sonnensegel ab. Reaktorkammer `HALLS.reactor`: `g` = Richtung der Schwerkraft, Kerne rutschen
+  (`slide`), Lio rutscht mit (`carry`). Lichtsplitter `shard`: offen nur, wenn er im Flug gegen Stein prallt oder durch `grav`.
 - Kapitel 4 „Das Glutherz“ in `game/steam.js` (Rußheim): `steamArrive` (Wachmann, Hanna versteckt
   Lio, `steam_hid`, Kessel kommt mit), drei Zeugen (`WITNESS`, `steam_w_<id>` → `steam_wit`, erster Teil
   der Schatten-Mission), danach Lok und Eisentor wie bisher. Nebenaufgabe „Liste der Vierzig“: drei

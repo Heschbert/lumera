@@ -4,12 +4,13 @@
  * CSP-Verstößen oder fehlenden Dateien.
  *
  * Aufruf: npm run test:browser [-- Gruppenname [Schritt]]
- * Sechs Gruppen laufen parallel, jede in einem eigenen emulierten Smartphone (quer, Touch, Web-App-Vollbild)
- * mit eigenem Spielstand: fünf auf dem iPhone 13 (844×390), die Grundlagen zusätzlich auf dem Pixel 7 (915×412).
+ * Je Rechenkern laufen anderthalb Gruppen nebeneinander, die langen zuerst, jede in einem eigenen emulierten Smartphone (quer, Touch, Web-App-Vollbild)
+ * mit eigenem Spielstand: alle auf dem iPhone 13 (844×390), die Grundlagen zusätzlich auf dem Pixel 7 (915×412).
  * Gruppen bauen nicht aufeinander auf. Schritte stehen in `groups/*.mjs`; neue Gruppe: Datei anlegen,
  * oben importieren und in `GROUPS` eintragen.
  * Chromium-Pfad optional über CHROMIUM_PATH.
  */
+import { cpus } from 'node:os';
 import { phonePage, launch, serve } from '../../tools/lib/browser.mjs';
 import basics from './groups/basics.mjs';
 import chaptersEarly from './groups/chapters-early.mjs';
@@ -41,18 +42,23 @@ async function startGame(page) {
   if (!(await page.evaluate(() => !!window.__dbg.P))) throw new Error('kein Held');
 }
 
+/** Spielszenen je Hälfte; was in keine passt, läuft in „Spielszenen 4–5“ mit. */
+const SCENES_A = /^(Steinzeit|Bärenhöhle|Antike|Tempelberg):/,
+  SCENES_B = /^(Moderne|Fernsehturm|Zukunft|Reaktor):/;
 const GROUPS = [
-  ['Grundlagen', basics],
-  ['Grundlagen auf Android (Pixel 7)', basics, 'pixel'],
-  // geteilt, damit sie nebeneinander laufen: das vierte Feld wählt die Schritte aus
+  // geteilt, damit sie nebeneinander laufen: das vierte Feld wählt die Schritte aus; die langen stehen vorn
+  ['Systeme und Menüs', systems],
+  ['Zeitwerkzeuge 1–3', tools, 'ip', (t) => /^(Bärenhöhle|Tempelberg|Nebelgrotte)/.test(t)],
+  ['Zeitwerkzeuge 4–7', tools, 'ip', (t) => !/^(Bärenhöhle|Tempelberg|Nebelgrotte)/.test(t)],
+  ['Spielszenen 4–5', scenes, 'ip', (t) => !SCENES_A.test(t) && !SCENES_B.test(t)],
   ['Kapitel 0–2', chaptersEarly, 'ip', (t) => /^Kapitel [012]:/.test(t)],
   ['Kapitel 3–4', chaptersEarly, 'ip', (t) => !/^Kapitel [012]:/.test(t)],
-  ['Kapitel 5–6', chaptersLate, 'ip', (t) => /^Kapitel [56]:/.test(t)],
   ['Kapitel 7 und Epilog', chaptersLate, 'ip', (t) => !/^Kapitel [56]:/.test(t)],
-  ['Systeme und Menüs', systems],
-  ['Zeitwerkzeuge', tools],
-  ['Spielszenen 1–2', scenes, 'ip', (t) => /^(Steinzeit|Bärenhöhle|Antike|Tempelberg):/.test(t)],
-  ['Spielszenen 4–7', scenes, 'ip', (t) => !/^(Steinzeit|Bärenhöhle|Antike|Tempelberg):/.test(t)],
+  ['Spielszenen 6–7', scenes, 'ip', (t) => SCENES_B.test(t)],
+  ['Spielszenen 1–2', scenes, 'ip', (t) => SCENES_A.test(t)],
+  ['Grundlagen', basics],
+  ['Grundlagen auf Android (Pixel 7)', basics, 'pixel'],
+  ['Kapitel 5–6', chaptersLate, 'ip', (t) => /^Kapitel [56]:/.test(t)],
 ];
 
 /**
@@ -144,7 +150,16 @@ try {
   // Optional nur Gruppen, deren Name den Suchtext enthält: node tests/browser/smoke.mjs Kapitel
   const only = process.argv[2];
   const run = GROUPS.filter(([name]) => !only || name.includes(only));
-  const logs = await Promise.all(run.map((g) => runGroup(g, g[1] === basics)));
+  // Höchstens anderthalb Gruppen je Rechenkern: Mehr bringt Schritte aus dem Takt, die auf Spielzeit warten
+  const lanes = Math.max(3, Math.round(cpus().length * 1.5)),
+    logs = [],
+    todo = run.map((g, i) => [g, i]);
+  await Promise.all(
+    Array.from({ length: Math.min(lanes, run.length) }, async () => {
+      for (let q = todo.shift(); q; q = todo.shift())
+        logs[q[1]] = await runGroup(q[0], q[0][1] === basics);
+    }),
+  );
   console.log(logs.join('\n'));
 } finally {
   await browser.close();

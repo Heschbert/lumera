@@ -91,7 +91,7 @@ function plan(h, st, quick) {
 function settle(h, st) {
   const { H } = h,
     i = lioCell(H),
-    j = H.carry && i >= 0 && st.lit.length === h.st.lit.length ? H.carry(h.st, st, i) : i;
+    j = H.carry && i >= 0 && st.lit?.length === h.st.lit?.length ? H.carry(h.st, st, i) : i;
   // Lio fährt mit: erst rutscht er mit der Insel hinüber, dann darf er wieder laufen
   h.ride =
     j !== i
@@ -246,6 +246,27 @@ const EXTRA = {
       burst(x, y, '#ffe9a0', 30, 90, 0.9, 3, -30);
       tone([392, 494, 587][n - 1] || 587, 0.5, 'sine', 0.05);
       floatTxt(x, y - 20, `Siegel ${n} von 3`, '#ffe680');
+    },
+  },
+  reactor: {
+    start: 'Der Reaktor sucht sein Unten. Du fällst mit.',
+    end: 'Beide Kerne sitzen. Unten bleibt unten.',
+    need: 'Das bewegt nur der Schwebegurt (B)',
+    used(h, i) {
+      const [x, y] = hallMid(h.H, i);
+      burst(x, y - 6, '#b9a4ff', 26, 90, 0.8, 2.6);
+      tone(160, 0.7, 'sine', 0.06, 130);
+      noise(0.6, 0.06, 160);
+    },
+    changed(h) {
+      game.shake = Math.max(game.shake, 0.22);
+      tone(64, 0.35, 'sine', 0.08, -20);
+      const n = h.st.k.filter((i) => at(h.H, i) === 'D').length;
+      if (n > (h.sat || 0) && !h.solved) {
+        floatTxt(game.P.x, game.P.y - 26, `Kern ${n} von 2 sitzt`, '#ffe680');
+        tone(440, 0.5, 'sine', 0.05, 120);
+      }
+      h.sat = n;
     },
   },
   tv: {

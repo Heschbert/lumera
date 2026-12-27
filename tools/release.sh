@@ -19,7 +19,7 @@ run npm run lint || fail "lint"
 timeout 90 node --test tests/unit/*.test.js >"$LOG" 2>&1 || { grep -E "not ok|Error|expected|actual" "$LOG" | head -30; fail "Unit-Tests"; }
 echo "unit  $(grep -E '^# pass' "$LOG")"
 if [ "$FAST" != "--fast" ]; then
-  timeout 240 node tests/browser/smoke.mjs >"$LOG" 2>&1 || { grep -A3 "^FAIL" "$LOG" | head -30; fail "Browsertests"; }
+  timeout 420 node tests/browser/smoke.mjs >"$LOG" 2>&1 || { grep -A3 "^FAIL" "$LOG" | head -30; fail "Browsertests"; }
   echo "smoke $(grep -c '^ok' "$LOG") ok, $(tail -n 1 "$LOG")"
 fi
 if [ "$VER" != "-" ]; then

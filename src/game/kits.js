@@ -418,6 +418,7 @@ const USE = {
     let s = null,
       ex = tx,
       ey = ty;
+    if (hallUse(P.x + dx * TS, P.y + dy * TS, 'grav')) return;
     if (q?.pz) {
       s = KITS.grav.act(q.m, q.s, i, d);
       if (s) [ex, ey] = toTile(s.at);

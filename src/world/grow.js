@@ -25,6 +25,7 @@ import {
   KSO,
   LM,
   MN,
+  PIT,
   PALI,
   RO,
   SA,
@@ -127,6 +128,7 @@ function brushes(w, at, R) {
         [...row].forEach((c, a) => {
           k.gnd(x + a, y + b, g);
           if (c === '#') k.set(x + a, y + b, RO);
+          else if (KITS[more.id].chars[c] === 'pit') k.set(x + a, y + b, PIT);
           else if (KITS[more.id].chars[c] === 'solid') k.set(x + a, y + b, KSO);
         }),
       );

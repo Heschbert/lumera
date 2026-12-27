@@ -365,6 +365,18 @@ export const SOLO = {
     ],
   },
   space: {
+    kapsel0: [
+      'Neunzig Minuten Luft. Ich habe jede einzelne gezählt.',
+      'Du hast uns angestupst. Einfach angestupst.',
+    ],
+    kapsel1: [
+      'Heute gibt es Suppe. Für alle, die noch da sind.',
+      'Ich hatte den Löffel noch in der Hand.',
+    ],
+    kapsel2: [
+      'Drei an Bord. Drei gelandet. Danke.',
+      'Der Riss hat kein Geräusch gemacht. Das war das Schlimmste.',
+    ],
     ari: [
       'Da geht sie wieder auf. Pst. Nicht zwinkern.',
       'Dieser Stern ist seit tausend Jahren tot. Er weiß es nur noch nicht.',

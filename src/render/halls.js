@@ -71,6 +71,153 @@ const PRESS = ['255,150,60', '90,210,240', '200,130,250'];
 const ISLE = ['255,214,120', '120,226,255'];
 
 const DRAW = {
+  reactor: {
+    paint(g, h) {
+      const { H, st } = h,
+        done = H.won(st);
+      for (let i = 0; i < HW * HH; i++) {
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          c = at(H, i),
+          r = rnd(i, 29);
+        // Wabenplatten mit Leuchtfugen
+        box(g, r < 0.5 ? '#2c3352' : '#29304c', x, y, TS, TS);
+        poly(
+          g,
+          r < 0.5 ? '#343d62' : '#313a5c',
+          [x + 4, y + 1],
+          [x + 12, y + 1],
+          [x + 15, y + 8],
+          [x + 12, y + 15],
+          [x + 4, y + 15],
+          [x + 1, y + 8],
+        );
+        if (r > 0.86)
+          line(
+            g,
+            `rgba(${done ? '138,240,192' : '150,130,255'},.5)`,
+            1,
+            [x + 4, y + 1],
+            [x + 12, y + 1],
+            [x + 15, y + 8],
+          );
+        if (c === 'D') {
+          box(g, '#10142a', x, y, TS, TS);
+          for (const [a, b, w, k] of [
+            [0, 0, 16, 2],
+            [0, 14, 16, 2],
+            [0, 0, 2, 16],
+            [14, 0, 2, 16],
+          ])
+            box(g, '#8af0c0', x + a, y + b, w, k);
+          oval(g, '#1c2a44', x + 8, y + 8, 5);
+        }
+      }
+      for (let i = 0; i < HW * HH; i++) {
+        if (at(H, i) !== '#') continue;
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          r = rnd(i, 31);
+        box(g, 'rgba(0,0,0,.4)', x + 1, y + 12, 17, 6);
+        box(g, '#3a4266', x, y - 10, TS, 26);
+        box(g, '#5c689a', x, y - 10, TS, 7);
+        box(g, '#94a2d8', x, y - 10, TS, 1.6);
+        box(g, 'rgba(0,0,0,.3)', x, y + 10, TS, 1);
+        if (r < 0.35) {
+          box(g, '#161b34', x + 4, y, 8, 7);
+          box(g, r < 0.17 ? '#8af0c0' : '#b9a4ff', x + 5, y + 1 + ((r * 40) % 4), 6, 1.4);
+        } else if (r > 0.75)
+          for (const d of [3, 8, 13]) box(g, '#c8d0f0', x + d - 0.6, y + 2, 1.4, 1.4);
+      }
+    },
+    live(h, L) {
+      const { H, st } = h,
+        T = game.tm,
+        done = H.won(st),
+        q = Math.min(1, (T - (h.at || 0)) / 0.5),
+        e = q * q,
+        W = HW * TS,
+        Z = HH * TS,
+        [dx, dy] = [
+          [0, 1],
+          [-1, 0],
+          [0, -1],
+          [1, 0],
+        ][st.g];
+      // Staub fällt in die Richtung, die gerade unten ist
+      for (let k = 0; k < 40; k++) {
+        const v = 16 + (k % 5) * 9,
+          x = (((k * 83 + T * v * dx) % W) + W) % W,
+          y = (((k * 47 + T * v * dy) % Z) + Z) % Z;
+        box(cx, `rgba(200,190,255,${0.25 + (k % 3) * 0.16})`, x, y, dx ? 5 : 1.3, dy ? 5 : 1.3);
+      }
+      // die Kante, die gerade Boden ist, glüht
+      const edge = done ? '138,240,192' : '170,140,255',
+        g = cx.createLinearGradient(
+          dx > 0 ? W : 0,
+          dy > 0 ? Z : 0,
+          dx > 0 ? W - 46 : dx < 0 ? 46 : 0,
+          dy > 0 ? Z - 40 : dy < 0 ? 40 : 0,
+        );
+      g.addColorStop(0, `rgba(${edge},.55)`);
+      g.addColorStop(1, `rgba(${edge},0)`);
+      cx.fillStyle = g;
+      cx.fillRect(0, 0, W, Z);
+      for (let k = 0; k < 7; k++) {
+        // große, blasse Pfeile im Boden
+        const X = 36 + k * 62,
+          Y = Z / 2 + (k % 2 ? 30 : -30),
+          a = 0.13 + 0.09 * Math.sin(T * 3 - k);
+        poly(
+          cx,
+          `rgba(${edge},${a})`,
+          [X + dx * 14, Y + dy * 14],
+          [X + dy * 10 - dx * 4, Y + dx * 10 - dy * 4],
+          [X - dy * 10 - dx * 4, Y - dx * 10 - dy * 4],
+        );
+      }
+      for (let i = 0; i < HW * HH; i++) {
+        const c = at(H, i),
+          x = (i % HW) * TS + 8,
+          y = Math.floor(i / HW) * TS + 8;
+        if (c === 'S' || c === 'R') {
+          const s = c === 'S' ? 1 : -1;
+          oval(cx, 'rgba(0,0,0,.4)', x, y + 7, 9, 3);
+          box(cx, '#4a5482', x - 4, y - 2, 8, 9);
+          oval(cx, '#161b34', x, y - 5, 9);
+          cx.strokeStyle = '#b9a4ff';
+          cx.lineWidth = 2;
+          cx.beginPath();
+          cx.arc(x, y - 5, 6.4, T * 1.6 * s, T * 1.6 * s + 4.4);
+          cx.stroke();
+          const a = T * 1.6 * s + (s > 0 ? 4.4 : 0);
+          oval(cx, '#fff', x + Math.cos(a) * 6.4, y - 5 + Math.sin(a) * 6.4, 2);
+          poly(cx, '#e8e0ff', [x + s * 4, y - 5], [x - s * 2, y - 8], [x - s * 2, y - 2]);
+          L(x, y - 4, 44);
+        }
+        if (c === 'D') L(x, y, 34);
+      }
+      st.k.forEach((to, j) => {
+        const from = h.was?.k?.[j] ?? to,
+          X = ((from % HW) + ((to % HW) - (from % HW)) * e) * TS + 8,
+          Y = (Math.floor(from / HW) + (Math.floor(to / HW) - Math.floor(from / HW)) * e) * TS + 8,
+          set = at(H, to) === 'D' && q >= 1;
+        glowAt(X, Y, 40, set ? '138,240,192' : '255,190,110', 0.55);
+        oval(cx, 'rgba(0,0,0,.4)', X, Y + 7, 9, 3);
+        oval(cx, '#2a3052', X, Y - 1, 9);
+        oval(cx, set ? '#8af0c0' : '#ffb45a', X, Y - 1, 6.6 + Math.sin(T * 5 + j) * 0.4);
+        oval(cx, '#fffbe8', X - 1, Y - 2, 3);
+        cx.strokeStyle = '#94a2d8';
+        cx.lineWidth = 1.6;
+        cx.beginPath();
+        cx.ellipse(X, Y - 1, 9.4, 3.4, T * 1.4, 0, 7);
+        cx.stroke();
+        L(X, Y, 62);
+      });
+      for (const x of [80, 224, 368]) L(x, 72, 84);
+    },
+    warn: '200,190,255',
+  },
   tv: {
     key: (h) => (h.st.h >= 0 ? 'h' : ''),
     paint(g, h) {

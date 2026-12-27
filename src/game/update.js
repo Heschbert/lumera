@@ -187,6 +187,7 @@ function runGates() {
 }
 /** Eingänge, die erst aufgehen, wenn das Rätselfeld davor gelöst ist (`k.field` in world/lands.js). */
 const SEALED = {
+  reactor: ['zellen', 'Die Schleuse ist tot. Vier Energiezellen schweben draußen über dem Krater.'],
   plant: [
     'netz',
     'Die Schalttafel ist tot. Ohne das Netz aus dem Armenviertel geht hier keine Tür auf.',
