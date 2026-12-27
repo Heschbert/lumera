@@ -405,7 +405,7 @@ function fade(r) {
   g.globalCompositeOperation = 'source-over';
   g.clearRect(0, 0, w, h);
   g.setTransform(1 / M, 0, 0, 1 / M, -x / M + 2, -y / M + 2);
-  const e = g.createLinearGradient(r.edge - 50, 0, r.edge + 80, 0);
+  const e = g.createLinearGradient(r.edge + 50, 0, r.edge - 80, 0);
   e.addColorStop(0, 'rgba(118,122,134,1)');
   e.addColorStop(1, 'rgba(118,122,134,0)');
   g.fillStyle = e;
@@ -429,16 +429,18 @@ function fade(r) {
     const k = 1 - (1 - Math.min(1, p.t / 0.9)) ** 3;
     if (seen(p.x, p.y, p.r)) hole(p.x, p.y, Math.max(4, p.r * k), 1, 0.7);
   }
-  // Solange nur der Saum von links nachrollt, reicht der linke Streifen
-  const W = r.pale > 0 ? w : Math.min(w, Math.ceil((r.edge + 84 - x) / M) + 2);
+  // Solange nur der Saum von rechts nachrollt, reicht der rechte Streifen
+  const X0 = r.pale > 0 ? 0 : Math.max(0, Math.floor((r.edge - 84 - x) / M) + 2),
+    W = w - X0;
   if (W <= 0) return;
+  const lay = () => cx.drawImage(mask, X0, 0, W, h, x + (X0 - 2) * M, y - 2 * M, W * M, h * M);
   cx.save();
   cx.imageSmoothingEnabled = true;
   cx.globalCompositeOperation = 'saturation';
-  cx.drawImage(mask, 0, 0, W, h, x - 2 * M, y - 2 * M, W * M, h * M);
+  lay();
   cx.globalCompositeOperation = 'source-over';
   cx.globalAlpha = 0.2;
-  cx.drawImage(mask, 0, 0, W, h, x - 2 * M, y - 2 * M, W * M, h * M);
+  lay();
   cx.restore();
   // heller Saum der zurückkehrenden Farbe
   for (const p of r.pools) {
@@ -514,7 +516,7 @@ export function woodTop(r) {
       cx.restore();
     }
   }
-  if (r.edge > game.cam.x - 90 || r.pale > 0) fade(r);
+  if (r.edge < game.cam.x + VW + 90 || r.pale > 0) fade(r);
   lightRays(r);
   // Splitter der Graulinge
   for (const b of r.bits) {

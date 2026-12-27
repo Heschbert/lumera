@@ -1,5 +1,6 @@
 /**
- * Der Waldpfad zum Moostempel (Kapitel 0, `game/wood.js`): ein geschwungener Weg von West nach Ost durch alten Wald.
+ * Der Waldpfad zum Moostempel (Kapitel 0, `game/wood.js`): ein geschwungener Weg von rechts unten nach links oben durch
+ * alten Wald, so wie Lio draußen zum Tempel läuft.
  * Der Weg ist eine glatte Kurve (`PTS`) durch die Biegungen `WAY`; Ort auf dem Weg = Strecke `s` in Pixeln. Reh, Ereignisse,
  * Staubschwaden und Bild (`render/forest.js`) richten sich alle danach.
  */
@@ -8,19 +9,19 @@ import { DG, LM } from './tiles.js';
 import { mkWorld } from './world.js';
 
 export const WOOD_W = 98,
-  WOOD_H = 27;
+  WOOD_H = 37;
 /** Biegungen (Felder). */
 export const WAY = [
-  [5, 15],
-  [13, 15.4],
-  [22, 11.4],
-  [32, 10.6],
-  [41, 15.6],
-  [51, 16.6],
-  [60, 11.8],
-  [69, 11],
-  [78, 14.6],
-  [90, 14.6],
+  [93, 25.0],
+  [85, 24.52],
+  [76, 19.53],
+  [66, 17.63],
+  [57, 21.64],
+  [47, 21.54],
+  [38, 15.75],
+  [29, 13.96],
+  [20, 16.57],
+  [8, 13.05],
 ];
 /** Kurvenpunkte alle paar Pixel: x, y (Pixel) und Strecke s. */
 export const PTS = (() => {
@@ -77,25 +78,25 @@ export function nearWay(x, y) {
   }
   return { s: best.s, d: Math.sqrt(bd), up: y < best.y };
 }
-const sAt = (x) => PTS.find((p) => p.x >= x * TS).s;
+const sAt = (x) => PTS.find((p) => p.x <= x * TS).s;
 
 /** Staubschwaden quer über den Weg: nur rollend kommt man durch. */
-export const BANDS = [sAt(20), sAt(63)];
+export const BANDS = [sAt(78), sAt(35)];
 /** Halbe Breite eines Schwadens (Pixel). */
 export const BAND_R = 13;
 /** Ereignisse nach Strecke: erster Grauling vor Lio, zweiter hinter ihm, alte Eiche, Lichtung. */
-export const FIRST = sAt(27),
-  SECOND = sAt(36),
-  TURN = sAt(46),
-  GLADE_S = sAt(78);
-export const OAK = { x: 48.5, y: 13.8 };
-export const GLADE = { x: 78, y: 14.6 };
-export const WOOD_START = { x: 5, y: 15 };
-export const WOOD_END = { x: 90, y: 14.6 };
+export const FIRST = sAt(71),
+  SECOND = sAt(62),
+  TURN = sAt(52),
+  GLADE_S = sAt(20);
+export const OAK = { x: 49.5, y: 19.02 };
+export const GLADE = { x: 20, y: 16.57 };
+export const WOOD_START = { x: 93, y: 25.0 };
+export const WOOD_END = { x: 8, y: 13.05 };
 /** Lichtungen: Mitte und Halbmesser (Felder). */
 export const OPEN = [
-  [48, 16, 4.4],
-  [78, 14.6, 5.4],
+  [50, 21.27, 4.4],
+  [20, 16.57, 5.4],
 ];
 /** Begehbar bis zu diesem Abstand vom Weg (Felder). */
 export const SIDE = 2.7;
@@ -112,7 +113,7 @@ export function genWood() {
     for (let x = 0; x < WOOD_W; x++)
       if (!isOpen((x + 0.5) * TS, (y + 0.5) * TS)) w.t[y * WOOD_W + x] = LM;
   // Stamm der Eiche
-  for (const x of [47, 48, 49]) w.t[13 * WOOD_W + x] = LM;
+  for (const a of [-1, 0, 1]) w.t[Math.floor(OAK.y - 0.6) * WOOD_W + Math.floor(OAK.x) + a] = LM;
   w.start = WOOD_START;
   w.ent = [];
   w.doors = [];

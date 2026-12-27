@@ -168,19 +168,19 @@ export default async function ({ page, step, drain, expect }) {
       const d = window.__dbg,
         { P, game: g } = d,
         way = (dir) => {
-          const e = d.mkEnemy('grau', P.x + 90, P.y);
+          const e = d.mkEnemy('grau', P.x - 90, P.y);
           Object.assign(e, { thru: 1, cool: 0 });
           P.dir = dir;
           g.ents = [e];
           for (let i = 0; i < 20; i++) d.update(1 / 60);
-          return P.x + 90 - e.x;
+          return e.x - P.x + 90;
         };
-      return [way(3), way(2)];
+      return [way(2), way(3)];
     });
     expect(moved[0] === 0 && moved[1] > 5, 'Grauling: ' + moved);
     // Auf der Lichtung: beide zerschlagen, bevor sie beim Reh sind
     await page.evaluate((s) => (window.__dbg.game.run.deer.s = s), GLADE_S);
-    await put(GLADE.x - 4, GLADE.y);
+    await put(GLADE.x + 4, GLADE.y);
     await until(() => !!window.__dbg.game.run.pair);
     await page.evaluate(() => window.__dbg.game.run.pair.forEach((e) => (e.hp = 0)));
     await until(() => !!window.__dbg.game.run.free);

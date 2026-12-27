@@ -140,8 +140,12 @@ const stroke = (g, col, lw, ox = 0, oy = 0) => {
   g.lineWidth = lw;
   g.lineCap = g.lineJoin = 'round';
   g.beginPath();
-  PTS.forEach((p, i) => (i ? g.lineTo(p.x + ox, p.y + oy) : g.moveTo(p.x - 60 + ox, p.y + oy)));
-  g.lineTo(W + 20, PTS[PTS.length - 1].y + oy);
+  PTS.forEach((p, i) =>
+    i ? g.lineTo(p.x + ox, p.y + oy) : g.moveTo(p.x + 90 + ox, p.y + 10 + oy),
+  );
+  // hinaus Richtung Tempel, weiter nach links oben
+  const z = PTS[PTS.length - 1];
+  g.lineTo(z.x - 150, z.y - 40 + oy);
   g.stroke();
 };
 

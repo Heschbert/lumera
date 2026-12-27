@@ -163,6 +163,7 @@ Der Anfang war der älteste Teil. Vorgaben: nicht länger, kein „drei Leute re
 Nutzer: Kampf- und Bewegungsübung am Anfang ist richtig, muss aber flüssiger und schöner sein. Außerdem gezielt zu Aufgaben springen.
 
 - Waldpfad als eine durchgehende Bewegung: folgen, rollen, zuschlagen, umdrehen, beides zugleich, Lichtung. Keine Dialogfenster unterwegs.
+- v3.37.1: Der Weg führt von rechts unten nach links oben, so wie man draußen zum Tempel läuft (Hinweis des Nutzers).
 - Neues Bild: geschwungener Weg, Baumreihen, Lichtstrahlen, neues Reh, neue Graulinge; ein zersprungener Grauling gibt die Farbe zurück.
 - Testmodus: vor jede Aufgabe springen, in jeden Dungeonraum springen, zurück zum eigenen Spielstand.
 

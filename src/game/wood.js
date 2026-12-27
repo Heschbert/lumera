@@ -20,6 +20,7 @@ import {
   LONG,
   SECOND,
   TURN,
+  WOOD_W,
   genWood,
   nearWay,
   onWay,
@@ -42,7 +43,7 @@ const quiet = (r) => r.call && (r.call.life = Math.min(r.call.life, r.call.t + 0
 
 export const wood = {
   flag: 'c0_wood',
-  dir: 3,
+  dir: 2,
   gen: genWood,
   gate: (S, w, x, y) =>
     w.id === 'over' &&
@@ -57,13 +58,13 @@ export const wood = {
     s: 0,
     look: 0,
     pale: 0,
-    edge: -8 * TS,
+    edge: (WOOD_W + 8) * TS,
     pools: [],
     bits: [],
     foes: [],
     done: {},
     bump: [],
-    deer: { s: 70, x: 0, y: 0, v: 0, gait: 0, up: 0, head: 0, left: false, idle: 0, st: 0, off: 0 },
+    deer: { s: 70, x: 0, y: 0, v: 0, gait: 0, up: 0, head: 0, left: true, idle: 0, st: 0, off: 0 },
   }),
   begin(r) {
     call(r, 'Ein Reh. Es kennt den Weg.', 'Folge ihm', 5);
@@ -71,11 +72,12 @@ export const wood = {
   tick(r, dt) {
     const P = game.P;
     r.s = nearWay(P.x, P.y).s;
-    // Die Kamera schaut dorthin, wohin es geht
-    r.look = ease(r.look, r.pair && !r.free ? 0 : 34, dt * 0.9);
+    // Die Kamera schaut voraus; ist einer hinter Lio, schaut sie zurück, sonst stünde er unter den Tasten rechts
+    const behind = r.foes.some((e) => !e.prey && nearWay(e.x, e.y).s < r.s - 24);
+    r.look = ease(r.look, behind ? 52 : r.pair && !r.free ? 10 : -16, dt * (behind ? 3 : 1.2));
     if (r.call && (r.call.t += dt) > r.call.life) r.call = null;
     // Das Grau rollt nach; nach der Eiche ist es überall
-    r.edge = Math.max(r.edge, P.x - 150);
+    r.edge = Math.min(r.edge, P.x + 150);
     if (r.turn) r.pale = Math.min(1, r.pale + dt / 3.4);
     for (const p of r.pools) p.t += dt;
     bits(r, dt);
@@ -125,7 +127,7 @@ function script(r) {
     call(r, 'Ein Grauling. Angesehen steht er still.', 'Geh hin und schlag zu: A', 9);
   }
   if (r.done.one !== undefined && !r.foes.length && at(r, 'two', SECOND)) {
-    rise(r, r.s - 92, 0);
+    rise(r, r.s - 60, 0); // nah genug, dass ihn die Tasten rechts nicht verdecken
     call(r, 'Hinter dir!', 'Dreh dich um, bevor er da ist', 6);
   }
   if (at(r, 'turn', TURN)) {
@@ -134,7 +136,7 @@ function script(r) {
   }
   if (r.turn && r.pale > 0.75 && r.s < BANDS[1] - 60 && at(r, 'both', TURN)) {
     rise(r, r.s + 82, 1);
-    rise(r, r.s - 96, 0);
+    rise(r, r.s - 62, 0);
     call(r, 'Einer vor dir, einer hinter dir.', '', 4);
   }
   if (at(r, 'roll2', BANDS[1] - 80)) call(r, 'Noch ein Schwaden.', '', 2.6);
@@ -255,8 +257,8 @@ function deer(r, dt) {
   const p = onWay(Math.min(D.s, LONG)),
     // es läuft nicht wie auf Schienen
     side = Math.sin(D.s * 0.021) * 9 * Math.min(1, Math.abs(D.s - GLADE_S) / 60);
-  D.x = p.x - p.dy * side + (D.s > LONG ? D.s - LONG : 0);
-  D.y = p.y + p.dx * side;
+  D.x = p.x - p.dy * side + p.dx * Math.max(0, D.s - LONG);
+  D.y = p.y + p.dx * side + p.dy * Math.max(0, D.s - LONG);
   // Sprung über jeden Schwaden
   D.up = 0;
   for (const s of BANDS) {
@@ -266,7 +268,7 @@ function deer(r, dt) {
   D.idle = D.v < 8 ? D.idle + dt : 0;
   D.left = D.v > 8 ? p.dx < 0 : D.left;
   // im Stehen sieht es sich nach Lio um, dann äst es kurz; bei Gefahr bleibt der Kopf oben
-  D.back = D.idle > 0.25 && P.x < D.x;
+  D.back = D.idle > 0.25 && P.x < D.x === !D.left;
   D.head = ease(
     D.head,
     D.v > 30 ? 0.5 : !r.foes.length && !r.turn && D.idle % 5 > 3 ? 2 : 0,
