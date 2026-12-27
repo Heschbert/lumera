@@ -737,6 +737,8 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 
 ## Rückmeldungen im Bild
 
+- Aufgaben-Band: `cardTick` läuft in jedem Bild; in Gespräch, Spiel, Menü oder Szene räumt es sofort den Platz und kommt, wenn es
+  noch keine 1,5 s zu sehen war, danach einmal still wieder (#148).
 - Aufgabenabschluss (`game/questfx.js`): `questWatch` vergleicht zweimal je Sekunde mit dem letzten Abbild;
   Bänder nach Art (#103, durchscheinend): side (klein, grün, Haken im Kreis, „Nebenaufgabe erfüllt“), step
   („Hauptgeschichte · Ziel erreicht“, gold, Stern), chapter (groß, gold, Stern, Licht), game (Geschichte fertig).

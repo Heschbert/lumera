@@ -82,7 +82,7 @@ import { sailTick } from './voyage.js';
 import { flightTick, morrhanOffer } from './city.js';
 import { ambientTick } from './ambient.js';
 import { barkTick } from '../render/barks.js';
-import { questWatch } from './questfx.js';
+import { cardTick, questWatch } from './questfx.js';
 
 let wasPortrait = false,
   /** Das Drehen hat den Meldebildschirm geöffnet. */
@@ -226,6 +226,7 @@ export function update(dt) {
   }
   game.tm += dt;
   game.S.time += dt;
+  cardTick(dt, !!dlg || game.state !== 'play' || sceneOn() || introOn());
   // Entwicklermodus: im Hochformat öffnet sich „Fehler melden“ (#25), auch mitten im
   // Gespräch oder im Menü (#64) – einmal je Drehung, erst wieder nach dem Querformat
   const portrait = isPortrait();

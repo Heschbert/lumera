@@ -341,3 +341,7 @@ Testspieler für Kapitel 2–7.
 - Lesen nach dem Urfeuer: zehn Seiten → sechs (`fireTalk`, `sabotage` in `game/stone.js`).
 - Generalprobe Kapitel 0 (iPhone, Pixel 7) und 1 (iPhone, Galaxy S9+) als neuer Spieler ohne Sturz und ohne Hänger; Start, Dungeons und
   Spielstand ohne Netz geprüft.
+
+## Block Aufgaben-Band (27.12.2026) – ERLEDIGT in v3.42.2
+
+- #148 Die Meldung „Neue Nebenaufgabe“ blieb in Gesprächen und Spielen stehen, weil ihre Uhr nur beim Laufen lief → `cardTick`.

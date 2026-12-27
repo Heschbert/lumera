@@ -11,6 +11,8 @@ import { CHAPTERS, mainProgress, questStatus } from './quests.js';
 
 export const SHOW = 3.4,
   SHOW_SIDE = 2.4;
+/** So lange muss ein Band zu sehen gewesen sein, um als gelesen zu gelten (s). */
+const READ = 1.5;
 let seenS = null,
   snap = null,
   mainKey = '',
@@ -84,21 +86,33 @@ export function questWatch(dt) {
       mainKey = key;
     }
   }
-  const c = game.questCard;
-  if (c) {
-    c.life -= dt;
-    if (c.life <= 0) game.questCard = null;
-  } else if (queue.length && !game.dlg && !introOn()) {
+  if (!game.questCard && queue.length && !introOn()) {
     const n = queue.shift();
-    game.questCard = {
-      ...n,
-      life: n.kind === 'side' ? SHOW_SIDE : SHOW,
-      show: n.kind === 'side' ? SHOW_SIDE : SHOW,
-    };
+    const show = n.kind === 'side' ? SHOW_SIDE : SHOW;
+    game.questCard = { ...n, life: show, show };
+    if (n.seen) return; // kam schon einmal kurz: ohne Klang und Licht
     if (n.big) {
       sfx.quest();
       moment('light');
       moment('level');
     } else sfx.step();
   }
+}
+
+/**
+ * Uhr des Bandes, läuft in jedem Bild – auch in Gesprächen, Spielen und Menüs, sonst bliebe es dort
+ * stehen (#148). `busy`: Lio ist beschäftigt, das Band räumt gleich den Platz. War es noch nicht zu
+ * lesen, kommt es danach noch einmal.
+ */
+export function cardTick(dt, busy) {
+  const c = game.questCard;
+  if (!c) return;
+  if (busy && !c.leave) {
+    c.leave = true;
+    if (c.show - c.life < READ && !c.seen)
+      queue.unshift({ kind: c.kind, head: c.head, t: c.t, big: c.big, seen: true });
+    c.life = Math.min(c.life, 0.4);
+  }
+  c.life -= dt;
+  if (c.life <= 0) game.questCard = null;
 }
