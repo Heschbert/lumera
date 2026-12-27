@@ -36,11 +36,11 @@ const GATES = {
     flag: 'an_in',
     room: '0,1',
     first: () => [
-      '|Ein Bronzetor, darüber drei Sonnenscheiben. Dahinter scharrt etwas Großes.',
-      '|In den Stein gemeißelt: „Drei Hallen, drei Sonnen. Was im Dunkeln steht, bleibt im Dunkeln.“',
+      '|Ein Bronzetor, darüber vier Sonnenscheiben. Dahinter scharrt etwas Großes.',
+      '|In den Stein gemeißelt: „Vier Hallen, vier Sonnen. Was im Dunkeln steht, bleibt im Dunkeln.“',
     ],
     look: (n, all) =>
-      `${n ? `${n} von ${all} Scheiben leuchten.` : 'Drei dunkle Scheiben darüber.'} Es öffnet sich, wenn in allen drei Hallen die Sonne scheint.`,
+      `${n ? `${n} von ${all} Scheiben leuchten.` : 'Vier dunkle Scheiben darüber.'} Es öffnet sich, wenn in allen vier Hallen die Sonne scheint.`,
     step: 'Sonne',
   },
   reactor: {

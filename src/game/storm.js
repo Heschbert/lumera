@@ -11,6 +11,7 @@ import { mkEnemy } from '../entities/enemies.js';
 import { move } from '../entities/physics.js';
 import { say } from '../ui/dialog.js';
 import { CAVE, HEARTHS, LAST_FIRES, PACK_X, SPEAR, genStorm, sheltered } from '../world/storm.js';
+import { STONE_GATE } from '../world/stone.js';
 import { SOLID } from '../world/tiles.js';
 import { enterWorld } from './flow.js';
 import { endRun, failRun, halt } from './run.js';
@@ -31,6 +32,14 @@ export const storm = {
   flag: 'st_storm',
   dir: 3,
   gen: genStorm,
+  gate: (S, w, x, y) =>
+    w.id === 'stone' &&
+    S.flags.st_sab &&
+    !S.flags.st_storm &&
+    !S.done.mammoth &&
+    Math.abs(y - STONE_GATE[1][1] - 0.5) < 1.3 &&
+    x > STONE_GATE[1][0] - 1.5 &&
+    x < STONE_GATE[2][0] + 1.5,
   init: () => ({
     glow: 1,
     wind: 0,

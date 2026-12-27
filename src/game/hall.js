@@ -12,6 +12,7 @@ import { setTile } from '../render/chunks.js';
 import { HALLS, HH, HW, WARN, at, findIn } from '../world/halls.js';
 import { FO, KSO, PIT } from '../world/tiles.js';
 import { showBanner } from './flow.js';
+import { gateStep } from './gate.js';
 import { solveRoom } from './tools.js';
 
 const origin = (H) => {
@@ -98,6 +99,8 @@ function settle(h, st) {
 function win(h) {
   h.solved = true;
   solveRoom(h.H.done);
+  const gate = gateStep(h.H.done);
+  if (gate) floatTxt(game.P.x, game.P.y - 34, gate, '#ffe680');
   tone(294, 0.5, 'sine', 0.05);
   tone(440, 0.6, 'sine', 0.05, 0, 0.18);
   showBanner(EXTRA[h.id]?.end || 'Der Weg ist frei.', true);
@@ -187,6 +190,25 @@ const EXTRA = {
         h.woke = 1;
         wake(h, 'W', 'wolf');
       }
+    },
+  },
+  labyr: {
+    start: 'Der Schatten wandert, und mit ihm die Wände.',
+    end: 'Mittag. Nichts wirft mehr einen Schatten.',
+    need: 'Fang das Sonnenlicht mit dem Bronzespiegel (B)',
+    used(h, i) {
+      const [x, y] = hallMid(h.H, i);
+      burst(x, y - 8, '#ffe28a', 24, 70, 0.8, 2.4, -20);
+      tone(330, 0.5, 'triangle', 0.05, 110);
+      noise(1.1, 0.07, 190);
+      game.shake = Math.max(game.shake, 0.18);
+    },
+    stepped(h, i) {
+      const [x, y] = hallMid(h.H, i),
+        n = h.st.lit.length + 1;
+      burst(x, y, '#ffe9a0', 30, 90, 0.9, 3, -30);
+      tone([392, 494, 587][n - 1] || 587, 0.5, 'sine', 0.05);
+      floatTxt(x, y - 20, `Siegel ${n} von 3`, '#ffe680');
     },
   },
 };

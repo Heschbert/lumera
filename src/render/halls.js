@@ -56,6 +56,15 @@ export const fireTongue = (x, y, k, a = '#ff7a2a', b = '#ffe08a') => {
 const ICE_TINT = { a: '255,150,70', b: '110,220,255', c: '205,140,255', d: '140,235,150' };
 const owner = (c) => ({ A: 'a', B: 'b', C: 'c', E: 'd', 1: 'a', 2: 'b', 3: 'c', 4: 'd' })[c];
 
+/** Farben der vier Sonnenstände (Morgen, Vormittag, Nachmittag, Abend) und wohin ihre Schatten fallen. */
+const SUN = ['255,170,190', '255,214,90', '255,140,60', '170,130,235'];
+const SHADE = [
+  [20, 0],
+  [0, 14],
+  [-20, 0],
+  [0, -14],
+];
+
 const DRAW = {
   mammoth: {
     paint(g, h) {
@@ -179,6 +188,170 @@ const DRAW = {
       }
     },
     warn: '255,240,200',
+  },
+  labyr: {
+    paint(g, h) {
+      const { H, st } = h,
+        noon = st.lit.length === 3,
+        [dx, dy] = noon ? [0, 0] : SHADE[st.sun];
+      for (let i = 0; i < HW * HH; i++) {
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          c = at(H, i),
+          t = H.tile(c, st, i),
+          r = rnd(i, 5);
+        // Marmorplatten, dazwischen Bänder aus Bronze
+        box(g, r < 0.5 ? '#d8cbae' : '#cfc1a2', x, y, TS, TS);
+        box(g, 'rgba(120,96,56,.35)', x, y + 15, TS, 1);
+        box(g, 'rgba(120,96,56,.35)', x + 15, y, 1, TS);
+        if (r > 0.8)
+          line(g, 'rgba(120,96,60,.4)', 0.8, [x + 2, y + 3], [x + 7, y + 8], [x + 6, y + 13]);
+        if (t === '~') {
+          box(g, '#1c140c', x, y, TS, TS);
+          if (y === 0 || H.tile(at(H, i - HW), st, i - HW) !== '~') box(g, '#6a5636', x, y, TS, 5);
+        }
+        if ('0123'.includes(c)) {
+          const o = SUN[c];
+          if (t === '~') {
+            // Umriss der Brücke, damit man sieht, welche Sonne sie trägt
+            box(g, `rgba(${o},.16)`, x + 1, y + 1, 14, 14);
+            line(g, `rgba(${o},.6)`, 1, [x + 1, y + 1], [x + 15, y + 1]);
+            line(g, `rgba(${o},.6)`, 1, [x + 1, y + 15], [x + 15, y + 15]);
+          } else {
+            box(g, `rgba(${o},.75)`, x, y + 1, TS, 14);
+            box(g, 'rgba(255,255,255,.5)', x, y + 2, TS, 2);
+            line(g, 'rgba(255,255,255,.55)', 1, [x + 4, y + 13], [x + 11, y + 4]);
+          }
+        }
+        if ('ABCD'.includes(c) && t === '.') {
+          // Die Schwelle der offenen Wand bleibt in ihrer Farbe
+          box(g, `rgba(${SUN['ABCD'.indexOf(c)]},.45)`, x + 1, y + 1, 14, 14);
+        }
+      }
+      // Schatten der Wände, lang und in einer Richtung
+      for (let i = 0; i < HW * HH; i++) {
+        if (H.tile(at(H, i), st, i) !== '#' || noon) continue;
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS;
+        poly(
+          g,
+          'rgba(46,30,52,.22)',
+          [x, y + TS],
+          [x, y],
+          [x + TS, y],
+          [x + TS + dx, y + dy],
+          [x + TS + dx, y + TS + dy],
+          [x + dx, y + TS + dy],
+        );
+      }
+      // Wände von hinten nach vorn
+      for (let i = 0; i < HW * HH; i++) {
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          c = at(H, i);
+        if (H.tile(c, st, i) !== '#' || c === 'S' || c === 'R') continue;
+        const k = 'ABCD'.indexOf(c);
+        if (k >= 0) {
+          box(g, '#7a5a2a', x, y - 10, TS, 26);
+          box(g, '#b98a3e', x + 1, y - 10, 14, 24);
+          box(g, `rgba(${SUN[k]},.8)`, x + 3, y - 6, 10, 15);
+          box(g, 'rgba(60,40,16,.55)', x + 7.4, y - 10, 1.2, 24);
+          box(g, '#f0cf86', x, y - 11, TS, 2.4);
+        } else {
+          box(g, '#8c7a56', x, y - 12, TS, 28);
+          box(g, '#c8b68c', x, y - 12, TS, 7);
+          box(g, '#e8dab6', x, y - 12, TS, 2);
+          box(g, 'rgba(60,44,24,.35)', x, y + 2, TS, 1);
+          box(g, 'rgba(60,44,24,.35)', x + (i % 2 ? 4 : 11), y - 5, 1, 7);
+          if (c === 'Z') {
+            box(g, '#a8742e', x + 1, y - 10, 14, 25);
+            oval(g, '#ffe09a', x + 8, y + 2, 4, 4);
+          }
+        }
+      }
+    },
+    live(h, L) {
+      const { H, st } = h,
+        T = game.tm,
+        noon = st.lit.length === 3,
+        tint = noon ? '255,246,214' : SUN[st.sun],
+        W = HW * TS,
+        Z = HH * TS;
+      // Die Sonne selbst: breites Licht aus ihrer Richtung über dem ganzen Saal
+      const [ax, ay, bx, by] = noon
+        ? [W / 2, 0, W / 2, Z]
+        : [
+            [0, Z / 2, W, Z / 2],
+            [W / 2, 0, W / 2, Z],
+            [W, Z / 2, 0, Z / 2],
+            [W / 2, Z, W / 2, 0],
+          ][st.sun];
+      const g = cx.createLinearGradient(ax, ay, bx, by);
+      g.addColorStop(0, `rgba(${tint},${noon ? 0.22 : 0.34})`);
+      g.addColorStop(1, `rgba(${tint},.04)`);
+      cx.fillStyle = g;
+      cx.fillRect(0, 0, W, Z);
+      for (let i = 0; i < HW * HH; i++) {
+        const c = at(H, i),
+          x = (i % HW) * TS + 8,
+          y = Math.floor(i / HW) * TS + 8;
+        if ('SR'.includes(c)) {
+          // Sonnenuhr: vier Farben, der Zeiger steht auf der Sonne von jetzt, der Pfeil zeigt die Drehung
+          oval(cx, 'rgba(40,26,16,.4)', x, y + 7, 9, 3);
+          box(cx, '#9a865e', x - 4, y - 2, 8, 9);
+          oval(cx, '#efe3c4', x, y - 4, 9.4, 6.4);
+          for (let k = 0; k < 4; k++) {
+            const a = Math.PI + k * 1.5708;
+            oval(cx, `rgb(${SUN[k]})`, x + Math.cos(a) * 6.2, y - 4 + Math.sin(a) * 3.9, 2.1, 1.7);
+          }
+          const a = Math.PI + st.sun * 1.5708;
+          line(cx, '#3a2614', 1.6, [x, y - 4], [x + Math.cos(a) * 5, y - 4 + Math.sin(a) * 3.2]);
+          line(cx, '#3a2614', 1.6, [x, y - 4], [x, y - 12]);
+          const d = c === 'S' ? 1 : -1,
+            u = Math.sin(T * 3) * 1.4;
+          poly(
+            cx,
+            '#fff2c0',
+            [x + d * (9 + u), y - 15],
+            [x + d * (4 + u), y - 18],
+            [x + d * (4 + u), y - 12],
+          );
+          box(cx, '#fff2c0', x - 4 + d * u, y - 16, 8, 2);
+          L(x, y - 4, 40);
+        }
+        if ('xyz'.includes(c)) {
+          const on = st.lit.includes(c);
+          oval(cx, on ? '#ffe08a' : '#a8946a', x, y, 7.4, 6.4);
+          oval(cx, on ? '#fff6d8' : '#6e5c3a', x, y, 4, 3.4);
+          for (let k = 0; k < 8; k++) {
+            const a = k * 0.785 + (on ? T * 0.6 : 0);
+            line(
+              cx,
+              on ? '#ffd35a' : '#7e6a44',
+              1.3,
+              [x + Math.cos(a) * 4.6, y + Math.sin(a) * 4],
+              [x + Math.cos(a) * 7, y + Math.sin(a) * 6],
+            );
+          }
+          if (on) glowAt(x, y, 34, '255,224,130', 0.5);
+          L(x, y, on ? 60 : 30);
+        }
+      }
+      // Staub im Licht zieht mit der Sonne
+      for (let k = 0; k < 30; k++) {
+        const s = noon ? [0, 6] : [SHADE[st.sun][0] * 0.35, SHADE[st.sun][1] * 0.35 + 1],
+          x = (((k * 83 + T * s[0]) % W) + W) % W,
+          y = (((k * 41 + T * s[1] + Math.sin(T + k) * 3) % Z) + Z) % Z;
+        box(cx, `rgba(255,244,206,${0.3 + (k % 3) * 0.15})`, x, y, 1.3, 1.3);
+      }
+      for (const [x, y] of [
+        [70, 60],
+        [220, 70],
+        [370, 60],
+      ])
+        L(x, y, noon ? 130 : 96);
+    },
+    warn: '255,226,140',
   },
 };
 

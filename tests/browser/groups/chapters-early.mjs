@@ -175,6 +175,8 @@ export default async function ({ page, step, drain, talk, expect }) {
     };
     await talk('pythera');
     await until(() => !!window.__dbg.S.flags.an_oracle && !window.__dbg.game.stageFocus);
+    // Der Weg durch die Katakomben hat einen eigenen Schritt (scenes.mjs)
+    await page.evaluate(() => (window.__dbg.S.flags.an_cata = 1));
     await page.evaluate(async () => (await import('/src/game/flow.js')).enterHouse(40, 33));
     await page.waitForFunction(() => window.__dbg.world.id === 'in:scrolls');
     await page.waitForTimeout(700);

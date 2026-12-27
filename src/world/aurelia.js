@@ -2,12 +2,20 @@
  * Aurelia zwischen Tempelberg und Agora: das Heiligtum der Pythera an der Prachtstraße, das Tempelarchiv als Raum und
  * das Volk, das vor dem Tempel auf Antwort wartet. Maße in Feldern der fertigen Welt; gezeichnet in render/aurelia.js.
  */
-import { LM, MAR } from './tiles.js';
+import { G, LM, MAR } from './tiles.js';
 
 /** Mitte des Heiligtums (cx, cy), Bodenoval rx × ry; der Erdspalt liegt bei (cx, 23.4). */
 export const SHRINE = { cx: 33.5, cy: 24.9, rx: 6.2, ry: 3.3 };
 /** Wo Pythera steht. */
 export const ORACLE = { x: 33.5, y: 25.1 };
+/** Luke hinter der Arena: Eingang in die Katakomben (world/cata.js). */
+export const HATCH = { x: 24.5, y: 40.5 };
+/** Gladiatoren aus den Käfigen, je nachdem, wen Lio befreit hat (`an_cell_<n>`). */
+const FREED = [
+  { name: 'Milon', x: 22.6, y: 41.6, col: '#7a4a2a', hair: '#2a1a10' },
+  { name: 'Phaia', x: 26.6, y: 41.4, col: '#8a6a4a', hair: '#8a3a1a' },
+  { name: 'Der alte Doros', x: 24.4, y: 44.6, col: '#6a5a4a', hair: '#d8d4c8' },
+].map((n, i) => ({ ...n, id: 'zelle' + i, after: 'an_cell_' + i }));
 /** Tür des Tempels und der Platz davor. */
 const DOOR = [40, 33];
 export const ARCHIVE_DOOR = { x: 40.5, y: 34.6 };
@@ -66,6 +74,29 @@ export function paintAurelia(k) {
   k.lm('cypress', 26, 28);
   k.npc('pythera', ORACLE.x, ORACLE.y);
   w.rooms = { ...w.rooms, [DOOR.join()]: 'scrolls' };
+  k.rect(23, 39, 25, 41, G);
+  w.npcs.push(...FREED.map((n) => ({ ...n })));
+  // Sonnenplatz vor dem Tempelberg: Erst wenn alle drei Scheiben leuchten, gibt Pytheras Siegel das Tor frei
+  const berg = w.ent.find((e) => e.d === 'labyr');
+  w.lm = w.lm.filter((l) => l.k !== 'column' || Math.abs(l.x - berg.x) > 7 || l.y > berg.y + 11);
+  k.rect(berg.x - 7, berg.y + 1, berg.x + 7, berg.y + 10, (x, y) => k.gnd(x, y, MAR));
+  k.field(
+    berg.x - 6,
+    berg.y + 2,
+    [
+      '.............',
+      '...........\\<',
+      '....T#.......',
+      '>\\..#...\\GT..',
+      '#......#.../.',
+      '......\\...#..',
+      '.............',
+      '.../.....#..T',
+      '.............',
+    ],
+    MAR,
+    { k: 'sonne', id: 'beam' },
+  );
   w.npcs.push(...CROWD.map((n) => ({ ...n })));
 }
 

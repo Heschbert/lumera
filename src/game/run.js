@@ -3,6 +3,7 @@
  * Jede Szene ist ein Modul mit denselben Teilen; hier liegen Beginn, Rückschlag und Ende.
  *
  *   gen()         eigene Welt (`w.start`, `w.inside`), gebaut in world/
+ *   gate(S, w, x, y)   wahr: Lio steht dort, wo die Szene beginnt (Felder) · use(r)  das Zeitwerkzeug (B)
  *   init(w)       eigener Zustand, landet in `game.run`
  *   begin(r)      erste Worte · tick(r, dt) jedes Bild nach Lios Bewegung
  *   drive(r, dt, ix, iy, keys)   ersetzt Lios Bewegung ganz (Fahrzeuge, Schwerelosigkeit)
@@ -19,9 +20,10 @@ import { buildLayer } from '../render/chunks.js';
 import { dlg } from '../ui/dialog.js';
 import { clampCam } from './camera.js';
 import { enterWorld, transition } from './flow.js';
+import { cata } from './cata.js';
 import { storm } from './storm.js';
 
-export const RUNS = { storm };
+export const RUNS = { storm, cata };
 
 export function startRun(id) {
   const R = RUNS[id];

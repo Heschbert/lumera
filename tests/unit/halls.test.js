@@ -6,13 +6,14 @@ import { DUN } from '../../src/world/dungeons.js';
 import { EPOCHS } from '../../src/world/epochs.js';
 import { HALLS, HH, HW, at } from '../../src/world/halls.js';
 import { KITS, solvable } from '../../src/world/kits.js';
+import * as cata from '../../src/world/cata.js';
 import * as storm from '../../src/world/storm.js';
 import { SOLID } from '../../src/world/tiles.js';
 import { hallDoors, solveHall } from './helpers/halls.js';
 import { solveKit } from './helpers/kits.js';
 
 /** Kürzeste Lösung je Halle (Handgriffe). */
-const HALL_STEPS = { mammoth: 8 };
+const HALL_STEPS = { mammoth: 8, labyr: 9 };
 for (const [id, want] of Object.entries(HALL_STEPS))
   test(`Halle ${id}: lösbar, ohne Sackgasse, der Ausgang ist danach frei`, () => {
     const H = HALLS[id];
@@ -39,6 +40,40 @@ test('Rätselfelder draußen: von allen Rändern lösbar, der erste Zug ist nie 
     }
   }
   assert.ok(n >= 1);
+});
+
+/** Alle Felder, die Lio in einer Spielszene zu Fuß erreicht; `open` öffnet Felder (Gitter). */
+function walk(w, from, open = new Set()) {
+  const seen = new Set(),
+    todo = [[from.x, from.y]];
+  while (todo.length) {
+    const [x, y] = todo.pop(),
+      k = Math.floor(y) * w.w + Math.floor(x);
+    if (seen.has(k) || (SOLID.has(w.t[k]) && !open.has(k))) continue;
+    seen.add(k);
+    todo.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+  }
+  return { seen, has: (p) => seen.has(Math.floor(p.y) * w.w + Math.floor(p.x)) };
+}
+
+test('Katakomben: Käfige, Schächte und Winde sind erreichbar, die Treppe erst hinter dem Gitter', () => {
+  const w = cata.genVault(),
+    r = walk(w, cata.VAULT_START),
+    open = new Set();
+  for (const p of [...cata.CELLS, ...cata.SHAFTS, cata.WINCH, cata.BREACH])
+    assert.ok(r.has(p), p.x + ',' + p.y);
+  assert.ok(!r.has(cata.STAIRS), 'Treppe ohne Gitter');
+  for (const g of cata.BARS)
+    for (const [a, b] of [
+      [-1, -1],
+      [0, -1],
+      [-1, 0],
+      [0, 0],
+    ])
+      open.add((g.y + b) * w.w + g.x + a);
+  assert.ok(walk(w, cata.VAULT_START, open).has(cata.STAIRS));
+  for (const g of cata.WATCH)
+    for (const [x, y] of [g.a, g.b]) assert.ok(r.has({ x, y }), 'Wache in der Wand');
 });
 
 test('Schneesturm: vom Lager zu allen Feuern und zur Höhle; Schutz liegt auf dem Weg', () => {

@@ -53,6 +53,7 @@ const FOE_NAME = {
   pirate: 'Pirat',
   mist: 'Nebelgänger',
   wolf: 'Winterwolf',
+  hoplit: 'Schildträger',
   rat: 'Ratte',
   bot: 'Blechknecht',
   spark: 'Funke',

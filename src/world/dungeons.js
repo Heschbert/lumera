@@ -816,14 +816,14 @@ const MAZE_B = [
  */
 DUN.labyr = {
   gw: 3,
-  gh: 4,
+  gh: 5,
   st: '1,3',
   pal: 'labyr',
   item: 'Orakelflamme',
   boss: 'taurox',
   epoch: 'anti',
   kit: 'beam',
-  main: ['0,2', '2,3', '2,1'],
+  main: ['0,2', '2,3', '2,1', '0,4'],
   rooms: {
     '1,3': {
       pz: 'beam',
@@ -840,8 +840,12 @@ DUN.labyr = {
         '.............',
       ],
     },
-    '0,3': { e: ['boar', 'boar'], clear: 'beam', shut: 1, l: 'statues' },
-    '1,2': { e: ['boar', 'slime', 'bat'], m: MAZE_B },
+    '0,3': { e: ['hoplit', 'boar'], clear: 'ore', shut: 1, l: 'statues' },
+    // Tempelsaal: Die Wände folgen dem Sonnenstand (world/halls.js)
+    '0,4': { pz: 'halle', pzNeed: 'beam', pzChest: 's50', span: 2, m: CHEST_AT(2, 0) },
+    '1,4': { of: '0,4' },
+    '2,4': { e: ['hoplit', 'hoplit'], chest: 's30', l: 'pillars' },
+    '1,2': { e: ['boar', 'hoplit', 'bat'], m: MAZE_B },
     '0,2': {
       pz: 'beam',
       pzNeed: 'beam',
@@ -859,7 +863,7 @@ DUN.labyr = {
         '%...T^..T....',
       ],
     },
-    '2,2': { e: ['slime', 'slime', 'bat'], m: MAZE_A },
+    '2,2': { e: ['hoplit', 'slime', 'bat'], m: MAZE_A },
     '2,3': {
       e: ['bat'],
       pz: 'beam',
@@ -896,7 +900,7 @@ DUN.labyr = {
         '%............',
       ],
     },
-    '0,1': { e: ['bat', 'bat', 'boar'], chest: 'hp', l: 'statues' },
+    '0,1': { e: ['hoplit', 'bat', 'hoplit'], chest: 'hp', l: 'statues' },
     '1,1': { chest: 'shard', l: 'pillars', quiet: 1 },
     // Zwei Lichtschächte: im Strahl stehen und auf den Koloss zielen
     '0,0': {
@@ -907,6 +911,9 @@ DUN.labyr = {
   doors: [
     '1,3>0,3:o',
     '1,3>1,2:q',
+    '0,3>0,4:o',
+    '1,4>2,4:q',
+    '2,4>2,3:o',
     '1,2>0,2:o',
     '1,2>2,2:o',
     '2,2>2,3:o',

@@ -6,7 +6,7 @@ import { TS } from '../core/config.js';
 import { rng } from '../core/rng.js';
 import { game } from '../core/state.js';
 import { ANTI_GATE } from '../world/anti.js';
-import { SCROLLS as R, SHRINE } from '../world/aurelia.js';
+import { HATCH, SCROLLS as R, SHRINE } from '../world/aurelia.js';
 import { sheet } from './sheet.js';
 import { cx } from './view.js';
 
@@ -633,7 +633,38 @@ function gateFx() {
   }
 }
 
+/** Luke in die Katakomben: Steinrahmen und Holzklappe; steht sie auf der Aufgabenliste, ist sie offen. */
+function hatchFx(lights) {
+  const f = game.S.flags,
+    x = HATCH.x * TS,
+    y = HATCH.y * TS,
+    open = f.an_oracle && !f.an_cata && !f.an_sealed;
+  box(cx, 'rgba(0,0,0,.3)', x - 16, y - 7, 33, 19);
+  box(cx, '#b8b0a0', x - 16, y - 10, 32, 20);
+  box(cx, '#ece6d8', x - 16, y - 10, 32, 3);
+  if (!open) {
+    box(cx, '#5a3c20', x - 12, y - 6, 24, 13);
+    for (let k = 0; k < 4; k++) box(cx, '#7a5430', x - 11.4 + k * 6, y - 5.4, 5, 11.8);
+    ring(cx, '#c9983f', 1.2, x, y + 1, 2.4, 2);
+    return;
+  }
+  box(cx, '#0c0906', x - 12, y - 6, 24, 13);
+  for (let k = 0; k < 3; k++)
+    box(cx, `rgba(200,180,140,${0.5 - k * 0.15})`, x - 10, y + 4 - k * 4, 20, 2);
+  poly(cx, '#7a5430', [
+    [x - 12, y - 6],
+    [x + 12, y - 6],
+    [x + 13, y - 22],
+    [x - 11, y - 22],
+  ]);
+  box(cx, '#5a3c20', x - 11, y - 15, 24, 2);
+  const g = 0.35 + Math.sin(game.tm * 3) * 0.15;
+  ring(cx, `rgba(255,220,130,${g})`, 1.4, x, y + 1, 17, 11);
+  lights.push([x, y, 30]);
+}
+
 export function aureliaFx(lights) {
+  hatchFx(lights);
   gateFx();
   shrineFx(lights);
 }

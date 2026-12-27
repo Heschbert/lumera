@@ -37,19 +37,21 @@ export function solveHall(H, from, goals) {
   };
   const region = (st, i) => {
     let s = st;
-    const seen = new Set([i]),
+    const on = [],
+      seen = new Set([i]),
       q = [i];
     while (q.length) {
       const j = q.pop();
-      if (H.step) s = H.step(at(H, j), s, j) || s;
+      const t = H.step?.(at(H, j), s, j);
+      if (t && JSON.stringify(t) !== JSON.stringify(s)) ((s = t), on.push([j]));
       for (const n of nb(j))
         if (!seen.has(n) && H.tile(at(H, n), s, n) === '.') (seen.add(n), q.push(n));
     }
-    return [s, seen];
+    return [s, seen, on];
   };
   const states = new Map();
   const start = region(H.init(), from);
-  const q = [{ s: start[0], r: start[1], d: 0, p: '', path: [] }];
+  const q = [{ s: start[0], r: start[1], d: 0, p: '', path: start[2] }];
   let win = null;
   const id = (o) => key(o.s, Math.min(...o.r));
   states.set(id(q[0]), { o: q[0], next: [] });
@@ -66,9 +68,9 @@ export function solveHall(H, from, goals) {
       const done = new Set();
       for (const f of froms) {
         if (H.tile(at(H, f), s, f) !== '.' || done.has(f)) continue;
-        const [a, b] = region(s, f);
+        const [a, b, on] = region(s, f);
         b.forEach((v) => done.add(v));
-        const n = { s: a, r: b, d: o.d + 1, p: o.p + p, path: [...o.path, move] };
+        const n = { s: a, r: b, d: o.d + 1, p: o.p + p, path: [...o.path, move, ...on] };
         const kk = id(n);
         states.get(id(o)).next.push(kk);
         if (!states.has(kk)) {
@@ -101,7 +103,7 @@ export function solveHall(H, from, goals) {
   return {
     win: win && win.p,
     steps: win && win.d,
-    /** Handgriffe: [Feld, auf dem Lio steht, Feld davor]; null = den nächsten Takt abwarten. */
+    /** Handgriffe: [Feld, auf dem Lio steht, Feld davor]; [Feld] = betreten; null = den nächsten Takt abwarten. */
     path: win && win.path,
     states: states.size,
     dead: [...states.keys()].filter((k) => !good.has(k)).length,

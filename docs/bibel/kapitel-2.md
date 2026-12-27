@@ -7,8 +7,9 @@ In der Stadt Aurelia herrscht Angst: Das Orakel sagt Untergang voraus, und es ha
 - Lio kommt im Hafen an und wird für einen Spion gehalten. Um freizukommen, muss er in der Arena kämpfen.
 - In der Arena trifft er die Gladiatorin **Talia**, die für ihre Freiheit kämpft.
 - Der Rat schickt Lio zum Orakel. Die Priesterin **Pythera** kennt seinen Namen, Lumera und Miras Gesicht.
+- Wachen riegeln das Archiv ab. Talia führt Lio durch die **Katakomben** unter der Arena; der Bronzekoloss bricht durch die Wand und jagt sie. In drei Käfigen sitzen Gladiatoren, die Lio retten oder zurücklassen kann.
 - Lio entdeckt, dass der Orden der Glut in Aurelia gegründet wurde. Im Tempelarchiv hängt ein Bild des Gründers mit einer seltsamen dunklen Brille.
-- Pythera versiegelt den Tempel. Die Orakelflamme färbt sich grau.
+- Pythera versiegelt den Tempel. Die Orakelflamme färbt sich grau. Drei blinde Sonnenscheiben vor dem Tempelberg halten das Tor zu.
 
 ### Schattenträgerin: Pythera, das Orakel
 

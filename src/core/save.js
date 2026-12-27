@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 20;
+export const SAVE_VERSION = 21;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -605,6 +605,15 @@ export function sanitizeSave(input) {
       out.flags.st_storm = 1;
       out.cleared['stone:eis:pz'] = 1;
     }
+  }
+  // v20 → v21: Der Bronzespiegel kommt aus den Katakomben; wer schon am Tempelberg war, hat Wege und Siegel hinter sich
+  if (!(s.v >= 21)) {
+    if (out.flags.an_sealed || out.done.labyr) {
+      out.flags.an_cata = 1;
+      out.items.beam = true;
+    }
+    if (Object.keys(isObj(s.visited) ? s.visited : {}).some((k) => k.startsWith('labyr:')))
+      out.cleared['anti:sonne:pz'] = 1;
   }
   if ((out.flags.steam_valve || out.done.mine) && !out.flags.steam_wit)
     out.flags.steam_hid = out.flags.steam_wit = 1;

@@ -60,6 +60,13 @@ export default async function ({ page, step, drain, expect, shot = async () => {
       await page.waitForTimeout(200);
       await drain();
       expect((await page.evaluate(() => window.__dbg.S.sel)) === kit, 'Werkzeug nicht gewählt');
+      // Hallen, die sich verändern, spielt scenes.mjs; hier zählen sie als gelöst
+      await page.evaluate(
+        (ks) => ks.forEach((k) => (window.__dbg.S.cleared[k + ':pz'] = 1)),
+        Object.keys(def.rooms)
+          .filter((k) => def.rooms[k].pz === 'halle')
+          .map((k) => id + ':' + k),
+      );
       for (const [k, r] of Object.entries(def.rooms)) {
         if (r.pz !== kit) continue;
         const [x, y] = entryOf(id, k),

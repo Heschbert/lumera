@@ -59,5 +59,41 @@ export const HALLS = {
     end: () => ({ lit: ['a', 'b', 'c', 'd'] }),
     won: (st) => st.lit.length === 4,
   },
+  /**
+   * Tempelsaal (Antike): Vier Sonnenstände. Eine Wand (A–D) ist offen und eine Lichtbrücke (0–3) trägt nur, solange die
+   * Sonne in ihrer Farbe steht. Die Sonnenuhren S drehen sie weiter, R dreht sie zurück. Auf x, y und z liegen Siegel:
+   * betreten genügt. Mit dem dritten steht die Sonne im Mittag, und nichts wirft mehr Schatten.
+   */
+  labyr: {
+    k: '0,4',
+    east: '1,4',
+    done: '0,4',
+    tool: 'beam',
+    m: [
+      '...~~~...#........#.........',
+      '.x.333...A......R.#.........',
+      '...222...A........A.........',
+      '...~~~.S.#........A.........',
+      '###BBB#######BBB#######DDDZZ',
+      '...~~~...#........#....~~~..',
+      '...333...D........#....333..',
+      '...222.z.D.S....y.D....000..',
+      '...~~~...#........D....~~~..',
+    ],
+    init: () => ({ sun: 0, lit: [] }),
+    tile(c, st) {
+      if ('#SR'.includes(c)) return '#';
+      if (st.lit.length === 3) return '.';
+      if (c === 'Z') return '#';
+      if (c === '~') return '~';
+      if ('ABCD'.includes(c)) return 'ABCD'[st.sun] === c ? '.' : '#';
+      if ('0123'.includes(c)) return +c === st.sun ? '.' : '~';
+      return '.';
+    },
+    use: (c, st) =>
+      c === 'S' || c === 'R' ? { ...st, sun: (st.sun + (c === 'S' ? 1 : 3)) % 4 } : null,
+    step: (c, st) => ('xyz'.includes(c) ? { ...st, lit: add(st.lit, c) } : st),
+    end: () => ({ sun: 0, lit: ['x', 'y', 'z'] }),
+    won: (st) => st.lit.length === 3,
+  },
 };
-void add;

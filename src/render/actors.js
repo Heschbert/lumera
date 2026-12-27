@@ -1,4 +1,6 @@
 /** Zeichnen von Figuren und Objekten: Bewohner, Gegner, Truhen, Geschosse, Aufsammelbares. */
+import { openHoplit } from '../entities/hoplit.js';
+import { hoplitFigure } from './cata.js';
 import { chestWaits } from '../world/epochs.js';
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
@@ -979,6 +981,11 @@ export function drawEnemy(e) {
     e.st === 'lunge' || e.st === 'wind' ? (e.la ?? e.dir) : Math.atan2(P.y - e.y, P.x - e.x),
   );
   switch (e.ai) {
+    case 'hoplit':
+      if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 50)), 0);
+      if (flash) cx.globalAlpha *= 0.55;
+      hoplitFigure(e.face ?? 1.57, a * (e.st === 'lunge' ? 9 : 4), openHoplit(e));
+      break;
     case 'wolf': {
       const left = Math.cos(e.st === 'lunge' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) < 0;
       if (e.st === 'wind') cx.translate(Math.round(Math.sin(a * 50)), 1.5);

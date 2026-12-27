@@ -1,5 +1,5 @@
 import { JUDGE, antiAt } from '../world/anti.js';
-import { ARCHIVE_DOOR } from '../world/aurelia.js';
+import { ARCHIVE_DOOR, HATCH } from '../world/aurelia.js';
 import { CAPTAIN, MAP_PARTS, seaAt } from '../world/sea.js';
 import { ENGINEER, FORTY, LOCO, steamAt } from '../world/steam.js';
 import { NORA, RADIO, SUBSTATION, THEO, elecAt } from '../world/elec.js';
@@ -260,13 +260,19 @@ export const QUESTS = [
         done: (S) => S.flags.an_oracle,
       },
       {
+        text: 'Wachen riegeln das Archiv ab. Talia kennt einen anderen Weg: die Luke hinter der Arena, durch die Katakomben.',
+        short: 'Durch die Katakomben',
+        at: [HATCH.x, HATCH.y],
+        done: (S) => S.flags.an_cata || S.flags.an_sealed,
+      },
+      {
         text: 'Frag Archivar Kleon im Archiv des Tempels nach dem Orden der Glut und öffne die drei Siegel.',
         short: 'Ins Tempelarchiv',
         at: [ARCHIVE_DOOR.x, ARCHIVE_DOOR.y],
         done: (S) => S.flags.an_sealed,
       },
       {
-        text: 'Kämpf dich durch den Tempelberg (hinter dem Bronzetor) bis zur grauen Orakelflamme.',
+        text: 'Bring auf dem Platz vor dem Tempelberg drei Sonnenscheiben zum Leuchten. Dahinter wartet die graue Orakelflamme.',
         short: 'Der Tempelberg',
         at: 'labyr',
         done: (S) => S.done.labyr,

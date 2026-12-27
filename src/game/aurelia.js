@@ -46,48 +46,43 @@ function vision() {
   glide(game.P, x - 1.6, ORACLE.y + 0.9, 0.9);
   beat(1.5, () => {
     game.P.dir = 1;
-    say(
-      [
-        '|Rauch steigt aus einem Spalt im Fels. Davor eine Frau in weißem Gewand. Ihre Augen glimmen violett, wie Morrhans Augen in der Nacht der Leere.',
-      ],
-      () => {
-        see('mira');
-        beat(1.6, () =>
-          say(
-            [
-              'Pythera|Lio. Ich sehe ein Mädchen mit Muscheln in der Hand. Mira. Ich sehe sie zweimal. Unter zwei Himmeln.',
-            ],
-            () => {
-              see('many');
-              beat(1.4, () =>
-                say(
-                  [
-                    'Pythera|Ich sehe jede Zukunft, gleichzeitig. Es ist so laut. Am Ende musst du geben, was du am meisten liebst – oder …',
-                  ],
-                  () => {
-                    game.vision = null;
-                    game.shake = 0.25;
-                    beat(0.9, () =>
-                      say(
-                        [
-                          '|Sie bricht ab, die Hände an den Schläfen. „Geh ins Archiv, im Tempel an der Agora. Frag Kleon nach dem Orden der Glut.“',
-                        ],
-                        () => {
-                          game.S.flags.an_oracle = 1;
-                          store();
-                          game.stageFocus = null;
-                          playScene(null);
-                        },
-                      ),
-                    );
-                  },
-                ),
-              );
-            },
-          ),
-        );
-      },
-    );
+    say(['|Ihre Augen glimmen violett, wie Morrhans Augen in der Nacht der Leere.'], () => {
+      see('mira');
+      beat(1.6, () =>
+        say(
+          [
+            'Pythera|Lio. Ich sehe ein Mädchen mit Muscheln in der Hand. Mira. Ich sehe sie zweimal. Unter zwei Himmeln.',
+          ],
+          () => {
+            see('many');
+            beat(1.4, () =>
+              say(
+                [
+                  'Pythera|Ich sehe jede Zukunft, gleichzeitig. Es ist so laut. Am Ende musst du geben, was du am meisten liebst – oder …',
+                ],
+                () => {
+                  game.vision = null;
+                  game.shake = 0.25;
+                  beat(0.9, () =>
+                    say(
+                      [
+                        '|Sie bricht ab, die Hände an den Schläfen. „Frag Kleon im Tempelarchiv nach dem Orden der Glut. Sie werden dich nicht lassen.“',
+                      ],
+                      () => {
+                        game.S.flags.an_oracle = 1;
+                        store();
+                        game.stageFocus = null;
+                        playScene(null);
+                      },
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+      );
+    });
   });
 }
 
@@ -190,7 +185,7 @@ function orderScroll() {
         beat(1.7, () =>
           say(
             [
-              '|Der Mann auf dem Bild trägt einen schwarzen Mantel. Und eine dunkle Brille, die es in dieser Zeit nicht geben kann. Du kennst diese Brille.',
+              '|Eine dunkle Brille, die es in dieser Zeit nicht geben kann. Du kennst diese Brille.',
             ],
             greyFire,
           ),
@@ -213,7 +208,7 @@ function greyFire() {
     beat(1.2, () =>
       say(
         [
-          '|Der Boden bebt, Staub rieselt aus den Regalen. Das Feuer in der Schale brennt plötzlich grau.',
+          '|Das Feuer in der Schale brennt plötzlich grau.',
           'Kleon|Diese Flamme wurde an der Orakelflamme entzündet. Wenn sie grau ist … Lio! Der Berg!',
         ],
         () =>
@@ -241,7 +236,7 @@ function sealTemple() {
     [gx, gy] = ANTI_GATE[1];
   game.stageFocus = { x: (gx + 0.5) * TS, y: (gy + 1) * TS, low: (gy + 1.5) * TS };
   const lines = [
-    '|Pythera hat den Tempel versiegelt. Das Bronzetor zum Tempelberg steht offen – niemand bewacht es mehr.',
+    '|Das Bronzetor zum Tempelberg steht offen. Doch auf dem Platz dahinter sind die Sonnenscheiben blind: Pytheras Siegel.',
   ];
   if (f.kroh_saved && !f.an_path) {
     f.an_path = 1;
@@ -291,8 +286,8 @@ export function truthChoice() {
       game.stageFocus = { x: x * TS, y: (y + 2) * TS, low: (y + 3.1) * TS, zoom: 0.9 };
       say(
         [
-          'Thea|Die Orakelflamme brennt wieder golden. Und jetzt sind sie alle gekommen. Sie wollen wissen, was mit Pythera geschehen ist.',
-          'Thea|Wenn sie erfahren, dass ihr Orakel einem Fremden in Schwarz gedient hat … dann glaubt niemand mehr an irgendetwas.',
+          'Thea|Sie sind alle gekommen. Sie wollen wissen, was mit Pythera geschehen ist.',
+          'Thea|Wenn sie hören, wem ihr Orakel gedient hat, glaubt niemand mehr an irgendetwas.',
           'Thea|Du hast es gesehen, Lio. Du entscheidest, was sie hören.',
         ],
         () =>

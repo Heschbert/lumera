@@ -404,6 +404,14 @@ export function enterHouse(tx, ty) {
     enterArms({ x: tx + 0.5, y: ty + 1.5 });
     return true;
   }
+  const f = game.S.flags;
+  if (name === 'scrolls' && f.an_oracle && !f.an_cata && !f.an_sealed) {
+    say([
+      '|Zwei Speere kreuzen sich vor der Tür. „Niemand liest vom Orden der Glut. Befehl des Rates.“',
+      '|Talia zupft dich am Ärmel und nickt nach Westen, zur Luke hinter der Arena.',
+    ]);
+    return true;
+  }
   if (name === 'beiz' && !game.S.flags.beizIn) {
     say([
       '|Der Türsteher stellt sich breitbeinig vor die Tür. Ohne ihn kommst du hier nicht rein.',

@@ -104,6 +104,18 @@ export const SOLO = {
     ],
   },
   anti: {
+    zelle0: [
+      'Elf Kämpfe gewonnen. Beim zwölften habe ich mich hingesetzt.',
+      'Ich zähle keine Kämpfe mehr. Ich zähle Tage.',
+    ],
+    zelle1: [
+      'Ich habe den Koloss jede Nacht gehört.',
+      'Die Sonne. Ich hatte vergessen, dass sie warm ist.',
+    ],
+    zelle2: [
+      'Talia hält den Schild immer noch zu tief.',
+      'Schildträger? Lauf um sie herum, Junge.',
+    ],
     mara: [
       'Oliven! Frisch, fett, fast geschenkt!',
       'Du drückst jede Frucht und kaufst keine. Ich sehe dich.',

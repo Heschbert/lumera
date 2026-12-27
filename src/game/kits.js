@@ -329,6 +329,7 @@ const USE = {
       tone(520, 0.12, 'square', 0.03, 200);
       return apply(s);
     }
+    if (hallUse(P.x + dx * TS, P.y + dy * TS, 'beam')) return;
     // außerhalb des Strahls: Der Spiegel blendet, was vor Lio steht
     game.kitFx = { k: 'flash', x: P.x + dx * 12, y: P.y - 3 + dy * 12, d, t: 0.25 };
     tone(600, 0.12, 'triangle', 0.03, -150);
@@ -448,6 +449,7 @@ export function useKit(id) {
   const P = game.P;
   if (P.kitCd > 0 || game.floatTo) return;
   P.kitCd = COOL;
+  if (game.run?.R.use) return game.run.R.use(game.run);
   const q = game.kit?.id === id ? game.kit : null;
   USE[id](q, q ? toCell(...tileOf()) : -1, P.dir);
 }

@@ -74,12 +74,11 @@ import { sinkTick } from './sinking.js';
 import { boatsTick } from './drift.js';
 import { guestTick } from './guests.js';
 import { hallTick } from './hall.js';
-import { runTick, startRun } from './run.js';
+import { RUNS, runTick, startRun } from './run.js';
 import { fieldDone } from './kits.js';
 import { tideTick } from './tide.js';
 import { duelTick, talkVarga } from './varga.js';
 import { sailTick } from './voyage.js';
-import { STONE_GATE } from '../world/stone.js';
 import { flightTick, morrhanOffer } from './city.js';
 import { ambientTick } from './ambient.js';
 import { barkTick } from '../render/barks.js';
@@ -180,16 +179,20 @@ function drift(dt) {
 
 /** Wo die großen Spielszenen beginnen: Lio geht einfach hin (game/run.js). */
 function runGates() {
-  const S = game.S,
-    f = S.flags,
-    x = game.P.x / TS,
-    y = game.P.y / TS;
   if (game.run || dlg || game.fadeDir || !game.world.ow) return;
-  if (game.world.id === 'stone' && f.st_sab && !f.st_storm && !S.done.mammoth) {
-    const [, g, r] = STONE_GATE;
-    if (Math.abs(y - g[1] - 0.5) < 1.3 && x > g[0] - 1.5 && x < r[0] + 1.5) startRun('storm');
-  }
+  const x = game.P.x / TS,
+    y = game.P.y / TS;
+  for (const id of Object.keys(RUNS))
+    if (RUNS[id].gate?.(game.S, game.world, x, y)) return startRun(id);
 }
+/** Eingänge, die erst aufgehen, wenn das Rätselfeld davor gelöst ist (`k.field` in world/lands.js). */
+const SEALED = {
+  mammoth: ['eis', 'Eine Wand aus Eis. Dahinter atmet etwas. Vier kalte Schalen stehen davor.'],
+  labyr: [
+    'sonne',
+    'Pytheras Siegel: drei blinde Sonnenscheiben, und das Tor bleibt zu. Auf dem Platz davor stehen Spiegel.',
+  ],
+};
 
 /** Leiser Ton, wenn ein Gegner in der Nähe ausholt: Man hört den Schlag, bevor er kommt. */
 function windCue(e) {
@@ -632,11 +635,10 @@ export function update(dt) {
       en = game.over.ent.find((e) => e.x === tx && e.y === ty);
     if (en) {
       if (en.d === 'ash' && !game.S.flags.gate) return;
-      if (en.d === 'mammoth' && !fieldDone('eis') && !game.S.done.mammoth) {
-        // Der Eingang ist zugefroren, bis die Schalen davor brennen (world/lands.js, Feld „eis“)
+      const seal = SEALED[en.d];
+      if (seal && !fieldDone(seal[0]) && !game.S.done[en.d]) {
         game.P.y += TS * 0.7;
-        if (!dlg)
-          say(['|Eine Wand aus Eis. Dahinter atmet etwas. Vier kalte Schalen stehen davor.']);
+        if (!dlg) say(['|' + seal[1]]);
         return;
       }
       if (en.d === 'nebel' && !game.S.flags.sea_varga) {

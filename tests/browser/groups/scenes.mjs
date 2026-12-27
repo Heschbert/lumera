@@ -25,7 +25,9 @@ export default async function ({ page, step, drain, expect }) {
       [x, y, dir],
     );
   const tool = async () => {
-    await page.waitForFunction(() => !(window.__dbg.P.kitCd > 0) && !window.__dbg.game.floatTo);
+    await page.waitForFunction(
+      () => !(window.__dbg.P.kitCd > 0 || window.__dbg.P.jetCd > 0) && !window.__dbg.game.floatTo,
+    );
     await page.tap('#bB');
     await page.waitForTimeout(80);
     await page.waitForFunction(() => !window.__dbg.game.floatTo);
@@ -94,7 +96,8 @@ export default async function ({ page, step, drain, expect }) {
     for (const m of s.path) {
       await until(() => !window.__dbg.game.hall.next);
       const was = await page.evaluate(() => JSON.stringify(window.__dbg.game.hall.st));
-      if (m) {
+      if (m?.length === 1) await at(m[0]);
+      else if (m) {
         await at(m[0], look(m[0], m[1], HW));
         if (H.tool && H.tool !== 'any') await tool();
         else await page.tap('#bA');
@@ -144,4 +147,75 @@ export default async function ({ page, step, drain, expect }) {
     },
   );
   await step('Bärenhöhle: Eishalle schmelzen und frieren', () => hall('mammoth'));
+
+  await step('Antike: Luke, Wachen, Koloss, Käfige, Winde, Sonnenplatz', async () => {
+    const { HATCH } = await import('../../../src/world/aurelia.js'),
+      C = await import('../../../src/world/cata.js');
+    await go(
+      'anti',
+      ['an_spy', 'an_arena', 'an_council', 'an_talia', 'an_mor', 'an_oracle'],
+      ['an_cata', 'an_sealed'],
+      'beam',
+    );
+    await page.evaluate(() => (window.__dbg.S.done.labyr = false));
+    await put(HATCH.x - 0.5, HATCH.y - 0.5);
+    await running('cata');
+    await drain();
+    // Im Lampenlicht: erst gesehen, dann zurück; geblendet sieht die Wache nichts
+    await page.evaluate(() => {
+      const { game: g, P } = window.__dbg,
+        w = g.run.guards[0];
+      P.x = w.x * 16 + 10;
+      P.y = w.y * 16;
+      g.run.eye = 0.9;
+    });
+    await until(() => window.__dbg.game.run.falls === 1 && !window.__dbg.game.run.over);
+    await put(C.BREACH.x + 6, C.BREACH.y - 0.5);
+    await until(() => !!window.__dbg.game.run.boss);
+    // Er wartet, bis der Test so weit ist (auf langsamen Rechnern holt er Lio sonst zwischendurch ein)
+    await page.evaluate(() => {
+      const r = window.__dbg.game.run;
+      r.boss.stun = 60;
+      r.rockT = 999;
+    });
+    await drain();
+    const s = C.SHAFTS.find((q) => q.x > C.BREACH.x + 6);
+    await page.evaluate(
+      ([x, y]) =>
+        Object.assign(window.__dbg.game.run.boss, { x: x * 16 - 190, y: y * 16, stun: 0.5 }),
+      [s.x, s.y],
+    );
+    await put(s.x - 0.5, s.y - 0.5, 2);
+    await tool();
+    expect(
+      await page.evaluate(() => window.__dbg.game.run.boss.stun > 1),
+      'Koloss nicht geblendet',
+    );
+    for (const c of C.CELLS) {
+      await page.evaluate(() => (window.__dbg.game.run.boss.stun = 60));
+      await put(c.x - 0.5, c.y < 8 ? c.y + 0.4 : c.y - 1.4);
+      await until((x) => window.__dbg.game.run.cells.find((q) => q.x === x).open, c.x);
+    }
+    await page.evaluate(() => (window.__dbg.game.run.boss.stun = 30));
+    await put(C.WINCH.x - 0.5, C.WINCH.y - 0.5);
+    await until(() => !!window.__dbg.game.run.opened);
+    await put(C.STAIRS.x - 0.5, C.STAIRS.y - 0.5);
+    await landed('anti');
+    const f = await page.evaluate(() => window.__dbg.S.flags);
+    expect(f.an_cata && f.an_cell_0 && f.an_cell_1 && f.an_cell_2, 'Katakomben nicht geschafft');
+    // Vor dem Tempelberg: Das Siegel hält, bis alle drei Scheiben leuchten
+    await page.evaluate(() => {
+      window.__dbg.S.flags.an_sealed = 1;
+      delete window.__dbg.S.cleared['anti:sonne:pz'];
+    });
+    const berg = EPOCHS.anti.gen().ent.find((e) => e.d === 'labyr');
+    await put(berg.x, berg.y);
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.__dbg.world.id === 'anti'), 'Siegel war offen');
+    await drain();
+    await field('anti', 'sonne');
+    await put(berg.x, berg.y);
+    await landed('labyr');
+  });
+  await step('Tempelberg: Tempelsaal mit der Sonnenuhr drehen', () => hall('labyr'));
 }

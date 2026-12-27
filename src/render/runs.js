@@ -1,8 +1,9 @@
 /** Bilder der großen Spielszenen (`game/run.js`): `ground` unter den Figuren, `top` darüber. */
 import { game } from '../core/state.js';
+import { cataGround, cataTop } from './cata.js';
 import { stormGround, stormTop } from './storm.js';
 
-const DRAW = { storm: [stormGround, stormTop] };
+const DRAW = { storm: [stormGround, stormTop], cata: [cataGround, cataTop] };
 
 export function runGround(lights) {
   const r = game.run;

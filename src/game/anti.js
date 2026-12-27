@@ -165,7 +165,7 @@ function arenaEntry() {
     game.camFocus = { x: x * TS, y: (y - 4) * TS };
     say(
       [
-        '|Hinter dir kracht das Gitter herunter. Ringsum Stein, Reihe über Reihe, und in jeder Reihe Gesichter.',
+        '|Hinter dir kracht das Gitter herunter. Ringsum Gesichter, Reihe über Reihe.',
         '|Sie sind nicht gekommen, um dich gewinnen zu sehen.',
       ],
       () => {
@@ -175,7 +175,7 @@ function arenaEntry() {
         beat(1.4, () =>
           say(
             [
-              '|Eine Frau mit Rundschild geht einmal um dich herum und mustert dich, als wärst du ein Problem.',
+              '|Eine Frau mit Rundschild mustert dich, als wärst du ein Problem.',
               'Talia|Der hält keine drei Atemzüge durch. Komm zu mir, wenn du vier willst.',
             ],
             () => glide(talia, ...home),
@@ -195,7 +195,7 @@ function talkTalia() {
     return say([
       'Talia|Talia. Gladiatorin. Noch zwölf Kämpfe, dann bin ich frei. Das hat man mir vor vierzig Kämpfen auch gesagt.',
       'Talia|Du bist der Spion? Du hältst dein Schwert wie einen Besen.',
-      'Talia|Bleib hinter meinem Schild, wenn es eng wird. Und sprich mit Nikandros, wenn du bereit bist. Er gibt das Zeichen.',
+      'Talia|Bleib hinter meinem Schild. Nikandros gibt das Zeichen, wenn du bereit bist.',
     ]);
   }
   if (gossipTurn('talia0')) return;
@@ -366,13 +366,13 @@ function arenaWon() {
       (end) =>
         say(
           [
-            '|Der letzte Gladiator sinkt in den Sand. Einen Atemzug lang ist es still. Dann brüllt die ganze Arena.',
-            '|Talia lehnt sich auf ihren zerbeulten Schild. Sie blutet an der Schulter und tut, als wäre nichts.',
+            '|Der letzte Gladiator sinkt in den Sand. Dann brüllt die ganze Arena.',
+            '|Talia blutet an der Schulter und tut, als wäre nichts.',
             f.an_hood
               ? 'Talia|Wer war der mit der Kapuze? Er hat gekämpft wie du. Genau wie du.'
               : 'Talia|Nicht schlecht für einen Besen.',
             'Nikandros|Ruhe! Der Spion lebt. Nach dem Gesetz urteilt jetzt der Rat.',
-            'Nikandros|Geh zur Agora, Junge. Archontin Thea erwartet dich vor dem Tempel. Und lächle nicht. Das mag sie nicht.',
+            'Nikandros|Archontin Thea erwartet dich vor dem Tempel auf der Agora. Und lächle nicht.',
           ],
           () => end(),
         ),
@@ -392,9 +392,9 @@ function talkThea() {
     store();
     return say(
       [
-        'Thea|Ich bin Thea, Archontin des Rates. Du hast die Arena überlebt – du bist frei. Aber nicht aus Mitleid.',
-        'Thea|Unser Orakel Pythera sagt seit Wochen nur Untergang voraus. Gestern hat sie einen Namen geflüstert. Deinen.',
-        '|„Darf ich um etwas bitten? Die Gladiatorin Talia hat mir in der Arena das Leben gerettet. Gebt ihr die Freiheit.“',
+        'Thea|Du hast die Arena überlebt – du bist frei. Aber nicht aus Mitleid.',
+        'Thea|Unser Orakel Pythera sieht seit Wochen nur Untergang. Gestern hat sie einen Namen geflüstert. Deinen.',
+        '|„Talia hat mir in der Arena das Leben gerettet. Gebt ihr die Freiheit.“',
         'Thea|Kaum einen Tag hier und feilschst schon mit dem Rat. Gut. Talia ist frei.',
       ],
       () => {
@@ -403,9 +403,9 @@ function talkThea() {
         store();
         say(
           [
-            'Talia|Frei. Und das erste, was ich mit meiner Freiheit mache, ist, einem Besen hinterherzulaufen. Großartig.',
+            'Talia|Frei. Und das Erste, was ich damit mache, ist, einem Besen hinterherzulaufen.',
             'Talia|Ich komme mit. Irgendwer muss dich ja am Leben halten.',
-            'Thea|Pythera wartet an der Prachtstraße im Norden, vor dem Weg zum Tempelberg. Geh zu ihr.',
+            'Thea|Pythera wartet an der Prachtstraße im Norden.',
           ],
           morrhanArena,
         );
@@ -505,9 +505,9 @@ export function pytheraScene(done) {
     say(
       [
         '|Der Bronzekoloss zerspringt in tausend Scherben. Dahinter kniet Pythera vor der grauen Flamme.',
-        '|In ihrer Brust pocht ein schwarzer Kern. Ihre Augen flackern, als sähe sie hundert Dinge auf einmal.',
-        'Pythera|Ich wollte den Krieg verhindern. Ich habe ihn nicht kommen sehen. Tausende … und ich habe nichts gesehen.',
-        'Pythera|Dann kam der Mann in Schwarz. Er hat mir alle Zukünfte geschenkt. Alle. Ich kann sie nicht mehr abstellen.',
+        '|In ihrer Brust pocht ein schwarzer Kern.',
+        'Pythera|Ich habe den Krieg nicht kommen sehen. Tausende … und ich habe nichts gesehen.',
+        'Pythera|Der Mann in Schwarz hat mir alle Zukünfte geschenkt. Alle. Ich kann sie nicht mehr abstellen.',
         S.flags.mem_known
           ? 'Pythera|Er hat dir gesagt, was ich koste. Es stimmt. Hör mir zu … oder lass mich, für sie. Ich wäre dir nicht böse.'
           : 'Pythera|Die Prophezeiung … sie ist noch nicht fertig. Hör mir zu. Oder mach, dass es aufhört.',
