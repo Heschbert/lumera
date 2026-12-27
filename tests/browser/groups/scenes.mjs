@@ -106,10 +106,14 @@ export default async function ({ page, step, drain, expect }) {
     await until(() => !!window.__dbg.game.hall);
     // Der Takt läuft nur, wenn der Weg ihn braucht (sonst überholt er den Test auf langsamen Rechnern)
     await page.evaluate(() => {
-      window.__beat = 0;
+      window.__beat = window.__armed = 0;
       window.__clock = setInterval(() => {
         const h = window.__dbg.game.hall;
-        if (h && !h.next) h.tm = window.__beat ? 99 : 0;
+        if (!h) return;
+        // genau ein Takt je Auftrag: Sobald er angekündigt ist, steht die Uhr wieder
+        if (h.next) return void (window.__armed = 0);
+        if (window.__beat) ((window.__beat = 0), (window.__armed = 1));
+        h.tm = window.__armed ? 99 : 0;
       }, 10);
     });
     for (const m of s.path) {
@@ -137,7 +141,6 @@ export default async function ({ page, step, drain, expect }) {
       }
       if (!m || m[1] === 'wait') await page.evaluate(() => (window.__beat = 1));
       await until((was) => JSON.stringify(window.__dbg.game.hall.st) !== was, was);
-      await page.evaluate(() => (window.__beat = 0));
       await until(() => !window.__dbg.game.hall.ride);
     }
     await page.evaluate(() => clearInterval(window.__clock));

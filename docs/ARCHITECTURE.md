@@ -429,7 +429,7 @@ veränderliche Daten gehören in `game` oder `view`.
     (`hidden: 'raft'`) steht am Steg.
   - Überfahrt: Karte als Zeichenraster in `world/voyage.js` (`CHART`, ein Zeichen = 2 × 2 Felder, `CALLS` = Zurufe), Ablauf
     `game/voyage.js` (`game.sail`, `sailTick` ersetzt in `update.js` Lios Bewegung), Bild und Nebel `render/voyage.js`.
-    Fünf Stöße, dann zurück zur letzten Boje. Schiffbrüchige: `sea_fish`, `sea_fish_all`.
+    Fünf Stöße, dann zurück zur letzten Boje. In der Strömung taucht der Kraken auf (`s.beast`, v3.35): Arme brodeln `ARM_WARN` Sekunden, das Horn vertreibt sie. Schiffbrüchige: `sea_fish`, `sea_fish_all`.
   - Duell: `game/varga.js` (Welt `deck` aus `genDuelDeck`, `game.duel`, `w.back` = wo Lio nach einem Fall steht), Verhalten
     `entities/varga.js` (Ausfall, Deckung, Breitseite `cannon`). Gewählt wird erst, wenn sie kniet.
   - Nebelgänger `mist` (`entities/mist.js`): im Nebel unverwundbar, offen nach seinem Ausfall oder vom Horn freigeblasen.

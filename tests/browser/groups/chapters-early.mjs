@@ -254,6 +254,27 @@ export default async function ({ page, step, drain, talk, expect }) {
       expect(!(await page.isVisible(b)), b + ' ist auf See zu sehen');
     await page.tap('#bB');
     await wait(() => window.__dbg.game.sail.clear.length > 0, 'Horn bläst keinen Nebel weg');
+    // In der Strömung taucht der Kraken auf: Ein Arm trifft den Rumpf, das Horn treibt ihn zurück
+    await page.evaluate(() => {
+      const s = window.__dbg.game.sail;
+      Object.assign(s, { x: 18 * 32, y: 12 * 32, vx: 0, vy: 0, inv: 0 });
+    });
+    await wait(() => !!window.__dbg.game.sail.beast, 'der Kraken bleibt weg');
+    await page.evaluate(() => {
+      const s = window.__dbg.game.sail;
+      s.inv = 0;
+      s.beast.next = 99;
+      s.beast.arms = [{ x: s.x, y: s.y, t: 1.3, side: 1 }];
+      window.__hull = s.hull;
+    });
+    await wait(() => window.__dbg.game.sail.hull < window.__hull, 'der Arm trifft nicht');
+    await page.evaluate(() => {
+      const s = window.__dbg.game.sail;
+      s.cd = 0;
+      s.beast.arms = [{ x: s.x + 40, y: s.y, t: 0, side: 1 }];
+    });
+    await page.tap('#bB');
+    await wait(() => window.__dbg.game.sail.beast.calm > 0, 'das Horn vertreibt ihn nicht');
     await page.evaluate(async () => {
       const s = window.__dbg.game.sail,
         { GOAL } = await import('/src/world/voyage.js');

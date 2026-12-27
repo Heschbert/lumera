@@ -5,7 +5,7 @@
  */
 import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
-import { HULL } from '../game/voyage.js';
+import { HULL, armPhase } from '../game/voyage.js';
 import { CHART, GOAL, WHIRL } from '../world/voyage.js';
 import { puffImg } from './ships.js';
 import { VH, VW, cx } from './view.js';
@@ -107,6 +107,122 @@ function ghost(g) {
   cx.restore();
 }
 
+/** Wellen, Gischt an den Klippen und der Schatten des Kraken: bewegtes Wasser statt einer Fläche. */
+function water(s) {
+  const T = game.tm,
+    C = game.cam;
+  for (let gy = Math.floor(C.y / 26) - 1; gy < (C.y + VH) / 26 + 1; gy++)
+    for (let gx = Math.floor(C.x / 58) - 1; gx < (C.x + VW) / 58 + 1; gx++) {
+      const k = Math.sin(gx * 127.1 + gy * 311.7) * 43758.5,
+        q = k - Math.floor(k),
+        x = gx * 58 + q * 40 + Math.sin(T * 0.5 + gy) * 6,
+        y = gy * 26 + q * 12 + Math.sin(T * 0.9 + gx * 1.7 + gy) * 3,
+        a = 0.1 + 0.16 * Math.max(0, Math.sin(T * 0.8 + q * 9));
+      cx.strokeStyle = `rgba(206,222,236,${a})`;
+      cx.lineWidth = 1.4;
+      cx.beginPath();
+      cx.moveTo(x, y);
+      cx.quadraticCurveTo(x + 9, y - 4, x + 18, y);
+      cx.quadraticCurveTo(x + 27, y + 4, x + 36, y);
+      cx.stroke();
+    }
+  // Brandung: weiße Säume, wo Wasser an Fels stößt
+  const w = s.w,
+    x0 = Math.max(1, Math.floor(C.x / TS) - 1),
+    x1 = Math.min(w.w - 2, Math.ceil((C.x + VW) / TS) + 1),
+    y0 = Math.max(1, Math.floor(C.y / TS) - 1),
+    y1 = Math.min(w.h - 2, Math.ceil((C.y + VH) / TS) + 1),
+    sea = w.t[Math.floor(s.at.y) * w.w + Math.floor(s.at.x)];
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) {
+      if (w.t[y * w.w + x] !== sea) continue;
+      const p = 0.5 + 0.5 * Math.sin(T * 1.6 + x * 0.9 + y * 0.6);
+      for (const [a, b] of [
+        [0, -1],
+        [0, 1],
+        [-1, 0],
+        [1, 0],
+      ]) {
+        if (w.t[(y + b) * w.w + x + a] === sea) continue;
+        const X = x * TS + 8 + a * (7 - p * 3),
+          Y = y * TS + 8 + b * (7 - p * 3);
+        oval(`rgba(236,246,252,${0.2 + p * 0.4})`, X, Y, a ? 2 + p * 2 : 8, b ? 2 + p * 2 : 8);
+      }
+    }
+}
+
+/** Der Kraken: ein Schatten, breiter als das Schiff, mit einem Auge; darüber Arme, erst als Brodeln, dann aus Fleisch. */
+function kraken(s) {
+  const b = s.beast,
+    T = game.tm;
+  if (!b) return;
+  const show = Math.min(1, (b.t || 0) / 2) * (b.calm > 0 ? 0.35 : 1),
+    X = s.x + Math.sin(T * 0.4) * 34,
+    Y = s.y + 26 + Math.cos(T * 0.33) * 20;
+  for (let k = 0; k < 8; k++) {
+    const a = k * 0.785 + T * 0.18;
+    cx.strokeStyle = `rgba(8,12,26,${0.34 * show})`;
+    cx.lineWidth = 15;
+    cx.lineCap = 'round';
+    cx.beginPath();
+    cx.moveTo(X + Math.cos(a) * 34, Y + Math.sin(a) * 24);
+    cx.quadraticCurveTo(
+      X + Math.cos(a + 0.4) * 80,
+      Y + Math.sin(a + 0.4) * 56,
+      X + Math.cos(a + Math.sin(T * 0.9 + k) * 0.4) * 122,
+      Y + Math.sin(a + Math.sin(T * 0.9 + k) * 0.4) * 84,
+    );
+    cx.stroke();
+  }
+  cx.lineCap = 'butt';
+  oval(`rgba(8,12,26,${0.5 * show})`, X, Y, 54, 38);
+  const lid = Math.sin(T * 0.7) > -0.8 ? 1 : 0.15;
+  oval(`rgba(196,120,255,${0.5 * show})`, X, Y - 4, 13, 8 * lid);
+  oval(
+    `rgba(20,8,34,${0.9 * show})`,
+    X + Math.max(-5, Math.min(5, (s.x - X) * 0.2)),
+    Y - 4,
+    3,
+    7 * lid,
+  );
+  for (const a of b.arms) {
+    const [warn, up] = armPhase(a);
+    if (up <= 0 && a.gone === undefined) {
+      // es brodelt: ein Ring, der sich zuzieht
+      cx.strokeStyle = `rgba(255,120,110,${0.35 + warn * 0.55})`;
+      cx.lineWidth = 1.6;
+      cx.beginPath();
+      cx.ellipse(a.x, a.y, 24, 18, 0, 0, 7);
+      cx.stroke();
+      oval(`rgba(8,12,26,${0.25 + warn * 0.4})`, a.x, a.y, 24 * warn, 18 * warn);
+      for (let k = 0; k < 9; k++) {
+        const q = (T * 1.8 + k * 0.37) % 1;
+        oval(
+          `rgba(230,242,250,${0.8 * (1 - q)})`,
+          a.x + Math.cos(k * 2.4) * 17 * warn,
+          a.y + Math.sin(k * 2.4) * 12 * warn - q * 7,
+          1.4 + q * 2.2,
+        );
+      }
+      continue;
+    }
+    // der Arm steht: gebogen, dick am Wasser, Saugnäpfe innen
+    const h = 62 * up,
+      n = 11;
+    oval('rgba(236,246,252,.75)', a.x, a.y + 2, 19, 9);
+    oval('rgba(10,20,34,.7)', a.x, a.y + 2, 13, 6);
+    for (let k = 0; k < n; k++) {
+      const q = k / (n - 1),
+        x = a.x + a.side * Math.sin(q * 2.5 + T * 2) * 15 * q,
+        y = a.y - q * h,
+        w = 9.5 * (1 - q * 0.74);
+      oval('#1c1030', x, y, w + 1.3, w + 1.3);
+      oval(q > 0.75 ? '#6a4a9a' : '#47306e', x, y, w);
+      if (k % 2 && k < 10) oval('#c8a0d8', x - a.side * w * 0.45, y, w * 0.26);
+    }
+  }
+}
+
 /** Alles auf dem Wasser, unter dem Nebel. */
 export function voyageSea() {
   const s = game.sail;
@@ -115,6 +231,8 @@ export function voyageSea() {
     C = game.cam;
   // hier hat das Meer keine Farbe mehr
   box('rgba(66,72,86,.38)', C.x, C.y, VW, VH);
+  water(s);
+  kraken(s);
   // Strömung: helle Striche ziehen nach Westen
   cx.strokeStyle = 'rgba(214,234,244,.4)';
   cx.lineWidth = 1.1;
@@ -196,10 +314,12 @@ export function voyageFog() {
     img = puffImg();
   g.globalCompositeOperation = 'source-over';
   g.clearRect(0, 0, w, h);
-  g.fillStyle = 'rgba(126,131,146,.94)';
+  // Mit dem Kraken wird der Nebel dunkel
+  const n = Math.min(1, (s.beast?.t || 0) / 4);
+  g.fillStyle = `rgba(${126 - n * 52},${131 - n * 52},${146 - n * 38},.94)`;
   g.fillRect(0, 0, w, h);
   // Schwaden, an der Welt verankert, ziehen langsam gegen den Wind
-  g.globalAlpha = 0.5;
+  g.globalAlpha = 0.5 - n * 0.24;
   for (let i = 0; i < 16; i++) {
     const sx = w + 110,
       sy = h + 90,
@@ -234,6 +354,28 @@ export function voyageFog() {
   for (const m of s.men) glow(m.x, m.y - 6, 22, '255,214,130', 0.3 + Math.sin(T * 3 + m.x) * 0.12);
   // die Sturmlaterne am Ziel scheint durch
   glow(GOAL.x * TS, GOAL.y * TS - 26, 80, '255,206,110', 0.5 + Math.sin(T * 1.4) * 0.12);
+  // Wetterleuchten hinter dem Nebel und Regenschlieren, sobald der Kraken da ist
+  if (s.beast) {
+    const f = T % 5.7;
+    if (f < 0.1 || (f > 0.2 && f < 0.26)) box('rgba(214,220,255,.28)', C.x, C.y, VW, VH);
+    cx.strokeStyle = 'rgba(210,222,240,.3)';
+    cx.lineWidth = 0.9;
+    cx.beginPath();
+    for (let k = 0; k < 60; k++) {
+      const x = C.x + ((k * 61.3 + T * 60) % (VW + 20)) - 10,
+        y = C.y + ((k * 37.9 + T * 340) % (VH + 20)) - 10;
+      cx.moveTo(x, y);
+      cx.lineTo(x - 3, y + 9);
+    }
+    cx.stroke();
+  }
+  glow(
+    s.x - Math.cos(s.a) * 15,
+    s.y - Math.sin(s.a) * 15,
+    46,
+    '255,206,120',
+    0.42 + Math.sin(T * 5) * 0.05,
+  );
   // Rumpf: eine Planke je Stoß, den er noch aushält
   const x0 = C.x + VW / 2 - HULL * 7,
     y0 = C.y + 10;

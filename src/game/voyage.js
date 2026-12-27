@@ -2,7 +2,9 @@
  * Die Fahrt durch das Graue Meer (Kapitel 3): Lio steht am Ruder der „Morgenstern“. Der Joystick steuert, A oder B bläst
  * ins Sturmhorn: Der Nebel reißt auf, und Geisterschiffe treiben ab. Bricks Worte zeigen den Weg (`world/voyage.js`).
  * Der Rumpf hält fünf Stöße aus; danach geht es an der letzten Boje weiter. Unterwegs treiben Schiffbrüchige im Wasser:
- * Wer an ihnen vorbeifährt, verliert sie (`sea_fish`: jemand gerettet, `sea_fish_all`: alle). Zustand: `game.sail`.
+ * Wer an ihnen vorbeifährt, verliert sie (`sea_fish`: jemand gerettet, `sea_fish_all`: alle). In der Strömung taucht der
+ * Schattenkraken auf (`s.beast`): Arme brechen aus dem Wasser, erst brodelt es, dann schlagen sie zu; das Horn treibt sie
+ * zurück. Zustand: `game.sail`.
  */
 import { noise, playScene, sfx, tone } from '../audio/audio.js';
 import { TS } from '../core/config.js';
@@ -34,6 +36,11 @@ const SPEED = 50,
   R = 9,
   HORN_CD = 1.5,
   HORN_R = 150,
+  /** Arme des Kraken: Brodeln (Warnung), Schlag, Ruhe. */
+  ARM_WARN = 1.5,
+  ARM_HIT = 1.1,
+  ARM_R = 24,
+  SCARED = 5,
   /** So lange bleibt der Nebel nach einem Stoß offen. */
   CLEAR_T = 7;
 
@@ -134,6 +141,7 @@ export function sailTick(dt, ix, iy, blow) {
   for (const c of s.clear) c.t -= dt;
   s.clear = s.clear.filter((c) => c.t > 0);
   ghosts(s, dt);
+  beast(s, dt);
   sights(s);
 }
 
@@ -148,6 +156,17 @@ function horn(s) {
     [100, 62],
   ])
     s.clear.push({ x: s.x + Math.cos(s.a) * d, y: s.y + Math.sin(s.a) * d, r, t: CLEAR_T });
+  // Der Kraken hört es unter Wasser: Alle Arme in Reichweite sinken zurück
+  if (s.beast) {
+    let n = 0;
+    for (const a of s.beast.arms)
+      if (Math.hypot(a.x - s.x, a.y - s.y) < HORN_R) ((a.gone = 0.6), n++);
+    if (n) {
+      s.beast.calm = SCARED;
+      tone(64, 1.2, 'sawtooth', 0.05, -24);
+      floatTxt(s.x, s.y - 34, 'Er taucht weg!', '#9fe8a0');
+    }
+  }
   for (const g of s.ghosts) {
     const dx = g.x - s.x,
       dy = g.y - s.y,
@@ -193,6 +212,64 @@ function ghosts(s, dt) {
   }
 }
 
+/** Der Schattenkraken: folgt der „Morgenstern“ unter Wasser, sobald sie in die Strömung kommt. */
+function beast(s, dt) {
+  const y = s.y / TS / 2;
+  if (!s.beast) {
+    if (y > 13.2 || s.x / TS / 2 < 14.5) return;
+    s.beast = { arms: [], next: 2.6, calm: 0, n: 0 };
+    game.shake = 0.5;
+    tone(52, 2.2, 'sawtooth', 0.07, -14);
+    noise(1.8, 0.1, 140);
+    playScene('escape');
+    bark(ship(s), 'Jonte: Unter uns. Da ist etwas unter uns!', 3.4);
+    return;
+  }
+  const b = s.beast;
+  b.t = (b.t || 0) + dt;
+  b.calm = Math.max(0, b.calm - dt);
+  if (b.calm <= 0) b.next -= dt;
+  if (b.next <= 0) {
+    // Der Arm kommt dort hoch, wohin das Schiff fährt
+    b.next = 2.5;
+    const k = b.n++ % 3,
+      off = [0, 0.9, -0.9][k],
+      a = Math.atan2(s.vy, s.vx) + off,
+      d = 26 + Math.hypot(s.vx, s.vy) * 1.1;
+    const x = s.x + Math.cos(a) * d,
+      yy = s.y + Math.sin(a) * d;
+    if (!rock(s.w, x, yy, 4)) {
+      b.arms.push({ x, y: yy, t: 0, side: Math.random() < 0.5 ? 1 : -1 });
+      tone(88, 1.2, 'sine', 0.05, 50);
+    }
+  }
+  for (const a of b.arms) {
+    if (a.gone !== undefined) {
+      a.gone -= dt;
+      continue;
+    }
+    const was = a.t;
+    a.t += dt;
+    if (was < ARM_WARN && a.t >= ARM_WARN) {
+      noise(0.6, 0.12, 420);
+      game.shake = Math.max(game.shake, 0.25);
+      burst(a.x, a.y, 'rgba(225,240,248,.8)', 26, 110, 0.9, 3, 60);
+      const dx = s.x - a.x,
+        dy = s.y - a.y,
+        l = Math.hypot(dx, dy) || 1;
+      if (l < ARM_R + R) crash(1, dx / l, dy / l);
+    }
+  }
+  b.arms = b.arms.filter((a) => (a.gone !== undefined ? a.gone > 0 : a.t < ARM_WARN + ARM_HIT));
+}
+/** Phase eines Arms fürs Bild: [brodelt 0…1, steht 0…1]. */
+export const armPhase = (a) => [
+  Math.min(1, a.t / ARM_WARN),
+  a.gone !== undefined
+    ? Math.max(0, a.gone / 0.6) * (a.t > ARM_WARN ? 1 : 0)
+    : Math.max(0, Math.min(1, (a.t - ARM_WARN) * 7, (ARM_WARN + ARM_HIT - a.t) * 3)),
+];
+
 /** Der Rumpf bekommt einen Stoß. */
 function crash(n, kx, ky) {
   const s = game.sail;
@@ -212,6 +289,7 @@ function crash(n, kx, ky) {
     Object.assign(s, { x: s.at.x * TS, y: s.at.y * TS, vx: 0, vy: 0, hull: HULL, inv: 2 });
     s.done = false;
     s.clear = [];
+    if (s.beast) Object.assign(s.beast, { arms: [], next: 3 });
     for (const g of s.ghosts) Object.assign(g, { x: g.x0, y: g.y0, vx: 0, vy: 0 });
     game.P.x = s.x;
     game.P.y = s.y;

@@ -8,7 +8,7 @@ In der Hafenstadt Kap Weißwind verschwinden Schiffe im **Grauen Meer**, einem N
 - Inseln erkunden: Leuchtturm-Ruine, Schiffsfriedhof, Perlentaucher-Bucht. Auf jeder liegt ein Teil einer alten Ordenskarte.
 - Brick taucht als Schiffskoch auf. Er liest die Ordenskarte, als hätte er sie selbst gezeichnet, und weicht jeder Frage aus.
 - Die Karte führt zum Flaggschiff der Admiralin **Varga**, das im Grauen Meer treibt. Die Sturmlaterne im Bug brennt grau.
-- **Überfahrt (v3.27):** Lio steht am Ruder der „Morgenstern“ und bläst mit dem Sturmhorn den Nebel auf. Bricks Satz ist der Weg.
+- **Überfahrt (v3.27):** Lio steht am Ruder der „Morgenstern“ und bläst mit dem Sturmhorn den Nebel auf. Bricks Satz ist der Weg. In der Strömung taucht der Kraken zum ersten Mal auf (v3.35).
   Vier Schiffbrüchige rufen im Nebel; wer vorbeifährt, lässt sie zurück.
 - **Duell (v3.27):** Varga holt Lio an Deck. Erst wenn sie kniet, fällt die Entscheidung.
 - **Nebelgänger:** ertrunkene Matrosen der Flotte. Das Graue Meer hat sie behalten.
