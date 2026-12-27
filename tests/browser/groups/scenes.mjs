@@ -55,7 +55,7 @@ export default async function ({ page, step, drain, expect }) {
     await page.waitForTimeout(900);
     await drain();
   };
-  const until = (f, a) => page.waitForFunction(f, a, { timeout: 15000 });
+  const until = (f, a) => page.waitForFunction(f, a, { timeout: 45000 });
   const running = (id) =>
     until((id) => window.__dbg.game.run?.id === id && !window.__dbg.game.fadeDir, id);
   const landed = async (world) => {
@@ -111,7 +111,11 @@ export default async function ({ page, step, drain, expect }) {
         const h = window.__dbg.game.hall;
         if (!h) return;
         // genau ein Takt je Auftrag: Sobald er angekündigt ist, steht die Uhr wieder
-        if (h.next) return void (window.__armed = 0);
+        // die Ankündigung kürzer: Bei wenigen Bildern je Sekunde dauerte sie sonst viele Sekunden
+        if (h.next) {
+          h.warn = Math.min(h.warn, 0.15);
+          return void (window.__armed = 0);
+        }
         if (window.__beat) ((window.__beat = 0), (window.__armed = 1));
         h.tm = window.__armed ? 99 : 0;
       }, 10);

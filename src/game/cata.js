@@ -34,9 +34,9 @@ export const CONE = 92,
   WIDE = 0.44;
 const WALK = 27,
   /** Tempo des Kolosses; weit hinten holt er auf. */
-  STOMP = 60,
-  HASTE = 104,
-  DAZZLE = 3.4,
+  STOMP = 50,
+  HASTE = 96,
+  DAZZLE = 4.2,
   SHAFT_CD = 7,
   WIND_UP = 2.4,
   FREE = 0.75;
@@ -136,7 +136,7 @@ export const cata = {
     for (const s of r.shafts) s.off = 0;
     if (!r.boss) return;
     // er steht wieder hinter Lio, mit etwas Abstand
-    r.boss = { ...chase(), x: r.at.x * TS - 130, y: r.at.y * TS, stun: 1.2 };
+    r.boss = { ...chase(), x: r.at.x * TS - 190, y: r.at.y * TS, stun: 1.6 };
     playScene('escape');
   },
   land(r) {
@@ -241,7 +241,7 @@ function hunted(r, dt) {
     d = Math.hypot(dx, dy) || 1;
   if (b.stun > 0) b.stun -= dt;
   else {
-    const v = d > 190 ? HASTE : STOMP;
+    const v = d > 250 ? HASTE : STOMP;
     b.x += (dx / d) * v * dt;
     b.y += (dy / d) * v * dt;
     b.left = dx < 0;
@@ -277,7 +277,7 @@ function hunted(r, dt) {
   r.rocks = r.rocks.filter((q) => !q.done);
   // Käfige
   r.cells.forEach((c) => {
-    if (c.open || !near(c, 30)) return;
+    if (c.open || !near(c, 36)) return;
     if (!c.t) bark({ px: c.x * TS, py: c.y * TS }, 'Hier! Bitte!', 1.6);
     c.t += dt;
     if (c.t < FREE) return;

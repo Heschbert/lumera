@@ -19,12 +19,12 @@ import { enterWorld } from './flow.js';
 import { endRun, failRun, halt } from './run.js';
 
 const SLOW = 27,
-  FAST = 39,
+  FAST = 33,
   /** Weiter hinten als das bleibt die Dunkelheit nie. */
   LEASH = 230,
   /** So lange hält eine Reklame noch, wenn das Viertel schon dunkel ist. */
   GLIMMER = 6,
-  FEAR = 3.4;
+  FEAR = 4.2;
 export const PEOPLE = ['Anton', 'Grete', 'Willi'];
 const near = (o, r) => Math.hypot(o.x * TS - game.P.x, o.y * TS - game.P.y) < r;
 const ida = () => (ally('ida') ? 'Ida|' : '|');
@@ -64,7 +64,7 @@ export const roofs = {
     if (!r.turn && P.y < 21 * CELL * TS) {
       // Wendepunkt: ein ganzes Viertel fällt auf einmal aus
       r.turn = 1;
-      r.front = Math.min(r.front, P.y + 130);
+      r.front = Math.min(r.front, P.y + 175);
       game.shake = 0.4;
       tone(90, 1.6, 'sawtooth', 0.06, -60);
       noise(0.8, 0.08, 200);
@@ -102,7 +102,7 @@ export const roofs = {
         p.called = 1;
         bark({ px: x, py: y }, ['Ist da wer?', 'Ich sehe die Leiter nicht!', 'Mama?'][p.i], 2.4);
       }
-      if (near(p, 26)) {
+      if (near(p, 36)) {
         p.st = 1;
         sfx.pick();
         burst(x, y - 6, '#ffe9a0', 20, 70);
@@ -114,7 +114,7 @@ export const roofs = {
         floatTxt(P.x, P.y - 30, 'War da gerade jemand?', '#a8a0c0');
       }
     }
-    if (near(ROOF_END, 26)) endRun();
+    if (near(ROOF_END, 40)) endRun();
   },
   /** Der Magnet (B): holt die Gondel, an deren Haken Lio steht. */
   use(r) {
@@ -138,7 +138,7 @@ export const roofs = {
   },
   reset(r) {
     r.fear = 0;
-    r.front = r.at.y * TS + 170;
+    r.front = r.at.y * TS + 200;
     for (const s of r.signs) if (s.y * TS < r.front + 40) s.left = GLIMMER;
   },
   land(r) {
