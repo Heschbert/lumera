@@ -454,6 +454,11 @@ veränderliche Daten gehören in `game` oder `view`.
   Den Bronzespiegel gibt Talia dort (Migration v21). Sonnenplatz: Feld `sonne` sperrt `labyr` (`SEALED` in `update.js`). Tempelsaal
   `HALLS.labyr`: Sonnenstand 0–3 öffnet Wände A–D und trägt Brücken 0–3, drei Siegel betreten. Er zählt als vierter Hauptraum.
   Schildträger `hoplit` (`entities/hoplit.js`): von vorn unverwundbar, dreht sich langsam, `beam` senkt den Schild.
+- Industrie als Spielszenen (v3.31): Hanna gibt den Dampfstoß nach den Zeugen (Migration v22). Hof vor der Zeche: Feld `rohre` mit dem Baukasten
+  `pipes` (`world/kits.js`: `sides`, `flow`; `turnPipe(werkzeug)` in `game/kits.js`; `Z` muss, `X` darf nicht unter Druck stehen). Danach
+  Lorenfahrt (`world|game|render/lore.js`, `steam_lore`): `drive` ersetzt Lios Bewegung, `TRACK` = Hindernisse je Gleis, `run.look` lässt
+  die Kamera vorausschauen, Gerettete `steam_m_<n>`. Presswerk `HALLS.mine` mit Takt (`beat`/`next`), Räder verriegeln eine Presse.
+  Kesselwächter `kessel`: unter Dampf unverwundbar, offen nach drei Stößen oder durch `steam` (Dampfstoß).
 - Kapitel 4 „Das Glutherz“ in `game/steam.js` (Rußheim): `steamArrive` (Wachmann, Hanna versteckt
   Lio, `steam_hid`, Kessel kommt mit), drei Zeugen (`WITNESS`, `steam_w_<id>` → `steam_wit`, erster Teil
   der Schatten-Mission), danach Lok und Eisentor wie bisher. Nebenaufgabe „Liste der Vierzig“: drei

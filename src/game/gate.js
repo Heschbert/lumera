@@ -25,12 +25,12 @@ const GATES = {
     flag: 'mi_in',
     room: '1,1',
     first: () => [
-      '|Das Kesselhaus. Ein Stahltor, darüber drei Lampen. Alle drei sind dunkel.',
-      '|An der Wand ein Schild, in Stahls Handschrift: „Drei Öfen, dann öffnet der Druck das Tor. Kein Mensch betritt den Hochofen.“',
+      '|Das Kesselhaus. Ein Stahltor, darüber vier dunkle Lampen.',
+      '|An der Wand ein Schild, in Stahls Handschrift: „Drei Öfen und das Presswerk, dann öffnet der Druck das Tor. Kein Mensch betritt den Hochofen.“',
     ],
     look: (n, all) =>
-      `${n ? `${n} von ${all} Lampen brennen.` : 'Drei dunkle Lampen darüber.'} Es öffnet sich erst, wenn in allen drei Öfen Glut liegt.`,
-    step: 'Ofen',
+      `${n ? `${n} von ${all} Lampen brennen.` : 'Vier dunkle Lampen darüber.'} Es öffnet sich erst, wenn alle drei Öfen brennen und das Presswerk steht.`,
+    step: 'Druck',
   },
   labyr: {
     flag: 'an_in',

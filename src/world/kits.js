@@ -235,15 +235,103 @@ const grav = {
   won: (m, s) => all(find(m, '*'), s.got),
 };
 
-export const KITS = { fire, beam, horn, holo, grav };
+// ---------- Rohre und Leitungen (Industrie mit dem Dampfstoß, Elektrizität mit dem Magneten) ----------
+
+/** Offene Seiten je Drehung 0 (0 unten, 1 oben, 2 links, 3 rechts); eine Drehung geht im Uhrzeigersinn. */
+const CW = [2, 3, 1, 0],
+  BACK = [1, 0, 3, 2];
+const BEND = [1, 3],
+  LONG = [0, 1],
+  TEE = [0, 1, 3];
+const TURNS = '0123456789';
+const shapeOf = (c) => (+c < 4 ? [BEND, +c] : +c < 6 ? [LONG, +c - 4] : [TEE, +c - 6]);
+/** Offene Seiten des Rohrs auf Feld i. `|` und `-` liegen fest im Boden. */
+export function sides(m, s, i) {
+  const c = cell(m, i);
+  if (c === 'Q' || c === 'Z' || c === 'X') return [0, 1, 2, 3];
+  if (c === '|') return [0, 1];
+  if (c === '-') return [2, 3];
+  if (c === '+') return [0, 1, 2, 3];
+  if (!TURNS.includes(c)) return [];
+  const [base, r0] = shapeOf(c);
+  let o = base;
+  for (let n = (r0 + (s.rot[i] || 0)) % 4; n > 0; n--) o = o.map((d) => CW[d]);
+  return o;
+}
+/** Alle Felder, die unter Druck (Strom) stehen, und die offenen Enden: [Feld, Seite]. */
+export function flow(m, s) {
+  const wet = new Set(find(m, 'Q')),
+    todo = [...wet],
+    leaks = [];
+  while (todo.length) {
+    const i = todo.pop();
+    if ('ZX'.includes(cell(m, i))) continue;
+    for (const d of sides(m, s, i)) {
+      const n = next(i, d);
+      if (n >= 0 && sides(m, s, n).includes(BACK[d])) {
+        if (!wet.has(n)) (wet.add(n), todo.push(n));
+      } else if (cell(m, i) !== 'Q') leaks.push([i, d]);
+    }
+  }
+  return { wet, leaks };
+}
+const litPipes = (m, s) => {
+  const { wet } = flow(m, s);
+  return {
+    ...s,
+    lit: find(m, 'Z').filter((i) => wet.has(i)),
+    bad: find(m, 'X').filter((i) => wet.has(i)),
+  };
+};
+/** Gelöste Stellung (für Felder, die Lio schon geschafft hat): alle Drehungen durchgehen, je Karte einmal. */
+const DONE = new Map();
+function solvedPipes(m) {
+  const id = m.join('');
+  if (DONE.has(id)) return DONE.get(id);
+  const at = find(m, TURNS),
+    mod = at.map((i) => ('45'.includes(cell(m, i)) ? 2 : 4)),
+    n = mod.reduce((a, b) => a * b, 1);
+  let s = litPipes(m, { rot: {} });
+  for (let k = 0; k < n && !pipes.won(m, s); k++) {
+    const rot = {};
+    let q = k;
+    at.forEach((i, j) => {
+      if (q % mod[j]) rot[i] = q % mod[j];
+      q = Math.floor(q / mod[j]);
+    });
+    s = litPipes(m, { rot });
+  }
+  DONE.set(id, s);
+  return s;
+}
+const pipes = {
+  chars: Object.fromEntries(
+    [...TURNS, 'Q', 'Z', 'X'].map((c) => [c, 'solid']).concat([...'|-+'].map((c) => [c, 'floor'])),
+  ),
+  init: (m) => litPipes(m, { rot: {} }),
+  done: (m) => solvedPipes(m),
+  solid: () => true,
+  step: (m, s) => s,
+  act(m, s, i, d) {
+    const n = next(i, d);
+    if (n < 0 || !TURNS.includes(cell(m, n))) return null;
+    const mod = '45'.includes(cell(m, n)) ? 2 : 4,
+      rot = { ...s.rot, [n]: ((s.rot[n] || 0) + 1) % mod };
+    if (!rot[n]) delete rot[n];
+    return { ...litPipes(m, { rot }), turned: n };
+  },
+  won: (m, s) => all(find(m, 'Z'), s.lit) && !s.bad.length,
+};
+
+export const KITS = { fire, beam, horn, holo, grav, pipes };
 /** Was im Raum schon geschafft ist (Felder): brennende Feuer, Scheiben, vertäute Boote, Terminale, Zellen. */
 export const marks = (id, s) =>
   id === 'horn'
     ? s.b.filter((v) => v < 0 && v > -900).map((v) => -1 - v)
-    : { fire: s.lit, beam: s.lit, holo: s.on, grav: s.got }[id];
+    : { fire: s.lit, beam: s.lit, holo: s.on, grav: s.got, pipes: s.lit }[id];
 /** Alle Ziele eines Raums. */
 export const goals = (id, m) =>
-  find(m, { fire: 'k', beam: 'T', horn: 'D', holo: 'm', grav: '*' }[id]);
+  find(m, { fire: 'k', beam: 'T', horn: 'D', holo: 'm', grav: '*', pipes: 'Z' }[id]);
 /** So viele Züge erlaubt der Meisterstern: kürzester Weg (`par`) plus ein Viertel. */
 export const starAt = (par) => par + Math.max(1, Math.round(par / 4));
 /** Zustand ohne die flüchtigen Angaben für das Bild. */

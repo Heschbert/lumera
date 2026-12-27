@@ -1073,14 +1073,14 @@ const SHAFTS = [
  */
 DUN.mine = {
   gw: 3,
-  gh: 3,
+  gh: 4,
   st: '1,2',
   pal: 'mine',
   item: 'Glutherz',
   boss: 'automaton',
   epoch: 'steam',
   band: 1,
-  main: ['0,1', '2,1', '2,2'],
+  main: ['0,1', '2,1', '2,2', '0,3'],
   rooms: {
     // Eingang: eine Lore, ein Band, ein Ofen
     '1,2': {
@@ -1098,10 +1098,14 @@ DUN.mine = {
         '.............',
       ],
     },
-    '0,2': { e: ['rat', 'rat', 'bot'], clear: 'jet', shut: 1, m: SHAFTS },
+    '0,2': { e: ['kessel', 'rat'], clear: 'ore', shut: 1, m: SHAFTS },
+    // Presswerk (world/halls.js)
+    '0,3': { pz: 'halle', pzNeed: 'jet', pzChest: 's50', span: 2, m: CHEST_AT(2, 0) },
+    '1,3': { of: '0,3' },
+    '2,3': { e: ['kessel', 'bot'], chest: 's30', l: 'pillars' },
     // Kesselhaus: ein Bandkarussell mit zwei Stampfern
     '1,1': {
-      e: ['bot', 'rat'],
+      e: ['kessel', 'rat'],
       m: [
         '.............',
         '.............',
@@ -1182,7 +1186,7 @@ DUN.mine = {
         '.............',
       ],
     },
-    '2,0': { e: ['bot', 'rat', 'bat'], chest: 's30', shut: 1, m: SHAFTS },
+    '2,0': { e: ['kessel', 'rat', 'bat'], chest: 's30', shut: 1, m: SHAFTS },
     // Zwei Bänder tragen Lio zum Automaten hin; die Räder drehen sie um
     '1,0': {
       boss: 'automaton',
@@ -1200,6 +1204,9 @@ DUN.mine = {
     },
   },
   doors: [
+    '0,2>0,3:o',
+    '1,3>2,3:q',
+    '2,3>2,2:o',
     '1,2>0,2:o',
     '1,2>1,1:q',
     '1,1>0,1:o',

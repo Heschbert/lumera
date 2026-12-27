@@ -409,6 +409,41 @@ export const LANDS = {
         CB,
       );
       k.chest('sm:o', ...k.at(9, 7), G);
+      // Kumpel aus dem Stollen, je nachdem, wen Lio mitgenommen hat
+      k.w.npcs.push(
+        ...[
+          { name: 'Jupp', x: 53.5, y: 43.6, col: '#3c4a5a', hair: '#3a2a1a' },
+          { name: 'Änne', x: 56.4, y: 43.2, col: '#5a4a3a', hair: '#a8783a' },
+          { name: 'Karl', x: 55, y: 45.4, col: '#4a5240', hair: '#8a8a86' },
+        ].map((n, i) => ({ ...n, id: 'kumpel' + i, after: 'steam_m_' + i })),
+      );
+      // Hof vor der Zeche: Rohrfeld, das den Förderkorb unter Druck setzt
+      const pit = k.w.ent.find((e) => e.d === 'mine'),
+        near = (l) =>
+          l.x + (l.fw || 1) > pit.x - 6 &&
+          l.x < pit.x + 7 &&
+          l.y + (l.fh || 1) > pit.y + 1 &&
+          l.y < pit.y + 10;
+      k.w.lm = k.w.lm.filter((l) => ['minegate', 'furnace'].includes(l.k) || !near(l));
+      k.field(
+        pit.x - 6,
+        pit.y + 1,
+        [
+          '.............',
+          '....34Z..#...',
+          '.Q#.|#.......',
+          '.5..5........',
+          '.75-65-Z.....',
+          '.Z...........',
+          '........#....',
+          '.............',
+          '.............',
+        ],
+        AS,
+        { k: 'rohre', id: 'pipes', tool: 'jet' },
+      );
+      // Der Hochofen ragt an der Ecke in den Hof
+      for (const y of [pit.y + 1, pit.y + 2]) k.set(pit.x + 6, y, LM);
       k.foe('bot', ex + 4, ey + 7);
       k.foe('rat', px, py + 4);
     },

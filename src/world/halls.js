@@ -96,4 +96,46 @@ export const HALLS = {
     end: () => ({ sun: 0, lit: ['x', 'y', 'z'] }),
     won: (st) => st.lit.length === 3,
   },
+  /**
+   * Presswerk (Industrie): Drei Pressen (A, B, C) heben und senken sich im Takt; ihr Gegenstück (a, b, c) steht immer
+   * umgekehrt. Ein Dampfstoß auf das Rad P, Q oder R verriegelt die Presse seiner Farbe so, wie sie gerade steht, der
+   * nächste löst sie wieder. Drei Druckventile (x, y, z) öffnen, dann halten alle Pressen an, und das Tor (Z) fährt auf.
+   */
+  mine: {
+    k: '0,3',
+    east: '1,3',
+    done: '0,3',
+    tool: 'jet',
+    beat: 3.4,
+    m: [
+      '.......##.....#......##.....',
+      '.x.....Bb.....##.....Cb.....',
+      '.......Bb.....bA.....Cb.....',
+      '.......##.....bA...P.##.....',
+      '##AA######AA#####BB#####CCZZ',
+      '.......#......#......#......',
+      '.......C......#......B......',
+      '.Q...z.C......#.y..R.B......',
+      '.......#......#......#......',
+    ],
+    init: () => ({ ph: 0, lk: ['', '', ''], lit: [] }),
+    tile(c, st) {
+      if ('#PQRxyz'.includes(c)) return '#';
+      if (st.lit.length === 3) return '.';
+      if (c === 'Z') return '#';
+      const k = 'ABCabc'.indexOf(c);
+      if (k < 0) return '.';
+      const g = k % 3,
+        now = st.lk[g] === '' ? st.ph : st.lk[g];
+      return now === (k < 3 ? 0 : 1) ? '.' : '#';
+    },
+    use(c, st) {
+      const k = 'PQR'.indexOf(c);
+      if (k >= 0) return { ...st, lk: st.lk.map((v, i) => (i !== k ? v : v === '' ? st.ph : '')) };
+      return 'xyz'.includes(c) && !st.lit.includes(c) ? { ...st, lit: add(st.lit, c) } : null;
+    },
+    next: (st) => ({ ...st, ph: 1 - st.ph }),
+    end: () => ({ ph: 0, lk: ['', '', ''], lit: ['x', 'y', 'z'] }),
+    won: (st) => st.lit.length === 3,
+  },
 };

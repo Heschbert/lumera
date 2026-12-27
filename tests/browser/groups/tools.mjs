@@ -167,8 +167,9 @@ export default async function ({ page, step, drain, expect, shot = async () => {
     });
     await page.waitForTimeout(600);
     await page.evaluate(async () => {
-      const c = window.__dbg.world.chests.find((q) => q.it === 'jet');
-      (await import('/src/game/items.js')).openChest(c);
+      // Hanna gibt ihn schon in der Stadt; das Presswerk spielt scenes.mjs
+      (await import('/src/game/items.js')).giveItem('jet');
+      window.__dbg.S.cleared['mine:0,3:pz'] = 1;
     });
     await page.waitForTimeout(200);
     await drain();

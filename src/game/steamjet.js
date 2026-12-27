@@ -16,6 +16,8 @@ import { setTile } from '../render/chunks.js';
 import { DIR, JET, beltDir, isBelt, jet } from '../world/band.js';
 import { KIS, PIT, SOLID, WA } from '../world/tiles.js';
 import { gateStep } from './gate.js';
+import { hallUse } from './hall.js';
+import { turnPipe } from './kits.js';
 import { DIRV, nearDoor, solveRoom } from './tools.js';
 
 /** Tempo der Bänder und einer angeblasenen Lore (Pixel je Sekunde). */
@@ -200,6 +202,8 @@ export function useJet() {
   if (P.jetCd > 0) return;
   P.jetCd = COOL;
   const [dx, dy] = DIRV[P.dir];
+  if (turnPipe('jet') || hallUse(P.x + dx * TS, P.y + dy * TS, 'jet'))
+    return noise(0.3, 0.08, 1800);
   let reach = 0;
   while (
     reach < JET &&

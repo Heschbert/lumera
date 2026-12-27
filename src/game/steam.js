@@ -106,16 +106,16 @@ export function steamArrive() {
 /** Drei Zeugen beschreiben einen Jungen mit Lios Gesicht und schwarzen Augen. */
 const WITNESS = {
   otto: [
-    'Otto|Du? Nein … warte. Der Junge, der mein Stellwerk angezündet hat, hatte schwarze Augen. Ganz schwarz, ohne Weiß.',
-    'Otto|Er hat gelacht, als die Weichen brannten. Und dann war er einfach weg. Wie ausgeschnitten.',
+    'Otto|Du? Nein … Der Junge, der mein Stellwerk angezündet hat, hatte schwarze Augen. Ohne Weiß.',
+    'Otto|Er hat gelacht, als die Weichen brannten. Dann war er weg. Wie ausgeschnitten.',
   ],
   marlene: [
-    'Marlene|Die Webstühle. Alle zerschlagen, in einer Nacht. Ich habe ihn gesehen. Er sah aus wie du.',
-    'Marlene|Aber er hat sich nicht bewegt wie ein Mensch. Eher wie ein Schatten an der Wand, der vergessen hat, wem er gehört.',
+    'Marlene|Alle Webstühle zerschlagen, in einer Nacht. Er sah aus wie du.',
+    'Marlene|Aber er bewegte sich wie ein Schatten, der vergessen hat, wem er gehört.',
   ],
   gruber: [
-    'Gruber|Der Förderkorb ist abgestürzt. Seil durchgeschnitten. Aber vorher hat ein Junge alle hinausgeschickt. Alle.',
-    'Gruber|Am Seil hing ein Fetzen Stoff. Genau wie deine Jacke. Und im Staub war ein Abdruck. Deine Stiefelgröße, würde ich sagen.',
+    'Gruber|Der Förderkorb ist abgestürzt, Seil durchgeschnitten. Aber vorher hat ein Junge alle hinausgeschickt.',
+    'Gruber|Am Seil hing ein Fetzen Stoff. Genau wie deine Jacke.',
   ],
 };
 
@@ -128,7 +128,7 @@ function witness(id) {
   lines.push(
     n < 3
       ? `|Zeugen befragt: ${n} von 3.`
-      : '|Drei Aussagen, und jede passt nur halb zu den anderen. Hanna kann dir helfen, die Nacht zu ordnen.',
+      : '|Drei Aussagen, und keine passt ganz zu den anderen. Zurück zu Hanna.',
   );
   store();
   say(lines);
@@ -137,6 +137,8 @@ function witness(id) {
 /** Mit Hanna die Nacht geordnet; Story S4: die Botschaft in Lios Handschrift. */
 function nightSolved() {
   game.S.flags.steam_wit = 1;
+  game.S.items.jet = true;
+  game.S.sel = 'jet';
   store();
   showMemory('wall');
   say(
@@ -168,12 +170,12 @@ function talkHanna() {
     ]);
   if (!f.steam_valve)
     return say([
-      'Hanna|Ein Junge mit deinem Gesicht und schwarzen Augen. Das ist kein Zufall. Das ist jemand, der will, dass man dich hasst.',
-      'Hanna|Wir kommen über den Kohlenzug in die Fabrik. Bring die Lok am Bahnhof auf Druck. Dann zieht sie das Eisentor auf, und du springst auf.',
+      'Hanna|Ein Junge mit deinem Gesicht und schwarzen Augen. Jemand will, dass man dich hasst.',
+      'Hanna|Bring die Lok am Bahnhof auf Druck, dann zieht sie das Eisentor auf. Und nimm den Dampfstoß. Er dreht jedes Rohr, wenn du davorstehst.',
     ]);
   if (!S.done.mine)
     return say([
-      'Hanna|Das Eisentor ist offen. Durch die Zeche kommst du unter die Fabrik. Drei Öfen müssen brennen, dann öffnet der Druck das letzte Tor.',
+      'Hanna|Das Eisentor ist offen. Gib auf dem Hof Druck auf die Rohre, dann fährt der Förderkorb.',
       fortyFound(S) < 3
         ? `Hanna|Hast du die Liste der Vierzig? (${fortyFound(S)}/3 Blätter) Ohne sie wirst du den Baron nicht erreichen. Glaub mir.`
         : 'Hanna|Du hast die Liste. Lies sie ihm vor, wenn es so weit ist. Jeden Namen.',
@@ -307,9 +309,9 @@ function steamFinale() {
           'Hanna|Die Automaten arbeiten weiter. Niemand weiß, wie man sie abstellt. Niemand traut sich.',
           'Hanna|Vater steht jeden Abend vor meiner Tür. Er klopft nicht. Er steht nur da.',
         ]),
-    'Hanna|Ich komme damit klar. Irgendwann. Geh, Lio. Und finde den Jungen mit den schwarzen Augen, bevor er noch mehr kaputt macht.',
+    'Hanna|Ich komme damit klar. Irgendwann. Finde den Jungen mit den schwarzen Augen, Lio.',
     'Hanna|Hier: 120 Funken und ein Lichtsplitter. Und nimm Kessel mit. Er würde mir sowieso hinterherlaufen, wenn du gehst.',
-    '|Kapitel 4 ist abgeschlossen. Der Zeitstrudel führt dich jetzt weiter – in die Zeit von Strom und Glühbirnen.',
+    '|Der Zeitstrudel führt dich jetzt weiter – in die Zeit von Strom und Glühbirnen.',
   ]);
 }
 
@@ -344,8 +346,8 @@ function valveDone() {
   game.shake = 0.4;
   store();
   say([
-    '|Tschuff … tschuff … tschuff-tschuff! Die Lok ruckt an und zieht die schwere Kette am Eisentor.',
-    '|Mit lautem Rasseln öffnet sich das Tor im Norden. Durch die Zeche geht es unter die Fabrik, bis zum Hochofen.',
+    '|Die Lok ruckt an und zieht die schwere Kette am Eisentor.',
+    '|Rasselnd öffnet sich das Tor im Norden. Dahinter liegt die Zeche.',
   ]);
 }
 

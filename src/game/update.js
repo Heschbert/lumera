@@ -187,6 +187,7 @@ function runGates() {
 }
 /** Eingänge, die erst aufgehen, wenn das Rätselfeld davor gelöst ist (`k.field` in world/lands.js). */
 const SEALED = {
+  mine: ['rohre', 'Der Förderkorb hat keinen Druck. Auf dem Hof liegen die Rohre kreuz und quer.'],
   mammoth: ['eis', 'Eine Wand aus Eis. Dahinter atmet etwas. Vier kalte Schalen stehen davor.'],
   labyr: [
     'sonne',

@@ -194,7 +194,7 @@ const ITEMS_BEFORE = {
   mammoth: ['sword', 'bombs', 'fire'],
   labyr: ['sword', 'bombs', 'beam'],
   nebel: ['sword', 'bombs', 'horn'],
-  mine: ['sword', 'bombs'],
+  mine: ['sword', 'bombs', 'jet'],
   plant: ['sword', 'bombs'],
   tv: ['sword', 'bombs'],
   reactor: ['sword', 'bombs'],

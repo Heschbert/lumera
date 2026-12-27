@@ -445,6 +445,21 @@ const USE = {
 };
 
 /** B mit einem Zeitwerkzeug. */
+/** Rohre und Leitungen auf Feldern draußen: Werkzeug `tool` dreht das Stück vor Lio. Wahr, wenn eines da war. */
+export function turnPipe(tool) {
+  const q = game.kit,
+    P = game.P;
+  if (q?.id !== 'pipes' || q.def.tool !== tool || q.solved) return false;
+  const i = toCell(...tileOf()),
+    s = i >= 0 && KITS.pipes.act(q.m, q.s, i, P.dir);
+  if (!s) return false;
+  const [x, y] = mid(s.turned);
+  burst(x, y, tool === 'jet' ? '#eef2f6' : '#9fe8ff', 14, 60);
+  tone(tool === 'jet' ? 230 : 520, 0.14, 'square', 0.03, 90);
+  apply(s);
+  return true;
+}
+
 export function useKit(id) {
   const P = game.P;
   if (P.kitCd > 0 || game.floatTo) return;

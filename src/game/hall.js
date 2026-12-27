@@ -211,4 +211,28 @@ const EXTRA = {
       floatTxt(x, y - 20, `Siegel ${n} von 3`, '#ffe680');
     },
   },
+  mine: {
+    start: 'Das Presswerk. Jede Presse hat ihr Rad, und die Räder gehorchen dem Dampf.',
+    end: 'Alle Pressen stehen still.',
+    need: 'Das bewegt nur der Dampfstoß (B)',
+    used(h, i, st) {
+      const [x, y] = hallMid(h.H, i),
+        k = 'PQR'.indexOf(at(h.H, i));
+      burst(x, y - 6, '#eef2f6', 24, 80, 0.8, 3.4, -20);
+      if (k >= 0) {
+        const on = st.lk[k] !== '';
+        floatTxt(x, y - 22, on ? 'Verriegelt' : 'Gelöst', on ? '#ffe680' : '#cfe8ff');
+        tone(on ? 180 : 260, 0.25, 'square', 0.035, on ? -60 : 60);
+      } else {
+        floatTxt(x, y - 22, `Ventil ${st.lit.length} von 3`, '#ffe680');
+        tone([294, 370, 440][st.lit.length - 1], 0.5, 'sine', 0.05);
+      }
+    },
+    changed(h) {
+      if (h.solved) return;
+      game.shake = Math.max(game.shake, 0.14);
+      tone(58, 0.3, 'sine', 0.08, -16);
+      noise(0.25, 0.05, 240);
+    },
+  },
 };

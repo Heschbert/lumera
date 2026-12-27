@@ -388,8 +388,8 @@ export const QUESTS = [
         done: (S) => S.flags.steam_valve,
       },
       {
-        text: 'Geh durch die Zeche unter die Fabrik bis zum Hochofen. Dort wartet der Große Automat.',
-        short: 'Zum Hochofen',
+        text: 'Dreh auf dem Hof vor der Zeche die Druckrohre mit dem Dampfstoß, bis alle drei Messer grün sind. Dann hinunter zum Hochofen.',
+        short: (S) => (S.cleared['steam:rohre:pz'] ? 'Zum Hochofen' : 'Druck auf die Zeche geben'),
         at: 'mine',
         done: (S) => S.done.mine,
       },

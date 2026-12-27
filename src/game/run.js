@@ -21,9 +21,10 @@ import { dlg } from '../ui/dialog.js';
 import { clampCam } from './camera.js';
 import { enterWorld, transition } from './flow.js';
 import { cata } from './cata.js';
+import { lore } from './lore.js';
 import { storm } from './storm.js';
 
-export const RUNS = { storm, cata };
+export const RUNS = { storm, cata, lore };
 
 export function startRun(id) {
   const R = RUNS[id];

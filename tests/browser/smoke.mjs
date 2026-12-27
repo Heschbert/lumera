@@ -51,7 +51,8 @@ const GROUPS = [
   ['Kapitel 7 und Epilog', chaptersLate, 'ip', (t) => !/^Kapitel [56]:/.test(t)],
   ['Systeme und Menüs', systems],
   ['Zeitwerkzeuge', tools],
-  ['Spielszenen', scenes],
+  ['Spielszenen 1–2', scenes, 'ip', (t) => /^(Steinzeit|Bärenhöhle|Antike|Tempelberg):/.test(t)],
+  ['Spielszenen 4–7', scenes, 'ip', (t) => !/^(Steinzeit|Bärenhöhle|Antike|Tempelberg):/.test(t)],
 ];
 
 /**

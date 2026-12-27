@@ -65,7 +65,171 @@ const SHADE = [
   [0, -14],
 ];
 
+/** Pressenfarben im Presswerk. */
+const PRESS = ['255,150,60', '90,210,240', '200,130,250'];
+
 const DRAW = {
+  mine: {
+    paint(g, h) {
+      const { H, st } = h,
+        put = [];
+      for (let i = 0; i < HW * HH; i++) {
+        const x = (i % HW) * TS,
+          y = Math.floor(i / HW) * TS,
+          c = at(H, i),
+          t = H.tile(c, st, i),
+          r = rnd(i, 7),
+          k = 'ABCabc'.indexOf(c);
+        // Stahlplatten mit Nieten, Öl und Rost
+        box(g, r < 0.5 ? '#4d4a4c' : '#474447', x, y, TS, TS);
+        box(g, 'rgba(255,255,255,.07)', x, y, TS, 1);
+        box(g, 'rgba(0,0,0,.35)', x, y + 15, TS, 1);
+        box(g, 'rgba(0,0,0,.35)', x + 15, y, 1, TS);
+        for (const [a, b] of [
+          [2, 2],
+          [12, 2],
+          [2, 12],
+          [12, 12],
+        ])
+          box(g, 'rgba(190,190,200,.22)', x + a, y + b, 1.4, 1.4);
+        if (r > 0.84) oval(g, 'rgba(20,14,12,.45)', x + 8, y + 8, 6, 3.6);
+        if (r < 0.1) oval(g, 'rgba(160,84,40,.28)', x + 7, y + 9, 6, 4);
+        if (k >= 0) {
+          // Schacht der Presse: Farbrand und Warnstreifen
+          box(g, '#2c2a2e', x, y, TS, TS);
+          for (let n = 0; n < 3; n++)
+            poly(
+              g,
+              'rgba(255,194,58,.3)',
+              [x + n * 6, y + 16],
+              [x + n * 6 + 3, y + 16],
+              [x + n * 6 + 9, y],
+              [x + n * 6 + 6, y],
+            );
+          box(g, `rgba(${PRESS[k % 3]},.75)`, x, y, TS, 1.6);
+          box(g, `rgba(${PRESS[k % 3]},.75)`, x, y + 14.4, TS, 1.6);
+        }
+        if (t === '#') put.push([x, y, c, k, i]);
+      }
+      for (const [x, y, c, k, i] of put) {
+        if ('PQRxyz'.includes(c)) continue;
+        if (k >= 0) {
+          // Presse unten: Stempel aus Stahl an einem Kolben
+          box(g, 'rgba(0,0,0,.45)', x - 1, y + 12, 18, 5);
+          box(g, '#8e9098', x + 5, y - 30, 6, 22);
+          box(g, '#d8dae0', x + 5.6, y - 30, 1.6, 22);
+          box(g, '#5c5e66', x, y - 10, TS, 25);
+          box(g, '#9fa2ac', x, y - 10, TS, 5);
+          box(g, `rgba(${PRESS[k % 3]},.95)`, x + 1, y - 4, 14, 6);
+          box(g, 'rgba(0,0,0,.4)', x + 1, y + 4, 14, 1);
+          box(g, 'rgba(0,0,0,.4)', x + 1, y + 9, 14, 1);
+          if (st.lk[k % 3] !== '') {
+            box(g, '#ffe28a', x + 4, y - 3, 8, 4);
+            box(g, '#3a2a10', x + 7, y - 2.4, 2, 2.8);
+          }
+          continue;
+        }
+        box(g, '#2e2623', x, y - 12, TS, 28);
+        box(g, '#6e5a50', x, y - 12, TS, 6);
+        box(g, '#8c766a', x, y - 12, TS, 1.6);
+        for (let b = 0; b < 3; b++)
+          box(g, 'rgba(150,96,70,.35)', x + (b % 2 ? 1 : 6), y - 4 + b * 6, 8, 4);
+        if (c === 'Z') {
+          box(g, '#50525a', x + 1, y - 10, 14, 25);
+          for (let b = 0; b < 4; b++)
+            box(g, b % 2 ? '#1c1a1c' : '#ffc23a', x + 1, y - 8 + b * 6, 14, 3);
+        } else if (rnd(i, 21) < 0.22) {
+          // Rohr mit Schelle an der Wand
+          box(g, '#a8623a', x + 6, y - 6, 4, 21);
+          box(g, '#e09a68', x + 6.6, y - 6, 1.2, 21);
+          box(g, '#4a3428', x + 5, y + 2, 6, 2.4);
+        }
+      }
+    },
+    live(h, L) {
+      const { H, st } = h,
+        T = game.tm,
+        run = st.lit.length < 3;
+      for (let i = 0; i < HW * HH; i++) {
+        const c = at(H, i),
+          x = (i % HW) * TS + 8,
+          y = Math.floor(i / HW) * TS + 8,
+          k = 'ABCabc'.indexOf(c),
+          w = 'PQR'.indexOf(c);
+        if (k >= 0 && H.tile(c, st, i) === '.') {
+          // Presse oben: der Stempel hängt über dem Schacht, sein Schatten wartet
+          oval(cx, `rgba(0,0,0,${0.22 + (h.next ? 0.2 : 0)})`, x, y + 2, 8, 5);
+          const d = h.next && h.list?.some(([j]) => j === i) ? Math.sin(T * 40) * 1.2 : 0;
+          cx.globalAlpha = 0.5;
+          box(cx, '#5c5e66', x - 8 + d, y - 46, 16, 10);
+          box(cx, `rgb(${PRESS[k % 3]})`, x - 8 + d, y - 38, 16, 3);
+          cx.globalAlpha = 1;
+        }
+        if (w >= 0) {
+          const locked = st.lk[w] !== '',
+            col = `rgb(${PRESS[w]})`,
+            a = locked ? 0.4 : T * 1.4;
+          oval(cx, 'rgba(0,0,0,.4)', x, y + 7, 9, 3);
+          box(cx, '#3a3638', x - 3, y - 2, 6, 10);
+          cx.strokeStyle = '#1c1a1c';
+          cx.lineWidth = 4;
+          cx.beginPath();
+          cx.arc(x, y - 5, 7, 0, 7);
+          cx.stroke();
+          cx.strokeStyle = col;
+          cx.lineWidth = 2.4;
+          cx.stroke();
+          for (let n = 0; n < 3; n++)
+            line(
+              cx,
+              col,
+              1.8,
+              [x, y - 5],
+              [x + Math.cos(a + n * 2.09) * 7, y - 5 + Math.sin(a + n * 2.09) * 7],
+            );
+          oval(cx, locked ? '#ffe28a' : '#6a6670', x, y - 5, 2.6);
+          if (locked) glowAt(x, y - 5, 26, '255,226,138', 0.5);
+          L(x, y - 4, locked ? 48 : 34);
+        }
+        if ('xyz'.includes(c)) {
+          const on = st.lit.includes(c),
+            a = Math.PI * (on ? 1.8 + Math.sin(T * 6) * 0.04 : 1.15);
+          oval(cx, 'rgba(0,0,0,.4)', x, y + 7, 9, 3);
+          box(cx, '#a8623a', x - 3, y - 2, 6, 10);
+          oval(cx, '#3a302a', x, y - 6, 9);
+          oval(cx, '#f0e8d8', x, y - 6, 7.2);
+          oval(cx, on ? 'rgba(90,220,120,.55)' : 'rgba(240,80,50,.3)', x, y - 6, 7.2);
+          line(cx, '#2a1c18', 1.5, [x, y - 6], [x + Math.cos(a) * 6, y - 6 + Math.sin(a) * 6]);
+          if (on)
+            for (let n = 0; n < 3; n++)
+              oval(
+                cx,
+                `rgba(240,244,250,${0.5 - ((T + n / 3) % 1) * 0.5})`,
+                x + Math.sin(T * 3 + n) * 3,
+                y - 14 - ((T + n / 3) % 1) * 18,
+                3 + ((T + n / 3) % 1) * 4,
+              );
+          L(x, y - 6, on ? 58 : 34);
+        }
+      }
+      // Glut hinter den Gittern oben, im Takt der Maschine
+      const beat = run ? 0.55 + 0.45 * Math.max(0, 1 - (h.tm || 0) * 1.6) : 0.4;
+      for (const x of [56, 170, 284, 400]) {
+        glowAt(x, -6, 60, '255,110,40', beat * 0.5);
+        L(x, 10, 78 * beat + 20);
+      }
+      for (let k = 0; k < 20; k++)
+        box(
+          cx,
+          `rgba(255,${150 + (k % 4) * 25},80,${0.35 + (k % 3) * 0.2})`,
+          (k * 91 + Math.sin(T + k) * 14) % (HW * TS),
+          HH * TS - ((k * 43 + T * (12 + (k % 5) * 5)) % (HH * TS)),
+          1.4,
+          1.4,
+        );
+    },
+    warn: '255,226,140',
+  },
   mammoth: {
     paint(g, h) {
       const { H, st } = h;

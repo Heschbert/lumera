@@ -217,5 +217,50 @@ export default async function ({ page, step, drain, expect }) {
     await put(berg.x, berg.y);
     await landed('labyr');
   });
+  await step('Industrie: Rohre, Lorenfahrt durch das Feuer, Ankunft in der Zeche', async () => {
+    const L = await import('../../../src/world/lore.js');
+    await go('steam', ['steam_hid', 'steam_wit', 'steam_valve'], ['steam_lore'], 'jet');
+    await page.evaluate(() => {
+      window.__dbg.S.done.mine = false;
+      delete window.__dbg.S.cleared['steam:rohre:pz'];
+    });
+    const pit = EPOCHS.steam.gen().ent.find((e) => e.d === 'mine');
+    await put(pit.x, pit.y);
+    await page.waitForTimeout(700);
+    expect(await page.evaluate(() => window.__dbg.world.id === 'steam'), 'Zeche war offen');
+    await drain();
+    await field('steam', 'rohre');
+    await put(pit.x, pit.y + 0.6);
+    await running('lore');
+    await drain();
+    // Ein Unfall wirft zurück zum letzten Halt
+    await page.evaluate(() => (window.__dbg.game.run.hull = 1));
+    await until(() => window.__dbg.game.run.falls === 1 && !window.__dbg.game.run.over);
+    // Ausweichen, ducken, löschen: vor jedem Hindernis das richtige Gleis, die Fahrt läuft schneller als im Spiel
+    await page.evaluate(
+      ([seg, end]) => {
+        const d = window.__dbg,
+          r = d.game.run;
+        r.men = 0;
+        window.__ride = setInterval(() => {
+          if (d.game.run !== r || r.over) return clearInterval(window.__ride);
+          const t = r.things.find((q) => !q.hit && q.x > d.P.x - 8);
+          if (t && t.x - d.P.x < 34) {
+            const m = t.row.indexOf('m');
+            const ok = m >= 0 ? m : t.row.findIndex((c) => '.f='.includes(c));
+            Object.assign(r, { lane: ok, from: ok, hop: 0 });
+            if (t.row[ok] === '=') r.duck = 0.5;
+            if (t.row[ok] === 'f') t.row[ok] = '.';
+          } else if (t) d.P.x = Math.min(t.x - 26, d.P.x + 60);
+          else d.P.x = Math.min(end * seg * 16 + 20, d.P.x + 60);
+        }, 30);
+      },
+      [L.SEG, L.LORE_END],
+    );
+    await landed('mine');
+    const f = await page.evaluate(() => window.__dbg.S.flags);
+    expect(f.steam_lore && f.steam_m_2, 'Kumpel nicht gerettet');
+  });
+  await step('Zeche: Presswerk verriegeln', () => hall('mine'));
   await step('Tempelberg: Tempelsaal mit der Sonnenuhr drehen', () => hall('labyr'));
 }

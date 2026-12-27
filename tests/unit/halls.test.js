@@ -7,13 +7,14 @@ import { EPOCHS } from '../../src/world/epochs.js';
 import { HALLS, HH, HW, at } from '../../src/world/halls.js';
 import { KITS, solvable } from '../../src/world/kits.js';
 import * as cata from '../../src/world/cata.js';
+import * as lore from '../../src/world/lore.js';
 import * as storm from '../../src/world/storm.js';
 import { SOLID } from '../../src/world/tiles.js';
 import { hallDoors, solveHall } from './helpers/halls.js';
 import { solveKit } from './helpers/kits.js';
 
 /** Kürzeste Lösung je Halle (Handgriffe). */
-const HALL_STEPS = { mammoth: 8, labyr: 9 };
+const HALL_STEPS = { mammoth: 8, labyr: 9, mine: 10 };
 for (const [id, want] of Object.entries(HALL_STEPS))
   test(`Halle ${id}: lösbar, ohne Sackgasse, der Ausgang ist danach frei`, () => {
     const H = HALLS[id];
@@ -55,6 +56,33 @@ function walk(w, from, open = new Set()) {
   }
   return { seen, has: (p) => seen.has(Math.floor(p.y) * w.w + Math.floor(p.x)) };
 }
+
+test('Lorenfahrt: ein Weg ohne Kratzer mit allen Verschütteten, auch von jedem Halt aus', () => {
+  const V = 128,
+    HOP = 0.26,
+    px = lore.SEG * 16;
+  /** Gleise, auf denen man unbeschadet durchkommt; `all`: Verschüttete sind Pflicht. */
+  const run = (from, all) => {
+    let at = new Set([1]),
+      s0 = from;
+    for (const [s, row] of lore.TRACK) {
+      assert.equal(row.length, 3);
+      if (s <= from) continue;
+      const hops = Math.floor((((s - s0) * px) / V - 0.35) / HOP),
+        next = new Set();
+      const m = row.indexOf('m');
+      for (const a of at)
+        for (let b = 0; b < 3; b++)
+          if (Math.abs(a - b) <= hops && !'#_'.includes(row[b]) && (!all || m < 0 || m === b))
+            next.add(b);
+      assert.ok(next.size, `Abschnitt ${s}: kein Gleis frei`);
+      at = next;
+      s0 = s;
+    }
+  };
+  for (const s of lore.STOPS) run(s, false);
+  run(0, true);
+});
 
 test('Katakomben: Käfige, Schächte und Winde sind erreichbar, die Treppe erst hinter dem Gitter', () => {
   const w = cata.genVault(),

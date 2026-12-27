@@ -8,6 +8,7 @@ In Rußheim stehen die Fabriken nie still, und die Arbeiter werden immer stiller
 - Die Erfinderin **Hanna** versteckt ihn. Sie hat einen kleinen Dampfroboter gebaut, **Kessel**.
 - Arbeiter verschwinden in der Fabrik und kommen als Automaten zurück, mit grauen Augen.
 - Lio findet zerstörte Orte, an denen er angeblich war. Zeugen beschreiben einen Jungen mit seinem Gesicht und schwarzen Augen (Schatten-Mission, Teil 1).
+- Lio setzt auf dem Hof die Druckrohre unter Dampf und rast mit einer Lore durch den **brennenden Stollen**. Der Baron hat ihn zumauern lassen, drei Kumpel sitzen noch darin.
 - Einbruch in die Fabrik über Dächer, Schornsteine und Förderbänder bis zum Hochofen (Verlies).
   Seit v3.4: Mit dem **Dampfstoß** bläst Lio Glutloren auf die Bänder. Brennen im Kesselhaus drei Öfen, drückt der Dampf das
   Tor zum Automaten auf. Stahls Schild daneben: „Kein Mensch betritt den Hochofen.“

@@ -206,6 +206,18 @@ export const SOLO = {
     henk: ['Trocken. Ich bin endlich trocken.'],
   },
   steam: {
+    kumpel0: [
+      'Zugemauert haben sie uns. Zugemauert.',
+      'Ich fahre nie wieder ein. Morgen vielleicht.',
+    ],
+    kumpel1: [
+      'Du bist der mit der Lore! Bremsen kannst du nicht.',
+      'Vierzig Namen kennt jeder. Uns drei kennt keiner.',
+    ],
+    kumpel2: [
+      'Hab dem Feuer mein Lied vorgesungen. Es mochte es nicht.',
+      'Luft. Riech mal. Einfach nur Luft.',
+    ],
     otto: [
       'Meine Uhr geht nach dem Turm. Der Turm geht nach meiner Uhr. Hm.',
       'Zug auf Gleis eins hat Verspätung. Etwa ein Jahr.',

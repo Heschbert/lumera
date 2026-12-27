@@ -26,7 +26,7 @@ const SAVE_KEY = 'lumera-v1';
 /** Anzahl Speicherplätze. Platz 1 nutzt den alten Schlüssel (kompatibel). */
 export const SLOTS = 3;
 /** Bei Änderungen am Format erhöhen und in `migrate` nachziehen. */
-export const SAVE_VERSION = 21;
+export const SAVE_VERSION = 22;
 
 /** Alle Gegenstände (Werkzeuge) im Spiel. */
 export const ITEM_NAMES = [
@@ -614,6 +614,14 @@ export function sanitizeSave(input) {
     }
     if (Object.keys(isObj(s.visited) ? s.visited : {}).some((k) => k.startsWith('labyr:')))
       out.cleared['anti:sonne:pz'] = 1;
+  }
+  // v21 → v22: Hanna gibt den Dampfstoß schon vor der Zeche; wer dort war, hat Rohre und Stollen hinter sich
+  if (!(s.v >= 22)) {
+    if (out.flags.steam_wit) out.items.jet = true;
+    if (Object.keys(isObj(s.visited) ? s.visited : {}).some((k) => k.startsWith('mine:'))) {
+      out.flags.steam_lore = 1;
+      out.cleared['steam:rohre:pz'] = 1;
+    }
   }
   if ((out.flags.steam_valve || out.done.mine) && !out.flags.steam_wit)
     out.flags.steam_hid = out.flags.steam_wit = 1;

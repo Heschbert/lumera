@@ -2,7 +2,7 @@
 import { RH, RW, TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { beamLines, cellMid } from '../game/kits.js';
-import { GLUT, KITS, mirrorAt } from '../world/kits.js';
+import { GLUT, KITS, flow, mirrorAt, sides } from '../world/kits.js';
 import { facingSprite, drawSprite } from './sprites.js';
 import { cx } from './view.js';
 
@@ -183,6 +183,114 @@ const DRAW = {
     L.push([x + 8, y + 6, 34]);
   },
 };
+/** Farben der Leitungen: Dampf (Industrie) und Strom (Elektrizität). */
+const LINE = {
+  steam: {
+    shell: '#5a3a22',
+    on: '#e8924a',
+    off: '#8a7a70',
+    core: '#ffe0b0',
+    leak: 'rgba(240,244,250,.6)',
+  },
+  wire: {
+    shell: '#1c2230',
+    on: '#6ae0ff',
+    off: '#5a6274',
+    core: '#f0ffff',
+    leak: 'rgba(150,240,255,.8)',
+  },
+};
+const OUT = [
+  [0, 8],
+  [0, -8],
+  [-8, 0],
+  [8, 0],
+];
+let flowOf = null,
+  flowIs = null;
+/** Ein Feld der Rohrkarte: Leitung mit ihren offenen Seiten, Kessel (Q), Druckmesser (Z), Sicherung (X). */
+function pipeCell(x, y, i, s, L, m, c, look) {
+  if (flowOf !== s || !flowIs) ((flowOf = s), (flowIs = flow(m, s)));
+  const K = LINE[look || 'steam'],
+    T = game.tm,
+    wet = flowIs.wet.has(i),
+    a = x + 8,
+    b = y + 8,
+    arms = (col, w) => {
+      cx.strokeStyle = col;
+      cx.lineWidth = w;
+      cx.lineCap = 'round';
+      for (const d of sides(m, s, i)) {
+        cx.beginPath();
+        cx.moveTo(a, b);
+        cx.lineTo(a + OUT[d][0], b + OUT[d][1]);
+        cx.stroke();
+      }
+      cx.lineCap = 'butt';
+    };
+  if ('|-+'.includes(c)) {
+    arms(K.shell, 6);
+    arms(wet ? K.on : K.off, 3.4);
+    if (wet) arms(K.core, 1);
+    return;
+  }
+  if ('QZX'.includes(c)) {
+    const bad = c === 'X',
+      on = c === 'Q' || (bad ? s.bad.includes(i) : s.lit.includes(i)),
+      col = bad ? (on ? '#ff4a3a' : '#6a4a4a') : on ? '#8af0a0' : '#6a6460';
+    box('rgba(0,0,0,.35)', x, y + 12, 16, 4);
+    if (c === 'Q') {
+      box('#4a3428', x + 1, y - 5, 14, 19);
+      box(look === 'wire' ? '#5a6a8a' : '#b0643a', x + 2, y - 5, 12, 17);
+      box('rgba(255,255,255,.35)', x + 3, y - 4, 3, 14);
+      disc(look === 'wire' ? '#c8f8ff' : '#ffd08a', a, y + 6, 3 + Math.sin(T * 6) * 0.6);
+      return L.push([a, b, 48]);
+    }
+    disc('#3a302a', a, b - 2, 7.6);
+    disc('#f0e8d8', a, b - 2, 6);
+    disc(col, a, b - 2, 3.4);
+    if (bad) {
+      box('#3a302a', a - 0.8, b - 5, 1.6, 4);
+      box('#3a302a', a - 0.8, b, 1.6, 1.4);
+    } else {
+      const g = Math.PI * (on ? 1.75 + Math.sin(T * 5) * 0.05 : 1.15);
+      cx.strokeStyle = '#3a302a';
+      cx.lineWidth = 1.2;
+      cx.beginPath();
+      cx.moveTo(a, b - 2);
+      cx.lineTo(a + Math.cos(g) * 5, b - 2 + Math.sin(g) * 5);
+      cx.stroke();
+    }
+    return L.push([a, b, on ? 44 : 20]);
+  }
+  // drehbares Stück auf einer runden Platte
+  disc('rgba(0,0,0,.3)', a, b + 2, 8.4);
+  disc('#4a4240', a, b, 8);
+  disc('#6a605c', a, b - 0.6, 6.8);
+  arms(K.shell, 7);
+  arms(wet ? K.on : K.off, 4.4);
+  arms(wet ? K.core : 'rgba(255,255,255,.28)', 1.2);
+  disc(wet ? K.core : '#d8c8a8', a, b, 2);
+  if (wet) L.push([a, b, 26]);
+  // offenes Ende: hier pfeift es heraus
+  for (const [j, d] of flowIs.leaks) {
+    if (j !== i) continue;
+    for (let n = 0; n < 4; n++) {
+      const q = (T * 2.6 + n / 4) % 1;
+      cx.globalAlpha = 1 - q;
+      if (look === 'wire')
+        box(
+          K.leak,
+          a + OUT[d][0] * (1 + q) + Math.sin(T * 40 + n) * 3,
+          b + OUT[d][1] * (1 + q) + Math.cos(T * 37 + n) * 3,
+          2,
+          2,
+        );
+      else disc(K.leak, a + OUT[d][0] * (1 + q * 1.7), b + OUT[d][1] * (1 + q * 1.7), 2 + q * 4);
+      cx.globalAlpha = 1;
+    }
+  }
+}
 const KEY = {
   '/': 'M',
   '\\': 'M',
@@ -211,10 +319,11 @@ export function kitGround(sx, sy, ex, ey, L) {
   const w = game.world,
     id = w.def?.kit,
     q = game.kit?.w === w ? game.kit : null;
-  const cell = (kit, x, y, i, m, s) => {
+  const cell = (kit, x, y, i, m, s, look) => {
     const c = m[Math.floor(i / 13)][i % 13];
     if (!(c in KITS[kit].chars) || c === 'O') return;
-    if (c === 'L') DRAW.w(x * TS, y * TS);
+    if (kit === 'pipes') pipeCell(x * TS, y * TS, i, s, L, m, c, look);
+    else if (c === 'L') DRAW.w(x * TS, y * TS);
     else DRAW[KEY[c] || c](x * TS, y * TS, i, s, L, m, c);
   };
   // Rätselfelder draußen
@@ -223,7 +332,8 @@ export function kitGround(sx, sy, ex, ey, L) {
       continue;
     const s =
       q?.field && q.k === f.k ? q.s : still(f.id, f, !!game.S.cleared[w.id + ':' + f.k + ':pz']);
-    for (let i = 0; i < 117; i++) cell(f.id, f.ox + (i % 13), f.oy + Math.floor(i / 13), i, f.m, s);
+    for (let i = 0; i < 117; i++)
+      cell(f.id, f.ox + (i % 13), f.oy + Math.floor(i / 13), i, f.m, s, f.look);
   }
   if (!id && !q) return;
   if (id)

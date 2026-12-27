@@ -77,7 +77,8 @@ function camFocus() {
   if (!dlg && !(sceneOn() && (camAt.dlg || game.stageFocus))) {
     game.camFocus = null;
     partner = page = game.talkTo = null;
-    return { x: P.x, y: P.y, low: P.y, dlg: false };
+    // auf der Fahrt schaut die Kamera voraus (game/run.js)
+    return { x: P.x + (game.run?.look || 0), y: P.y, low: P.y, dlg: false };
   }
   if (dlg) gather();
   // Blickziel der Szene: das Ziel muss frei stehen; Lio kommt mit ins Bild, wenn er nah genug ist
