@@ -164,6 +164,7 @@ Nutzer: Kampf- und Bewegungsübung am Anfang ist richtig, muss aber flüssiger u
 
 - Waldpfad als eine durchgehende Bewegung: folgen, rollen, zuschlagen, umdrehen, beides zugleich, Lichtung. Keine Dialogfenster unterwegs.
 - v3.37.1: Der Weg führt von rechts unten nach links oben, so wie man draußen zum Tempel läuft (Hinweis des Nutzers).
+- v3.37.2: Herzkammer erklärt sich selbst (Nutzer: „Ich verstehe es nicht“): Zeile unten sagt, was Lio trägt und was als Nächstes fehlt; A ohne Wirkung nennt den Grund.
 - Neues Bild: geschwungener Weg, Baumreihen, Lichtstrahlen, neues Reh, neue Graulinge; ein zersprungener Grauling gibt die Farbe zurück.
 - Testmodus: vor jede Aufgabe springen, in jeden Dungeonraum springen, zurück zum eigenen Spielstand.
 

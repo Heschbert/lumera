@@ -74,13 +74,16 @@ const ISLE = ['255,214,120', '120,226,255'];
 const HUE = { y: '255,214,70', b: '90,176,255', by: '120,224,100' };
 const NEED = { Y: 'y', B: 'b', G: 'by' };
 function sign(g, c, x, y, s = 1) {
-  const n = c.length;
+  const both = c.length > 1;
+  oval(g, 'rgba(10,20,10,.8)', x, y, (both ? 6.4 : 4.2) * s, (both ? 5 : 4.2) * s);
+  if (both) oval(g, `rgb(${HUE.by})`, x, y, 5.5 * s, 4.1 * s);
   [...c].forEach((q, k) => {
-    const X = x + (n > 1 ? (k ? 4 : -4) : 0) * s,
-      col = `rgb(${HUE[q]})`;
-    oval(g, 'rgba(10,20,10,.75)', X, y, 4.2 * s, 4.2 * s);
-    if (q === 'y') oval(g, col, X, y, 2.7 * s);
-    else poly(g, col, [X, y - 3.4 * s], [X + 3 * s, y], [X, y + 3.4 * s], [X - 3 * s, y]);
+    const X = x + (both ? (k ? 2.5 : -2.5) : 0) * s,
+      r = both ? 0.68 * s : s;
+    if (both) oval(g, 'rgba(10,20,10,.55)', X, y, 2.6 * s);
+    if (q === 'y') oval(g, `rgb(${HUE.y})`, X, y, 2.7 * r);
+    else
+      poly(g, `rgb(${HUE.b})`, [X, y - 3.4 * r], [X + 3 * r, y], [X, y + 3.4 * r], [X - 3 * r, y]);
   });
 }
 
@@ -217,6 +220,12 @@ const DRAW = {
           oval(cx, won ? 'rgba(220,255,180,.7)' : 'rgba(214,218,210,.4)', x - 5, y - 10, 3, 2.4);
           if (won) glowAt(x, y - 4, 90, HUE.by, 0.5);
           else sign(cx, 'by', x, y - 20 + Math.sin(T * 2) * 1.2, 1.5);
+          if (!won && st.c === 'by') {
+            // Lio hat, was es braucht: Das Herz antwortet
+            glowAt(x, y - 4, 46 + Math.sin(T * 5) * 8, HUE.by, 0.6);
+            const d = Math.sin(T * 6) * 2;
+            poly(cx, `rgb(${HUE.by})`, [x - 5, y + 20 + d], [x + 5, y + 20 + d], [x, y + 13 + d]);
+          }
           L(x, y - 4, won ? 150 : 58);
         }
       }

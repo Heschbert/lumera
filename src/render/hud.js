@@ -193,7 +193,8 @@ function drawCall(c) {
 
 /** Zuruf in der Nacht der Leere: groß und umrandet unten im Bild, neben den Tasten, nicht auf den Figuren. */
 function drawNightCall() {
-  if (game.run?.call && !dlg) return drawCall(game.run.call);
+  const told = game.run?.call || game.hall?.call;
+  if (told && !dlg) return drawCall(told);
   const a = game.nightAct || (game.flee?.t < 5 || game.flee?.lost ? game.flee : null);
   if (!a || dlg) return;
   const tx =

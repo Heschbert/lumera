@@ -124,7 +124,7 @@ export function hallUse(fx, fy, tool) {
   const i = hallCell(h.H, Math.floor(fx / TS), Math.floor(fy / TS));
   if (i < 0) return false;
   const st = h.H.use?.(at(h.H, i), h.st, i);
-  if (!st) return false;
+  if (!st) return !!EXTRA[h.id]?.deny?.(h, at(h.H, i), i);
   if (h.next) return true; // es ändert sich gerade schon etwas
   if (h.H.tool && !tool && h.H.tool !== 'any') {
     floatTxt(game.P.x, game.P.y - 18, EXTRA[h.id]?.need || 'Womit?', '#d8d0c0');
@@ -211,11 +211,53 @@ const wake = (h, cs, t) => {
   }
 };
 
+/** Was Lio in der Herzkammer trägt: [was es bewirkt, was als Nächstes zu tun ist]. */
+const CARRY = {
+  none: ['Das graue Herz braucht Grün: Gelb und Blau.', 'Stell dich vor eine Blüte: A'],
+  y: ['Du trägst Gelb. Gelbe Wurzeln weichen dir.', 'Hol dir Blau dazu, das ergibt Grün'],
+  b: ['Du trägst Blau. Blaue Wurzeln weichen dir.', 'Hol dir Gelb dazu, das ergibt Grün'],
+  by: [
+    'Du trägst Grün. Nur grüne Wurzeln weichen dir.',
+    'Der helle Quell wäscht die Farbe wieder ab: A',
+  ],
+  heart: ['Du trägst Grün!', 'Stell dich vor das graue Herz: A'],
+};
 const HUE = { y: '#ffd84a', b: '#5ab4ff', by: '#7be06a' };
 const EXTRA = {
   moss: {
     start: 'Ein Herz aus Moos, grau wie Asche. Die Blüten haben noch Farbe.',
     end: 'Das Herz schlägt. Grün läuft durch die Wurzeln.',
+    /** Unten im Bild steht immer, was Lio trägt, was es bewirkt und was als Nächstes fehlt. */
+    tick(h, dt) {
+      const i = lioCell(h.H),
+        x = i % HW,
+        c = h.st.c,
+        key = h.solved
+          ? ''
+          : c === 'by' && i >= 0 && x > 9 && x < 18 && i < 4 * HW
+            ? 'heart'
+            : c || 'none',
+        say = CARRY[key];
+      if (h.told !== key)
+        ((h.told = key), (h.call = say && { tx: say[0], sub: say[1], t: 0, life: 1e9 }));
+      if (h.call) h.call.t += dt;
+    },
+    /** A ohne Wirkung: sagen, woran es liegt. */
+    deny(h, c, i) {
+      const tx =
+        c === 'H'
+          ? 'Es braucht Grün: Gelb und Blau'
+          : c === 'w'
+            ? 'Hier wäschst du Farbe ab'
+            : 'yb'.includes(c)
+              ? 'Diese Farbe trägst du schon'
+              : h.H.tile(c, h.st, i) === '#' &&
+                { Y: 'Weicht nur Gelb', B: 'Weicht nur Blau', G: 'Weicht nur Grün' }[c];
+      if (!tx) return false;
+      floatTxt(game.P.x, game.P.y - 34, tx, '#ffe9a8');
+      tone(160, 0.12, 'sine', 0.04, -40);
+      return true;
+    },
     used(h, i, st) {
       const [x, y] = hallMid(h.H, i);
       if (st.done) {
