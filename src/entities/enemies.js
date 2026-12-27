@@ -1,6 +1,6 @@
 /** Gegner: Werte (ED), Erzeugung und Verhalten (KI) inklusive Bosse. */
 import { morrhanAI, signTick } from './bossmoves.js';
-import { WEAK, bossBuff, bossTick, bossTime } from './bosscore.js';
+import { WEAK, bossBuff, bossFalls, bossTick, bossTime } from './bosscore.js';
 import { sfx } from '../audio/audio.js';
 import { RH, RW, TS } from '../core/config.js';
 import { diff } from '../core/settings.js';
@@ -29,7 +29,7 @@ export const ED = {
   dummy: { hp: 999, sp: 0, dmg: 0, r: 7 },
   // Kapitel 0: bewegt sich nur, solange Lio wegsieht (entities/grau.js)
   grau: { hp: 3, sp: 60, dmg: 1, r: 7 },
-  golem: { hp: 12, sp: 30, dmg: 2, r: 13, boss: 1, name: 'Moosgolem' },
+  golem: { hp: 38, xp: 12, sp: 30, dmg: 2, r: 13, boss: 1, soft: 0.62, name: 'Moosgolem' },
   wyrm: { hp: 10, sp: 70, dmg: 2, r: 12, boss: 1, name: 'Sandwurm Ruhn' },
   hydra: { hp: 15, sp: 30, dmg: 2, r: 14, boss: 1, name: 'Gezeitenhydra' },
   dimmer: { hp: 20, sp: 0, dmg: 2, r: 11, boss: 1, fly: 1, name: 'Der Verlöscher' },
@@ -58,7 +58,17 @@ export const ED = {
   dusk: { hp: 4, sp: 46, dmg: 2, r: 6 },
   kessel: { hp: 8, sp: 20, dmg: 2, r: 9 },
   saber: { hp: 3, sp: 44, dmg: 2, r: 6, ai: 'scorp' },
-  mammoth: { hp: 16, sp: 32, dmg: 2, r: 14, boss: 1, ai: 'frost', name: 'Der Schattenbär' },
+  mammoth: {
+    hp: 34,
+    xp: 16,
+    sp: 32,
+    dmg: 2,
+    r: 14,
+    boss: 1,
+    soft: 0.62,
+    ai: 'frost',
+    name: 'Der Schattenbär',
+  },
   // Antike
   boar: { hp: 3, sp: 46, dmg: 1, r: 6, ai: 'scorp' },
   taurox: { hp: 18, sp: 40, dmg: 2, r: 12, boss: 1, ai: 'warden', name: 'Der Bronzekoloss' },
@@ -157,7 +167,7 @@ export function mkEnemy(t, x, y) {
   const base = d.boss ? Math.max(6, Math.round(d.hp * D.hp)) : d.hp * D.hp;
   // Gegner wachsen mit der Stufe des Gebiets (siehe game/progress.js)
   const lv = areaLevel();
-  const hp = base * enemyHpMul(lv);
+  const hp = base * enemyHpMul(lv) * (d.boss ? 1 - 0.06 * bossFalls(t) : 1);
   const o = {
     t,
     ai: d.ai || t,
@@ -170,7 +180,7 @@ export function mkEnemy(t, x, y) {
     h: d.r * 2 - 2,
     hp,
     max: hp,
-    base: d.hp,
+    base: d.xp || d.hp, // Erfahrung: zählt auch dann wie früher, wenn ein Boss länger durchhält
     lv,
     hm: enemyHpMul(lv),
     sp: d.sp * D.sp,
@@ -178,6 +188,7 @@ export function mkEnemy(t, x, y) {
     r: d.r,
     fly: d.fly,
     boss: d.boss,
+    soft: d.soft,
     st: 'idle',
     tt: Math.random() * 2,
     vx: 0,
@@ -273,7 +284,9 @@ function updEnemyInner(e, dt) {
   }
   if (e.t === 'morrhan' && e.st === 'gone') e.hide = true;
   // Nebel allein tut nicht weh, und Varga trifft nur mit dem Säbel
-  const harmless = e.ward && e.st !== 'lunge';
+  // `soft`: längerer Kampf, dafür schwächere Treffer (Anteil, siehe `bossBite`), und benommen tut er nicht weh:
+  // Sonst bestrafte die Lücke den, der sie nutzt
+  const harmless = (e.ward && e.st !== 'lunge') || (e.soft && e.st === 'stun');
   if (dist < e.r + 5 && !e.hide && !harmless && e.kt <= 0)
     hurtPlayer(e.dmg, e.x, e.y, POISON[e.t] || 0);
   if (e.ai === 'morrhan') return morrhanAI(e, dt, { dist, ang });
@@ -431,8 +444,12 @@ function updEnemyInner(e, dt) {
         if (Math.random() < 0.5)
           burst(e.x, e.y + 10, e.t === 'automaton' ? '#e8e8f0' : '#8a7a5a', 1, 30, 0.4);
         if (r.hitX || r.hitY || e.tt <= 0) {
-          e.st = 'stun';
-          e.tt = 1.2;
+          // Moosgolem in der zweiten Hälfte: Er dreht an der Wand um und stürmt ein zweites Mal
+          const again = e.t === 'golem' && e.p2 && !e.twice;
+          e.twice = again ? 1 : 0;
+          e.st = again ? 'wind' : 'stun';
+          e.tt = again ? 0.6 : e.t === 'golem' ? 2.3 : 1.2;
+          if (again) e.dir = ang;
           game.shake = 0.3;
           sfx.door();
           for (let i = 0; i < 6; i++) {
@@ -451,10 +468,11 @@ function updEnemyInner(e, dt) {
       } else if (e.st === 'stun') {
         if (e.tt <= 0) {
           e.st = 'walk';
-          e.tt = 2 + Math.random();
+          // der Moosgolem fackelt nicht lange: Sein Sturmlauf ist der Kern des Kampfes
+          e.tt = e.t === 'golem' ? 1.1 + Math.random() * 0.7 : 2 + Math.random();
         }
       }
-      if (e.hp / e.hm <= 8 && !e.split) {
+      if ((e.t === 'golem' ? e.p2 : e.hp / e.hm <= 8) && !e.split) {
         e.split = 1;
         const m = e.t === 'automaton' ? 'rat' : 'slime';
         game.ents.push(mkEnemy(m, e.x - 20, e.y), mkEnemy(m, e.x + 20, e.y));
@@ -814,11 +832,13 @@ const BOSS_AI = {
     const p2 = e.hp <= e.max / 2;
     if (p2 && !e.rage) {
       e.rage = 1;
+      // der Schattenbär löscht zum Auftakt der zweiten Hälfte das Licht
+      if (e.t === 'mammoth') e.sgCd = 0.8;
       floatTxt(
         e.x,
         e.y - 26,
         e.t === 'mammoth'
-          ? 'Das Mammut trompetet!'
+          ? 'Der Bär brüllt!'
           : e.t === 'dynamo'
             ? 'Das Ungetüm knistert!'
             : 'Der Koloss tobt!',

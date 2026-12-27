@@ -18,7 +18,10 @@ export function die() {
   game.state = 'dead';
   game.P.poison = 0;
   game.S.deaths++;
-  const boss = game.ents.some((e) => e.boss && e.hp > 0);
+  const foe = game.ents.find((e) => e.boss && e.hp > 0),
+    boss = !!foe;
+  // Stürze am selben Endgegner zählen (`bossBite`)
+  if (foe) game.fell = { t: foe.t, n: game.fell?.t === foe.t ? game.fell.n + 1 : 1 };
   // Lios Fall als kurze Szene (render/death.js), erst danach die Tafel
   game.death = { t: 0, boss };
   fallStart();

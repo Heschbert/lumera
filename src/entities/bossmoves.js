@@ -53,6 +53,32 @@ function fires() {
  * Ohne `tick` läuft das Grundmuster einfach weiter.
  */
 export const SIGN = {
+  /** Moosgolem: stampft. Grauer Staub bricht dreimal unter Lio auf und bleibt kurz liegen – wie später bei Morrhan. */
+  golem: {
+    cd: 7,
+    start(e) {
+      e.sg = { t: 0, n: 0 };
+      floatTxt(e.x, e.y - e.r - 12, 'Der Boden wird grau', '#c8c4d4');
+      tone(80, 0.5, 'sawtooth', 0.05, 30);
+    },
+    tick(e, dt) {
+      const g = e.sg;
+      g.t += dt;
+      if (g.n < (half(e) ? 4 : 3) && g.t > 0.5 + g.n * 0.55) {
+        g.n++;
+        ground('dust', game.P.x, game.P.y + 4, 0.85, { area: 14, life: 2.6 });
+        burst(e.x, e.y + 12, '#8a8a96', 10, 60);
+        game.shake = Math.max(game.shake || 0, 0.12);
+        sfx.door();
+      }
+      if (g.t < 2.6) return true;
+      e.sg = null;
+      e.st = 'walk';
+      e.tt = 0.6;
+      return false;
+    },
+  },
+
   /** Schattenbär: verschwindet im Dunkel, nur die Augen bleiben. Am Feuer traut er sich nicht heran. */
   mammoth: {
     cd: 9,

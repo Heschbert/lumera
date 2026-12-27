@@ -693,6 +693,10 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Boss-Kern (`entities/bosscore.js`): `bossBuff` in `mkEnemy` (Zeichnung ×1,5, Trefferzone ×1,4, Leben
   ×1,15/×1,4/×1,8 nach `BOSS_TIER`, Schaden ×0,8). Ab halbem Leben `e.p2` (combat.js, „Zorn erwacht!“): `bossTime` macht die KI
   30 % schneller, `bossTick` erhöht den Schaden und löst die Schockwelle aus (Ring 0,9 s Vorwarnung, `drawBossFx`).
+- Moosgolem und Schattenbär: langer Kampf mit schwächeren Treffern (`soft` in `ED`: Anteil des Schadens, benommen harmlos; `xp`: Erfahrung
+  wie vor der Verlängerung). Golem: `SIGN.golem` (grauer Staub, Geschoss `dust`), ab halbem Leben zwei Sturmläufe, 2,3 s Lücke an der
+  Wand; Bahn des Sturmlaufs in `drawBossFx`. Nach Stürzen am selben Boss `game.fell` → `bossBite`/`bossFalls` (alle Bosse, höchstens vier
+  Stürze: je ein Achtel weniger Schaden, 6 % weniger Leben; nur bis zum Neuladen).
 - Bossraum (`updRoom`): beim Betreten steht Lio 2,2 Kacheln im Raum, das Tor schließt nach der Vorstellung.
 - Balance (#82, v1.57): Standfestigkeit in `hitEnemy` – wer ausholt (`wind`/`lunge`), lässt sich nur von starken
   Schlägen (`kb > 1`: Kombo-Ende, Rundumschlag) unterbrechen; Rückstoß höchstens alle `POISE_CD` (0,9 s).

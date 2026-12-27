@@ -320,3 +320,10 @@ Testspieler für Kapitel 2–7.
 
 - #144: Aldren auf dem Übungsplatz ist aus jeder Richtung ansprechbar (Strohpuppen sperren Gespräche nicht mehr).
 - #145: Schwierigkeit wird vor einem neuen Spiel gewählt, gehört zum Spielstand (`S.diff`) und steht auf der Titelseite.
+
+## Block Erste Endgegner (27.12.2026): länger und fairer – auf dem Branch, noch nicht live
+
+- Moosgolem: neuer Angriff (Boden wird grau), sichtbare Bahn, doppelter Sturmlauf ab halbem Leben, lange Lücke an der Wand.
+- Schattenbär: gut doppeltes Leben, löscht zur zweiten Hälfte das Licht, „Der Bär brüllt!“ statt Mammut.
+- Testspieler Normal: Golem 11–18 → 22–50 s, Bär 11 → 26–36 s. „Heldenhaft“: vorher 3 von 4 Läufen am Golem festgehangen, jetzt keiner.
+- Danach: Lesen nach dem Urfeuer kürzen, Generalprobe Kapitel 0 und 1.

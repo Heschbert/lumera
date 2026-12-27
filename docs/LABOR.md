@@ -39,3 +39,5 @@ Vorschläge für eigene Lumera-Skills, die Regeln und Werkzeuge des Projekts ken
   Symbole in der Menüleiste, BEIZ-Spiele neu. Behalten, live in v3.39.0.
 - 27.12.2026 **Letzter Abend an der Hand** (`game/evening.js`): Lesestrecke nach dem Moostempel von gut 3 auf knapp 2 Min. gekürzt, die
   Szene an der Leiter ist spielbar. Der Testspieler kann jetzt Abend, Nacht und Flucht. Behalten, live in v3.40.0.
+- 27.12.2026 **Erste Endgegner** (Moosgolem, Schattenbär): länger, klarer angekündigt, faire Lücken, nach Stürzen etwas leichter. Wartet auf
+  das Urteil des Nutzers.

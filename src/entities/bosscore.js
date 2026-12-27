@@ -35,6 +35,14 @@ export function bossBuff(e, tier = 1) {
   e.waveCd = 3.5;
 }
 
+/** So oft ist Lio an diesem Endgegner zuletzt hintereinander gefallen (höchstens 4 zählen). */
+export const bossFalls = (t) => (game.fell?.t === t ? Math.min(4, game.fell.n) : 0);
+/**
+ * Anteil des Schadens im Kampf gegen `e`: Wer an ihm gefallen ist, bekommt es beim nächsten Mal etwas leichter
+ * (je Sturz ein Achtel weniger Schaden, 6 % weniger Leben). Sonst wird aus einer Niederlage eine Spirale.
+ */
+export const bossBite = (e, soft = 1) => soft * (1 - 0.125 * bossFalls(e.t));
+
 /** Zeitfaktor für die KI: in der zweiten Phase läuft alles schneller. */
 export const bossTime = (e) => (e.boss && e.p2 ? RAGE_SPEED : 1);
 

@@ -12,7 +12,7 @@ import { bossDefeated, doorFx } from '../game/rooms.js';
 import { setTile } from '../render/chunks.js';
 import { fireAt } from '../game/tools.js';
 import { compKill } from './companion.js';
-import { WEAK, armored, bossArmor } from './bosscore.js';
+import { WEAK, armored, bossArmor, bossBite } from './bosscore.js';
 import { hitGift, riseGift, tideGift, wardGift } from '../game/gifts.js';
 import { ghostHit } from '../game/stranger.js';
 import { BO, BU, CR, DRY, FO, TOU } from '../world/tiles.js';
@@ -74,8 +74,8 @@ export function hurtPlayer(dmg, fx, fy, poison = 0) {
   game.P.spin = 0;
   game.P.charge = 0;
   game.P.queue = false;
-  const boss = game.ents.some((e) => e.hp > 0 && !e.arena && (e.boss || e.t === 'morrhan'));
-  const taken = damageTaken(dmg, undefined, boss);
+  const boss = game.ents.find((e) => e.hp > 0 && !e.arena && (e.boss || e.t === 'morrhan'));
+  const taken = damageTaken(dmg * (boss ? bossBite(boss, boss.soft) : 1), undefined, !!boss);
   game.S.hp -= taken;
   game.P.inv = 1.1;
   // Bildschirmrand blitzt rot, stärker je größer der Treffer
@@ -237,6 +237,7 @@ function killEnemy(e) {
   );
   dropLoot(e);
   if (e.boss) {
+    game.fell = null;
     bossDefeated(e);
     return;
   }

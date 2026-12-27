@@ -4,7 +4,15 @@ import assert from 'node:assert/strict';
 import { game } from '../../src/core/state.js';
 import { newSave } from '../../src/core/save.js';
 import { floatTxt, hitEnemy, hurtPlayer } from '../../src/entities/combat.js';
-import { OPEN_T, SHUT_T, WEAK, armored, bossBuff, bossTick } from '../../src/entities/bosscore.js';
+import {
+  OPEN_T,
+  SHUT_T,
+  WEAK,
+  armored,
+  bossBite,
+  bossBuff,
+  bossTick,
+} from '../../src/entities/bosscore.js';
 import { BOSS_SUB, BOSS_TIER, ED, mkEnemy } from '../../src/entities/enemies.js';
 import { genDungeonFull } from '../../src/game/rooms.js';
 
@@ -210,4 +218,18 @@ test('Meldungen am selben Ort warten aufeinander, Schadenszahlen nicht', () => {
   floatTxt(300, 80, 'Heiltrank', '#fff');
   const w = game.floats.map((f) => +f.wait.toFixed(1));
   assert.deepEqual(w, [0, 0.6, 0, 1.2, 0]);
+});
+
+test('Nach einem Sturz am selben Endgegner wird es etwas leichter, bei anderen nicht', () => {
+  arena();
+  game.fell = null;
+  const a = mkEnemy('golem', 120, 100);
+  game.fell = { t: 'golem', n: 2 };
+  const b = mkEnemy('golem', 120, 100);
+  assert.ok(b.max < a.max && b.max > a.max * 0.8);
+  assert.equal(bossBite(b), 0.75);
+  assert.equal(bossBite(mkEnemy('mammoth', 120, 100)), 1);
+  game.fell.n = 99;
+  assert.equal(bossBite(b), 0.5);
+  game.fell = null;
 });

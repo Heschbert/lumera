@@ -15,7 +15,7 @@ import { PIT, RK } from '../world/tiles.js';
 
 /** Sekunden in einem ungelösten Rätselraum, bis ein Tipp kommt (auf „Entspannt“ nach vier). */
 const PUZZLE_WAIT = 40;
-/** Sekunden im Bosskampf, bis der Tipp zum Boss kommt. */
+/** Sekunden im Bosskampf, bis der Tipp zum Boss kommt (beim Moosgolem, dem ersten, schon nach 8). */
 const BOSS_WAIT = 25;
 /** Sekunden ohne Fortschritt in der Hauptaufgabe, bis an das Ziel erinnert wird. */
 const GOAL_WAIT = 300;
@@ -234,7 +234,10 @@ export function hintTick(dt) {
     bossT += dt;
     // Panzer (#83): nach ein paar abgeprallten Hieben sagen, welches Werkzeug hilft
     if ((game.boss.clank || 0) >= 4) hint('weak', weakTip(game.boss.t));
-    if (game.S.hp < hurtSeen - game.S.max * 0.3 || bossT > BOSS_WAIT)
+    if (
+      game.S.hp < hurtSeen - game.S.max * 0.3 ||
+      bossT > (game.boss.t === 'golem' ? 8 : BOSS_WAIT)
+    )
       hint('boss', BOSS_TIPS[game.boss.t]);
   }
   // Hauptaufgabe: lange kein Fortschritt

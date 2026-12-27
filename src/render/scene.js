@@ -960,7 +960,7 @@ function rageGlow(e) {
   cx.fill();
 }
 
-const onGround = (s) => s.k === 'puddle' || s.warn > 0;
+const onGround = (s) => s.k === 'puddle' || s.k === 'dust' || s.warn > 0;
 
 export function render() {
   cx.setTransform(1, 0, 0, 1, 0, 0);

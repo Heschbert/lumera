@@ -19,6 +19,27 @@ function warnRect(s, k, rgb) {
 }
 
 const DRAW = {
+  /** Moosgolem: Der Boden verliert die Farbe, reißt auf, grauer Staub steigt. */
+  dust(s, k) {
+    const R = s.area + 2;
+    if (k < 1) {
+      oval(`rgba(168,166,180,${0.2 + k * 0.45})`, R * k, R * 0.8 * k);
+      return oval(`rgba(255,90,60,${0.4 + k * 0.5})`, R, R * 0.8, 1.4);
+    }
+    cx.globalAlpha = Math.min(1, s.life * 2);
+    oval('#5c5a68', R, R * 0.8);
+    oval('#8f8c9c', R - 2, R * 0.8 - 2);
+    for (let i = 0; i < 5; i++) {
+      const a = i * 1.26 + s.x;
+      box('#3a3844', Math.cos(a) * R * 0.35 - 2, Math.sin(a) * R * 0.28, 5, 1.2);
+      box('#3a3844', Math.cos(a) * R * 0.6, Math.sin(a) * R * 0.48 - 1, 1.2, 4);
+    }
+    for (let i = 0; i < 6; i++) {
+      const u = (game.tm * 0.7 + i / 6) % 1;
+      box(`rgba(214,212,226,${1 - u})`, Math.sin(i * 7) * R * 0.7, 6 - u * 20, 2, 2);
+    }
+    cx.globalAlpha = 1;
+  },
   /** Breitseite: ein Ring zieht sich zu, der Schatten der Kugel wächst, dann splittert das Deck. */
   cannon(s, k) {
     if (k < 1) {

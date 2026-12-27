@@ -55,6 +55,7 @@ function run(e, sec) {
 }
 
 const WANT = {
+  moss: ['golem', 'dust'],
   mammoth: ['mammoth', 'dark'],
   labyr: ['taurox', 'disc'],
   nebel: ['kraken', 'tentacle'],
@@ -110,4 +111,32 @@ test('Morrhan: Staubfächer, Flammen, Schritt durch den Staub, Innehalten; in Ph
   e.hp = e.max * 0.3;
   run(e, 2);
   assert.ok(e.hummed, 'summt nicht');
+});
+
+test('Moosgolem: an der Wand lange benommen und harmlos, in der zweiten Hälfte zwei Sturmläufe', () => {
+  const charges = (p2) => {
+    const e = arena('moss', 'golem');
+    Object.assign(e, { st: 'walk', tt: 0, sgCd: 99, split: 1 });
+    if (p2) Object.assign(e, { hp: e.max * 0.4, p2: 1, waveCd: 99 });
+    let n = 0,
+      last = '';
+    for (let i = 0; i < 900 && e.st !== 'stun'; i++) {
+      e.sgCd = e.waveCd = 99;
+      updEnemy(e, 1 / 60);
+      if (e.st === 'charge' && last !== 'charge') n++;
+      last = e.st;
+    }
+    assert.equal(e.st, 'stun');
+    assert.ok(e.tt > 2, 'Lücke zu kurz');
+    // die Lücke nutzen, ohne bestraft zu werden
+    game.shots = [];
+    Object.assign(game.P, { x: e.x, y: e.y, inv: 0, roll: 0 });
+    game.state = 'play';
+    const hp = game.S.hp;
+    updEnemy(e, 1 / 60);
+    assert.equal(game.S.hp, hp, 'benommen tut er weh');
+    return n;
+  };
+  assert.equal(charges(false), 1);
+  assert.equal(charges(true), 2);
 });

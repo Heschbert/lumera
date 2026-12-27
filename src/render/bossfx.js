@@ -8,6 +8,19 @@ export function drawBossFx(cx, e) {
   if (!e.boss || e.hp <= 0) return;
   if (e.sg?.dark && e.hide) return;
   drawSteamArms(e);
+  if (e.st === 'wind' && (e.t === 'golem' || (e.t === 'mammoth' && e.mv === 'charge'))) {
+    // Bahn des Sturmlaufs: Wer sie sieht, weiß, wohin er ausweicht
+    cx.save();
+    cx.translate(e.x, e.y + e.r * 0.4);
+    cx.rotate(e.dir);
+    const g = cx.createLinearGradient(0, 0, 130, 0),
+      k = 0.3 + 0.2 * Math.sin(game.tm * 26);
+    g.addColorStop(0, `rgba(255,70,50,${k})`);
+    g.addColorStop(1, 'rgba(255,70,50,0)');
+    cx.fillStyle = g;
+    cx.fillRect(0, -e.r * 0.8, 130, e.r * 1.6);
+    cx.restore();
+  }
   if (WEAK[e.t]) {
     // offen: goldener, pulsierender Ring; gepanzert: schwacher Stahlschimmer
     const open = !armored(e);
