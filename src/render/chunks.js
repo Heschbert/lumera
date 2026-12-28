@@ -1,4 +1,5 @@
 /** Vorgerenderte Kachel-Ebenen in Chunks. Statische Welt wird nur einmal gezeichnet; Änderungen über setTile(). */
+import { caveBase, caveScenes } from './bearcave.js';
 import { drawDecor } from './decor.js';
 import { bakePale } from './moss.js';
 import { CH, RES, TS } from '../core/config.js';
@@ -51,7 +52,10 @@ function chunkDraw(w, ci, cj, clip) {
       const t = w.t[y * w.w + x];
       if (t !== WA) drawObj(w, g, t, x, y);
     }
+  const bear = w.id === 'mammoth';
+  if (bear) caveBase(g, w, ax, ay, bx, by);
   if (w.def) drawDecor(g, w, ax, ay, bx, by);
+  if (bear) caveScenes(g, w, ax, ay, bx, by);
   w.lm.forEach((l) => drawLandmark(g, l));
   if (w.id === 'over') bakePale(g, x0 * TS, y0 * TS, CH * TS, CH * TS);
   if (w.id === 'over' && game.S) {

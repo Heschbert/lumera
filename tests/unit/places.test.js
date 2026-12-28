@@ -142,3 +142,12 @@ test('Halle: An beiden Enden liegt die Tür neben der Kerbe und den Knöpfen, ni
   assert.equal(at(mid), mid - VW / 2);
   assert.equal(hallMid(mid, -10, 0, notch, keys), mid);
 });
+
+test('Bärenhöhle: Jeder Raum außer Eishalle und Lager hat sein eigenes Bild', async () => {
+  const { CAVE_ROOMS } = await import('../../src/render/bearcave.js');
+  const { DUN } = await import('../../src/world/dungeons.js');
+  const want = Object.entries(DUN.mammoth.rooms)
+    .filter(([, r]) => !r.boss && !r.span && !r.of)
+    .map(([k]) => k);
+  assert.deepEqual([...CAVE_ROOMS].sort(), want.sort());
+});
