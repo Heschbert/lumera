@@ -698,6 +698,17 @@ RUN.lair = function* (r) {
     } else yield [0, 0];
   }
 };
+/** Leere Arena: dem Lied nach, zu jedem im Sand, dann zu Morrhan. */
+RUN.lied = function* (r) {
+  while (D.game.run === r && !r.ending) {
+    const b =
+      r.body && !r.body.done ? r.body.o : r.i >= 3 ? r.m : r.i < 0 ? { x: 13.5, y: 34 } : null;
+    if (r.i !== r.pic) ((r.pic = r.i), want('lied-' + r.i));
+    yield b && Math.hypot(b.x * TS - D.P.x, b.y * TS - D.P.y) > 12
+      ? [b.x * TS - D.P.x, b.y * TS - D.P.y]
+      : [0, 0];
+  }
+};
 const await_ = {
   lair: await import('/src/world/lair.js'),
   wood: await import('/src/world/wood.js'),

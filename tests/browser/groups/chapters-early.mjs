@@ -186,11 +186,48 @@ export default async function ({ page, step, drain, talk, expect }) {
     }
     expect(open, 'Fallgitter bleibt zu');
     await talk('thea');
-    // Morrhan in der leeren Arena (Story S2): umblenden, reden, eine Wahl, zurück
+    // Die leere Arena bei Nacht: einen retten, zwei zerfallen lassen, dann zu Morrhan
+    for (
+      let i = 0;
+      i < 60 && !(await page.evaluate(() => window.__dbg.game.run?.id === 'lied'));
+      i++
+    ) {
+      if (await page.isVisible('#dlg')) await page.tap('#dlg');
+      await page.waitForTimeout(100);
+    }
+    await page.waitForFunction(() => window.__dbg.game.run && !window.__dbg.game.fadeDir);
+    await drain();
+    await page.evaluate(() => (window.__dbg.P.y = 34 * 16));
+    await page.waitForFunction(() => window.__dbg.game.run.body);
+    await page.evaluate(() => {
+      const { P, game } = window.__dbg,
+        o = game.run.body.o;
+      Object.assign(P, { x: o.x * 16, y: o.y * 16 + 6 });
+    });
+    await page.waitForFunction(
+      () => window.__dbg.game.run.saved === 1 && window.__dbg.game.run.notes === 3,
+    );
+    await page.evaluate(() => Object.assign(window.__dbg.P, { x: 13.5 * 16, y: 36 * 16 }));
+    for (let i = 1; i < 3; i++) {
+      await page.waitForFunction(
+        (i) => window.__dbg.game.run.i === i && window.__dbg.game.run.body,
+        i,
+      );
+      await page.evaluate(() => (window.__dbg.game.run.body.t = 12.8));
+    }
+    await page.waitForFunction(() => window.__dbg.game.run.up);
+    expect(await page.evaluate(() => window.__dbg.game.run.notes === 3), 'Töne stimmen nicht');
+    await page.evaluate(() => {
+      const { P, game } = window.__dbg;
+      Object.assign(P, { x: game.run.m.x * 16, y: game.run.m.y * 16 + 22 });
+    });
     for (let i = 0; i < 140; i++) {
       const st = await page.evaluate(() => ({
         f: window.__dbg.S.flags.an_mor,
-        free: !window.__dbg.world.npcs.some((n) => n.guest || n.hidden),
+        free:
+          !window.__dbg.game.run &&
+          !window.__dbg.game.fadeDir &&
+          !window.__dbg.world.npcs.some((n) => n.guest || n.hidden),
       }));
       if (st.f && st.free && !(await page.isVisible('#dlg'))) break;
       if (await page.isVisible('#dlg .ch button')) await page.tap('#dlg .ch button.tone-mit');

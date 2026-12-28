@@ -467,6 +467,8 @@ veränderliche Daten gehören in `game` oder `view`.
   Windschatten, drei Feuer gegen das Rudel) → vier Schalen vor der Höhle (Feld `eis`, sperrt den Eingang) → Eishalle (`HALLS.mammoth`).
   Winterwolf `wolf` (`entities/wolf.js`): fürchtet Licht, greift aus dem Dunkel und von hinten an.
 - Bärenhöhle (`render/bearcave.js`): Erde, Fels und je Raum ein Bild zu Krohs Geschichte, fest in die Bodenebene gemalt (`chunks.js`).
+- Leere Arena bei Nacht (`game/lied.js`, `world/lied.js`, `render/lied.js`, `an_mor`): beginnt nach Theas Urteil von selbst (`gate`). Wer bei den
+  dreien im Sand bleibt (`HOLD`), rettet sie; je Rettung ein Licht und ein Ton weniger (`r.notes`). Danach Morrhans Gespräch und die Wahl.
 - Antike als Spielszenen (v3.30): nach dem Orakel sperren Wachen das Archiv (`enterHouse`), Weg über die Luke `HATCH` (`world/aurelia.js`).
   Katakomben (`world|game|render/cata.js`, `an_cata`): Wachen mit Lampenkegel (`r.eye` füllt sich, Nischen sind Halte), dann `breach`: Der Koloss
   (`r.boss`) folgt Lio durch Wände, Schacht + Spiegel (`use`) hält ihn `DAZZLE` Sekunden auf. Er holt mit `HASTE` auf `NECK` Pixel auf und ist dort mit `STOMP` langsamer als Lio; die Winde (`WIND_UP`) schafft man nur, wenn er vorher geblendet ist. Käfige → `an_cell_<n>`, Gerettete stehen an der Luke.

@@ -24,13 +24,14 @@ import { enterWorld, transition } from './flow.js';
 import { cata } from './cata.js';
 import { eva } from './eva.js';
 import { lair } from './lair.js';
+import { lied } from './lied.js';
 import { lore } from './lore.js';
 import { roofs } from './roofs.js';
 import { storm } from './storm.js';
 import { tube } from './tube.js';
 import { wood } from './wood.js';
 
-export const RUNS = { wood, lair, storm, cata, lore, roofs, tube, eva };
+export const RUNS = { wood, lair, storm, lied, cata, lore, roofs, tube, eva };
 
 export function startRun(id) {
   const R = RUNS[id];

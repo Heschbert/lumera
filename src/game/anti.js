@@ -24,7 +24,7 @@ import { burst, hitEnemy } from '../entities/combat.js';
 import { joinCompanion } from './companions.js';
 import { enterWorld, showBanner, transition } from './flow.js';
 import { payPrice, priceHint } from './memory.js';
-import { MORRHAN, stage, bossStage } from './stage.js';
+import { stage, bossStage } from './stage.js';
 import { bark } from '../render/barks.js';
 import { diaryPage } from './diary.js';
 
@@ -392,8 +392,7 @@ function talkThea() {
     store();
     return say(
       [
-        'Thea|Du hast die Arena überlebt – du bist frei. Aber nicht aus Mitleid.',
-        'Thea|Unser Orakel Pythera sieht seit Wochen nur Untergang. Gestern hat sie einen Namen geflüstert. Deinen.',
+        'Thea|Du bist frei. So will es das Gesetz. Und unser Orakel Pythera hat gestern einen Namen geflüstert: deinen.',
         '|„Talia hat mir in der Arena das Leben gerettet. Gebt ihr die Freiheit.“',
         'Thea|Kaum einen Tag hier und feilschst schon mit dem Rat. Gut. Talia ist frei.',
       ],
@@ -401,14 +400,11 @@ function talkThea() {
         joinCompanion('talia');
         f.an_talia = 1;
         store();
-        say(
-          [
-            'Talia|Frei. Und das Erste, was ich damit mache, ist, einem Besen hinterherzulaufen.',
-            'Talia|Ich komme mit. Irgendwer muss dich ja am Leben halten.',
-            'Thea|Pythera wartet an der Prachtstraße im Norden.',
-          ],
-          morrhanArena,
-        );
+        // Danach beginnt die Nacht in der Arena von selbst (`gate` in game/lied.js)
+        say([
+          'Talia|Frei. Und das Erste, was ich damit mache, ist, einem Besen hinterherzulaufen. Irgendwer muss dich ja am Leben halten.',
+          'Thea|Pythera wartet an der Prachtstraße im Norden.',
+        ]);
       },
     );
   }
@@ -432,70 +428,6 @@ function talkThea() {
         'Erzähl mir von deiner Zeit! Gibt es dort einen Rat? Und ist er auch so langsam?',
       ]),
   ]);
-}
-
-/** Morrhan in der leeren Arena (Story S2): Er sagt Lio, was das Amulett nimmt. */
-function morrhanArena() {
-  const f = game.S.flags;
-  if (f.an_mor) return;
-  const [ax, ay] = [ARENA.x, ARENA.y + 1];
-  stage(
-    { x: ax, y: ay, night: 1, song: 'dread', cast: [{ ...MORRHAN, x: ax, y: ay - 1.9 }] },
-    (end) => {
-      say(
-        [
-          '|In der Nacht weckt dich ein Lied. Es kommt aus der leeren Arena.',
-          '|Morrhan sitzt im Sand und summt vor sich hin. ♪ ♪ ♪ ♪',
-          '|Miras Töne. Er hört auf, als er dich sieht.',
-          'Morrhan|Setz dich ruhig. Heute tue ich dir nichts. Du machst das gut, Junge.',
-        ],
-        () =>
-          say(
-            [
-              'Morrhan|Hast du dich nie gefragt, woher das Amulett sein Licht nimmt, wenn du jemanden rettest?',
-              'Morrhan|Es nimmt das hellste, das du hast. Deine Schwester. Ein Mensch gerettet, eine Erinnerung weniger.',
-              'Morrhan|Frag das Orakel. Ich lüge dich nicht an. Das habe ich nur einmal getan. Bei meiner Tochter.',
-            ],
-            () =>
-              ask(
-                'Morrhan',
-                'Du würdest für sie auch alles auslöschen. Sag nicht, dass es anders ist.',
-                [
-                  { t: '„Ich bin nicht wie du.“', tone: 'hart' },
-                  { t: '„Wie hieß sie?“', tone: 'mit' },
-                ],
-                (k) => {
-                  f.an_mor = f.mem_known = 1;
-                  choose('an_mor', k, {
-                    t: 'In der leeren Arena von Aurelia saß Morrhan. Er erklärte dir, was das Retten kostet.',
-                    k:
-                      k === 0
-                        ? 'Du hast gesagt, du bist nicht wie er.'
-                        : 'Du hast nach seiner Tochter gefragt.',
-                    tone: k === 0 ? 'hart' : 'mit',
-                    npc: 'morrhan',
-                  });
-                  consequence(
-                    'an_mor',
-                    'Jede Rettung nimmt Mira eine Erinnerung. Die Muscheln können sie festhalten.',
-                  );
-                  store();
-                  say(
-                    [
-                      k === 0
-                        ? 'Morrhan|Das habe ich auch gesagt. Am Anfang.'
-                        : 'Morrhan|… Nova. Das hat mich lange keiner mehr gefragt. Sie hat Steine gesammelt. Sterne, hat sie gesagt.',
-                      '|Er steht auf und klopft sich den Sand vom Mantel. Dann ist er fort.',
-                      '|Muscheln vergessen das Meer nie, sagt Mira immer. Vielleicht vergessen sie auch sonst nichts.',
-                    ],
-                    () => end(),
-                  );
-                },
-              ),
-          ),
-      );
-    },
-  );
 }
 
 /** Nach dem Bronzekoloss: Pythera und ihr Schattenkern. */

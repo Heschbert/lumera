@@ -354,13 +354,12 @@ Testspieler für Kapitel 2–7.
 - Funken und „Ohne Tipp gelöst“ nur noch als kurze Einblendung, „Für das Urfeuer: 1/3“ steht auf der Fundseite.
 - Erster Tipp in den drei Denkrätseln der Steinzeit nach 15 s (`tipAt`), Herzkammer ohne Zeile über dem Wächtertor.
 - Nicht übernommen: „Läuft auch ohne Netz“ ausschreiben (widerspricht #146).
-- Nach dem Flug: ein Denkrätsel in Kapitel 1 durch eine Gefahr ersetzen, Orakel-Strecke in Kapitel 2 spielbar machen, neue Begriffe im
+- Nach dem Flug: ein Denkrätsel in Kapitel 1 durch eine Gefahr ersetzen, neue Begriffe im
   Moostempel strecken, leere Räume der Bärenhöhle füllen, Kollegen fragen, wo sie aufgehört haben.
 
 ## Block Katzenrevier (28.12.2026, Flug um zwei Tage verschoben) – ERLEDIGT in v3.44.0
 
 - Der Zunder in Kapitel 1 liegt unter einer schlafenden Säbelzahnkatze (Anschleichen, Flucht oder Kampf) statt hinter dem Waage-Rätsel, das entfällt.
-- Danach: Orakel-Strecke in Kapitel 2.
 
 ## Block Bärenhöhle (28.12.2026) – ERLEDIGT in v3.45.0
 
@@ -370,3 +369,7 @@ Testspieler für Kapitel 2–7.
 
 - Schlüssel, Lebenskristall, Lebenskraut, Gluterz und Lichtsplitter blenden nur noch ihre Wirkung ein; andere Funde sind eine Seite statt zwei.
 - Kein Lichtsplitter mehr im Moostempel (dafür 50 Funken): Er kommt erst in der Steinzeit.
+
+## Block Leere Arena (28.12.2026) – ERLEDIGT in v3.47.0
+
+- Die Nacht mit Morrhan ist spielbar (`game/lied.js`): Drei zerfallen im Sand, jede Rettung kostet Miras Lied einen Ton. Theas Rede gekürzt.
