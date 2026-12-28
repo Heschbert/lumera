@@ -373,3 +373,7 @@ Testspieler für Kapitel 2–7.
 ## Block Leere Arena (28.12.2026) – ERLEDIGT in v3.47.0
 
 - Die Nacht mit Morrhan ist spielbar (`game/lied.js`): Drei zerfallen im Sand, jede Rettung kostet Miras Lied einen Ton. Theas Rede gekürzt.
+
+## Block Schalen vor der Bärenhöhle (28.12.2026) – ERLEDIGT in v3.47.1
+
+- Der Nutzer hing an der letzten Schale: Ein Stein ist weg (32 statt 53 Schritte), die Fackel brennt 14 statt 11 Felder weit.

@@ -121,12 +121,12 @@ export const LANDS = {
           '....z.#...#..',
           '.#z..#.......',
           '.z..kk##...k.',
-          '..#.#...#e.#.',
+          '..#.....#e.#.',
           '...#.e.k.....',
           '.............',
         ],
         SN,
-        { k: 'eis', id: 'fire', glut: 11 },
+        { k: 'eis', id: 'fire', glut: 14 },
       );
       // Herdensteppe: offenes Gras und Sand, Knochen am großen Wasserloch
       const [ex, ey] = k.at(57, 30);
