@@ -24,30 +24,21 @@ const LOOK = {
         ]);
     }
   },
-  bundles(cx, open) {
-    box(cx, [
-      [-1, -10, 2, 15, '#6a4a26'],
-      [-8, -9, 16, 1, '#8a6234'],
-      [-8, -8, 1, 5, '#8a8478'],
-      [7, -8, 1, 5, '#8a8478'],
-    ]);
-    for (const [x, y] of open
-      ? [
-          [-9, 1],
-          [4, 2],
-        ]
-      : [
-          [-10, -4],
-          [5, -4],
-          [-9, 2],
-          [3, 3],
-          [-3, 4],
-        ])
+  /** Zugang zum Katzenrevier: niedergetretenes hohes Gras, davor Knochen. */
+  lair(cx) {
+    for (let i = 0; i < 13; i++) {
+      const x = -12 + i * 2,
+        h = Math.abs(i - 6) < 2 ? 6 : 12 + ((i * 7) % 5);
       box(cx, [
-        [x, y, 6, 4, '#b89a4a'],
-        [x, y + 2, 6, 1, '#5a3a1c'],
-        [x + 2, y - 1, 2, 1, '#d8bc68'],
+        [x, 4 - h, 1.4, h, i % 3 ? '#a88a3a' : '#cdae54'],
+        [x, 3 - h, 1.4, 2, '#e8cf7c'],
       ]);
+    }
+    box(cx, [
+      [-5, 3, 10, 2, '#e6dcc4'],
+      [-6, 2, 2, 4, '#e6dcc4'],
+      [4, 2, 2, 4, '#e6dcc4'],
+    ]);
   },
   logjam(cx, open) {
     box(cx, [

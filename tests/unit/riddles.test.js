@@ -16,9 +16,9 @@ const perms = (n) =>
     : [[]];
 
 test('Jeder Fundort vor den Toren hat ein eigenes Rätsel', () => {
-  const ids = [...FLINTS, ...MAP_PARTS, ...FORTY].filter((c) => !c.hidden).map((c) => c.rz);
-  // das neunte ist das Floß im Schiffsfriedhof (seafaring.test.js)
-  assert.equal(new Set(ids).size, 8);
+  const ids = [...FLINTS, ...MAP_PARTS, ...FORTY].filter((c) => !c.hidden && c.rz).map((c) => c.rz);
+  // ohne Rätsel: das Floß im Schiffsfriedhof (seafaring.test.js) und das Katzenrevier (lair.test.js)
+  assert.equal(new Set(ids).size, 7);
   for (const id of ids) assert.ok(RIDDLES[id], id);
 });
 
@@ -61,23 +61,6 @@ test('Schatullen: jede Runde hat genau eine Antwort, alle drei kommen vor', () =
   assert.equal(new Set(at).size, 3);
   for (let n = 0; n < 12; n++)
     assert.equal(new Set(KINDS.lies.init(RIDDLES.caskets, n).ids).size, 3, 'Runde doppelt');
-});
-
-test('Waage: Raten gewinnt nie, zweimal richtig wiegen immer', () => {
-  const r = RIDDLES.bundles,
-    K = KINDS.scale;
-  const weigh = (s, l, rr) =>
-    K.act(r, { ...s, side: s.side.map((_, i) => (l.includes(i) ? 1 : rr.includes(i) ? 2 : 0)) });
-  let s = K.init(r);
-  for (let i = 0; i < 9; i++) assert.equal(K.take(s, i), null);
-  assert.equal(weigh(s, [0, 1], [2]), null, 'ungleich viele');
-  // schlechte Wägung: danach bleibt immer mehr als eins übrig
-  const bad = weigh(weigh(s, [0], [1]), [2], [3]);
-  assert.ok(bad.cand.length > 1 && bad.cand.every((i) => !K.take(bad, i)));
-  s = weigh(s, [0, 1, 2], [3, 4, 5]);
-  s = weigh(s, [s.cand[0]], [s.cand[1]]);
-  assert.equal(s.cand.length, 1);
-  assert.ok(K.take(s, s.cand[0]).won);
 });
 
 test('Buchstabenräder: Lösung einstellbar, Geheimschrift und Morsezeichen passen', () => {

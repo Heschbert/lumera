@@ -15,6 +15,7 @@ import { duskAI, duskWard } from './dusk.js';
 import { kesselAI, kesselWard } from './kessel.js';
 import { hoplitAI, hoplitWard } from './hoplit.js';
 import { grauAI, grauWard } from './grau.js';
+import { catAI } from './cat.js';
 import { wolfAI, wolfWard } from './wolf.js';
 import { areaLevel, enemyHpMul } from '../game/progress.js';
 import { VW } from '../render/view.js';
@@ -52,6 +53,7 @@ export const ED = {
   stormwyrm: { hp: 16, sp: 85, dmg: 2, r: 12, boss: 1, ai: 'storm', name: 'Sturmwurm Vael' },
   // Steinzeit
   wolf: { hp: 3, sp: 58, dmg: 2, r: 6 },
+  cat: { hp: 13, xp: 8, sp: 84, dmg: 2, r: 11, scale: 2.2, name: 'Säbelzahnkatze' },
   hoplit: { hp: 5, sp: 30, dmg: 2, r: 7 },
   shard: { hp: 6, sp: 62, dmg: 2, r: 7 },
   echo: { hp: 5, sp: 80, dmg: 2, r: 6 },
@@ -156,6 +158,7 @@ const OWN_AI = {
   varga: vargaAI,
   grau: grauAI,
   wolf: wolfAI,
+  cat: catAI,
   hoplit: hoplitAI,
   kessel: kesselAI,
 };
@@ -286,7 +289,7 @@ function updEnemyInner(e, dt) {
   // Nebel allein tut nicht weh, und Varga trifft nur mit dem Säbel
   // `soft`: längerer Kampf, dafür schwächere Treffer (Anteil, siehe `bossBite`), und benommen tut er nicht weh:
   // Sonst bestrafte die Lücke den, der sie nutzt
-  const harmless = (e.ward && e.st !== 'lunge') || (e.soft && e.st === 'stun');
+  const harmless = ((e.ward || e.t === 'cat') && e.st !== 'lunge') || (e.soft && e.st === 'stun');
   if (dist < e.r + 5 && !e.hide && !harmless && e.kt <= 0)
     hurtPlayer(e.dmg, e.x, e.y, POISON[e.t] || 0);
   if (e.ai === 'morrhan') return morrhanAI(e, dt, { dist, ang });

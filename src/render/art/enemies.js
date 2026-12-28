@@ -365,6 +365,28 @@ const SABER_B = [
   '.OO.....OO....OO..',
 ];
 
+// Dieselbe Katze im Schlaf und mit gehobenem Kopf (Katzenrevier)
+const CAT_SLEEP = [
+  '...........O.O....',
+  '....ooooooooooo...',
+  '..oooosoosooooooo.',
+  '.oosoosoosoooOOooo',
+  'ooosoosoosooooooon',
+  'OoobbbbbbboOooowb.',
+  '.OOooooooooOoooOO.',
+];
+const CAT_UP = [
+  '..............O.O.',
+  '.............ooooo',
+  '............ooeoon',
+  '....oooooooooooooo',
+  '..oooosoosoooooww.',
+  '.oosoosoosooooow..',
+  'ooosoosoosoooOw...',
+  'OoobbbbbbboOooo...',
+  '.OOooooooooOoooOO.',
+];
+
 // Antike: Wildschwein (Seitenansicht nach rechts)
 const BOAR_PAL = {
   h: '#2a1a10',
@@ -495,6 +517,8 @@ export function defineEnemies() {
   defineSprite('scorp_1', SCORP_B, SCORP_PAL, { ay: 13 });
   defineSprite('saber_0', SABER, SABER_PAL, { ay: 10 });
   defineSprite('saber_1', SABER_B, SABER_PAL, { ay: 10 });
+  defineSprite('cat_sleep', CAT_SLEEP, SABER_PAL, { ay: 7 });
+  defineSprite('cat_up', CAT_UP, SABER_PAL, { ay: 9 });
   defineSprite('boar_0', BOAR, BOAR_PAL, { ay: 10 });
   defineSprite('boar_1', BOAR_B, BOAR_PAL, { ay: 10 });
   defineSprite('crab_0', CRAB, CRAB_PAL, { ay: 8 });

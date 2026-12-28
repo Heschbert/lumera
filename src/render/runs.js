@@ -3,6 +3,7 @@
 import { game } from '../core/state.js';
 import { cataGround, cataTop } from './cata.js';
 import { evaGround, evaTop } from './eva.js';
+import { lairGround, lairTop } from './lair.js';
 import { loreGround, loreTop } from './lore.js';
 import { roofsGround, roofsTop } from './roofs.js';
 import { tubeDoor, tubeGround, tubeTop } from './tube.js';
@@ -11,6 +12,7 @@ import { stormGround, stormTop } from './storm.js';
 
 const DRAW = {
   wood: [woodGround, woodTop],
+  lair: [lairGround, lairTop],
   storm: [stormGround, null, stormTop],
   tube: [tubeGround, tubeTop],
   eva: [evaGround, evaTop],

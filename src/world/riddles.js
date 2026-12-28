@@ -129,41 +129,6 @@ export const KINDS = {
       return k < 0 ? null : s.map((v, i) => (i === k ? r.wheels[i].indexOf(r.word[i]) : v));
     },
   },
-  /**
-   * Waage: Eines von neun Bündeln ist leichter. Es steht nicht vorher fest: Die Waage zeigt immer das, was am meisten
-   * offenlässt. Raten hilft also nie, sauberes Denken immer. `side`: 0 Boden, 1 links, 2 rechts.
-   */
-  scale: {
-    init: () => ({ cand: range(9), side: Array(9).fill(0), hist: [], won: 0 }),
-    place: (s, i) => ({ ...s, side: s.side.map((v, k) => (k === i ? (v + 1) % 3 : v)) }),
-    act(r, s) {
-      const on = (n) => range(9).filter((i) => s.side[i] === n),
-        l = on(1),
-        rr = on(2);
-      if (!l.length || l.length !== rr.length || s.hist.length >= r.tries) return null;
-      const parts = [on(0), l, rr].map((g) => g.filter((i) => s.cand.includes(i)));
-      const out = [0, 1, 2].reduce((a, b) => (parts[b].length > parts[a].length ? b : a));
-      return {
-        ...s,
-        cand: parts[out],
-        side: Array(9).fill(0),
-        hist: [...s.hist, { l, r: rr, out }],
-      };
-    },
-    /** Ein Bündel nehmen: nur richtig, wenn es das einzig mögliche ist. */
-    take: (s, i) => (s.cand.length === 1 && s.cand[0] === i ? { ...s, won: 1 } : null),
-    won: (r, s) => !!s.won,
-    tip(r, s) {
-      if (s.cand.length === 1) return { ...s, won: 1 };
-      const n = Math.ceil(s.cand.length / 3);
-      if ((r.tries - s.hist.length - 1 ? 9 : 3) < s.cand.length) return KINDS.scale.init(r);
-      const side = range(9).map((i) => {
-        const k = s.cand.indexOf(i);
-        return k < 0 ? 0 : k < n ? 1 : k < 2 * n ? 2 : 0;
-      });
-      return KINDS.scale.act(r, { ...s, side });
-    },
-  },
   /** Drei Schatullen, `truth` Inschriften sind wahr. `rounds`: [truth, [Text, wo die Aussage stimmt] × 3]. */
   lies: {
     init: (r, n = 0) => ({ ids: threeOf(r, n), n, round: 0 }),

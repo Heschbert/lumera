@@ -218,7 +218,7 @@ function talkBruk() {
         pick('bruk_flint', [
           `Du hast ${n} von drei Dingen. Bruk kann zählen. Bis drei.`,
           'Im Urwald im Westen: ein Kreis aus Büschen. Mitte von Kreis: Feuerstein. Nimm Schwert.',
-          'In Steppe im Osten: Felsnase. Oben Zunder. Aber Säbelzähne! Warten, bis Katze springt, dann ausweichen.',
+          'In Steppe im Osten: Felsnase, dahinter große Katze. Schläft auf Zunder. Leise, Fremder. Ganz leise.',
           'Im Südwesten: Felsloch mit trockenem Holz. Felsbrocken davor. Du hast Krach-Kugeln?',
         ]),
     ]);

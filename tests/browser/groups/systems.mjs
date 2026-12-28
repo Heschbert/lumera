@@ -194,23 +194,6 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
         window.__dbg.S.flags.rz_stones,
       ]);
       expect(st[0] && st[1], 'Feuerstein fehlt nach dem Steinkreis');
-      // Waage: 1 2 3 gegen 4 5 6, dann 7 gegen 8, übrig bleibt 9 oder eine Seite
-      await open('bundles');
-      await page.waitForSelector('#drill');
-      await page.tap('#ruleCard');
-      const b = (i) => [9 + i * 12, 70];
-      let sc = KINDS.scale.init(RIDDLES.bundles);
-      while (sc.cand.length > 1) {
-        const next = KINDS.scale.tip(RIDDLES.bundles, sc),
-          h = next.hist.at(-1);
-        for (const i of h.l) await tap(...b(i));
-        for (const i of h.r) (await tap(...b(i)), await tap(...b(i)));
-        await tap(135, 75);
-        sc = next;
-      }
-      await tap(...b(sc.cand[0]));
-      await tap(135, 75);
-      await solved('Waage');
       // alle übrigen: Tipps allein führen ans Ziel, danach ist die Welt wieder frei
       for (const id of Object.keys(RIDDLES)) {
         await open(id, { tipAfter: 0 });

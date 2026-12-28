@@ -730,8 +730,8 @@ export function drawChest(c) {
     op = game.S.opened[c.id];
   cx.save();
   cx.translate(x, y);
-  if (c.rz) {
-    drawRiddleSpot(cx, c.rz, op, chestWaits(c, game.S) ? null : game.tm + c.x);
+  if (c.rz || c.run) {
+    drawRiddleSpot(cx, c.rz || c.run, op, chestWaits(c, game.S) ? null : game.tm + c.x);
     return cx.restore();
   }
   cx.fillStyle = 'rgba(0,0,0,.3)';
@@ -1223,6 +1223,25 @@ export function drawEnemy(e) {
         swap: sw,
         swapKey: sw && 'w' + (e.reg || reg),
       });
+      break;
+    }
+    case 'cat': {
+      // Säbelzahnkatze im eigenen Revier: duckt sich, springt lang, liegt benommen am Fels
+      const left =
+          Math.cos(e.st === 'lunge' || e.st === 'wind' ? e.dir : Math.atan2(P.y - e.y, P.x - e.x)) <
+          0,
+        low = e.st === 'wind' || e.st === 'rest';
+      if (e.st === 'wind') cx.translate(Math.sin(a * 50) * 0.5, 0);
+      drawSprite(
+        low || e.home
+          ? 'cat_up'
+          : Math.floor(a * (e.st === 'lunge' ? 5 : 11)) % 2
+            ? 'saber_1'
+            : 'saber_0',
+        0,
+        5,
+        { flash, flip: left },
+      );
       break;
     }
     case 'scorp': {

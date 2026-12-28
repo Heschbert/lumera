@@ -192,6 +192,40 @@ export default async function ({ page, step, drain, expect }) {
   await step('Moostempel: Farben durch die Herzkammer tragen', () => hall('moss'));
 
   await step(
+    'Steinzeit: Katzenrevier, entdeckt werden, Zunder nehmen, Flucht nach Westen',
+    async () => {
+      const { CAT, EARSHOT, GRASS, NEST } = await import('../../../src/world/lair.js');
+      const { FLINTS } = await import('../../../src/world/stone.js');
+      await go('stone', ['st_ula', 'st_lang', 'st_met'], ['st_lair', 'st_fire', 'st_cat'], 'bombs');
+      await page.evaluate(() => delete window.__dbg.S.opened['st:f2']);
+      await put(FLINTS[1].x - 0.5, FLINTS[1].y + 0.4, 1);
+      await page.tap('#bA');
+      await running('lair');
+      await drain();
+      // Im Gras fällt Lio beim Blick nicht auf und hat einen neuen Halt
+      await put(GRASS[0].x - 0.5, GRASS[0].y - 0.5);
+      await until(() => window.__dbg.game.run.cover === 0);
+      await page.evaluate(() => Object.assign(window.__dbg.game.run, { nap: 'look', nt: 1.5 }));
+      await until(() => window.__dbg.game.run.nap === 'calm');
+      expect(await page.evaluate(() => !window.__dbg.game.run.heat), 'im Gras gesehen');
+      // Vor ihrer Nase wacht sie immer auf: zurück zum Halt
+      await put(CAT.x - 1.3, CAT.y - 0.5);
+      await until(() => window.__dbg.game.run.falls === 1 && !window.__dbg.game.run.over);
+      const x = await page.evaluate(() => window.__dbg.P.x / 16);
+      expect(x > EARSHOT && Math.abs(x - GRASS[0].x) < 1, 'falscher Halt: ' + x);
+      await put(NEST.x - 0.5, NEST.y - 0.3);
+      await until(() => window.__dbg.game.run.st === 'flee' && window.__dbg.game.run.cat?.hp > 0);
+      await page.evaluate(() => Object.assign(window.__dbg.P, { x: 5 * 16, y: 9 * 16 }));
+      await landed('stone');
+      const r = await page.evaluate(() => [
+        window.__dbg.S.flags.st_lair,
+        window.__dbg.S.opened['st:f2'],
+        window.__dbg.S.flags.st_cat,
+      ]);
+      expect(r[0] && r[1] && !r[2], 'Zunder fehlt nach der Flucht: ' + r);
+    },
+  );
+  await step(
     'Steinzeit: durch das Tor in den Schneesturm, drei Feuer, Eis vor der Höhle',
     async () => {
       await go('stone', ['st_ula', 'st_lang', 'st_met', 'st_fire', 'st_sab'], ['st_storm'], 'fire');

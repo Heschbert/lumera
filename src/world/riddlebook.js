@@ -20,19 +20,6 @@ export const RIDDLES = {
     ],
     start: [1, 0, 1, 0, 1, 0, 1, 0, 0],
   },
-  bundles: {
-    kind: 'scale',
-    tipAt: 15,
-    title: 'Neun Bündel Zunder',
-    info: 'Nur eins ist trocken. Trocken ist leichter.',
-    msg: 'Einmal antippen: links. Zweimal: rechts.',
-    rule: [
-      'Du darfst zweimal wiegen, dann musst du ein Bündel nehmen.',
-      'Lege mehrere Bündel zugleich auf, auf beide Seiten gleich viele.',
-      'Greifst du daneben, sind es neue Bündel: Was du vorher gewogen hast, gilt nicht mehr.',
-    ],
-    tries: 2,
-  },
   logjam: {
     kind: 'logs',
     tipAt: 15,

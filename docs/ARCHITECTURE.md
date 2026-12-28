@@ -460,6 +460,9 @@ veränderliche Daten gehören in `game` oder `view`.
   durch Bäume, `e.prey` = Ziel statt Lio. Moostempel: acht statt elf Räume (Migration v26), Herzkammer `HALLS.moss`: Lio trägt die Farbe
   `st.c` ('y', 'b', 'by'), Wurzeln Y, B, G weichen genau ihr, das Herz H braucht Grün. Nacht der Leere: nach der Wahl die Flucht mit Mira
   (`game/nightrun.js`, `game.flee`, Staubwand `f.front`, `SLIPS` = wo sie loslässt, `nightDust` in `render/wood.js`); `c0_far` = bis zu den Felsen.
+- Katzenrevier (`game/lair.js`, `world/lair.js`, `st_lair`): Fundort des Zunders (Truhe mit Feld `run` statt `rz` startet die Szene). Anschleichen
+  im Takt `NAP` (Schlaf, Regen, Blick), `notice` = Auffallen, hohes Gras `GRASS` verbirgt und ist Halt. Mit dem Zunder wacht die Katze auf
+  (`entities/cat.js`: ducken, springen, benommen am Fels). Flucht oder Kampf; `st_cat` = sie ist tot. Bild: `render/lair.js`.
 - Steinzeit als Spielszenen (v3.29): Ula gibt die Glutfackel nach der Sabotage. Tor → Schneesturm (`game/storm.js`, `st_storm`: Glut, Böen,
   Windschatten, drei Feuer gegen das Rudel) → vier Schalen vor der Höhle (Feld `eis`, sperrt den Eingang) → Eishalle (`HALLS.mammoth`).
   Winterwolf `wolf` (`entities/wolf.js`): fürchtet Licht, greift aus dem Dunkel und von hinten an.
@@ -798,7 +801,7 @@ Schlüssel werden geprüft, alles andere verworfen. Formatänderungen:
 - Denkrätsel vor den Toren (#129, v3.17): Regeln je Art in `world/riddles.js` (`KINDS`: init, act, won, tip; `solve` = Breitensuche),
   Aufgaben in `world/riddlebook.js`, Worte/Belohnung in `game/riddles.js` (`riddle(id, done)`, Flagge `rz_<id>`), Szene in
   `ui/games/riddle.js` (`VIEW` je Art, Tipps nach `diff().tip`, Zwischenstand je Sitzung, „Von vorn“, Regelkarte aus `rule`). Fundorte: Truhe mit Feld `rz`, Bild in
-  `render/riddles.js`. Steinzeit stones/bundles/logjam, Antike caskets (Kleon), Seefahrt compass/clam (das dritte Teil holt das Floß), Industrie night (Hanna),
+  `render/riddles.js`. Steinzeit stones/logjam (der Zunder liegt im Katzenrevier), Antike caskets (Kleon), Seefahrt compass/clam (das dritte Teil holt das Floß), Industrie night (Hanna),
   headline/graves/cipher, Strom morse (Ida), Zukunft memory (Robbi). Neues Rätsel: Eintrag im Buch, Worte, Bild; Tests prüfen es mit.
 - Zeitdruck (#86, v2.1): `ask(who, tx, opts, cb, { timer, def })` zeigt einen schrumpfenden Balken; läuft er ab,
   gilt `def`. Eingesetzt bei Bricks letzten Worten, dem Fremden am Waldpfad und dem fliehenden Kämpfer – nie bei

@@ -663,7 +663,43 @@ RUN.wood = function* (r) {
     yield [p.x - D.P.x, p.y - D.P.y];
   }
 };
+/** Katzenrevier: von Gras zu Gras, still stehen, sobald sie sich regt; danach nach Westen, Sprüngen ausweichen. */
+RUN.lair = function* (r) {
+  const { CAT, GRASS, NEST } = await_.lair,
+    stops = [...GRASS, { x: NEST.x + 0.6, y: NEST.y + 0.6 }];
+  let see = 0,
+    was = '',
+    pic = 0;
+  const go = (x, y) => {
+    const way = path((a, b) => a === Math.floor(x) && b === Math.floor(y));
+    return way?.length ? toward(way) : [x * TS - D.P.x, y * TS - D.P.y];
+  };
+  while (D.game.run === r && !r.ending) {
+    if (r.st !== was) ((was = r.st), want('revier-' + was));
+    if (r.nap === 'look' && !pic) ((pic = 1), want('revier-blick'));
+    if (r.st === 'sneak') {
+      see = r.nap === 'calm' ? 0 : see + DT;
+      const x = D.P.x / TS,
+        next = stops.find((s) => s.x > x + 0.8);
+      const slow = r.cover >= 0 && r.grass && r.nap === 'calm' && r.nt < 1;
+      yield (r.told && see > REACT) || slow
+        ? [0, 0]
+        : next && x < CAT.x - 2
+          ? go(next.x, next.y)
+          : go(stops[3].x, stops[3].y);
+    } else if (r.st === 'flee') {
+      const g = danger();
+      fear = g ? fear + DT : 0;
+      if (g && fear > REACT) {
+        if (g[2] && D.P.rcd <= 0) inp.rp = 1;
+        yield [g[0], g[1]];
+      } else if (opt.pick === 'last' && r.cat?.hp > 0) yield fightFrame(r.cat);
+      else yield go(4.5, 9);
+    } else yield [0, 0];
+  }
+};
 const await_ = {
+  lair: await import('/src/world/lair.js'),
   wood: await import('/src/world/wood.js'),
   storm: await import('/src/world/storm.js'),
 };

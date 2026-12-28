@@ -22,14 +22,6 @@ const TALK = {
     again: '|Der Steinkreis. Der Spalt ist noch zu.',
     post: '|Alle neun stehen. Der Boden seufzt, und der Spalt öffnet sich. Wer das gebaut hat, ist lange tot.',
   },
-  bundles: {
-    pre: [
-      '|Neun Bündel Gras und Baumschwamm, hier hat jemand für den Winter gesammelt. Dann kam der Regen.',
-      '|Nur ein Bündel ist innen trocken geblieben. Von außen sehen alle gleich aus. Daneben liegt eine Astgabel wie eine Waage.',
-    ],
-    again: '|Neun Bündel, eine Waage. Eins ist trocken.',
-    post: '|Du brichst das Bündel auf. Staubtrocken. Es riecht nach einem Sommer, den hier keiner mehr kennt.',
-  },
   logjam: {
     pre: [
       '|Ein eingestürzter Unterstand. Die Stämme haben sich ineinander verkeilt. Ganz unten liegt ein heller, trockener.',
@@ -111,7 +103,7 @@ const TALK = {
 /** Fundorte vor ihrem Auftrag (#130): Lio sieht sie, aber sie gehen ihn noch nichts an. */
 export const WAITS = {
   stones: '|Neun Steine im Moos, im Quadrat. Du lässt sie, wie sie sind.',
-  bundles: '|Neun Bündel Gras. Jemand hat für den Winter gesammelt.',
+  lair: '|Hohes Gras, plattgetreten. Davor ein Knochen. Hier willst du nicht hinein, solange du nicht musst.',
   logjam: '|Ein eingestürzter Unterstand. Besser nichts anfassen.',
   compass: '|Eine alte Kiste mit einem Kompass-Schloss. Sie gehört dir nicht.',
   clam: '|Eine Riesenmuschel, fest geschlossen.',
