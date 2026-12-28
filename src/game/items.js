@@ -112,6 +112,15 @@ export const itemInfo = (it) =>
     ? 'Deine Klinge. A schlägt zu, A halten ist der Rundumschlag. Hadra im Dorf schmiedet sie besser.'
     : ITEM[it][1];
 
+/** Funde, die sich in einer Zeile erklären: kurze Einblendung mit der Wirkung, keine Seite zum Wegtippen. */
+const QUICK = {
+  key: 'öffnet hier eine Tür',
+  heart: 'Leben +15',
+  hp: 'Leben +5',
+  ore: 'für Hadras Schmiede',
+  shard: 'Leben +3, Licht +2',
+};
+
 export function giveItem(it, done) {
   sfx.chest();
   const [n, d] = ITEM[it];
@@ -167,11 +176,14 @@ export function giveItem(it, done) {
   const first = !game.S.flags['seen_' + it] && !/^(map|s)\d+$/.test(it);
   game.S.flags['seen_' + it] = 1;
   game.P.hold = { it, t: first ? 1.4 : 0.7 };
-  if (!first) {
-    showBanner([n, ...extra.map((l) => l.slice(1))].join(' · '), true);
+  if (!first || QUICK[it]) {
+    showBanner(
+      [n, ...(QUICK[it] ? [QUICK[it]] : []), ...extra.map((l) => l.slice(1))].join(' · '),
+      true,
+    );
     return done && done();
   }
-  say(['|Du erhältst: ' + n + '!' + count, '|' + d, ...extra], done);
+  say([`|Du erhältst: ${n}! ${d}${count}`, ...extra], done);
 }
 
 export function openChest(c) {

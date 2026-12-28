@@ -360,8 +360,13 @@ Testspieler für Kapitel 2–7.
 ## Block Katzenrevier (28.12.2026, Flug um zwei Tage verschoben) – ERLEDIGT in v3.44.0
 
 - Der Zunder in Kapitel 1 liegt unter einer schlafenden Säbelzahnkatze (Anschleichen, Flucht oder Kampf) statt hinter dem Waage-Rätsel, das entfällt.
-- Danach: neue Begriffe im Moostempel strecken, Orakel-Strecke in Kapitel 2.
+- Danach: Orakel-Strecke in Kapitel 2.
 
 ## Block Bärenhöhle (28.12.2026) – ERLEDIGT in v3.45.0
 
 - Acht leere Räume haben Erde, Fels und ein eigenes Bild: Krohs Spur, Jagdbilder, seine Kerben, das Lager seines Sohnes, der Mann in Schwarz.
+
+## Block Moostempel entzerrt (28.12.2026) – ERLEDIGT in v3.46.0
+
+- Schlüssel, Lebenskristall, Lebenskraut, Gluterz und Lichtsplitter blenden nur noch ihre Wirkung ein; andere Funde sind eine Seite statt zwei.
+- Kein Lichtsplitter mehr im Moostempel (dafür 50 Funken): Er kommt erst in der Steinzeit.

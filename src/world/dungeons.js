@@ -123,7 +123,7 @@ export const DUN = {
         e: ['bat', 'bat'],
         chest: 's20',
         pz: 'plates',
-        pzChest: 'shard',
+        pzChest: 's50',
         m: [
           '.............',
           '..B.......B..',
