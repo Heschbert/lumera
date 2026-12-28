@@ -362,6 +362,6 @@ Testspieler für Kapitel 2–7.
 - Der Zunder in Kapitel 1 liegt unter einer schlafenden Säbelzahnkatze (Anschleichen, Flucht oder Kampf) statt hinter dem Waage-Rätsel, das entfällt.
 - Danach: neue Begriffe im Moostempel strecken, Orakel-Strecke in Kapitel 2.
 
-## Block Bärenhöhle (28.12.2026) – GEBAUT, wartet auf den Nutzer
+## Block Bärenhöhle (28.12.2026) – ERLEDIGT in v3.45.0
 
 - Acht leere Räume haben Erde, Fels und ein eigenes Bild: Krohs Spur, Jagdbilder, seine Kerben, das Lager seines Sohnes, der Mann in Schwarz.
