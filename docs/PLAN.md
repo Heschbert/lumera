@@ -357,7 +357,7 @@ Testspieler für Kapitel 2–7.
 - Nach dem Flug: ein Denkrätsel in Kapitel 1 durch eine Gefahr ersetzen, Orakel-Strecke in Kapitel 2 spielbar machen, neue Begriffe im
   Moostempel strecken, leere Räume der Bärenhöhle füllen, Kollegen fragen, wo sie aufgehört haben.
 
-## Block Katzenrevier (28.12.2026, Flug um zwei Tage verschoben) – GEBAUT, wartet auf den Nutzer
+## Block Katzenrevier (28.12.2026, Flug um zwei Tage verschoben) – ERLEDIGT in v3.44.0
 
 - Der Zunder in Kapitel 1 liegt unter einer schlafenden Säbelzahnkatze (Anschleichen, Flucht oder Kampf) statt hinter dem Waage-Rätsel, das entfällt.
 - Danach: leere Räume der Bärenhöhle, neue Begriffe im Moostempel strecken, Orakel-Strecke in Kapitel 2.
