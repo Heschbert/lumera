@@ -24,10 +24,10 @@ export const AMBIENT = {
     'Es kommt Farbe zurück. Ein bisschen.',
   ],
   stone: [
-    'Feuer gut. Feuer warm.',
-    'Große Katzen im Osten. Vorsicht.',
-    'Kroh redet nicht mehr.',
-    'Ula weiß alles.',
+    'Seit Morrhan hier war, haben alle Angst.',
+    'Pass im Osten auf die großen Katzen auf!',
+    'Kroh redet mit keinem mehr, seit sein Sohn tot ist.',
+    'Wenn du verletzt bist, geh zu Ula.',
   ],
   anti: [
     'Das Orakel spricht nur noch vom Untergang.',

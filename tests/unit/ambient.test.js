@@ -11,7 +11,7 @@ test('Sprüche folgen der Lage: nach dem Kapitel andere, je nach Entscheidung', 
     all = (id) => ambientLines(id, S).join(' ');
   for (const id of ['stone', 'anti', 'sea', 'steam', 'elec', 'city', 'space'])
     assert.ok(ambientLines(id, S).length >= 4, id);
-  assert.match(all('stone'), /Krohs Speer steht noch am Fels/);
+  assert.match(all('stone'), /Kroh redet mit keinem mehr/);
   S.flags.st_end = S.flags.kroh_saved = 1;
   assert.match(all('stone'), /Kroh passt jetzt auf das Feuer auf/);
   assert.doesNotMatch(all('stone'), /Speer steht/);
