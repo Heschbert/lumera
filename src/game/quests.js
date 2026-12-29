@@ -1,3 +1,4 @@
+import { game } from '../core/state.js';
 import { JUDGE, antiAt } from '../world/anti.js';
 import { ARCHIVE_DOOR, HATCH } from '../world/aurelia.js';
 import { CAPTAIN, MAP_PARTS, seaAt } from '../world/sea.js';
@@ -12,6 +13,16 @@ import { EPOCHS, EPOCH_ENDS } from '../world/epochs.js';
 export const flints = (S) => FLINTS.filter((f) => S.opened[f.id]).length;
 /** Gefundene Blätter der Liste der Vierzig (Industrie). */
 export const fortyFound = (S) => FORTY.filter((m) => S.opened[m.id]).length;
+/** Die sieben großen Feuer der anderen Zeiten; ein verlorenes (Story S5) zählt nicht. */
+export const firesLit = (S = game.S) =>
+  ['mammoth', 'labyr', 'nebel', 'mine', 'plant', 'tv', 'reactor'].filter(
+    (d) => S.done[d] && !(d === 'nebel' && S.flags.sea_lost),
+  ).length;
+/** Worum es geht, in drei Sätzen (Menü „Aufgaben“). */
+export const premise = (S = game.S) =>
+  S.flags.c0_night
+    ? 'Morrhan löscht in jeder Zeit das große Feuer. Wo es ausgeht, vergessen die Menschen alles, auch deine Schwester Mira. Zünde die Feuer wieder an, dann kann sie sich erinnern.'
+    : 'Du wirst Wärter. Wärter passen auf die großen Feuer auf. Wo eins ausgeht, wird alles grau, und die Menschen vergessen, wer sie sind.';
 /** Hinweise auf Eddas verschwundenen Bruder (Elektrizität). */
 export const broHints = (S) => ['el_h1', 'el_h2', 'el_h3'].filter((f) => S.flags[f]).length;
 /** Weiß Lio von Eddas Bruder? Sie erzählt es ihm selbst; nach dem Umspannwerk weiß es die ganze Stadt. */
@@ -55,14 +66,14 @@ export const QUESTS = [
         done: (S) => S.items.sword,
       },
       {
-        text: 'Im Moosforst verblassen die Bäume. Sieh im Moostempel nach (Nordwesten).',
+        text: 'Das Feuer im Moostempel ist ausgegangen, der Wald wird grau. Geh nach Nordwesten und zünde es wieder an.',
         short: 'Moostempel erkunden',
         ch: 0,
         at: 'moss',
         done: (S) => S.done.moss,
       },
       {
-        text: 'Kehre zu Meister Aldren am Leuchtturm zurück.',
+        text: 'Morrhan will das Feuer im Leuchtturm löschen. Warne Aldren!',
         short: 'Zurück zu Aldren',
         ch: 0,
         at: [33.5, 62.5],
@@ -170,25 +181,25 @@ export const QUESTS = [
     start: (S) => S.flags.ep_stone,
     steps: [
       {
-        text: 'Folge der Heilerin Ula, die dich am Zeitstrudel gefunden hat.',
+        text: 'Du bist in der Steinzeit. Hier ist das erste Feuer der Menschen ausgegangen. Sprich mit der Frau, die dich gefunden hat.',
         short: 'Zu Ula',
         at: stoneAt(28.5, 39.4),
         done: (S) => S.flags.st_ula || S.flags.st_met,
       },
       {
-        text: 'Niemand versteht dich. Lerne die Zeichen des Stammes an Lis Felswand.',
+        text: 'Niemand versteht dich. Lerne an Lis Felswand die Sprache des Stammes.',
         short: 'Zeichen lernen bei Li',
         at: stoneAt(33.5, 25.7),
         done: (S) => S.flags.st_lang || S.flags.st_met,
       },
       {
-        text: 'Sprich mit Häuptling Bruk am Feuerplatz.',
+        text: 'Frag Häuptling Bruk am Feuerplatz, was mit dem Feuer passiert ist.',
         short: 'Zu Häuptling Bruk',
         at: stoneAt(31.8, 33.8),
         done: (S) => S.flags.st_met,
       },
       {
-        text: 'Finde Feuerstein (Urwald, Westen), Zunder (Steppe, Osten) und Trockenholz (Felsnische, Südwesten). Keins davon liegt einfach so herum.',
+        text: 'Für ein neues Feuer brauchst du drei Dinge: Feuerstein (Wald im Westen), Zunder (bei der großen Katze im Osten) und trockenes Holz (hinter Felsen im Südwesten).',
         short: (S) => `Fürs Urfeuer ${flints(S)}/3`,
         at: (S) => {
           const f = FLINTS.find((q) => !S.opened[q.id]);
@@ -197,7 +208,7 @@ export const QUESTS = [
         done: (S) => flints(S) >= 3,
       },
       {
-        text: 'Entfache am Feuerplatz das Urfeuer (A am Feuer).',
+        text: 'Du hast alles. Geh an den Feuerplatz, drück A und mach Feuer.',
         short: 'Urfeuer entfachen',
         at: stoneAt(30, 32.4),
         done: (S) => S.flags.st_fire,
@@ -209,19 +220,19 @@ export const QUESTS = [
         done: (S) => S.flags.st_sab || S.done.mammoth,
       },
       {
-        text: 'Folge Krohs Spuren durch die offene Palisade in den Schneesturm. Ula hat dir die letzte Glut gegeben.',
+        text: 'Kroh hat die Glut gestohlen. Folge ihm nach Norden durch den Schneesturm und hol das Feuer zurück.',
         short: 'In den Schneesturm',
         at: [STONE_GATE[1][0] + 0.5, STONE_GATE[1][1] + 0.5],
         done: (S) => S.flags.st_storm || S.done.mammoth,
       },
       {
-        text: 'Entzünde die vier Schalen vor der Bärenhöhle, dann taut der Eingang auf. Kroh ist irgendwo da drin.',
+        text: 'Kroh ist mit der Glut in der Bärenhöhle. Zünde die vier Schalen davor an, dann taut der Eingang auf.',
         short: 'Kroh in der Bärenhöhle',
         at: 'mammoth',
         done: (S) => S.done.mammoth,
       },
       {
-        text: 'Bring Bruk die Nachricht: Das Urfeuer brennt wieder.',
+        text: 'Bring das Feuer zurück zu Bruk ins Dorf.',
         short: 'Zurück zu Bruk',
         at: stoneAt(31.8, 33.8),
         done: (S) => S.flags.st_end,
@@ -236,49 +247,49 @@ export const QUESTS = [
     start: (S) => S.flags.st_end,
     steps: [
       {
-        text: 'Reise mit dem Zeitstrudel weiter in die Antike.',
+        text: 'Das erste Feuer brennt wieder. Geh durch den Wirbel zum nächsten, in die Antike.',
         short: 'Durch den Zeitstrudel',
         at: 'vortex',
         done: (S) => S.flags.ep_anti,
       },
       {
-        text: 'Überlebe die Arena im Westen: Sprich mit Nikandros und kämpf an Talias Seite.',
+        text: 'Sie halten dich für einen Spion. Überlebe die Arena, dann bist du frei. Sprich mit Nikandros.',
         short: 'Kampf in der Arena',
         at: [JUDGE.x, JUDGE.y],
         done: (S) => S.flags.an_arena,
       },
       {
-        text: 'Lass dich vom Rat freisprechen: Archontin Thea wartet vor dem Tempel auf der Agora.',
+        text: 'Archontin Thea regiert die Stadt. Frag sie vor dem Tempel nach dem großen Feuer.',
         short: 'Zu Archontin Thea',
         at: antiAt(31.8, 28.6),
         done: (S) => S.flags.an_council,
       },
       {
-        text: 'Geh zum Heiligtum des Orakels Pythera an der Prachtstraße im Norden.',
+        text: 'Pythera hütet das große Feuer der Stadt. Sprich mit ihr an der Prachtstraße im Norden.',
         short: 'Zum Orakel Pythera',
         at: antiAt(31.5, 19.6),
         done: (S) => S.flags.an_oracle,
       },
       {
-        text: 'Wachen riegeln das Archiv ab. Talia kennt einen anderen Weg: die Luke hinter der Arena, durch die Katakomben.',
+        text: 'Wachen versperren das Archiv. Talia kennt einen anderen Weg: die Luke hinter der Arena, unter der Erde durch.',
         short: 'Durch die Katakomben',
         at: [HATCH.x, HATCH.y],
         done: (S) => S.flags.an_cata || S.flags.an_sealed,
       },
       {
-        text: 'Frag Archivar Kleon im Archiv des Tempels nach dem Orden der Glut und öffne die drei Siegel.',
+        text: 'Im Archiv steht, wer die großen Feuer gebaut hat. Frag Kleon danach.',
         short: 'Ins Tempelarchiv',
         at: [ARCHIVE_DOOR.x, ARCHIVE_DOOR.y],
         done: (S) => S.flags.an_sealed,
       },
       {
-        text: 'Bring auf dem Platz vor dem Tempelberg drei Sonnenscheiben zum Leuchten. Dahinter wartet die graue Orakelflamme.',
+        text: 'Das große Feuer auf dem Tempelberg ist ausgegangen. Lenk Sonnenlicht auf die drei Scheiben davor, dann geht das Tor auf.',
         short: 'Der Tempelberg',
         at: 'labyr',
         done: (S) => S.done.labyr,
       },
       {
-        text: 'Geh zurück zu Thea. Das Volk will wissen, was mit dem Orakel geschehen ist.',
+        text: 'Geh zu Thea vor den Tempel. Die Leute wollen wissen, warum das Feuer aus war.',
         short: 'Zurück zu Thea',
         at: antiAt(31.8, 28.6),
         done: (S) => S.flags.ant_end,
@@ -293,7 +304,7 @@ export const QUESTS = [
     start: (S) => S.flags.ant_end,
     steps: [
       {
-        text: 'Reise mit dem Zeitstrudel weiter zur Seefahrt.',
+        text: 'Zwei Feuer brennen wieder. Geh durch den Wirbel zum nächsten, in die Zeit der Seefahrt.',
         short: 'Durch den Zeitstrudel',
         at: 'vortex',
         done: (S) => S.flags.ep_sea,

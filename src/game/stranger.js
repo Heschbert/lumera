@@ -55,8 +55,8 @@ export function startMeet() {
   playScene('dread');
   beat(1.1, () =>
     say([
-      '|Am Waldpfad steht jemand in einem langen Mantel. Wo er steht, verliert das Moos seine Farbe.',
-      'Fremder|Du hast meine Saat ausgerissen. Wie lästig.',
+      '|Am Waldpfad steht ein Mann in Schwarz. Um ihn herum wird alles grau.',
+      'Morrhan|Du hast das Feuer angezündet? Ich hatte es gerade erst gelöscht.',
     ]),
   );
 }
@@ -122,28 +122,27 @@ export function meetTick(dt) {
 function meetEnd() {
   say(
     [
-      'Fremder|… Dieses Licht an deinem Hals. Behalt es noch. Wenn es heller brennt, nützt es mir mehr.',
+      'Morrhan|Ich bin Morrhan. Ich lösche alle großen Feuer. Das in eurem Leuchtturm ist das nächste.',
     ],
     () =>
       ask(
         '',
-        'Er zerfällt zu Staub. Der Wind trägt ihn nach Süden, zum Leuchtturm.',
+        'Er zerfällt zu Staub. Der Wind trägt ihn zum Leuchtturm.',
         [
-          { t: '„Wer bist du?!“ rufen', tone: 'ehrlich' },
-          { t: 'Die Klinge fester greifen', tone: 'still' },
+          { t: '„Lass meine Familie in Ruhe!“', tone: 'ehrlich' },
+          { t: 'Nichts sagen', tone: 'still' },
         ],
         (k) => {
           choose('c0_meet', k, {
-            t: 'Nach dem Moostempel stand ein Fremder aus Staub am Waldpfad. Er sah das Amulett.',
-            k: ['Du hast ihm nachgerufen. Keine Antwort.', 'Du hast geschwiegen und gewartet.'][k],
+            t: 'Nach dem Moostempel hast du Morrhan getroffen. Er will das Feuer im Leuchtturm löschen.',
+            k: [
+              'Du hast ihm gesagt, er soll deine Familie in Ruhe lassen.',
+              'Du hast nichts gesagt.',
+            ][k],
             tone: ['ehrlich', 'still'][k],
           });
           endMeet(false);
-          bark(
-            { px: game.P.x, py: game.P.y },
-            k === 0 ? 'Nur das Echo antwortet.' : 'Erst jetzt zittert deine Hand.',
-            3,
-          );
+          bark({ px: game.P.x, py: game.P.y }, 'Ich muss Aldren warnen!', 3);
           store();
         },
         { timer: 7, def: 1 },

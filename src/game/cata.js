@@ -84,9 +84,10 @@ export const cata = {
     game.S.items.beam = true;
     game.S.sel = 'beam';
     say([
-      talia() + 'Leise. Hier unten sitzen die, die in der Arena nicht sterben wollten.',
       talia() +
-        'Nimm meinen Schild. Poliert wie ein Spiegel. Halt ihn einer Lampe entgegen, und die Wache sieht nur noch Licht.',
+        'Die Wachen lassen uns nicht ins Archiv, also gehen wir unter der Arena durch. Hier sind Gladiatoren eingesperrt. Vielleicht können wir sie befreien.',
+      talia() +
+        'Nimm meinen Schild. Er glänzt wie ein Spiegel. Halt ihn ins Licht einer Lampe, dann blendest du die Wachen.',
     ]);
   },
   tick(r, dt) {
@@ -147,15 +148,15 @@ export const cata = {
     enterWorld(game.over, ARCHIVE_DOOR.x, ARCHIVE_DOOR.y + 0.4, 1);
     game.S.pos = { x: ARCHIVE_DOOR.x, y: ARCHIVE_DOOR.y + 0.4 };
     say([
-      '|Eine Treppe, eine Bodenplatte, dann Tageslicht. Ihr steht im Hof des Tempels, hinter den Wachen.',
+      '|Geschafft! Ihr steht im Hof des Tempels, hinter den Wachen. Hier ist das Archiv.',
       n === 3
-        ? talia() +
-          'Alle drei. Ich habe ihre Namen gewusst. Jetzt darf ich sie auch wieder aussprechen.'
+        ? talia() + 'Wir haben alle drei Gladiatoren befreit!'
         : n
           ? talia() +
-            `${n === 1 ? 'Einer ist' : 'Zwei sind'} draußen. Die anderen haben gerufen, bis der Gang still wurde.`
-          : talia() + 'Drei Käfige. Sie haben gerufen, Lio. Ich höre sie noch.',
-      talia() + 'Das Archiv. Bring es zu Ende, bevor das Ding hier oben auftaucht.',
+            `${n === 1 ? 'Einen' : 'Zwei'} von drei Gladiatoren haben wir befreit. Mehr ging nicht.`
+          : talia() +
+            'Die Gladiatoren sitzen immer noch in ihren Käfigen. Wir konnten ihnen nicht helfen.',
+      talia() + 'Geh ins Archiv und frag Kleon nach den großen Feuern.',
     ]);
   },
 };
@@ -228,11 +229,11 @@ function breach(r) {
   game.camFocus = { x: r.boss.x + 30, y: r.boss.y - 16 };
   // erst sehen, dann lesen
   beat(1.1, () =>
-    say(['|Die Mauer gibt nach. Bronze schiebt sich durch den Staub, höher als die Decke.'], () => {
+    say(['|Die Wand bricht auf! Ein Riese aus Bronze kommt heraus.'], () => {
       game.camFocus = null;
       say([
         talia() +
-          'Der Wächter des Tempelbergs! Lauf! Er erträgt kein Sonnenlicht: Stell dich in einen Strahl und heb den Spiegel.',
+          'Lauf! Sonnenlicht hält ihn auf: Stell dich in einen Sonnenstrahl und halt den Schild hoch.',
       ]);
     }),
   );

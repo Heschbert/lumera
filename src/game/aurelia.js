@@ -24,16 +24,13 @@ import { stage } from './stage.js';
 /** Erste Begegnung mit Pythera: Sie kennt Lio, Lumera und Mira. Was sie sieht, steht im Rauch (`game.vision`). */
 export function talkPythera() {
   const f = game.S.flags;
-  if (!f.an_council)
-    return say([
-      'Pythera|(Sie sieht durch dich hindurch.) Noch nicht. Erst muss der Sand sprechen.',
-    ]);
+  if (!f.an_council) return say(['Pythera|(Sie beachtet dich nicht.)']);
   if (!f.an_oracle) return vision();
   if (Object.keys(game.S.bless).length) return oracleRebless('Pythera');
   say([
     pick('pyth_wait', [
-      'Pythera|Das Archiv. Kleon. Geh.',
-      'Pythera|Ich sehe dich im Archiv. Ich sehe dich nicht im Archiv. Beides ist wahr. Geh hin.',
+      'Pythera|Geh ins Archiv zu Kleon!',
+      'Pythera|Es tut so weh … Geh ins Archiv. Beeil dich!',
     ]),
   ]);
 }
@@ -46,27 +43,23 @@ function vision() {
   glide(game.P, x - 1.6, ORACLE.y + 0.9, 0.9);
   beat(1.5, () => {
     game.P.dir = 1;
-    say(['|Ihre Augen glimmen violett, wie Morrhans Augen in der Nacht der Leere.'], () => {
+    say(['|Pythera sieht durch dich hindurch. Ihre Augen leuchten violett.'], () => {
       see('mira');
       beat(1.6, () =>
         say(
-          [
-            'Pythera|Lio. Ich sehe ein Mädchen mit Muscheln in der Hand. Mira. Ich sehe sie zweimal. Unter zwei Himmeln.',
-          ],
+          ['Pythera|Du bist Lio. Ich sehe deine Schwester Mira. Sie hat vergessen, wer sie ist.'],
           () => {
             see('many');
             beat(1.4, () =>
               say(
-                [
-                  'Pythera|Ich sehe jede Zukunft, gleichzeitig. Es ist so laut. Am Ende musst du geben, was du am meisten liebst – oder …',
-                ],
+                ['Pythera|Ich sehe alles, was passieren wird. Alles auf einmal. Es tut so weh.'],
                 () => {
                   game.vision = null;
                   game.shake = 0.25;
                   beat(0.9, () =>
                     say(
                       [
-                        '|Sie bricht ab, die Hände an den Schläfen. „Frag Kleon im Tempelarchiv nach dem Orden der Glut. Sie werden dich nicht lassen.“',
+                        '|Sie hält sich den Kopf. „Geh ins Archiv zu Kleon. Dort steht, wer die großen Feuer gebaut hat. Beeil dich!“',
                       ],
                       () => {
                         game.S.flags.an_oracle = 1;
@@ -136,8 +129,8 @@ export function scrollsTalk() {
   if (f.an_sealed)
     return say([
       pick('kleon_after', [
-        'Kleon|Der Orden der Glut. Gegründet hier, in Aurelia. Und dann verschwunden. Seltsame Leute.',
-        'Kleon|Das Bild? Es hängt seit Gründung des Archivs da. Niemand weiß, wer es gemalt hat.',
+        'Kleon|Die Wärter nannten sich „Orden der Glut“. Sie haben auf alle großen Feuer aufgepasst.',
+        'Kleon|Das Bild von Bricius ist uralt. Niemand weiß, was das für eine Brille ist.',
       ]),
     ]);
   riddle('caskets', orderScroll);
@@ -152,7 +145,7 @@ export function scrollsLook(k) {
       rolls:
         '|Hunderte Rollen, jede mit einem Wachssiegel. „Ernte“, „Kriege“, „Ernte“, „Kriege“. Dazwischen einmal „Honigkuchen“.',
       painting: f.an_sealed
-        ? '|Bricius, Gründer des Ordens der Glut. Schwarzer Mantel, dunkle Brille. Die Farbe ist älter als die Stadt.'
+        ? '|Bricius, der erste Wärter. Er trägt eine dunkle Brille, genau wie Brick.'
         : '|Ein großes Bild, mit einem Tuch verhängt. Kleon räuspert sich, sobald du die Hand hebst.',
       names:
         '|Tafeln mit den Namen der Gefallenen. Die letzte Reihe ist noch leer. Jemand hat sie schon glatt geschliffen.',
@@ -178,15 +171,15 @@ function orderScroll() {
   beat(1.5, () => {
     game.P.dir = 1;
     say(
-      ['Kleon|Hier. Bricius, sein Gründer. Er schwor, die Flammen zu hüten, durch alle Zeiten.'],
+      [
+        'Kleon|Hier steht: Die Wärter haben die großen Feuer gebaut. Sie nannten sich Orden der Glut. Und das ist ihr Gründer, Bricius.',
+      ],
       () => {
         game.unveil = game.tm;
         sfx.door();
         beat(1.7, () =>
           say(
-            [
-              '|Eine dunkle Brille, die es in dieser Zeit nicht geben kann. Du kennst diese Brille.',
-            ],
+            ['|Der Mann auf dem Bild trägt eine dunkle Brille. So eine hat nur einer: Brick!'],
             greyFire,
           ),
         );
@@ -208,8 +201,8 @@ function greyFire() {
     beat(1.2, () =>
       say(
         [
-          '|Das Feuer in der Schale brennt plötzlich grau.',
-          'Kleon|Diese Flamme wurde an der Orakelflamme entzündet. Wenn sie grau ist … Lio! Der Berg!',
+          '|Plötzlich wird das Feuer in der Schale grau.',
+          'Kleon|Es kommt von der Orakelflamme. Dann ist sie gerade ausgegangen! Schnell, auf den Berg!',
         ],
         () =>
           transition(() => {
@@ -217,12 +210,7 @@ function greyFire() {
             store();
             const lb = game.over.lm.find((l) => l.k === 'labyrinth');
             game.stageFocus = { x: (lb.x + 4.5) * TS, y: lb.y * TS, low: (lb.y + 2) * TS };
-            beat(1.6, () =>
-              say(
-                ['|Über dem Tempelberg donnert es, dann Stille. Auch die Orakelflamme ist grau.'],
-                sealTemple,
-              ),
-            );
+            beat(1.6, () => say(['|Das große Feuer auf dem Tempelberg ist aus.'], sealTemple));
           }, 1),
       ),
     );
@@ -236,15 +224,15 @@ function sealTemple() {
     [gx, gy] = ANTI_GATE[1];
   game.stageFocus = { x: (gx + 0.5) * TS, y: (gy + 1) * TS, low: (gy + 1.5) * TS };
   const lines = [
-    '|Das Bronzetor zum Tempelberg steht offen. Doch auf dem Platz dahinter sind die Sonnenscheiben blind: Pytheras Siegel.',
+    '|Der Weg zum Berg ist frei. Aber der Eingang ist zu. Lenk Sonnenlicht auf die drei Scheiben davor.',
   ];
   if (f.kroh_saved && !f.an_path) {
     f.an_path = 1;
     S.shards += 1;
     S.sparks = Math.min(9999, S.sparks + 40);
     lines.push(
-      '|Am Tor entdeckst du Zeichen im Fels: Bärenpfoten, tief eingeritzt. Krohs Zeichen – seine Nachfahren haben sie hinterlassen.',
-      '|Sie führen zu einer Nische hinter dem Tor. Darin: ein Lichtsplitter und 40 Funken. Und eine geritzte Flamme.',
+      '|Am Tor sind Bärenpfoten in den Fels geritzt. Das ist Krohs Zeichen! Weil du ihn gerettet hast, haben seine Enkel dir etwas hinterlassen.',
+      '|Du findest einen Lichtsplitter und 40 Funken.',
     );
   }
   f.an_sealed = 1;
@@ -286,17 +274,16 @@ export function truthChoice() {
       game.stageFocus = { x: x * TS, y: (y + 2) * TS, low: (y + 3.1) * TS, zoom: 0.9 };
       say(
         [
-          'Thea|Sie sind alle gekommen. Sie wollen wissen, was mit Pythera geschehen ist.',
-          'Thea|Wenn sie hören, wem ihr Orakel gedient hat, glaubt niemand mehr an irgendetwas.',
-          'Thea|Du hast es gesehen, Lio. Du entscheidest, was sie hören.',
+          'Thea|Die Leute haben Angst. Sie wollen wissen, warum das Feuer aus war.',
+          'Thea|Wenn sie hören, dass Pythera es gelöscht hat, werden sie wütend.',
         ],
         () =>
           ask(
             'Thea',
-            'Was sagst du dem Volk auf der Agora?',
+            'Was sagst du ihnen?',
             [
-              { t: 'Die Wahrheit über das Orakel', tone: 'ehrlich' },
-              { t: 'Schweigen und Frieden lassen', tone: 'still' },
+              { t: 'Die Wahrheit', tone: 'ehrlich' },
+              { t: 'Dass alles in Ordnung ist', tone: 'still' },
             ],
             (k) => decide(k, end),
           ),
@@ -309,8 +296,9 @@ function decide(k, end) {
   const S = game.S,
     f = S.flags;
   choose('an_truth', k, {
-    t: 'Das Volk von Aurelia wollte wissen, was mit dem Orakel geschehen war.',
-    k: k === 0 ? 'Du hast ihnen die Wahrheit gesagt.' : 'Du hast geschwiegen.',
+    t: 'Die Leute von Aurelia wollten wissen, warum das große Feuer aus war.',
+    k:
+      k === 0 ? 'Du hast ihnen die Wahrheit gesagt.' : 'Du hast gesagt, dass alles in Ordnung ist.',
     tone: k === 0 ? 'ehrlich' : 'still',
     light: k === 0 ? 1 : 0,
     npc: 'thea',
@@ -319,15 +307,15 @@ function decide(k, end) {
     f.an_truth = f.talia_hurt = 1;
     consequence(
       'an_truth',
-      'Aufruhr auf der Agora. Talia hat dich mit ihrem Schild gedeckt und wurde schwer verletzt. Sie wird nie mehr ganz so stark sein.',
+      'Die Leute wurden wütend. Talia hat dich beschützt und wurde verletzt. So stark wie früher wird sie nicht mehr.',
     );
   } else {
     f.an_silent = 1;
     consequence(
       'an_truth',
       f.pyth_saved
-        ? 'Frieden in Aurelia. Pythera wurde in aller Stille verbannt. Niemand hat erfahren, warum.'
-        : 'Frieden in Aurelia. Niemand hat erfahren, was das Orakel wirklich war.',
+        ? 'In Aurelia ist es ruhig. Pythera musste die Stadt heimlich verlassen.'
+        : 'In Aurelia ist es ruhig. Niemand weiß, dass Pythera das Feuer gelöscht hat.',
     );
   }
   // Erst sichern, dann die Szene: Die Menge bleibt trotzdem bis zum Schluss stehen
@@ -340,9 +328,9 @@ function decide(k, end) {
   const close = () => {
     crowd.forEach((n) => (n.until = 'ant_end'));
     say([
-      'Thea|Nimm diese 80 Funken und einen Lichtsplitter aus dem Tempelschatz. Mehr kann Aurelia dir nicht geben.',
-      'Thea|Der Strudel ruft dich weiter. Möge die Zeit freundlicher zu dir sein als zu uns.',
-      '|Kapitel 2 ist abgeschlossen. Der Zeitstrudel führt dich jetzt weiter zur Seefahrt.',
+      'Thea|Danke, Lio. Nimm 80 Funken und einen Lichtsplitter.',
+      'Thea|Morrhan ist in den Wirbel gestiegen. Geh ihm nach!',
+      '|Das nächste Feuer brennt in der Zeit der Seefahrt.',
     ]);
     sfx.secret();
   };
@@ -367,64 +355,55 @@ function riot(crowd, next) {
     talia = game.world.npcs.find((n) => n.guest && n.id === 'talia0');
   const stone = (i) =>
     hurl('stone', [crowd[i].x, crowd[i].y - 0.8], [x + (i % 3) * 0.7 - 0.7, y - 0.2], 0.75);
-  say(
-    [
-      '|Du stehst auf den Stufen des Tempels und erzählst alles. Vom Mann in Schwarz, vom Kern, von Pythera.',
-    ],
-    () =>
-      beat(1.6, () => {
-        playScene('dread');
-        crowd.forEach((n) => (n.hop = 0.7));
-        sfx.crowd(1.6);
-        say(['|Erst Stille. Dann Geschrei.'], () => {
-          crowd.forEach((n) => glide(n, n.x + (x - n.x) * 0.08, n.y - 0.75, 1.4));
-          [2, 11, 5].forEach((i, n) => beat(n ? 0.35 : 0.1, () => stone(i)));
-          beat(0.6, () => {
-            sfx.place();
-            glide(talia, x + 0.1, y + 0.75, 0.55);
-            talia.shield = 1;
-            say(
-              [
-                '|Steine fliegen. Die Menge drängt die Stufen hinauf. Talia reißt den Schild hoch und stellt sich vor dich.',
-              ],
-              () => {
-                [8, 1].forEach((i, n) => beat(n ? 0.3 : 0.1, () => stone(i)));
-                beat(0.4, () => {
-                  hurl('spear', [x + 6.4, y + 3], [talia.x + 0.3, talia.y - 0.3], 0.5);
-                  beat(0.5, () => {
-                    game.shake = 0.35;
-                    sfx.hit({ kb: 2 });
-                    burst(talia.x * TS, talia.y * TS - 5, '#a01c24', 14, 50, 0.7);
-                    Object.assign(talia, { hurt: 1, shield: 0, pose: 'kneel' });
-                    crowd.forEach((n) => delete n.hop);
-                    beat(1.3, () => {
-                      playScene('grief');
-                      say(
-                        [
-                          '|Ein Speer trifft sie an der Schulter. Auf einmal ist es ganz still.',
-                          'Talia|Geht … schon. Ist nur eine Schulter. Ich hab noch eine.',
-                        ],
-                        () => {
-                          disperse(crowd);
-                          hurl('sandal', [x + 1.7, y + 2.1], [x + 1.7, y + 2.1], 0.01);
-                          beat(2, () =>
-                            say(
-                              [
-                                '|Die Agora ist leer. Zwischen den Steinen liegt eine Sandale. Die Wunde wird heilen. Ganz verschwinden wird sie nie.',
-                              ],
-                              next,
-                            ),
-                          );
-                        },
+  say(['|Du erzählst alles: von Morrhan und davon, dass Pythera das Feuer gelöscht hat.'], () =>
+    beat(1.6, () => {
+      playScene('dread');
+      crowd.forEach((n) => (n.hop = 0.7));
+      sfx.crowd(1.6);
+      say(['|Erst ist es still. Dann werden die Leute wütend.'], () => {
+        crowd.forEach((n) => glide(n, n.x + (x - n.x) * 0.08, n.y - 0.75, 1.4));
+        [2, 11, 5].forEach((i, n) => beat(n ? 0.35 : 0.1, () => stone(i)));
+        beat(0.6, () => {
+          sfx.place();
+          glide(talia, x + 0.1, y + 0.75, 0.55);
+          talia.shield = 1;
+          say(['|Sie werfen Steine. Talia stellt sich mit ihrem Schild vor dich.'], () => {
+            [8, 1].forEach((i, n) => beat(n ? 0.3 : 0.1, () => stone(i)));
+            beat(0.4, () => {
+              hurl('spear', [x + 6.4, y + 3], [talia.x + 0.3, talia.y - 0.3], 0.5);
+              beat(0.5, () => {
+                game.shake = 0.35;
+                sfx.hit({ kb: 2 });
+                burst(talia.x * TS, talia.y * TS - 5, '#a01c24', 14, 50, 0.7);
+                Object.assign(talia, { hurt: 1, shield: 0, pose: 'kneel' });
+                crowd.forEach((n) => delete n.hop);
+                beat(1.3, () => {
+                  playScene('grief');
+                  say(
+                    [
+                      '|Ein Speer trifft Talia an der Schulter. Alle erschrecken.',
+                      'Talia|Geht schon. Ist nur die Schulter.',
+                    ],
+                    () => {
+                      disperse(crowd);
+                      hurl('sandal', [x + 1.7, y + 2.1], [x + 1.7, y + 2.1], 0.01);
+                      beat(2, () =>
+                        say(
+                          [
+                            '|Die Leute gehen nach Hause. Talias Wunde heilt, aber so stark wie früher wird sie nicht mehr.',
+                          ],
+                          next,
+                        ),
                       );
-                    });
-                  });
+                    },
+                  );
                 });
-              },
-            );
+              });
+            });
           });
         });
-      }),
+      });
+    }),
   );
 }
 
@@ -433,7 +412,7 @@ function silence(crowd, end, close) {
   const f = game.S.flags,
     x = ARCHIVE_DOOR.x,
     y = ARCHIVE_DOOR.y;
-  say(['|Du sagst dem Volk, das Orakel sei erschöpft und ruhe sich aus.'], () => {
+  say(['|Du sagst, dass Pythera krank war und sich ausruht.'], () => {
     crowd.forEach((n) => (n.hop = 1));
     sfx.crowd(1.4);
     for (let i = 0; i < 4; i++)
@@ -448,14 +427,14 @@ function silence(crowd, end, close) {
         18,
       );
     beat(1.8, () =>
-      say(['|Die Menge jubelt. Dann geht sie nach Hause.'], () => {
+      say(['|Alle jubeln und gehen nach Hause.'], () => {
         disperse(crowd);
         beat(2, () => {
           if (f.pyth_saved) return end(() => cartNight(close), true);
           say(
             [
-              '|Niemand fragt nach. Ein neues Orakel wird gewählt. Es sagt gutes Wetter voraus.',
-              'Talia|Lügen ist manchmal klüger als ehrlich sein. Mir gefällt es trotzdem nicht.',
+              '|In der Nacht wird Pythera heimlich begraben.',
+              'Talia|Vielleicht war die Lüge besser so. Mir gefällt sie trotzdem nicht.',
             ],
             () => end(close),
           );
@@ -508,7 +487,7 @@ function cartNight(close) {
               say(
                 [
                   '|Sie sieht sich nicht um.',
-                  'Talia|Lügen ist manchmal klüger als ehrlich sein. Mir gefällt es trotzdem nicht.',
+                  'Talia|Vielleicht war die Lüge besser so. Mir gefällt sie trotzdem nicht.',
                 ],
                 () => end(close),
               ),

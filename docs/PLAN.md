@@ -377,3 +377,9 @@ Testspieler für Kapitel 2–7.
 ## Block Schalen vor der Bärenhöhle (28.12.2026) – ERLEDIGT in v3.47.1
 
 - Der Nutzer hing an der letzten Schale: Ein Stein ist weg (32 statt 53 Schritte), die Fackel brennt 14 statt 11 Felder weit.
+
+## Block Klartext (29.12.2026): Geschichte verständlich – Kapitel 0 bis 2 ERLEDIGT in v3.48.0
+
+- Rückmeldung der Testspieler: Geschichte und Gespräche unverständlich. Alle Texte der Hauptgeschichte in Kapitel 0 bis 2 neu, Regeln in `docs/bibel/README.md`.
+- „Worum es geht“ und „Feuer n von 7“ im Menü, Ziel beim Weiterspielen, Mira nach jedem Feuer.
+- Offen: Kapitel 3 bis 7 nach denselben Regeln.

@@ -73,11 +73,11 @@ export const AMBIENT = {
  */
 const AFTER = {
   stone: [
-    'Feuer wieder da. Lio gut.',
-    ['kroh_saved', 'Kroh sitzt am Feuer. Kroh wieder warm.'],
-    ['kroh_dead', 'Krohs Speer steht am Fels. Niemand nimmt ihn.'],
-    'Li malt jetzt Lio. Mit großer Nase.',
-    'Kein Schatten mehr in der Höhle.',
+    'Das Feuer ist wieder da! Danke, Lio!',
+    ['kroh_saved', 'Kroh passt jetzt auf das Feuer auf.'],
+    ['kroh_dead', 'Krohs Speer steht noch am Fels. Er fehlt uns.'],
+    'Li malt dich gerade an die Wand. Mit großer Nase.',
+    'In der Höhle ist es wieder sicher.',
   ],
   anti: [
     'Die Flamme auf dem Berg ist wieder golden. Hast du gesehen?',

@@ -14,16 +14,16 @@ export const SPOTS = [
   {
     x: 27.5,
     y: 62.6,
-    tx: 'Die Leiter! Du hältst, ich klettere.',
+    tx: 'Nummer eins: die Leiter. Du hältst sie, und ich klettere.',
     call: 'Mit Mira die Leiter hinunter',
   },
   {
     x: 30.6,
     y: 65.7,
-    tx: 'Die Muscheln. Alle kaputt. Ich nehm sie trotzdem.',
+    tx: 'Nummer zwei: meine Muscheln. Auch die kaputten.',
     call: 'Zu den Muscheln',
   },
-  { x: 24.7, y: 64.4, tx: 'Das Meer! Mit Schuhen rein ist am schönsten.', call: 'Ans Wasser' },
+  { x: 24.7, y: 64.4, tx: 'Nummer drei: das Meer!', call: 'Ans Wasser' },
 ];
 /** Abseits des Wegs lässt Mira Lio nicht laufen. */
 const AREA = { x0: 23.6, x1: 34, y0: 60.2, y1: 67.4 };

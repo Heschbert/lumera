@@ -123,7 +123,7 @@ export function antArrive() {
   ];
   say(
     [
-      '|Salz in der Luft, Marmor in der Sonne. Eine Stadt, größer als alles, was du je gesehen hast.',
+      '|Das ist die Stadt Aurelia in der Antike. Auf dem Berg brennt das nächste große Feuer: die Orakelflamme.',
     ],
     () => {
       w.npcs.push(...men);
@@ -135,9 +135,8 @@ export function antArrive() {
         game.shake = 0.15;
         say(
           [
-            '|Drei Speerspitzen. Keine zittert.',
-            'Kassos|Keine Bewegung! Fremde Kleider, ein Amulett, das leuchtet. Ein Spion.',
-            'Kassos|Für Spione gibt es in Aurelia nur ein Gericht: die Arena.',
+            'Kassos|Halt! Du bist aus dem Nichts aufgetaucht. Du bist bestimmt ein Spion!',
+            'Kassos|Spione müssen in der Arena kämpfen. Wer überlebt, ist frei.',
           ],
           () => {
             f.an_spy = 1;
@@ -163,26 +162,16 @@ function arenaEntry() {
   cheer(1);
   beat(1.8, () => {
     game.camFocus = { x: x * TS, y: (y - 4) * TS };
-    say(
-      [
-        '|Hinter dir kracht das Gitter herunter. Ringsum Gesichter, Reihe über Reihe.',
-        '|Sie sind nicht gekommen, um dich gewinnen zu sehen.',
-      ],
-      () => {
-        game.camFocus = null;
-        game.P.dir = 2;
-        glide(talia, x - 1.7, y + 0.8);
-        beat(1.4, () =>
-          say(
-            [
-              '|Eine Frau mit Rundschild mustert dich, als wärst du ein Problem.',
-              'Talia|Der hält keine drei Atemzüge durch. Komm zu mir, wenn du vier willst.',
-            ],
-            () => glide(talia, ...home),
-          ),
-        );
-      },
-    );
+    say(['|Hinter dir fällt das Gitter zu. Tausende Menschen schreien.'], () => {
+      game.camFocus = null;
+      game.P.dir = 2;
+      glide(talia, x - 1.7, y + 0.8);
+      beat(1.4, () =>
+        say(['Talia|He, du! Komm zu mir. Allein überlebst du hier nicht.'], () =>
+          glide(talia, ...home),
+        ),
+      );
+    });
   });
 }
 
@@ -193,17 +182,17 @@ function talkTalia() {
     f.an_tmet = 1;
     store();
     return say([
-      'Talia|Talia. Gladiatorin. Noch zwölf Kämpfe, dann bin ich frei. Das hat man mir vor vierzig Kämpfen auch gesagt.',
-      'Talia|Du bist der Spion? Du hältst dein Schwert wie einen Besen.',
-      'Talia|Bleib hinter meinem Schild. Nikandros gibt das Zeichen, wenn du bereit bist.',
+      'Talia|Ich bin Talia. Ich muss hier kämpfen, bis man mich freilässt.',
+      'Talia|Du hältst dein Schwert wie einen Besen. Bleib lieber hinter meinem Schild.',
+      'Talia|Wenn du bereit bist, sprich mit Nikandros.',
     ]);
   }
   if (gossipTurn('talia0')) return;
   say([
     pick('talia_wait', [
-      'Talia|Du hast gekämpft wie jemand, der etwas zu verlieren hat. Das gefällt mir.',
-      'Talia|Der Rat wartet auf dich. Und ich warte hier. Wie immer.',
-      'Talia|Frei. Ein komisches Wort. Ich weiß nicht mal mehr, wie es sich anfühlt.',
+      'Talia|Du hast gut gekämpft. Geh jetzt zu Thea vor den Tempel.',
+      'Talia|Thea wartet auf dich. Und ich muss hierbleiben. Wie immer.',
+      'Talia|Du bist frei. Ich leider nicht. Vielleicht kannst du ja bei Thea ein gutes Wort für mich einlegen.',
     ]),
   ]);
 }
@@ -215,7 +204,7 @@ function talkJudge() {
     if (game.arena) return say(['Nikandros|Kämpfe! Die Menge will Sand fliegen sehen!']);
     return ask(
       'Nikandros',
-      'Spion! Drei Runden gegen die Gladiatoren der Arena. Überlebst du, urteilt der Rat. Bereit?',
+      'Drei Runden gegen unsere Gladiatoren. Wenn du überlebst, bist du frei. Bereit?',
       ['Kämpfen!', 'Noch nicht'],
       (k) => {
         if (k === 0) startArena();
@@ -337,8 +326,7 @@ function hoodHelps(a, dt) {
 }
 
 function arenaWon() {
-  const S = game.S,
-    f = S.flags;
+  const S = game.S;
   game.arena = null;
   S.flags.an_arena = 1;
   sfx.flame();
@@ -366,13 +354,9 @@ function arenaWon() {
       (end) =>
         say(
           [
-            '|Der letzte Gladiator sinkt in den Sand. Dann brüllt die ganze Arena.',
-            '|Talia blutet an der Schulter und tut, als wäre nichts.',
-            f.an_hood
-              ? 'Talia|Wer war der mit der Kapuze? Er hat gekämpft wie du. Genau wie du.'
-              : 'Talia|Nicht schlecht für einen Besen.',
-            'Nikandros|Ruhe! Der Spion lebt. Nach dem Gesetz urteilt jetzt der Rat.',
-            'Nikandros|Archontin Thea erwartet dich vor dem Tempel auf der Agora. Und lächle nicht.',
+            '|Ihr habt gewonnen! Die ganze Arena jubelt.',
+            'Talia|Gut gekämpft! Allein hätte ich das nicht geschafft.',
+            'Nikandros|Du hast überlebt. Geh zu Archontin Thea vor dem Tempel. Sie regiert die Stadt.',
           ],
           () => end(),
         ),
@@ -385,16 +369,16 @@ function talkThea() {
     f = S.flags;
   if (!f.an_arena)
     return say([
-      'Thea|Du bist der Fremde aus dem Wirbel. Der Rat darf erst urteilen, wenn die Arena gesprochen hat. So ist das Gesetz.',
+      'Thea|Du bist der Fremde aus dem Wirbel? Erst musst du in der Arena kämpfen. So ist das Gesetz.',
     ]);
   if (!f.an_council) {
     f.an_council = 1;
     store();
     return say(
       [
-        'Thea|Du bist frei. So will es das Gesetz. Und unser Orakel Pythera hat gestern einen Namen geflüstert: deinen.',
-        '|„Talia hat mir in der Arena das Leben gerettet. Gebt ihr die Freiheit.“',
-        'Thea|Kaum einen Tag hier und feilschst schon mit dem Rat. Gut. Talia ist frei.',
+        'Thea|Du bist also kein Spion. Was willst du dann hier?',
+        '|Du erzählst ihr von Morrhan und den Feuern. Und du bittest sie, Talia freizulassen.',
+        'Thea|Gut, Talia ist frei. Wegen des Feuers musst du zu Pythera. Sie sieht die Zukunft und hütet die Orakelflamme.',
       ],
       () => {
         joinCompanion('talia');
@@ -402,8 +386,8 @@ function talkThea() {
         store();
         // Danach beginnt die Nacht in der Arena von selbst (`gate` in game/lied.js)
         say([
-          'Talia|Frei. Und das Erste, was ich damit mache, ist, einem Besen hinterherzulaufen. Irgendwer muss dich ja am Leben halten.',
-          'Thea|Pythera wartet an der Prachtstraße im Norden.',
+          'Talia|Ich komme mit. Du hast mir geholfen, jetzt helfe ich dir.',
+          'Thea|Pythera findest du an der Prachtstraße im Norden. Aber schlaf erst einmal, es wird Nacht.',
         ]);
       },
     );
@@ -413,8 +397,8 @@ function talkThea() {
       'Thea|' +
         pick('thea_wait', [
           'Pythera wartet im Norden, am Fuß des Tempelbergs.',
-          'Seit die Orakelflamme grau brennt, streiten die Leute auf der Agora, ob sie fliehen sollen.',
-          'Ich habe Angst, Lio. Eine Archontin darf das nicht sagen. Darum sage ich es nur dir.',
+          'Pythera hütet das große Feuer. Sprich mit ihr, bevor Morrhan es löscht.',
+          'Ich habe Angst, Lio. Ohne das Feuer vergessen wir alles, was wir gebaut haben.',
         ]),
     ]);
   if (!f.ant_end) return truthChoice();
@@ -436,31 +420,27 @@ export function pytheraScene(done) {
   bossStage([{ id: 'pythera', x: 1, pose: 'kneel', core: 1 }], (act) => {
     say(
       [
-        '|Der Bronzekoloss zerspringt in tausend Scherben. Dahinter kniet Pythera vor der grauen Flamme.',
-        '|In ihrer Brust pocht ein schwarzer Kern.',
-        'Pythera|Ich habe den Krieg nicht kommen sehen. Tausende … und ich habe nichts gesehen.',
-        'Pythera|Der Mann in Schwarz hat mir alle Zukünfte geschenkt. Alle. Ich kann sie nicht mehr abstellen.',
-        S.flags.mem_known
-          ? 'Pythera|Er hat dir gesagt, was ich koste. Es stimmt. Hör mir zu … oder lass mich, für sie. Ich wäre dir nicht böse.'
-          : 'Pythera|Die Prophezeiung … sie ist noch nicht fertig. Hör mir zu. Oder mach, dass es aufhört.',
+        '|Der Bronzekoloss zerbricht. Dahinter kniet Pythera vor dem grauen Feuer.',
+        '|Auch in ihrer Brust steckt ein schwarzer Stein.',
+        'Pythera|Ich habe einmal einen Krieg nicht vorhergesehen. Viele sind gestorben. Morrhan hat versprochen, dass mir das nie wieder passiert.',
+        'Pythera|Jetzt sehe ich alles, immer. Ich habe das Feuer gelöscht, damit es aufhört. Aber es hört nicht auf.',
       ],
       () =>
         ask(
           '',
-          'Der Kern pocht. Du kannst ihn zerschlagen und ihre Qual beenden – oder ihr zuhören, bis sie fertig ist.' +
-            priceHint('pyth'),
+          'Der schwarze Stein bringt Pythera um. Was tust du?' + priceHint('pyth'),
           [
-            { t: 'Den Kern zerschlagen', tone: 'hart' },
-            { t: 'Ihr zuhören, bis sie fertig ist', tone: 'still' },
+            { t: 'Stein zerschlagen: Pythera stirbt, du wirst stärker', tone: 'hart' },
+            { t: 'Bei ihr bleiben, bis er zerfällt: Pythera lebt', tone: 'still' },
           ],
           (k) => {
             S.flags.an_pyth = 1;
             choose('an_pyth', k, {
-              t: 'Pythera, das Orakel, trug einen Schattenkern. Sie sah alle Zukünfte auf einmal.',
+              t: 'Pythera hat das große Feuer gelöscht, damit ihre Visionen aufhören. Morrhan hatte ihr den schwarzen Stein gegeben.',
               k:
                 k === 0
-                  ? 'Du hast den Kern zerschlagen.'
-                  : 'Du hast ihr zugehört, bis sie fertig war.',
+                  ? 'Du hast den schwarzen Stein zerschlagen.'
+                  : 'Du bist bei ihr geblieben, bis er zerfiel.',
               tone: k === 0 ? 'hart' : 'still',
               shadow: k === 0 ? 2 : 0,
               light: k === 1 ? 2 : 0,
@@ -470,13 +450,13 @@ export function pytheraScene(done) {
               S.flags.pyth_dead = 1;
               consequence(
                 'an_pyth',
-                'Pythera ist tot. Ihre Prophezeiung ist unvollständig geblieben: „Am Ende musst du geben, was du am meisten liebst …“',
+                'Pythera ist tot. Sie wollte dir noch etwas sagen: „Am Ende musst du wählen. Mira oder …“',
               );
             } else {
               S.flags.pyth_saved = S.flags.an_proph = 1;
               consequence(
                 'an_pyth',
-                'Pythera lebt. Du kennst die ganze Prophezeiung: „Am Ende musst du geben, was du am meisten liebst – oder nehmen, was nie geschehen durfte.“',
+                'Pythera lebt. Sie hat gesagt: „Am Ende musst du wählen: Mira oder alle anderen. Oder du verhinderst, dass Morrhans Tochter stirbt.“',
               );
             }
             store();
@@ -484,15 +464,14 @@ export function pytheraScene(done) {
             say(
               k === 0
                 ? [
-                    '|Du schlägst zu. Der Kern zerspringt. Pythera sinkt zur Seite, und zum ersten Mal sieht sie ruhig aus.',
-                    'Pythera|Still … endlich …',
-                    '|Sie atmet nicht mehr. Was sie noch sagen wollte, nimmt sie mit.',
+                    '|Du zerschlägst den Stein. Pythera sinkt zu Boden.',
+                    'Pythera|Am Ende musst du wählen, Lio. Mira oder …',
+                    '|Sie stirbt, bevor sie es sagen kann.',
                   ]
                 : [
-                    '|Du setzt dich zu ihr auf den kalten Boden. Der Kern zischt, Schatten kriechen über deine Hände. Du bleibst.',
-                    'Pythera|Am Ende musst du geben, was du am meisten liebst …',
-                    'Pythera|… oder nehmen, was nie geschehen durfte.',
-                    '|Der Kern zerfällt zu Asche. Pythera weint. Dann schläft sie ein, mitten in der grauen Flamme, die langsam wieder golden wird.',
+                    'Pythera|Am Ende musst du wählen, Lio. Mira oder alle anderen Menschen.',
+                    'Pythera|Es gibt noch einen Weg: Sorg dafür, dass Morrhans Tochter nie stirbt. Merk dir das.',
+                    '|Der Stein zerfällt. Pythera schläft ein, und das Feuer wird wieder golden.',
                   ],
               () => {
                 const page = () =>

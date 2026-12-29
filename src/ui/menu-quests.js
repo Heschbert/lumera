@@ -2,7 +2,15 @@
 import { saveSettings, settings } from '../core/settings.js';
 import { game } from '../core/state.js';
 import { digsFound } from '../game/dig.js';
-import { CHAPTERS, QUESTS, mainProgress, questStatus, storyShare } from '../game/quests.js';
+import {
+  CHAPTERS,
+  QUESTS,
+  firesLit,
+  mainProgress,
+  premise,
+  questStatus,
+  storyShare,
+} from '../game/quests.js';
 import { PLACE, fmtTime } from '../render/hud.js';
 import { ECAVES } from '../world/epochcaves.js';
 import { el } from './dom.js';
@@ -47,6 +55,8 @@ function storyBody(mp, show) {
     ];
   const steps = mp.steps.filter((s) => s.done || s === mp.cur);
   return [
+    title('Worum es geht', game.S.flags.c0_night ? `Feuer ${firesLit()} von 7` : ''),
+    text(premise()),
     title(CHAPTERS[mp.ch], `Kapitel ${mp.ch} von ${CHAPTERS.length - 1}`),
     text(mp.cur.text, 'big'),
     buttons(

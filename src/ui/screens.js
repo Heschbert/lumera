@@ -516,12 +516,16 @@ function startGame(cont) {
   // Neues Spiel: der Vorspann in der Welt (game/opening.js) geht nahtlos in die Steuerung über
   if (!cont)
     playOpening(() =>
-      say(
-        ['Mira|Lio! LIO! Aufwachen! Aldren steht da drüben und tut so, als würde er nicht warten.'],
-        () => showHint('Joystick links: laufen. Vor Aldren auf A tippen: sprechen.'),
+      say(['Mira|Lio, aufwachen! Aldren wartet da drüben auf dich. Er hat was für dich.'], () =>
+        showHint('Joystick links: laufen. Vor Aldren auf A tippen: sprechen.'),
       ),
     );
-  else showBanner('Willkommen zurück');
+  else {
+    // Nach einer Pause weiß man gleich wieder, worum es gerade geht
+    const m = mainProgress(game.S);
+    if (m.cur) showHint(m.cur.text, 7);
+    else showBanner('Willkommen zurück');
+  }
 }
 
 /** Der Verlöscher ist besiegt (Nebenaufgabe „Das Schattensiegel“): kein Spielende mehr. */

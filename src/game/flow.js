@@ -2,6 +2,7 @@
 import { beat, clearGlides } from './beat.js';
 import { dressClub, openingNight } from './club.js';
 import { withThe } from './progress.js';
+import { firesLit } from './quests.js';
 import { addCrossNpcs } from './crossroads.js';
 import { placeEpochCave } from '../world/epochcaves.js';
 import { moment, tripKind } from '../render/fx.js';
@@ -135,10 +136,7 @@ export function gotFlame() {
   sfx.flame();
   store();
   const next = {
-    moss: [
-      'Ein warmes Grün strömt zurück in die Welt.',
-      'Aber überall lag grauer Staub. Meister Aldren am Leuchtturm muss davon wissen.',
-    ],
+    moss: ['Der Wald bekommt seine Farbe zurück. Geh zu Aldren und erzähl es ihm.'],
     dune: [
       'Goldenes Licht wärmt das Land. In Lumera wird ein Stück Grau wieder bunt.',
       'Mit den Wellenflossen erreichst du jetzt das Ufer jenseits des Flusses im Nordosten.',
@@ -149,26 +147,44 @@ export function gotFlame() {
     ],
   }[id];
   game.P.hold = { it: 'flame', t: 2 };
-  say(['|Du hast ' + withThe(n) + ' befreit!', ...loot, ...next.map((t) => '|' + t)], () =>
-    transition(() => {
-      enterWorld(
-        game.over,
-        game.over.ent.find((e) => e.d === id).x + 0.5,
-        game.over.ent.find((e) => e.d === id).y + 1.6,
-        0,
-      );
-      if (id === 'moss') {
-        // Erst ist der Wald noch grau, dann läuft die Farbe vom Tempel aus durch ihn (render/moss.js)
-        game.mossWave = game.tm + 0.7;
-        beat(0.7, () => {
-          sfx.flame();
-          beat(3, () => {});
-        });
-      }
-      if (game.S.flames >= 3) showBanner('Drei Leuchtfeuer brennen');
-      store();
-    }),
+  say(
+    ['|Du hast ' + withThe(n) + ' wieder angezündet!', ...loot, ...next.map((t) => '|' + t)],
+    () =>
+      transition(() => {
+        enterWorld(
+          game.over,
+          game.over.ent.find((e) => e.d === id).x + 0.5,
+          game.over.ent.find((e) => e.d === id).y + 1.6,
+          0,
+        );
+        if (id === 'moss') {
+          // Erst ist der Wald noch grau, dann läuft die Farbe vom Tempel aus durch ihn (render/moss.js)
+          game.mossWave = game.tm + 0.7;
+          beat(0.7, () => {
+            sfx.flame();
+            beat(3, () => {});
+          });
+        }
+        if (game.S.flames >= 3) showBanner('Drei Leuchtfeuer brennen');
+        store();
+      }),
   );
+}
+
+/** Woran sich Mira nach jedem Feuer erinnert: So sieht man nach jedem Kapitel, wofür man spielt. */
+const MIRA_HEARS = {
+  mammoth: 'Da war ein Feuer. In einer Höhle.',
+  labyr: 'Ein Junge hat mir Muscheln gebracht.',
+  nebel: 'Das Meer … ich mag das Meer.',
+  mine: 'Ich kenne ein Lied.',
+  plant: 'Leuchtturm. Laterne. Leiter.',
+  tv: 'Ich hatte einen Bruder.',
+};
+function miraHears(id) {
+  if (!MIRA_HEARS[id]) return [];
+  return [
+    `|Großes Feuer ${firesLit()} von 7 brennt wieder. Zu Hause in Lumera sagt Mira leise: „${MIRA_HEARS[id]}“`,
+  ];
 }
 
 /** Feuer einer Epoche (z. B. das Urfeuer der Steinzeit): kein Lumera-Leuchtfeuer. */
@@ -188,14 +204,8 @@ function gotEpochFire(id, n) {
   // Nach dem Ende geht es ohne Umweg nach Hause
   if (id === 'reactor' && !game.S.flags.space_end) return epilogue();
   const next = {
-    mammoth: [
-      'Tief in der Höhle glimmt noch Glut. Du trägst sie zurück ins Dorf – das Urfeuer brennt wieder.',
-      'Häuptling Bruk wartet am Feuerplatz.',
-    ],
-    labyr: [
-      'Die Orakelflamme färbt sich wieder golden. Ihr Licht fällt den Berg hinab bis auf die Agora.',
-      'Archontin Thea wartet vor dem Tempel. Das Volk will wissen, was mit dem Orakel geschehen ist.',
-    ],
+    mammoth: ['Du bringst es zurück ins Dorf. Geh zu Bruk an den Feuerplatz.'],
+    labyr: ['Geh zu Thea vor den Tempel. Die Leute wollen wissen, was passiert ist.'],
     nebel: [
       'Die Sturmlaterne im Bug des Flaggschiffs lodert golden auf. Draußen reißt der graue Nebel auf.',
       'Maren wartet am Steg im Hafen.',
@@ -246,9 +256,12 @@ function gotEpochFire(id, n) {
   game.P.hold = { it: 'flame', t: 2 };
   say(
     [
-      '|Du hast ' + (/flamme$/i.test(n) ? 'die ' : 'das ') + n + ' entfacht!',
+      id === 'mammoth'
+        ? '|Du hast das gestohlene Feuer gefunden!'
+        : '|Du hast ' + (/flamme$/i.test(n) ? 'die ' : 'das ') + n + ' wieder angezündet!',
       ...loot,
       ...next.map((t) => '|' + t),
+      ...miraHears(id),
     ],
     () =>
       transition(() => {
@@ -407,7 +420,7 @@ export function enterHouse(tx, ty) {
   const f = game.S.flags;
   if (name === 'scrolls' && f.an_oracle && !f.an_cata && !f.an_sealed) {
     say([
-      '|Zwei Speere kreuzen sich vor der Tür. „Niemand liest vom Orden der Glut. Befehl des Rates.“',
+      '|Zwei Wachen versperren die Tür. „Niemand darf ins Archiv. Pythera hat es befohlen.“',
       '|Talia zupft dich am Ärmel und nickt nach Westen, zur Luke hinter der Arena.',
     ]);
     return true;

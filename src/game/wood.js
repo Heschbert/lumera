@@ -105,8 +105,8 @@ export const wood = {
     game.S.pos = { x, y };
     say([
       r.deer.st === 1
-        ? '|Der Moostempel. Hinter dir raschelt es noch einmal, leicht und schnell. Das Reh ist fort, und es hat seine Farbe behalten.'
-        : '|Der Moostempel. Das Reh steht noch am Weg, grau bis in die Augen. Es weiß nicht mehr, dass es laufen kann.',
+        ? '|Der Moostempel. Hier drin ist das Feuer. Das Reh läuft davon, es ist gesund.'
+        : '|Der Moostempel. Das Reh steht grau am Weg und erkennt nichts mehr. Das macht das Grau.',
     ]);
   },
 };

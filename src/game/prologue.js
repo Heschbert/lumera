@@ -66,8 +66,8 @@ function talkAldren() {
   if (!S.items.sword) {
     say(
       [
-        'Aldren|Da bist du ja. Fünfzehn Jahre – als ich dich aus dem Boot gezogen habe, warst du kleiner als die Laterne hier.',
-        'Aldren|Ein Wärter muss das Licht auch verteidigen können. Die Klinge hat Hadra geschmiedet. Und das hier … trägst du ab heute immer.',
+        'Aldren|Guten Morgen, Lio. Ab heute wirst du Wärter, so wie ich.',
+        'Aldren|Wärter passen auf die alten Feuer auf. Dafür brauchst du ein Schwert. Und dieses Amulett: Es schützt dich vor dem Grau.',
       ],
       () => {
         S.items.sword = true;
@@ -76,29 +76,24 @@ function talkAldren() {
         game.P.hold = { it: 'sword', t: 1.4 };
         sfx.chest();
         const mission = [
-          'Aldren|Graue Flecken im Meer, verblassende Bäume im Moosforst. Sieh im alten Moostempel nach, am Ende des Waldpfads im Nordwesten.',
-          'Aldren|Und Lio – wenn du verletzt bist, komm zurück. Hier am Leuchtturm kannst du dich ausruhen.',
+          'Aldren|Im Moostempel brennt eins der alten Feuer. Ich glaube, es ist ausgegangen: Der Wald ringsum wird grau.',
+          'Aldren|Geh hin und zünde es wieder an. Folge dem Waldpfad nach Nordwesten. Wenn du verletzt bist, komm zu mir zurück.',
         ];
-        say(
-          [
-            '|Du erhältst die Glutklinge und das Amulett der Glut. Es ist warm, als hätte es eben noch in einer Hand gelegen.',
-          ],
-          () => {
-            store();
-            // Übungshof (#41): kurz, freiwillig, nur bei neuen Spielständen
-            ask(
-              'Aldren',
-              'Bevor du gehst: Zeig mir im Hof, ob du sie halten kannst. Es dauert nicht lang.',
-              ['Üben', 'Ich weiß, wie es geht'],
-              (k) => {
-                if (k === 0) return startTutorial(() => say(mission, () => store()));
-                // Wer nicht üben will, bekommt auch keine Steuerungshilfe mehr (#54)
-                S.flags.tut_skip = 1;
-                say(mission, () => store());
-              },
-            );
-          },
-        );
+        say(['|Du erhältst die Glutklinge und das Amulett der Glut.'], () => {
+          store();
+          // Übungshof (#41): kurz, freiwillig, nur bei neuen Spielständen
+          ask(
+            'Aldren',
+            'Willst du vorher im Hof üben? Es dauert nicht lang.',
+            ['Üben', 'Ich weiß, wie es geht'],
+            (k) => {
+              if (k === 0) return startTutorial(() => say(mission, () => store()));
+              // Wer nicht üben will, bekommt auch keine Steuerungshilfe mehr (#54)
+              S.flags.tut_skip = 1;
+              say(mission, () => store());
+            },
+          );
+        });
       },
     );
     return;
@@ -107,11 +102,11 @@ function talkAldren() {
     const stay = () =>
       ask(
         'Aldren',
-        'Grauer Staub im Tempel, graue Flecken im Meer. Das ist kein Zufall. Bleib heute Nacht hier, ja?',
-        ['Ich bleibe', 'Später'],
+        'Es wird Abend. Geh noch ein bisschen mit Mira an den Strand.',
+        ['Mach ich', 'Später'],
         (k) => {
           if (k === 0) ladderEvening();
-          else say(['Aldren|Gut. Aber sei vor Einbruch der Nacht zurück.']);
+          else say(['Aldren|Gut. Aber komm zurück, bevor es dunkel ist.']);
         },
       );
     // #94: nach der Begegnung am Waldpfad einmal davon erzählen
@@ -119,13 +114,13 @@ function talkAldren() {
     S.flags.c0_told = 1;
     return say(
       [
-        'Aldren|Ein Mann aus Staub, und er hat das Amulett gesehen? Trag es unter dem Hemd. Und kein Wort zu Mira.',
+        'Aldren|Morrhan will unser Feuer löschen? Dann halte ich heute Nacht Wache. Sag Mira nichts, sie soll keine Angst haben.',
       ],
       stay,
     );
   }
   rest([
-    'Aldren|Der Moostempel liegt am Ende des Waldpfads im Nordwesten. Pass auf dich auf.',
+    'Aldren|Der Moostempel liegt am Ende des Waldpfads im Nordwesten. Zünde dort das Feuer wieder an.',
     aldrenLine(),
   ]);
 }
@@ -133,10 +128,10 @@ function talkAldren() {
 const aldrenLine = () =>
   pick('aldren', [
     'Aldren|Mira hat heute wieder Muscheln gezählt. Laut. Es sind immer noch keine ganzen dabei.',
-    'Aldren|Im vorletzten Winter lag sie am Strand. Kein Boot, kein Sturm. Und keine Erinnerung. Nur dieses Lied.',
+    'Aldren|Vor zwei Wintern haben wir Mira am Strand gefunden. Sie wusste nichts mehr. Nur ihr Lied kannte sie noch.',
     'Aldren|Das Feuer da oben brennt seit vierzig Jahren. Es wird nicht ausgehen, solange ich atme.',
-    'Aldren|Du hältst die Klinge schon besser. Nur nicht so, als wolltest du jemanden damit umarmen.',
-    'Aldren|Wenn die Leute nach dem Amulett fragen: Es ist ein altes Familienstück. Mehr müssen sie nicht wissen.',
+    'Aldren|Du hältst das Schwert schon besser als gestern.',
+    'Aldren|Es gibt acht große Feuer. Eins davon brennt hier im Leuchtturm. Geht eins aus, vergessen die Menschen.',
   ]);
 
 function talkMira() {
@@ -152,7 +147,7 @@ function talkMira() {
           'Mira|Wenn ich groß bin, hüte ich das Leuchtfeuer. Du darfst mir die Leiter halten.',
           'Mira|Bringst du mir was mit? Egal was. Nur keine Schnecke. Doch, eine Schnecke.',
           'Mira|Aldren sagt, ich soll nicht auf die Klippen. Ich war nur ein bisschen auf den Klippen.',
-          'Mira|Das Meer hat heute so komische graue Stellen. Wie Löcher in einem Bild.',
+          'Mira|Das Meer hat graue Flecken. Aldren sagt, ich darf sie nicht anfassen. Sonst vergesse ich wieder alles.',
         ]),
       ];
   say(lines);
@@ -294,7 +289,7 @@ export function ladderEvening() {
     (end) =>
       say(
         [
-          'Mira|Wenn ich alt bin, vergesse ich bestimmt alles. Also merk ich mir jetzt schon das Wichtigste. Komm!',
+          'Mira|Früher hatte ich alles vergessen. Das passiert mir nie wieder! Ich merke mir jetzt die wichtigsten Dinge. Komm mit!',
         ],
         () => {
           game.stageFocus = null;
@@ -312,7 +307,7 @@ function eveningEnd(end) {
   game.stageFocus = { x: (m.x * TS + game.P.x) / 2, y, low: y, zoom: 1.14 };
   ask(
     'Mira',
-    'Und Aldrens Stimme. Dass ich einen Bruder hab. Und dein doofes Gesicht. … Hab ich was vergessen?',
+    'Und Aldrens Stimme. Und dass ich einen Bruder habe, mit einem doofen Gesicht. Hab ich was vergessen?',
     [
       { t: '„Deinen Namen.“', tone: 'ehrlich' },
       { t: '„Mein Gesicht ist nicht doof.“', tone: 'mit' },
@@ -330,9 +325,9 @@ function eveningEnd(end) {
       say(
         [
           k === 0
-            ? 'Mira|Den vergisst man doch nicht! … Ist ja auch nur geliehen. Aldren hat ihn mir gegeben.'
+            ? 'Mira|Den vergesse ich doch nicht! Mira. Ganz einfach.'
             : 'Mira|Doch. Aber es ist das beste doofe Gesicht, das ich kenne.',
-          '|Sie summt. ♪ ♪ ♪ ♪ Das Lied war schon in ihrem Kopf, als Aldren sie hier am Strand fand.',
+          '|Sie summt ihr Lied. ♪ ♪ ♪ ♪ Das konnte sie schon, als ihr sie gefunden habt.',
         ],
         () => end(nightOfVoid, true),
       );
@@ -369,23 +364,15 @@ function nightCall() {
   // #81: kurze Blöcke, dazwischen Bild und Ton; die Wahl ist eine Handlung (nightAct)
   say(
     [
-      'Mira|Lio, wach auf! Da oben auf der Klippe steht jemand.',
-      'Aldren|Bleibt hinter mir. – Was willst du an meinem Leuchtturm?',
+      'Mira|Lio, wach auf! Da steht ein Mann am Leuchtturm!',
+      'Aldren|Das muss Morrhan sein. Bleibt hinter mir!',
     ],
     () => {
       burst(30.5 * 16, 60.5 * 16, '#6a6478', 24, 50, 1.2, 2.5);
-      say(
-        [
-          // #94: Wer ihm am Waldpfad begegnet ist, wird wiedererkannt. Den Staub sieht man, er braucht keinen Satz
-          game.S.flags.c0_meet
-            ? 'Fremder|Dein Feuer. … Und da ist es ja wieder, das kleine Licht. Hell genug inzwischen.'
-            : 'Fremder|Dein Feuer. … Und dieses Amulett. Der Orden der Glut? Ich dachte, ihr wärt ausgestorben.',
-        ],
-        () => {
-          game.stageFocus = null;
-          startNightAct();
-        },
-      );
+      say(['Morrhan|Ich will nur euer Feuer. Geh zur Seite, alter Mann.'], () => {
+        game.stageFocus = null;
+        startNightAct();
+      });
     },
   );
 }
@@ -426,7 +413,7 @@ function startAldrenWalk() {
     playScene('grief');
     beat(1, () =>
       say(
-        ['|Es ist still. Der Fremde ist fort. Mira ist dir zurück gefolgt und weiß nicht, warum.'],
+        ['|Morrhan ist fort. Mira steht neben dir und erkennt dich nicht. Aldren ruft nach dir.'],
         () => (game.nightAldren = { t: 0, call: 0.4 }),
       ),
     );
@@ -486,24 +473,24 @@ export function nightTick(dt) {
 const NIGHT_PICK = [
   {
     k: 'Du hast versucht, Mira wegzuziehen.',
-    line: '|Du packst Miras Hand und ziehst. Einen Herzschlag lang glaubst du, es reicht.',
+    line: '|Du packst Miras Hand und ziehst sie weg.',
     light: 1,
   },
   {
-    k: 'Du bist auf den Fremden losgegangen.',
-    line: '|Der Fremde sieht dich nicht einmal an. Eine Welle aus Kälte wirft dich zu Boden.',
+    k: 'Du bist auf Morrhan losgegangen.',
+    line: '|Du schlägst nach Morrhan. Er wirft dich um, ohne dich zu berühren.',
     shadow: 1,
   },
   {
     k: 'Du bist erstarrt und hast nur nach Aldren gerufen.',
-    line: '|„ALDREN!“ Er ist schon da, bevor du seinen Namen zu Ende gerufen hast.',
+    line: '|Du rufst nach Aldren. Er ist sofort da.',
   },
 ];
 
 function nightChoice(k) {
   const p = NIGHT_PICK[k];
   choose('c0_night', k, {
-    t: 'In der Nacht der Leere stand ein Fremder am Leuchtturm. Der Staub kroch auf Mira zu.',
+    t: 'Morrhan kam in der Nacht zum Leuchtturm. Sein grauer Staub kroch auf Mira zu.',
     k: p.k,
     tone: ['mit', 'hart', 'ehrlich'][k],
     light: p.light || 0,
@@ -518,10 +505,13 @@ function nightChoice(k) {
     burst(30.5 * 16, 60.5 * 16, '#6a6478', 30, 70, 1.2, 2.5);
     // Erst sehen, dann lesen
     beat(0.9, () =>
-      say(['Aldren|Weg von den Kindern! Lio, nimm Mira an die Hand. Lauft!'], () => {
-        game.stageFocus = null;
-        startFlee(npc('mira'), fleeEnd);
-      }),
+      say(
+        ['Aldren|Der Staub nimmt euch die Erinnerung! Lio, nimm Mira an die Hand. Lauft!'],
+        () => {
+          game.stageFocus = null;
+          startFlee(npc('mira'), fleeEnd);
+        },
+      ),
     );
   });
 }
@@ -539,19 +529,19 @@ function fleeEnd(far) {
   say(
     [
       far
-        ? '|Felsen. Hier geht es nicht weiter. Mira hält deine Hand, so fest sie kann.'
-        : '|Der Staub ist da. Er geht durch dich hindurch wie kalter Atem. Mira lässt er nicht los.',
+        ? '|Felsen! Hier geht es nicht weiter. Der Staub holt euch ein. Dein Amulett schützt dich. Mira hat keins.'
+        : '|Der Staub holt euch ein. Dein Amulett schützt dich. Mira hat keins.',
     ],
     () => {
       // zurück zum Leuchtturm schauen, wo die Laterne ausgeht
       game.stageFocus = { ...NIGHT_VIEW };
       beat(1, () =>
-        say(['Fremder|Mutig. Aber Licht ist genau das, wovon die Leere sich nährt.'], () => {
+        say(['Morrhan|Zu spät. Euer Feuer geht aus.'], () => {
           game.aldrenDown = 1;
           burst(33.5 * 16, 62.5 * 16, '#9a9aa4', 40, 40, 1.4, 2.5, -20);
           sfx.boss();
           beat(1.2, () =>
-            say(['|Aldrens Laterne flackert … und erlischt.'], () => {
+            say(['|Im Leuchtturm wird es dunkel. Aldren bricht zusammen.'], () => {
               game.stageFocus = null;
               beat(0.8, miraGrey);
             }),
@@ -569,7 +559,7 @@ function miraGrey() {
   sfx.boss();
   beat(1.5, () =>
     say(
-      ['|Miras Hand wird kalt. Dann lässt sie dich los.', 'Mira|Lio …? Ich … wie heiße ich?'],
+      ['|Miras Hand wird kalt. Sie ist ganz grau.', 'Mira|Wer bist du? Und … wie heiße ich?'],
       startAldrenWalk,
     ),
   );
@@ -578,12 +568,13 @@ function miraGrey() {
 function aldrenLast() {
   say(
     [
-      'Aldren|Lio. Er geht zu den anderen Feuern. Bis zum allerersten. Das Amulett … ist älter als dieses Dorf.',
+      'Aldren|Hör zu, Lio. Es gibt noch sieben große Feuer, jedes in einer anderen Zeit. Morrhan löscht sie alle. Dann vergessen alle Menschen alles.',
+      'Aldren|Zünde sie wieder an. Dann kann sich auch Mira wieder erinnern.',
       ...(game.S.flags.c0_far
-        ? ['Aldren|Du hast ihre Hand gehalten. Bis zum Schluss. Das war richtig.']
+        ? ['Aldren|Du hast ihre Hand nicht losgelassen. Ich bin stolz auf dich.']
         : []),
-      'Aldren|Halt es fest. Und lauf nicht weg … vor dem, was kommt.',
-      '|Seine Hand wird schwer in deiner. Das Amulett glüht, und die Luft reißt auf wie Stoff.',
+      'Aldren|Das Amulett bringt dich durch die Zeit, zum allerersten Feuer. Geh!',
+      '|Aldren stirbt. Das Amulett leuchtet auf, und vor dir öffnet sich ein Wirbel.',
     ],
     endNight,
   );
@@ -595,7 +586,7 @@ function endNight() {
   delete S.flags.c0_stranger;
   consequence(
     'c0_night',
-    'Aldren ist tot. Mira ist grau geworden und hat ihren Namen vergessen. Das Amulett hat dich an den Anfang der Zeit geworfen.',
+    'Aldren ist tot. Mira ist grau und hat alles vergessen. Wenn du die sieben Feuer wieder anzündest, kann sie sich erinnern.',
   );
   game.night = 0;
   game.aldrenDown = 0;
@@ -610,10 +601,10 @@ export function talkYsolde(hint) {
   if (!S.flags.ys_met) {
     S.flags.ys_met = 1;
     return rest([
-      'Ysolde|Lio. Du lebst. Ich bin Ysolde. Aldren und ich haben vor vierzig Jahren zusammen hier oben das Feuer gehütet.',
-      'Ysolde|Wir haben ihn am Kliff begraben. Mit Blick aufs Meer, so wie er es wollte.',
-      'Ysolde|Ich bleibe bei Mira. Und ich halte die Laterne an, bis das Leuchtfeuer wieder brennt.',
-      'Ysolde|Was immer dich fortgerissen hat – es bringt dich auch zurück. Komm her, wenn du Ruhe brauchst.',
+      'Ysolde|Lio, du lebst! Ich bin Ysolde. Früher war ich hier Wärterin, zusammen mit Aldren.',
+      'Ysolde|Wir haben Aldren an der Klippe begraben. Von dort sieht man das Meer. Das wollte er so.',
+      'Ysolde|Ich passe auf Mira auf, während du die Feuer anzündest. Mit jedem erinnert sie sich an ein bisschen mehr.',
+      'Ysolde|Der Wirbel bringt dich immer wieder her. Komm zu mir, wenn du dich ausruhen willst.',
     ]);
   }
   rest([

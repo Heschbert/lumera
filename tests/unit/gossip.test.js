@@ -53,7 +53,7 @@ test('Gespräche: erst alles einmal, dann Wiederholung; Neuigkeiten zuerst', () 
   const again = nextTopic(list, 99, seen, S);
   assert.notEqual(again.i, got[got.length - 1]);
   S.done.mammoth = true;
-  assert.match(list[nextTopic(list, 99, seen, S).i].p[0], /Mammut/);
+  assert.match(list[nextTopic(list, 99, seen, S).i].p[0], /Schattenbär/);
   for (const [ep, ids] of Object.entries(GOSSIP))
     for (const id in ids) assert.ok(ids[id].length + 7 <= 26, ep + id);
 });

@@ -26,14 +26,14 @@ const dist = (o) => Math.hypot(o.x * TS - game.P.x, o.y * TS - game.P.y);
 
 /** Morrhans Sätze nach jedem Geretteten. */
 const COUNT = [
-  'Er atmet. Hör hin: Ein Ton fehlt.',
-  'Noch einer. Und noch ein Ton.',
-  'Ein Kind. Natürlich.',
+  'Du hast ihn gerettet. Aber siehst du? Ein Licht ist weg.',
+  'Noch einer. Und wieder ein Licht weniger.',
+  'Auch das Kind. Und wieder ein Licht weniger.',
 ];
 const LEFT = [
-  'Den lässt du liegen. Interessant.',
-  'Du lernst schnell.',
-  'Selbst das Kind. Für sie, ja?',
+  'Du hilfst ihm nicht? Dann bleibt dein Licht.',
+  'Wieder ein Licht gespart.',
+  'Nicht einmal dem Kind hilfst du?',
 ];
 
 export const lied = {
@@ -61,7 +61,7 @@ export const lied = {
     };
   },
   begin(r) {
-    say(['|In der Nacht weckt dich ein Lied. Es kommt aus der leeren Arena.'], () =>
+    say(['|Du wachst auf. Jemand singt Miras Lied! Es kommt aus der Arena.'], () =>
       call(r, 'Geh dem Lied nach', '', 6),
     );
   },
@@ -76,7 +76,7 @@ export const lied = {
     for (const f of [...r.flies]) if ((f.t += dt / 0.9) >= 1) r.flies.splice(r.flies.indexOf(f), 1);
     if (r.i < 0) {
       if (P.y > (ARENA.y + ARENA.ry - 1.6) * TS) return;
-      call(r, '„Komm nur. Heute tue ich dir nichts.“', 'Morrhan', 3.4);
+      call(r, '„Komm ruhig näher. Heute tue ich dir nichts.“', 'Morrhan', 3.4);
       r.i = 0;
       r.wait = 3;
       return;
@@ -160,34 +160,29 @@ function fallen(r, dt) {
 }
 
 function talk(r) {
-  const f = game.S.flags,
-    n = r.saved;
+  const f = game.S.flags;
   if (r.said) return;
   r.said = 1;
   r.call = null;
   r.m.pose = undefined;
   say(
     [
-      n === 3
-        ? 'Morrhan|Nur Sand. Aber du hast gehört, was übrig ist: ein Ton. Es war Miras Lied.'
-        : n
-          ? 'Morrhan|Nur Sand. Aber du hast gehört, was fehlt. Es war Miras Lied.'
-          : 'Morrhan|Nur Sand. Das Lied ist noch ganz, es ist Miras. Und drei liegen da. So habe ich auch angefangen.',
-      'Morrhan|So rechnet dein Amulett. Ein Mensch gerettet, eine Erinnerung weniger. Nicht deine. Ihre.',
-      'Morrhan|Frag das Orakel. Ich lüge dich nicht an. Das habe ich nur einmal getan. Bei meiner Tochter.',
+      'Morrhan|Das waren keine echten Menschen, nur Staub. Ich wollte dir etwas zeigen.',
+      'Morrhan|Dein Amulett kann Menschen retten. Aber jedes Mal nimmt es Mira eine Erinnerung weg. Das waren die Lichter.',
+      'Morrhan|Meine Tochter ist tot. Wenn alle Feuer aus sind, bekomme ich sie zurück. Darum lösche ich sie.',
     ],
     () =>
       ask(
         'Morrhan',
-        'Du würdest für sie auch alles auslöschen. Sag nicht, dass es anders ist.',
+        'Für Mira würdest du das Gleiche tun. Oder?',
         [
-          { t: '„Ich bin nicht wie du.“', tone: 'hart' },
-          { t: '„Wie hieß sie?“', tone: 'mit' },
+          { t: '„Nein. Ich bin nicht wie du.“', tone: 'hart' },
+          { t: '„Wie hieß deine Tochter?“', tone: 'mit' },
         ],
         (k) => {
           f.an_mor = f.mem_known = 1;
           choose('an_mor', k, {
-            t: 'In der leeren Arena von Aurelia saß Morrhan. Er zeigte dir, was das Retten kostet.',
+            t: 'Morrhan hat dir gezeigt: Wenn dein Amulett jemanden rettet, verliert Mira eine Erinnerung.',
             k:
               k === 0
                 ? 'Du hast gesagt, du bist nicht wie er.'
@@ -197,15 +192,15 @@ function talk(r) {
           });
           consequence(
             'an_mor',
-            'Jede Rettung nimmt Mira eine Erinnerung. Die Muscheln können sie festhalten.',
+            'Miras Muscheln schützen ihre Erinnerungen. In jeder Zeit liegt eine.',
           );
           store();
           say(
             [
               k === 0
-                ? 'Morrhan|Das habe ich auch gesagt. Am Anfang.'
-                : 'Morrhan|… Nova. Das hat mich lange keiner mehr gefragt. Sie hat Steine gesammelt. Sterne, hat sie gesagt.',
-              '|Dann ist er fort. „Muscheln vergessen das Meer nie“, sagt Mira immer. Vielleicht vergessen sie auch sonst nichts.',
+                ? 'Morrhan|Das habe ich früher auch gesagt.'
+                : 'Morrhan|Nova. Das hat mich schon lange keiner mehr gefragt.',
+              '|Morrhan verschwindet. Du denkst an Miras Muscheln. In jeder Zeit liegt eine. Findest du sie, behält Mira ihre Erinnerung.',
             ],
             endRun,
           );

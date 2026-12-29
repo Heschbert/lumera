@@ -90,8 +90,8 @@ export function priceHint(id, S = game.S) {
   if (!S.flags.mem_known) return '';
   const m = byId(id);
   return S.opened[m.shell]
-    ? ' Die Muschel dieser Zeit liegt warm in deiner Tasche. Sie wird Mira festhalten.'
-    : ` Retten kostet Mira: „${m.name}“. Du hast keine Muschel aus dieser Zeit.`;
+    ? ' Die Muschel aus dieser Zeit schützt Miras Erinnerung.'
+    : ` Wenn du rettest, vergisst Mira: „${m.name}“.`;
 }
 
 /** Bild einer Erinnerung zeigen (render/memory.js). `fade`: verblasst am Ende, `fit`: über einer Frage. */
@@ -104,12 +104,13 @@ export function showMemory(k, fade = false, fit = false) {
 export function payPrice(id, next) {
   const S = game.S,
     m = byId(id),
-    held = !!S.opened[m.shell];
+    held = !!S.opened[m.shell],
+    known = S.flags.mem_known;
   if (!held) S.flags['mem_' + id] = 1;
   store();
   const first = S.flags.mem_known
-    ? '|Das Amulett glüht. Es holt sich sein Licht, und du weißt, woher.'
-    : '|Und da ist noch etwas. Das Amulett zieht Licht von irgendwoher. Nicht aus dir.';
+    ? '|Das Amulett glüht. Es nimmt dafür eine Erinnerung von Mira.'
+    : '|Plötzlich siehst du ein Bild. Es ist nicht deine Erinnerung.';
   say([first], () => {
     showMemory(id, !held);
     moment('light');
@@ -119,8 +120,10 @@ export function payPrice(id, next) {
       say(
         [
           held
-            ? '|Das Bild will verblassen. Da wird die Muschel in deiner Tasche warm. Es bleibt.'
-            : '|Dann ist das Bild fort. Als hätte es jemand ausgeblasen.',
+            ? '|Das Bild wird blass. Da leuchtet die Muschel in deiner Tasche, und es bleibt. Mira hat nichts vergessen.'
+            : known
+              ? '|Das Bild ist weg. Mira hat es vergessen.'
+              : '|Dann ist es weg. War das eine Erinnerung von Mira?',
         ],
         () => {
           game.memFx = null;

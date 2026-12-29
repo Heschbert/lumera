@@ -525,7 +525,7 @@ export function genOver() {
       id: 'morrhan',
       x: 30.5,
       y: 60.5,
-      name: 'Fremder',
+      name: 'Morrhan',
       col: '#1d1828',
       hair: '#0e0b16',
       after: 'c0_stranger',

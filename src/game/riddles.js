@@ -15,28 +15,24 @@ const PRIZE = 25;
 /** Worte davor (beim ersten Mal lang, dann kurz) und danach. */
 const TALK = {
   stones: {
-    pre: [
-      '|Neun Steine im Moos, im Quadrat. Einige stehen, einige liegen. In der Mitte blitzt etwas in einem Spalt.',
-      '|Du kippst einen an. Unter der Erde knirscht es, und die Steine daneben bewegen sich mit.',
-    ],
-    again: '|Der Steinkreis. Der Spalt ist noch zu.',
-    post: '|Alle neun stehen. Der Boden seufzt, und der Spalt öffnet sich. Wer das gebaut hat, ist lange tot.',
+    pre: ['|Neun Steine. Darunter liegt der Feuerstein. Er kommt frei, wenn alle neun stehen.'],
+    again: '|Der Steinkreis. Noch stehen nicht alle Steine.',
+    post: '|Alle Steine stehen. Der Boden öffnet sich, und da liegt der Feuerstein.',
   },
   logjam: {
     pre: [
-      '|Ein eingestürzter Unterstand. Die Stämme haben sich ineinander verkeilt. Ganz unten liegt ein heller, trockener.',
-      '|Reißt du am falschen, kommt alles herunter.',
+      '|Ein eingestürzter Unterstand. Ganz unten liegt trockenes Holz. Zieh es vorsichtig heraus.',
     ],
-    again: '|Der helle Stamm steckt noch fest.',
-    post: '|Der Stamm rutscht heraus, trocken bis ins Mark. Darunter liegt ein kleiner Fellschuh. Du lässt ihn, wo er ist.',
+    again: '|Das trockene Holz steckt noch fest.',
+    post: '|Geschafft. Das Holz ist trocken.',
   },
   caskets: {
     pre: [
-      'Kleon|Der Orden der Glut? Niemand fragt nach dem Orden. Seine Rolle liegt hinter drei Siegeln.',
-      'Kleon|Drei Schatullen, drei Inschriften. Der Orden hat gern gelogen. Ich sage dir nur, wie viele davon wahr sind.',
+      'Kleon|Die großen Feuer? Darüber gibt es eine alte Rolle. Sie liegt in einer von drei Schatullen.',
+      'Kleon|Auf jeder steht ein Satz, aber nicht alle sind wahr. Ich sage dir, wie viele stimmen. Das machst du dreimal.',
     ],
-    again: 'Kleon|Noch einmal? Die Schatullen haben Zeit. Du vielleicht nicht.',
-    post: 'Kleon|Drei Siegel. Du bist der Erste seit … ich glaube, du bist der Erste.',
+    again: 'Kleon|Noch einmal? Such die Schatulle mit der Rolle.',
+    post: 'Kleon|Gefunden! Das ist die Rolle.',
   },
   compass: {
     pre: [
@@ -103,7 +99,7 @@ const TALK = {
 /** Fundorte vor ihrem Auftrag (#130): Lio sieht sie, aber sie gehen ihn noch nichts an. */
 export const WAITS = {
   stones: '|Neun Steine im Moos, im Quadrat. Du lässt sie, wie sie sind.',
-  lair: '|Hohes Gras, plattgetreten. Davor ein Knochen. Hier willst du nicht hinein, solange du nicht musst.',
+  lair: '|Hohes Gras und Knochen. Hier wohnt ein Raubtier. Noch musst du da nicht hinein.',
   logjam: '|Ein eingestürzter Unterstand. Besser nichts anfassen.',
   compass: '|Eine alte Kiste mit einem Kompass-Schloss. Sie gehört dir nicht.',
   clam: '|Eine Riesenmuschel, fest geschlossen.',

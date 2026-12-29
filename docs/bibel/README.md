@@ -19,3 +19,11 @@ Das Doc ist maßgeblich; diese Dateien sind eine Kopie zum gezielten Lesen. Bei 
 - [Begleiter](22-begleiter.md)
 - [Fortschritt, Ausrüstung, Leben und Inventar](23-fortschritt.md)
 - [Offene Fragen](90-offene-fragen.md)
+
+## Klartext-Regeln (seit v3.48, Rückmeldung der ersten Testspieler: „Man versteht die Geschichte nicht“)
+
+- Der Kern in einem Satz: Morrhan löscht in jeder Zeit das große Feuer, dann vergessen alle, auch Mira. Lio zündet sie wieder an, damit sie sich erinnert.
+- Klare, ganze Sätze. Keine Andeutung, die nur versteht, wer das Ende kennt. Morrhan heißt überall Morrhan.
+- Jedes Gespräch sagt: Was ist passiert? Warum ist das wichtig? Was tue ich jetzt? Jede Wahl sagt vorher, was sie bewirkt.
+- Nach jedem Feuer: „Großes Feuer n von 7“ und woran sich Mira erinnert (`MIRA_HEARS` in `game/flow.js`).
+- Umgesetzt für Kapitel 0 bis 2, Kapitel 3 bis 7 folgen.

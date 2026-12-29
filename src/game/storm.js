@@ -54,8 +54,8 @@ export const storm = {
   }),
   begin() {
     say([
-      '|Der Wind reißt dir die Worte vom Mund. Unter dem Fell trägst du die letzte Glut des Urfeuers.',
-      '|Heult der Wind, such Schutz hinter einem Felsen. Geht die Glut aus, bist du allein mit dem, was da draußen geht.',
+      '|Deine Fackel darf nicht ausgehen, sonst kommen die Wölfe.',
+      '|Heult der Wind, stell dich hinter einen Felsen. An den Feuerstellen brennt die Fackel wieder voll.',
     ]);
   },
   tick(r, dt) {
@@ -86,17 +86,14 @@ export const storm = {
     kindle(r, dt);
     // ohne Glut: Kälte
     if (r.glow <= 0) {
-      if (!r.cold) floatTxt(P.x, P.y - 22, 'Die Glut ist aus!', '#a8d0ff');
+      if (!r.cold) floatTxt(P.x, P.y - 22, 'Die Fackel ist aus!', '#a8d0ff');
       r.cold += dt;
-      if (r.cold > 5) return failRun('Du erwachst an der Glut. Jemand hat sie wieder angeblasen.');
+      if (r.cold > 5) return failRun('Noch einmal. Halt die Fackel am Brennen!');
     } else r.cold = 0;
     wolves(r, dt);
     if (!r.spear && near(SPEAR, 34)) {
       r.spear = 1;
-      say([
-        '|Ein kleiner Speer steckt im Schnee, viel zu klein für einen Jäger. Am Schaft hängen Perlen, von einem Kind aufgefädelt.',
-        '|Kroh ist hier stehen geblieben. Lange. Der Schnee ist ganz festgetreten.',
-      ]);
+      say(['|Ein kleiner Speer steckt im Schnee. Er gehörte Krohs Sohn.']);
     }
     if (r.won && near(CAVE, 46)) endRun();
   },
@@ -112,7 +109,9 @@ export const storm = {
       y = den.y + 10.4;
     enterWorld(game.over, x, y, 1);
     game.S.pos = { x, y };
-    say(['|Der Sturm bleibt hinter dir. Vor dir atmet die Höhle. Ihr Eingang ist zugefroren.']);
+    say([
+      '|Das ist die Bärenhöhle. Kroh ist da drin. Zünde die vier Schalen an, dann taut der Eingang auf.',
+    ]);
   },
 };
 
@@ -131,7 +130,7 @@ function kindle(r, dt) {
       const n = r.last.filter((q) => q.on).length;
       floatTxt(f.x * TS, f.y * TS - 26, `${n} von ${r.last.length} Feuern`, '#ffe680');
       if (n === r.last.length) flee(r);
-    } else floatTxt(f.x * TS, f.y * TS - 26, 'Die Glut lebt auf', '#ffe0a0');
+    } else floatTxt(f.x * TS, f.y * TS - 26, 'Die Fackel brennt wieder', '#ffe0a0');
   }
 }
 

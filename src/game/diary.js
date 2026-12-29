@@ -4,18 +4,20 @@ import { store } from '../core/save.js';
 import { game } from '../core/state.js';
 import { say } from '../ui/dialog.js';
 import { PAGES } from './choices.js';
+import { showBanner } from './flow.js';
 
 /** Eine Seite aus Elias Morrs Tagebuch (eine pro Epoche). */
-export function diaryPage(
-  n,
-  done,
-  intro = '|Im Staub liegt ein Fetzen Papier. Papier – hier, tausende Jahre bevor jemand Papier kennt.',
-) {
+export function diaryPage(n, done, intro = '|Im Staub liegt eine alte Tagebuchseite.') {
   const S = game.S;
   if (S.flags['page_' + n]) return done();
   S.flags['page_' + n] = 1;
   store();
   sfx.secret();
+  // Die ersten beiden Seiten nur einstecken: Von Elias und Nova weiß man da noch nichts
+  if (n <= 2) {
+    showBanner('Alte Seite gefunden · Menü: Tagebuch', true);
+    return done();
+  }
   say(
     [
       intro,

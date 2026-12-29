@@ -922,7 +922,7 @@ function readPage() {
   const n = (asked[p.tx] = (asked[p.tx] || 0) + 1),
     tones = ch.some((b) => /tone-/.test(b.className)),
     // Übungshof ablehnen: Er ist freiwillig und hat eine eigene Steuerungsschule
-    b = /Zeig mir im Hof/.test(p.tx)
+    b = /im Hof üben/.test(p.tx)
       ? ch[ch.length - 1]
       : tones
         ? opt.pick === 'last'

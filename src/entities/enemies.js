@@ -109,7 +109,7 @@ export const BOSS_SUB = {
   moorhydra: 'Was im Moor verrottet, lebt in ihr',
   rustking: 'Er hütet die Bibliothek der Leuchtturmwärter',
   stormwyrm: 'Über der Wolkenhöhe gehört der Himmel ihm',
-  mammoth: 'Ein Höhlenbär mit Morrhans Schattenkern',
+  mammoth: 'Kroh, verwandelt durch Morrhans schwarzen Stein',
   taurox: 'Wächter des versiegelten Tempelbergs',
   kraken: 'Er lauert unter Vargas Flaggschiff',
   varga: 'Zehn Jahre hat sie das Meer mit Licht gefüttert',

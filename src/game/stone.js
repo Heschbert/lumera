@@ -10,7 +10,6 @@ import { store } from '../core/save.js';
 import { choose, chosen, consequence, price } from './choices.js';
 import { diaryPage } from './diary.js';
 import { payPrice, showMemory } from './memory.js';
-import { TS } from '../core/config.js';
 import { game } from '../core/state.js';
 import { setTile } from '../render/chunks.js';
 import { ask, say } from '../ui/dialog.js';
@@ -27,15 +26,15 @@ import { joinCompanion } from './companions.js';
 
 const LINES = {
   gru: [
-    'Gru|Gru stark. Gru trägt Stein. Gru trägt zwei Stein. Dann Gru müde.',
-    'Gru|Säbelzahn im Osten. Springt schnell. Du warten, bis er duckt – dann weg!',
-    'Gru|Gru fordert dich heraus! Armdrücken! … Morgen. Heute Arm müde.',
+    'Gru|Ich bin der Stärkste hier! Ich kann zwei Steine tragen. Danach muss ich schlafen.',
+    'Gru|Pass im Osten auf die Säbelzahnkatzen auf. Wenn sie sich ducken, springen sie gleich. Dann weich aus!',
+    'Gru|Komm, wir machen Armdrücken! … Morgen. Heute ist mein Arm müde.',
   ],
   pi: [
-    'Pi|Pi hat Käfer gefangen! Käfer heißt jetzt Käfer.',
-    'Pi|Du kommst aus Strudel? Pi will auch in Strudel! Mama sagt nein.',
-    'Pi|Pi zählt bis drei: eins, zwei, viele!',
-    'Pi|Der Mann in Schwarz redet mit Stein in Hand. Stein antwortet nicht.',
+    'Pi|Ich habe einen Käfer gefangen! Er heißt Käfer.',
+    'Pi|Du kommst aus dem Wirbel? Ich will auch da rein! Mama sagt nein.',
+    'Pi|Ich kann bis drei zählen: eins, zwei, viele!',
+    'Pi|Der Mann in Schwarz hat Kroh einen schwarzen Stein geschenkt. Seitdem ist Kroh so komisch.',
   ],
   brick: [
     'Brick|Lass mich raten: Du bist auch nur kurz an diesem Strudel vorbeigelaufen.',
@@ -70,7 +69,7 @@ export function talkStone(n) {
     say([
       GARBLE[n.id],
       f.st_ula
-        ? '|Du verstehst kein Wort. Ula hat auf die Felswand gezeigt, an der Li malt. Vielleicht helfen die Bilder.'
+        ? '|Du verstehst kein Wort. Geh zu Li an die Felswand mit den Bildern. Dort kannst du die Sprache lernen.'
         : '|Du verstehst kein Wort.',
     ]);
     return true;
@@ -88,9 +87,9 @@ export function talkStone(n) {
     return (
       say([
         pick('kroh', [
-          'Kroh|Fremder hat Feuer im Gesicht. Kroh mag kein Feuer.',
-          'Kroh|Kroh jagt allein. Immer allein. Jetzt.',
-          'Kroh|Letzter Winter war lang. Nächster Winter … vielleicht kommt nicht.',
+          'Kroh|Lass mich in Ruhe. Ich mag kein Feuer.',
+          'Kroh|Früher ist mein Sohn mit mir jagen gegangen. Jetzt gehe ich allein.',
+          'Kroh|Letzten Winter ist mein Sohn erfroren. Das Feuer hat ihm nicht geholfen.',
         ]),
       ]),
       true
@@ -107,9 +106,9 @@ export function talkStone(n) {
 export function stoneArrive() {
   if (game.S.flags.st_ula) return;
   say([
-    '|Kälte. Raureif in deinen Haaren. Über dir ein fremder Himmel.',
-    '|Nur das Amulett ist noch warm. Aldren … Mira …',
-    '|Schritte. Eine Frau in Fellen beugt sich über dich.',
+    '|Es ist eiskalt. Das Amulett hat dich in die Steinzeit gebracht.',
+    '|Hier haben die Menschen ihr allererstes Feuer. Aber es ist aus. Morrhan war schon da.',
+    '|Eine Frau in Fellen kommt zu dir.',
   ]);
 }
 
@@ -119,10 +118,9 @@ function talkUla() {
   if (!f.st_ula) {
     return say(
       [
-        'Ula|(Sie legt dir ein Fell um die Schultern und zeigt auf sich.) Ula.',
-        '|Sie zeigt auf dich und wartet. „Lio“, sagst du.',
-        'Ula|Li-o. (Sie zeigt auf eine bemalte Felswand im Dorf, dann auf ihren Mund.)',
-        '|Dort kannst du lernen, wie man hier spricht.',
+        'Ula|(Sie zeigt auf sich.) Ula.',
+        '|„Lio“, sagst du. Mehr versteht ihr voneinander nicht.',
+        '|Sie zeigt auf eine Felswand mit Bildern im Dorf. Dort kannst du ihre Sprache lernen.',
       ],
       () => {
         // erst danach geht sie ins Dorf vor (sonst verschwindet sie mitten im Satz)
@@ -137,13 +135,13 @@ function talkUla() {
   const line = !langOk(f)
     ? 'Ula|(Sie zeigt wieder auf die Felswand bei Li und nickt dir aufmunternd zu.)'
     : f.st_sab && !S.done.mammoth
-      ? 'Ula|Kroh hat Sohn verloren. Letzter Winter. Seitdem Kroh redet mit Mann in Schwarz. Hilf Kroh. Wenn du kannst.'
+      ? 'Ula|Kroh ist kein böser Mensch. Er ist nur traurig, weil sein Sohn tot ist. Hilf ihm, wenn du kannst.'
       : f.kroh_dead
-        ? 'Ula|Wir haben Kroh neben seinen Sohn gelegt. Ula sagt nichts gegen dich. Ula ist nur müde.'
+        ? 'Ula|Wir haben Kroh neben seinem Sohn begraben. Ich bin dir nicht böse. Ich bin nur traurig.'
         : pick('ula', [
-            'Ula|Kräuter wachsen nur, wo Licht ist. Merk dir das, Li-o.',
-            'Ula|Du schläfst unruhig. Du rufst Namen. Mira. Wer ist Mira?',
-            'Ula|Dein Stein am Hals ist warm. Ula hat so einen Stein nie gesehen.',
+            'Ula|Komm zu mir, wenn du verletzt bist. Ich mache dich gesund.',
+            'Ula|Du rufst im Schlaf nach Mira. Ist das deine Schwester? Du findest bestimmt einen Weg, ihr zu helfen.',
+            'Ula|Dein Amulett ist ganz warm. So etwas habe ich noch nie gesehen.',
           ]);
   say([line, '|Ula versorgt deine Wunden. Dein Leben ist wieder voll. Gespeichert.']);
 }
@@ -152,20 +150,20 @@ function talkUla() {
 const SIGNS = [
   {
     pic: 'fire',
-    tx: 'Li hält die Hand vor das Bild und zieht sie schnell weg. „Feu-ra!“',
-    opts: ['Feuer – heiß', 'Wasser – nass', 'Sonne – hell'],
+    tx: 'Li fasst das Bild an und zieht schnell die Hand weg. „Aua!“ Was bedeutet das?',
+    opts: ['Feuer', 'Wasser', 'Schlafen'],
     ok: 0,
   },
   {
     pic: 'hunt',
-    tx: 'Li hebt den Arm wie zum Wurf. „Ugh-ugh!“',
-    opts: ['Tanz – Feier', 'Jagd – alle zusammen', 'Schlaf – Nacht'],
+    tx: 'Li wirft einen unsichtbaren Speer. Was bedeutet das?',
+    opts: ['Tanzen', 'Jagen', 'Schlafen'],
     ok: 1,
   },
   {
     pic: 'black',
-    tx: 'Dieses Bild ist ganz neu. Li flüstert: „Kra. Kra-tuk.“',
-    opts: ['Freund – gut', 'Häuptling – stark', 'Gefahr – böse'],
+    tx: 'Li zeigt auf den schwarzen Mann und zittert vor Angst. Was bedeutet das?',
+    opts: ['Freund', 'Häuptling', 'Gefahr'],
     ok: 2,
   },
 ];
@@ -178,9 +176,8 @@ function signPuzzle(i = 0) {
     store();
     sfx.secret();
     return say([
-      '|Mit jedem Bild ergeben die Laute mehr Sinn.',
-      'Li|Du lernst schnell, Li-o! Jetzt du verstehst. Mehr oder weniger.',
-      'Li|Geh zu Bruk, unser Häuptling. Bruk redet viel.',
+      '|Jetzt verstehst du die Sprache des Stammes.',
+      'Li|Du lernst schnell! Geh zu Bruk an den Feuerplatz. Er ist unser Häuptling.',
     ]);
   }
   const q = SIGNS[i];
@@ -200,34 +197,33 @@ function talkBruk() {
     f.st_met = 1;
     store();
     return say([
-      'Bruk|UGH! Fremder versteht jetzt? Gut! Du siehst aus wie Bruks Enkel. Nur sauberer.',
-      'Bruk|Kein Feuer. Letzter Winter hat zwei Kinder geholt. Ein Mann in Schwarz sagt: Feuer lockt großen Hunger.',
-      'Bruk|Bruk glaubt nicht. Bring drei Dinge: Feuerstein, Zunder, trockenes Holz.',
-      'Bruk|Feuerstein im Westen, Zunder im Osten bei großen Katzen, Holz im Südwesten hinter Felsbrocken.',
+      'Bruk|UGH! Du verstehst mich? Gut! Ich bin Bruk, der Häuptling.',
+      'Bruk|Unser Feuer ist aus. Letzten Winter sind zwei Kinder erfroren.',
+      'Bruk|Ein Mann in Schwarz war hier, Morrhan. Er sagt, Feuer ist böse. Viele glauben ihm. Ich nicht.',
+      'Bruk|Hilf uns, ein neues zu machen! Wir brauchen drei Dinge: Feuerstein, Zunder und trockenes Holz.',
+      'Bruk|Der Feuerstein liegt im Westen, der Zunder im Osten bei der großen Katze, das Holz im Südwesten hinter Felsen.',
     ]);
   }
   if (!f.st_fire) {
     const n = flints(S);
     if (n >= 3)
       return say([
-        'Bruk|Alles da! Du bist guter Sammler.',
-        'Bruk|Jetzt: An den Feuerplatz, A drücken, und reiben, reiben, reiben! Schnell, bevor Glut kalt wird!',
+        'Bruk|Du hast alles! Geh an den Feuerplatz und drück A. Dann reib, so schnell du kannst!',
       ]);
     return say([
       'Bruk|' +
         pick('bruk_flint', [
-          `Du hast ${n} von drei Dingen. Bruk kann zählen. Bis drei.`,
-          'Im Urwald im Westen: ein Kreis aus Büschen. Mitte von Kreis: Feuerstein. Nimm Schwert.',
-          'In Steppe im Osten: Felsnase, dahinter große Katze. Schläft auf Zunder. Leise, Fremder. Ganz leise.',
-          'Im Südwesten: Felsloch mit trockenem Holz. Felsbrocken davor. Du hast Krach-Kugeln?',
+          `Du hast ${n} von drei Dingen. Dann können wir Feuer machen.`,
+          'Der Feuerstein liegt im Wald im Westen, in einem Kreis aus Büschen. Schlag sie mit dem Schwert weg.',
+          'Der Zunder liegt im Osten bei der großen Katze. Sie schläft. Sei ganz leise.',
+          'Das Holz liegt im Südwesten. Felsen versperren den Weg. Spreng sie mit einer Bombe.',
         ]),
     ]);
   }
   if (!f.st_sab && !S.done.mammoth) return sabotage();
   if (!S.done.mammoth)
     return say([
-      'Bruk|Kroh ist in Bärenhöhle, hinter Palisade im Norden. Sturm kommt. Halte Glut warm.',
-      'Bruk|Oder … bring Feuer zurück. Bruk weiß nicht, was er mehr will.',
+      'Bruk|Kroh ist mit unserer Glut in die Bärenhöhle gelaufen, durch das Tor im Norden. Hol sie zurück!',
     ]);
   if (!f.st_end) {
     f.st_end = 1;
@@ -238,49 +234,27 @@ function talkBruk() {
     sfx.secret();
     store();
     const kroh = f.kroh_dead
-      ? [
-          'Bruk|Kroh ist tot. Bruk sagt nichts gegen dich. Aber Bruk sagt auch nichts dafür.',
-          'Bruk|Feuer brennt. Das ist, was zählt. Sagt Bruk sich.',
-        ]
-      : [
-          'Bruk|Kroh lebt. Kroh sitzt am Feuer und weint. Bruk wusste nicht, dass Jäger weinen können.',
-          'Bruk|Kroh sagt, er hütet jetzt Feuer. Tag und Nacht. Bruk glaubt ihm.',
-        ];
+      ? ['Bruk|Um Kroh trauern wir. Aber ohne dich wären wir alle erfroren.']
+      : ['Bruk|Und Kroh lebt! Er passt jetzt selbst auf das Feuer auf, Tag und Nacht.'];
     return say(
       [
-        'Bruk|UUUGH! Das Urfeuer brennt wieder!',
+        'Bruk|Unser Feuer brennt wieder! Danke, Lio!',
         ...kroh,
-        'Bruk|Hier: 50 Funken und ein Lichtsplitter. Lag in der Bärenhöhle. Frag nicht.',
-        'Bruk|Der Strudel im Süden flackert. Geh, wenn du bereit bist, Li-o.',
+        'Bruk|Nimm das: 50 Funken und einen Lichtsplitter.',
+        'Bruk|Morrhan ist im Wirbel im Süden verschwunden. Geh ihm nach!',
       ],
       () => {
-        // Hinweis auf Mira: das Kind mit dem Stern (Story S4)
-        showMemory('star');
-        // Li ist oben an der Felswand: Der Blick geht zu ihr
-        const li = game.world.npcs.find((n) => n.id === 'li');
-        if (li) game.camFocus = { x: li.x * TS, y: li.y * TS };
-        say(
-          [
-            '|Li malt den Mann in Schwarz an die Felswand. Und daneben ein Kind mit einem Stern.',
-            'Li|Kroh sagt: Mann in Schwarz sucht Kind. Mann in Schwarz weint, wenn er denkt, keiner sieht.',
-          ],
-          () => {
-            game.memFx = null;
-            say([
-              '|Der Zeitstrudel führt dich weiter in die Antike. Von dort kommst du jederzeit nach Hause, zu Mira.',
-            ]);
-          },
-        );
+        say(['|Der Wirbel bringt dich zum nächsten Feuer, oder nach Hause zu Mira.']);
       },
     );
   }
   say([
     'Bruk|' +
       pick('bruk_end', [
-        'Bruk erzählt jetzt jeden Abend von dir. Geschichte wird jedes Mal länger. Bär jedes Mal größer.',
-        'Du kommst aus Zukunft? Sag: Gibt es dort Mammuts? Nein? Arme Zukunft.',
-        'Feuer brennt Tag und Nacht. Bruk passt auf. Bruk schläft nur ein bisschen.',
-        'Feuer macht Licht. Licht macht Mut. Das weiß Bruk jetzt. Wegen dir.',
+        'Ich erzähle jetzt jeden Abend von dir. Und der Bär wird jedes Mal größer.',
+        'Du kommst aus der Zukunft? Gibt es da Mammuts? Nein? Schade.',
+        'Das Feuer brennt Tag und Nacht. Dafür sorgen wir jetzt.',
+        'Morrhan ist durch den Wirbel im Süden verschwunden. Halt ihn auf, Lio!',
       ]),
   ]);
 }
@@ -294,9 +268,9 @@ function sabotage() {
     beat(0.8, () =>
       say(
         [
-          '|Kälte weckt dich. In der Asche liegt nasser Schnee. Große Fußspuren führen nach Norden, daneben schleift ein Speer.',
-          'Ula|Kroh. Hat Sohn verloren. Seitdem Kroh redet mit Mann in Schwarz.',
-          'Ula|(Sie legt etwas Rotes in ein Horn.) Letzte Glut. Halte sie am Leben, Li-o. Hol Feuer zurück.',
+          '|Du wachst auf, weil dir kalt ist. Jemand hat die Glut gestohlen und Schnee auf das Feuer geworfen. Fußspuren führen nach Norden.',
+          'Ula|Das war Kroh. Sein Sohn ist letzten Winter erfroren. Seitdem hört er auf Morrhan.',
+          'Ula|Nimm diese Fackel. Sie brennt nicht lange, aber sie hält die Wölfe fern. Hol unser Feuer zurück!',
         ],
         () => {
           S.flags.st_sab = 1;
@@ -320,27 +294,27 @@ export function krohScene(done) {
   bossStage([{ id: 'kroh', x: 1, y: 0.2, pose: 'lie', core: 1 }], (act) => {
     say(
       [
-        '|Der Schattenbär bricht zusammen. Sein Pelz zerfällt zu grauem Staub.',
-        '|Darunter liegt ein Mann. Kroh. In seiner Brust pocht ein schwarzer Kern, kalt wie Eis.',
-        'Kroh|Sohn … war kalt. So kalt. Mann in Schwarz sagt: Kein Feuer, kein Winter mehr. Nie mehr.',
-        'Kroh|Er lügt. Kroh wusste. Kroh wollte … glauben.',
+        '|Der Schattenbär zerfällt zu Staub. Darunter liegt ein Mensch: Kroh!',
+        '|In seiner Brust steckt ein schwarzer Stein, ein Schattenkern. Den hat ihm Morrhan gegeben.',
+        'Kroh|Morrhan hat gesagt, er bringt mir meinen Sohn zurück, wenn ich das Feuer lösche.',
+        'Kroh|Er hat gelogen. Mein Sohn kommt nicht zurück.',
       ],
       () =>
         ask(
           '',
-          'Der Kern pocht. Du kannst ihn zerschlagen – oder versuchen, ihn mit dem Licht des Amuletts herauszuziehen.',
+          'Der schwarze Stein bringt Kroh um. Was tust du?',
           [
-            { t: 'Den Kern zerschlagen', tone: 'hart' },
-            { t: 'Den Kern mit Licht herausziehen', tone: 'mit' },
+            { t: 'Stein zerschlagen: Kroh stirbt, du wirst stärker', tone: 'hart' },
+            { t: 'Stein herausziehen: Kroh lebt, das kostet dich Kraft', tone: 'mit' },
           ],
           (k) => {
             S.flags.st_kroh = 1;
             choose('st_kroh', k, {
-              t: 'Kroh, der Jäger, trug einen Schattenkern. Sein Sohn war im Winter erfroren.',
+              t: 'Kroh hat das Feuer gestohlen, weil Morrhan ihm seinen toten Sohn versprochen hat.',
               k:
                 k === 0
-                  ? 'Du hast den Kern zerschlagen.'
-                  : 'Du hast den Kern mit Licht herausgezogen.',
+                  ? 'Du hast den schwarzen Stein zerschlagen.'
+                  : 'Du hast den schwarzen Stein herausgezogen.',
               tone: k === 0 ? 'hart' : 'mit',
               shadow: k === 0 ? 2 : 0,
               light: k === 1 ? 2 : 0,
@@ -350,14 +324,11 @@ export function krohScene(done) {
               S.flags.kroh_dead = 1;
               consequence(
                 'st_kroh',
-                'Kroh ist tot. Ein Splitter des Kerns steckt seitdem in deiner Klinge – kalt und scharf.',
+                'Kroh ist tot. Ein Splitter des Steins steckt in deiner Klinge und macht sie stärker.',
               );
             } else {
               S.flags.kroh_saved = S.flags.st_drain = 1;
-              consequence(
-                'st_kroh',
-                'Kroh lebt und hütet das Urfeuer. Bis es wieder brannte, fehlte dir ein Viertel deiner Kraft.',
-              );
+              consequence('st_kroh', 'Kroh lebt und passt auf das Feuer auf.');
             }
             refreshStats(S);
             store();
@@ -365,14 +336,12 @@ export function krohScene(done) {
             say(
               k === 0
                 ? [
-                    '|Du schlägst zu. Der Kern zerspringt mit einem Laut wie brechendes Eis.',
-                    '|Kroh atmet einmal aus. Dann nicht mehr.',
-                    '|Ein Splitter bleibt an deiner Klinge haften. Er macht sie schärfer.',
+                    '|Du zerschlägst den Stein. Kroh stirbt.',
+                    '|Ein Splitter bleibt in deiner Klinge stecken. Sie ist jetzt stärker.',
                   ]
                 : [
-                    '|Du legst die Hand auf den Kern. Das Amulett glüht. Kälte kriecht deinen Arm hinauf, bis in dein Herz.',
-                    '|Der Kern löst sich und zerfällt. Kroh hustet. Er lebt.',
-                    '|Ein Viertel deiner Kraft ist fort – bis das Urfeuer wieder brennt.',
+                    '|Dein Amulett zieht den Stein heraus. Kroh lebt!',
+                    '|Dir fehlt jetzt Kraft. Sie kommt zurück, sobald das Feuer im Dorf wieder brennt.',
                   ],
               () => (k === 0 ? diaryPage(1, done) : payPrice('kroh', () => diaryPage(1, done))),
             );
@@ -386,10 +355,10 @@ export function krohScene(done) {
 function talkKrohGuard() {
   say([
     pick('krohw', [
-      'Kroh|Kroh hütet Feuer. Tag und Nacht. Kroh schläft nicht viel. Kroh will nicht träumen.',
-      'Kroh|Mann in Schwarz hatte traurige Augen. Kroh hat sie erkannt. Waren wie Krohs Augen.',
-      'Kroh|Kroh ritzt Zeichen in Fels. Für Kinder von Kindern. Damit sie wissen: Feuer ist gut.',
-      'Kroh|Du hast Kroh nicht zerschlagen. Kroh vergisst das nicht. Nie.',
+      'Kroh|Ich passe auf das Feuer auf. Es geht nie wieder aus.',
+      'Kroh|Morrhan sah selbst traurig aus. Ich glaube, er hat auch jemanden verloren.',
+      'Kroh|Ich ritze Zeichen in den Fels, für unsere Kinder und Enkel. Damit sie wissen: Feuer ist gut.',
+      'Kroh|Du hast mir das Leben gerettet. Das vergesse ich dir nie.',
     ]),
   ]);
 }
@@ -400,15 +369,12 @@ function talkMa() {
     opts = [],
     acts = [];
   const trade = (c, fn) => () => {
-    if (S.sparks < price(c))
-      return say(['Ma|Zu wenig glitzernde Steinchen. Ma tauscht nicht für Lächeln.']);
+    if (S.sparks < price(c)) return say(['Ma|Du hast zu wenig Funken.']);
     S.sparks -= price(c);
     fn();
     sfx.pick();
     store();
-    say([
-      pick('ma_thx', ['Ma|Guter Tausch! Ma ist zufrieden.', 'Ma|Ugh! Ma hat wieder gewonnen.']),
-    ]);
+    say([pick('ma_thx', ['Ma|Guter Tausch!', 'Ma|Danke! Komm bald wieder.'])]);
   };
   opts.push('Beeren (heilt viel) – 5');
   acts.push(trade(5, () => heal(0.35)));
@@ -421,12 +387,12 @@ function talkMa() {
     acts.push(trade(15, () => (S.arrows = Math.min(stat.maxArrows(), S.arrows + 10))));
   }
   opts.push('Nichts');
-  acts.push(() => say(['Ma|Dann eben nicht. Ma hat Zeit. Viel Zeit. Es gibt noch keine Uhren.']));
+  acts.push(() => say(['Ma|Dann eben nicht. Ich habe Zeit. Es gibt ja noch keine Uhren.']));
   ask(
     'Ma',
     pick('ma_hi', [
-      `Ma tauscht! Du hast ${S.sparks} glitzernde Steinchen. Was willst du?`,
-      `Tauschen, tauschen! ${S.sparks} Steinchen hast du. Ma sieht alles.`,
+      `Willst du tauschen? Du hast ${S.sparks} Funken.`,
+      `Such dir was aus! Du hast ${S.sparks} Funken.`,
     ]),
     opts,
     (k) => acts[k](),
@@ -480,8 +446,7 @@ function talkFenn() {
 /** A am Feuerplatz. */
 export function stoneFire() {
   const S = game.S;
-  if (S.flags.st_fire && !fireBurns(S))
-    return say(['|Nasse Asche. Jemand hat Schnee auf das Feuer geworfen.']);
+  if (S.flags.st_fire && !fireBurns(S)) return say(['|Nasse Asche. Kroh hat die Glut gestohlen.']);
   if (S.flags.st_fire)
     return say([
       pick('fire_lit', [
@@ -541,9 +506,9 @@ function tribeToFire(home) {
 function fireTalk() {
   say(
     [
-      'Bruk|FEUER! UUUGH! Du hast Feuer gemacht! Heute Nacht alle schlafen warm!',
-      '|Nur einer bleibt im Dunkeln stehen und sieht in die Flammen: Kroh, der Jäger.',
-      'Bruk|Morgen Bruk öffnet Palisade im Norden. Jetzt schlaf, Fremder.',
+      'Bruk|FEUER! Du hast es geschafft! Heute Nacht friert keiner!',
+      '|Nur einer freut sich nicht: Kroh, der Jäger. Er steht allein im Dunkeln.',
+      'Bruk|Schlaf jetzt, Lio. Morgen feiern wir.',
     ],
     () => {
       // sie bleiben am Feuer, aber ruhig

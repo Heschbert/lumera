@@ -22,7 +22,7 @@ export const VISTAS = [
     below: stoneAt(30.5, 13.5)[1],
     until: (S) => S.done.mammoth,
     at: stoneAt(30.5, 5),
-    tx: '|Eine Höhle im Fels. Über dem Eingang hängt ein Mammutschädel. Aus dem Dunkel riecht es nach kalter Asche.',
+    tx: '|Eine große Höhle. Fußspuren führen hinein.',
   },
   {
     id: 'anti',
@@ -30,7 +30,7 @@ export const VISTAS = [
     below: antiAt(30.5, 13.5)[1],
     until: (S) => S.done.labyr,
     at: antiAt(30.5, 5),
-    tx: '|Der Tempelberg. Oben brennt die Orakelflamme, und sie wärmt nichts mehr.',
+    tx: '|Der Tempelberg. Dort oben ist das große Feuer der Stadt.',
   },
   {
     id: 'elec',

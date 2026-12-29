@@ -24,8 +24,8 @@ export const lair = {
   init: () => ({ st: 'sneak', nap: 'calm', nt: NAP.calm, heat: 0, look: 0, seen: 0, cover: -1 }),
   begin() {
     say([
-      '|Zerbissene Knochen, plattes Gras. Hier wohnt jemand.',
-      '|Weiter hinten schläft sie. Auf trockenem Gras und Baumschwamm, dem Einzigen, was der Regen nicht erwischt hat.',
+      '|Überall Knochen. Hier wohnt die große Katze.',
+      '|Sie schläft neben trockenem Gras. Das ist der Zunder, den du brauchst.',
     ]);
   },
   tick(r, dt) {
@@ -64,10 +64,8 @@ export const lair = {
     if (r.dead) game.S.flags.st_cat = 1;
     say(
       r.dead
-        ? ['|Hinter dir im Gras ruft etwas Kleines. Es ruft lange. Dann hört es auf.']
-        : [
-            '|Am Rand des Grases bleibt sie stehen. Hinter ihr ruft etwas Kleines, und sie dreht um.',
-          ],
+        ? ['|Hinter dir ruft ein Junges nach seiner Mutter. Sie kommt nicht mehr.']
+        : ['|Die Katze bleibt stehen. Ihr Junges ruft, und sie läuft zu ihm zurück.'],
       () => !game.S.opened[c.id] && openChest(c),
     );
   },

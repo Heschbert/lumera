@@ -511,7 +511,7 @@ function endingChoice(done) {
       '|Im Herzen des Reaktors klafft der Riss. Dahinter: die Leere. Sie wartet. Dein Schwert hilft dir hier nicht mehr. Nur noch die Wahrheit.',
       ...(e.best
         ? [
-            '|Und dann hörst du Pytheras Stimme, wie damals im Tempelberg: „… oder nehmen, was nie geschehen durfte.“',
+            '|Und dann hörst du Pytheras Stimme, wie damals im Tempelberg: „Sorg dafür, dass Morrhans Tochter nie stirbt.“',
           ]
         : [
             allPages(S)

@@ -33,8 +33,8 @@ export const SHOTS = [
     night: 1.15,
     weather: 'rain',
     text: [
-      [0.8, 'Vor fünfzehn Jahren gab der Sturm ein Boot her, das in keinem Hafen fehlte.'],
-      [6.8, 'Darin schlief ein Junge, als wäre es still.'],
+      [0.8, 'Vor fünfzehn Jahren fand der Leuchtturmwärter Aldren nach einem Sturm ein Boot.'],
+      [6.8, 'Darin lag ein kleiner Junge: Lio. Das bist du.'],
     ],
     cast: [{ ...ALDREN, path: [5.5, 11.2, 37, 67.6, 30.4, 68.4] }],
     at: [
@@ -53,8 +53,8 @@ export const SHOTS = [
     night: 0.95,
     weather: 'snow',
     text: [
-      [1.2, 'Dreizehn Winter gab das Meer nichts mehr her.'],
-      [5.8, 'Dann lag sie da, mitten im unberührten Schnee, und summte.'],
+      [1.2, 'Dreizehn Jahre später lag ein Mädchen im Schnee.'],
+      [5.8, 'Es wusste nicht einmal seinen Namen. Aldren nannte es Mira.'],
     ],
     cast: [
       { ...MIRA, x: -20, y: SNOW_GIRL.y, pose: 'lie' },
@@ -76,8 +76,8 @@ export const SHOTS = [
     night: 0.62,
     dusk: 1,
     text: [
-      [1.2, 'Meister Aldren fragte nicht. Er gab ihnen Namen: Lio und Mira.'],
-      [6, '„Solange hier oben Feuer brennt“, sagte er, „findet euch das Dunkel nicht.“'],
+      [1.2, 'Seitdem seid ihr drei eine Familie.'],
+      [6, 'Zusammen passt ihr auf das Feuer im Leuchtturm auf.'],
     ],
     cast: [
       { ...ALDREN, x: 34, y: 61 },
@@ -93,8 +93,8 @@ export const SHOTS = [
     cam: [25, 64.5, 18, 66.5],
     night: 0.2,
     text: [
-      [1.2, 'Seit einer Woche treibt Grau auf dem Meer.'],
-      [5, 'Wer hindurchfährt, kommt heim und weiß nicht mehr, zu wem.'],
+      [1.2, 'Doch seit einer Woche wird das Meer grau.'],
+      [5, 'Wer das Grau berührt, vergisst, wer er ist.'],
     ],
     cast: [],
     at: [

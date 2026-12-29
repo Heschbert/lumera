@@ -267,13 +267,13 @@ export const EARLY = {
       {
         if: 'st_fire',
         p: [
-          'Hada|Hada hat Stein ins Feuer gelegt. Stein macht PENG. Jetzt Hada weiß zwei Dinge: Feuer mag keinen Stein. Und Augenbrauen wachsen nach.',
+          'Hada|Ich habe einen Stein ins Feuer gelegt. Er hat PENG gemacht. Zum Glück wachsen Augenbrauen nach.',
         ],
       },
       {
         if: 'st_end',
         p: [
-          'Hada|Hada hat für dich Keil gemacht. Bester Keil. Aber dann Hada braucht Keil. Also: Danke, dass du Keil geliehen hast.',
+          'Hada|Ich habe dir ein Werkzeug gemacht. Dann habe ich es selbst gebraucht. Danke fürs Leihen!',
         ],
       },
     ],
@@ -281,68 +281,58 @@ export const EARLY = {
       {
         if: 'kroh_saved',
         p: [
-          'Li|Kroh kam zu Wand. Hat gefragt, ob Li Kind malen kann. Kleines Kind, mit Mütze aus Fell. Li hat gemalt. Kroh kommt jetzt jeden Abend.',
+          'Li|Kroh hat mich gebeten, seinen Sohn an die Wand zu malen. Jetzt kommt er jeden Abend und schaut ihn an.',
         ],
       },
       {
         if: 'kroh_dead',
-        p: [
-          'Li|Li hat Kroh gemalt. Nicht den bösen. Den, der mir Beeren mitgebracht hat. Bruk hat lange davor gestanden und nichts gesagt.',
-        ],
+        p: ['Li|Ich habe Kroh gemalt. So, wie er früher war, als er mir Beeren mitgebracht hat.'],
       },
     ],
     gru: [
       {
         p: [
-          'Gru|Gru hat Problem. Stein liegt links. Stein soll rechts. Gru trägt Stein rechts. Ma sagt: war links besser. Was soll Gru tun?',
+          'Gru|Ich habe ein Problem. Ich trage den Stein nach rechts, dann sagt Ma: Links war besser. Was soll ich tun?',
         ],
         q: [
-          [
-            'In die Mitte legen.',
-            'Gru|(Gru starrt dich an, als hättest du gerade das Rad erfunden.) … MITTE. Du bist Schamane.',
-          ],
+          ['In die Mitte legen.', 'Gru|In die Mitte! Du bist ein Genie!'],
           [
             'Ma fragen.',
-            'Gru|Gru hat Ma gefragt. Ma sagt: Gru, geh spielen. Gru ist dreißig Winter alt.',
+            'Gru|Hab ich schon. Sie hat gesagt, ich soll spielen gehen. Ich bin dreißig!',
           ],
         ],
       },
       {
         if: 'done:mammoth',
         p: [
-          'Gru|Gru erzählt allen von Mammut. Bei Gru war Mammut größer. Und Gru auch. Du bist in Geschichte ein kluger Vogel. Gut so?',
+          'Gru|Ich erzähle allen, wie du den Schattenbären besiegt hast. Bei mir ist er noch viel größer.',
         ],
       },
       {
         p: [
-          'Gru|Gru hat einmal geweint. Nur einmal. Kleiner Vogel war kalt, Gru hat gehaucht, Vogel flog weg. Sag keinem. Gru ist stark.',
+          'Gru|Einmal habe ich einen kleinen Vogel gewärmt, bis er wieder fliegen konnte. Sag das keinem. Ich bin nämlich stark.',
         ],
       },
     ],
     pi: [
       {
-        p: ['Pi|Pi fragt: Woher kommt Schnee?'],
+        p: ['Pi|Woher kommt eigentlich der Schnee?'],
         q: [
           [
             'Aus den Wolken.',
             'Pi|Und wer steckt ihn da rein?',
-            'Pi|… Du weißt es auch nicht. Keiner weiß es! Pi fragt schon ganzen Winter.',
+            'Pi|Du weißt es auch nicht! Keiner weiß es!',
           ],
-          [
-            'Vom großen Himmelsmammut.',
-            'Pi|Es schüttelt sich! PI WUSSTE ES! MA! ES IST DAS MAMMUT!',
-          ],
+          ['Vom großen Himmelsmammut.', 'Pi|Ich wusste es! MA! ES IST DAS MAMMUT!'],
         ],
       },
       {
-        p: [
-          'Pi|Käfer ist weg. Pi hat Käfer Tür gebaut, damit er raus kann. Pi wusste nicht, dass er es auch macht.',
-        ],
+        p: ['Pi|Mein Käfer ist weg. Ich habe ihm eine Tür gebaut, und dann ist er rausgegangen.'],
       },
       {
         if: 'st_fire',
         p: [
-          'Pi|Feuer ist wie Hund. Man muss füttern, und es beißt. Aber nachts ist es warm. Pi hat ihm Namen gegeben: Aua.',
+          'Pi|Feuer ist wie ein Hund. Man muss es füttern, und es beißt. Ich habe es Aua genannt.',
         ],
       },
     ],
