@@ -111,14 +111,14 @@ export const BOSS_SUB = {
   stormwyrm: 'Über der Wolkenhöhe gehört der Himmel ihm',
   mammoth: 'Kroh, verwandelt durch Morrhans schwarzen Stein',
   taurox: 'Wächter des versiegelten Tempelbergs',
-  kraken: 'Er lauert unter Vargas Flaggschiff',
-  varga: 'Zehn Jahre hat sie das Meer mit Licht gefüttert',
+  kraken: 'Er lauert unter Vargas Schiff',
+  varga: 'Morrhan hat ihr versprochen, dass ihr Sohn zurückkommt',
   automaton: 'Baron Stahls Maschine, die nie müde wird',
   dynamo: 'Jedes Licht in Volthafen frisst eine Erinnerung',
   glitch: 'Das Programm, das Menschen aus der Welt löscht',
   umbra: 'Das Herz der Leere',
-  shade: 'Er hat dein Gesicht. Und schwarze Augen.',
-  morrhan: 'Elias Morr. Der letzte Schattenträger – und der erste.',
+  shade: 'Er sieht aus wie du. Nur seine Augen sind schwarz.',
+  morrhan: 'Elias Morr, Novas Vater',
 };
 
 /** Stufe der Vorstellung: 1 Heiligtum, 2 Schattenkern/Kapitelboss, 3 Finale. */

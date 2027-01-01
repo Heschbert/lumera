@@ -37,11 +37,11 @@ const LINES = {
     'Pi|Der Mann in Schwarz hat Kroh einen schwarzen Stein geschenkt. Seitdem ist Kroh so komisch.',
   ],
   brick: [
-    'Brick|Lass mich raten: Du bist auch nur kurz an diesem Strudel vorbeigelaufen.',
+    'Brick|Lass mich raten: Du bist auch nur kurz an diesem Wirbel vorbeigelaufen.',
     'Brick|Kein Netz. Kein Strom. Kein Kaffee. Und der Typ da nennt meine Sonnenbrille „Dunkelauge“.',
     'Brick|Ich hab versucht, hier eine Gästeliste einzuführen. Die schreiben alles auf Steine. Dauert.',
     'Brick|Der Häuptling will mich als Wächter für die Palisade. Ich hab gesagt: Nur mit Headset.',
-    'Brick|Der Strudel bringt dich zurück. Mich nimmt er nicht mit. Ich bin wohl … zu modern.',
+    'Brick|Der Wirbel bringt dich zurück. Mich nimmt er nicht mit. Ich bin wohl … zu modern.',
   ],
 };
 

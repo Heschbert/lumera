@@ -56,7 +56,7 @@ const GATES = {
     flag: 'sp_in',
     room: '1,2',
     first: () => [
-      '|Das Schott zum Kern: ein Wächtertor. In der runden Mulde fehlen vier Viertel.',
+      '|Das Tor zum Reaktor, ein Wächtertor. In der runden Mulde fehlen vier Viertel.',
       '|Auf dem Schild steht: „Zugang nur mit vier geladenen Kammern. Kinder verboten.“ Jemand hat eine kleine Sonne daneben gemalt.',
     ],
     look: (n, all) => `${PARTS(n, all)} Jede geladene Kammer bringt ein Viertel.`,

@@ -51,8 +51,8 @@ export const eva = {
     game.S.items.grav = true;
     game.S.sel = 'grav';
     say([
-      '|Die Schleuse führt nicht hinein. Sie führt hinaus. Der Weg zum Reaktor geht außen herum.',
-      '|Nichts hält dich, nichts bremst dich. B gibt dir einen Stoß in deine Richtung. Achte auf die Luft.',
+      '|Die Schleuse führt nach draußen ins Weltall. Du musst außen an der Station entlang zum Reaktor schweben.',
+      '|B gibt dir einen Stoß in deine Richtung. Achte auf die Luft. Unterwegs treiben drei Rettungskapseln mit Menschen: Stups sie zur Station zurück!',
     ]);
   },
   drive(r, dt, ix, iy, inp) {
@@ -163,12 +163,12 @@ export const eva = {
     game.P.vx = game.P.vy = 0;
     const n = ok.length;
     say([
-      '|Die Luke schlägt zu. Luft. Gewicht. Dein eigener Atem, viel zu laut.',
+      '|Die Luke schließt sich hinter dir. Du bist im Reaktor und kannst wieder atmen.',
       n === 3
-        ? '|Über Funk, eine nach der anderen: „Kapsel eins, angedockt. Kapsel zwei. Kapsel drei.“ Jemand weint, jemand lacht.'
+        ? '|Über Funk hörst du: „Alle drei Rettungskapseln sind zurück!“ Du hast sie alle gerettet.'
         : n
-          ? `|Über Funk meldet sich ${n === 1 ? 'eine Kapsel' : 'die zweite Kapsel'}. Dann zählt Sola laut weiter, bis sie aufhört zu zählen.`
-          : '|Sola ruft die Kapseln, eine nach der anderen. Niemand antwortet.',
+          ? `|Über Funk hörst du: „${n === 1 ? 'Eine Kapsel ist' : 'Zwei Kapseln sind'} zurück.“ Draußen waren aber drei. Der Rest meldet sich nicht mehr.`
+          : '|Sola ruft die drei Rettungskapseln über Funk. Niemand antwortet. Du hast keine davon gerettet.',
     ]);
   },
 };

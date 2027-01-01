@@ -54,8 +54,9 @@ export const roofs = {
     game.S.items.magnet = true;
     game.S.sel = 'magnet';
     say([
-      '|Unten ist die Straße schwarz. Dort bewegt sich etwas, das kein Mensch ist.',
-      ida() + 'Edda zieht den Strom aus der Stadt. Viertel für Viertel. Bleib vor der Dunkelheit!',
+      '|Unten auf der Straße ist es ganz dunkel. Wer dort steht, vergisst alles. Du musst über die Dächer zum Kraftwerk.',
+      ida() +
+        'Edda braucht jetzt den ganzen Strom für ihr Kraftwerk. Die Stadt wird dunkel, ein Viertel nach dem anderen. Lauf vor der Dunkelheit weg!',
       ida() + 'Mit dem Magneten holst du die Gondeln heran. Die Haken dafür leuchten blau.',
     ]);
   },
@@ -111,7 +112,7 @@ export const roofs = {
         p.st = 2;
         tone(160, 0.9, 'sine', 0.05, -110);
         floatTxt(x, y - 20, '…', '#a8a0c0');
-        floatTxt(P.x, P.y - 30, 'War da gerade jemand?', '#a8a0c0');
+        floatTxt(P.x, P.y - 30, 'Da war eben noch jemand. Wer?', '#a8a0c0');
       }
     }
     if (near(ROOF_END, 40)) endRun();
@@ -122,7 +123,7 @@ export const roofs = {
       l = r.lifts.find((q) => !q.on && Math.hypot(q.x * TS - P.x, q.y * TS - P.y) < 48);
     tone(140, 0.22, 'sawtooth', 0.03, 120);
     tone(420, 0.16, 'sine', 0.03, -200);
-    if (!l) return floatTxt(P.x, P.y - 20, 'Hier ist kein Eisen', '#c8c4d8');
+    if (!l) return floatTxt(P.x, P.y - 20, 'Hier ist nichts aus Eisen', '#c8c4d8');
     l.on = 1;
     l.at = game.tm;
     sfx.door();
@@ -155,12 +156,12 @@ export const roofs = {
     game.S.pos = { x, y };
     const names = saved.map((p) => PEOPLE[p.i]);
     say([
-      '|Eine Feuerleiter, dann wieder Boden. Hinter der Schranke summt das Kraftwerk. Es klingt satt.',
+      '|Du kletterst vom Dach. Hinter der Schranke steht das Kraftwerk.',
       names.length === 3
-        ? '|Anton, Grete, Willi. Du sagst die Namen vor dich hin, damit sie bleiben.'
+        ? '|Anton, Grete und Willi sind bei dir. Du hast alle drei vor der Dunkelheit gerettet.'
         : names.length
-          ? `|${names.join(' und ')} ${names.length === 1 ? 'hält' : 'halten'} sich an deiner Jacke fest. War da nicht noch jemand? Du kommst nicht darauf.`
-          : '|Du hattest dir etwas merken wollen. Drei … drei was?',
+          ? `|${names.join(' und ')} hast du gerettet. Aber auf den Dächern haben drei Menschen gerufen. An die anderen erinnert sich niemand mehr.`
+          : '|Auf den Dächern haben Menschen um Hilfe gerufen. Du hast keinen mitgenommen. Jetzt erinnert sich niemand mehr an sie.',
     ]);
   },
 };

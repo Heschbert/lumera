@@ -36,63 +36,63 @@ const TALK = {
   },
   compass: {
     pre: [
-      '|Ein Schloss aus vier Messingringen, in jeden ist eine Kerbe gefeilt. Der letzte Wärter wollte wohl keinen Besuch.',
+      '|Ein Schloss aus vier Messingringen. In jedem Ring ist eine Kerbe. Dahinter liegt ein Stück der Karte.',
     ],
     again: '|Das Kompassschloss. Die Kerben stehen noch durcheinander.',
-    post: '|Vier Kerben, eine Linie: Norden. Das Schloss klickt, und eine Steinplatte schwenkt auf.',
+    post: '|Alle vier Kerben zeigen nach Norden. Das Schloss klickt, und eine Steinplatte schwenkt auf.',
   },
   clam: {
     pre: [
-      '|Eine Riesenmuschel, daneben drei Krüge. Auf Wachstuch: „Fünf Maß Meerwasser, genau. Meinen Bruder hat sie die Hand gekostet.“',
+      '|Eine Riesenmuschel mit einem Stück der Karte darin. Daneben drei Krüge und ein Zettel: „Sie öffnet sich nur bei genau fünf Maß Meerwasser.“',
     ],
     again: '|Die Muschel wartet auf genau fünf Maß.',
     post: '|Du gießt fünf Maß hinein. Ganz langsam geht die Muschel auf. Du greifst schnell zu.',
   },
   night: {
     pre: [
-      'Hanna|Drei Zeugen, und jeder weiß nur ein Stück. Lass uns die Nacht zusammensetzen. Was kam zuerst?',
+      'Hanna|Drei Zeugen, und jeder weiß nur ein Stück. Bringen wir es in die richtige Reihenfolge. Was hat der Junge zuerst getan?',
     ],
-    again: 'Hanna|Noch mal von vorn. Was kam zuerst?',
-    post: 'Hanna|Er hat sie gewarnt. ZUERST hat er alle gewarnt. Wer tut so was und zündet danach die halbe Stadt an?',
+    again: 'Hanna|Noch mal von vorn. Was hat er zuerst getan?',
+    post: 'Hanna|Er hat ZUERST alle gewarnt und dann erst alles zerstört. Er wollte also niemanden verletzen. Seltsam.',
   },
   headline: {
     pre: [
-      '|Zwischen den Zeitungsstapeln liegt ein Extrablatt, in neun Stücke gerissen. Jemand wollte, dass es keiner mehr liest.',
+      '|Zwischen den Zeitungen liegt ein zerrissenes Blatt. Darauf stehen Namen der vierzig Toten aus Stahls Fabrik.',
     ],
     again: '|Die Schnipsel liegen noch da.',
-    post: '|Du klebst die Stücke mit Kleister vom Plakat zusammen. Jetzt kann man es wieder lesen.',
+    post: '|Du klebst die Stücke zusammen. Jetzt kann man die Namen wieder lesen.',
   },
   graves: {
     pre: [
-      '|Vierzig Holzkreuze, Reihe um Reihe. Der Ruß hat die Namen gefressen. Am Zaun hängt das Buch des Totengräbers.',
-      '|Bei den letzten fünf hat er nicht aufgeschrieben, wer wo liegt. Nur, wer neben wem. Vielleicht reicht das.',
+      '|Vierzig Holzkreuze für die vierzig Toten aus der Fabrik. Ruß hat die Namen verdeckt. Am Zaun hängt das Buch des Totengräbers.',
+      '|Bei fünf Kreuzen steht darin nur, wer neben wem liegt. Daraus kannst du herausfinden, welcher Name wohin gehört.',
     ],
     again: '|Fünf Kreuze fehlen noch im Buch.',
-    post: '|Du schreibst mit Kohle die Namen auf das Holz. Morgen hat der Ruß sie wieder. Aber du hast sie jetzt auch.',
+    post: '|Du schreibst die Namen mit Kohle auf die Kreuze. Und du schreibst sie für dich ab.',
   },
   cipher: {
     pre: [
-      '|Das Gewerkschaftshaus, von der Wache verwüstet. Nur eine Eisenkassette haben sie nicht aufbekommen.',
-      '|Vier Buchstabenräder. Auf der Rückseite klebt eine Notiz.',
+      '|Das Gewerkschaftshaus. Die Wache hat alles verwüstet, nur eine Eisenkassette ist noch zu.',
+      '|Das Schloss braucht ein Wort aus vier Buchstaben. Auf der Rückseite klebt eine Notiz.',
     ],
     again: '|Die Eisenkassette mit den vier Buchstaben.',
-    post: '|GLUT. Die Kassette springt auf. Drinnen liegt ein Heft, sorgfältig in Wachspapier gewickelt.',
+    post: '|Das Wort ist GLUT. In der Kassette liegt ein Heft mit Namen der vierzig Toten.',
   },
   morse: {
     pre: [
-      'Ida|Da bist du. Ich bin Ida, die Funkerin. Seit drei Nächten kommt dasselbe Signal rein, immer vier Buchstaben.',
-      'Ida|Meine Hände zittern zu sehr zum Mitschreiben. Lies du die Lampe. Das ist das Rufwort, dann lässt er uns mithören.',
+      'Ida|Da bist du ja. Ich bin Ida, die Funkerin. Seit drei Nächten empfange ich ein Signal aus einer anderen Zeit. Es nennt deinen Namen!',
+      'Ida|Erst kommt immer ein Wort aus vier Buchstaben, als Lichtzeichen. Lies die Lampe ab, dann können wir den Rest hören.',
     ],
     again: 'Ida|Das Signal läuft noch. Vier Buchstaben.',
-    post: 'Ida|FUNK. Er benutzt MEIN Rufwort. Woher kennt er … Setz die Kopfhörer auf. Hör zu.',
+    post: 'Ida|FUNK! Das ist mein eigenes Rufwort. Wer immer das ist, er kennt mich. Setz die Kopfhörer auf!',
   },
   memory: {
     pre: [
-      'Robbi|PIEP. ICH HABE ETWAS AUFGEZEICHNET. MEINE SPEICHERRINGE SIND VERSTELLT. ICH KANN MICH NICHT ERINNERN.',
-      'Robbi|BITTE NICHT GEGEN DEN KOPF SCHLAGEN. DAS HAT DER LETZTE TECHNIKER VERSUCHT.',
+      'Robbi|PIEP. ICH HABE ETWAS WICHTIGES ÜBER DEN REAKTOR AUFGEZEICHNET. ABER MEINE SPEICHERRINGE SIND VERSTELLT.',
+      'Robbi|BITTE DREH DIE RINGE RICHTIG. DANN KANN ICH MICH WIEDER ERINNERN.',
     ],
     again: 'Robbi|SPEICHER WEITER VERSTELLT. ICH WARTE. ICH WARTE GERN.',
-    post: 'Robbi|SPEICHER LESBAR. OH. JETZT WEISS ICH ES WIEDER.',
+    post: 'Robbi|SPEICHER LESBAR. JETZT WEISS ICH ES WIEDER.',
   },
 };
 

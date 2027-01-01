@@ -38,7 +38,7 @@ export const VISTAS = [
     below: elecAt(30.5, 13.5)[1],
     until: (S) => S.done.plant,
     at: elecAt(30.5, 6),
-    tx: '|Das Volt-Kraftwerk. Alle Leitungen der Stadt laufen hier zusammen. Du hörst sie summen.',
+    tx: '|Das Volt-Kraftwerk. Hier brennt das große Feuer dieser Zeit, und alle Leitungen der Stadt hängen daran.',
   },
   {
     id: 'space',
@@ -46,7 +46,7 @@ export const VISTAS = [
     below: spaceAt(30.5, 13.5)[1],
     until: (S) => S.done.reactor,
     at: spaceAt(30.5, 5),
-    tx: '|Der Sternenreaktor. Hinter dieser Tür fängt alles an.',
+    tx: '|Der Sternenreaktor. Hier brennt das letzte große Feuer, und hier wartet Morrhan.',
   },
   {
     id: 'steam',
@@ -54,7 +54,7 @@ export const VISTAS = [
     below: steamAt(30.5, 13.5)[1],
     until: (S) => S.done.mine,
     at: steamAt(35.5, 5),
-    tx: '|Der Fabrikhof. Schlote, Bänder, Eisen. Dazwischen der Hochofen – und die Glut darin ist grau.',
+    tx: '|Die Fabrik von Baron Stahl. Im Hochofen brennt das große Feuer dieser Zeit. Es ist grau.',
   },
   {
     id: 'city',
@@ -62,7 +62,7 @@ export const VISTAS = [
     below: cityAt(30.5, 14.5)[1],
     until: (S) => S.done.tv,
     at: cityAt(30.5, 4),
-    tx: '|Der Fernsehturm. Von dort oben sendet Glitch in jeden Bildschirm der Stadt.',
+    tx: '|Der Fernsehturm. Oben brennt das große Feuer dieser Zeit. Und von dort löscht Glitch die Menschen.',
   },
   {
     id: 'sea',
@@ -70,7 +70,7 @@ export const VISTAS = [
     below: seaAt(30.5, 13.5)[1],
     until: (S) => S.flags.sea_varga,
     at: seaAt(34.5, 7),
-    tx: '|Zwischen den Felsen liegt ein graues Kriegsschiff. Die Laterne an seinem Bug brennt ohne Farbe.',
+    tx: '|Das Schiff von Admiralin Varga. Vorn hängt die Sturmlaterne, das große Feuer dieser Zeit. Sie brennt grau.',
   },
 ];
 

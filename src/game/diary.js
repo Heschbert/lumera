@@ -22,7 +22,9 @@ export function diaryPage(n, done, intro = '|Im Staub liegt eine alte Tagebuchse
     [
       intro,
       'Seite|„' + PAGES[n - 1] + '“',
-      '|Du steckst die Seite ein. Im Menü unter „Tagebuch“ kannst du sie wieder lesen.',
+      n === 3
+        ? '|Jemand mit den Buchstaben E. M. schreibt über seine Tochter Nova. So heißt auch Morrhans Tochter! Heb diese Seiten gut auf. Du findest sie im Menü unter „Tagebuch“.'
+        : '|Du steckst die Seite ein. Im Menü unter „Tagebuch“ kannst du alle Seiten lesen.',
     ],
     done,
   );

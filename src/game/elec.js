@@ -37,17 +37,17 @@ import { payPrice, priceHint } from './memory.js';
 const LINES = {
   lotte: [
     'Lotte|Ich tanze Charleston! Knie zusammen, Füße auseinander, und dann wackeln, wackeln, wackeln!',
-    'Lotte|Ich habe gestern den Namen meines Tanzpartners vergessen. Mitten im Tanz. Er meinen auch. Wir haben einfach weitergetanzt.',
+    'Lotte|Ich habe gestern beim Tanzen den Namen meines Partners vergessen. Er meinen auch. Seit die neuen Lampen brennen, passiert das allen.',
     'Lotte|Meine Schuhe haben mehr erlebt als ich. Der linke sogar mehr als der rechte.',
   ],
   kurt: [
     'Kurt|Ich bastle Radios! Mit einem Draht und einem Kristall hört man Musik aus der Luft. Zauberei? Nein, Physik!',
     'Kurt|Der Funkturm da drüben schickt Nachrichten bis ans Meer. Ida sagt, er empfängt auch welche. Von sehr weit her.',
-    'Kurt|Die Funken, die hier herumschwirren, sind aus Eddas Netz entwischt. Fass sie lieber nicht an.',
+    'Kurt|Aus Eddas Leitungen fliegen Funken. Fass sie lieber nicht an.',
   ],
   jupp: [
-    'Jupp|Das nächste Lied heißt … Rosa? Wie heißt das nächste Lied?',
-    'Jupp|Früher hab ich die Leute an der Haustür erkannt. Jetzt erkenn ich sie nur noch am Klatschen.',
+    'Jupp|Das nächste Lied heißt … Rosa? Wie heißt das nächste Lied? Ich vergesse in letzter Zeit alles.',
+    'Jupp|Früher habe ich jeden hier mit Namen gekannt. Jetzt kenne ich keinen mehr.',
   ],
   brick: [
     'Brick|Endlich Musik mit Schwung! Wenn hier ein Club aufmacht, stehe ich vor der Tür. Versprochen.',
@@ -82,8 +82,8 @@ function talkIda() {
   if (f.el_ida)
     return say([
       !game.S.cleared['elec:netz:pz']
-        ? 'Ida|Der Schaltkreis liegt am Südrand des Armenviertels. Stell dich vor ein Kabelstück, B dreht es. Die rote Sicherung darf keinen Strom kriegen.'
-        : 'Ida|Er steht da drin, am Mast. Er sieht aus wie du. Geh. Ich bin gleich hinter dir.',
+        ? 'Ida|Der Schaltkreis liegt am Südrand des Armenviertels. Stell dich vor ein Kabelstück und dreh es mit B. Die rote Sicherung darf keinen Strom bekommen.'
+        : 'Ida|Der Junge, der aussieht wie du, wartet im Umspannwerk. Geh zu ihm. Ich bin gleich hinter dir.',
     ]);
   riddle('morse', idaMessage);
 }
@@ -93,10 +93,10 @@ function idaMessage() {
   const f = game.S.flags;
   say(
     [
-      '|Rauschen, ein Alarm. Dann ein Kind: „Papa? Es ist so dunkel hier.“ Es summt, um sich Mut zu machen. ♪ ♪ ♪ ♪',
-      '|Du kennst dieses Lied seit Jahren.',
-      '|Dann deine eigene Stimme, nur kälter: „Mitternacht. Umspannwerk. Komm allein, Lio.“',
-      'Ida|Allein gehst du da nicht hin. Ich komme mit. Und merk dir: Je heller die Stadt, desto mehr Leute vergessen Namen.',
+      '|Erst ruft ein Kind: „Papa? Es ist so dunkel hier.“ Dann summt es ein Lied. ♪ ♪ ♪ ♪',
+      '|Das ist Miras Lied! Die Stimme kommt aus der Zukunft.',
+      '|Dann hörst du deine eigene Stimme, nur kälter: „Komm um Mitternacht ins Umspannwerk, Lio. Ich weiß, wer Mira ist.“',
+      'Ida|Das ist der Junge, der aussieht wie du! Ich komme mit. Und noch etwas: Die neuen Lampen machen krank. Wer lange darunter steht, vergisst erst Namen und dann alles.',
     ],
     () => {
       f.el_ida = 1;
@@ -105,7 +105,7 @@ function idaMessage() {
       joinCompanion('ida');
       store();
       say([
-        'Ida|Das Umspannwerk hat keinen Strom, Edda hat das Armenviertel abgeklemmt. Nimm meinen Magneten und schließ den Schaltkreis dort.',
+        'Ida|Im Umspannwerk ist kein Strom, das Tor geht nicht auf. Nimm meinen Magneten und repariere die Leitung im Armenviertel.',
       ]);
     },
   );
@@ -119,30 +119,30 @@ function talkEdda() {
     return say([
       'Edda Volt|' +
         pick('edda_after', [
-          'Ich baue neue Lampen. Langsamer. Ehrlicher. Sie fressen nichts mehr außer Strom.',
+          'Ich baue jetzt neue Lampen. Sie brauchen nur Strom und nehmen keinem mehr die Erinnerung.',
           f.el_bro
             ? 'Theo kommt jeden Sonntag zum Essen. Er erinnert sich an fast nichts. Aber er lacht wie damals.'
-            : 'Ida sagt, es gibt einen Turm in der Zukunft, der bis zu den Sternen funkt. Vielleicht baue ich ihn.',
+            : 'Ich will einen Turm bauen, der bis zu den Sternen funkt. Dann findet jeder nach Hause.',
         ]),
     ]);
   if (!S.done.plant && !f.el_asked) {
     f.el_asked = 1;
     store();
     return say([
-      'Edda Volt|Weißt du, warum ich das alles baue? Mein kleiner Bruder. Theo. Er ging im Dunkeln verloren. Das ist fünfzig Jahre her.',
-      'Edda Volt|Man hat ihn nie gefunden. Falls du etwas hörst … Frieda im Fernmeldeamt, Max am Kino, Hanne am Kiosk. Die wissen alles in dieser Stadt.',
+      'Edda Volt|Weißt du, warum ich die Lampen baue? Mein kleiner Bruder Theo hat sich vor fünfzig Jahren im Dunkeln verlaufen. Er kam nie zurück.',
+      'Edda Volt|Vielleicht lebt er noch. Frag doch Frieda im Fernmeldeamt, Max am Kino und Hanne am Kiosk. Die hören alles in dieser Stadt.',
     ]);
   }
   if (!S.done.plant)
     return say([
       'Edda Volt|' +
         pick('edda_hi', [
-          'Ist es nicht wunderbar? Kein Winkel dieser Stadt ist mehr dunkel. Kein einziger.',
-          'Die Leute vergessen ein paar Dinge? Unsinn. Sie sind nur müde vom Feiern.',
-          'Theo hatte Angst im Dunkeln. Ich habe ihm versprochen, eine Lampe zu bauen, die nie ausgeht. Ich war zu spät.',
+          'Kein Winkel dieser Stadt ist mehr dunkel. Kein Kind kann sich mehr verlaufen. Ist das nicht wunderbar?',
+          'Die Leute vergessen ein paar Namen? Unsinn. Sie sind nur müde vom Feiern.',
+          'Theo hatte Angst im Dunkeln. Ich hatte ihm eine Lampe versprochen, die nie ausgeht. Ich war zu spät.',
         ]),
     ]);
-  say(['Edda Volt|Die Lichter … sind aus. Bitte. Lass mich einen Moment allein.']);
+  say(['Edda Volt|Die Lichter sind aus. Bitte lass mich einen Moment allein.']);
 }
 
 /** Aussehen der beiden, die am Umspannwerk warten. */
@@ -219,8 +219,7 @@ function shadeMeet() {
     shade = arrive('shade'),
     ida = arrive('ida');
   game.shade = { e: null, wait: 1 };
-  if (f.el_shade_talk)
-    return startFight(['Der dunkle Lio|Noch einmal? Gut. Ich habe Zeit. Mehr als du.']);
+  if (f.el_shade_talk) return startFight(['Der dunkle Lio|Noch einmal? Gut. Ich habe Zeit.']);
   glide(game.P, x - 0.9, y - 1.2);
   ida.x = YARD.cx;
   ida.y = YARD.y1 + 0.4;
@@ -231,7 +230,7 @@ function shadeMeet() {
   playScene('dread');
   for (const t of [0.9, 1.3, 1.3]) beat(t, sfx.toll);
   beat(1.1, () =>
-    say(['|Mitternacht. Zwischen den Masten knistert die Luft.'], () => {
+    say(['|Mitternacht im Umspannwerk. Jemand wartet auf dich.'], () => {
       game.stageFocus = null;
       sfx.arc();
       game.P.dir = 1;
@@ -244,7 +243,7 @@ function shadeTalk(shade) {
   const f = game.S.flags;
   game.camFocus = { x: shade.x * TS, y: shade.y * TS };
   say(
-    ['|Deine Jacke. Deine Haare. Dein Gesicht. Nur die Augen sind schwarz, ganz und gar.'],
+    ['|Er hat deine Jacke, deine Haare, dein Gesicht. Nur seine Augen sind ganz schwarz.'],
     () => {
       game.camFocus = null;
       game.P.dir = 3;
@@ -257,25 +256,25 @@ function shadeTalk(shade) {
 function shadeAsk(f) {
   say(
     [
-      'Der dunkle Lio|Pünktlich. Das war ich auch mal.',
-      'Der dunkle Lio|Gleich wirst du sagen: „Wer bist du?“ Und ich sage: „Du weißt es doch längst.“',
+      'Der dunkle Lio|Ich bin du. Ich komme aus einer Zukunft, in der alles schiefgegangen ist.',
+      'Der dunkle Lio|Ich habe die Fabriken zerstört, um dich aufzuhalten. Wenn du so weitermachst, wirst du wie ich. Das lasse ich nicht zu.',
     ],
     () =>
       ask(
         '',
-        'Er wartet. Ida hält deine Hand fest.',
+        'Der dunkle Lio will mit dir kämpfen. Was tust du?',
         [
           { t: 'Sofort angreifen', tone: 'hart' },
-          { t: 'Zuhören', tone: 'still' },
+          { t: 'Ihn fragen, was passiert ist', tone: 'still' },
           { t: 'Ihn um Hilfe bitten', tone: 'mit' },
         ],
         (k) => {
           f.el_shade_talk = 1;
           choose('el_shade_talk', k, {
-            t: 'Im Umspannwerk von Volthafen trafst du einen Lio mit schwarzen Augen.',
+            t: 'Im Umspannwerk von Volthafen trafst du dich selbst: einen Lio mit schwarzen Augen, aus einer schlimmen Zukunft.',
             k: [
               'Du hast sofort angegriffen.',
-              'Du hast ihm zugehört.',
+              'Du hast ihn gefragt, was ihm passiert ist.',
               'Du hast ihn um Hilfe gebeten.',
             ][k],
             tone: ['hart', 'still', 'mit'][k],
@@ -286,17 +285,17 @@ function shadeAsk(f) {
           store();
           startFight(
             k === 0
-              ? ['Der dunkle Lio|Natürlich. Genau so habe ich es auch gemacht.']
+              ? ['Der dunkle Lio|Natürlich. Genau das habe ich damals auch getan.']
               : k === 1
                 ? [
-                    'Der dunkle Lio|Jeder Kern, den du zerschlägst, lässt einen Splitter in dir. Sie machen dich stark. Und irgendwann bist du ich.',
-                    'Der dunkle Lio|Zuerst habe ich alle gerettet. Jeden. Bis Mira mich angesehen hat wie einen Fremden. Da habe ich angefangen zu zerschlagen.',
-                    'Der dunkle Lio|Aber du bist schon zu weit. Ich sehe es in deinen Augen.',
+                    'Der dunkle Lio|Jeder schwarze Stein, den du zerschlägst, lässt einen Splitter in dir. Die Splitter machen dich stark. Aber auch kalt. Ich habe alle Steine zerschlagen.',
+                    'Der dunkle Lio|Am Ende hatte ich Morrhan besiegt. Aber ich wollte nur noch stärker werden. Da habe ich Morrhans Platz eingenommen und selbst die Feuer gelöscht.',
+                    'Der dunkle Lio|Das passiert auch dir. Außer ich halte dich hier auf.',
                   ]
                 : [
-                    'Der dunkle Lio|Hilfe? …',
-                    'Der dunkle Lio|Das hat mich noch nie jemand gefragt. Auch ich mich selbst nicht.',
-                    'Der dunkle Lio|Ich kann dir nicht helfen. Ich kann dich nur aufhalten. Verzeih.',
+                    'Der dunkle Lio|Hilfe? … Darum hat mich noch nie jemand gebeten.',
+                    'Der dunkle Lio|Ich habe jeden schwarzen Stein zerschlagen. Davon bin ich stark geworden, und kalt. Am Ende habe ich selbst die Feuer gelöscht.',
+                    'Der dunkle Lio|Ich kann dir nur helfen, indem ich dich aufhalte. Verzeih mir.',
                   ],
           );
         },
@@ -349,27 +348,27 @@ function shadeChoice(at) {
   function words() {
     const hug = coresBroken(S) <= 2;
     const opts = [
-      { t: 'Ihn vernichten und seine Kraft nehmen', tone: 'hart' },
-      { t: 'Ihn gehen lassen', tone: 'still' },
+      { t: 'Ihn töten: Du wirst viel stärker, aber auch dunkler', tone: 'hart' },
+      { t: 'Ihn gehen lassen: Er verrät dir etwas über Morrhan', tone: 'still' },
     ];
-    if (hug) opts.push({ t: 'Ihn umarmen', tone: 'mit' });
+    if (hug) opts.push({ t: 'Ihn umarmen: Die Splitter der Steine verlassen dich', tone: 'mit' });
     say(
       [
-        '|Der Schatten liegt zwischen den Masten. Er lacht leise.',
-        'Der dunkle Lio|Frag sie nach dem Stern, Lio. Mira. Ich habe es nie getan. Ich hatte immer keine Zeit.',
-        'Der dunkle Lio|Na los. Mach es wie ich. Nimm, was ich habe. Es ist ja eigentlich schon deins.',
+        '|Der dunkle Lio liegt besiegt am Boden.',
+        'Der dunkle Lio|Frag Mira nach dem Stern, von dem sie träumt. Ich habe sie nie gefragt. Erst am Ende habe ich verstanden, wer sie ist. Da war es zu spät.',
+        'Der dunkle Lio|Und jetzt töte mich und nimm meine Kraft. Ich hätte es auch getan.',
         ...(hug
           ? []
           : [
-              '|Du spürst die Splitter der zerschlagenen Kerne in dir. Sie ziehen zu ihm hin wie Eisen zum Magneten.',
+              '|Du hast schon schwarze Steine zerschlagen. Ihre Splitter stecken in dir. Du spürst, wie sie zu ihm wollen.',
             ]),
       ],
       () =>
-        ask('', 'Was tust du mit dir selbst?', opts, (k) => {
+        ask('', 'Was machst du mit dem dunklen Lio?', opts, (k) => {
           f.el_shade = 1;
           choose('el_shade', k, {
-            t: 'Der dunkle Lio war der Lio aus dem dunklen Ende. Er lag besiegt im Umspannwerk.',
-            k: ['Du hast ihn vernichtet.', 'Du hast ihn gehen lassen.', 'Du hast ihn umarmt.'][k],
+            t: 'Der dunkle Lio war du selbst, aus einer schlimmen Zukunft. Er lag besiegt im Umspannwerk.',
+            k: ['Du hast ihn getötet.', 'Du hast ihn gehen lassen.', 'Du hast ihn umarmt.'][k],
             tone: ['hart', 'still', 'mit'][k],
             shadow: k === 0 ? 4 : 0,
             light: k === 2 ? 4 : 0,
@@ -393,11 +392,11 @@ function shadeChoice(at) {
             addLife(25, S);
             consequence(
               'el_shade',
-              'Seine Kraft ist jetzt deine (+25 Leben). Die Waage neigt sich zum dunklen Ende.',
+              'Seine Kraft ist jetzt deine (+25 Leben). Du bist dem dunklen Lio ähnlicher geworden.',
             );
             lines = [
-              '|Du schlägst zu. Der Schatten zerfällt zu schwarzem Staub, und der Staub fließt in dich hinein.',
-              '|Du fühlst dich stark. Stärker als je zuvor. Und sehr, sehr kalt.',
+              '|Du schlägst zu. Er zerfällt zu schwarzem Staub, und der Staub fließt in dich hinein.',
+              '|Du fühlst dich stärker als je zuvor. Und dir ist sehr kalt.',
               '|Dein Leben steigt dauerhaft um 25.',
             ];
           } else if (k === 1) {
@@ -406,11 +405,11 @@ function shadeChoice(at) {
             f.shade_free = f.morrhan_weak = 1;
             consequence(
               'el_shade',
-              'Er hat dir Morrhans Schwachstelle verraten. Im Finale hat Morrhan eine Kampfphase weniger.',
+              'Er hat dir Morrhans Schwachstelle verraten: sein Medaillon. Der letzte Kampf gegen Morrhan wird dadurch kürzer.',
             );
             lines = [
-              'Der dunkle Lio|Du lässt mich gehen? … Dann hör zu. Morrhan trägt das Licht seiner Tochter in einem Medaillon. Wenn es bricht, bricht er.',
-              '|Der Schatten verschwindet zwischen den Funken. Nur ein Geruch nach verbranntem Kupfer bleibt.',
+              'Der dunkle Lio|Du lässt mich gehen? … Dann hör zu. Morrhan trägt ein Medaillon mit dem Licht seiner Tochter. Das ist seine Schwachstelle. Triff es, wenn du gegen ihn kämpfst.',
+              '|Der dunkle Lio verschwindet zwischen den Funken.',
             ];
           } else {
             shade.pose = 'kneel';
@@ -421,13 +420,13 @@ function shadeChoice(at) {
             S.story.shadow = 0;
             consequence(
               'el_shade',
-              'Der Schatten hat sich aufgelöst und alle Splitter mitgenommen. Das dunkle Ende ist ausgeschlossen.',
+              'Der dunkle Lio hat sich aufgelöst und alle Splitter der schwarzen Steine mitgenommen. So wie er kannst du nicht mehr werden.',
             );
             lines = [
-              '|Du kniest dich hin und legst die Arme um ihn. Er ist eiskalt. Er zittert.',
-              'Der dunkle Lio|… Niemand hat mich je … so …',
-              '|Er wird leichter in deinen Armen, durchsichtig, und dann ist er fort. Mit ihm gehen die Splitter. Du spürst sie nicht mehr.',
-              '|Die Schattenseite deiner Waage ist leer.',
+              '|Du kniest dich hin und umarmst ihn. Er ist eiskalt und zittert.',
+              'Der dunkle Lio|… Das hat noch nie jemand getan.',
+              '|Er löst sich in deinen Armen auf. Mit ihm verschwinden alle Splitter der schwarzen Steine aus dir.',
+              '|So wie er kannst du jetzt nicht mehr werden.',
             ];
           }
           for (const [x, y] of ELEC_GATE) setTile(game.over, x, y, CB);
@@ -452,8 +451,8 @@ function shadeChoice(at) {
               ida.dir = 3;
               say(
                 [
-                  'Ida|… Lio. Alles gut? Ich habe die Steuerung der Schranke angezapft. Der Weg zum Kraftwerk ist offen.',
-                  'Ida|Dort sitzt das Herz von allem. Eddas Netz. Wenn wir es abschalten, hören die Menschen auf zu vergessen.',
+                  'Ida|Lio, alles gut? Ich habe die Schranke im Norden geöffnet. Dahinter steht das Kraftwerk.',
+                  'Ida|Dort brennt das große Feuer dieser Zeit. Edda betreibt damit ihre Lampen, und die nehmen den Leuten die Erinnerung. Wir müssen sie abschalten.',
                 ],
                 () => {
                   playScene(null);
@@ -473,29 +472,29 @@ export function eddaScene(done) {
   const S = game.S,
     f = S.flags;
   const ida = ally('ida');
-  const opts = [{ t: 'Den Kern zerschlagen', tone: 'hart' }];
-  if (ida) opts.push({ t: 'Ida spielt ihr das Signal vor', tone: 'mit' });
+  const opts = [{ t: 'Stein zerschlagen: Edda stirbt, du wirst stärker', tone: 'hart' }];
+  if (ida) opts.push({ t: 'Edda das Kind aus dem Funk hören lassen', tone: 'mit' });
   bossStage([{ id: 'nora', x: 1, core: 1 }, ...(ida ? [{ id: 'ida', x: -3 }] : [])], (act) => {
     say(
       [
-        '|Der Dynamo dreht aus. Am Schaltpult steht Edda Volt.',
-        '|In ihrer Brust pocht ein schwarzer Kern im Takt der Turbinen.',
-        'Edda Volt|Du verstehst das nicht. Jedes Licht, das brennt, ist ein Kind, das sich nicht verirrt.',
-        'Edda Volt|Was ist eine Erinnerung gegen ein Kind?',
+        '|Der Dynamo steht still. Am Schaltpult steht Edda Volt.',
+        '|In ihrer Brust steckt ein schwarzer Stein von Morrhan. Er saugt durch ihre Lampen die Erinnerungen der Stadt ein.',
+        'Edda Volt|Mein Bruder Theo ging im Dunkeln verloren. Morrhan hat mir Lampen versprochen, die nie ausgehen. So geht kein Kind mehr verloren!',
+        'Edda Volt|Die Leute vergessen dafür ein paar Dinge. Na und? Das ist es wert.',
       ],
       () =>
         askIf(
-          'Der Kern summt wie eine Glühbirne kurz vor dem Durchbrennen.' +
+          'Der schwarze Stein lässt Eddas Lampen die Erinnerungen fressen. Was tust du?' +
             (ida ? priceHint('edda') : ''),
           opts,
           (k) => {
             f.el_edda = 1;
             choose('el_edda', k, {
-              t: 'Edda Volt trug einen Schattenkern. Ihr Licht fraß Erinnerungen, damit sich kein Kind mehr im Dunkeln verirrt.',
+              t: 'Edda Volts Bruder ging im Dunkeln verloren. Mit Morrhans schwarzem Stein baute sie Lampen, die nie ausgehen, aber den Menschen die Erinnerung nehmen.',
               k:
                 k === 0
-                  ? 'Du hast den Kern zerschlagen.'
-                  : 'Ida hat ihr das Signal aus der Zukunft vorgespielt.',
+                  ? 'Du hast den schwarzen Stein zerschlagen.'
+                  : 'Du hast sie das Kind aus dem Funk hören lassen.',
               tone: k === 0 ? 'hart' : 'mit',
               shadow: k === 0 ? 2 : 0,
               light: k === 1 ? 3 : 0,
@@ -512,7 +511,7 @@ export function eddaScene(done) {
               f.edda_saved = 1;
               consequence(
                 'el_edda',
-                'Edda hat ihr Netz selbst abgeschaltet. In der Moderne baut sie den Funkturm, über den Lio im Finale Sola erreichen kann.',
+                'Edda hat ihre Lampen selbst abgeschaltet. Später baut sie einen Funkturm.',
               );
             }
             store();
@@ -520,20 +519,20 @@ export function eddaScene(done) {
             say(
               k === 0
                 ? [
-                    '|Du schlägst zu. Der Kern zerspringt mit einem Knall wie ein Kurzschluss.',
-                    '|Edda sinkt gegen das Pult. Draußen geht ein Licht nach dem anderen aus.',
-                    'Edda Volt|… Theo … es ist so dunkel …',
+                    '|Du zerschlägst den Stein. Edda sinkt gegen das Pult. Sie stirbt.',
+                    '|Draußen geht ein Licht nach dem anderen aus.',
+                    'Edda Volt|Theo … es ist so dunkel …',
                   ]
                 : [
-                    '|Ida dreht an ihrem Funkgerät. Rauschen. Dann: „Papa, bist du da? Es ist so dunkel hier.“',
-                    'Ida|Ein Kind, in der Zukunft. Es verirrt sich, weil ein Mann in Schwarz alles Licht verschlingt.',
-                    'Ida|Du machst dasselbe, Edda. Nur in die andere Richtung.',
+                    '|Ida schaltet ihr Funkgerät ein. Ein Kind ruft: „Papa, bist du da? Es ist so dunkel hier.“',
+                    'Ida|Das ist ein Kind aus der Zukunft. Es ist verloren, weil Morrhan überall die Feuer löscht. Und du hilfst ihm dabei, Edda.',
+                    'Ida|Deine Lampen machen es hell. Aber wer alles vergisst, findet auch im Hellen nicht nach Hause.',
                     '|Edda hört lange zu. Dann legt sie die Hand auf den Hauptschalter.',
-                    'Edda Volt|Theo hatte genau so eine Stimme.',
-                    '|Sie zieht den Schalter. Der Kern erlischt. Draußen wird es dunkel, aber die Menschen erinnern sich wieder.',
+                    'Edda Volt|Theo hatte genau so eine Stimme. … Du hast recht.',
+                    '|Sie schaltet die Lampen aus, und der Stein zerfällt. Draußen wird es dunkel. Aber die Menschen erinnern sich wieder.',
                     ...(f.el_bro
                       ? [
-                          '|„Edda“, sagst du. „Theo lebt. Im Armenviertel am Park.“ Sie sieht dich an, als hättest du die Sonne angezündet.',
+                          '|„Edda“, sagst du, „dein Bruder lebt. Er wohnt im Armenviertel am Park.“ Edda fängt an zu weinen.',
                         ]
                       : []),
                   ],
@@ -542,7 +541,7 @@ export function eddaScene(done) {
                   diaryPage(
                     5,
                     done,
-                    '|Im Schaltpult steckt ein gefaltetes Blatt. Die Schrift kennst du inzwischen.',
+                    '|Im Schaltpult steckt ein gefaltetes Blatt. Noch eine Seite aus dem alten Tagebuch.',
                   );
                 if (k === 0) page();
                 else payPrice('edda', page);
@@ -564,27 +563,23 @@ function elecFinale() {
   sfx.secret();
   store();
   say([
-    'Kurt|Die Stadt ist dunkel. Und weißt du was? Die Leute sitzen draußen und erzählen sich Geschichten.',
+    'Kurt|Die Lampen sind aus, und alle erinnern sich wieder! Die Leute sitzen draußen und erzählen sich Geschichten.',
     ...(f.edda_saved
       ? [
-          'Kurt|Edda hat sich bei jedem Einzelnen entschuldigt. Dann hat sie einen Turm gezeichnet, so hoch wie der Himmel.',
-          ...(f.el_bro
-            ? [
-                'Kurt|Und ein alter Mann hat neben ihr gesessen und ihre Hand gehalten. Die ganze Zeit.',
-              ]
-            : []),
+          'Kurt|Edda hat sich bei allen entschuldigt. Jetzt zeichnet sie einen Turm, so hoch wie der Himmel.',
+          ...(f.el_bro ? ['Kurt|Und ihr Bruder Theo sitzt neben ihr und hält ihre Hand.'] : []),
         ]
       : [
-          'Kurt|Edda Volt ist tot. Sie sagen, das Herz hat versagt. Es wird ein langer, dunkler Winter.',
+          'Kurt|Aber Edda Volt ist tot. Ohne sie gibt es keinen Strom. Es wird ein langer, dunkler Winter.',
           ...(f.el_bro
             ? [
-                'Kurt|Theo aus dem Armenviertel war bei der Beerdigung. Er hat geweint und wusste nicht, warum.',
+                'Kurt|Ihr Bruder Theo war bei der Beerdigung. Er hat sie nach fünfzig Jahren gefunden. Zu spät.',
               ]
             : []),
         ]),
-    'Kurt|Hier, 140 Funken und ein Lichtsplitter. Er lag im Funkempfänger. Hat ganz von allein geleuchtet.',
-    'Ida|Ich komme mit dir, Lio. Diese Stimme – „Papa?“ – ich will wissen, wem sie gehört.',
-    '|Kapitel 5 ist abgeschlossen. Der Zeitstrudel führt dich weiter – in eine Stadt aus Glas und Neon.',
+    'Kurt|Hier sind 140 Funken und ein Lichtsplitter für dich.',
+    'Ida|Ich komme mit dir, Lio. Ich will wissen, wer das Kind ist, das da nach seinem Papa ruft.',
+    '|Kapitel 5 ist geschafft. Das nächste große Feuer wartet in einer modernen Großstadt. Geh durch den Wirbel.',
   ]);
 }
 
@@ -625,7 +620,7 @@ function hintDone(id, lines) {
   if (n >= 3) {
     f.el_hints = 1;
     lines.push(
-      '|Drei Spuren, ein Ort: Theo Volt lebt. Alt und vergessen, im Armenviertel am Westrand des Stadtparks.',
+      '|Alle drei sagen dasselbe: Eddas Bruder Theo lebt! Er wohnt im Armenviertel am Westrand des Stadtparks.',
     );
   } else lines.push(`|Hinweise auf Eddas Bruder: ${n} von 3.`);
   store();
@@ -634,8 +629,8 @@ function hintDone(id, lines) {
 
 function hintMax() {
   hintDone('el_h2', [
-    'Max|Eddas Bruder? Da war was. In einer alten Wochenschau. Ein Junge, den Gaukler im Wald gefunden haben. Er wusste seinen Namen nicht mehr.',
-    'Max|Die Gaukler sind dann hier in Volthafen geblieben. Im Armenviertel. Wo es nie Strom gab.',
+    'Max|Eddas Bruder? In einem alten Film habe ich einen Jungen gesehen, den Gaukler im Wald gefunden haben. Er wusste seinen Namen nicht mehr.',
+    'Max|Die Gaukler wohnen heute hier im Armenviertel.',
   ]);
 }
 
@@ -652,18 +647,20 @@ function talkTheo() {
     ]);
   f.el_bro = 1;
   S.sparks = Math.min(9999, S.sparks + 40);
-  if (f.edda_dead) consequence('el_edda', 'Edda ist tot. Theo hat zu spät erfahren, wer er war.');
+  if (f.edda_dead)
+    consequence(
+      'el_edda',
+      'Edda ist tot. Theo hat zu spät erfahren, dass sie seine Schwester war.',
+    );
   store();
   say([
-    '|Ein grauhaariger Mann sitzt vor einer Hütte und schleift Scheren. Er ist älter, als er sein dürfte.',
-    'Theo|Ich weiß nicht, wie alt ich bin. Ich weiß nicht mal, wie ich richtig heiße. Theo, sagen sie. Das stand auf meinem Hemd.',
-    '|„Theo Volt“, sagst du. „Deine Schwester heißt Edda. Sie sucht dich seit fünfzig Jahren.“',
-    'Theo|Edda … Edda. Da war … eine Lampe. Sie hat mir eine Lampe versprochen.',
+    '|Ein grauhaariger Mann sitzt vor einer Hütte und schleift Scheren.',
+    'Theo|Ich weiß nicht, woher ich komme. Gaukler haben mich als Kind im Wald gefunden. Auf meinem Hemd stand „Theo“.',
+    '|„Du bist Theo Volt“, sagst du. „Deine Schwester heißt Edda. Sie sucht dich seit fünfzig Jahren.“',
+    'Theo|Edda … Ja! Sie hat mir eine Lampe versprochen, weil ich Angst im Dunkeln hatte.',
     ...(f.edda_dead
-      ? [
-          'Theo|Die Frau, die gestorben ist? Im Kraftwerk? … Dann bin ich wohl zu spät gekommen. Fünfzig Jahre zu spät.',
-        ]
-      : ['Theo|Wenn du sie siehst … sag ihr, dass ich mich nicht mehr fürchte.']),
+      ? ['Theo|Ist das die Frau, die im Kraftwerk gestorben ist? … Dann komme ich zu spät.']
+      : ['Theo|Sag ihr, dass ich keine Angst mehr im Dunkeln habe. Und dass ich sie sehen will.']),
     '|Theo drückt dir 40 Funken in die Hand. „Für den Weg“, sagt er.',
   ]);
 }
@@ -704,8 +701,8 @@ function callDone() {
   S.sparks = Math.min(9999, S.sparks + 30);
   sfx.secret();
   hintDone('el_h1', [
-    'Frieda|Geschafft! Hier, 30 Funken. Und … darf ich dir was erzählen? Ich soll nicht lauschen. Aber manchmal hört man eben was.',
-    'Frieda|Jeden Abend ruft aus dem Armenviertel ein alter Mann bei der Villa Volt an. Er sagt nichts. Er atmet nur. Dann legt er auf.',
+    'Frieda|Geschafft! Hier, 30 Funken. Und ich verrate dir etwas. Eigentlich darf ich nicht mithören.',
+    'Frieda|Jeden Abend ruft ein alter Mann aus dem Armenviertel bei Edda Volt an. Er sagt nichts und legt wieder auf. Ich glaube, er kennt sie.',
   ]);
 }
 
@@ -739,8 +736,8 @@ function talkHanne() {
           t: 'Nach Eddas Bruder fragen',
           act: () =>
             hintDone('el_h3', [
-              'Hanne|Theo Volt? Ich hebe alle Zeitungen auf, Schätzchen. Alle. Warte …',
-              'Hanne|Hier, vor zwanzig Jahren, eine Kleinanzeige: „Scherenschleifer Theo, Armenviertel. Weiß nicht, woher er kommt. Fragt nach einer Lampe.“',
+              'Hanne|Theo Volt? Ich hebe alle Zeitungen auf, Schätzchen. Warte …',
+              'Hanne|Hier, eine alte Anzeige: „Scherenschleifer Theo, Armenviertel. Weiß nicht, woher er kommt. Sucht jemanden, der ihm eine Lampe versprochen hat.“',
             ]),
         },
       small('hanne'),

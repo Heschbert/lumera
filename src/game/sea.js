@@ -25,7 +25,7 @@ import { startVoyage } from './voyage.js';
 const LINES = {
   grumo: [
     'Grumo|Ahoi! Ich bin Grumo, Matrose. Ich kann jeden Knoten. Außer den in meinem Magen bei Sturm.',
-    'Grumo|Mein Bruder Henk ist auf dem Flaggschiff. Er steht drüben auf der Tafel. Das hat nichts zu bedeuten. Gar nichts.',
+    'Grumo|Mein Bruder Henk ist auf dem Schiff der Admiralin. Es kam nie zurück. Sein Name steht drüben auf der Tafel der Vermissten.',
     'Grumo|Zitronen essen! Sonst fallen dir auf See die Zähne aus. Sagt der Schiffsarzt.',
     'Grumo|Ich hab ein Herz auf den Arm tätowiert. Es sollte ein Anker werden. Der Kahn hat gewackelt.',
   ],
@@ -59,13 +59,13 @@ const GRUMO_AFTER = [
   {
     if: '!sea_s_henk',
     p: [
-      'Grumo|Henk konnte jeden Knoten. Außer dem letzten. … Lass mich ein bisschen aufs Wasser schauen, ja?',
+      'Grumo|Henk ist ertrunken. Er konnte jeden Knoten, den es gibt. … Lass mich ein bisschen aufs Wasser schauen, ja?',
     ],
   },
   {
     if: '!sea_s_henk',
     p: [
-      'Grumo|Du hast es versucht. Ich weiß das. Frag mich an einem anderen Tag, ob ich es glaube.',
+      'Grumo|Du hast versucht, Henk zu retten. Ich weiß das. Aber heute kann ich noch nicht darüber reden.',
     ],
   },
 ];
@@ -95,14 +95,15 @@ export function seaArrive() {
   f.sea_arr = 1;
   store();
   const first = [
-    '|Ein Hafen voller Schiffe, und keins hat die Segel gesetzt. Draußen steht eine graue Wand. Sie bewegt sich gegen den Wind.',
+    '|Du bist in der Zeit der Seefahrt. Alle Schiffe liegen im Hafen. Draußen auf dem Meer steht eine Wand aus grauem Nebel.',
   ];
   const lines = [
-    'Grumo|Das Graue Meer. Die Admiralin ist mit der ganzen Flotte darin verschwunden. Nur Maren fährt noch raus. Unten am Steg.',
+    'Grumo|Suchst du das große Feuer? Das ist bei uns eine Schiffslaterne: die Sturmlaterne. Sie hängt am Schiff von Admiralin Varga.',
+    'Grumo|Seit sie grau brennt, liegt der Nebel auf dem Meer. Wer hineinfährt, kommt nicht zurück. Nur Kapitänin Maren traut sich noch. Sie steht unten am Steg.',
   ];
   if (ally('talia') && f.talia_hurt)
     lines.push(
-      'Talia|(Sie starrt auf eine Galeere im Hafen, die Hand auf der verbundenen Schulter.) Lio … da. Auf der Ruderbank. Das ist Nerea. Meine Schwester.',
+      'Talia|(Sie zeigt auf ein Schiff im Hafen. Ihre Schulter ist verbunden.) Lio, da auf der Ruderbank! Das ist Nerea, meine Schwester. Sie liegt in Ketten.',
     );
   // erst hinsehen, dann reden: Schiffe am Kai, dahinter die Nebelwand
   const [cx, cy] = seaAt(53, 33);
@@ -120,9 +121,10 @@ function talkMaren() {
     f.sea_met = 1;
     store();
     const lines = [
-      'Maren|Maren, Kapitänin der „Morgenstern“. Du willst ins Graue Meer? Ich auch. Meine Mannschaft hat Brüder auf diesen Schiffen.',
-      'Maren|Aber ohne Karte finde ich das Flaggschiff nie. Drei Teile: eins am Leuchtturm, eins in der Perlentaucher-Bucht, eins treibt auf einem Floß bei den Wracks. Bring sie meinem Koch.',
-      'Maren|Und nimm das Sturmhorn. Bei uns macht es nur Krach. Vielleicht hört der Wind ja auf dich.',
+      'Maren|Ich bin Maren, Kapitänin der „Morgenstern“. Du willst zur Sturmlaterne? Ich auch. Meine Mannschaft hat Brüder auf Vargas Schiff.',
+      'Maren|Aber im Nebel finde ich das Schiff nur mit einer Karte. Mein Koch kann sie lesen, aber sie ist in drei Teile zerrissen.',
+      'Maren|Ein Teil liegt am Leuchtturm, einer in der Perlentaucher-Bucht, einer auf einem Floß bei den Wracks. Bring sie meinem Koch am Steg.',
+      'Maren|Nimm mein Sturmhorn mit. Sein Windstoß schiebt Boote und Flöße weg.',
     ];
     return say(lines, () => giveItem('horn'));
   }
@@ -130,32 +132,32 @@ function talkMaren() {
     return say([
       'Maren|' +
         pick('maren_map', [
-          `Kartenteile: ${mapParts(S)} von 3. Der Nebel wartet nicht ewig.`,
-          'Jonte, mein Erster Maat, hat die Segel schon geflickt. Wir brauchen nur noch den Weg.',
-          'Mein Koch steht beim Steg. Groß, Anzug, Sonnenbrille. Nachts. Frag nicht.',
+          `Du hast ${mapParts(S)} von 3 Kartenteilen. Ohne Karte finden wir Vargas Schiff nicht.`,
+          'Jonte, mein Erster Maat, hat die Segel geflickt. Jetzt fehlt uns nur noch die Karte.',
+          'Mein Koch steht beim Steg. Groß, Anzug, Sonnenbrille, auch nachts. Gib ihm die Kartenteile.',
         ]),
     ]);
   if (!f.sea_sail && !f.sea_varga)
     return ask(
       'Maren',
-      'Die Segel sind gesetzt. Legen wir ab?',
-      ['Leinen los', 'Noch nicht'],
-      (k) => (k === 0 ? startVoyage() : say(['Maren|Der Nebel läuft uns nicht weg. Leider.'])),
+      'Die Karte ist fertig, die Segel sind gesetzt. Fahren wir in den Nebel zu Vargas Schiff?',
+      ['Losfahren', 'Noch nicht'],
+      (k) => (k === 0 ? startVoyage() : say(['Maren|Gut. Sag Bescheid, wenn du so weit bist.'])),
     );
   if (!S.done.nebel)
     return say([
-      'Maren|Das Flaggschiff liegt vor der Nebelgrotte im Norden. Durch den Schlagbaum, immer geradeaus.',
+      'Maren|Vargas Schiff liegt vor der Nebelgrotte im Norden. Geh durch den Schlagbaum und dann immer geradeaus.',
     ]);
   if (!f.sea_end) return seaFinale();
   say([
     'Maren|' +
       pick('maren_end', [
         f.sea_lost
-          ? 'Keiner singt ein Lied über diese Nacht. Aber alle wissen, dass du gelaufen bist.'
-          : 'Die Sturmlaterne brennt. Die Fischer singen schon Lieder über dich. Schiefe Lieder.',
+          ? 'Die Laterne ist verloren. Aber alle hier wissen, dass du für die Männer auf dem Schiff dein Leben riskiert hast.'
+          : 'Die Sturmlaterne brennt wieder. Die Fischer singen schon Lieder über dich. Schiefe Lieder.',
         f.jonte_gone
           ? 'Jonte ist fort. Ich habe ihm nie gesagt, dass er der beste Maat war, den ich je hatte.'
-          : 'Jonte und seine Mutter reden. Stundenlang. Ich glaube, das tut beiden gut.',
+          : 'Jonte und seine Mutter reden jeden Tag miteinander. Ich glaube, das tut beiden gut.',
       ]),
   ]);
 }
@@ -166,22 +168,22 @@ function talkJonte() {
     f.sea_jonte = 1;
     store();
     return say([
-      'Jonte|Jonte. Erster Maat. Ich rede nicht viel.',
-      '|An seinem Gürtel hängt ein alter Kompass. In den Deckel ist etwas eingraviert: „Für Jonas. Komm immer heim. – Mama“.',
-      '|„Jonas?“',
-      'Jonte|Hieß ich mal. Bin vor zehn Jahren über Bord gegangen. Maren hat mich rausgefischt. Seitdem bin ich Jonte. Jonas ist ertrunken.',
+      'Jonte|Ich bin Jonte, Marens Erster Maat.',
+      '|An seinem Gürtel hängt ein alter Kompass. In den Deckel ist etwas eingraviert: „Für Jonas. Komm immer heim. Mama“.',
+      '|Du fragst ihn, wer Jonas ist.',
+      'Jonte|Ich. So hieß ich früher. Vor zehn Jahren bin ich vom Schiff meiner Mutter gefallen. Maren hat mich gerettet. Meine Mutter glaubt, ich bin ertrunken. Sag bitte keinem etwas.',
     ]);
   }
   if (f.sea_varga && f.varga_alive)
     return say([
       pick('jonte_mum', [
-        'Jonte|Zehn Jahre. Und sie hat jeden Tag gesucht. Ich wusste das nicht.',
-        'Jonte|Sie nennt mich Jonas. Ich lasse sie.',
+        'Jonte|Meine Mutter hat mich zehn Jahre lang gesucht, jeden Tag. Ich wusste das nicht.',
+        'Jonte|Sie nennt mich wieder Jonas. Ich glaube, ich mag das.',
       ]),
     ]);
   say([
     pick('jonte_idle', [
-      'Jonte|Der Nebel riecht nach nichts. Das ist das Schlimmste.',
+      'Jonte|In diesem Nebel vergisst man, wohin man wollte. Und dann, wer man ist.',
       'Jonte|Maren sagt, du hast Glück. Ich sage, du hast Freunde. Das ist besser.',
     ]),
   ]);
@@ -197,14 +199,14 @@ function talkBrick() {
     game.shake = 0.2;
     store();
     return say([
-      '|Die drei Teile passen genau. In der Ecke: eine eingeritzte Flamme und ein verblasstes „B.“, dreihundert Jahre alt.',
-      'Brick|Nordnordost durch die Klippen, an der zweiten Felsnase rechts, gegen die Strömung halten.',
-      'Brick|Das B? Gibt viele Bs. Bäcker, Bootsleute. Sag Maren, wir können ablegen.',
+      '|Die drei Teile passen zusammen. In der Ecke der Karte steht ein „B.“. Sie ist dreihundert Jahre alt.',
+      'Brick|Der Weg zu Vargas Schiff: nach Nordnordost durch die Klippen, an der zweiten Felsnase rechts, dann gegen die Strömung halten.',
+      'Brick|Das „B“? Das kann jeder gewesen sein. Sag Maren, dass wir losfahren können.',
     ]);
   }
   if (f.sea_met && !f.sea_map)
     return say([
-      `Brick|Kartenteile? Bring mir alle drei. Mit einem halben Ozean kann ich nichts anfangen. (${mapParts(S)}/3)`,
+      `Brick|Bring mir alle drei Kartenteile, dann sage ich euch den Weg zu Vargas Schiff. (${mapParts(S)}/3)`,
     ]);
   gossip('brick', LINES.brick);
 }
@@ -217,12 +219,12 @@ function talkCrew(n) {
       'crew_' + n.id,
       {
         broder: [
-          'Broder|Vierzig Jahre Steuermann, und dann rettet mich einer, der das Schwert hält wie ein Ruder.',
-          'Broder|Ich habe die Laterne ausgehen sehen. So eine Dunkelheit gibt es sonst nicht.',
+          'Broder|Vierzig Jahre war ich Steuermann. Ohne dich wäre ich mit dem Schiff untergegangen. Danke.',
+          'Broder|Ich habe gesehen, wie die Laterne ausging. So eine Dunkelheit gibt es sonst nicht.',
         ],
         henk: [
-          'Henk|Grumo hat geweint. Er sagt, das war die Zwiebel. Welche Zwiebel?',
-          'Henk|Drei Schläge. Ich hab mitgezählt. Beim dritten hab ich wieder Luft bekommen.',
+          'Henk|Grumo hat geweint, als ich vom Boot stieg. Er sagt, das war eine Zwiebel. Hier ist keine Zwiebel.',
+          'Henk|Ich lag unter dem Mast und bekam keine Luft mehr. Dann hast du das Holz zerschlagen.',
         ],
         tjark: [
           'Tjark|Ich bin elf! Ich hatte überhaupt keine Angst. … Bleibst du noch kurz hier?',
@@ -254,7 +256,7 @@ export function krakenScene(done) {
     diaryPage(
       3,
       done,
-      '|Zwischen den Trümmern treibt ein Blatt Papier. Es ist trocken. Kein Tropfen hat es berührt.',
+      '|Zwischen den Trümmern treibt ein Blatt Papier. Seltsam: Es ist ganz trocken. Es kommt wohl aus einer anderen Zeit.',
     ),
   );
 }
@@ -265,15 +267,13 @@ function talkNerea() {
   const talia = ally('talia');
   if (!talia)
     return say([
-      'Nerea|(Eine junge Frau an der Ruderbank, eine Kette am Fuß.) Geh weiter, Fremder. Hier gibt es nichts zu sehen.',
+      'Nerea|(Eine junge Frau an der Ruderbank, mit einer Kette am Fuß.) Geh weiter, Fremder. Ich bin hier gefangen, da kannst du nichts machen.',
     ]);
   const opts = [`Sie freikaufen (${price(60)} Funken)`];
   const acts = [
     () => {
       if (S.sparks < price(60))
-        return say([
-          'Aufseher|Das reicht nicht. Ruderer sind teuer. Vor allem die, die nicht jammern.',
-        ]);
+        return say(['Aufseher|Das reicht nicht. Für weniger lasse ich sie nicht frei.']);
       S.sparks -= price(60);
       freeSister('Du zählst dem Aufseher die Funken in die Hand. Er schließt die Kette auf.');
     },
@@ -282,7 +282,7 @@ function talkNerea() {
     opts.push('Talia die Kette sprengen lassen');
     acts.push(() =>
       freeSister(
-        'Talia packt die Kette mit beiden Händen. Ein Ruck, ein Knall – das Glied bricht. Der Aufseher sieht ihren Blick und tritt einen Schritt zurück.',
+        'Talia packt die Kette mit beiden Händen und reißt sie entzwei. Der Aufseher sieht ihren Blick und hält sie nicht auf.',
       ),
     );
   }
@@ -304,9 +304,9 @@ function freeSister(how) {
   say([
     '|' + how,
     'Nerea|Talia …',
-    'Talia|Ich hab dir versprochen, dass ich dich hole. Hat nur ein paar hundert Jahre gedauert. Gefühlt.',
+    'Talia|Ich habe dir versprochen, dass ich dich hole. Jetzt bin ich da.',
     'Talia|(Leise zu dir.) Danke, Lio. Das vergesse ich dir nie.',
-    '|Nerea bleibt in Kap Weißwind. Leona braucht jemanden mit starken Armen in der Werkstatt.',
+    '|Nerea ist frei. Sie bleibt in Kap Weißwind und hilft Leona in der Werkstatt.',
   ]);
 }
 
@@ -317,12 +317,12 @@ function seaFinale() {
   const saved = CREW.filter((c) => f['sea_s_' + c.id]).length;
   const lines = f.sea_lost
     ? [
-        'Maren|Die Laterne ist aus, und der Nebel bleibt. Du bist zu spät gekommen. Ich auch.',
+        'Maren|Morrhan hat die Sturmlaterne gelöscht, und der Nebel geht nicht mehr weg. Wir sind zu spät gekommen, du und ich.',
         saved === 3
-          ? 'Maren|Aber drei Männer sitzen in der Küche meines Kochs und essen seine Suppe. Freiwillig. Das warst du.'
+          ? 'Maren|Aber Broder, Henk und Tjark leben. Alle drei sitzen bei meinem Koch und essen. Das warst du.'
           : saved
-            ? 'Maren|Nicht alle sind zurück. Ich habe die Namen auf der Tafel selbst durchgestrichen. Es war nicht deine Hand, die losgelassen hat.'
-            : 'Maren|Ich habe die drei Namen auf der Tafel durchgestrichen. Frag mich nicht, wie das geht.',
+            ? 'Maren|Nicht alle vom Schiff sind zurück. Ich habe ihre Namen auf der Tafel durchgestrichen. Du hast getan, was du konntest.'
+            : 'Maren|Von den drei Männern auf dem Schiff lebt keiner mehr. Ich habe ihre Namen auf der Tafel selbst durchgestrichen.',
       ]
     : [
         'Maren|Die Sturmlaterne brennt wieder. Der Nebel zieht sich zurück, und eins nach dem anderen tauchen die Schiffe auf.',
@@ -331,33 +331,33 @@ function seaFinale() {
     lines.push(
       f.sea_fish_all
         ? 'Maren|Und die vier aus dem Nebel? Haben heute Nacht geschlafen. Alle vier.'
-        : 'Maren|Die du aus dem Nebel geholt hast, haben heute Nacht geschlafen. Die anderen höre ich noch rufen.',
+        : 'Maren|Die Schiffbrüchigen, die du aus dem Nebel geholt hast, schlafen jetzt. Die anderen höre ich noch rufen.',
     );
   if (f.varga_dead) {
     lines.push(
-      '|Am Steg steht Jonte mit einem Seesack. Er hat es erfahren. Von wem, sagt er nicht.',
-      'Jonte|Sie hat mich gesucht. Zehn Jahre. Und ich hab mich versteckt, und du hast geschwiegen.',
-      'Jonte|Ich kann nicht mehr auf diesem Schiff sein. Leb wohl, Maren.',
+      '|Am Steg steht Jonte mit einem Seesack. Er hat erfahren, dass Varga tot ist. Und dass du wusstest, wer er ist.',
+      'Jonte|Sie hat mich zehn Jahre lang gesucht. Du hättest ihr sagen können, dass ich lebe. Du hast geschwiegen und sie getötet.',
+      'Jonte|Ich kann nicht hierbleiben. Leb wohl, Maren.',
       '|Er geht. Maren sieht ihm lange nach.',
     );
   } else
     lines.push(
-      '|Am Steg stehen Jonte und Varga. Sie hält seine Hand und lässt sie nicht los.',
-      'Varga|Danke, Lio. Ich schulde dir mehr als ein Schiff.',
+      '|Am Steg stehen Jonte und Varga. Sie hält die Hand ihres Sohnes und lässt sie nicht los.',
+      'Varga|Danke, Lio. Ohne dich hätte ich Jonas nie gefunden.',
     );
   lines.push(
-    'Maren|Ich komme mit dir. Irgendwer muss ja wissen, wohin dieser Strudel eigentlich führt. Und ich mag keine Häfen.',
+    'Maren|Ich komme mit dir. Morrhan hat unsere Laterne gelöscht. Die nächsten Feuer bekommt er nicht.',
   );
   const leaving = ally('talia') && f.talia_hurt && !f.sea_sister;
   if (leaving)
     lines.push(
-      'Talia|Lio. Die Galeere mit Nerea ist heute früh ausgelaufen. Ins offene Meer. Ich hab es vom Steg aus gesehen.',
-      'Talia|Du hattest so viel zu tun. Ich weiß. Aber ich kann nicht mitkommen. Ich muss sie finden. Allein.',
-      '|Talia geht den Steg hinunter, ohne sich umzudrehen. Ihr Schild schlägt bei jedem Schritt gegen ihre verletzte Schulter.',
+      'Talia|Lio, das Schiff mit Nerea ist heute früh ausgelaufen. Ich habe es vom Steg aus gesehen. Wir haben sie nicht befreit.',
+      'Talia|Du hattest viel zu tun, ich weiß. Aber ich muss meine Schwester finden. Ab hier gehe ich allein.',
+      '|Talia geht den Steg hinunter und dreht sich nicht mehr um. Sie verlässt dich.',
     );
   lines.push(
-    'Maren|Nimm 100 Funken und einen Lichtsplitter. Ehrlich verdient. Fast.',
-    '|Kapitel 3 ist abgeschlossen. Der Zeitstrudel führt dich jetzt weiter – in die Zeit von Dampf und Maschinen.',
+    'Maren|Hier, 100 Funken und ein Lichtsplitter für dich.',
+    '|Kapitel 3 ist geschafft. Das nächste große Feuer wartet in der Zeit der Dampfmaschinen. Geh durch den Wirbel.',
   );
   say(lines, () => {
     // erst jetzt, sonst verschwänden Maren und Jonte mitten im Gespräch
@@ -375,7 +375,7 @@ function seaFinale() {
     }
     sfx.secret();
     store();
-    say(['|Maren schließt sich dir an. Ihr Schiff liegt bereit, wann immer du sie brauchst.']);
+    say(['|Maren begleitet dich ab jetzt.']);
   });
 }
 

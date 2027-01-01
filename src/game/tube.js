@@ -64,8 +64,10 @@ export const tube = {
     game.S.items.holo = true;
     game.S.sel = 'holo';
     say([
-      kira() + 'Linie 7. Seit Glitch fährt hier niemand mehr mit. Die Züge schon.',
-      kira() + 'Bleib aus den Suchlichtern. Dein Abbild lockt sie weg. Und schau auf die Gleise.',
+      kira() +
+        'Hier fährt niemand mehr mit, seit Glitch die Züge steuert. Aber die Züge fahren noch.',
+      kira() +
+        'Bleib aus dem Licht der Drohnen, sonst löscht Glitch dich. Dein Abbild lockt sie weg. Und pass auf die Züge auf!',
     ]);
   },
   tick(r, dt) {
@@ -141,13 +143,13 @@ export const tube = {
     game.S.pos = { x, y };
     const n = up.length;
     say([
-      '|Eine Wartungsluke, dann Neonlicht. Der Bauzaun liegt hinter euch, der Fernsehturm vor euch.',
+      '|Ihr klettert aus einer Luke. Der Bauzaun liegt hinter euch, der Fernsehturm vor euch.',
       n === 3
         ? kira() +
-          'Rico, Frau Adler, Joon. Alle drei oben. Glitch hat heute Abend drei Gesichter weniger.'
+          'Rico, Frau Adler und Joon sind mit dir draußen. Glitch kann sie nicht mehr löschen.'
         : n
-          ? `|Auf der Videowand am Turm ${n === 2 ? 'flackert ein neues Gesicht. Es hat' : 'flackern zwei neue Gesichter. Sie haben'} eben noch auf einer Bank geschlafen.`
-          : '|Auf der Videowand am Turm laufen drei neue Gesichter. Sie lächeln. Eben haben sie noch geschlafen.',
+          ? `|In der U-Bahn haben drei Menschen geschlafen. ${n === 2 ? 'Einer ist noch unten. Glitch hat ihn' : 'Zwei sind noch unten. Glitch hat sie'} gelöscht.`
+          : '|In der U-Bahn haben drei Menschen geschlafen. Du hast keinen geweckt. Glitch hat sie alle gelöscht.',
     ]);
   },
 };

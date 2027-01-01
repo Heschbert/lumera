@@ -15,23 +15,24 @@ import { pick } from './house.js';
 const TEXT = {
   cave: (f) =>
     f.kroh_saved
-      ? '|Ein Stück Höhlenwand: ein Junge und ein Jäger, Seite an Seite vor einem großen Feuer.'
-      : '|Ein Stück Höhlenwand: ein Junge vor einem großen Feuer. Neben ihm ein durchgestrichener Jäger.',
-  statue: () => '|Eine Marmorstatue. Dein Gesicht. Auf dem Sockel: „Der Fremde aus dem Wirbel“.',
+      ? '|Eine Höhlenmalerei aus der Steinzeit: Das bist du! Neben dir steht Kroh vor dem großen Feuer.'
+      : '|Eine Höhlenmalerei aus der Steinzeit: Das bist du, vor dem großen Feuer! Neben dir ein Jäger. Jemand hat ihn durchgestrichen. Kroh.',
+  statue: () =>
+    '|Eine Statue aus Aurelia. Sie hat dein Gesicht. Auf dem Sockel steht: „Der Fremde aus dem Wirbel“.',
   storm: () =>
-    '|Ein Seestück. Ein winziges Schiff unter einer riesigen Welle, am Mast eine Laterne. Du riechst wieder das Salz.',
+    '|Ein Gemälde: Marens Schiff unter einer riesigen Welle. Daneben brennt eine Laterne.',
   names: (f) =>
     f.stahl_freed
-      ? '|Ein vergilbtes Blatt mit vierzig Namen. Daneben ein Foto: Arbeiter, die in die Sonne blinzeln.'
-      : '|Ein Foto aus Rußheim: Automaten mit grauen Augen. Einer hat ein Herz auf dem Handgelenk. Der Rahmen für die Namen ist leer.',
+      ? '|Die vierzig Namen aus Stahls Fabrik. Daneben ein Foto: Arbeiter, die wieder Menschen sind.'
+      : '|Ein Foto aus Stahls Fabrik: Arbeiter aus Blech. Einer hat ein Herz auf dem Handgelenk. Das ist Hannas Vater.',
   bulb: (f) =>
     f.edda_saved
-      ? '|Eine Glühbirne aus Volthafen. „Von Edda Volt persönlich abgeschaltet“, steht auf dem Schild.'
-      : '|Eine zerbrochene Glühbirne aus Volthafen. „Der dunkle Winter“, steht darunter.',
+      ? '|Eine von Eddas Lampen. Auf dem Schild steht: „Von Edda Volt selbst abgeschaltet“.'
+      : '|Eine zerbrochene Lampe von Edda Volt. Auf dem Schild steht: „Der dunkle Winter“.',
   film: () =>
-    '|Ein Stummfilm, immer dieselben Sekunden: Ein Junge rennt mit einem Licht durch eine dunkle Stadt. Er kommt nie an.',
+    '|Ein alter Film: Ein Junge rennt mit einem Licht durch eine dunkle Stadt. Der Junge bist du.',
   bricius: () =>
-    '|Ein Ölbild. Ein Mann in antiker Rüstung, in der Hand eine kleine Flamme. Und auf der Nase eine schwarze Sonnenbrille.',
+    '|Ein Ölbild, zweitausendfünfhundert Jahre alt: ein Mann in Rüstung mit einer kleinen Flamme. Er trägt eine schwarze Sonnenbrille!',
 };
 /** Was der Kurator dazu sagt; nicht jedes Stück braucht Worte. */
 const GUIDE = {
@@ -46,7 +47,7 @@ export function museumTalk(n) {
   say([
     n.id === 'mu_kid'
       ? 'Schulkind|Wir müssen einen Aufsatz schreiben, ob es den Jungen gab. Ich schreib Ja. Der Lehrer will Nein.'
-      : 'Besucherin|Den Film gab es schon, als meine Großmutter klein war. Sie hat gesagt, am Ende kommt er an. Aber das Ende fehlt.',
+      : 'Besucherin|Den Film gab es schon, als meine Großmutter klein war. Aber das Ende fehlt.',
   ]);
 }
 
@@ -70,7 +71,7 @@ function talkKurator() {
     ]);
   say(
     [
-      'Kurator|Willkommen in der Sonderausstellung. Er taucht in jeder Epoche auf. Immer derselbe Junge. Kommen Sie, ich zeige es Ihnen.',
+      'Kurator|Willkommen! Diese Ausstellung handelt von einem Jungen, der in jeder Zeit auftaucht. Immer derselbe, immer mit einem Licht. Kommen Sie, ich zeige es Ihnen.',
     ],
     () => tour(0),
   );
@@ -104,8 +105,8 @@ function tour(i) {
     say(
       [
         ...t,
-        'Kurator|Bricius, Gründer des Ordens der Glut. Etwa 500 vor unserer Zeit. Niemand weiß, woher er die Brille hatte. Experten halten sie für eine spätere Übermalung.',
-        'Kira|… Lio. Der Typ am Zeitstrudel. Der mit der Brille. Der sieht genauso aus.',
+        'Kurator|Das ist Bricius. Er hat vor zweitausendfünfhundert Jahren die Wärter gegründet, die auf die großen Feuer aufpassen. Die Brille kann sich keiner erklären.',
+        'Kira|Lio, das ist doch dein Freund Brick! Er steht draußen am Wirbel. Frag ihn, was das soll!',
       ],
       () => {
         f.ci_museum = 1;

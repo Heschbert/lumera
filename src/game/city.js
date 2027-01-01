@@ -62,8 +62,8 @@ export function talkCity(n) {
 const wearsGlasses = (S = game.S) => !!S.flags.glassesOn;
 /** Was Figuren zu Bricks Sonnenbrille sagen. */
 const GLASSES = {
-  tom: 'Tom|Coole Brille. Nachts. Mutig. Der Typ, der hier immer rumstand, hatte genau so eine.',
-  erna: 'Erna|Eine Sonnenbrille um Mitternacht? Mein Mann hat das auch gemacht. Er hat damit immer jemanden vermisst.',
+  tom: 'Tom|Coole Brille. Der Große, der hier immer rumstand, hatte genau so eine.',
+  erna: 'Erna|Eine Sonnenbrille um Mitternacht? Der große Türsteher hatte auch so eine. So ein netter Mann.',
   jonas:
     'Jonas|Die Brille! Die bau ich in mein Spiel ein. Wer sie trägt, kann nie mehr verloren gehen.',
   ben: 'Ben|Die Brille steht dir. Aber sie ist dir zu groß. Du wächst da noch rein, Junge.',
@@ -76,17 +76,17 @@ export function cityArrive() {
   game.shake = 0.3;
   say(
     [
-      '|Nacht. Neonlicht. Ein ganzer Straßenzug ist grau. Die Menschen gehen mitten hindurch und schauen auf ihre Bildschirme.',
-      '|Ein roter Lichtkegel tastet nach dir – eine Drohne. Jemand reißt dich hinter eine Bushaltestelle.',
-      'Kira|Runter! Die scannt Gesichter, und wen sie scannt, den löscht Glitch. Aus Fotos, aus Akten, aus Erinnerungen.',
-      'Kira|Ich bin Kira. Meine beste Freundin hieß … ich weiß es nicht mehr. Du suchst Ärger? Gut. Ich komme mit.',
+      '|Du bist in einer modernen Großstadt. Es ist Nacht. Eine ganze Straße ist grau, aber niemand bemerkt es. Alle schauen auf ihre Handys.',
+      '|Eine Drohne sucht mit rotem Licht nach dir. Jemand zieht dich hinter eine Bushaltestelle.',
+      'Kira|Runter! Die Drohnen gehören Glitch. Das ist ein Computerprogramm, das Menschen löscht. Erst aus Fotos und Akten, dann erinnert sich keiner mehr an sie.',
+      'Kira|Ich bin Kira. Glitch hat meine beste Freundin gelöscht. Ich weiß nicht mal mehr, wie sie hieß. Wenn du Glitch aufhalten willst, komme ich mit.',
     ],
     () => {
       f.ci_arr = 1;
       joinCompanion('kira');
       store();
       say([
-        'Kira|Erst mal ins Stadtmuseum an der Hauptstraße. Da ist etwas, das du sehen musst. Glaub mir.',
+        'Kira|Komm erst mit ins Stadtmuseum an der Hauptstraße. Da hängen Bilder von dir. Uralte Bilder!',
       ]);
     },
   );
@@ -101,9 +101,9 @@ function talkBrick() {
       return say([
         'Brick|' +
           pick('brick_true', [
-            'Schau nicht so. Ich bin immer noch Brick. Nur … länger.',
-            'Der Fernsehturm, Lio. Da bricht sie durch. Ich spüre es in den Zähnen.',
-            'Zweitausendfünfhundert Jahre. Und ich hab immer noch keinen Club eröffnet. Peinlich, oder?',
+            'Schau nicht so. Ich bin immer noch Brick. Nur ein bisschen älter.',
+            'Das große Feuer brennt oben im Fernsehturm. Dort wartet auch Glitch. Kira kennt den Weg.',
+            'Zweitausendfünfhundert Jahre bin ich alt. Und ich habe immer noch keinen Club eröffnet. Peinlich, oder?',
           ]),
       ]);
     return gossip('brick', LINES.brick);
@@ -113,47 +113,47 @@ function talkBrick() {
   game.S.sel = 'holo';
   store();
   say([
-    'Brick|Ja, das bin ich. Bricius. Ich habe den Orden der Glut gegründet, vor zweitausendfünfhundert Jahren.',
-    'Brick|Ein Splitter der Orakelflamme lässt mich nicht sterben. Und Pythera hat mir einen Jungen gezeigt, der die Flammen rettet. Dich.',
-    'Brick|Benutzt habe ich dich? Ja. Und ich hab dich gern gehabt. Beides ist wahr.',
-    'Brick|Heute Nacht bricht die Leere im Fernsehturm durch. Kira kennt den Weg. Ich komme nach. Versprochen.',
+    'Brick|Ja, der Mann auf dem Bild bin ich. Früher hieß ich Bricius. Ich habe die Wärter gegründet, die auf die großen Feuer aufpassen. Das ist zweitausendfünfhundert Jahre her.',
+    'Brick|In mir steckt ein Splitter vom Feuer aus Aurelia. Deshalb sterbe ich nicht. Das Orakel hat mir damals gesagt: Ein Junge wird die Feuer retten. Das bist du.',
+    'Brick|Also habe ich auf dich gewartet und dir geholfen, ohne dir etwas zu sagen. Das tut mir leid. Aber ich hab dich wirklich gern.',
+    'Brick|Das große Feuer dieser Zeit brennt oben im Fernsehturm. Geh mit Kira vor, ich komme nach. Und nimm das hier: Es macht ein Abbild von dir, das die Kameras täuscht.',
   ]);
 }
 
 function talkLina() {
   const S = game.S,
     f = S.flags;
-  if (!f.ci_arr) return say(['Lina|Schsch. Nicht so laut. Die Drohnen hören mit.']);
+  if (!f.ci_arr) return say(['Lina|Nicht so laut. Die Drohnen hören mit.']);
   if (!f.ci_brick)
     return say([
       'Lina|' +
         pick('lina_glitch', [
-          'Ich bin Lina, ich arbeite bei den Stadtwerken. Glitch hat gestern meine ganze Abteilung gelöscht. Ich war die Einzige, die sich an sie erinnert.',
-          'Der Programmierer von Glitch heißt Sven Kahl. Er ist seit Tagen im Fernsehturm. Niemand kommt an ihn ran.',
-          'Das Stadtmuseum an der Hauptstraße hat seit gestern eine seltsame Ausstellung. Geh mal hin.',
+          'Ich bin Lina von den Stadtwerken. Glitch hat gestern alle meine Kollegen gelöscht. Nur ich erinnere mich noch an sie.',
+          'Sven Kahl hat Glitch programmiert. Er sitzt seit Tagen im Fernsehturm, und niemand kommt an ihn heran.',
+          'Im Stadtmuseum an der Hauptstraße gibt es eine Ausstellung über einen Jungen, der aussieht wie du. Geh mal hin.',
         ]),
     ]);
   if (!f.city_code)
     return say([
       'Lina|' +
         pick('lina_code', [
-          'Das Terminal steht am Bauzaun im Norden. Ein Punkt heißt: richtige Ziffer an der richtigen Stelle. Ein Kreis: richtig, aber falsche Stelle.',
+          'Das Terminal steht am Bauzaun im Norden. Ein Punkt heißt: richtige Ziffer an der richtigen Stelle. Ein Kreis: richtige Ziffer, aber falsche Stelle.',
           'Tipp: Fang mit 1 2 3 an. Dann weißt du, wie viele davon im Code sind.',
         ]),
     ]);
   if (!S.done.tv)
     return say([
-      'Lina|Der Bauzaun ist offen! Der Fernsehturm steht im Norden. Glitch schwebt hin und her und schickt Drohnen.',
+      'Lina|Der Weg ist frei! Der Fernsehturm steht im Norden. Glitch ist dort oben, und das große Feuer auch.',
     ]);
   if (!f.city_end) return cityFinale();
   say([
     'Lina|' +
       pick('lina_end', [
-        'Die Leute schauen wieder hoch. Von ihren Bildschirmen. Zum ersten Mal seit Jahren.',
+        'Die Leute schauen wieder hoch von ihren Handys. Zum ersten Mal seit Jahren.',
         f.sven_saved
           ? 'Sven arbeitet jetzt bei uns. Glitch hilft ihm. Es sortiert Fotos und findet Vermisste.'
-          : 'Svens Schwester war gestern hier. Sie hat nach ihm gefragt. Ich wusste nicht, was ich sagen soll.',
-        'Brick hat mir einmal einen Kaffee ausgegeben. Er hat erzählt, er war schon in Aurelia. Ich dachte, das ist ein Witz.',
+          : 'Svens Schwester war gestern hier und hat nach ihm gefragt. Ich wusste nicht, was ich sagen soll.',
+        'Brick hat mir mal einen Kaffee ausgegeben und gesagt, er ist zweitausend Jahre alt. Ich dachte, das ist ein Witz.',
       ]),
   ]);
 }
@@ -167,15 +167,15 @@ export function cityTerminal() {
     ]);
   if (!f.ci_brick)
     return say([
-      '|Ein Terminal mit Tastenfeld. Auf dem Bildschirm blinkt: „CODE EINGEBEN“. Kira tippt dagegen. „Noch nicht. Erst will ich wissen, mit wem wir da reingehen.“',
+      '|Ein Terminal mit Tastenfeld: „CODE EINGEBEN“. Kira hält dich zurück. „Noch nicht. Erst will ich wissen, wer dieser Brick wirklich ist.“',
     ]);
   if (!game.S.cleared['city:kameras:pz'])
     return say([
-      'Kira|Halt! Drei Kameras zeigen genau hierher. Die Schränke dafür stehen auf dem Platz westlich der Videowand. Nimm mein Hologramm.',
+      'Kira|Halt! Drei Kameras zeigen genau hierher. Schalte sie erst aus. Die Schränke dafür stehen auf dem Platz westlich der Videowand. Nimm dein Abbild.',
     ]);
   ask(
     'Terminal',
-    'ZUGANGSCODE ERFORDERLICH. Kira hat die Abfrage auf drei Ziffern von 1 bis 6 heruntergehackt. Knacken?',
+    'Das Terminal will einen Code. Er hat drei Ziffern von 1 bis 6. Knacken?',
     ['Code knacken', 'Später'],
     (k) => {
       if (k === 0) openMinigame('code', codeDone);
@@ -191,8 +191,8 @@ function codeDone() {
   game.shake = 0.2;
   store();
   say([
-    '|Piep! Der Bauzaun rührt sich nicht. Dafür rattert neben dir ein Rollladen hoch: die gesperrte U-Bahn.',
-    'Kira|Zu einfach. Glitch will, dass wir kommen. Egal. Wir gehen trotzdem.',
+    '|Der Bauzaun bleibt zu! Aber neben dir geht ein Rollladen hoch: der Eingang zur gesperrten U-Bahn.',
+    'Kira|Glitch will uns da unten haben. Egal. Die U-Bahn fährt direkt zum Fernsehturm.',
   ]);
 }
 
@@ -226,29 +226,29 @@ export function morrhanOffer() {
       const mira = game.world.npcs.find((n) => n.id === 'miraV');
       say(
         [
-          '|Vor dem Turm wartet Morrhan. Und neben ihm …',
-          'Mira|Lio! Da bist du ja. Ich hab die Leiter ganz allein gehalten!',
-          'Morrhan|Gib mir das Amulett. Dann bleibt sie so. Alles kommt zurück. Heute noch.',
-          '|Er sagt es zu dir. Aber er sieht nur sie an, und seine Hand zittert.',
+          '|Vor dem Turm wartet Morrhan. Neben ihm steht Mira! Sie ist nicht mehr grau.',
+          'Mira|Lio! Da bist du ja! Ich weiß wieder alles!',
+          'Morrhan|Gib mir das Amulett mit den Feuern. Dann bleibt deine Schwester gesund. Du musst nicht weiterkämpfen.',
+          '|Er sieht Mira an, und seine Hand zittert.',
         ],
         () =>
           ask(
             'Morrhan',
-            'Du musst nur loslassen, Junge.',
+            'Gib mir das Amulett, Junge, und du hast sie zurück.',
             [
               { t: '„Nein.“', tone: 'hart' },
-              { t: '„Was kostet es?“', tone: 'still' },
+              { t: '„Was passiert dann mit den anderen?“', tone: 'still' },
               { t: 'Ihm das Amulett geben', tone: 'mit' },
             ],
             (k) => {
               f.ci_offer = 1;
               if (k === 2) f.ci_deal = 1;
               choose('ci_offer', k, {
-                t: 'Vor dem Fernsehturm bot Morrhan dir Mira an, gesund und bunt. Der Preis war das Amulett.',
+                t: 'Vor dem Fernsehturm bot Morrhan dir einen Tausch an: das Amulett gegen Mira, gesund und mit allen Erinnerungen.',
                 k: [
                   'Du hast abgelehnt.',
-                  'Du hast nach dem Preis gefragt.',
-                  'Du hast ihm das Amulett hingehalten.',
+                  'Du hast gefragt, was mit allen anderen passiert.',
+                  'Du wolltest ihm das Amulett geben.',
                 ][k],
                 tone: ['hart', 'still', 'mit'][k],
                 npc: 'morrhan',
@@ -256,8 +256,8 @@ export function morrhanOffer() {
               consequence(
                 'ci_offer',
                 k === 2
-                  ? 'Brick hat es ihm aus der Hand geschlagen und wurde getroffen. „Nur ein Kratzer“, hat er gesagt.'
-                  : 'Mira ist vor deinen Augen wieder verblasst.',
+                  ? 'Brick hat dich aufgehalten und wurde von Morrhan getroffen. „Nur ein Kratzer“, hat er gesagt.'
+                  : 'Die gesunde Mira war nur ein Trugbild von Morrhan. Sie ist verschwunden.',
               );
               store();
               const grey = () => {
@@ -266,15 +266,15 @@ export function morrhanOffer() {
                 sfx.door();
               };
               const answer = [
-                ['Morrhan|Nein. Natürlich nicht. Ich hätte ja gesagt. Damals. Sofort.'],
+                ['Morrhan|Nein? Ich hätte sofort Ja gesagt. Für meine Tochter.'],
                 [
-                  'Morrhan|Alle anderen. Jedes Licht, das je gebrannt hat. Für eines.',
-                  'Morrhan|Ich hatte eine Tochter. Nova. Sie war neun. Für sie war es mir nicht zu viel.',
+                  'Morrhan|Alle anderen vergessen alles. Für immer.',
+                  'Morrhan|Meine Tochter Nova war neun, als ich sie verlor. Für sie würde ich das jederzeit tun. Du nicht für deine Schwester?',
                 ],
                 [
-                  '|Du streckst die Hand aus. Das Amulett löst sich von deinem Hals, ganz leicht.',
-                  'Brick|LIO! NEIN!',
-                  '|Brick schlägt es Morrhan aus der Hand. Etwas Schwarzes trifft ihn in die Seite. Er bleibt stehen.',
+                  '|Du hältst ihm das Amulett hin.',
+                  'Brick|LIO! NEIN! Ohne das Amulett vergessen alle alles!',
+                  '|Brick schlägt dir das Amulett aus der Hand, bevor Morrhan es nehmen kann. Morrhan trifft ihn in die Seite.',
                 ],
               ][k];
               say(answer, () => {
@@ -286,10 +286,10 @@ export function morrhanOffer() {
                     beat(1.4, () =>
                       say(
                         [
-                          '|Dann ist sie fort. Morrhan starrt auf die Stelle, an der sie stand. Als hätte er etwas gehört. Dann geht auch er.',
+                          '|Mira löst sich in Staub auf. Sie war nur ein Trugbild. Die echte Mira ist noch in Lumera. Auch Morrhan verschwindet.',
                           k === 2
-                            ? 'Brick|Nur ein Kratzer. Kein Wort zu Kira. Und jetzt hoch mit dir, Kleiner. Bevor ich es mir anders überlege.'
-                            : 'Kira|Wer war das Mädchen? … Lio. Du zitterst.',
+                            ? 'Brick|Nur ein Kratzer. Sag Kira nichts. Und jetzt hoch mit dir, Kleiner. Das Feuer wartet.'
+                            : 'Kira|War das deine Schwester? … Komm. Oben brennt das Feuer. Damit hilfst du ihr wirklich.',
                         ],
                         () => end(),
                       ),
@@ -309,66 +309,70 @@ export function svenScene(done) {
   const S = game.S,
     f = S.flags;
   const kira = ally('kira');
-  const opts = [{ t: 'Den Kern zerschlagen', tone: 'hart' }];
-  if (kira) opts.push({ t: 'Mit Kira den Code knacken und Glitch umschreiben', tone: 'mit' });
+  const opts = [{ t: 'Stein zerschlagen: Sven stirbt, du wirst stärker', tone: 'hart' }];
+  if (kira) opts.push({ t: 'Mit Kira Glitch umprogrammieren', tone: 'mit' });
   bossStage(
     [{ id: 'sven', x: 1, pose: 'kneel', core: 1 }, ...(kira ? [{ id: 'kira', x: -3 }] : [])],
     (act) => {
       say(
         [
-          '|Glitch zerfällt in Pixel. Hinter einem Wall aus Bildschirmen sitzt Sven Kahl. Auf allen dasselbe Foto einer jungen Frau, das bei jedem Flackern zerfällt.',
-          'Sven|Meine Schwester. Glitch hat ihre Stelle gestrichen, mein Programm. Sie ist weggezogen und ruft nicht mehr an.',
-          'Sven|Die Leere kann das löschen. Die Vergangenheit. Dann muss ich mich nie wieder erinnern.',
-          '|In seiner Brust pocht ein schwarzer Kern, im Takt eines Cursors.',
+          '|Glitch ist besiegt. Hinter den Bildschirmen sitzt Sven Kahl, der Glitch programmiert hat. In seiner Brust steckt ein schwarzer Stein von Morrhan.',
+          'Sven|Wegen meines Programms hat meine Schwester ihre Arbeit verloren. Sie ist weggezogen und redet nicht mehr mit mir.',
+          'Sven|Morrhan hat gesagt: Lösch die Erinnerungen, dann tut es nicht mehr weh. Also lösche ich alles. Auch mich.',
+          '|Solange der Stein in ihm steckt, macht Glitch weiter.',
         ],
         () =>
-          askIf('Der Kern blinkt. Löschen? J/N' + (kira ? priceHint('sven') : ''), opts, (k) => {
-            f.ci_sven = 1;
-            choose('ci_sven', k, {
-              t: 'Sven Kahl trug einen Schattenkern. Er wollte die Vergangenheit löschen, damit er nie mehr an seine Schuld denken muss.',
-              k:
+          askIf(
+            'Wie hältst du Sven und Glitch auf?' + (kira ? priceHint('sven') : ''),
+            opts,
+            (k) => {
+              f.ci_sven = 1;
+              choose('ci_sven', k, {
+                t: 'Sven Kahl fühlte sich schuldig. Mit Morrhans schwarzem Stein löschte sein Programm Glitch die Menschen aus der Erinnerung.',
+                k:
+                  k === 0
+                    ? 'Du hast den schwarzen Stein zerschlagen.'
+                    : 'Du hast mit Kira Glitch umprogrammiert.',
+                tone: k === 0 ? 'hart' : 'mit',
+                shadow: k === 0 ? 2 : 0,
+                light: k === 1 ? 3 : 0,
+                npc: 'sven',
+              });
+              if (k === 0) {
+                f.sven_dead = 1;
+                consequence('ci_sven', 'Sven ist tot, und Glitch wurde mit ihm gelöscht.');
+              } else {
+                f.sven_saved = 1;
+                consequence(
+                  'ci_sven',
+                  'Sven lebt. Glitch sucht jetzt nach Vermissten, statt Menschen zu löschen.',
+                );
+              }
+              store();
+              act('sven', {
+                core: 0,
+                pose: k === 0 ? 'lie' : '',
+                ...(k === 0 && { y: 0.2, alpha: 0.6 }),
+              });
+              if (k === 1) act('kira', { x: 2.2 });
+              say(
                 k === 0
-                  ? 'Du hast den Kern zerschlagen.'
-                  : 'Du hast mit Kira Glitch umgeschrieben.',
-              tone: k === 0 ? 'hart' : 'mit',
-              shadow: k === 0 ? 2 : 0,
-              light: k === 1 ? 3 : 0,
-              npc: 'sven',
-            });
-            if (k === 0) {
-              f.sven_dead = 1;
-              consequence('ci_sven', 'Sven ist tot, und Glitch wurde mit ihm gelöscht.');
-            } else {
-              f.sven_saved = 1;
-              consequence(
-                'ci_sven',
-                'Sven lebt. Glitch hilft jetzt, Vermisste zu finden. In der Zukunft lebt es als Robbis Persönlichkeit weiter.',
+                  ? [
+                      '|Du zerschlägst den Stein. Sven ist tot, und alle Bildschirme werden schwarz.',
+                      '|Mit Glitch sind auch alle Menschen verloren, die es gelöscht hat. Kiras Freundin auch.',
+                    ]
+                  : [
+                      'Kira|Lass mich mal an die Tastatur. Glitch hat alle gespeichert, die es gelöscht hat. Was, wenn wir ihm sagen, dass es sie zurückholen soll?',
+                      '|Kira tippt. Sven sieht ihr zu. Dann hilft er mit.',
+                      '|Auf den Bildschirmen tauchen Gesichter auf. Alle Gelöschten kommen zurück, auch das Foto von Svens Schwester.',
+                      'Sven|Sie heißt Jule. Ich rufe sie an. Heute noch.',
+                      '|Der schwarze Stein in seiner Brust zerfällt.',
+                    ],
+                () =>
+                  k === 0 ? brickScene(done, act) : payPrice('sven', () => brickScene(done, act)),
               );
-            }
-            store();
-            act('sven', {
-              core: 0,
-              pose: k === 0 ? 'lie' : '',
-              ...(k === 0 && { y: 0.2, alpha: 0.6 }),
-            });
-            if (k === 1) act('kira', { x: 2.2 });
-            say(
-              k === 0
-                ? [
-                    '|Du schlägst zu. Der Kern zerspringt. Alle Bildschirme werden schwarz.',
-                    '|Sven sinkt vom Stuhl. Auf dem letzten Bildschirm, der noch flackert, lächelt seine Schwester. Dann ist auch er dunkel.',
-                  ]
-                : [
-                    'Kira|Rück mal. … Okay, Glitch löscht, was nicht passt. Was, wenn wir ihm sagen, dass Vermisste nicht passen? Dass es sie zurückholen soll?',
-                    '|Kira tippt. Sven starrt sie an. Dann tippt er mit. Zeile um Zeile.',
-                    '|Auf den Bildschirmen setzt sich das Foto seiner Schwester wieder zusammen. Pixel für Pixel.',
-                    'Sven|… Sie heißt Jule. Ich rufe sie an. Heute noch.',
-                    '|Der Kern in seiner Brust flackert und erlischt wie ein ausgeschalteter Monitor.',
-                  ],
-              () =>
-                k === 0 ? brickScene(done, act) : payPrice('sven', () => brickScene(done, act)),
-            );
-          }),
+            },
+          ),
       );
     },
   );
@@ -391,9 +395,9 @@ function brickScene(done, act) {
     say(
       [
         game.S.flags.ci_deal
-          ? '|Brick steht im Türrahmen und hält sich die Seite. Unter dem Anzug ist alles grau. Es war doch kein Kratzer.'
-          : '|Brick steht im Türrahmen. Er nimmt die Sonnenbrille ab. Seine Augen leuchten wie die Orakelflamme.',
-        'Brick|Hier. Mein Splitter, zweitausendfünfhundert Jahre alt. Und die Brille. Nicht zerkratzen.',
+          ? '|Brick steht in der Tür und hält sich die Seite. Unter dem Anzug ist alles grau. Es war doch kein Kratzer.'
+          : '|Brick steht in der Tür. Er nimmt die Sonnenbrille ab. Seine Augen leuchten golden.',
+        'Brick|Lauf, Lio! Ich halte die Leere auf. Nimm meinen Splitter, er macht dich stark. Und meine Brille. Nicht zerkratzen.',
       ],
       () =>
         ask(
@@ -405,7 +409,7 @@ function brickScene(done, act) {
           ],
           (k) => {
             choose('ci_brick_last', k, {
-              t: 'Im Fernsehturm brach die Leere durch. Brick blieb an der Tür.',
+              t: 'Im Fernsehturm brach die Leere durch, das Nichts, das alles verschluckt. Brick wollte sie allein aufhalten.',
               k:
                 k === 0
                   ? 'Du hast ihn gebeten mitzukommen.'
@@ -416,9 +420,9 @@ function brickScene(done, act) {
             say(
               [
                 k === 0
-                  ? 'Brick|Kann ich nicht. Ohne Splitter bin ich nur ein alter Mann. Aber ein alter Mann kann eine Tür zuhalten.'
-                  : 'Brick|Du? Du hältst noch ganz andere Türen auf, Kleiner. Diese hier ist meine.',
-                'Brick|Mach einen Club auf, für mich. Und pass auf die Kleine auf, Lio. Es ging nie um dich. Es ging immer um sie.',
+                  ? 'Brick|Ich kann nicht. Einer muss die Tür zuhalten, sonst verschluckt sie die ganze Stadt. Ich hab zweitausendfünfhundert Jahre gelebt. Das reicht.'
+                  : 'Brick|Nein, Kleiner. Einer reicht. Du musst noch das letzte Feuer anzünden. Ich bin Türsteher. Das hier ist meine Tür.',
+                'Brick|Mach einen Club auf, für mich. Und pass auf Mira auf. Auf sie kommt es an, mehr als auf uns alle.',
                 'Kira|LIO! JETZT! Zur Treppe!',
               ],
               () => brickFlight(() => brickEnd(done, act), act),
@@ -431,8 +435,8 @@ function brickScene(done, act) {
   beat(1.2, () =>
     say(
       [
-        '|Der Boden bebt. Durch die Wand des Turms reißt ein Spalt, und dahinter ist … nichts. Einfach nichts.',
-        '|Die Leere fließt in den Raum wie kaltes Wasser.',
+        '|Der Boden bebt. In der Wand reißt ein Spalt auf. Dahinter ist nichts. Das ist die Leere: Was sie berührt, hat es nie gegeben.',
+        '|Sie fließt in den Raum und verschluckt alles.',
       ],
       () => {
         act('brick', { x: -4.6, y: 0 });
@@ -514,7 +518,7 @@ function brickEnd(done, act) {
   const S = game.S,
     f = S.flags;
   playScene('');
-  say(['|Hinter dir stemmt sich Brick gegen die Leere. Er lacht. Er lacht wirklich.'], () => {
+  say(['|Hinter dir stemmt sich Brick gegen die Leere. Er lacht sogar.'], () => {
     act('brick', null);
     game.voidFx = null;
     game.flash = 0.6;
@@ -525,7 +529,7 @@ function brickEnd(done, act) {
     // Andenken statt Ausrüstung (#100): unter Held an- und ablegbar
     f.glasses = f.glassesOn = 1;
     choose('ci_brick_dead', 0, {
-      t: 'Brick war Bricius, der Gründer des Ordens der Glut. Im Fernsehturm hielt er die Leere auf.',
+      t: 'Brick hieß früher Bricius und hat die Wärter gegründet. Im Fernsehturm hielt er die Leere auf.',
       k: 'Brick ist gestorben, damit du entkommst.',
     });
     consequence(
@@ -539,14 +543,14 @@ function brickEnd(done, act) {
     beat(2, () =>
       say(
         [
-          '|Dann schließt sich der Spalt. Und Brick ist nicht mehr da.',
-          '|In deiner Hand liegt eine Sonnenbrille. Sie ist noch warm.',
+          '|Der Spalt schließt sich. Brick hat es geschafft. Aber er ist tot.',
+          '|Dir bleibt seine Sonnenbrille. Sie ist noch warm.',
         ],
         () =>
           diaryPage(
             6,
             done,
-            '|Auf der Treppe nach unten liegt ein Blatt. Brick muss es die ganze Zeit bei sich getragen haben.',
+            '|Auf der Treppe liegt ein Blatt. Brick muss es bei sich gehabt haben. Noch eine Seite aus dem alten Tagebuch.',
           ),
       ),
     );
@@ -563,18 +567,18 @@ function cityFinale() {
   sfx.secret();
   store();
   say([
-    'Lina|Die Neonflamme brennt wieder. Die grauen Straßen bekommen ihre Farbe zurück. Die Leute schauen hoch.',
+    'Lina|Das große Feuer brennt wieder, und die grauen Straßen werden bunt. Danke, Lio.',
     ...(f.sven_saved
       ? [
-          'Lina|Sven sitzt bei uns im Büro. Er hat mit seiner Schwester telefoniert. Zwei Stunden lang.',
+          'Lina|Die Gelöschten sind zurück! Meine Kollegen auch. Und Sven hat zwei Stunden mit seiner Schwester telefoniert.',
         ]
       : [
-          'Lina|Sven ist tot. Und mit Glitch sind auch alle Daten weg, die es gelöscht hatte. Für immer.',
+          'Lina|Aber Sven ist tot. Und alle, die Glitch gelöscht hat, sind für immer weg. Keiner kann sie mehr zurückholen.',
         ]),
     'Lina|Kira hat mir von Brick erzählt. Es tut mir so leid, Lio.',
     'Kira|Er hat gelacht. Am Ende. Ich hab noch nie jemanden so lachen sehen.',
-    'Lina|Hier, 160 Funken und ein Lichtsplitter. Und … wenn du einen Club aufmachen willst: Bodo in deiner BEIZ hätte bestimmt Platz für ein Bild an der Wand.',
-    '|Kapitel 6 ist abgeschlossen. Der Zeitstrudel führt dich jetzt ganz weit nach vorn. Zum Mond. Zum Ursprung der Leere.',
+    'Lina|Hier sind 160 Funken und ein Lichtsplitter. Brick wollte doch immer einen Club. Frag mal Bodo in der BEIZ in Lumera, ob er ein Bild von ihm aufhängt.',
+    '|Kapitel 6 ist geschafft. Jetzt fehlt nur noch ein Feuer. Es brennt weit in der Zukunft, auf dem Mond. Dort wartet auch Morrhan. Geh durch den Wirbel.',
   ]);
 }
 

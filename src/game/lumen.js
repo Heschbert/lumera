@@ -37,10 +37,10 @@ export function spaceArrive() {
       game.stageFocus.head = (y - 4.2) * TS; // Lio und Sola über das Textfeld
       say(
         [
-          '|Metall unter den Füßen. Über dir Glas, dahinter schwarzer Himmel. Eine Sirene: „Eindringling in Kuppel B.“',
-          'Sola|Keine Bewegung! Kommandantin Sola, Mondstation Lumen. Du bist entweder ein Saboteur oder der schlechteste Tourist des Jahrhunderts.',
-          '|„Morgen startet euer Reaktor. Dann stirbt hier ein Kind, und daraus wird etwas, das alle Zeiten auffrisst.“',
-          'Sola|Der Reaktorstart stimmt. Der Rest klingt nach Raumkoller. Beweise es mir – und lass die Finger von meinem Reaktor.',
+          '|Du bist auf dem Mond, weit in der Zukunft. Über dir ist Glas, dahinter der schwarze Himmel. Eine Sirene heult: „Eindringling!“',
+          'Sola|Keine Bewegung! Ich bin Kommandantin Sola. Wer bist du, und was willst du auf meiner Mondstation?',
+          '|„Hier brennt das letzte große Feuer, in eurem Reaktor“, sagst du. „Ein Mann namens Morrhan will es löschen. Ihr seid alle in Gefahr!“',
+          'Sola|Der Reaktor startet morgen zum ersten Mal. Und jetzt soll ich dir glauben, einfach so? Bring mir einen Beweis.',
         ],
         () => {
           f.sp_arr = f.space_met = 1;
@@ -58,7 +58,7 @@ function lookOver() {
   beat(1.8, () =>
     say(
       [
-        '|Hinter der Kuppel, im Atrium, dreht sich ein blauer Planet aus Licht. Die Erde. Weit weg. Darunter singt jemand.',
+        '|Vor dir liegt das Atrium. In der Mitte dreht sich ein Bild der Erde. Darunter kniet ein Kind und singt. Das Lied kennst du.',
       ],
       () => (game.stageFocus = null),
     ),
@@ -76,7 +76,7 @@ const CREW_LINES = {
     'Wir haben sie umgetauft. Frag Nova, wie sie heißt.',
   ],
   lum2: [
-    'Morgen drückt Nova den Knopf. Alle kommen.',
+    'Morgen schaltet Nova den Reaktor an. Alle kommen.',
     'Den Knopf haben wir stillgelegt. Die Schleife bleibt dran.',
   ],
   lum3: [
@@ -104,7 +104,7 @@ export function bridgeTalk(n) {
         ][k]
       : [
           'Navigator|Finger weg von dem Hebel in der Mitte. Der öffnet die Schleuse zum Reaktor.',
-          'Navigator|Der Start lässt sich von hier nicht stoppen. Jemand hat uns ausgesperrt. Jemand mit Dr. Morrs Kennwort.',
+          'Navigator|Der Start lässt sich von hier nicht stoppen. Jemand hat uns ausgesperrt, mit Dr. Morrs Kennwort!',
           'Navigator|Reaktor stabil. Ich schaue trotzdem alle zehn Sekunden hin.',
         ][k],
   ]);
@@ -156,10 +156,10 @@ export function bridgeScene() {
     beat(1.6, () =>
       say(
         [
-          '|Auf dem Monitor: ein grauer Mann in schwarzem Mantel an der Luftschleuse. Violette Augen. Er sieht direkt in die Kamera.',
-          'Morrhan|Es muss geschehen, Junge. Sonst gibt es mich nicht. Und dann finde ich sie nie wieder.',
-          'Navigator|Kommandantin, der Start lässt sich von hier nicht stoppen!',
-          'Sola|Dann eben von Hand. Ich öffne dir die Schleuse.',
+          '|Auf dem Bildschirm steht Morrhan an der Schleuse zum Reaktor. Er sieht direkt in die Kamera.',
+          'Morrhan|Der Reaktor muss starten, Junge. Nur im Moment des Unfalls kann ich Nova zurückholen.',
+          'Navigator|Kommandantin, wir können den Start von hier nicht stoppen!',
+          'Sola|Dann muss jemand hin. Lio, ich öffne dir die Schleuse.',
         ],
         () => pull(sola),
       ),
@@ -177,7 +177,7 @@ export function bridgeScene() {
         sola.dir = 0;
         say(
           [
-            'Sola|Nimm meinen Schwebegurt. Die Schleuse braucht vier Energiezellen aus dem Krater. Geh. Halt ihn auf.',
+            'Sola|Nimm meinen Schwebegurt und hol vier Energiezellen aus dem Krater, dann geht das Tor zum Reaktor auf. Halt ihn auf!',
           ],
           leave,
         );

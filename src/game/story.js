@@ -287,7 +287,7 @@ export function ysoldeHint() {
   const S = game.S;
   if (S.flags.c0_night && !(S.done.dune && S.done.tide))
     return pick('ysolde_fires', [
-      'Der Strudel hat Vorrang, Lio. Aber wenn du einmal Luft hast: Im Dünengewölbe und im Gezeitenschrein sind die Leuchtfeuer aus. Jedes, das wieder brennt, gibt Lumera Farbe zurück.',
+      'Der Wirbel ist wichtiger, Lio. Aber wenn du einmal Luft hast: Im Dünengewölbe und im Gezeitenschrein sind die Leuchtfeuer aus. Jedes, das wieder brennt, gibt Lumera Farbe zurück.',
       'Die Leute im Dorf vergessen Dinge. Kleine Dinge. Erst den Namen ihres Hundes, dann den der Nachbarn.',
       'Mira hat heute aufs Meer gezeigt. Einfach so. Das hat sie lange nicht getan.',
     ]);
@@ -301,7 +301,7 @@ export function ysoldeHint() {
     return `Ein Schattensiegel? Die vier Linsen des alten Leuchtturms könnten es brechen. Du hast ${S.lenses} von 4. Jede liegt in einer alten Halle. Das Eisgebirge erreichst du über den See im Nordosten, das Moor mit einem Haken.`;
   // Zeitpunkt (Review-Vorschlag 12): nichts davon drängt
   if (S.flags.c0_night)
-    return 'Der Aschenturm im Norden läuft dir nicht davon, Lio. Was dort haust, wächst nur mit dir. Geh erst durch den Strudel, und wenn du zwischen zwei Reisen Luft brauchst: Die alten Hallen warten.';
+    return 'Der Aschenturm im Norden läuft dir nicht davon, Lio. Was dort haust, wächst nur mit dir. Geh erst durch den Wirbel, und wenn du zwischen zwei Reisen Luft brauchst: Die alten Hallen warten.';
   return null;
 }
 

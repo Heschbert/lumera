@@ -83,7 +83,7 @@ export function startVoyage() {
     playScene('dread');
     clampCam(true);
     say([
-      'Maren|Du hast das Horn, also stehst du am Ruder. Blas hinein, wenn du nichts siehst. Und denk an Bricks Worte.',
+      'Maren|Du steuerst. Wenn du vor Nebel nichts siehst, blas ins Horn. Und denk an Bricks Weg: Nordnordost, an der zweiten Felsnase rechts.',
     ]);
   }, 1);
 }
@@ -294,7 +294,7 @@ function crash(n, kx, ky) {
     game.P.x = s.x;
     game.P.y = s.y;
     clampCam(true);
-    bark(ship(s), 'Maren: Wir haben geflickt. Noch mal von der Boje aus.', 4);
+    bark(ship(s), 'Maren: Das Schiff ist geflickt. Noch mal von der Boje aus.', 4);
   }, 0.7);
 }
 
@@ -338,7 +338,7 @@ function sights(s) {
   // erst wenn der Ortsname verblasst ist
   if (s.t > 3.2 && !s.said.has('schuss')) {
     s.said.add('schuss');
-    bark(ship(s), 'Maren: Nicht schießen! Da sind Leute drauf, die wir kennen.', 5);
+    bark(ship(s), 'Maren: Nicht schießen! Da sind unsere Leute drauf.', 5);
   }
   if (near({ x: GOAL.x * TS, y: GOAL.y * TS }, 56)) landVoyage();
 }
@@ -363,10 +363,10 @@ export function landVoyage() {
       n = s.saved;
     say([
       n === all
-        ? 'Maren|Alle vier, die wir gehört haben, sitzen unter Deck und zittern. Alle vier. Das hat hier noch keiner geschafft.'
+        ? 'Maren|Wir haben alle vier Schiffbrüchigen aus dem Nebel geholt. Das hat noch keiner geschafft. Und da vorn liegt Vargas Schiff.'
         : n
-          ? `Maren|${['', 'Einer sitzt', 'Zwei sitzen', 'Drei sitzen'][n]} unter Deck. Die anderen haben wir nur rufen hören. … Geh jetzt.`
-          : 'Maren|Da haben welche gerufen, im Nebel. Wir sind vorbeigefahren. … Geh jetzt.',
+          ? `Maren|${['', 'Einen Schiffbrüchigen', 'Zwei Schiffbrüchige', 'Drei Schiffbrüchige'][n]} haben wir gerettet. Die anderen sind noch im Nebel. … Da vorn liegt Vargas Schiff. Geh jetzt.`
+          : 'Maren|Im Nebel haben Schiffbrüchige gerufen. Wir sind an allen vorbeigefahren. … Da vorn liegt Vargas Schiff. Geh jetzt.',
     ]);
   }, 1);
 }

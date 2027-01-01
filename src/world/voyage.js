@@ -61,7 +61,7 @@ export const CALLS = [
   { y: 14, x0: 0, x1: 13, who: 'Brick', t: 'Zweite Felsnase!' },
   { y: 7, x0: 0, x1: 19, who: 'Jonte', t: 'Die Flotte. Kein Licht an Bord.' },
   { y: 12, x0: 14, x1: 24, who: 'Maren', t: 'Strömung! Gegenhalten!' },
-  { y: 8, x0: 24, x1: 32, who: 'Maren', t: 'Da vorn. Das Flaggschiff.' },
+  { y: 8, x0: 24, x1: 32, who: 'Maren', t: 'Da vorn! Vargas Schiff.' },
 ];
 
 export function genVoyage() {

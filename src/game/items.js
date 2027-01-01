@@ -71,29 +71,23 @@ const ITEM = {
   ],
   flint: ['Feuerstein', 'Damit macht man Funken.'],
   tinder: ['Zunder', 'Trockenes Gras. Es brennt schon beim kleinsten Funken.'],
-  map1: [
-    'Kartenteil (Leuchtturm)',
-    'Ein Stück alter Seekarte, an den Rändern verkohlt. In der Ecke: eine kleine Flamme.',
-  ],
+  map1: ['Kartenteil (Leuchtturm)', 'Ein Drittel der Karte, die zu Vargas Schiff führt.'],
   map2: [
     'Kartenteil (Schiffsfriedhof)',
-    'Aus einem Wrack geborgen. Die Tinte ist nach Jahrhunderten noch schwarz.',
+    'Ein Drittel der Karte, die zu Vargas Schiff führt. Es lag in einem Wrack.',
   ],
   map3: [
     'Kartenteil (Perlentaucher-Bucht)',
-    'In eine Muschel gerollt. Jemand wollte, dass es gefunden wird.',
+    'Ein Drittel der Karte, die zu Vargas Schiff führt. Es lag in einer Muschel.',
   ],
   list1: [
-    'Liste der Vierzig (Zeitung)',
-    'Ein vergilbtes Extrablatt: „Kesselunglück bei Stahl – vierzig Tote“. Darunter die ersten Namen.',
+    'Namen der Toten (Zeitung)',
+    'Ein altes Zeitungsblatt: „Unglück in Stahls Fabrik, vierzig Tote“. Darunter stehen die ersten Namen.',
   ],
-  list2: [
-    'Liste der Vierzig (Friedhof)',
-    'Namen von schlichten Holzkreuzen, abgeschrieben mit Kohle auf Packpapier.',
-  ],
+  list2: ['Namen der Toten (Friedhof)', 'Die Namen von den Holzkreuzen, mit Kohle abgeschrieben.'],
   list3: [
-    'Liste der Vierzig (Gewerkschaft)',
-    'Die Mitgliederliste der Gewerkschaft. Vierzig Namen sind schwarz umrandet.',
+    'Namen der Toten (Gewerkschaft)',
+    'Die Liste der Arbeiter aus der Fabrik. Vierzig Namen sind schwarz umrandet.',
   ],
   shell: [
     'Muschel',
@@ -170,7 +164,7 @@ export function giveItem(it, done) {
   if (['flint', 'tinder', 'wood'].includes(it)) count = ` Für das Urfeuer: ${flints(game.S)}/3.`;
   if (/^list\d$/.test(it)) extra = [`|Blätter der Liste: ${fortyFound(game.S)}/3`];
   if (it === 'shell') extra = [`|Muscheln für Miras Kette: ${shellsFound(game.S)}/7`];
-  if (/^map\d$/.test(it)) extra = [`|Teile der Ordenskarte: ${mapParts(game.S)}/3`];
+  if (/^map\d$/.test(it)) extra = [`|Teile der Karte: ${mapParts(game.S)}/3`];
   // Erster Fund: Dialog mit Erklärung (#30). Danach nur kurz einblenden, ohne Bestätigen (#56).
   // Kartenteile und Funken erklären sich selbst: kurze Einblendung statt Seiten zum Wegtippen
   const first = !game.S.flags['seen_' + it] && !/^(map|s)\d+$/.test(it);

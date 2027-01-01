@@ -28,19 +28,19 @@ import { payPrice, priceHint, showMemory } from './memory.js';
 
 const LINES = {
   fritz: [
-    'Fritz|Extrablatt, Extrablatt! Fremder aus dem Wirbel gesichtet! … Ach, das bist ja du.',
+    'Fritz|Extrablatt, Extrablatt! Fremder aus dem Wirbel gefallen! … Ach, das bist ja du.',
     'Fritz|Ich verkaufe Zeitungen. Fünf am Tag. Meine Mama kauft drei davon.',
     'Fritz|In der Zeitung steht, bald fahren Kutschen ganz ohne Pferde! Glaub ich nicht. Wer zieht die dann?',
   ],
   wache: [
-    'Wachmann|Ich hab dich im Auge, Bürschchen. Diesmal entkommst du mir nicht.',
-    'Wachmann|Die Hanna kann dich verstecken, so viel sie will. Ich vergesse kein Gesicht.',
-    'Wachmann|Seit der Baron die Automaten hat, braucht man uns Wachleute kaum noch. Die schlafen ja nie.',
+    'Wachmann|Ich hab dich im Auge, Bürschchen. Du hast das Stellwerk angezündet, ich weiß es genau.',
+    'Wachmann|Die Hanna sagt, du warst es nicht. Aber ich vergesse kein Gesicht.',
+    'Wachmann|Der Baron lässt jetzt Automaten für sich arbeiten. Die werden nie müde. Woher er so viele hat, sagt er nicht.',
   ],
   stahl: [
-    'Baron Stahl|Corvin Stahl. Mir gehört die Fabrik. Und bald gehört ihr niemand mehr – sie gehört den Maschinen.',
-    'Baron Stahl|Maschinen werden nicht müde. Sie verbrennen nicht. Sie sterben nicht. Ist das nicht wunderbar?',
-    'Baron Stahl|Du siehst aus wie der Junge, der neulich meinen Kohlenhof angezündet hat. Nein? Seltsam.',
+    'Baron Stahl|Ich bin Corvin Stahl. Mir gehört die Fabrik. Bald arbeitet dort kein einziger Mensch mehr, nur noch Maschinen.',
+    'Baron Stahl|In meiner Fabrik sind vierzig Menschen gestorben. Maschinen sterben nicht. Deshalb ist es besser so.',
+    'Baron Stahl|Du siehst aus wie der Junge, der neulich meinen Kohlenhof zerstört hat. Nein? Seltsam.',
   ],
   brick: [
     'Brick|Endlich Fabriken. Laut, dreckig, voller Menschen. Fast wie ein Club um vier Uhr früh.',
@@ -60,8 +60,8 @@ export function talkSteam(n) {
   if (n.id === 'fritz' && f.steam_hid && fortyFound(game.S) < 3)
     return (
       say([
-        'Fritz|Die Liste der Vierzig? Die Namen von dem Unglück? Die hat keiner mehr. Der Baron hat alle Zeitungen aufkaufen lassen.',
-        'Fritz|Aber in den Zeitungsstapeln am Weg zum Park liegt noch ein altes Blatt. Zerrissen, aber alles da. Auf dem Armenfriedhof im Park stehen Kreuze. Und die Gewerkschaft hatte eine Liste, im Haus im Südosten. In einer Kassette, die keiner aufkriegt.',
+        'Fritz|Die Namen der vierzig Toten aus der Fabrik? Der Baron hat alle Zeitungen aufkaufen lassen, damit keiner mehr daran denkt.',
+        'Fritz|Such in den Zeitungsstapeln am Weg zum Park, auf den Kreuzen im Park und in der Kassette im Gewerkschaftshaus, im Südosten.',
       ]),
       true
     );
@@ -77,8 +77,9 @@ export function steamArrive() {
   if (f.steam_hid) return;
   say(
     [
-      '|Ruß in der Luft, Ruß auf den Dächern, Ruß in deinem Mund. Schornsteine, so weit du sehen kannst.',
-      'Wachmann|DU! Der Brandstifter ist zurück! ALARM! – Da packt dich eine Hand am Kragen und zieht dich in eine Gasse.',
+      '|Du bist in der Zeit der Dampfmaschinen. Überall Schornsteine und Ruß. Das große Feuer dieser Zeit brennt im Hochofen der Fabrik.',
+      'Wachmann|DU! Du hast das Stellwerk angezündet! ALARM!',
+      '|Du warst noch nie hier. Da zieht dich jemand in eine Gasse.',
     ],
     () =>
       transition(() => {
@@ -86,15 +87,16 @@ export function steamArrive() {
         beat(0.5, () =>
           say(
             [
-              'Hanna|Psst! Ich bin Hanna. Du siehst aus wie der Junge, der die Stellwerke anzündet – aber deine Augen sind nicht schwarz. Das zischende Ding da ist Kessel. Er mag dich.',
-              'Hanna|Arbeiter gehen in Baron Stahls Fabrik und kommen als Automaten zurück, mit grauen Augen. Mein Vater ist vor drei Wochen hineingegangen.',
+              'Hanna|Psst! Ich bin Hanna. Ein Junge, der aussieht wie du, zündet hier alles an. Aber seine Augen sind ganz schwarz. Deine nicht. Du warst es nicht.',
+              'Hanna|Baron Stahl macht in seiner Fabrik Arbeiter zu Maschinen! Mein Vater ist seit drei Wochen drin. Und das große Feuer im Hochofen brennt seitdem grau.',
             ],
             () => {
               f.steam_hid = f.steam_met = 1;
               joinCompanion('kessel');
               store();
               say([
-                'Hanna|Finde den echten Brandstifter: Frag Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof. Und such die Liste der Vierzig – die Toten des großen Unglücks.',
+                'Hanna|Solange dich die Wache sucht, kommst du nicht in die Fabrik. Finde heraus, wer der andere Junge ist. Frag Otto am Bahnhof, Marlene an der Tuchfabrik und Gruber am Kohlenhof.',
+                'Hanna|Und such die Namen der vierzig Toten aus Stahls Fabrik. Seit dem Unglück ist der Baron so. Vielleicht hört er auf dich, wenn du ihre Namen kennst.',
               ]);
             },
           ),
@@ -106,16 +108,16 @@ export function steamArrive() {
 /** Drei Zeugen beschreiben einen Jungen mit Lios Gesicht und schwarzen Augen. */
 const WITNESS = {
   otto: [
-    'Otto|Du? Nein … Der Junge, der mein Stellwerk angezündet hat, hatte schwarze Augen. Ohne Weiß.',
-    'Otto|Er hat gelacht, als die Weichen brannten. Dann war er weg. Wie ausgeschnitten.',
+    'Otto|Ein Junge hat mein Stellwerk angezündet. Er sah aus wie du, aber seine Augen waren ganz schwarz.',
+    'Otto|Dann war er plötzlich weg, von einer Sekunde auf die andere.',
   ],
   marlene: [
-    'Marlene|Alle Webstühle zerschlagen, in einer Nacht. Er sah aus wie du.',
-    'Marlene|Aber er bewegte sich wie ein Schatten, der vergessen hat, wem er gehört.',
+    'Marlene|Er hat in einer Nacht alle Webstühle zerschlagen. Er sah aus wie du.',
+    'Marlene|Vorher hat er mich geweckt und gesagt, ich soll rausgehen. Warum macht einer so was?',
   ],
   gruber: [
-    'Gruber|Der Förderkorb ist abgestürzt, Seil durchgeschnitten. Aber vorher hat ein Junge alle hinausgeschickt.',
-    'Gruber|Am Seil hing ein Fetzen Stoff. Genau wie deine Jacke.',
+    'Gruber|Er hat das Seil vom Förderkorb durchgeschnitten. Aber vorher hat er alle Arbeiter hinausgeschickt.',
+    'Gruber|Am Seil hing ein Stück Stoff. Es ist von deiner Jacke. Aber deine Jacke ist ganz.',
   ],
 };
 
@@ -128,7 +130,7 @@ function witness(id) {
   lines.push(
     n < 3
       ? `|Zeugen befragt: ${n} von 3.`
-      : '|Drei Aussagen, und keine passt ganz zu den anderen. Zurück zu Hanna.',
+      : '|Du hast alle drei Zeugen gefragt. Geh zurück zu Hanna.',
   );
   store();
   say(lines);
@@ -143,9 +145,9 @@ function nightSolved() {
   showMemory('wall');
   say(
     [
-      '|An der Mauer gegenüber steht etwas, mit Ruß geschrieben. Es ist deine Handschrift.',
-      '|„Frag sie nach dem Stern.“ Du hast das nie geschrieben. Noch nicht.',
-      '|Irgendwo läuft ein zweiter Lio herum, mit schwarzen Augen.',
+      '|An der Mauer gegenüber steht etwas, mit Ruß geschrieben. Es ist deine Handschrift, aber du hast es nicht geschrieben.',
+      '|Da steht: „Frag Mira nach dem Stern.“ Der andere Junge kennt Mira!',
+      '|Es gibt also einen zweiten Lio, mit schwarzen Augen. Woher kommt er? Und was weiß er über Mira?',
     ],
     () => {
       game.memFx = null;
@@ -157,28 +159,28 @@ function nightSolved() {
 function talkHanna() {
   const S = game.S,
     f = S.flags;
-  if (!f.steam_hid) return say(['Hanna|Psst. Nicht hier. Nicht jetzt. Die Wache ist überall.']);
+  if (!f.steam_hid) return say(['Hanna|Psst. Nicht hier. Die Wache ist überall.']);
   if (!f.steam_wit && Object.keys(WITNESS).every((k) => f['steam_w_' + k]))
     return riddle('night', nightSolved);
   if (!f.steam_wit)
     return say([
       'Hanna|' +
         pick('hanna_wit', [
-          'Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof. Frag sie nach dem Jungen.',
+          'Frag Otto am Bahnhof, Marlene an der Tuchfabrik und Gruber am Kohlenhof nach dem Jungen, der aussieht wie du.',
           'Kessel pfeift jedes Mal, wenn jemand „Brandstifter“ sagt. Ich glaube, er verteidigt dich.',
         ]),
     ]);
   if (!f.steam_valve)
     return say([
-      'Hanna|Ein Junge mit deinem Gesicht und schwarzen Augen. Jemand will, dass man dich hasst.',
-      'Hanna|Bring die Lok am Bahnhof auf Druck, dann zieht sie das Eisentor auf. Und nimm den Dampfstoß. Er dreht jedes Rohr, wenn du davorstehst.',
+      'Hanna|Der andere Junge zerstört alles, was die Fabrik braucht. Aber er will niemanden verletzen. Wir fragen ihn, wenn wir ihn finden. Erst musst du in die Fabrik.',
+      'Hanna|Heiz die Lok am Bahnhof an, dann zieht sie das Eisentor zur Fabrik auf. Nimm meinen Dampfstoß mit: Er bläst Dinge weg und dreht Rohre, wenn du davorstehst.',
     ]);
   if (!S.done.mine)
     return say([
-      'Hanna|Das Eisentor ist offen. Gib auf dem Hof Druck auf die Rohre, dann fährt der Förderkorb.',
+      'Hanna|Das Eisentor ist offen. Dreh auf dem Hof die Rohre richtig, dann fährt der Förderkorb hinunter zum Hochofen.',
       fortyFound(S) < 3
-        ? `Hanna|Hast du die Liste der Vierzig? (${fortyFound(S)}/3 Blätter) Ohne sie wirst du den Baron nicht erreichen. Glaub mir.`
-        : 'Hanna|Du hast die Liste. Lies sie ihm vor, wenn es so weit ist. Jeden Namen.',
+        ? `Hanna|Hast du die Namen der vierzig Toten? (${fortyFound(S)}/3 Blätter) Ohne sie wird der Baron nicht auf dich hören. Fritz weiß, wo du suchen kannst.`
+        : 'Hanna|Du hast alle vierzig Namen. Lies sie dem Baron vor, wenn du vor ihm stehst.',
     ]);
   if (!f.steam_end) return steamFinale();
   say([
@@ -196,10 +198,13 @@ function talkEmil() {
   const f = game.S.flags;
   say(
     f.steam_end
-      ? ['Emil|… Han … na …', '|Das ist alles, was er sagt. Aber er sagt es jeden Tag.']
+      ? [
+          'Emil|… Han … na …',
+          '|Das ist Hannas Vater. Er ist immer noch halb Maschine. Aber ihren Namen sagt er jeden Tag.',
+        ]
       : [
           'Automat|… Schicht … beginnt …',
-          '|Graue Augen. Am Handgelenk unter dem Blech: eine Tätowierung, ein Herz mit dem Namen „Hanna“.',
+          '|Ein Mann aus Blech mit grauen Augen. Am Handgelenk hat er eine Tätowierung: ein Herz mit dem Namen „Hanna“. Das ist ihr Vater!',
         ],
   );
 }
@@ -209,33 +214,34 @@ export function stahlScene(done) {
   const S = game.S,
     f = S.flags;
   const list = fortyFound(S) >= 3;
-  const opts = [{ t: 'Den Kern zerschlagen', tone: 'hart' }];
-  if (list) opts.push({ t: 'Ihm die Namen der Vierzig vorlesen', tone: 'mit' });
+  const opts = [{ t: 'Stein zerschlagen: Stahl stirbt, du wirst stärker', tone: 'hart' }];
+  if (list) opts.push({ t: 'Ihm die Namen der vierzig Toten vorlesen', tone: 'mit' });
   bossStage([{ id: 'stahl', x: 1, core: 1 }], (act) => {
     say(
       [
-        '|Der Große Automat bricht zusammen. Dazwischen steht Baron Corvin Stahl. Seine Hände sind aus Eisen, in seiner Brust pocht ein schwarzer Kern.',
-        'Baron Stahl|Vierzig. Vierzig Männer und Frauen, in einer Nacht. Der Kessel ist geplatzt, und ich habe am Abend vorher gesagt: Er hält noch.',
-        'Baron Stahl|Nie wieder. Nie wieder soll ein Mensch in diesem Feuer stehen. Maschinen werden nicht müde. Maschinen sterben nicht.',
-        'Baron Stahl|Ich rette sie. Verstehst du nicht? Ich rette sie alle.',
+        '|Der Große Automat ist besiegt. Darin saß Baron Stahl. Seine Hände sind aus Eisen, und in seiner Brust steckt ein schwarzer Stein von Morrhan.',
+        'Baron Stahl|Vierzig Menschen sind in meiner Fabrik gestorben. Der Kessel ist geplatzt. Und ich hatte am Abend vorher gesagt: Er hält noch.',
+        'Baron Stahl|Morrhan hat mir den Stein gegeben. Damit mache ich Menschen zu Maschinen. Maschinen sterben nicht.',
+        'Baron Stahl|Ich rette sie doch! Verstehst du das nicht?',
         ...(list
           ? []
           : [
-              '|Wenn du nur wüsstest, wer die Vierzig waren. Wenn du ihm ihre Namen sagen könntest …',
+              '|Hättest du die Namen der vierzig Toten, könntest du mit ihm reden. So hört er dir nicht zu.',
             ]),
       ],
       () =>
         askIf(
-          'Der Kern pocht im Takt der Maschinen.' + (list ? priceHint('stahl') : ''),
+          'Der Stein macht Stahl und seine Arbeiter zu Maschinen. Was tust du?' +
+            (list ? priceHint('stahl') : ''),
           opts,
           (k) => {
             f.steam_stahl = 1;
             choose('steam_stahl', k, {
-              t: 'Baron Corvin Stahl trug einen Schattenkern. Er machte Menschen zu Maschinen, damit nie wieder einer stirbt.',
+              t: 'In Baron Stahls Fabrik starben vierzig Menschen. Mit Morrhans schwarzem Stein machte er die Arbeiter zu Maschinen, damit nie wieder einer stirbt.',
               k:
                 k === 0
-                  ? 'Du hast den Kern zerschlagen.'
-                  : 'Du hast ihm die Namen der Vierzig vorgelesen.',
+                  ? 'Du hast den schwarzen Stein zerschlagen.'
+                  : 'Du hast ihm die Namen der vierzig Toten vorgelesen.',
               tone: k === 0 ? 'hart' : 'mit',
               shadow: k === 0 ? 2 : 0,
               light: k === 1 ? 3 : 0,
@@ -245,13 +251,13 @@ export function stahlScene(done) {
               f.stahl_dead = 1;
               consequence(
                 'steam_stahl',
-                'Baron Stahl ist tot. Die Automaten von Rußheim bleiben Maschinen. Auch Hannas Vater.',
+                'Baron Stahl ist tot. Seine Arbeiter bleiben Maschinen, auch Hannas Vater.',
               );
             } else {
               f.stahl_freed = 1;
               consequence(
                 'steam_stahl',
-                'Stahl hat den Kern abgegeben. Die Automaten wurden wieder Menschen – alle bis auf Hannas Vater, der zu lange darin war.',
+                'Stahl hat den schwarzen Stein herausgerissen. Die Arbeiter sind wieder Menschen. Nur Hannas Vater nicht, er war zu lange eine Maschine.',
               );
             }
             store();
@@ -262,22 +268,22 @@ export function stahlScene(done) {
             say(
               k === 0
                 ? [
-                    '|Du schlägst zu. Der Kern zerspringt. Stahls eiserne Hände werden still.',
-                    '|Draußen in der Stadt bleiben die Automaten stehen, mitten im Schritt. Und dann gehen sie weiter. Schicht beginnt. Schicht endet nie.',
+                    '|Du zerschlägst den Stein. Baron Stahl ist tot.',
+                    '|Aber draußen arbeiten die Automaten einfach weiter. Mit dem Stein ist auch der Weg zurück zerbrochen. Sie bleiben Maschinen.',
                   ]
                 : [
-                    '|Du faltest die drei Blätter auseinander und liest. „August Brenner. Liesel Krause. Johann Weber …“',
-                    '|Bei jedem Namen zuckt Stahl zusammen. Beim zehnten weint er. Beim zwanzigsten kniet er.',
-                    'Baron Stahl|… Martha Kohl. Sie hatte Zwillinge. Ich habe ihnen Geld geschickt. Als wäre das genug.',
-                    '|Beim vierzigsten Namen greift er sich an die Brust und reißt den Kern heraus. Er zerfällt zu Asche.',
-                    '|In der ganzen Stadt fällt Blech von Schultern. Menschen blinzeln in die Sonne.',
+                    '|Du liest ihm die Namen vor. „August Brenner. Liesel Krause. Johann Weber …“',
+                    '|Bei jedem Namen zuckt Stahl zusammen. Beim zehnten weint er.',
+                    'Baron Stahl|Martha Kohl. Sie hatte Zwillinge … Ich wollte sie alle vergessen. Das war falsch.',
+                    '|Nach dem letzten Namen reißt er sich den Stein aus der Brust. Er zerfällt zu Asche.',
+                    '|In der ganzen Stadt fällt das Blech von den Arbeitern ab. Sie sind wieder Menschen.',
                   ],
               () => {
                 const page = () =>
                   diaryPage(
                     4,
                     done,
-                    '|Im Kontrollraum des Hochofens klebt ein Blatt am Glas, als hätte es jemand dort für dich hingelegt.',
+                    '|Im Kontrollraum des Hochofens klebt ein Blatt am Glas. Noch eine Seite aus dem alten Tagebuch.',
                   );
                 if (k === 0) page();
                 else payPrice('stahl', page);
@@ -299,19 +305,19 @@ function steamFinale() {
   sfx.secret();
   store();
   say([
-    'Hanna|Das Glutherz brennt wieder im Hochofen. Und die Fabrik … ist still. Zum ersten Mal seit Jahren.',
+    'Hanna|Das große Feuer brennt wieder rot, und die Fabrik steht still. Du hast es geschafft!',
     ...(f.stahl_freed
       ? [
-          'Hanna|Die Automaten sind aufgewacht. Einer nach dem anderen. Sie wissen ihre Namen wieder.',
-          'Hanna|Nur Vater nicht. Er war zu lange drin, sagen sie. Das Blech ist … gewachsen. Er bleibt so.',
+          'Hanna|Die Arbeiter sind wieder Menschen. Sie wissen ihre Namen wieder.',
+          'Hanna|Nur mein Vater nicht. Er war zu lange eine Maschine. Er bleibt so.',
         ]
       : [
-          'Hanna|Die Automaten arbeiten weiter. Niemand weiß, wie man sie abstellt. Niemand traut sich.',
-          'Hanna|Vater steht jeden Abend vor meiner Tür. Er klopft nicht. Er steht nur da.',
+          'Hanna|Aber die Arbeiter sind immer noch Maschinen. Der Baron ist tot, und keiner weiß, wie man sie zurückverwandelt.',
+          'Hanna|Auch mein Vater. Er steht jeden Abend vor meiner Tür. Er klopft nicht. Er steht nur da.',
         ]),
-    'Hanna|Ich komme damit klar. Irgendwann. Finde den Jungen mit den schwarzen Augen, Lio.',
-    'Hanna|Hier: 120 Funken und ein Lichtsplitter. Und nimm Kessel mit. Er würde mir sowieso hinterherlaufen, wenn du gehst.',
-    '|Der Zeitstrudel führt dich jetzt weiter – in die Zeit von Strom und Glühbirnen.',
+    'Hanna|Finde den Jungen mit den schwarzen Augen, Lio. Er kennt deine Schwester. Er weiß etwas.',
+    'Hanna|Hier sind 120 Funken und ein Lichtsplitter. Und nimm Kessel mit. Er würde dir sowieso hinterherlaufen.',
+    '|Kapitel 4 ist geschafft. Das nächste große Feuer wartet in der Zeit der ersten Glühbirnen. Geh durch den Wirbel.',
   ]);
 }
 
@@ -320,16 +326,15 @@ export function steamValve() {
   const f = game.S.flags;
   if (f.steam_valve)
     return say([
-      '|Die Lok zischt zufrieden. Aus dem Schlot steigt weißer Dampf.' +
-        (game.S.done.mine ? ' Der Lokführer winkt dir zu.' : ''),
+      '|Die Lok steht unter Dampf.' + (game.S.done.mine ? ' Der Lokführer winkt dir zu.' : ''),
     ]);
   if (!f.steam_wit)
     return say([
-      '|Eine Dampflok. Am Kessel ist ein großes Ventil mit einer Druckanzeige. Hanna weiß bestimmt, was man damit macht – aber erst, wenn du die Zeugen gefragt hast.',
+      '|Eine Dampflok. Am Kessel ist ein großes Ventil mit einer Druckanzeige. Hanna weiß bestimmt, was man damit macht. Frag aber erst die Zeugen.',
     ]);
   ask(
     'Druckventil',
-    'Der Kessel ist lauwarm. Pumpen, bis die Nadel im grünen Bereich steht – und dort halten?',
+    'Die Lok braucht Druck. Pump, bis die Nadel im grünen Bereich steht, und halte sie dort. Los?',
     ['Anheizen', 'Lieber nicht'],
     (k) => {
       if (k === 0) openMinigame('valve', valveDone);
@@ -346,8 +351,8 @@ function valveDone() {
   game.shake = 0.4;
   store();
   say([
-    '|Die Lok ruckt an und zieht die schwere Kette am Eisentor.',
-    '|Rasselnd öffnet sich das Tor im Norden. Dahinter liegt die Zeche.',
+    '|Die Lok fährt an und zieht an der Kette des Eisentors.',
+    '|Das Tor im Norden ist offen. Dahinter liegt Stahls Fabrik.',
   ]);
 }
 

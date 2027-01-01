@@ -121,7 +121,9 @@ export function tooLate(next) {
     alive = !!f.varga_alive;
   collectBossLoot(); // sonst ginge die Beute im Bossraum mit unter
   say(
-    ['|Der Kraken sinkt in die Tiefe. Über dir kracht Holz. Du rennst die Stiege hinauf, an Deck.'],
+    [
+      '|Der Kraken ist besiegt! Aber über dir kracht Holz. Du rennst die Treppe hinauf an Deck, zur Sturmlaterne.',
+    ],
     () =>
       transition(() => {
         const w = genDeck();
@@ -141,9 +143,9 @@ export function tooLate(next) {
         beat(1.6, () => {
           say(
             [
-              '|Am Bug steht Morrhan. Seine Hand liegt auf der Sturmlaterne.',
-              'Morrhan|Zu spät, Junge. Du hast dich mit dem Tier aufgehalten. Dafür war das Tier da.',
-              '|Er schließt die Hand. Die Laterne erlischt. Einfach so. Nur ein letzter Funke springt in dein Amulett.',
+              '|Vorn am Schiff steht Morrhan. Seine Hand liegt auf der Sturmlaterne.',
+              'Morrhan|Zu spät, Junge. Der Kraken sollte dich nur aufhalten, bis ich hier bin.',
+              '|Er schließt die Hand, und die Sturmlaterne geht aus. Für immer. Nur ein letzter Funke springt in dein Amulett.',
             ],
             () => {
               f.sea_lost = 1;
@@ -154,8 +156,8 @@ export function tooLate(next) {
                 say(
                   [
                     alive
-                      ? 'Morrhan|„Eine Mutter erkennt ihr Kind. Immer.“ Hat sie das gesagt? … Heb den Funken gut auf.'
-                      : 'Morrhan|Zehn Jahre gesucht. Er stand am Steg, und sie ist vorbeigesegelt. … Heb den Funken gut auf.',
+                      ? 'Morrhan|Die Admiralin hat ihren Sohn wieder. So werde ich auch meine Tochter wiederbekommen. … Pass gut auf den Funken auf, Junge.'
+                      : 'Morrhan|Die Admiralin ist tot, und ihr Sohn stand die ganze Zeit am Steg. Ich werde meine Tochter besser suchen. … Pass gut auf den Funken auf, Junge.',
                   ],
                   () => {
                     const m = w.npcs.find((n) => n.id === 'morrhan');
@@ -192,9 +194,9 @@ function startSinking(w, next, alive) {
   say(
     [
       alive
-        ? '|Der Ruck wirft dich bis ans Heck. Von vorn schreit Varga: „Das Schiff bricht! Drei liegen noch unter den Masten: Broder, Henk und der kleine Tjark!“'
-        : '|Der Ruck wirft dich bis ans Heck. Das Schiff bricht. Unter den Masten schreien drei: Broder, Henk und der kleine Tjark.',
-      '|Das Wasser kommt. Schlag das Holz über ihnen weg und lauf zum Bug!',
+        ? '|Du wirst ans andere Ende des Schiffs geschleudert. Varga schreit: „Das Schiff bricht! Drei von uns liegen unter den Masten: Broder, Henk und der kleine Tjark!“'
+        : '|Du wirst ans andere Ende des Schiffs geschleudert. Das Schiff bricht! Drei Männer liegen unter den Masten: Broder, Henk und der kleine Tjark.',
+      '|Das Wasser steigt. Schlag das Holz über ihnen weg und lauf nach vorn zum Bug!',
     ],
     () => {
       game.sink = {
@@ -275,7 +277,7 @@ function endSinking(dry) {
     n = CREW.length - lost.length,
     names = lost.map((c) => c.name).join(' und ');
   choose('sea_lost', 0, {
-    t: 'Morrhan löschte die Sturmlaterne, und das Flaggschiff sank. Drei Männer lagen unter den Masten.',
+    t: 'Morrhan löschte die Sturmlaterne, und Vargas Schiff sank. Drei Männer lagen unter den Masten.',
     k:
       n === 3
         ? 'Du hast alle drei herausgeholt.'
@@ -299,13 +301,13 @@ function endSinking(dry) {
       say(
         [
           dry
-            ? '|Hände ziehen dich ins Boot. Hinter dir richtet sich das Flaggschiff auf, ganz langsam. Dann ist es fort.'
-            : '|Das Wasser reißt dich von den Füßen. Jemand packt dich am Kragen und zieht dich ins Boot. Hinter dir ist kein Schiff mehr.',
+            ? '|Jemand zieht dich in ein Boot. Hinter dir geht Vargas Schiff unter.'
+            : '|Das Wasser reißt dich von den Füßen. Jemand zieht dich in ein Boot. Hinter dir geht Vargas Schiff unter.',
           n === 3
-            ? '|Neben dir husten drei nasse Gestalten. Der Kleinste hält deinen Ärmel fest und lässt ihn nicht los.'
+            ? '|Neben dir sitzen Broder, Henk und Tjark, nass, aber am Leben. Du hast alle drei gerettet.'
             : n
-              ? `|Du zählst die Köpfe im Boot. Du zählst noch einmal. ${names} ${lost.length > 1 ? 'fehlen' : 'fehlt'}.`
-              : '|Im Boot ist viel Platz. Zu viel.',
+              ? `|Du zählst die Leute im Boot. ${names} ${lost.length > 1 ? 'fehlen' : 'fehlt'}.`
+              : '|Broder, Henk und Tjark sind nicht im Boot. Du hast keinen von ihnen erreicht.',
         ],
         s.next,
       ),

@@ -51,7 +51,7 @@ export const lore = {
     game.S.items.jet = true;
     game.S.sel = 'jet';
     say([
-      '|Der Druck reißt die Förderkörbe hoch. Unten brennt der alte Stollen, und deine Lore rollt schon.',
+      '|Der Aufzug fährt in einen alten Stollen, und hier brennt es! Du sitzt in einer Lore, und sie rollt schon.',
       '|Hoch und runter: Gleis wechseln. Rolle: ducken. B: Dampf gegen das Feuer.',
     ]);
   },
@@ -143,12 +143,12 @@ export const lore = {
     const w = genDungeonFull('mine');
     enterWorld(w, w.start.x, w.start.y, 1);
     say([
-      '|Die Lore springt aus dem Gleis und kippt. Du bist unten, unter der Fabrik.',
+      '|Die Lore springt aus dem Gleis und kippt um. Du bist jetzt tief unter der Fabrik.',
       men === 3
-        ? '|Drei Kumpel klettern aus dem Kasten. „Der Baron hat den Stollen zumauern lassen. Mit uns drin.“'
+        ? '|Drei Bergleute steigen aus. Alle sind gerettet! „Der Baron hat den Stollen zumauern lassen“, sagen sie. „Mit uns drin.“'
         : men
-          ? `|${men === 1 ? 'Ein Kumpel klettert' : 'Zwei Kumpel klettern'} aus dem Kasten und ${men === 1 ? 'zählt' : 'zählen'} leise. Es fehlen welche. Der Stollen hinter euch ist zu.`
-          : '|Hinter dir stürzt der Stollen ein. Die Rufe hören auf.',
+          ? `|${men === 1 ? 'Ein Bergmann steigt' : 'Zwei Bergleute steigen'} aus und ${men === 1 ? 'ist' : 'sind'} gerettet. Aber unten waren drei. Der Stollen hinter euch ist eingestürzt.`
+          : '|Hinter dir stürzt der Stollen ein. Dort unten haben drei Bergleute gerufen. Du hast keinen von ihnen mitgenommen.',
     ]);
   },
 };

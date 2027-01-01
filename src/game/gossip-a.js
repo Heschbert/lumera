@@ -615,7 +615,7 @@ export const EARLY = {
       {
         if: 'sea_lost',
         p: [
-          'Brannelli|Ich gieße eine Glocke für das Flaggschiff. Mit allen Namen. Sie wird schwerer als jede Kanone.',
+          'Brannelli|Ich gieße eine Glocke für Vargas Schiff. Mit allen Namen. Sie wird schwerer als jede Kanone.',
         ],
       },
     ],

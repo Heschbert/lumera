@@ -248,7 +248,7 @@ export const QUESTS = [
     steps: [
       {
         text: 'Das erste Feuer brennt wieder. Geh durch den Wirbel zum nächsten, in die Antike.',
-        short: 'Durch den Zeitstrudel',
+        short: 'Durch den Wirbel',
         at: 'vortex',
         done: (S) => S.flags.ep_anti,
       },
@@ -305,19 +305,19 @@ export const QUESTS = [
     steps: [
       {
         text: 'Zwei Feuer brennen wieder. Geh durch den Wirbel zum nächsten, in die Zeit der Seefahrt.',
-        short: 'Durch den Zeitstrudel',
+        short: 'Durch den Wirbel',
         at: 'vortex',
         done: (S) => S.flags.ep_sea,
       },
       {
-        text: 'Heuere bei der Schmugglerin Maren am Steg an. Sie ist die Einzige, die noch hinausfährt.',
+        text: 'Das große Feuer dieser Zeit ist die Laterne an Admiralin Vargas Schiff. Es liegt draußen im Nebel. Nur Kapitänin Maren fährt noch hinaus. Sprich mit ihr am Steg.',
         short: 'Zu Maren am Steg',
         at: [CAPTAIN.x, CAPTAIN.y],
         done: (S) => S.flags.sea_met,
       },
       {
-        text: 'Finde die drei Teile der Ordenskarte: hinter dem Schloss am alten Leuchtturm, auf dem treibenden Floß im Schiffsfriedhof (blas es mit dem Sturmhorn an den Steg) und bei der Riesenmuschel in der Perlentaucher-Bucht.',
-        short: (S) => `Ordenskarte ${mapParts(S)}/3`,
+        text: 'Ohne Karte findet ihr Vargas Schiff nicht. Die drei Teile liegen am alten Leuchtturm (hinter dem Schloss), auf einem Floß bei den Wracks (blas es mit dem Sturmhorn an den Steg) und in der Riesenmuschel in der Perlentaucher-Bucht.',
+        short: (S) => `Karte ${mapParts(S)}/3`,
         at: (S) => {
           const m = MAP_PARTS.find((q) => !S.opened[q.id]);
           return m ? [m.x, m.y] : null;
@@ -325,31 +325,31 @@ export const QUESTS = [
         done: (S) => mapParts(S) >= 3,
       },
       {
-        text: 'Bring die Kartenteile zu Marens Schiffskoch am Steg.',
+        text: 'Bring die drei Kartenteile zu Marens Koch am Steg. Er kann sie lesen.',
         short: 'Zum Schiffskoch',
         at: seaAt(44.5, 31.6),
         done: (S) => S.flags.sea_map,
       },
       {
-        text: 'Leg mit Maren ab und steuere die „Morgenstern“ durch das Graue Meer. Brick kennt den Weg: Nordnordost durch die Klippen, an der zweiten Felsnase rechts, gegen die Strömung halten.',
-        short: 'Mit Maren ablegen',
+        text: 'Sprich mit Maren und steuere ihr Schiff zu Varga. Der Weg: Nordnordost durch die Klippen, an der zweiten Felsnase rechts, gegen die Strömung halten.',
+        short: 'Mit Maren losfahren',
         at: [CAPTAIN.x, CAPTAIN.y],
         done: (S) => S.flags.sea_sail || S.flags.sea_varga,
       },
       {
-        text: 'Vor der Nebelgrotte liegt das Flaggschiff. Jemand wartet dort auf dem Steg.',
-        short: 'Zur Nebelgrotte',
+        text: 'Vargas Schiff liegt vor der Nebelgrotte. Geh über den Steg an Bord und hol dir das Feuer zurück.',
+        short: 'Zu Vargas Schiff',
         at: seaAt(30.5, 9.6),
         done: (S) => S.flags.sea_varga,
       },
       {
-        text: 'Besiege den Schattenkraken unter dem Flaggschiff in der Nebelgrotte.',
+        text: 'Unter Vargas Schiff lauert ein Kraken. Besiege ihn in der Nebelgrotte, dann kommst du an die Sturmlaterne.',
         short: 'Der Schattenkraken',
         at: 'nebel',
         done: (S) => S.done.nebel,
       },
       {
-        text: 'Kehr zu Maren an den Steg zurück.',
+        text: 'Geh zurück zu Maren an den Steg und erzähl ihr, was passiert ist.',
         short: 'Zurück zu Maren',
         at: [CAPTAIN.x, CAPTAIN.y],
         done: (S) => S.flags.sea_end,
@@ -364,22 +364,22 @@ export const QUESTS = [
     start: (S) => S.flags.sea_end,
     steps: [
       {
-        text: 'Reise mit dem Zeitstrudel weiter in die Zeit von Dampf und Maschinen.',
-        short: 'Durch den Zeitstrudel',
+        text: 'Zünde das nächste große Feuer an. Geh durch den Wirbel in die Zeit der Dampfmaschinen.',
+        short: 'Durch den Wirbel',
         at: 'vortex',
         done: (S) => S.flags.ep_steam,
       },
       {
-        text: 'Versteck dich vor der Wache. Die Erfinderin Hanna hilft dir.',
+        text: 'Die Wache hält dich für einen Brandstifter. Die Erfinderin Hanna versteckt dich. Sprich mit ihr.',
         short: 'Zu Hanna',
         at: [ENGINEER.x, ENGINEER.y],
         done: (S) => S.flags.steam_hid,
       },
       {
-        text: 'Frag die Zeugen nach dem Jungen mit deinem Gesicht: Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof. Ordne dann mit Hanna, was in jener Nacht geschah.',
+        text: 'Ein Junge, der aussieht wie du, hat Feuer gelegt. Frag die Zeugen: Otto am Bahnhof, Marlene an der Tuchfabrik, Gruber am Kohlenhof. Geh danach zu Hanna.',
         short: (S) => {
           const n = ['otto', 'marlene', 'gruber'].filter((k) => S.flags['steam_w_' + k]).length;
-          return n < 3 ? `Zeugen ${n}/3` : 'Mit Hanna die Nacht ordnen';
+          return n < 3 ? `Zeugen ${n}/3` : 'Zurück zu Hanna';
         },
         at: (S) => {
           const w = {
@@ -393,19 +393,19 @@ export const QUESTS = [
         done: (S) => S.flags.steam_wit,
       },
       {
-        text: 'Bring die Lok am Bahnhof auf Druck. Der Kohlenzug zieht das Eisentor auf.',
-        short: 'Lok auf Druck bringen',
+        text: 'Das große Feuer brennt im Hochofen der Fabrik, hinter dem Eisentor. Heiz die Lok am Bahnhof an, dann zieht sie das Tor auf.',
+        short: 'Lok am Bahnhof anheizen',
         at: [LOCO.x, LOCO.y],
         done: (S) => S.flags.steam_valve,
       },
       {
-        text: 'Dreh auf dem Hof vor der Zeche die Druckrohre mit dem Dampfstoß, bis alle drei Messer grün sind. Dann hinunter zum Hochofen.',
+        text: 'Dreh auf dem Hof die Rohre mit dem Dampfstoß, bis alle drei Messer grün sind. Dann bringt dich der Aufzug hinunter zum Hochofen. Dort brennt das große Feuer.',
         short: (S) => (S.cleared['steam:rohre:pz'] ? 'Zum Hochofen' : 'Druck auf die Zeche geben'),
         at: 'mine',
         done: (S) => S.done.mine,
       },
       {
-        text: 'Kehr zu Hanna zurück.',
+        text: 'Geh zurück zu Hanna und erzähl ihr, was passiert ist.',
         short: 'Zurück zu Hanna',
         at: [ENGINEER.x, ENGINEER.y],
         done: (S) => S.flags.steam_end,
@@ -414,14 +414,14 @@ export const QUESTS = [
   },
   {
     id: 'forty',
-    title: 'Die Liste der Vierzig',
+    title: 'Die Namen der vierzig Toten',
     from: 'Hanna in der Fabrikstadt',
-    why: 'Mit den Namen der Toten kannst du Baron Stahl vielleicht noch erreichen.',
+    why: 'In Stahls Fabrik starben vierzig Menschen. Seitdem macht er aus Arbeitern Maschinen. Liest du ihm die Namen der Toten vor, hört er dir vielleicht zu.',
     start: (S) => !!S.flags.steam_hid,
     steps: [
       {
-        text: 'Sammle die Namen der vierzig Toten: ein zerrissenes Extrablatt in den Zeitungsstapeln am Weg zum Park, die Kreuze ohne Namen auf dem Armenfriedhof im Stadtpark und die verschlossene Kassette im Gewerkschaftshaus im Südosten. Fritz weiß mehr.',
-        short: (S) => `Liste der Vierzig ${fortyFound(S)}/3`,
+        text: 'Such die Namen an drei Orten: in den Zeitungsstapeln am Weg zum Park, auf den Kreuzen im Stadtpark und in der Kassette im Gewerkschaftshaus im Südosten.',
+        short: (S) => `Namen der Toten ${fortyFound(S)}/3`,
         done: (S) => fortyFound(S) >= 3,
       },
     ],
@@ -430,16 +430,16 @@ export const QUESTS = [
     id: 'theo',
     title: 'Der verschwundene Bruder',
     from: 'Edda Volt in Volthafen',
-    why: 'Edda sucht ihn, seit sie ein Kind war. Vielleicht ist er noch zu finden.',
+    why: 'Edda baut ihre Lampen, weil ihr Bruder Theo im Dunkeln verloren ging. Vielleicht lebt er noch.',
     start: theoKnown,
     steps: [
       {
-        text: 'Edda Volts kleiner Bruder Theo verschwand vor fünfzig Jahren. Frag Frieda am Klappenschrank, Max am Kino und Hanne am Kiosk.',
+        text: 'Theo ist vor fünfzig Jahren verschwunden. Frag Frieda im Fernmeldeamt, Max am Kino und Hanne am Kiosk nach ihm.',
         short: (S) => `Hinweise auf Theo ${broHints(S)}/3`,
         done: (S) => broHints(S) >= 3,
       },
       {
-        text: 'Besuche Theo im Armenviertel am Westrand des Stadtparks.',
+        text: 'Theo lebt! Besuche ihn im Armenviertel am Westrand des Stadtparks und sag ihm, wer er ist.',
         short: 'Zu Theo ins Armenviertel',
         at: [THEO.x, THEO.y],
         done: (S) => S.flags.el_bro,
@@ -454,49 +454,49 @@ export const QUESTS = [
     start: (S) => S.flags.steam_end,
     steps: [
       {
-        text: 'Reise mit dem Zeitstrudel weiter in die Zeit von Strom und Glühbirnen.',
-        short: 'Durch den Zeitstrudel',
+        text: 'Zünde das nächste große Feuer an. Geh durch den Wirbel in die Zeit der ersten Glühbirnen.',
+        short: 'Durch den Wirbel',
         at: 'vortex',
         done: (S) => S.flags.ep_elec,
       },
       {
-        text: 'Erlebe die Eröffnungsfeier von Edda Volt auf dem Platz.',
+        text: 'Heute Nacht schaltet die Erfinderin Edda Volt das Licht in der ganzen Stadt an. Geh zur Feier auf den Platz im Norden.',
         short: 'Zur Feier',
         at: [NORA.x, NORA.y],
         done: (S) => S.flags.el_arr,
       },
       {
-        text: 'Ida, die Funkerin, wartet am Funkturm im Osten.',
+        text: 'Eddas Lampen nehmen den Menschen die Erinnerung. Die Funkerin Ida weiß mehr. Geh zu ihr zum Funkturm im Osten.',
         short: 'Zu Ida am Funkturm',
         at: [RADIO.x, RADIO.y],
         done: (S) => S.flags.el_ida,
       },
       {
-        text: 'Edda hat das Armenviertel im Westen abgeklemmt. Schließ dort mit dem Magneten den Schaltkreis; die rote Sicherung darf keinen Strom bekommen.',
+        text: 'Der dunkle Lio wartet im Umspannwerk. Er weiß, wer Mira ist. Das Tor braucht Strom: Dreh im Armenviertel im Westen die Kabel mit dem Magneten richtig. Die rote Sicherung darf keinen Strom bekommen.',
         short: 'Schaltkreis im Armenviertel',
         at: [NETZ.x, NETZ.y],
         done: (S) => S.cleared['elec:netz:pz'],
       },
       {
-        text: 'Um Mitternacht im Umspannwerk zwischen den Strommasten: Stell dich deinem Schatten.',
+        text: 'Geh ins Umspannwerk zwischen den Strommasten und triff den dunklen Lio.',
         short: 'Ins Umspannwerk',
         at: [SUBSTATION.x, SUBSTATION.y],
         done: (S) => S.flags.el_shade,
       },
       {
-        text: 'Edda lässt die Stadt dunkel werden, Viertel für Viertel. Auf der Straße kommst du nicht durch. Geh zur Schranke im Norden und nimm den Weg über die Dächer.',
+        text: 'Das große Feuer brennt im Kraftwerk im Norden. Auf den Straßen wird es dunkel, und wer dort steht, vergisst alles. Geh zur Schranke im Norden und nimm den Weg über die Dächer.',
         short: 'Über die Dächer',
         at: [ELEC_GATE[1][0] + 0.5, ELEC_GATE[1][1] + 2],
         done: (S) => S.flags.el_roofs || S.done.plant,
       },
       {
-        text: 'Schalte Eddas Netz ab: Lenke im Kraftwerk den Strom um und besiege den Dynamo (Norden, hinter der Schranke).',
-        short: 'Der Dynamo',
+        text: 'Edda betreibt mit dem großen Feuer ihre Lampen. Lenk im Kraftwerk den Strom um, besiege den Dynamo und befreie das Feuer.',
+        short: 'Ins Kraftwerk',
         at: 'plant',
         done: (S) => S.done.plant,
       },
       {
-        text: 'Geh zu Kurt am Funkturm.',
+        text: 'Geh zu Kurt am Funkturm und erzähl ihm, was passiert ist.',
         short: 'Zurück zu Kurt',
         at: elecAt(45.5, 33.6),
         done: (S) => S.flags.elec_end,
@@ -507,7 +507,7 @@ export const QUESTS = [
     id: 'club',
     title: 'Bricks Club',
     from: 'Brick',
-    why: 'Es war sein letzter Wunsch.',
+    why: 'Brick ist gestorben, um dich zu retten. Ein Club war sein letzter Wunsch.',
     start: (S) => !!S.flags.brick_dead,
     steps: [
       {
@@ -525,49 +525,49 @@ export const QUESTS = [
     start: (S) => S.flags.elec_end,
     steps: [
       {
-        text: 'Reise mit dem Zeitstrudel weiter in die moderne Stadt.',
-        short: 'Durch den Zeitstrudel',
+        text: 'Zünde das nächste große Feuer an. Geh durch den Wirbel in die moderne Stadt.',
+        short: 'Durch den Wirbel',
         at: 'vortex',
         done: (S) => S.flags.ep_city,
       },
       {
-        text: 'Geh mit Kira ins Stadtmuseum an der Hauptstraße.',
+        text: 'Ein Programm namens Glitch löscht Menschen aus der Erinnerung. Kira will dir etwas zeigen: Geh mit ihr ins Stadtmuseum an der Hauptstraße.',
         short: 'Ins Stadtmuseum',
         at: [MUSEUM.x, MUSEUM.y],
         done: (S) => S.flags.ci_museum,
       },
       {
-        text: 'Stell Brick am Zeitstrudel zur Rede.',
+        text: 'Im Museum hängt ein uraltes Bild von Brick. Frag ihn am Wirbel, wer er wirklich ist.',
         short: 'Brick zur Rede stellen',
         at: [BRICK.x, BRICK.y],
         done: (S) => S.flags.ci_brick,
       },
       {
-        text: 'Auf dem Platz westlich der Videowand überwachen Kameras das Terminal. Schalte alle drei Schränke aus; dein Abbild hält die Laserschranken offen.',
+        text: 'Das große Feuer brennt im Fernsehturm, hinter dem Bauzaun. Schalte erst die drei Kameras aus, auf dem Platz westlich der Videowand. Dein Abbild hält die Laserschranken offen.',
         short: 'Kameras täuschen',
         at: [CAMS.x, CAMS.y],
         done: (S) => S.cleared['city:kameras:pz'] || S.flags.city_code,
       },
       {
-        text: 'Knacke mit Kira den Zugangscode am Terminal vor dem Bauzaun.',
+        text: 'Knack mit Kira den Code am Terminal vor dem Bauzaun, dann kommt ihr zum Fernsehturm.',
         short: 'Zugangscode knacken',
         at: [TERMINAL.x, TERMINAL.y],
         done: (S) => S.flags.city_code,
       },
       {
-        text: 'Der Bauzaun bleibt zu, aber der Rollladen der gesperrten U-Bahn ist offen. Der Abgang liegt an der Hauptstraße, neben dem Terminal.',
+        text: 'Der Bauzaun bleibt zu. Nehmt die gesperrte U-Bahn zum Fernsehturm. Der Eingang liegt an der Hauptstraße, neben dem Terminal.',
         short: 'Durch die U-Bahn',
         at: [METRO.x, METRO.y],
         done: (S) => S.flags.ci_metro || S.done.tv,
       },
       {
-        text: 'Stell dich Glitch im Fernsehturm (Norden, hinter dem Bauzaun).',
+        text: 'Oben im Fernsehturm brennt das große Feuer, und dort ist Glitch. Besiege das Programm, bevor es noch mehr Menschen löscht.',
         short: 'Glitch im Fernsehturm',
         at: 'tv',
         done: (S) => S.done.tv,
       },
       {
-        text: 'Geh zu Lina an der Hauptstraße.',
+        text: 'Geh zu Lina an der Hauptstraße und erzähl ihr, was passiert ist.',
         short: 'Zurück zu Lina',
         at: [LINA.x, LINA.y],
         done: (S) => S.flags.city_end,
@@ -582,38 +582,38 @@ export const QUESTS = [
     start: (S) => S.flags.city_end,
     steps: [
       {
-        text: 'Reise mit dem Zeitstrudel weiter in die ferne Zukunft.',
-        short: 'Durch den Zeitstrudel',
+        text: 'Nur noch ein Feuer fehlt. Geh durch den Wirbel in die Zukunft, auf den Mond. Dort wartet auch Morrhan.',
+        short: 'Durch den Wirbel',
         at: 'vortex',
         done: (S) => S.flags.ep_space,
       },
       {
-        text: 'Sprich mit Dr. Elias Morr im Atrium, neben seiner Tochter Nova.',
+        text: 'Das letzte große Feuer brennt im Reaktor der Mondstation. Sprich mit Dr. Elias Morr, der ihn gebaut hat. Er ist im Atrium.',
         short: 'Zu Elias und Nova',
         at: [ELIAS.x, ELIAS.y],
         done: (S) => S.flags.sp_elias,
       },
       {
-        text: 'Robbi, der Serviceroboter, hat etwas aufgezeichnet. Sprich mit ihm.',
+        text: 'Morgen startet der Reaktor, und dann passiert der Unfall. Kommandantin Sola glaubt dir nicht ohne Beweis. Der Roboter Robbi hat etwas aufgezeichnet.',
         short: 'Zu Robbi',
         at: spaceAt(27.5, 28.6),
         done: (S) => S.flags.sp_robbi,
       },
       {
-        text: 'Zeig Kommandantin Sola die Seiten aus dem Tagebuch von Elias.',
+        text: 'Zeig Kommandantin Sola die Tagebuchseiten von Elias. Darin steht, dass er die Messwerte gefälscht hat.',
         short: 'Sola überzeugen',
         at: [SOLA.x, SOLA.y],
         done: (S) => S.flags.sp_sola,
       },
       {
-        text: 'Sammle vor dem Sternenreaktor (Norden) mit dem Schwebegurt vier Energiezellen ein, dann öffnet die Schleuse. Halte Morrhan auf.',
+        text: 'Morrhan hat den Reaktor gestartet. Sammle im Krater im Norden mit dem Schwebegurt vier Energiezellen, dann geht das Tor auf. Halte ihn auf!',
         short: (S) =>
           S.cleared['space:zellen:pz'] ? 'Morrhan im Reaktor' : 'Energiezellen für die Schleuse',
         at: 'reactor',
         done: (S) => S.done.reactor,
       },
       {
-        text: 'Kehr zu Sola zurück.',
+        text: 'Geh zurück zu Sola ins Atrium.',
         short: 'Zurück zu Sola',
         at: [SOLA.x, SOLA.y],
         done: (S) => S.flags.space_end,
@@ -624,11 +624,11 @@ export const QUESTS = [
     id: 'shells',
     title: 'Miras Muschelkette',
     from: 'Mira',
-    why: 'Jede Muschel hält eine von Miras Erinnerungen fest, bevor sie verblasst.',
+    why: 'Jede Muschel schützt eine Erinnerung von Mira. Ohne sie kann Mira sie für immer verlieren.',
     start: (S) => shellsFound(S) > 0 || !!S.flags.page_8,
     steps: [
       {
-        text: 'Mira wollte sich eine Kette aus sieben Muscheln fädeln. In jeder Zeit liegt eine, meist in einem stillen, abgelegenen Winkel. Bring sie Mira an den Leuchtturm.',
+        text: 'Mira wünscht sich eine Kette aus sieben Muscheln. In jeder Zeit liegt eine, meist in einer stillen Ecke. Bring sie Mira an den Leuchtturm in Lumera.',
         short: (S) => `Muscheln ${shellsFound(S)}/7`,
         done: (S) => shellsFound(S) >= 7,
       },
@@ -786,8 +786,8 @@ export function curProgress(S, ep = 'over') {
         ...m,
         cur: {
           ...m.cur,
-          text: `Reise mit dem Zeitstrudel weiter: ${CHAPTERS[m.ch]}.`,
-          short: 'Zum Zeitstrudel',
+          text: `Geh durch den Wirbel zum nächsten Feuer: ${CHAPTERS[m.ch]}.`,
+          short: 'Zum Wirbel',
           at: 'vortex',
         },
       };
@@ -851,8 +851,8 @@ export function mainProgress(S) {
       return pack(
         [
           {
-            text: `Reise mit dem Zeitstrudel weiter: ${CHAPTERS[ch]}.`,
-            short: 'Zum Zeitstrudel',
+            text: `Geh durch den Wirbel zum nächsten Feuer: ${CHAPTERS[ch]}.`,
+            short: 'Zum Wirbel',
             ch,
             at: 'vortex',
             done: false,

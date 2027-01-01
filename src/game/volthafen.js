@@ -19,7 +19,7 @@ export function elecArrive() {
   f.el_dark = 1;
   store();
   say([
-    '|Eine Hafenstadt, und nirgends brennt Licht. Vom Platz im Norden kommen Stimmen. Hunderte. Alle warten auf etwas.',
+    '|Du bist in der Zeit der ersten Glühbirnen. Die Stadt Volthafen ist noch dunkel. Aber heute Nacht wird gefeiert, auf dem Platz im Norden.',
   ]);
 }
 
@@ -89,8 +89,8 @@ function feast() {
       game.stageFocus = wide;
       say(
         [
-          '|Der Platz ist schwarz vor Menschen. Keiner redet laut. Oben auf der Bühne steht Edda Volt neben einem Hebel.',
-          'Edda Volt|Mein Bruder Theo hat sich als Kind im Dunkeln verlaufen. Kein Kind soll das je wieder.',
+          '|Der Platz ist voller Menschen. Auf der Bühne steht die Erfinderin Edda Volt neben einem großen Hebel.',
+          'Edda Volt|Mein Bruder Theo hat sich als Kind im Dunkeln verlaufen und kam nie zurück. Das soll keinem Kind mehr passieren!',
         ],
         () => {
           glide(nora, T.lever.x - 0.9, T.edda.y, 0.9);
@@ -133,7 +133,7 @@ function forget(end) {
     game.P.dir = 2;
     say(
       [
-        '|Neben dir hat eine Frau aufgehört zu klatschen. „Wie hieß noch … mein Junge?“ Das Licht summt. Hungrig.',
+        '|Eine Frau neben dir hört auf zu klatschen. „Wie heißt noch mal … mein Sohn?“ Die Lampen nehmen den Menschen die Erinnerung!',
       ],
       () => {
         game.sip = null;
@@ -145,7 +145,7 @@ function forget(end) {
           boy.dir = 2;
           say(
             [
-              '|Ein Botenjunge drückt dir einen Zettel in die Hand: „Komm zum Funkturm im Osten. – Ida“',
+              '|Ein Junge gibt dir einen Zettel: „Ich weiß, was mit den Lampen nicht stimmt. Komm zum Funkturm im Osten. Ida, Funkerin“',
             ],
             () => {
               game.leverUp = 0;
@@ -164,12 +164,12 @@ export const GUEST_LINES = [
   'Auf Edda Volt! Auf … wie heißt die Straße hier?',
   'Mein Mann ist auch irgendwo. Groß, glaube ich.',
   'Heute geht keiner schlafen. Wozu auch?',
-  'Hören Sie das Summen? Nein? Ich auch nicht mehr.',
+  'Hören Sie das Summen? Das kommt von den Lampen.',
 ];
 export const SLUM_LINES = [
-  'Bei uns brennt kein Licht. Dafür weiß ich noch, wie ich heiße.',
+  'Bei uns brennt keine Lampe. Dafür weiß ich noch, wie ich heiße.',
   'Strom war uns zu teuer. Zum Glück, sag ich inzwischen.',
   'Die da drüben vergessen ihre Kinder. Wir teilen uns eine Kerze.',
   'Setz dich ans Fass. Kostet nichts.',
-  'Nachts kommen welche aus der Stadt her. Sie wissen nicht, warum. Es ist einfach dunkel hier.',
+  'Nachts kommen Leute aus der Stadt her. Hier im Dunkeln fällt ihnen wieder ein, wer sie sind.',
 ];

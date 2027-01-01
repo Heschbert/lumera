@@ -26,4 +26,7 @@ Das Doc ist maßgeblich; diese Dateien sind eine Kopie zum gezielten Lesen. Bei 
 - Klare, ganze Sätze. Keine Andeutung, die nur versteht, wer das Ende kennt. Morrhan heißt überall Morrhan.
 - Jedes Gespräch sagt: Was ist passiert? Warum ist das wichtig? Was tue ich jetzt? Jede Wahl sagt vorher, was sie bewirkt.
 - Nach jedem Feuer: „Großes Feuer n von 7“ und woran sich Mira erinnert (`MIRA_HEARS` in `game/flow.js`).
-- Umgesetzt für Kapitel 0 bis 2, Kapitel 3 bis 7 folgen.
+- Jedes Kapitel sagt bei der Ankunft und in der ersten Aufgabe, was hier das große Feuer ist und wo es brennt.
+- Feste Wörter: schwarzer Stein (Schattenkern), Wirbel (Zeitstrudel), Loch in der Zeit (Riss), die Leere = das Nichts, das alles verschluckt.
+- Morrhans Plan, gesagt im Reaktor: Mit der Kraft aller Feuer reißt er ein Loch in die Zeit, um Nova zurückzuholen. Genau das ist der Unfall.
+- Umgesetzt für alle Kapitel (0 bis 2 in v3.48, 3 bis 7 in v3.49).

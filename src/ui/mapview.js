@@ -123,7 +123,7 @@ function drawOver(g, W, H, t) {
   }
   if (o.vortex && (o.id !== 'over' || S.flags.c0_night)) {
     dot(g, px(o.vortex.x + 0.5), py(o.vortex.y + 0.5), 5, '#a070ff');
-    lbl.push(['Zeitstrudel', px(o.vortex.x + 0.5), py(o.vortex.y) - 6, 11, '#d8c8ff']);
+    lbl.push(['Wirbel', px(o.vortex.x + 0.5), py(o.vortex.y) - 6, 11, '#d8c8ff']);
   }
   for (const b of o.beacons || [])
     if (S.beacons[b.id]) dot(g, px(b.x + 0.5), py(b.y + 0.5), 4, '#7fe0ff');

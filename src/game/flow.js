@@ -207,30 +207,34 @@ function gotEpochFire(id, n) {
     mammoth: ['Du bringst es zurück ins Dorf. Geh zu Bruk an den Feuerplatz.'],
     labyr: ['Geh zu Thea vor den Tempel. Die Leute wollen wissen, was passiert ist.'],
     nebel: [
-      'Die Sturmlaterne im Bug des Flaggschiffs lodert golden auf. Draußen reißt der graue Nebel auf.',
-      'Maren wartet am Steg im Hafen.',
+      'Die Sturmlaterne leuchtet wieder golden, und der graue Nebel verschwindet.',
+      'Geh zu Maren an den Steg im Hafen.',
     ],
     mine: [
-      'Das Glutherz im Hochofen glüht wieder rot statt grau. Zum ersten Mal seit Monaten steht die Fabrik still.',
-      'Hanna wartet in ihrer Werkstatt am Bahnhof.',
+      'Das Feuer im Hochofen glüht wieder rot. Die Maschinen der Fabrik stehen still.',
+      'Geh zu Hanna in ihre Werkstatt am Bahnhof.',
     ],
     plant: [
-      'Die Funkenflamme brennt wieder rein. Eddas Netz schweigt, und die Menschen von Volthafen erinnern sich.',
-      'Kurt wartet am Funkturm.',
+      'Die Funkenflamme brennt wieder. Eddas Lampen sind aus, und die Menschen von Volthafen erinnern sich an ihre Namen.',
+      'Geh zu Kurt am Funkturm.',
     ],
     tv: [
-      'Die Neonflamme brennt wieder. Aber im Turm ist es still. Viel zu still ohne Bricks schlechte Witze.',
-      'Lina wartet an der Hauptstraße in Lumen City.',
+      'Die Neonflamme brennt wieder. Aber Brick ist tot.',
+      'Geh zu Lina an der Hauptstraße in Lumen City.',
     ],
     reactor: [
-      'Die Sternenflamme brennt ruhig im Reaktor. Der Countdown ist verstummt.',
-      'Kommandantin Sola wartet im Atrium der Mondstation.',
+      'Die Sternenflamme brennt ruhig im Reaktor. Der Unfall ist verhindert.',
+      'Geh zu Kommandantin Sola ins Atrium der Mondstation.',
     ],
   }[id] || ['Ein neues Licht brennt in dieser Zeit.'];
   if (id === 'nebel' && game.S.flags.sea_lost)
     // Story S5: Die Flamme ist verloren, das Flaggschiff versunken
     return say(
-      ['|Die Sturmlaterne ist aus. Der Nebel bleibt. Maren wartet am Steg im Hafen.'],
+      [
+        '|Die Sturmlaterne ist für immer aus. Dieses Feuer kannst du nicht mehr anzünden.',
+        '|Aber ihr letzter Funke steckt in deinem Amulett. Er reicht für eine Erinnerung: Zu Hause in Lumera sagt Mira leise: „Das Meer … ich mag das Meer.“',
+        '|Geh zu Maren an den Steg im Hafen.',
+      ],
       () =>
         transition(() => {
           const en = game.over.ent.find((e) => e.d === id);
@@ -243,14 +247,19 @@ function gotEpochFire(id, n) {
   if (id === 'tv' && game.quiet) {
     // Nach Bricks Tod (#108): kein Jubel, keine Beuteliste, keine Musik – nur der Weg hinaus
     game.quiet = 0;
-    return say(['|Im Turm brennt die Neonflamme. Niemand macht einen Witz darüber.'], () =>
-      transition(() => {
-        const en = game.over.ent.find((e) => e.d === id);
-        enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
-        playScene('');
-        setTimeout(() => sceneSong() === '' && playScene(null), 25000);
-        store();
-      }),
+    return say(
+      [
+        '|Die Neonflamme brennt wieder. Niemand macht einen Witz darüber. Brick ist tot.',
+        '|Zu Hause in Lumera sagt Mira leise: „Ich hatte einen Bruder.“ Ein Feuer fehlt noch. Geh zu Lina an der Hauptstraße.',
+      ],
+      () =>
+        transition(() => {
+          const en = game.over.ent.find((e) => e.d === id);
+          enterWorld(game.over, en.x + 0.5, en.y + 1.6, 0);
+          playScene('');
+          setTimeout(() => sceneSong() === '' && playScene(null), 25000);
+          store();
+        }),
     );
   }
   game.P.hold = { it: 'flame', t: 2 };
@@ -364,7 +373,7 @@ export function useVortex() {
       (id === 'over' && miraNews(S) ? 'Mira fragt nach dir' : EPOCHS[id].place) +
       ')',
   );
-  ask('Zeitstrudel', 'Der Strudel zieht dich hinein. Wohin?', [...names, 'Lieber nicht'], (k) => {
+  ask('Zeitstrudel', 'Der Wirbel zieht dich hinein. Wohin?', [...names, 'Lieber nicht'], (k) => {
     if (k < dest.length) travel(dest[k]);
   });
 }
@@ -380,7 +389,7 @@ function vortexNews() {
       say([
         '|Lumera ist nicht mehr, wie du es verlassen hast. Die Farben sind blass, als hätte jemand Asche darüber gestreut.',
         '|Am Leuchtturm steht Mira. Ysolde, eine alte Freundin von Aldren, hält dort jetzt die Wache.',
-        '|Der Zeitstrudel unten am Strand ist geblieben. Er bringt dich zurück, wann immer du willst.',
+        '|Der Wirbel unten am Strand ist geblieben. Er bringt dich zurück, wann immer du willst.',
       ]),
     900,
   );

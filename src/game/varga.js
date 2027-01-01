@@ -39,7 +39,7 @@ export function genDuelDeck() {
     wt: '#4e515d',
     ac: '#c4c8d8',
     dark: 0.22,
-    name: 'Vargas Flaggschiff',
+    name: 'Vargas Schiff',
   };
   const put = (x, y, t) => ((w.t[y * W + x] = t), (w.g[y * W + x] = PLK));
   for (let y = 2; y <= 11; y++)
@@ -88,8 +88,8 @@ export function talkVarga() {
   if (f.sea_duel) return say(['Varga|Du stehst wieder. Dann komm.'], board);
   say(
     [
-      '|Eine Frau in grauer Uniform. In ihrer Brust pocht ein schwarzer Kern.',
-      'Varga|Das Graue Meer gibt mir meinen Sohn zurück. Wer es stört, kommt an Bord. Auf meinem Deck wird nicht geredet.',
+      '|Das ist Admiralin Varga. In ihrer Brust steckt ein schwarzer Stein, ein Schattenkern. Morrhan hat ihn ihr gegeben.',
+      'Varga|Mein Sohn ist ins Meer gefallen. Morrhan sagt: Gebe ich dem Meer das Licht der Laterne, gibt es mir meinen Sohn zurück. Du wirst mich nicht aufhalten!',
     ],
     board,
   );
@@ -99,7 +99,7 @@ function taunt(w) {
   say(
     [
       'Varga|Jonas war zwölf, als ihn die Welle holte.',
-      '|Jonas. „Für Jonas. Komm immer heim.“ Der Kompass an Jontes Gürtel. Da zieht sie schon den Säbel.',
+      '|Jonas! So heißt Jonte in Wirklichkeit. Ihr Sohn lebt! Aber sie zieht schon den Säbel.',
     ],
     () => {
       game.S.flags.sea_duel = 1;
@@ -127,8 +127,8 @@ function fight(w) {
 
 /** Zurufe, während gekämpft wird: nach einem Viertel, der Hälfte und drei Vierteln ihres Lebens. */
 const CRIES = [
-  [0.78, 'Zehn Jahre! Jede Nacht!'],
-  [0.52, 'Er hat es mir versprochen!'],
+  [0.78, 'Zehn Jahre suche ich ihn!'],
+  [0.52, 'Morrhan hat es mir versprochen!'],
   [0.26, 'Jonas … wartet auf mich …'],
 ];
 
@@ -171,21 +171,21 @@ function kneel(w, at) {
     game.P.dir = 3;
     say(
       [
-        '|Der Säbel rutscht über die Planken. Varga kniet. Der Kern pocht im Takt ihres Herzens.',
-        'Varga|Mach schon. Dann bin ich bei ihm.',
+        '|Der Säbel fällt ihr aus der Hand. Varga kniet vor dir. Der schwarze Stein in ihrer Brust pocht.',
+        'Varga|Na los, töte mich. Dann bin ich bei meinem Sohn.',
       ],
       () =>
         ask(
           '',
-          'Sie sieht dich nicht an.' + priceHint('varga'),
+          'Varga weiß nicht, dass ihr Sohn Jonas lebt. Was tust du?' + priceHint('varga'),
           [
             {
               t: f.an_truth
-                ? 'Die Wahrheit hat schon einmal viel gekostet. Ich sage sie trotzdem.'
-                : 'Ihr die Wahrheit über Jonte sagen',
+                ? 'Die Wahrheit sagen, auch wenn sie wehtut: Ihr Sohn lebt'
+                : 'Ihr sagen, dass ihr Sohn lebt',
               tone: 'ehrlich',
             },
-            { t: 'Schweigen und zuschlagen', tone: 'hart' },
+            { t: 'Stein zerschlagen: Varga stirbt, du wirst stärker', tone: 'hart' },
           ],
           (k) => decide(k, n),
         ),
@@ -197,11 +197,11 @@ function decide(k, n) {
   const f = game.S.flags;
   f.sea_varga = 1;
   choose('sea_varga', k, {
-    t: 'Admiralin Varga trug einen Schattenkern. Sie suchte ihren Sohn im Grauen Meer.',
+    t: 'Admiralin Varga suchte ihren Sohn. Morrhan hatte ihr versprochen, das Meer gebe ihn zurück, und ihr den schwarzen Stein gegeben.',
     k:
       k === 0
-        ? 'Du hast ihr die Wahrheit über Jonte gesagt.'
-        : 'Du hast geschwiegen und zugeschlagen.',
+        ? 'Du hast ihr gesagt, dass ihr Sohn als Jonte auf Marens Schiff lebt.'
+        : 'Du hast geschwiegen und den schwarzen Stein zerschlagen.',
     tone: k === 0 ? 'ehrlich' : 'hart',
     light: k === 0 ? (f.an_truth ? 3 : 2) : 0,
     shadow: k === 1 ? 2 : 0,
@@ -211,13 +211,13 @@ function decide(k, n) {
     f.varga_alive = 1;
     consequence(
       'sea_varga',
-      'Varga hat den Kern freiwillig abgelegt. Jonte musste sich seiner Mutter stellen – und ist an Bord der „Morgenstern“ geblieben.',
+      'Varga hat den schwarzen Stein selbst weggeworfen. Jonte hat seine Mutter wieder.',
     );
   } else {
     f.varga_dead = 1;
     consequence(
       'sea_varga',
-      'Varga ist durch deine Hand gestorben. Als Jonte erfuhr, wer sie war, hat er Marens Schiff verlassen.',
+      'Varga ist tot. Als Jonte erfuhr, dass du die Wahrheit kanntest, hat er Marens Schiff verlassen.',
     );
     n.pose = 'lie';
     game.shake = 0.25;
@@ -228,14 +228,14 @@ function decide(k, n) {
   say(
     k === 0
       ? [
-          '|„Dein Sohn lebt. Er heißt jetzt Jonte. Er trägt deinen Kompass.“',
-          'Varga|… Der Kompass. Oh, ich Närrin. Eine Mutter erkennt ihr Kind. Immer.',
-          '|Sie reißt sich den Kern aus der Brust. Er zischt, windet sich und gleitet über Bord.',
-          'Varga|Er ist hinab in die Tiefe. Dort unter meinem Schiff wartet er. Ich kann ihn nicht aufhalten. Du schon.',
+          '|„Dein Sohn lebt“, sagst du. „Er heißt jetzt Jonte und fährt auf Marens Schiff. Er trägt noch deinen Kompass.“',
+          'Varga|Der Kompass … Jonas lebt? Dann hat Morrhan mich belogen!',
+          '|Sie reißt sich den schwarzen Stein aus der Brust und wirft ihn ins Meer.',
+          'Varga|Unter meinem Schiff lebt ein Kraken. Jetzt hat er den Stein und wird noch wilder. Besieg ihn, dann kommst du an die Laterne.',
         ]
       : [
-          'Varga|Jonas … ich hab dich gesucht …',
-          '|Der Kern löst sich aus ihrer Brust und gleitet über Bord. Tief unten, unter dem Flaggschiff, wartet er.',
+          'Varga|Jonas … ich hab dich überall gesucht …',
+          '|Varga ist tot. Der schwarze Stein rollt ins Meer. Unter dem Schiff wartet ein Kraken. Du musst an ihm vorbei zur Laterne.',
         ],
     () =>
       transition(() => {

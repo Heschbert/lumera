@@ -45,7 +45,7 @@ export function blowBoats(d) {
   for (const j of s.sunk) {
     burst(q.b[j].x, q.b[j].y, '#6ac8ff', 20, 60);
     Object.assign(q.b[j], spot(q, s.b[j]));
-    floatTxt(q.b[j].x, q.b[j].y - 14, 'Vom Strudel zurückgeworfen', '#a8d8e8');
+    floatTxt(q.b[j].x, q.b[j].y - 14, 'Vom Wirbel zurückgeworfen', '#a8d8e8');
   }
   q.s = plain(s);
   if (q.s.b.filter((v) => v < 0).length > old) tone(440, 0.3, 'sine', 0.05, 160, 0.3);
