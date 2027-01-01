@@ -185,10 +185,18 @@ export default async function ({ page, step, drain, introDone, expect, base }) {
       await visit();
       for (const s of steps.slice(1)) await press(s);
       await page.waitForSelector('#drill', { state: 'detached', timeout: 5000 });
-      await page.waitForTimeout(200);
-      await drain();
-      await page.waitForTimeout(200);
-      await drain();
+      // erst der Nachsatz, dann der Fund mit eigener Seite: Auf langsamen Rechnern kommt sie später
+      for (let n = 0, quiet = 0; n < 40 && quiet < 3; n++) {
+        await page.waitForTimeout(200);
+        await drain();
+        const done = await page.evaluate(
+          () =>
+            window.__dbg.S.opened['st:f1'] &&
+            window.__dbg.game.state === 'play' &&
+            !window.__dbg.P.hold?.t,
+        );
+        quiet = done && !(await page.isVisible('#dlg')) ? quiet + 1 : 0;
+      }
       const st = await page.evaluate(() => [
         window.__dbg.S.opened['st:f1'],
         window.__dbg.S.flags.rz_stones,
